@@ -524,3 +524,77 @@ describe('floating card of an item folded to a compact card', () => {
     expect(foldable(props).find('button.fold-card').exists()).toBe(false)
   })
 })
+
+describe('card without comparison', () => {
+  // written before the comparison of two copies came: nothing of it may show here
+  it('keeps the page it has always had', () => {
+    const rolls: RolledValue[] = [{ place: 'properties', line: 0, value: 44, min: 40, max: 50, inRange: true }]
+    const w = column({
+      item: described({ defense: 42, properties: ['Fire Resist +44%'], rolls }),
+      place: record({ archived: true, folder: 'Old' }),
+      copies: false,
+      floating: true,
+      onClose: () => {},
+      onPin: () => {},
+      onFold: () => {},
+    })
+    expect(w.html().replace(/ data-v-\w+(="")?/g, '')).toMatchInlineSnapshot(`
+      "<div class="card-column floating" role="dialog" aria-label="Item card">
+        <div class="card-block description">
+          <div class="where grip closable pinnable foldable"><span class="tools"><button type="button" class="ghost drawn fold-card" title="Fold the card" aria-label="Fold the card" aria-expanded="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 5.5L12.5 10.5"></path></svg></button><button type="button" class="ghost drawn pin" title="Pin this card" aria-label="Pin this card" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6M6 2v4L4 9.5h8L10 6V2M8 9.5V14.5"></path></svg></button><button type="button" class="ghost close" title="Close" aria-label="Close"> ✕ </button></span>
+            <div><span class="muted">Owner:</span> <span class="owner-link owner" role="link" tabindex="0" title="Open the character sheet"><span class="name">Lydia</span>
+              <!--v-if--></span><span class="faint"> (Sorceress)</span>
+            </div>
+            <div><span class="muted">Location:</span> Personal stash</div>
+            <div class="item-size"><span class="muted">Inventory size:</span> 2 × 2 cells</div>
+            <div><span class="badge archived"><svg viewBox="0 0 20 20" aria-hidden="true" class="folder-icon"><path d="M2.5 5.5 h5 l1.5 1.8 h8.5 v8.2 h-15 z"></path></svg>Archived in “Old”</span></div>
+          </div>
+          <div class="tooltip">
+            <div class="picture q-unique" style="width: 56px; height: 56px;" aria-hidden="true"><img src="/src/assets/bases/cap.png" alt=""></div>
+            <div class="name q-unique">Harlequin Crest</div>
+            <!--v-if-->
+            <div class="base q-unique">Shako</div>
+            <div class="meta">Unique · Helm</div>
+            <div class="line">Defense: 42</div>
+            <!--v-if-->
+            <!--v-if-->
+            <!--v-if-->
+            <!--v-if-->
+            <div class="line">Required Strength: 50</div>
+            <!--v-if-->
+            <!--v-if-->
+            <div class="props">
+              <div>Fire Resist +44%</div>
+            </div>
+            <!--v-if-->
+            <!--v-if-->
+            <!--v-if-->
+          </div>
+        </div>
+        <section class="card-block item-favourite-lists">
+          <div class="card-band">
+            <h4 class="title"><span class="star" aria-hidden="true">★</span> Favourite lists</h4><span class="faint">1 list</span>
+          </div>
+          <ul class="chip-list lists">
+            <li title="Build"><button type="button" class="link">Build</button></li>
+          </ul>
+        </section>
+        <!--v-if-->
+        <!-- the panels that read their data stay there while another tab is open: they do not read it again -->
+        <!--v-if-->
+        <section class="card-block rolls-panel">
+          <div class="card-band">
+            <h4 class="title">Rolls</h4><span class="faint">1 roll</span>
+          </div>
+          <ul class="rolls">
+            <li class="">
+              <div class="text">Fire Resist +44%</div>
+              <div class="figures"><span class="track" aria-hidden="true"><span class="fill" style="width: 40%;"></span></span><span class="value">44</span><span class="ends">40–50</span></div>
+            </li>
+          </ul>
+        </section>
+        <!--v-if-->
+      </div>"
+    `)
+  })
+})

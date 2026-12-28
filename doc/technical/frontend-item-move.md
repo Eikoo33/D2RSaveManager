@@ -1809,8 +1809,11 @@ A text filters the spare copies, as well as the [lists of the overlay](frontend.
 | `other` | the copy it is compared with |
 | `against` | what `other` is: `worn` or `kept` |
 | `plain?` | shows the owner of `other` as plain text |
+| `toned?` | gives each label and its values the colour of its card |
 
 - The overlay gives `plain`, because its page opens no sheet.
+- `SpareRow` gives `toned`. The worse copy is in `--worse`, the better one in `--ok`.
+- `ROW_SIDES` of `cardPair.ts` gives the label, the tone and the order of the lines. The [two cards of the row](frontend.md#two-cards-side-by-side-itempaircard) read it too.
 - The better copy is always the last line, in `--ok`. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
 - When no value differs, only the line of `other` shows, with `spare.sameValues`.
 
@@ -1860,7 +1863,9 @@ flowchart TD
 - In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or `emptyText`.
 - `foundItems.text` is the `key` of the body of each window. So the rows of a new text start from the top.
 - When the first reading fails, the windows stay empty. Only the error shows.
-- The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab:
-  - one stored copy can be better than several worn ones. Several rows then have the same `data-item-id`. So `openers` finds the row by its `data-key`;
+- `followFavourites()` reads the favourite lists, which the cards show.
+- The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab. Each one is an [`ItemPairCard`](frontend.md#two-cards-side-by-side-itempaircard) with the two copies of the row:
+  - one stored copy can be better than several worn ones. So the `data-item-id` of a row is the id of the row, not of a copy. For a pair of `better`, it holds the ids of both copies;
+  - the width of the pair follows the room beside the row. The CSS of `SpareView` computes it from the width of the sub-tab;
   - a scroll in a window closes the card without a pin;
   - a new reading or another text refreshes the cards. The card of a row that is gone closes, even with a pin.

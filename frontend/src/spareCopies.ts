@@ -78,25 +78,35 @@ export function spareTitle(): string {
 }
 
 /**
- * Text of a roll. The line of the card also counts what the socketed items add, and the comparison does not: the value
- * alone then follows the line. The runes of a runeword are the runeword itself, the same on both copies.
+ * The line of the card also counts what the socketed items add, and the comparison does not: the value alone is no
+ * longer in the text of the line. The runes of a runeword are the runeword itself, the same on both copies.
  */
-function rollText(item: DescribedItem, roll: RolledValue): string {
-  const text = textOf(item, roll)!
-  const value = roll.value!
-  const filled = !item.runeword && item.socketed.length > 0
-  if (!filled || new RegExp(`(?<!\\d)${Math.abs(value)}(?!\\d)`).test(text)) return text
-  return tItem('tip.withoutSocketed', { text, n: value })
+const countsSockets = (item: DescribedItem, text: string, value: number) =>
+  !item.runeword && item.socketed.length > 0 && !new RegExp(`(?<!\\d)${Math.abs(value)}(?!\\d)`).test(text)
+
+/** a value that tells two copies apart */
+export interface ComparedValue extends Pick<RolledValue, 'line'> {
+  /** list of the item that shows it, or its defense */
+  place: 'defense' | RolledValue['place']
+  value: number
+  text: string
+  /** the line of the card adds what the sockets give, `value` does not */
+  bare: boolean
 }
 
 /** the values that the backend compares, in one order for every copy of an item: the defense, then the rolls */
-function comparedValues({ item }: ItemRecord) {
+export function comparedValues({ item }: ItemRecord): ComparedValue[] {
   const { defense, rolls = [] } = item
   return [
-    ...(defense === null ? [] : [{ value: defense, text: tItem('tip.defense', { n: defense }) }]),
+    ...(defense === null
+      ? []
+      : [{ place: 'defense' as const, value: defense, text: tItem('tip.defense', { n: defense }), bare: false }]),
     ...rolls
       .filter(({ place }) => place !== 'sockets')
-      .map((roll) => ({ value: roll.value, text: rollText(item, roll) })),
+      .map((roll) => {
+        const [text, value] = [textOf(item, roll)!, roll.value!]
+        return { place: roll.place, line: roll.line, value, text, bare: countsSockets(item, text, value) }
+      }),
   ]
 }
 
@@ -104,7 +114,9 @@ function comparedValues({ item }: ItemRecord) {
 export function differentValues(one: ItemRecord, other: ItemRecord): [string[], string[]] {
   const [ones, others] = [comparedValues(one), comparedValues(other)]
   const differing = (values: typeof ones, against: typeof ones) => {
-    const texts = values.filter(({ value }, i) => value !== against[i].value).map(({ text }) => text)
+    const texts = values
+      .filter(({ value }, i) => value !== against[i].value)
+      .map(({ text, value, bare }) => (bare ? tItem('tip.withoutSocketed', { text, n: value }) : text))
     // a line can show two rolls, such as the two ends of a damage
     return [...new Set(texts)]
   }

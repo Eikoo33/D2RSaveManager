@@ -2261,8 +2261,23 @@ Moving items between saves, and inside one save.
     - An empty field shows every row.
     - The field keeps its text when the user goes to another sub-tab.
   - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes in a grid. A copy worn by a mule or by its mercenary takes none, so its row gives no number. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
+  - **Colours of the comparison**: the label and the values of the worse copy are amber. Those of the better copy are green. The two cards of the row have the same words and the same colours.
   - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
-  - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
+  - **Hover of a row**: it opens the cards of its two copies, side by side. The row is marked in gold. A band above each card names its copy:
+
+    | Window | First card, amber | Second card, green |
+    |---|---|---|
+    | spare copies | "This one", "spare, to give away" / "Celui-ci", "en trop, à donner" | "Kept", "the best one" / "Gardé", "le meilleur" |
+    | better than what is worn | "Worn" / "Porté" | "This one", "better" / "Celui-ci", "meilleur" |
+
+    - The lines that differ are highlighted in the colour of their card. Each one gives its gap, such as "▼ 5" on the first card and "▲ 5" on the second one.
+    - A line can hold two values, such as the two ends of a damage. It then gives one gap per value: "▲ 0 / 2". A 0 is a value that is the same on both copies.
+    - A line can also count what the socketed items add. The compared value is then under it: "26 without its socketed items" / "26 sans ses objets sertis".
+    - Two copies with the same values have no highlighted line. The band of the second card then says "same values" / "mêmes valeurs".
+    - Both cards are aligned. Each part starts at the same height on both. A part that only one copy has leaves an empty space on the other card.
+    - Each card gives the owner and the place of its copy. The rolls and the favourite lists of the copy are under it.
+    - Both cards are one card for the user. They open, move, fold, are pinned and close together, with one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
+    - In a narrow window, the second card is under the first one. Cards higher than the sub-tab scroll together.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
     - When the search field filters the rows, the button takes the rows shown only. Its text gives their number: "Put these 12 in the buffer" / "Mettre ces 12 dans le tampon". For one row, it is "Put 1 copy in the buffer" / "Mettre 1 exemplaire dans le tampon".
     - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".

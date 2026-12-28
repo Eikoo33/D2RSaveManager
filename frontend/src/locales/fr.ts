@@ -409,6 +409,10 @@ const messages: Record<Key, string> = {
   'spare.kept': 'Gardé',
   'spare.thisOne': 'Celui-ci',
   'spare.sameValues': 'mêmes valeurs',
+  // notes of the bands above the two cards of a row
+  'spare.toGive': 'en trop, à donner',
+  'spare.best': 'le meilleur',
+  'spare.isBetter': 'meilleur',
   'spare.toBuffer': 'Tout mettre dans le tampon',
   'spare.toBufferShown': 'Mettre ces {n} dans le tampon',
   'spare.toBufferShownOne': 'Mettre {n} exemplaire dans le tampon',
@@ -1131,6 +1135,8 @@ const messages: Record<Key, string> = {
   'items.archivedIn': 'Archivé dans « {folder} »',
 
   'itemCard.label': "Carte de l'objet",
+  'itemCard.pair': 'Deux cartes du même objet',
+  'itemCard.compared': '{band} : {name}',
   'itemCard.pin': 'Épingler cette fiche',
   'itemCard.unpin': 'Détacher cette fiche',
   'itemCard.fold': 'Replier la fiche',
@@ -1161,6 +1167,11 @@ const messages: Record<Key, string> = {
   'tip.undescribedOne': "{n} propriété n'a pas pu être décrite.",
   'tip.socketedItems': 'Enchâssé',
   'tip.withoutSocketed': '{text} ({n} sans ses objets sertis)',
+  'tip.bare': '{n} sans ses objets sertis',
+  // gap of a value between two cards side by side, read aloud in place of its arrow
+  'tip.gap.worse': '{n} de moins',
+  'tip.gap.better': '{n} de plus',
+  'tip.gap.same': 'pareil',
   'tip.rolls.sockets': 'Châsses',
   'tip.rolls.outOfRange': 'hors plage',
   'tip.rolls.outOfRangeHelp': 'Hors de la plage actuelle du jeu.',

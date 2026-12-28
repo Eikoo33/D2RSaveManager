@@ -409,6 +409,10 @@ const messages = {
   'spare.kept': 'Kept',
   'spare.thisOne': 'This one',
   'spare.sameValues': 'same values',
+  // notes of the bands above the two cards of a row
+  'spare.toGive': 'spare, to give away',
+  'spare.best': 'the best one',
+  'spare.isBetter': 'better',
   'spare.toBuffer': 'Put all in the buffer',
   'spare.toBufferShown': 'Put these {n} in the buffer',
   'spare.toBufferShownOne': 'Put {n} copy in the buffer',
@@ -1126,6 +1130,8 @@ const messages = {
 
   // item card
   'itemCard.label': 'Item card',
+  'itemCard.pair': 'Two cards of the same item',
+  'itemCard.compared': '{band}: {name}',
   'itemCard.pin': 'Pin this card',
   'itemCard.unpin': 'Unpin this card',
   'itemCard.fold': 'Fold the card',
@@ -1156,6 +1162,11 @@ const messages = {
   'tip.undescribedOne': '{n} property could not be described.',
   'tip.socketedItems': 'Socketed',
   'tip.withoutSocketed': '{text} ({n} without its socketed items)',
+  'tip.bare': '{n} without its socketed items',
+  // gap of a value between two cards side by side, read aloud in place of its arrow
+  'tip.gap.worse': '{n} less',
+  'tip.gap.better': '{n} more',
+  'tip.gap.same': 'the same',
   'tip.rolls.sockets': 'Sockets',
   'tip.rolls.outOfRange': 'out of range',
   'tip.rolls.outOfRangeHelp': 'Outside the current range of the game.',

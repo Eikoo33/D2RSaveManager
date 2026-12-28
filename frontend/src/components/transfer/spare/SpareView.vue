@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
-import type { ItemRecord } from '../../../api'
+import { cardPair, type CardPair } from '../../../cardPair'
+import { followFavourites } from '../../../favourites'
 import { emptyText, followFoundItems, foundItems } from '../../../foundItems'
 import { noSaveInMode } from '../../../gameMode'
 import { useHoverCards } from '../../../hoverCards'
@@ -16,26 +17,29 @@ import {
   spareToBuffer,
   toBufferText,
 } from '../../../spareCopies'
-import ItemCardColumn from '../../common/item-card/ItemCardColumn.vue'
+import ItemPairCard from '../../common/item-card/ItemPairCard.vue'
 import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
 import SpareRow from './SpareRow.vue'
 
 /**
  * Spare copies sub-tab of the Transfer tab: a search field, then two windows that it filters, as high as the room left,
  * each scrolling inside its frame. They hold the stored copies better than a worn one, and the copies that can be given
- * away, with the button that puts those shown in the buffer in its foot. The hovering of a row opens the
- * floating card of its copy, as in the Favourites sub-tab.
+ * away, with the button that puts those shown in the buffer in its foot. The hovering of a row opens
+ * the floating cards of its two copies, side by side, which are one card (`ItemPairCard`).
  */
 followSpareCopies()
 followBuffer()
+followFavourites()
 const q = ref('')
 followFoundItems(() => q.value)
 
-/** rows of the two lists, each with its key: a stored copy can be better than several worn ones */
+/** rows of the two lists, each with its id: a stored copy can be better than several worn ones */
 const better = computed(() =>
-  shownBetter.value.map(({ worn, stored }) => ({ key: `${worn.id} ${stored.id}`, copy: stored, worn })),
+  shownBetter.value.map(({ worn, stored }) => ({ id: `${worn.id} ${stored.id}`, copy: stored, other: worn })),
 )
-const spare = computed(() => shownSpare.value.map((row) => ({ ...row, key: row.copy.id })))
+const spare = computed(() =>
+  shownSpare.value.map(({ copy, kept, cells }) => ({ id: copy.id, copy, other: kept, cells })),
+)
 /** what a window without a row says, from the text of its empty list; null when the lists could not be read */
 const lacking = computed(() => {
   const { lists } = spareCopies
@@ -50,17 +54,18 @@ const errors = computed(
 /** row that was hovered */
 interface Source {
   list: 'better' | 'spare'
-  key: string
+  id: string
 }
 interface Shown {
+  /** the id of the row, which names the pair */
   id: string
-  record: ItemRecord
+  pair: CardPair
   source: Source
 }
 function describe(source: Source): Shown | undefined {
-  const rows: { key: string; copy: ItemRecord }[] = source.list === 'better' ? better.value : spare.value
-  const record = rows.find(({ key }) => key === source.key)?.copy
-  return record && { id: record.id, record, source }
+  const { list, id } = source
+  const row = (list === 'better' ? better.value : spare.value).find((r) => r.id === id)
+  return row && { id, pair: cardPair(row.copy, row.other, list === 'better' ? 'worn' : 'kept'), source }
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -75,12 +80,11 @@ const {
 } = useHoverCards<Source, Shown>({
   root: () => root.value!,
   describe,
-  openers: ({ list, key }) =>
-    root.value!.querySelectorAll<HTMLElement>(`.${list}-column [data-key="${CSS.escape(key)}"]`),
+  openers: ({ list }) => root.value!.querySelectorAll<HTMLElement>(`.${list}-column .entry`),
   anchor: '.entry',
   keep: '.entry',
 })
-// other rows, read again or for another text: a card shows its copy as it is now, and closes when its row is gone
+// other rows, read again or for another text: a card shows its copies as they are now, and closes when its row is gone
 watch([better, spare], refreshCards)
 // the rows move with the size of the windows, and with a message above them
 const windows = ref<HTMLElement | null>(null)
@@ -110,14 +114,14 @@ onDeactivated(() => (active.value = false))
         <div :key="foundItems.text" class="window-body">
           <ul v-if="better.length">
             <SpareRow
-              v-for="{ key, copy, worn } in better"
-              :key="key"
-              :data-key="key"
+              v-for="{ id, copy, other } in better"
+              :key="id"
+              :row-id="id"
               :copy="copy"
-              :other="worn"
+              :other="other"
               against="worn"
-              :shown="copy.id === shownId"
-              @hover="hover({ list: 'better', key })"
+              :shown="id === shownId"
+              @hover="hover({ list: 'better', id })"
             />
           </ul>
           <p v-else-if="lacking" class="empty muted">{{ lacking('better', 'spare.noBetter') }}</p>
@@ -128,15 +132,15 @@ onDeactivated(() => (active.value = false))
         <div :key="foundItems.text" class="window-body">
           <ul v-if="spare.length">
             <SpareRow
-              v-for="row in spare"
-              :key="row.key"
-              :data-key="row.key"
-              :copy="row.copy"
-              :other="row.kept"
+              v-for="{ id, copy, other, cells } in spare"
+              :key="id"
+              :row-id="id"
+              :copy="copy"
+              :other="other"
               against="kept"
-              :cells="row.cells"
-              :shown="row.copy.id === shownId"
-              @hover="hover({ list: 'spare', key: row.key })"
+              :cells="cells"
+              :shown="id === shownId"
+              @hover="hover({ list: 'spare', id })"
             />
           </ul>
           <p v-else-if="lacking" class="empty muted">{{ lacking('spare', 'spare.none') }}</p>
@@ -156,15 +160,12 @@ onDeactivated(() => (active.value = false))
       </section>
     </div>
     <div v-if="active" class="item-cards">
-      <ItemCardColumn
+      <ItemPairCard
         v-for="card in cards"
         :key="card.item.key"
-        class="item-card in-view"
-        :item="card.item.record.item"
-        :item-id="card.item.id"
-        :place="card.item.record"
-        :copies="false"
-        floating
+        class="item-card"
+        :class="card.item.source.list"
+        :pair="card.item.pair"
         v-bind="bindCard(card)"
       />
     </div>
@@ -172,8 +173,7 @@ onDeactivated(() => (active.value = false))
 </template>
 
 <style scoped>
-/* the tab fills the height of the window and never scrolls as a whole: a floating card stays inside it (.in-view of
-   style.css) */
+/* the tab fills the height of the window and never scrolls as a whole: a floating card stays inside it */
 .spare-view {
   position: relative;
   container: spare-view / size;
@@ -224,16 +224,32 @@ p {
   line-height: 1.3;
 }
 /* floating cards, above the frames of the windows: an empty box in the corner of the sub-tab. The place and the order
-   of each card are computed (floatingCards.ts), its width is fixed */
+   of each card are computed (floatingCards.ts) */
 .item-cards {
   position: absolute;
   z-index: 5;
   top: 0;
   left: 0;
 }
+/* two cards of 304 px, less when the room beside the row is smaller: the window of the other list. Where they would be
+   narrower than 250 px, the second one goes under the first one (ComparedCards) */
 .item-card {
+  --pair-height: 100cqh;
   position: absolute;
-  width: 300px;
+  width: min(618px, 40cqw + 12px);
+}
+.item-card.better {
+  width: min(618px, 60cqw - 5px);
+}
+@container spare-view (width < 1245px) {
+  .item-card.spare {
+    width: 320px;
+  }
+}
+@container spare-view (width < 860px) {
+  .item-card.better {
+    width: 320px;
+  }
 }
 .item-card:focus {
   outline: none;

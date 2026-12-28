@@ -3419,7 +3419,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except in two cases: [beside a list](#card-beside-a-list-card-beside) and [in the Transfer tab](#card-kept-inside-its-page-in-view) | never |
+| 1. description (`div.card-block.description`) | a top band (`CardPlace`, a `div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except in two cases: [beside a list](#card-beside-a-list-card-beside) and [in the Transfer tab](#card-kept-inside-its-page-in-view) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. tab bar | `CardTabs`, in a `div.card-block.card-tabs` | there are fewer than two tabs |
 | 4. open tab | the panel of the open tab, see [Tabs of the item card](#tabs-of-the-item-card) | there is no tab |
@@ -3483,7 +3483,6 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
-| `SpareView`, cards of the hovered rows | the same as `FavouritesView` |
 
 #### Tabs of the item card
 
@@ -3559,7 +3558,7 @@ The favourite lists keep their height.
 
 #### Card kept inside its page (`.in-view`)
 
-`MoveView`, `FavouritesView` and `SpareView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
+`MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`. The two cards of `SpareView` have their own rule: they [scroll together](#two-cards-side-by-side-itempaircard).
 
 - The root of each view is a size container (`container-type: size`). The `max-height` of the card is `100cqh`. This is the height of the container without its padding. No script computes it. The zoom of the page does not change it.
 - When the blocks are higher than this height, they shrink in this order. Each block has two lowest heights. The smaller one applies:
@@ -3576,6 +3575,78 @@ The favourite lists keep their height.
 - The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
 - The name of the item is in `ItemTooltip`. So it scrolls with the description.
 - `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+
+### Two cards side by side (`ItemPairCard`)
+
+`ItemPairCard` shows two copies of an item side by side, and what differs between them ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)). Only `SpareView` uses it.
+
+```mermaid
+flowchart TD
+  pair["cardPair(copy, other, against)"] --> view["ItemPairCard: dialog, move, buttons"]
+  view --> cards["ComparedCards: the grid of both cards"]
+  cards --> band["CardBand"]
+  cards --> tooltip["ItemTooltip, with compared"]
+  tooltip --> line["ComparedLine"]
+  cards --> rolls["RollsPanel"]
+  view -- "slot tools" --> tools["CardTools"]
+  view -- "slot place" --> place["CardPlace"]
+  view -- "slot lists" --> lists["ItemFavouriteLists"]
+```
+
+`cardPair(copy, other, against)` of `cardPair.ts` compares the copies. `against` is `kept` or `worn`, as in [`SpareValues`](frontend-item-move.md#comparison-of-two-copies-sparevalues). It gives a `CardPair`:
+
+| Field | What it is |
+|---|---|
+| `sides` | the first card, then the second one. Each has its `record`, its `tone` (`worse` or `better`), the keys `title` and `note` of its band, and its `lines` |
+| `lines.gaps` | the lines that differ, by part. `defense` is the defence. `properties-3` is the line 3 of `properties` |
+| `lines.rows` | the row of each line of a list, by part |
+| `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part |
+
+**The words of the bands.** `ROW_SIDES` holds the key of the title, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words.
+
+**The gaps.** They come from `comparedValues` of `spareCopies.ts`: the defence, then the rolls.
+
+- A gap is the absolute difference of two values. The arrow follows the card: ▼ on the first one, ▲ on the second one.
+- `gaps` has one number per roll of the line. A line without any difference is not in `lines.gaps`.
+- `bare` holds the compared values, when the line also counts what the socketed items add.
+- A roll without a line on the card gives no gap. The backend compares no copy with a missing roll.
+- `ComparedLine` draws the line. The arrow is hidden from a screen reader, which reads `tip.gap.worse` ("5 less") or `tip.gap.better` ("5 more").
+
+**The alignment.** Both cards share the rows of one grid. No script measures a height.
+
+1. Each part has its own row, down to each line of the description and of the rolls. A part that a card lacks leaves its row empty there.
+2. Every level of a card is a subgrid (`grid-template: subgrid / subgrid`). `ItemTooltip` puts each line in the row of its name.
+3. The description ends above the next block of its card. So both cards have the same bottom.
+
+A level must be a subgrid in both directions. With columns of its own, the browser counts its lines in a column without any width, and the rows get too high.
+
+No row has a name in `-start` or `-end`. CSS gives these names another meaning.
+
+**The lines of a list** (`properties`, `setBonuses`, `socketed`) are matched in their order, as many as possible. Two lines match in one of these cases:
+
+- they show the same roll;
+- they have the same text once their numbers are left out.
+
+A line without a match gets a row of its own. So the next lines stay level.
+
+**`ComparedCards`** holds what a page shares with another one:
+
+| Prop, event or slot | What it is |
+|---|---|
+| `pair` | the `CardPair` |
+| `folded?` | leaves the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
+| `press` | the pointer is down on a band. The page starts the move |
+| slot `tools` | the buttons, in the top right corner |
+| slot `place` | where the copy is, in a root with the class `where`. It has four lines at most |
+| slot `lists` | the favourite lists of the copy |
+
+- Under 510 px of width, the second card goes under the first one. Each card then has its own rows. It is a container query: the component follows its own width.
+- A page limits the height with the variable `--pair-height`. Both cards then scroll together, and their bands stay in view.
+- Each card is a `role="group"`. Its name (`itemCard.compared`) holds the words of its band and the name of the item.
+
+**`ItemPairCard`** is a `role="dialog"` with the name `itemCard.pair`. It takes what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. It moves with [`useDraggableCard`](#floating-card-moved-by-its-band-usedraggablecard).
+
+An `ItemTooltip` without `compared` has neither the class `aligned`, nor a row, nor a gap. A test compares its page with the former one.
 
 ### Rolls of an item (`RollsList`)
 
@@ -3906,7 +3977,7 @@ The cards of each page:
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail`, `CollectionReferenceCard` | a found entry of the collection; a missing unique or set item |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
-| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemCardColumn` | the copy of a row |
+| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemPairCard` | the two copies of a row |
 
 **What the page gives** (`CardsPage`):
 
@@ -4066,7 +4137,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 |---|---|---|---|---|
 | `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` | `.spare-view` |
 | `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` | `Shown` |
-| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the row hovered, found by its `data-key` |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the rows of the window hovered |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` | `.entry` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` | `.entry` |
 | `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view | left out, for the same reason |
@@ -4079,7 +4150,7 @@ The item that `describe` gives:
 | `MoveView` | an entry of the buffer | the entry as it is now |
 | `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
 | `FavouritesView` | a search result | the record received at the hover, always the same |
-| `SpareView` | a row | its copy as the last reading gives it |
+| `SpareView` | a row | its two copies as the last reading gives them (`cardPair`). The `id` is the one of the row, not of a copy |
 
 The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
@@ -4238,7 +4309,7 @@ One rule of `style.css` gives the display font. Nothing else gives it. The rule 
 |---|---|
 | the name of the application | `.app-name` |
 | the title of a window | `.window-title`, `.dialog-title`, the title of a `.title-strip` |
-| the title of a block | `.panel-title`, `.section-title`, `.card-band` |
+| the title of a block | `.panel-title`, `.section-title`, `.card-band`, `.band-title` |
 | the title of a group | the classes of the titles of groups |
 | a tab | `button[role='tab']` |
 | the name that opens a sheet (character, shared stash) | `.sheet-name` |

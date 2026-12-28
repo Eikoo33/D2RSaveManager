@@ -52,6 +52,7 @@ const TITLES = [
   '.section-title',
   '.panel-title',
   '.card-band',
+  '.band-title',
   '.group-title',
   '.subgroup-title',
   '.sub-title',
@@ -103,11 +104,11 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
   })
 })
 
-/** contrast ratio (WCAG 2) of two colours of `:root`, written #rrggbb */
+/** contrast ratio (WCAG 2) of two colours of `:root`, or written here, #rrggbb */
 const contrast = (text: string, background: string) => {
   const [dark, light] = [text, background]
     .map((name) => {
-      const channels = /^#(..)(..)(..)$/.exec(root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
+      const channels = /^#(..)(..)(..)$/.exec(name.startsWith('#') ? name : root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
       const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     })
@@ -141,6 +142,70 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     for (const background of backgrounds) {
       expect(contrast(text, background), background).toBeGreaterThanOrEqual(floor)
     }
+  })
+})
+
+describe('colours of two copies compared', { tags: ['integration'] }, () => {
+  // the highlight of the row whose cards are open, where it is the lightest, over the background of a hovered row
+  const LIT_ROW = '#483a22'
+
+  it.each([
+    ['--worse', '--worse-bg'],
+    ['--ok', '--better-bg'],
+  ])('keep %s readable on its band and its lines, and on the rows, hovered or lit', (text, own) => {
+    for (const background of [own, '--panel-2', '--panel-3', LIT_ROW]) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('are the same in a row, on a band and on a line', () => {
+    for (const [name, worse, better] of [
+      ['SpareValues', 'dt.worse,\n.worse .values', 'dt.better'],
+      ['CardBand', '.worse', '.better'],
+      ['ComparedLine', '.worse', '.better'],
+    ]) {
+      expect(rule(scoped(name), worse), name).toContain('color: var(--worse);')
+      expect(rule(scoped(name), better), name).toContain('color: var(--ok);')
+    }
+  })
+})
+
+describe('two cards side by side', { tags: ['integration'] }, () => {
+  const cards = scoped('ComparedCards')
+
+  // happy-dom computes no layout: the tops themselves were measured in a browser
+  it('share the rows of one grid down to the lines of their texts and of their rolls', () => {
+    expect(rule(cards, '.cards')).toContain('grid-template-rows: var(--rows);')
+    const levels = rule(cards, '.card,\n.description,\n.card :deep(:is(.where, .rolls-panel, .rolls))')
+    expect(levels).toContain('grid-template: subgrid / subgrid;')
+    expect(rule(tooltip, '.aligned')).toContain('grid-template: subgrid / subgrid;')
+    expect(rule(tooltip, '.aligned :is(.props, .set, .sockets)')).toContain('display: contents;')
+  })
+
+  it('have the same width, and bands of one line', () => {
+    expect(rule(cards, '.cards')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(rule(scoped('CardBand'), '.band')).toContain('white-space: nowrap;')
+  })
+
+  it('have their tools above the bands, which stay in view while the cards scroll', () => {
+    expect(rule(cards, '.band')).toMatch(/position: sticky;[^}]*z-index: 1;[^}]*top: 0;/)
+    expect(rule(cards, '.compared-cards > :deep(.tools)')).toContain('z-index: 2;')
+  })
+
+  it('scroll together, never each one on its own', () => {
+    expect(rule(cards, '.scroll')).toMatch(/max-height: var\(--pair-height, none\);[^}]*overflow-y: auto;/)
+    expect(cards.match(/overflow/g)).toHaveLength(1)
+  })
+
+  it('are one under the other, each with its rows, where they would be too narrow', () => {
+    expect(cards).toMatch(/@container \(width < 510px\) \{\s*\.cards \{\s*display: flex;[^@]*grid-template: var\(--rows\)/)
+    // the band spans every row: without this column, the grid of a single card would put the text beside it
+    expect(rule(cards, '.card > :deep(*)')).toContain('grid-column: 1;')
+    // the widths of the sub-tab under which a card would have less than 250 px beside its row
+    expect(rule(scoped('SpareView'), '.item-card')).toContain('width: min(618px, 40cqw + 12px);')
+    expect(rule(scoped('SpareView'), '.item-card.better')).toContain('width: min(618px, 60cqw - 5px);')
+    expect(scoped('SpareView')).toMatch(/\(width < 1245px\) \{\s*\.item-card\.spare \{\s*width: 320px;/)
+    expect(scoped('SpareView')).toMatch(/\(width < 860px\) \{\s*\.item-card\.better \{\s*width: 320px;/)
   })
 })
 
@@ -545,11 +610,15 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   it.each([
     ['MoveView', 'move-view'],
     ['FavouritesView', 'favourites-view'],
-    ['SpareView', 'spare-view'],
   ])('never makes a card of %s higher than the sub-tab, which never scrolls as a whole', (view, name) => {
     expect(rule(scoped(view), `.${name}`)).toContain(`container: ${name} / size;`)
     expect(template(view)).toMatch(/class="item-card in-view"/)
     expect(rule(css, '.card-column.in-view')).toContain('max-height: 100cqh;')
+  })
+
+  it('never makes the two cards of SpareView higher than the sub-tab', () => {
+    expect(rule(scoped('SpareView'), '.spare-view')).toContain('container: spare-view / size;')
+    expect(rule(scoped('SpareView'), '.item-card')).toContain('--pair-height: 100cqh;')
   })
 
   // stretched between two sides, it would cover the whole sub-tab

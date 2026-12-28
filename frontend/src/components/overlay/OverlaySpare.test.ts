@@ -189,6 +189,8 @@ describe('spare copies in the overlay', () => {
       'Kept',
       '+75 to Attack Rating Lydia · Personal stash',
     ])
+    // without the colours of the two cards of the application
+    expect(ring.find('.spare-values :is(.worse, .better)').exists()).toBe(false)
     // the overlay opens the sheet of no owner
     expect(ring.find('[role="link"]').exists()).toBe(false)
   })

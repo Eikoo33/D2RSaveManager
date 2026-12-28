@@ -152,6 +152,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--error` | `#ff6b5e` | text of an error message; the dot of the band of the overlay while the game does not run |
 | `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge; the dot of the band of the overlay while the game runs |
 | `--warn` / `--warn-border` | `#ffcc66` / `#6b5320` | a warning that does not stop the action, and the border of its badge |
+| `--worse` / `--worse-border` / `--worse-bg` | `#f0b765` / `#c98a35` / `#3a2a12` | the worse of two copies compared: its texts, the frame of its card, the background of its band and of its lines |
+| `--better-border` / `--better-bg` | `#58a05c` / `#16301a` | the better of two copies compared: the frame and the background. Its texts are in `--ok` |
 | `--automatic` / `--automatic-border` | `#9fc7e8` / `#2f4a61` | what the application does by itself, and the border of its badge |
 | `--duplicate` | `#ff9a3c` | something duplicated |
 | `--buffer` | `#4fc3d9` | *(item move)* the move buffer |
@@ -1581,6 +1583,9 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
+| `ItemPairCard` | the two cards of a row of the Spare copies sub-tab, side by side |
+| `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs |
+| `CardPlace` | the owner, the place and the size of an item, above its description |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique, of a runeword or of a piece of a set; the list of the copies, one line each |
@@ -2657,10 +2662,12 @@ In a narrow window, the choice of an owner takes several rows. The gold lines ar
 
 In each sub-tab, hovering an item opens its **floating card** over the windows (`ItemCardColumn`, section 7.9). No column is kept for the cards. Section 10 gives the gestures.
 
-| Width of the sub-tab | Width of a card in Move and in Favourites | Width of a card in Spare copies |
-|---|---|---|
-| more than 1300 px | 300 px | 300 px |
-| 1300 px or less | 268 px | 300 px |
+| Width of the sub-tab | Width of a card in Move and in Favourites |
+|---|---|
+| more than 1300 px | 300 px |
+| 1300 px or less | 268 px |
+
+The Spare copies sub-tab opens [two cards side by side](#two-cards-side-by-side).
 
 A card holds:
 
@@ -3036,11 +3043,48 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 **The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:
 
-- The words "Worn", "This one" and "Kept" are in `--muted`. The values start at the same place, one above the other. So the user compares them at a glance.
+- In the application, the word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. They are the colours of the [two cards](#two-cards-side-by-side) of the row.
+- In the overlay, the words are in `--muted`, and the values of the worse copy in the colour of the text.
+- The values start at the same place, one above the other. So the user compares them at a glance.
 - Only the values that differ show.
 - The better copy is always the last line. Its values are in `--ok`.
 - The owner and the place of the other copy follow its values.
 - Two equal copies have one line: "Kept", then "same values" in `--ok`.
+
+<a id="two-cards-side-by-side"></a>**Two cards side by side** (`ItemPairCard`). Hovering a row opens the cards of its two copies, over the other window. They look like the other floating cards, with a band above each one.
+
+| Part | First card | Second card |
+|---|---|---|
+| tone | amber | green |
+| text of the band and of the highlighted lines | `--worse` | `--ok` |
+| background of the band and of the highlighted lines | `--worse-bg` | `--better-bg` |
+| frame of the band and of the description | `--worse-border` | `--better-border` |
+| gap of a line | "▼ 5" | "▲ 5" |
+
+- **The band** is 31 px high. Its title is the word of the copy in the row, in the display font, 14 px, in capitals. A note is on its right, in 13 px. Both stay on one line. The six dots on its left show that it moves the cards.
+- **The buttons** are at the right end of the top band: fold, pin, ✕. There is one set for both cards.
+- **A highlighted line** has rounded corners of 4 px. The gap follows its text, in bold. The colour is never alone: the arrow and the band say the same thing.
+- **The rolls and the favourite lists** keep the gold frame of the other cards.
+
+**Alignment.** The two cards have the same top, the same width and the same bottom. Each part starts at the same height on both: the band, the owner, the place, the picture, the name, the base, each line, the favourite lists, the rolls and each roll. A part that is longer or present on one card only leaves an empty space on the other. The rule does not hold for cards one under the other.
+
+**Width.** The cards never cover the row that opens them.
+
+| Window of the row | Width of the pair | Cards one under the other, 320 px wide |
+|---|---|---|
+| spare copies | the room on the left of the row, 618 px at most | in a sub-tab narrower than 1245 px |
+| better than what is worn | the room on the right of the row, 618 px at most | in a sub-tab narrower than 860 px |
+
+A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep 250 px or more for each card.
+
+**Height.** A pair is never higher than the sub-tab. Beyond that, both cards scroll together. Their bands and their buttons stay in view.
+
+**Contrast.** The lowest ratio of each text is over 4.5:1:
+
+| Text | On its band and its lines | On a row | On a hovered row | On the row of the open cards |
+|---|---|---|---|---|
+| `--worse` | 7.68 | 9.62 | 8.78 | 6.13 |
+| `--ok` | 8.40 | 10.19 | 9.30 | 6.49 |
 
 **The result of "Put all in the buffer"** (`SpareOutcome`) is a block with a square `--ok-border` line, 13.5 px, above the foot. It has one line per outcome:
 
