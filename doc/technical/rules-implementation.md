@@ -1629,7 +1629,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `selected_skill::SkillOptions` | what the user tells about a skill. `shape` is its shape. `holy_shield` tells whether Holy Shield is active. The default has neither |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
-| `shapes::shape_bonuses` | what the chosen shape gives. When the choice is not possible, the first possible shape counts |
+| `shapes::shape_bonuses` | what the chosen shape gives. When the choice is not possible, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
 | `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
@@ -1677,7 +1677,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`. It is a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
-| the tests of `shapes.rs` | `src/statistics/shapes.rs` | Fire Claws in each shape and without a choice, the skills of one shape, the possible shapes |
+| the tests of `shapes.rs` | `src/statistics/shapes.rs` | every class skill that asks for a shape, with and without it, Fire Claws in each shape and without a choice, the skills of one shape, Shock Wave, the possible shapes |
 | the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
 
 #### Smite and the kicks

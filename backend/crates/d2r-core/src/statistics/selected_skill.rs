@@ -244,6 +244,8 @@ fn selected_skill(
     let bonuses = attacker.bonuses(choice);
     let level = attacker.level_of(&bonuses.levels, skill_id)?;
     let skill_use = skills.skill_use(skill_id)?;
+    // no value without the shape that the skill asks for, whatever the skill
+    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
     let items = attacker.items();
     let caster = Caster::of(&bonuses, &items);
     if let Some(lasting) = lasting {
@@ -279,7 +281,6 @@ fn selected_skill(
             .filter(|damages| !damages.is_empty())
             .map(SelectedSkill::Spell);
     }
-    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
     let numbers = &skills.skill_effects(skill_id)?.numbers;
     let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
     // an empty formula adds nothing

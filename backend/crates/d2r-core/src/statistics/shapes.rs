@@ -163,17 +163,7 @@ mod tests {
     /// The attack rating and the damages of the skill `name` of `druid` in the shape `shape`, the
     /// same in both kinds of game; `None` without a value.
     fn shown(druid: &Character, name: &str, shape: Option<Shape>) -> Option<(i64, Vec<Bounds>)> {
-        let choice = AuraChoice::default();
-        let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
-            let set = WeaponSet::First;
-            let options = SkillOptions {
-                shape,
-                ..SkillOptions::default()
-            };
-            character_selected_skill(kind, druid, set, &choice, id(name), options)
-        });
-        assert_eq!(expansion, warlock);
-        let Some(SelectedSkill::Hits(hits)) = warlock else {
+        let Some(SelectedSkill::Hits(hits)) = selected(druid, name, shape) else {
             return None;
         };
         let hit = &hits.weapons[0];
@@ -207,6 +197,81 @@ mod tests {
                 .map(String::as_str)
                 .collect();
             assert_eq!(states, Shape::ALL.map(Shape::state).into(), "{kind:?}");
+        }
+    }
+
+    /// What `druid` gets from the skill `name` in the shape `shape`, the same in both kinds of game.
+    fn selected(druid: &Character, name: &str, shape: Option<Shape>) -> Option<SelectedSkill> {
+        let choice = AuraChoice::default();
+        let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
+            let set = WeaponSet::First;
+            let options = SkillOptions {
+                shape,
+                ..SkillOptions::default()
+            };
+            character_selected_skill(kind, druid, set, &choice, id(name), options)
+        });
+        assert_eq!(expansion, warlock);
+        warlock
+    }
+
+    /// Every skill of a class that asks for a shape, with what it gives without a shape, with the
+    /// werewolf and with the werebear. The calculation of Hunger is not known.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_a_shape_has_a_value_only_with_the_skill_of_this_shape() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let skills = SkillsAndClasses::game(kind);
+            let ids = (0..8).flat_map(|class_id| skills.class_skill_ids(class_id));
+            let asks = |id: &i32| {
+                let skill_use = skills.skill_use(*id);
+                skill_use.is_some_and(|skill_use| !skill_use.states.is_empty())
+            };
+            let asking: BTreeSet<i32> = ids.filter(asks).collect();
+            let gives = |name: &str| {
+                let shapes: [&[(&str, u8)]; 3] = [&[], &[("Wearwolf", 1)], &[("Wearbear", 1)]];
+                shapes.map(|shape| {
+                    let druid = druid(&[&[(name, 1)], shape].concat(), &[]);
+                    match selected(&druid, name, None) {
+                        Some(SelectedSkill::Hits(_)) => "hits",
+                        Some(SelectedSkill::Spell(_)) => "spell",
+                        _ => "nothing",
+                    }
+                })
+            };
+            let expected = [
+                ("Feral Rage", ["nothing", "hits", "nothing"]),
+                ("Maul", ["nothing", "nothing", "hits"]),
+                ("Rabies", ["nothing", "hits", "nothing"]),
+                ("Fire Claws", ["nothing", "hits", "hits"]),
+                ("Hunger", ["nothing", "nothing", "nothing"]),
+                ("Shock Wave", ["nothing", "nothing", "spell"]),
+                ("Fury", ["nothing", "hits", "nothing"]),
+            ];
+            assert_eq!(asking, expected.map(|(name, _)| id(name)).into());
+            for (name, given) in expected {
+                assert_eq!(gives(name), given, "{kind:?}, {name}");
+            }
+        }
+    }
+
+    /// Shock Wave, level 5: 10 + 4 × 3 and 20 + 4 × 3. The percent of damage of the werebear raises
+    /// the hits, not the damage of a spell.
+    #[tag(unit)]
+    #[test]
+    fn the_shape_that_a_spell_asks_for_does_not_change_its_damage() {
+        let of = |bear, shape| {
+            let points = [("Shock Wave", 5), ("Wearwolf", 1), ("Wearbear", bear)];
+            let shown = selected(&druid(&points, &[]), "Shock Wave", shape);
+            let Some(SelectedSkill::Spell(damages)) = shown else {
+                panic!("{shown:?}");
+            };
+            let bounds = damages.iter().map(|damage| (damage.min, damage.max));
+            bounds.collect::<Vec<_>>()
+        };
+        for shape in [None, Some(Werewolf), Some(Werebear)] {
+            assert_eq!(of(1, shape), [(22, 32)]);
+            assert_eq!(of(20, shape), [(22, 32)]);
         }
     }
 
@@ -259,6 +324,7 @@ mod tests {
             ("Fury", &[Werewolf]),
             ("Rabies", &[Werewolf]),
             ("Maul", &[Werebear]),
+            ("Shock Wave", &[Werebear]),
             ("Tornado", &[]),
         ] {
             assert_eq!(possible(&both, name), expected, "{name}");

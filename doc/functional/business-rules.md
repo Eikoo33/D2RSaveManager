@@ -4581,7 +4581,9 @@ The application calculates what the character screen shows for a selected skill.
 flowchart TD
     A["Selected skill"] --> B{"Calculation of descdam known?"}
     B -->|no| N["No value"]
-    B -->|yes| K{"Calculation 10, 15 or 16?"}
+    B -->|yes| H{"Does it ask for a shape<br/>that the character does not have?"}
+    H -->|yes| N
+    H -->|no| K{"Calculation 10, 15 or 16?"}
     K -->|yes| M["Smite or a kick:<br/>see its own diagram"]
     K -->|no| L{"Calculation 8, 9 or 27?"}
     L -->|yes| P["Spell that lasts:<br/>its damage per second"]
@@ -4591,9 +4593,7 @@ flowchart TD
     Q -->|no| V{"Do the tables give<br/>its own damage?"}
     V -->|"no: Thorns, Enhanced Entropy"| N
     V -->|yes| S["Spell: its own damage alone"]
-    C -->|no| H{"Does it ask for a shape<br/>that the character does not have?"}
-    H -->|yes| N
-    H -->|no| W{"Weapon of an accepted type?"}
+    C -->|no| W{"Weapon of an accepted type?"}
     W -->|no| U["The skill cannot be used"]
     W -->|yes| E{"Is descatt filled?"}
     E -->|yes| R["Attack rating"]
@@ -4977,7 +4977,7 @@ All the rules of this section are to check in the game:
 
 #### Skills of a shape
 
-Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul asks for the shape of the werebear. Fire Claws works in both shapes.
+Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul and Shock Wave ask for the shape of the werebear. Fire Claws and Hunger work in both shapes. Hunger [has no value](#skills-without-a-value).
 
 `State1` and `State2` of `skills.txt` name the states in which the skill works. The application reads two of them: `wolf` for the werewolf and `bear` for the werebear. The skill that gives a shape has the same name in its `aurastate`.
 
@@ -4988,7 +4988,7 @@ Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul asks for the
 
 - The shape has its own line in the detail.
 - A character without the skill of the shape has no value for these skills.
-- Shock Wave also asks for the werebear. It is a spell. The application gives its damage even without the skill of the shape.
+- Shock Wave is a spell. It asks for its shape like the others. The percent of damage of the werebear does not raise its damage. The [other percents of damage](#percent-of-the-element-of-a-spell), such as the one of Might, do not raise a physical spell either.
 - A shape is possible for a skill when the skill accepts it and the character has the skill of this shape.
 - Fire Claws asks for Feral Rage and Maul. These two skills ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes.
 - The values depend on the shape. The save does not tell which one is used. So the user chooses the shape.
