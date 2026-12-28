@@ -521,7 +521,8 @@ mod tests {
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
-    use crate::statistics::auras::AuraChoice;
+    use crate::statistics::advanced::AdvancedLine;
+    use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind};
     use crate::statistics::passive_chances::character_passive_chances;
     use crate::statistics::passive_lines::character_passive_lines;
@@ -928,23 +929,30 @@ mod tests {
         }
     }
 
-    /// The statistic of a line, its value, its text and its parts.
-    type SpeedLine<'a> = (&'static str, i64, &'a str, Vec<(&'static str, i64)>);
-
     /// The lines of the speeds of `values`.
-    fn speeds(values: &WithSkills) -> Vec<SpeedLine<'_>> {
-        let lines = values.advanced.iter();
-        let lines = lines.filter(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
-        let part = |part: &Contribution| match part.source {
-            Source::Skill { skill_id, .. } => (names([skill_id])[0], part.value),
-            _ => ("another source", part.value),
-        };
+    fn speeds(values: WithSkills) -> Vec<AdvancedLine> {
+        let mut lines = values.advanced;
+        lines.retain(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
         lines
-            .map(|line| {
-                let parts = line.detail.iter().map(part).collect();
-                (line.stat, line.value, line.text.as_str(), parts)
-            })
-            .collect()
+    }
+
+    /// The line of the statistic `stat`, of text `text`, whose `parts` are those of skills of level 1.
+    fn line(stat: &'static str, text: &str, parts: &[(&str, i64)]) -> AdvancedLine {
+        let part = |&(name, value): &(&str, i64)| Contribution {
+            source: Source::Skill {
+                skill_id: id(name),
+                level: 1,
+            },
+            value,
+        };
+        AdvancedLine {
+            stat,
+            layer: 0,
+            value: parts.iter().map(|(_, value)| value).sum(),
+            text: text.to_owned(),
+            numbered: true,
+            detail: parts.iter().map(part).collect(),
+        }
     }
 
     /// The speeds of the active skills have their two lines after the others, with the texts of the
@@ -960,40 +968,26 @@ mod tests {
         let points = [("Frenzy", 1), ("Increased Speed", 1)];
         let barbarian = character(BARBARIAN, &points, items);
         for kind in BOTH {
-            assert_eq!(speeds(&values(kind, &barbarian, &["Shout"])), []);
-            let frenzy = values(kind, &barbarian, &["Frenzy"]);
-            let of_frenzy = [
-                ("attackrate", 7, "Attack Speed: +7%", vec![("Frenzy", 7)]),
-                (
-                    "velocitypercent",
-                    47,
-                    "Run/Walk Speed: +47%",
-                    vec![("Frenzy", 47)],
-                ),
-            ];
-            assert_eq!(speeds(&frenzy), of_frenzy);
-            assert!(
-                frenzy
-                    .advanced
-                    .iter()
-                    .all(|line| line.numbered && line.layer == 0)
+            let of = |names: &[&str]| speeds(values(kind, &barbarian, names));
+            assert_eq!(of(&["Shout"]), []);
+            assert_eq!(
+                of(&["Frenzy"]),
+                [
+                    line("attackrate", "Attack Speed: +7%", &[("Frenzy", 7)]),
+                    line("velocitypercent", "Run/Walk Speed: +47%", &[("Frenzy", 47)]),
+                ]
             );
-            let both = values(kind, &barbarian, &["Frenzy", "Quickness"]);
-            let of_both = [
-                (
-                    "attackrate",
-                    28,
-                    "Attack Speed: +28%",
-                    vec![("Frenzy", 7), ("Quickness", 21)],
-                ),
-                (
-                    "velocitypercent",
-                    70,
-                    "Run/Walk Speed: +70%",
-                    vec![("Frenzy", 47), ("Quickness", 23)],
-                ),
+            let [attack, movement] = [
+                [("Frenzy", 7), ("Quickness", 21)],
+                [("Frenzy", 47), ("Quickness", 23)],
             ];
-            assert_eq!(speeds(&both), of_both);
+            assert_eq!(
+                of(&["Frenzy", "Quickness"]),
+                [
+                    line("attackrate", "Attack Speed: +28%", &attack),
+                    line("velocitypercent", "Run/Walk Speed: +70%", &movement),
+                ]
+            );
         }
     }
 
@@ -1546,6 +1540,35 @@ mod tests {
             );
         }
         assert_ne!(of(1, vec![shield()]), of(20, vec![shield()]));
+    }
+
+    /// An active aura and an active skill that is not a shape count for a selected skill beside its
+    /// shape. Another active skill does not make Holy Shield count for Smite.
+    #[tag(unit)]
+    #[test]
+    fn the_other_active_bonuses_stay_beside_those_of_a_selected_skill() {
+        let options = SkillOptions::default();
+        // Might, level 5, of an item
+        let might = worn("rin", RING, &[(151, id("Might"), 5)]);
+        let points = [("Fury", 1), ("Wearwolf", 4)];
+        let druid = character(DRUID, &points, vec![worn("hax", RIGHT, &[]), might]);
+        let fury = |others: &[(AuraOrigin, i32)]| {
+            let choice = AuraChoice {
+                others: others.iter().copied().collect(),
+                ..choice(&["Wearwolf"])
+            };
+            let set = WeaponSet::First;
+            BOTH.map(|kind| {
+                character_selected_skill(kind, &druid, set, &choice, id("Fury"), options)
+            })
+        };
+        assert_ne!(fury(&[(AuraOrigin::Item, id("Might"))]), fury(&[]));
+
+        let orders = worn("rin", RING, &[(OTHER_SKILL, id("Battle Orders"), 5)]);
+        let points = [("Smite", 5), ("Holy Shield", 5)];
+        let paladin = character(PALADIN, &points, vec![worn("buc", LEFT, &[]), orders]);
+        let smite = |timed: &[&str]| hits(&paladin, "Smite", timed, options);
+        assert_eq!(smite(&["Battle Orders"]), smite(&[]));
     }
 
     /// Neither Battle Command itself nor a skill of level 0 gets a level.
