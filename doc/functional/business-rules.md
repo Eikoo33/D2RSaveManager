@@ -6003,7 +6003,7 @@ What is left out:
 
 | Statistic | Auras | Why |
 |---|---|---|
-| `velocitypercent`, `attackrate`, the speeds | Vigor, Fanaticism | the sheet shows the speeds of the items. These are other statistics |
+| `velocitypercent`, `attackrate`, the speeds | Vigor, Fanaticism | the application does not count these auras in the [speeds of the active skills](#speeds-of-the-active-skills). They are not the speeds of the items either |
 | `hitpoints`, the life of each pulse | Prayer, Cleansing, Meditation | it is not a number of the sheet |
 | `thorns_percent`, the damage returned in percent | Thorns | the sheet has no value for it |
 | `skill_concentration`, the chance of an attack that cannot be interrupted | Concentration | the sheet has no value for it |
@@ -6340,7 +6340,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 - **Values of the skill.** They are calculated with the set that gives the level. This includes the levels of the other skills that a formula reads. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
 - **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
 - **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. These percents are not in the formulas of the two skills. The application takes those of the set shown. To check in the game.
-- **Battle Command.** It is active when one set gives it. It then adds its level to the skills of both sets.
+- **Battle Command.** It is active when one set gives it. It then adds 1 to the level of the skills of both sets.
 - **Mercenary.** The same rule gives the level of the skills that reach it.
 
 #### What each skill with a duration gives
