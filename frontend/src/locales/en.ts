@@ -919,12 +919,9 @@ const messages = {
   'group.cursor': 'Cursor',
   'group.other': 'Other',
 
-  // auras that count in the values with the skills of a character
-  'auras.own': 'Active aura of the character',
-  'auras.none': 'None',
+  // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Other auras',
   'auras.mercenary': 'mercenary',
-  'auras.skill': 'skill',
   'auras.otherSet': 'This aura comes from weapon set {set}. Show this set to choose it.',
 
   // statistics of a wearer (character sheet)
@@ -964,6 +961,7 @@ const messages = {
   'stats.damage.fire': 'Fire damage',
   'stats.damage.cold': 'Cold damage',
   'stats.damage.lightning': 'Lightning damage',
+  'stats.damage.magic': 'Magic damage',
   'stats.damage.range': '{min}–{max}',
   'stats.damage.poisonLength': 'Poison damage ({seconds} s)',
   'stats.source.base': 'Base',
@@ -974,6 +972,8 @@ const messages = {
   'stats.source.skill': '{name} (level {level})',
   'stats.source.passiveAura': '{name}, passive bonus ({points} base points)',
   'stats.source.passiveAuraOne': '{name}, passive bonus ({points} base point)',
+  'stats.source.synergy': '{name}, synergy ({points} base points)',
+  'stats.source.synergyOne': '{name}, synergy ({points} base point)',
   'stats.source.aura.own': '{name} (level {level}, character)',
   'stats.source.aura.item': '{name} (level {level}, item)',
   'stats.source.aura.mercenary': '{name} (level {level}, mercenary)',
@@ -988,6 +988,7 @@ const messages = {
   'stats.source.enhanced.cold': '% to Cold Skill Damage',
   'stats.source.enhanced.lightning': '% to Lightning Skill Damage',
   'stats.source.enhanced.poison': '% to Poison Skill Damage',
+  'stats.source.enhanced.magic': '% to Magic Skill Damage',
   'stats.source.min': 'Min',
   'stats.source.max': 'Max',
   'stats.source.rounding': 'Rounding',

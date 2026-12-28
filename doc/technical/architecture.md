@@ -278,8 +278,11 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
-                    auraChoice(), chooseOwnAura(), switchAura(). countedAuras() and aurasParameter() give the auras
+                    auraChoice(), switchAura(). countedAuras() and aurasParameter() give the auras
                     that count, as a set then as a text. Used by AuraChoice
+  skillChoice.ts    skills of the two buttons, shape and Holy Shield chosen for a character, remembered in the browser:
+                    skillChoice(), chooseSkill(), chooseShape(), switchHolyShield(), backToSavedSkills()
+  storedChoice.ts   reads and writes these two choices in the browser, per game mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -2378,7 +2381,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: each aura of the items and of the mercenary, on or off. Used by CharacterDetail |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | `character-sheet/skills/` | Skills tab: the three trees with the name of each skill, the skills from items |
 | Skills and Quests tabs | `SkillArrows` | `character-sheet/skills/` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |

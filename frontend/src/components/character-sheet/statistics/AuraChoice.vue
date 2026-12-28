@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { AuraOption, AuraSource, GameMode } from '../../../api'
-import { auraChoice, chooseOwnAura, chosenAuras, countedAuras, switchAura } from '../../../auraChoice'
+import { auraChoice, chosenAuras, countedAuras, switchAura } from '../../../auraChoice'
 import { SLOTS } from '../../../dollSlots'
 import { formatNumber, locale, t } from '../../../i18n'
 
 /**
- * Choice of the auras that count in the values with the skills of a character: a radio button per own aura, one active
- * at most, and a box per aura from elsewhere (its items, its mercenary, the items of its mercenary). The browser
- * remembers the choice (`auraChoice.ts`). A line tells where the aura comes from, then in parentheses who carries it
- * and, for an item, its place. An aura that the weapon set shown does not give is greyed and keeps its tick.
- * Nothing drawn without an aura.
+ * Choice of the auras that count in the values with the skills of a character: a box per aura of its items, of its
+ * mercenary and of the items of its mercenary. The aura of the character itself is not there: it is the one of its
+ * right button. The browser remembers the choice (`auraChoice.ts`). A line tells where the aura comes from, then in
+ * parentheses who carries it and, for an item, its place. An aura that the weapon set shown does not give is greyed
+ * and keeps its tick. Nothing drawn without an aura.
  */
 const props = defineProps<{
   options: AuraOption[]
@@ -46,19 +46,10 @@ watch(
   { immediate: true },
 )
 
-function choose(key: string | null) {
-  chooseOwnAura(props.mode, props.characterId, key)
-  writes.value++
-}
 function switchTo(key: string, event: Event) {
   switchAura(props.mode, props.characterId, key, (event.target as HTMLInputElement).checked)
   writes.value++
 }
-
-/** the radio buttons of a block are a group of their own */
-const group = useId()
-const own = computed(() => props.options.filter((o) => o.origin === 'own'))
-const others = computed(() => props.options.filter((o) => o.origin !== 'own'))
 
 const SETS = ['I', 'II']
 /** a text of the equipment inside a line: its first letter only is lowered, the number of a weapon set keeps its own */
@@ -85,9 +76,8 @@ const place = (slot: number, ofCharacter: boolean): string[] => {
 /** item that gives an aura: its name, then who wears it and where */
 const item = ({ name, slot }: AuraSource, carrier: string | undefined, ofCharacter: boolean) =>
   `${name} (${[carrier, ...(slot === null ? [] : place(slot, ofCharacter))].join(', ')})`
-/** where an aura comes from: a skill, the mercenary or items, each with who carries it */
+/** where an aura comes from: the mercenary or items, each with who carries it */
 const source = (o: AuraOption): string => {
-  if (o.origin === 'own') return `${t('auras.skill')} (${props.characterName})`
   if (o.origin === 'mercenary') return `${t('auras.mercenary')} (${props.mercenaryName})`
   const ofCharacter = o.origin === 'item'
   const carrier = ofCharacter ? props.characterName : props.mercenaryName
@@ -96,67 +86,40 @@ const source = (o: AuraOption): string => {
 </script>
 
 <template>
-  <div v-if="options.length" class="aura-choice">
-    <fieldset v-if="own.length">
-      <legend>{{ t('auras.own') }}</legend>
-      <label>
-        <input
-          type="radio"
-          :name="group"
-          :checked="!own.some((o) => counted.has(o.key))"
-          @change="choose(null)"
-        />
-        {{ t('auras.none') }}
-      </label>
-      <label v-for="o in own" :key="o.key">
-        <input type="radio" :name="group" :checked="counted.has(o.key)" @change="choose(o.key)" />
-        <span
-          >{{ o.name
-          }}<span class="muted"> · <span class="level">{{ level(o) }}</span> · {{ source(o) }}</span></span
-        >
-      </label>
-    </fieldset>
-    <fieldset v-if="others.length">
-      <legend>{{ t('auras.others') }}</legend>
-      <label
-        v-for="o in others"
-        :key="o.key"
-        :class="{ away: away(o) }"
-        :title="away(o) ? t('auras.otherSet', { set: SETS[1 - weaponSet] }) : undefined"
+  <fieldset v-if="options.length" class="aura-choice">
+    <legend>{{ t('auras.others') }}</legend>
+    <label
+      v-for="o in options"
+      :key="o.key"
+      :class="{ away: away(o) }"
+      :title="away(o) ? t('auras.otherSet', { set: SETS[1 - weaponSet] }) : undefined"
+    >
+      <input
+        type="checkbox"
+        :checked="counted.has(o.key)"
+        :disabled="away(o)"
+        @change="switchTo(o.key, $event)"
+      />
+      <span
+        >{{ o.name
+        }}<span class="muted">
+          · <span class="level" :class="{ 'from-item': o.origin !== 'mercenary' }">{{ level(o) }}</span> ·
+          {{ source(o) }}</span
+        ></span
       >
-        <input
-          type="checkbox"
-          :checked="counted.has(o.key)"
-          :disabled="away(o)"
-          @change="switchTo(o.key, $event)"
-        />
-        <span
-          >{{ o.name
-          }}<span class="muted">
-            · <span class="level" :class="{ 'from-item': o.origin !== 'mercenary' }">{{ level(o) }}</span> ·
-            {{ source(o) }}</span
-          ></span
-        >
-      </label>
-    </fieldset>
-  </div>
+    </label>
+  </fieldset>
 </template>
 
 <style scoped>
 .aura-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: 12.5px;
-}
-fieldset {
   min-width: 0;
-  margin: 0;
+  margin: 10px 0 0;
   padding: 0;
   border: 0;
+  font-size: 12.5px;
 }
-/* title of a part, like the header of a table of statistics */
+/* title, like the header of a table of statistics */
 legend {
   padding: 0 4px 2px;
   font-size: 11px;

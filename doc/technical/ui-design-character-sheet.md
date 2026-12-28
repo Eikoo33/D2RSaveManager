@@ -276,7 +276,7 @@ This bar is a line between the tab bar and the body. It takes the whole width of
 |---|---|---|
 | Overview | "Archive to…" or "Move to…" (`MoveMenu`), then the filter: 220 px, 160 px at least | the choice of the weapon set |
 | Character | the level and the experience | the choice of the weapon set |
-| Mercenary | nothing | the choice of the weapon set, when there is an aura to choose |
+| Mercenary | nothing | the choice of the weapon set, when an aura can act on the mercenary |
 | Skills | the help sentence, on two lines when it is too long | the choice of the weapon set |
 
 The other tabs have no bar. The bar is also absent when it has nothing to show.
@@ -718,20 +718,15 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 `AuraChoice`. A compact block for the box of the main statistics. It is under the tables, on the Character and Mercenary tabs. The user chooses there the auras that count in the values with the skills. When the choice changes, the former values stay until the new ones are there. So the sheet does not flicker.
 
-The block is 10 px under the tables. It has **two parts**, 8 px apart, in this order:
+The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there. It is the skill of its right button.
 
-| Part | Its choices | Why |
-|---|---|---|
-| "Active aura of the character" / « Aura active du personnage » | radio buttons, "None" / « Aucune » first | a character has one active aura at a time |
-| "Other auras" / « Autres auras » | checkboxes | these auras act together |
-
-- The parts have no frame, because the block goes inside a box that has one.
-- The title of a part is 11 px, in `--muted`, like the headers of the tables of statistics.
-- A part without an aura is absent. Without any aura, the whole block is absent.
+- The block has no frame, because it goes inside a box that has one.
+- Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
+- Without any aura, the block is absent.
 
 **One line per aura**, 12.5 px, like the statistics:
 
-- the radio button or the checkbox, 14 px, gold `accent-color`;
+- the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
 - its level, in `--blue` when an item gives the aura, otherwise in `--muted`;
 - its origin, in `--muted`. It names what gives the aura. The parentheses then give who carries it and the place of the item.
@@ -741,7 +736,7 @@ The parts are separated by " · ", in `--muted`.
 Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
-- A long line wraps under the name, not under the radio button or the checkbox.
+- A long line wraps under the name, not under the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 

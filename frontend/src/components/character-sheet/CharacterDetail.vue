@@ -15,12 +15,14 @@ import {
   type MercenaryStats,
   type OccupiedCells,
   type QuestAct,
+  type SheetChoice,
   type SkillTrees,
 } from '../../api'
 import { isMule, toastError } from '../../store'
 import { formatDate, t } from '../../i18n'
 import { moveCharacters } from '../../dialogs'
 import { auraChoice, chosenAuras } from '../../auraChoice'
+import { skillChoice } from '../../skillChoice'
 import AuraChoice from './statistics/AuraChoice.vue'
 import ItemCardColumn from '../common/item-card/ItemCardColumn.vue'
 import type { Wearer } from '../common/item-card/ItemTooltip.vue'
@@ -101,7 +103,7 @@ const experience = ref<CharacterExperience | null>(null)
 const quests = ref<QuestAct[]>([])
 /** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
-/** auras that can count in the values with the skills, chosen under the main statistics */
+/** auras of the items and of the mercenary that can count, chosen under the main statistics */
 const auras = ref<AuraOption[]>([])
 /** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
@@ -140,14 +142,14 @@ if (!readOnly) {
   followFavourites()
 }
 
-/** game mode of the character, for its choice of auras; no kind only for an unreadable save, which has no aura */
+/** game mode of the character, for the choices remembered; no kind only for an unreadable save, which has none */
 const mode = computed<GameMode>(() => ({
   gameKind: props.character.gameKind!,
   hardcore: props.character.hardcore,
 }))
-/** sheet of the character, with the values that the auras `asked` give: the one of the backup copy or of the saves */
-const read = (folder: string, name: string, asked?: string) =>
-  readOnly ? api.backupCharacter(props.backupDay!, folder, name, asked) : api.character(folder, name, asked)
+/** sheet of the character, with the values that `choice` gives: the one of the backup copy or of the saves */
+const read = (folder: string, name: string, choice: SheetChoice) =>
+  readOnly ? api.backupCharacter(props.backupDay!, folder, name, choice) : api.character(folder, name, choice)
 
 /** what the tabs show of a character; no statistics as long as it has not been read */
 type SheetContent = Omit<CharacterSheet, 'character' | 'stats'> & { stats: CharacterStats | null }
@@ -186,13 +188,14 @@ let lastReading = 0
 let countedAuras: string | null = null
 
 /**
- * reads the sheet with the auras `asked`. The auras of the character are only known once it is read: without `asked`,
- * the answer counts the default choice, and another choice remembered for the character asks for a second answer, the
- * only one shown
+ * reads the sheet with the auras `asked` and the skills remembered for the buttons. The auras to choose from are only
+ * known once it is read: without `asked`, the answer counts the default choice, and another choice remembered for the
+ * character asks for a second answer, the only one shown
  */
 async function load(asked?: string) {
   const reading = ++lastReading
   const { id, folder, name } = props.character
+  const skillsChosen = skillChoice(mode.value, id)
   if (id !== shownId) {
     // nothing of the former character stays under the name of this one
     holdCards()
@@ -201,10 +204,10 @@ async function load(asked?: string) {
     loading.value = true
   }
   try {
-    const first = await read(folder, name, asked)
+    const first = await read(folder, name, { ...skillsChosen, auras: asked })
     const wanted = chosenAuras(first.auras, auraChoice(mode.value, id))
     const again = reading === lastReading && wanted !== (asked ?? chosenAuras(first.auras))
-    const res = again ? await read(folder, name, wanted) : first
+    const res = again ? await read(folder, name, { ...skillsChosen, auras: wanted }) : first
     const all = [...res.items, ...res.hiddenItems]
     // even a late answer tells that a picked item has disappeared
     if (!readOnly) prunePicks(id, all)
@@ -249,13 +252,17 @@ const showMercenary = computed(
 )
 
 type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
+/** the aura on the right button of a weapon set is the active aura of the character: it acts on its mercenary too */
+const hasOwnAura = computed(() =>
+  stats.value?.skillButtons.some((set) => set?.usable.some((skill) => skill.aura && skill.id === set.right.skillId)),
+)
 /** tabs that depend on the weapon set shown */
 const weaponSetTabs = computed<Tab[]>(() => [
   'overview',
   'character',
   'skills',
   // the auras of the character depend on its weapons, and act on its mercenary
-  ...(auras.value.length ? ['mercenary' as const] : []),
+  ...(auras.value.length || hasOwnAura.value ? ['mercenary' as const] : []),
 ])
 /** chosen tab: the overview when the sheet opens and on each change of character (not remembered) */
 const tab = ref<Tab>('overview')
