@@ -420,7 +420,7 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 38 screenshots weigh about 48 MB as Edge writes them, and 11.5 MB as palette PNG.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 40 screenshots weigh about 13 MB as palette PNG. As Edge writes them, they would weigh about four times more.
    - Convert each file with the Node library `sharp`:
      ```js
      await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
