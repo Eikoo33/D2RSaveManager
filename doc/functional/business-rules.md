@@ -1462,7 +1462,7 @@ A save does not hold the damage of a weapon. So the saves cannot confirm the rul
 
 | Order | Group | Condition | Source |
 |---|---|---|---|
-| 1 | the own bonuses of the item | by number of pieces, from 2. Exception: Civerb's Ward, below | `aprop1a` to `aprop5b` and `add func` of `setitems.txt` |
+| 1 | the own bonuses of the item | by number of pieces, from 2. Exceptions: Civerb's Ward, Civerb's Cudgel and Trang-Oul's Claws, below | `aprop1a` to `aprop5b` and `add func` of `setitems.txt` |
 | 2 | the partial bonuses of the set | by number of pieces, from 2 to 5 | `PCode2a` to `PCode5b` of `sets.txt` |
 | 3 | the bonuses of the full set | every piece | `FCode1` to `FCode8` of `sets.txt` |
 
@@ -1482,16 +1482,14 @@ The own bonuses of Civerb's Ward each need a given piece. They make one group, w
 
 The application writes the words around the name of the piece. They are not a text of the game.
 
-The order of the pieces is a hypothesis: the Icon for the first bonus, then the Cudgel for the second one. See [Own set bonuses of a set item](#own-set-bonuses-of-a-set-item).
+The Icon gives the first bonus. The Cudgel gives the second one. This order is checked in the game. See [Own set bonuses of a set item](#own-set-bonuses-of-a-set-item).
 
-Two set items have own bonuses in the tables, but an empty `add func`. By the rule of the wearer, these bonuses never come. So the description leaves them out. It does not count them among the properties that cannot be described.
+Civerb's Cudgel and Trang-Oul's Claws have own bonuses that always count. See [The two items without a list](#own-set-bonuses-without-a-list). The description shows these bonuses among the ordinary properties of the item. They follow the same rules as the other property lines. They make no group of set bonuses.
 
-| Item | Bonus left out |
-|---|---|
-| Civerb's Cudgel | maximum damage per level (`dmg/lvl`) |
-| Trang-Oul's Claws | +25 % to poison skill damage (`extra-pois`) |
-
-The game may give these bonuses at all times. To check in the game.
+| Item | English line | French line |
+|---|---|---|
+| Civerb's Cudgel | `+1 to Maximum Damage Per Level` | `+1 aux dégâts max. par niveau` |
+| Trang-Oul's Claws | `+25% to Poison Skill Damage` | `+25% aux dégâts de Poison` |
 
 **Agreement with the owned items.** The reference saves hold 45 unique and set items with a property outside the reading of the lines. The comparison puts the values of the copy in place of the ranges:
 

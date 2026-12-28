@@ -80,6 +80,15 @@ pub struct SetItemDef {
     pub own_bonuses: Vec<(u8, Property)>,
 }
 
+impl SetItemDef {
+    /// Its own set bonuses that always count, saved with its ordinary stats: all of them without
+    /// `add func`, none otherwise.
+    pub(crate) fn permanent_bonuses(&self) -> impl Iterator<Item = &Property> {
+        let bonuses = self.own_bonuses.iter().filter(|_| self.add_func == 0);
+        bonuses.map(|(_, bonus)| bonus)
+    }
+}
+
 /// What an own set bonus of a set item needs to count.
 #[derive(Debug, PartialEq)]
 pub(crate) enum OwnBonusCondition<'a> {

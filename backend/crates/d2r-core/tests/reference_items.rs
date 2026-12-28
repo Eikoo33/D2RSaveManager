@@ -108,7 +108,7 @@ fn every_unique_and_set_item_of_the_catalogue_is_described() {
             GameKind::Expansion,
             Count {
                 items: 512,
-                lines: 2808,
+                lines: 2810,
                 ranged: 673,
                 sockets: 25,
                 ethereal: 4,
@@ -125,7 +125,7 @@ fn every_unique_and_set_item_of_the_catalogue_is_described() {
             GameKind::Warlock,
             Count {
                 items: 544,
-                lines: 3008,
+                lines: 3010,
                 ranged: 787,
                 sockets: 26,
                 ethereal: 4,
@@ -153,7 +153,7 @@ fn every_unique_and_set_item_of_the_tables_is_described() {
             GameKind::Expansion,
             Count {
                 items: 526,
-                lines: 2853,
+                lines: 2855,
                 ranged: 673,
                 sockets: 25,
                 ethereal: 4,
@@ -170,7 +170,7 @@ fn every_unique_and_set_item_of_the_tables_is_described() {
             GameKind::Warlock,
             Count {
                 items: 564,
-                lines: 3065,
+                lines: 3067,
                 ranged: 793,
                 sockets: 26,
                 ethereal: 4,
@@ -190,19 +190,65 @@ fn every_unique_and_set_item_of_the_tables_is_described() {
 }
 
 #[test]
-fn two_set_items_have_bonuses_that_never_come() {
-    // their lists have no `add func`: Civerb's Cudgel and Trang-Oul's Claws
+fn the_two_set_items_without_a_list_show_their_own_bonuses_among_their_properties() {
     for kind in GameKind::ALL {
         let describer = ItemDescriber::game(kind);
         let set_items = describer.uniques_and_sets.set_items().into_iter();
-        let never: Vec<i32> = set_items
-            .filter(|row| {
-                let item = describer.describe_reference(&format!("set:{}", row.id), En);
-                let own = item.is_ok_and(|item| item.set_bonuses.iter().any(|bonus| bonus.own));
-                !own && !row.own_bonuses.is_empty()
-            })
+        let without_a_list: Vec<i32> = set_items
+            .filter(|row| row.add_func == 0 && !row.own_bonuses.is_empty())
             .map(|row| row.id)
             .collect();
-        assert_eq!(never, [2, 88], "{kind:?}");
+        assert_eq!(without_a_list, [2, 88], "{kind:?}");
+
+        let lines = |key: &str, language| -> Vec<String> {
+            let item = describer
+                .describe_reference(key, language)
+                .expect("its row");
+            assert!(item.set_bonuses.iter().all(|bonus| !bonus.own), "{key}");
+            assert_eq!(item.undescribed, 0, "{key}");
+            item.properties.into_iter().map(|line| line.text).collect()
+        };
+        // Civerb's Cudgel: its maximum damage per level
+        assert_eq!(
+            lines("set:2", En),
+            [
+                "+(17-23) to Maximum Damage",
+                "+1 to Maximum Damage Per Level",
+                "+75 to Attack Rating",
+            ],
+            "{kind:?}"
+        );
+        assert_eq!(
+            lines("set:2", Fr),
+            [
+                "+(17-23) aux dégâts max.",
+                "+1 aux dégâts max. par niveau",
+                "+75 au score d’attaque",
+            ],
+            "{kind:?}"
+        );
+        // Trang-Oul's Claws: their damage of the poison skills
+        assert_eq!(
+            lines("set:88", En),
+            [
+                "+2 to Curses (Necromancer Only)",
+                "+20% Faster Cast Rate",
+                "+25% to Poison Skill Damage",
+                "+30 Defense",
+                "Cold Resist +30%",
+            ],
+            "{kind:?}"
+        );
+        assert_eq!(
+            lines("set:88", Fr),
+            [
+                "+2 en malédictions (Nécromancien uniquement)",
+                "Vitesse de sort très rapide\u{a0}: +20%",
+                "+25% aux dégâts de Poison",
+                "+30 à la défense",
+                "Résistance au Froid\u{a0}: +30%",
+            ],
+            "{kind:?}"
+        );
     }
 }
