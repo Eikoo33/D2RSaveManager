@@ -1,10 +1,10 @@
 ---
 id: TASK-219
 title: 'Character sheet: the statistics given by the skills in the advanced statistics'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T20:26:36Z'
+updated_date: '2026-12-28T21:10:08Z'
 labels:
   - backend
   - frontend
@@ -23,20 +23,20 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Advanced statistics block shows the statistics that the skills of the character give, each with its value at the level of the skill (Dodge of an Amazon: its chance to dodge a melee attack)
-- [ ] #2 Each such line names the skill it comes from, in the detail or on the line
-- [ ] #3 business-rules.md gives the rule and its source for each statistic added
-- [ ] #4 The values agree with a capture of the game for a reference save
-- [ ] #5 One line gives the chance of critical strike and one the chance to pierce, the skill and the items together, and their detail shows where the numbers come from
+- [x] #1 The Advanced statistics block shows the statistics that the skills of the character give, each with its value at the level of the skill (Dodge of an Amazon: its chance to dodge a melee attack)
+- [x] #2 Each such line names the skill it comes from, in the detail or on the line
+- [x] #3 business-rules.md gives the rule and its source for each statistic added
+- [x] #4 One line gives the chance of critical strike and one the chance to pierce, the skill and the items together, and their detail shows where the numbers come from
+- [x] #5 The values to compare with the game are listed in TASK-233
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -48,9 +48,9 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | 2 | 2 | frontend-developer | Group Passive skills in the Advanced statistics block | `b1f02212` | 4414 tests (unit 644, component 2756, integration 1014), coverage 100 %, build green | done |
 | 2 | 2b | rust-developer | One reader of the numbered columns of a table (Groma finding) | `f4a03429` | verify without mutants green, 3931 tests (unit 3136, integration 742, golden 53); 10 mutants of the diff, 0 missed | done |
 | 3 | 3a | rust-developer | Grouped chances of critical strike and of pierce, by successive rolls: `stats.passiveChances`, contract, golden files, rules | `6e18e614` | checked by the developer: gates green, 37 mutants, 0 missed; runner after 3c | done |
-| 3 | 3b | frontend-developer | The two lines with their detail in the group Passive skills | | | in progress |
-| 3 | 3c | rust-developer | main merged (TASK-234), one critical line per weapon with two masteries, items' Deadly Strike kept beside a line of thrown weapons | `52ab8800` (merge) | | in progress |
-| 4 | 4 | orchestrator, doc-reviewer | Documents, PDF, Groma, merge | | | in progress |
+| 3 | 3b | frontend-developer | The two lines with their detail in the group Passive skills | `8c3ea604` | 4428 tests (unit 644, component 2769, integration 1015), coverage 100 %, build green | done |
+| 3 | 3c | rust-developer | main merged (TASK-234), one critical line per weapon with two masteries, items' Deadly Strike kept beside a line of thrown weapons | `0b39de80` / `445b2c51` | verify without mutants green, 3969 tests (unit 3167, integration 749, golden 53); 7 mutants, 0 missed | done |
+| 4 | 4 | orchestrator, doc-reviewer | Documents, PDF, Groma, merge | `94dfd7c1` / `591346a0` | doc_links 0 problem, Groma 31 findings, 31 accepted | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -101,4 +101,17 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | 2026-12-28 | Two weapons of different masteries: one line of critical strike per weapon, each with its own mastery. A hit uses one weapon. To check in the game | user |
 | 2026-12-28 | With Throwing Mastery alone, the Deadly Strike of the items stays in the group of the items: it also counts for a melee hit | user |
 | 2026-12-28 | Deadly Strike and pierce of two weapons are added, as in the advanced statistics today. `itemstatcost.txt` marks them `damagerelated`: the game may count one weapon only. To check in the game | developer, accepted by the orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The criterion on the captures of the game moves to TASK-233 (captures 12 to 16) | user |
+| 2026-12-28 | Groma: passive_chances.rs and its DTO join the existing components | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Advanced statistics block of a character has a group Passive skills. It lists what the passive skills give and no other value shows (Dodge, Increased Speed...). Its first lines group the skills and the items: critical strike by successive rolls, critical strike of the thrown weapons, pierce. Their detail shows where the numbers come from. New API fields: stats.passiveSkills and stats.passiveChances.
+
+Merge commit 591346a0, ships in 1.10. Checks on the merged code: 3969 Rust tests, 4428 front-end tests, coverage 100 %, build green, no mutant missed on the diffs. No value is confirmed by a capture of the game yet: they are in TASK-233. The guide has no new screenshot: those of the sheet are retaken with TASK-231.
+<!-- SECTION:FINAL_SUMMARY:END -->
