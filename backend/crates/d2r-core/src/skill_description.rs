@@ -3,7 +3,7 @@
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::skill_effects::formula;
+use crate::skill_effects::texts_with_formulas;
 
 /// Number of the lines of a description (`descline1`, `descline2`…).
 const LINE_COUNT: usize = 6;
@@ -19,12 +19,8 @@ pub struct DescriptionLine {
 
 /// The lines of row `row` of `skilldesc.txt`, in the order of the columns.
 pub(crate) fn description_lines(table: &TxtTable, row: usize) -> Vec<DescriptionLine> {
-    (1..=LINE_COUNT)
-        .map(|number| DescriptionLine {
-            text_key: table.get(row, &format!("desctexta{number}")).to_owned(),
-            formula: formula(table, row, &format!("desccalca{number}")),
-        })
-        .filter(|line| !line.text_key.is_empty())
+    texts_with_formulas(table, row, "desctexta", "desccalca", LINE_COUNT)
+        .map(|(text_key, formula)| DescriptionLine { text_key, formula })
         .collect()
 }
 
