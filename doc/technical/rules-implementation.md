@@ -1895,6 +1895,8 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 | `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
 | `d2r-app` `PassiveChance::new` | the chance of the API, its sources named. Served as `CharacterStats.passiveChances`, one list per weapon set |
 
+- `character_passive_chances` reads the weapons with `damage::held_weapons`, the right hand first. It keeps the masteries of each weapon by their `passiveitype`. The same masteries in both hands give one line.
+- Only a `CriticalStrike` or a `Pierce` takes the line of the items away. A `ThrownCriticalStrike` does not.
 - The computation only uses integers. `chance` keeps the product of the failed chances and the matching power of 100.
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.

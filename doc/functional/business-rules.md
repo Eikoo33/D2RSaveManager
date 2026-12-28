@@ -5746,13 +5746,13 @@ Examples, with the items of each weapon set:
 
 A passive skill and an item can give the same chance. The application then shows one line for the character, with one weapon set. This line replaces those of the skills and that of the items.
 
-These rules are a choice of the application. No table gives them. **To check in the game**: the successive rolls, the sum of the pierce, and the masteries of two weapons.
+These rules are a choice of the application. No table gives them. **To check in the game**: the successive rolls, the sum of the pierce, and the lines of two weapons.
 
 **The lines.** Their order is that of the table. Both kinds of game have the same rules.
 
 | Line | When it exists | Text of the game |
 |---|---|---|
-| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit` | "75% Chance of Critical Strike" |
+| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons of different masteries [have one each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
 | critical strike of a thrown weapon | a skill gives `passive_mastery_throw_crit` (Throwing Mastery) | the same text |
 | pierce | a skill gives `skill_pierce` | "98% Chance to Pierce" |
 
@@ -5762,7 +5762,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 | Line | Roll 1 | Roll 2 | Roll 3 |
 |---|---|---|---|
-| critical strike | Critical Strike (`passive_critical_strike`) | the masteries and Levitate (`passive_mastery_melee_crit`) | Deadly Strike of the items (`item_deadlystrike`) |
+| critical strike | Critical Strike (`passive_critical_strike`) | the mastery of the weapon, or Levitate (`passive_mastery_melee_crit`) | Deadly Strike of the items (`item_deadlystrike`) |
 | critical strike of a thrown weapon | Critical Strike (`passive_critical_strike`) | Throwing Mastery (`passive_mastery_throw_crit`) | Deadly Strike of the items (`item_deadlystrike`) |
 | pierce | the skills (`skill_pierce`) and the items (`item_pierce`) | none | none |
 
@@ -5791,17 +5791,36 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 | Line | What leaves the sheet |
 |---|---|
-| critical strike, thrown weapon or not | the line Deadly Strike of the advanced statistics |
+| critical strike | the line Deadly Strike of the advanced statistics |
+| critical strike of a thrown weapon | nothing |
 | pierce | the line Piercing Attack of the advanced statistics |
 
 - Without such a skill, the line of the items stays in the advanced statistics. Example: Qarom, a Paladin, keeps his Deadly Strike of 15 %.
-- With Throwing Mastery alone, the Deadly Strike of the items is only in the line of the thrown weapon.
+- With Throwing Mastery alone, the line Deadly Strike of the items stays. The line of the thrown weapon counts this chance too. But the chance also acts on the hits in the hand, and no other line shows it.
 - The mercenary has no such line. The advanced statistics keep the lines of its items.
 
-**Two weapons, to check:**
+###### Two weapons and critical strike
 
-- The masteries of two weapons make one roll. A sword and an axe add the chances of Blade Mastery and of Axe Mastery. A hit uses one weapon, so the game may count one mastery at a time. The line can then be too high.
-- The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. `itemstatcost.txt` marks both statistics with `damagerelated`. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
+A hit uses one weapon. So the masteries of two weapons never add up. This is to check in the game.
+
+| Weapons in the hands | Lines of critical strike |
+|---|---|
+| two weapons of different masteries, such as a sword and an axe | one per weapon: the right hand, then the left hand |
+| two weapons of the same mastery, such as two swords | one |
+| one weapon with a mastery, the other without | one, that of the mastery |
+| two weapons without a mastery | one with Critical Strike, none without it |
+| two weapons that can be thrown | the rows above for the hand, and one line for the throws. Throwing Mastery is a single skill |
+
+Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items.
+
+Example: a Barbarian holds a sword in the right hand and an axe in the left hand. His items give 20 % of Deadly Strike.
+
+| Weapon | Mastery | Computation | Line |
+|---|---|---|---|
+| sword | Blade Mastery 6: 19 % | 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 | 35 % |
+| axe | Axe Mastery 12: 25 % | 25 %, then 20 % of the 75 % left: 40. The parts are 25 and 15 | 40 % |
+
+- **To check.** The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. `itemstatcost.txt` marks both statistics with `damagerelated`. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
 
 #### What the passive skills do not change
 

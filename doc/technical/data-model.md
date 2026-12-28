@@ -406,7 +406,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `base` | the values of the save, without the items |
 | `equipped` | two values with the active items ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
-| `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. The lines `item_deadlystrike` and `item_pierce` are not there when a chance of `passiveChances` counts them. Both lists are empty when the save cannot be read. See `AdvancedStatLine` |
+| `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. The line `item_deadlystrike` is not there when `passiveChances` holds a `criticalStrike`. The line `item_pierce` is not there when it holds a `pierce`. Both lists are empty when the save cannot be read. See `AdvancedStatLine` |
 | `passiveChances` | the chances of critical strike and of pierce of the passive skills and of the items, parallel to `equipped`: one list per weapon set. Both lists are empty when the save cannot be read. See `PassiveChance` |
 | `passiveSkills` | what the passive skills give and no other field shows, parallel to `equipped`: one list of skills per weapon set. Both lists are empty when the save cannot be read. See `PassiveSkill` |
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
@@ -606,7 +606,7 @@ A chance that a passive skill of a character gives, with what its items add to i
 
 | Field | Meaning |
 |---|---|
-| `kind` | what the chance is for: a critical strike, a critical strike with a thrown weapon, or a missile that passes through its target. A list holds a kind once at most, in this order |
+| `kind` | what the chance is for: a critical strike, a critical strike with a thrown weapon, or a missile that passes through its target. The kinds are in this order. `criticalStrike` is there twice with two weapons of different masteries: the right hand, then the left hand. The two others are there once at most |
 | `value` | the whole chance, in percent, rounded down |
 | `text` | the text of the game for it, in the item language |
 | `rolls` | the successive rolls, at least one. The pierce has one |

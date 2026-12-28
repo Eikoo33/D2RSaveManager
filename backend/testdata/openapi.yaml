@@ -2467,12 +2467,12 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
         advanced:
-          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; the lines item_deadlystrike and item_pierce are not there when a chance of passiveChances counts them; every list empty when no item gives any or when the save could not be read'
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; the line item_deadlystrike is not there when passiveChances holds a criticalStrike, nor the line item_pierce when it holds a pierce; every list empty when no item gives any or when the save could not be read'
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/AdvancedStatLines' }
         passiveChances:
-          description: 'the chances of critical strike and of pierce that the passive skills of the character give, with those of its items (RG-PERS-06), one list per weapon set, parallel to equipped (weapon set I, then II), in the order criticalStrike, thrownCriticalStrike, pierce, each kind once at most; a chance that no skill gives is not there, the line of the items is then in advanced; every list empty when the save could not be read'
+          description: 'the chances of critical strike and of pierce that the passive skills of the character give, with those of its items (RG-PERS-06), one list per weapon set, parallel to equipped (weapon set I, then II), in the order criticalStrike, thrownCriticalStrike, pierce; criticalStrike is there twice with two weapons of different masteries (the weapon of the right hand, then the one of the left hand), the two other kinds once at most; a chance that no skill gives is not there, the line of the items is then in advanced; every list empty when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2550,7 +2550,7 @@ components:
         value: { type: integer, format: int64, minimum: 1, maximum: 100, description: 'the whole chance, in percent, rounded down' }
         text: { type: string, description: 'text of the game for that chance, in the item language' }
         rolls:
-          description: 'the rolls in their order, their values adding up to value: Critical Strike, the masteries, then the Deadly Strike of the items; a roll without a source is not there; the pierce has a single roll, where the skills and the items add up'
+          description: 'the rolls in their order, their values adding up to value: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items; a roll without a source is not there; the pierce has a single roll, where the skills and the items add up'
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/ChanceRoll' }

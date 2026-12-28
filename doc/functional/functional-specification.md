@@ -830,9 +830,10 @@ The interface is a web application, served on the user's machine by the backend,
     - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
-    - A critical strike is made of successive rolls: Critical Strike, the masteries, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
+    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
+    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is to check in the game.
     - The chances to pierce add up, at most 100 %.
-    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
     - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.

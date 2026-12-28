@@ -890,7 +890,7 @@ Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics
 
 - In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
 - In `mercenaryStats`, there is one list.
-- In `stats`, the lines `item_deadlystrike` and `item_pierce` are not there when a chance of [`passiveChances`](#passivechances-of-stats) counts them.
+- In `stats`, two lines can leave the list for a chance of [`passiveChances`](#passivechances-of-stats): `item_deadlystrike` for a `criticalStrike`, and `item_pierce` for a `pierce`. A `thrownCriticalStrike` alone leaves `item_deadlystrike` in the list.
 - A list is empty when the active items give no advanced statistic. Both lists of `stats` are also empty when the save could not be read.
 
 A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
@@ -911,6 +911,7 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 This field gives the chances of critical strike and of pierce that the passive skills of the character give, with those of its items ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
 
 - A list holds one `PassiveChance { kind, value, text, rolls }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
+- `criticalStrike` is there twice when the character holds two weapons of different masteries: the weapon of the right hand, then the one of the left hand. The skill in `sources` tells them apart.
 - `value` is the whole chance, in percent. `text` is the text of the game for it, in the item language.
 - `rolls` holds the successive rolls, `ChanceRoll { chance, value, sources }`:
   - `chance` is the chance of this roll alone. Its `sources` are `SourceLine`s that add up to it;
