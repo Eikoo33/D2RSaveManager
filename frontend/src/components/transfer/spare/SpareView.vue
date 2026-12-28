@@ -1,33 +1,51 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import type { ItemRecord } from '../../../api'
+import { emptyText, followFoundItems, foundItems } from '../../../foundItems'
 import { noSaveInMode } from '../../../gameMode'
 import { useHoverCards } from '../../../hoverCards'
 import { type Key, t } from '../../../i18n'
 import { followBuffer } from '../../../moveBuffer'
-import { followSpareCopies, spareCopies, spareSending, spareTitle, spareToBuffer } from '../../../spareCopies'
+import {
+  followSpareCopies,
+  shownBetter,
+  shownSpare,
+  spareCopies,
+  spareSending,
+  spareTitle,
+  spareToBuffer,
+  toBufferText,
+} from '../../../spareCopies'
 import ItemCardColumn from '../../common/item-card/ItemCardColumn.vue'
 import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
 import SpareRow from './SpareRow.vue'
 
 /**
- * Spare copies sub-tab of the Transfer tab, in two windows as high as the tab, each scrolling inside its frame: the
- * stored copies better than a worn one, and the copies that can be given away, with "Put all in the buffer" in its
- * foot. The hovering of a row opens the floating card of its copy, as in the Favourites sub-tab.
+ * Spare copies sub-tab of the Transfer tab: a search field, then two windows that it filters, as high as the room left,
+ * each scrolling inside its frame. They hold the stored copies better than a worn one, and the copies that can be given
+ * away, with the button that puts those shown in the buffer in its foot. The hovering of a row opens the
+ * floating card of its copy, as in the Favourites sub-tab.
  */
 followSpareCopies()
 followBuffer()
+const q = ref('')
+followFoundItems(() => q.value)
 
 /** rows of the two lists, each with its key: a stored copy can be better than several worn ones */
 const better = computed(() =>
-  (spareCopies.lists?.better ?? []).map(({ worn, stored }) => ({ key: `${worn.id} ${stored.id}`, copy: stored, worn })),
+  shownBetter.value.map(({ worn, stored }) => ({ key: `${worn.id} ${stored.id}`, copy: stored, worn })),
 )
-const spare = computed(() => (spareCopies.lists?.spare ?? []).map((row) => ({ ...row, key: row.copy.id })))
+const spare = computed(() => shownSpare.value.map((row) => ({ ...row, key: row.copy.id })))
 /** what a window without a row says, from the text of its empty list; null when the lists could not be read */
 const lacking = computed(() => {
-  if (spareCopies.lists) return (none: Key) => noSaveInMode.value ?? t(none)
+  const { lists } = spareCopies
+  if (lists) return (list: 'better' | 'spare', none: Key) => noSaveInMode.value ?? emptyText(lists[list], none)
   return spareCopies.error === null ? () => t('loading') : null
 })
+
+const errors = computed(
+  () => new Set([spareCopies.error, foundItems.error].filter((message) => message !== null)),
+)
 
 /** row that was hovered */
 interface Source {
@@ -62,8 +80,8 @@ const {
   anchor: '.entry',
   keep: '.entry',
 })
-// the lists have been read again: each card shows its copy as it is now, and closes when its row is gone
-watch(() => spareCopies.lists, refreshCards)
+// other rows, read again or for another text: a card shows its copy as it is now, and closes when its row is gone
+watch([better, spare], refreshCards)
 // the rows move with the size of the windows, and with a message above them
 const windows = ref<HTMLElement | null>(null)
 const resizes = new ResizeObserver(followRows)
@@ -77,12 +95,19 @@ onDeactivated(() => (active.value = false))
 
 <template>
   <div ref="root" class="spare-view">
-    <p v-if="spareCopies.error" class="load-error error-text">{{ spareCopies.error }}</p>
+    <input
+      v-model="q"
+      type="search"
+      class="search"
+      :placeholder="t('items.search')"
+      :aria-label="t('items.searchLabel')"
+    />
+    <p v-for="error in errors" :key="error" class="load-error error-text">{{ error }}</p>
     <!-- capture: a scroll does not bubble -->
     <div ref="windows" class="layout" @scroll.capture="closeUnpinned">
       <section class="better-column window">
         <h2 class="window-title">{{ t('spare.better') }}</h2>
-        <div class="window-body">
+        <div :key="foundItems.text" class="window-body">
           <ul v-if="better.length">
             <SpareRow
               v-for="{ key, copy, worn } in better"
@@ -95,12 +120,12 @@ onDeactivated(() => (active.value = false))
               @hover="hover({ list: 'better', key })"
             />
           </ul>
-          <p v-else-if="lacking" class="empty muted">{{ lacking('spare.noBetter') }}</p>
+          <p v-else-if="lacking" class="empty muted">{{ lacking('better', 'spare.noBetter') }}</p>
         </div>
       </section>
       <section class="spare-column window">
         <h2 class="window-title">{{ spareTitle() }}</h2>
-        <div class="window-body">
+        <div :key="foundItems.text" class="window-body">
           <ul v-if="spare.length">
             <SpareRow
               v-for="row in spare"
@@ -114,7 +139,7 @@ onDeactivated(() => (active.value = false))
               @hover="hover({ list: 'spare', key: row.key })"
             />
           </ul>
-          <p v-else-if="lacking" class="empty muted">{{ lacking('spare.none') }}</p>
+          <p v-else-if="lacking" class="empty muted">{{ lacking('spare', 'spare.none') }}</p>
         </div>
         <SpareOutcome class="outcome" />
         <div class="window-foot">
@@ -125,7 +150,7 @@ onDeactivated(() => (active.value = false))
             :disabled="spareSending.running || !spare.length"
             @click="spareToBuffer"
           >
-            {{ t(spareSending.running ? 'spare.sending' : 'spare.toBuffer') }}
+            {{ toBufferText() }}
           </button>
         </div>
       </section>
@@ -164,6 +189,12 @@ onDeactivated(() => (active.value = false))
   grid-template-rows: minmax(0, 1fr);
   gap: var(--window-gap);
   padding: var(--window-gap) 12px 12px;
+}
+/* its sides line up with the windows */
+.search {
+  flex: none;
+  width: min(420px, 100% - 24px);
+  margin: 8px 12px 0;
 }
 .load-error {
   flex: none;

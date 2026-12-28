@@ -1923,6 +1923,8 @@ export const api = {
       .join('&')
     return request<ItemPage>('GET', `/api/items?${qs}`)
   },
+  /** `ItemRecord.id` of every copy that `items` finds for the same text, without its pages */
+  itemIds: (q: string) => request<string[]>('GET', `/api/items/ids?q=${enc(q)}`),
   /**
    * URL to download the whole inventory (without search nor filter): the page navigates to it, without fetch, and the
    * backend names the file (Content-Disposition)

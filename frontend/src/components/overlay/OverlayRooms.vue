@@ -6,12 +6,15 @@ import { noSaveInMode } from '../../gameMode'
 import { locale, t } from '../../i18n'
 import { followMuleRooms, type MuleRoom, muleRooms, mules, roomOf, roomsAwaited } from '../../muleRooms'
 import { overlayPanelView as view } from '../../overlayPanelView'
+import { listFilter } from '../../overlaySearch'
+import { nameFilter } from '../../searchText'
 import { store } from '../../store'
 import OverlayRoomRow from './OverlayRoomRow.vue'
 
 /**
  * Free room of the mules, in the overlay: the choice of a size, then the mules of every folder. The ones that take an
- * item of this size come first, the most room first. A mule shows as soon as its sheet is read.
+ * item of this size come first, the most room first. A mule shows as soon as its sheet is read. The text of the field
+ * keeps the mules whose name holds it.
  */
 followMuleRooms()
 
@@ -27,6 +30,10 @@ const rows = computed(() =>
     })
     .sort((a, b) => b.n - a.n || byName(a.mule, b.mule)),
 )
+const shown = computed(() => {
+  const isNamed = nameFilter(listFilter())
+  return rows.value.filter(({ mule }) => isNamed(mule.name))
+})
 
 const errors = computed(
   () => new Set([muleRooms.error, store.offline ? t('offline') : null].filter((message) => message !== null)),
@@ -34,7 +41,7 @@ const errors = computed(
 /** what stands above the rows, beside the names of the two grids */
 const help = computed(() => {
   if (roomsAwaited.value) return t('loading')
-  // a mule that could not be read may have the room
+  // a mule that could not be read may have the room, and so may one that the text leaves out
   return rows.value.every(({ n }) => n === 0) ? t('chars.spaceNone', { size: view.size }) : t('overlay.roomHelp')
 })
 </script>
@@ -58,15 +65,16 @@ const help = computed(() => {
     </button>
   </div>
   <p v-for="error in errors" :key="error" class="error-text">{{ error }}</p>
-  <div v-if="roomsAwaited || rows.length" class="heads">
+  <div v-if="roomsAwaited || shown.length" class="heads">
     <span>{{ help }}</span>
     <span>{{ t('layout.inventory') }}</span>
     <span>{{ t('layout.stash') }}</span>
   </div>
+  <p v-else-if="rows.length" class="empty">{{ t('chars.noMatch') }}</p>
   <p v-else-if="muleRooms.characters" class="empty">{{ noSaveInMode ?? t('overlay.noMule') }}</p>
-  <!-- each size starts from its top -->
-  <ul :key="view.size" class="rows">
-    <OverlayRoomRow v-for="{ mule, room } in rows" :key="mule.id" :mule="mule" :room="room" :size="view.size" />
+  <!-- each size, and each text, starts from its top -->
+  <ul :key="`${view.size} ${listFilter()}`" class="rows">
+    <OverlayRoomRow v-for="{ mule, room } in shown" :key="mule.id" :mule="mule" :room="room" :size="view.size" />
   </ul>
 </template>
 

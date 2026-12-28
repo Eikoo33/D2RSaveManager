@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { emptyText, foundItems } from '../../foundItems'
 import { t, tCount } from '../../i18n'
 import { changeBuffer, moveBuffer, readBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
-import { spareSending, spareTitle, spareToBuffer } from '../../spareCopies'
+import { shownSpare, spareSending, spareTitle, spareToBuffer, toBufferText } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
 import SpareValues from '../common/item-list/SpareValues.vue'
@@ -11,7 +12,7 @@ import OverlaySpareList from './OverlaySpareList.vue'
 
 /**
  * Part "Spare copies" of the view Mules: the copies that can be given away, under their title and the button that puts
- * them all in the buffer. The page has no toast: a refusal is above the rows.
+ * the ones shown in the buffer. The page has no toast: a refusal is above the rows.
  */
 // a card or the application can change the buffer, which the buttons of the rows show
 const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
@@ -20,16 +21,17 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
 <template>
   <OverlaySpareList v-slot="{ lists }" :help="t('spare.help')" :errors="errors">
     <SpareOutcome class="outcome" />
-    <template v-if="lists.spare.length">
+    <template v-if="shownSpare.length">
       <div class="head">
         <h2 class="section-title">{{ spareTitle() }}</h2>
         <button type="button" class="put-all" :disabled="spareSending.running" @click="spareToBuffer">
-          {{ t(spareSending.running ? 'spare.sending' : 'spare.toBuffer') }}
+          {{ toBufferText() }}
         </button>
       </div>
-      <ul class="rows spare-rows">
+      <!-- the rows of another text start from their top -->
+      <ul :key="foundItems.text" class="rows spare-rows">
         <OverlayListRow
-          v-for="{ copy, kept, cells } in lists.spare"
+          v-for="{ copy, kept, cells } in shownSpare"
           :key="copy.id"
           :item="copy.item"
           :copies="[copy]"
@@ -42,7 +44,7 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
         </OverlayListRow>
       </ul>
     </template>
-    <p v-else class="empty">{{ t('spare.none') }}</p>
+    <p v-else class="empty">{{ emptyText(lists.spare, 'spare.none') }}</p>
   </OverlaySpareList>
 </template>
 

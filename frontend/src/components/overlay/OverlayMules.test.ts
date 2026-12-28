@@ -10,6 +10,7 @@ import {
   type ItemRecord,
   type Status,
 } from '../../api'
+import { page } from '../../favourites.fixture'
 import { muleRooms } from '../../muleRooms'
 import { overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
@@ -95,6 +96,9 @@ beforeEach(() => {
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   Object.assign(overlayPanelView, { tab: 'search', mulesPart: 'room', size: '2×3' })
   sheets = { '/MuleOne': ONE_LEFT, '/MuleNone': NARROW, 'Old/MuleTwo': TWO_LEFT }
+  // the search behind the view follows the text too
+  vi.spyOn(api, 'items').mockResolvedValue({ ...page([]), entries: [] })
+  vi.spyOn(api, 'catalogue').mockResolvedValue([])
   vi.spyOn(api, 'characters').mockResolvedValue([
     character('Eikar'),
     character('MuleNone'),
@@ -241,6 +245,39 @@ describe('free room of the mules', () => {
       'Inventaire',
       'Coffre personnel',
     ])
+  })
+})
+
+describe('filter of the mules', () => {
+  const filter = async (w: VueWrapper, text: string) => {
+    await w.get('input').setValue(text)
+    await flushPromises()
+  }
+
+  it('keeps those whose name holds the text, at once and without a request', async () => {
+    const itemIds = vi.spyOn(api, 'itemIds')
+    const w = await open()
+    await filter(w, 'two')
+    expect(names(w)).toEqual(['MuleTwo'])
+    await filter(w, 'NONE')
+    expect(names(w)).toEqual(['MuleNone'])
+    // the other mules may have the room
+    expect(help(w)).toBe('Most room first. Green: where it fits')
+    await click(w, 'button[aria-label="Clear the search"]')
+    expect(names(w)).toEqual(['MuleTwo', 'MuleOne', 'MuleNone'])
+    expect(itemIds).not.toHaveBeenCalled()
+  })
+
+  it('says that no character matches, not that there is no mule', async () => {
+    const w = await open()
+    await filter(w, 'zzz')
+    expect(texts(w, '.mules .empty')).toEqual(['No character matches.'])
+    expect(w.find('.heads').exists()).toBe(false)
+  })
+
+  it('is not the text of a command', async () => {
+    overlaySearch.q = '/one'
+    expect(names(await open())).toHaveLength(3)
   })
 })
 

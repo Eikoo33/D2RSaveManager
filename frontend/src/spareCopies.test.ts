@@ -3,15 +3,20 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, ref } from 'vue'
 import { api, type BufferedItem, type BufferView, type SpareItems, type Status } from './api'
+import { foundItems } from './foundItems'
 import { moveBuffer } from './moveBuffer'
 import { BEST_RING, copy, LOW_RING, OLD_CREST, SPARE, STORED, WORN } from './spare.fixture'
 import {
   differentValues,
   followSpareCopies,
   outcomeLines,
+  shownBetter,
+  shownSpare,
   spareCopies,
   spareSending,
+  spareTitle,
   spareToBuffer,
+  toBufferText,
 } from './spareCopies'
 import { store } from './store'
 
@@ -29,6 +34,7 @@ beforeEach(() => {
   store.revision++
   Object.assign(spareCopies, { lists: null, error: null })
   Object.assign(spareSending, { running: false, outcome: null })
+  Object.assign(foundItems, { text: '', ids: null, awaited: false, error: null })
   Object.assign(moveBuffer, { entries: [], unverified: [], notices: [], loadError: null })
   vi.spyOn(api, 'spare').mockResolvedValue(SPARE)
 })
@@ -168,6 +174,60 @@ describe('reading of the spare copies', () => {
     await flushPromises()
     expect(spareCopies.error).toBeNull()
     expect(api.spare).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('filter of the spare copies', () => {
+  const filter = (...ids: string[]) => Object.assign(foundItems, { text: 'x', ids: new Set(ids) })
+
+  it('keeps the copies found: the spare one, and the stored one of a better pair, not the other of the two', () => {
+    expect([shownSpare.value, shownBetter.value]).toEqual([[], []])
+    spareCopies.lists = SPARE
+    expect([shownSpare.value, shownBetter.value]).toEqual([SPARE.spare, SPARE.better])
+    filter(LOW_RING.id, WORN.id)
+    expect([shownSpare.value, shownBetter.value]).toEqual([[SPARE.spare[1]], []])
+    filter(BEST_RING.id, STORED.id)
+    expect([shownSpare.value, shownBetter.value]).toEqual([[], SPARE.better])
+  })
+
+  it('gives the title the cells of the rows shown', () => {
+    spareCopies.lists = SPARE
+    expect(spareTitle()).toBe('Spare copies: 5 cells to free')
+    filter(LOW_RING.id)
+    expect(spareTitle()).toBe('Spare copies: 1 cell to free')
+    filter()
+    expect(spareTitle()).toBe('Spare copies')
+  })
+
+  it('gives the button the number of rows that it sends', async () => {
+    spareCopies.lists = SPARE
+    expect(toBufferText()).toBe('Put all in the buffer')
+    filter(OLD_CREST.id, LOW_RING.id)
+    expect(toBufferText()).toBe('Put these 2 in the buffer')
+    filter(LOW_RING.id)
+    expect(toBufferText()).toBe('Put 1 copy in the buffer')
+    store.status = { ...store.status!, language: 'fr' }
+    expect(toBufferText()).toBe('Mettre 1 exemplaire dans le tampon')
+    filter(OLD_CREST.id, LOW_RING.id)
+    expect(toBufferText()).toBe('Mettre ces 2 dans le tampon')
+    // nothing to send: the button is disabled or hidden
+    filter()
+    expect(toBufferText()).toBe('Tout mettre dans le tampon')
+    spareSending.running = true
+    expect(toBufferText()).toBe('Mise dans le tampon…')
+  })
+
+  it('sends the rows shown at the click alone, even when the filter changes meanwhile', async () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((id) => ({ copy: copy({ id }), kept: STORED, cells: 4 }))
+    spareCopies.lists = { ...EMPTY, spare: [a, b, c] }
+    filter('a', 'c')
+    const add = vi.spyOn(api, 'addToBuffer').mockImplementation(async (id) => {
+      filter('b')
+      return buffer(id)
+    })
+    await spareToBuffer()
+    expect(add.mock.calls).toEqual([['a'], ['c']])
+    expect(outcomeLines(spareSending.outcome!).map(({ text }) => text)).toEqual(['2 items put in the buffer.'])
   })
 })
 

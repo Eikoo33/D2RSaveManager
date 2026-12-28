@@ -270,7 +270,7 @@ frontend/src/
                     the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
-                    filter asks
+                    filter asks. listFilter(): the text that filters the views Mules and Lists
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
   overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked. It also
                     reads the size typed after /room
@@ -337,8 +337,8 @@ frontend/src/
                     what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
                     OverlayRooms
   spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
-                    differentValues(): the values that differ between two copies. spareToBuffer(): puts every spare
-                    copy in the buffer. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    differentValues(): the values that differ between two copies. spareToBuffer(): puts the spare
+                    copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
                     SpareView, OverlaySpareList, OverlaySpare, SpareValues and SpareOutcome
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
@@ -465,7 +465,10 @@ frontend/src/
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
   answerOrder.ts    createAnswerOrder(): tells whether the answer of a reading is older than what is shown. Used by
-                    moveBuffer.ts, favourites.ts and spareCopies.ts
+                    moveBuffer.ts, favourites.ts, spareCopies.ts and foundItems.ts
+  foundItems.ts     items that the text of a field finds, to filter a list. followFoundItems(): asks the backend while the
+                    view shows. isFound(), emptyText(). Used by spareCopies.ts, SpareView, OverlaySpareList, OverlaySpare,
+                    OverlayBetter, OverlayFavourites and OverlayBuffer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when

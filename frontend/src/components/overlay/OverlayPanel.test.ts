@@ -141,6 +141,7 @@ beforeEach(() => {
   vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
   vi.spyOn(api, 'characters').mockResolvedValue([])
   vi.spyOn(api, 'stashes').mockResolvedValue([])
+  vi.spyOn(api, 'itemIds').mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -1967,15 +1968,50 @@ describe('tabs of the panel', () => {
     expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
   })
 
-  it('go back to the search as soon as the text changes', async () => {
+  it('stay when the text changes or is emptied by the cross: the text filters the view', async () => {
     const w = await open()
     await type(w, 'shako')
     await tabs(w)[2].trigger('click')
-    await field(w).setValue('shak')
-    expect(openTab(w)).toEqual(['Search'])
-    await tabs(w)[2].trigger('click')
+    await type(w, 'shak')
+    expect(openTab(w)).toEqual(['Lists'])
     await w.get('button[aria-label="Clear the search"]').trigger('click')
+    expect(openTab(w)).toEqual(['Lists'])
+    expect(field(w).element.value).toBe('')
+    expect(document.activeElement).toBe(field(w).element)
+  })
+
+  it.each(['/', '  /ro'])('go to the search, which lists the commands, as soon as the text is "%s"', async (text) => {
+    const w = await open()
+    await tabs(w)[1].trigger('click')
+    await field(w).setValue(text)
     expect(openTab(w)).toEqual(['Search'])
+    expect(w.get('.results').text()).toContain('/room')
+  })
+
+  it('say in the field what the text filters', async () => {
+    vi.spyOn(api, 'spare').mockResolvedValue({ better: [], spare: [], cells: 0 })
+    const w = await open()
+    const texts = () => [field(w).attributes('placeholder'), field(w).attributes('aria-label')]
+    const partsOf = async (tab: number) => {
+      await tabs(w)[tab].trigger('click')
+      const found: (string | undefined)[][] = []
+      for (const part of w.findAll('.parts button')) {
+        await part.trigger('click')
+        found.push(texts())
+      }
+      return found
+    }
+    const both = (...all: string[]) => all.map((text) => [text, text])
+    expect(texts()).toEqual(['Search an item, a property…', 'Search'])
+    expect(await partsOf(1)).toEqual(
+      both('Filter the mules by name…', 'Filter the spare copies…', 'Filter the better copies…'),
+    )
+    expect(await partsOf(2)).toEqual(both('Filter the favourites…', 'Filter the move buffer…'))
+    store.status = { ...store.status!, language: 'fr' }
+    expect(await partsOf(1)).toEqual(
+      both('Filtrer les mules par nom…', 'Filtrer les exemplaires en trop…', 'Filtrer les meilleurs exemplaires…'),
+    )
+    expect(await partsOf(2)).toEqual(both('Filtrer les favoris…', 'Filtrer le tampon…'))
   })
 
   it('are chosen with the side arrows, Home and End, which leave the keyboard on the tab', async () => {

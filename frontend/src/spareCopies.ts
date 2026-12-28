@@ -1,6 +1,7 @@
-import { onActivated, onDeactivated, onMounted, onUnmounted, reactive, shallowReactive, watch } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, reactive, shallowReactive, watch } from 'vue'
 import { createAnswerOrder } from './answerOrder'
 import { api, type DescribedItem, type ItemRecord, type RolledValue, type SpareItems } from './api'
+import { foundItems, isFound } from './foundItems'
 import { t, tCount, tItem } from './i18n'
 import { bufferEntryOf, isBufferable, showBuffer } from './moveBuffer'
 import { textOf } from './rolls'
@@ -11,9 +12,11 @@ import { store } from './store'
  * (tab Mules) and by the Transfer tab:
  * - `followSpareCopies()`, in the `setup` of the view: reads them while it shows;
  * - `spareCopies`: what is read;
- * - `spareTitle()`: the title of the spare copies, with the cells to free;
+ * - `shownSpare`, `shownBetter`: the rows of both lists that the text of the field finds (`foundItems`);
+ * - `spareTitle()`: the title of the spare copies, with the cells that the rows shown free;
  * - `differentValues(one, other)`: the values to show when two copies are compared;
- * - `spareToBuffer()`: puts every spare copy in the buffer; `spareSending` follows it, `outcomeLines` writes its result.
+ * - `spareToBuffer()`: puts the spare copies shown in the buffer; `toBufferText()` is the text of its button,
+ *   `spareSending` follows it, `outcomeLines` writes its result.
  */
 export const spareCopies = shallowReactive({
   /** null before the first answer. Kept until the next one, as long as the page */
@@ -63,9 +66,14 @@ export function followSpareCopies(): void {
   watch([() => store.revision, () => store.status], readWhenNeeded)
 }
 
+/** the spare copies shown */
+export const shownSpare = computed(() => (spareCopies.lists?.spare ?? []).filter(({ copy }) => isFound(copy.id)))
+/** the pairs shown: the text searches the stored copy, the one of the row */
+export const shownBetter = computed(() => (spareCopies.lists?.better ?? []).filter(({ stored }) => isFound(stored.id)))
+
 /** title of the spare copies: a number only when there are cells to free, a copy worn by a mule takes none */
 export function spareTitle(): string {
-  const cells = spareCopies.lists?.cells
+  const cells = shownSpare.value.reduce((sum, row) => sum + row.cells, 0)
   return cells ? tCount('spare.title', cells, { n: cells }) : t('transfer.tab.spare')
 }
 
@@ -121,13 +129,21 @@ export const spareSending = reactive({ running: false, outcome: null as SpareOut
 const isStillSpare = ({ id, contentHash }: ItemRecord) =>
   spareCopies.lists!.spare.some(({ copy }) => copy.id === id && copy.contentHash === contentHash)
 
-/** puts the spare copies in the buffer, one after the other. A refusal does not stop the next ones */
+/** text of the button that sends them: "all" only when no text filters the rows */
+export function toBufferText(): string {
+  if (spareSending.running) return t('spare.sending')
+  const { length } = shownSpare.value
+  return foundItems.ids && length ? tCount('spare.toBufferShown', length, { n: length }) : t('spare.toBuffer')
+}
+
+/** puts the spare copies shown in the buffer, one after the other. A refusal does not stop the next ones */
 export async function spareToBuffer(): Promise<void> {
   Object.assign(spareSending, { running: true, outcome: null })
   const outcome: SpareOutcome = { added: 0, already: 0, gone: [], refused: new Map() }
   const refuse = (reason: string, name: string) =>
     outcome.refused.set(reason, [...(outcome.refused.get(reason) ?? []), name])
-  for (const { copy } of spareCopies.lists!.spare) {
+  // the rows of the click: the text can change meanwhile
+  for (const { copy } of shownSpare.value) {
     const { name } = copy.item
     if (bufferEntryOf(copy.id)) outcome.already++
     else if (!isStillSpare(copy)) outcome.gone.push(name)

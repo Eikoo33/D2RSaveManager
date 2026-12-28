@@ -2253,10 +2253,18 @@ Moving items between saves, and inside one save.
     | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
     | right | "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer": the copies that can be given away. When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
 
+  - **Search field**, above the two windows. It filters both of them.
+    - The text is searched as in the Items tab ([EF-RECH-02](#ef-rech-02)).
+    - The left window keeps the rows whose stored copy is found. The right window keeps the rows whose spare copy is found.
+    - The filter follows the typing after a short delay. The rows already shown stay until the answer.
+    - The title of the right window counts the cells of the rows shown.
+    - An empty field shows every row.
+    - The field keeps its text when the user goes to another sub-tab.
   - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes in a grid. A copy worn by a mule or by its mercenary takes none, so its row gives no number. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
   - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
   - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
+    - When the search field filters the rows, the button takes the rows shown only. Its text gives their number: "Put these 12 in the buffer" / "Mettre ces 12 dans le tampon". For one row, it is "Put 1 copy in the buffer" / "Mettre 1 exemplaire dans le tampon".
     - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
     - The button is disabled during the action, and while there is no spare copy. During the action, it says "Putting in the buffer…" / "Mise dans le tampon…".
     - A refused copy does not stop the next ones.
@@ -2272,7 +2280,7 @@ Moving items between saves, and inside one save.
     | refused | "Not put in the buffer: {names}. {reason}" / "Pas mis dans le tampon : {names}. {reason}". Each reason has one line |
 
   - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
-  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own message of an empty list or of the first reading. The reason of a failed reading shows once, above the two windows.
+  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own message of an empty list, of a search without a result or of the first reading. The reason of a failed reading or of a failed search shows once, above the two windows.
 
 - <a id="rg-dep-01"></a>**RG-DEP-01** The Horadric Cube stays with its character.
 
@@ -3984,7 +3992,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Place**: the search is the first [tab](#ef-ovl-09) of the overlay. Its field stays above the tabs, whatever tab is open.
-  - **Field**: it takes the keyboard as soon as the overlay opens. A ✕, "Clear the search" / "Vider la recherche", empties it.
+  - **Field**: it searches while the tab "Search" is open. It filters the list shown while another tab is open ([EF-OVL-09](#ef-ovl-09)). It takes the keyboard as soon as the overlay opens. A ✕, "Clear the search" / "Vider la recherche", empties it.
   - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing. A text that starts with "/" is a command, not a search ([EF-OVL-07](#ef-ovl-07)).
   - **Quick filters**, one at a time:
 
@@ -4415,7 +4423,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The list is lost when the setup moves the data to another folder ([RG-INS-02](#rg-ins-02)).
   - A list that cannot be read is empty. The overlay shows no error.
 
-- <a id="ef-ovl-07"></a>**EF-OVL-07** Commands of the overlay. A text that starts with "/" is a command. The panel then lists the commands under the title "Commands" / "Commandes". The quick filters are hidden.
+- <a id="ef-ovl-07"></a>**EF-OVL-07** Commands of the overlay. A text that starts with "/" is a command. It opens the tab "Search", whatever tab is open. The panel then lists the commands under the title "Commands" / "Commandes". The quick filters are hidden.
 
   | Command | Text | Available |
   |---|---|---|
@@ -4495,10 +4503,26 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A click opens a tab. The field keeps the keyboard and its text.
     - The Tab key also reaches the open tab. ← / →, Home and End then open another tab.
     - ↑, ↓ and Enter in the field act in the search only. They do nothing while another tab is open.
-    - A change of the text goes back to the tab "Search". So do the ✕ of the field and a typed command.
+    - A change of the text stays on the open tab. So does the ✕ of the field, which empties it.
+    - A text that starts with "/" opens the tab "Search", which lists the commands ([EF-OVL-07](#ef-ovl-07)).
     - When the user leaves the tab "Search", the [list of the copies](#ef-ovl-04) closes. The cards stay.
     - The open tab is still there when the overlay opens again.
     - The search button of the settings always opens the tab "Search".
+  - <a id="filter-of-the-list-shown"></a>**Filter of the list shown**: in the tabs "Mules" and "Lists", the text of the field filters the part shown.
+
+    | Part | What the text searches | Text of the empty field |
+    |---|---|---|
+    | "Free room" | the name of the mule | "Filter the mules by name…" / "Filtrer les mules par nom…" |
+    | "Spare copies" | the spare copy, as in the Items tab | "Filter the spare copies…" / "Filtrer les exemplaires en trop…" |
+    | "Better than worn" | the stored copy, as in the Items tab | "Filter the better copies…" / "Filtrer les meilleurs exemplaires…" |
+    | "Favourites" | every copy of the item, as in the Items tab. For an item that is no longer in the saves, its name and its base | "Filter the favourites…" / "Filtrer les favoris…" |
+    | "Move buffer" | the item, as in the Items tab | "Filter the move buffer…" / "Filtrer le tampon…" |
+
+    - The text stays when the tab or the part changes. It then filters the new list.
+    - The mules are filtered at each key. The other lists wait for a short pause in the typing. The rows already shown stay until the answer.
+    - The rows of a new text start from the top.
+    - A command filters nothing.
+    - The messages about the items of the buffer always stay.
   - **Two parts of the view Lists**: "Favourites" / "Favoris" and "Move buffer" / "Tampon de déplacement". One part shows at a time. The commands `/fav` and `/buffer` open them too ([EF-OVL-07](#ef-ovl-07)).
   - **Items**: a row shows the image of the item, its name, its base, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
 
@@ -4530,14 +4554,15 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | there is no list | "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application." |
     | the open list has no item | "This list is empty." / "Cette liste est vide." |
+    | the text finds no item of the list or of the buffer | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
     | the buffer has no item | "The buffer is empty. Open the card of an item to put it here." / "Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre." |
-    | the reading fails, or the backend does not answer | the reason, in red. The items already read stay |
+    | the reading or the filter fails, or the backend does not answer | the reason, in red. The items already read stay |
     | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
 
 - <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. It answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
   - **Three parts of the tab "Mules"**: "Free room" / "Place libre", "Spare copies" / "Exemplaires en trop" and "Better than worn" / "Mieux que porté" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
   - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
-  - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included.
+  - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included. The text of the field keeps those whose name holds it ([filter](#filter-of-the-list-shown)).
   - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
   - **Content of a row**:
 
@@ -4563,6 +4588,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the mules are being read for the first time | "Loading…" / "Chargement…". Each mule shows as soon as it is read |
     | at least one mule has room, or a mule cannot be read | "Most room first. Green: where it fits" / "Le plus de place d'abord. En vert : où il tient", above the rows |
     | no mule has room for the size, and all of them are read | "No mule has room for a 2×3 item." / "Aucune mule n’a de place pour un objet 2×3.", above the rows |
+    | the text is in the name of no mule | "No character matches." / "Aucun personnage ne correspond." |
     | no character is a mule | "No character is a mule. The setting “Mule pattern” of the application chooses them by their name." / "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom." |
     | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
     | a mule cannot be read | the reason, in red, in its row. The other mules stay |
@@ -4579,6 +4605,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer". When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
     | "Better than worn" / "Mieux que porté" | the stored copies better than a worn one |
 
+  - **Filter**: the text of the field filters the rows of both parts ([filter](#filter-of-the-list-shown)). The title counts the cells of the rows shown.
   - **Sentence**: each part has its own. It always shows, above the rows.
 
     | Part | Sentence |
@@ -4598,7 +4625,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A line of the item can also count what its socketed items add. The comparison leaves this addition out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
   - **Cells**: a spare copy also gives the cells it takes in a grid, such as "4 cells" / "4 cases". A copy worn by a mule or by its mercenary takes none, so its row gives no number.
   - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
-  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). With a filter, it takes the rows shown only, and its text gives their number. Its result shows above the rows until its ✕ or the next use of the button.
   - **Click on a row**: it opens the [card](#ef-ovl-04) of the copy. A second click closes the card, unless it is pinned.
   - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
   - **Messages**:
@@ -4608,8 +4635,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the lists are being read for the first time | "Loading…" / "Chargement…" |
     | no stored copy is better than a worn one | "No stored copy is better than the one worn." / "Aucun exemplaire rangé n'est meilleur que celui qui est porté." |
     | there is no spare copy | "Nothing to give away: you have no spare copy." / "Rien à donner : vous n'avez aucun exemplaire en trop.". The button "Put all in the buffer" does not show |
+    | the text finds no row | "No item matches the search." / "Aucun objet ne correspond à la recherche." The button does not show |
     | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
-    | the reading fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
+    | the reading or the filter fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
 
 ## 5. Interface: screens
 

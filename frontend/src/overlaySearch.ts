@@ -61,6 +61,12 @@ let requestId = 0
 /** true when a text, without its outer spaces, is a command and not a search */
 export const isCommand = (text: string) => text.startsWith('/')
 
+/** text of the field for a list of another tab, which it filters: a command filters nothing */
+export function listFilter(): string {
+  const q = overlaySearch.q.trim()
+  return isCommand(q) ? '' : q
+}
+
 /**
  * true when a word of a search names something to find. An exclusion (`-word`), alone or as an alternative (`a|-b`),
  * names nearly the whole catalogue

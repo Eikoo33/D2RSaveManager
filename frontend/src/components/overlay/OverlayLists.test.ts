@@ -8,12 +8,14 @@ import {
   type BufferView,
   type CharacterInfo,
   type FavouritesView,
+  type GameMode,
   type ItemRecord,
   type StashInfo,
   type Status,
 } from '../../api'
 import { favourites } from '../../favourites'
-import { entry, GRIP, list, RING, SHAKO, VIEW } from '../../favourites.fixture'
+import { entry, GRIP, list, page, RING, SHAKO, VIEW } from '../../favourites.fixture'
+import { foundItems } from '../../foundItems'
 import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
 import { overlayPanelView } from '../../overlayPanelView'
@@ -74,9 +76,18 @@ async function answerStatus() {
 beforeEach(() => {
   posted = []
   vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
-  store.status = { language: 'en', itemLanguage: 'en', muleRegex: '^Mule' } as Status
+  const gameMode: GameMode = { gameKind: 'rotw', hardcore: false }
+  store.status = {
+    language: 'en',
+    itemLanguage: 'en',
+    muleRegex: '^Mule',
+    gameMode,
+    gameModes: [gameMode],
+  } as Status
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
+  Object.assign(foundItems, { text: '', ids: null, awaited: false, error: null })
+  store.revision++
   Object.assign(overlayPanelView, { tab: 'search', part: 'favourites', list: null })
   Object.assign(favourites, { lists: [], loadError: null })
   Object.assign(moveBuffer, { entries: [], unverified: [], notices: [], loadError: null })
@@ -84,6 +95,9 @@ beforeEach(() => {
   openedCard.value = null
   vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
   vi.spyOn(api, 'buffer').mockResolvedValue(buffer([buffered({})]))
+  // the search behind the view follows the text too
+  vi.spyOn(api, 'items').mockResolvedValue({ ...page([]), entries: [] })
+  vi.spyOn(api, 'catalogue').mockResolvedValue([])
   vi.spyOn(api, 'characters').mockResolvedValue([
     { id: '/Eikar', name: 'Eikar', folder: '', archived: false },
     { id: '/MuleOne', name: 'MuleOne', folder: '', archived: false },
@@ -320,6 +334,87 @@ describe('move buffer in the overlay', () => {
     await answerStatus()
     expect(places(rows(w)[0])).toEqual([['Eikar', 'Inventory']])
     expect(errors(w)).toEqual([])
+  })
+})
+
+describe('filter of the lists', () => {
+  const type = async (w: VueWrapper, text: string) => {
+    vi.useFakeTimers()
+    await w.get('input').setValue(text)
+    await vi.advanceTimersByTimeAsync(220)
+    vi.useRealTimers()
+  }
+
+  it('keeps the favourites with a copy found, and an item gone from the saves by its name or base', async () => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue([SHAKO.copies[1].id])
+    const w = await open('favourites')
+    await type(w, 'demonhide')
+    expect(names(w)).toEqual(['Harlequin Crest', 'Bul-Kathos Wedding Band'])
+    await type(w, 'kathos')
+    expect(names(w)).toEqual(['Harlequin Crest', 'Bul-Kathos Wedding Band'])
+    await type(w, 'shako')
+    expect(names(w)).toEqual(['Harlequin Crest'])
+    // the whole item found keeps its copies
+    expect(places(rows(w)[0])).toHaveLength(2)
+  })
+
+  it('waits for the answer before it filters an item gone from the saves', async () => {
+    let answer = (_: string[]) => {}
+    vi.spyOn(api, 'itemIds').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open('favourites')
+    await type(w, 'shako')
+    expect(names(w)).toHaveLength(3)
+    answer([])
+    await flushPromises()
+    expect(names(w)).toEqual([])
+    expect(empty(w)).toEqual(['No item matches the search.'])
+  })
+
+  it('does not say that nothing matches in an empty list', async () => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue([])
+    overlayPanelView.list = 'runes'
+    const w = await open('favourites')
+    await type(w, 'shako')
+    expect(empty(w)).toEqual(['This list is empty.'])
+  })
+
+  it('keeps the items found of the buffer, and every message', async () => {
+    const unverified = [{ reference: 'u', name: 'Magefist', file: 'Azula.d2s' }] as BufferView['unverified']
+    vi.mocked(api.buffer).mockResolvedValue(
+      buffer([buffered({}), buffered({ reference: 'r2', itemId: 'other' })], { unverified }),
+    )
+    const itemIds = vi.spyOn(api, 'itemIds').mockResolvedValue(['other'])
+    const w = await open('buffer')
+    await type(w, 'grip')
+    expect(rows(w)).toHaveLength(1)
+    itemIds.mockResolvedValue([])
+    await type(w, 'zzz')
+    expect(rows(w)).toHaveLength(0)
+    expect(empty(w)).toEqual(['No item matches the search.'])
+    expect(w.get('.lists').text()).toContain('Magefist')
+  })
+
+  it('does not say that nothing matches in an empty buffer', async () => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue([])
+    vi.mocked(api.buffer).mockResolvedValue(buffer([]))
+    const w = await open('buffer')
+    await type(w, 'zzz')
+    expect(empty(w)).toEqual(['The buffer is empty. Open the card of an item to put it here.'])
+  })
+
+  it.each(['favourites', 'buffer'] as const)('keeps the rows under the reason of a failure: %s', async (part) => {
+    vi.spyOn(api, 'itemIds').mockRejectedValue(new Error('Unreadable'))
+    const w = await open(part)
+    const before = names(w)
+    await type(w, 'shako')
+    expect([errors(w), names(w)]).toEqual([['Unreadable'], before])
+  })
+
+  it.each(['favourites', 'buffer'] as const)('awaits its first answer when it opens with a text: %s', async (part) => {
+    vi.spyOn(api, 'itemIds').mockReturnValue(new Promise(() => {}))
+    overlaySearch.q = 'shako'
+    const w = await open(part)
+    expect([names(w), empty(w)]).toEqual([[], ['Loading…']])
   })
 })
 

@@ -3,7 +3,7 @@ import { type Component, computed, onMounted, onUnmounted, ref, useTemplateRef }
 import { formatDate, formatDayOf, formatHour, type Key, t, tCount } from '../../i18n'
 import { usePostedHeight } from '../../overlayHeight'
 import { type OverlayTab, overlayPanelView as view } from '../../overlayPanelView'
-import { overlaySearch as search } from '../../overlaySearch'
+import { isCommand, overlaySearch as search } from '../../overlaySearch'
 import { sendToShell } from '../../overlayShell'
 import { store } from '../../store'
 import OverlayButton from './OverlayButton.vue'
@@ -14,8 +14,9 @@ import OverlaySurface from './OverlaySurface.vue'
 import OverlayTabs from './OverlayTabs.vue'
 
 /**
- * Open overlay: the field of the search, the tabs, then the view of the open tab. The field keeps the keyboard, whatever
- * is clicked. The search stays in the page behind another view: it keeps its choice, and follows the saves.
+ * Open overlay: the field, the tabs, then the view of the open tab. The text of the field is searched in the first tab,
+ * and filters the list of the other ones. The field keeps the keyboard, whatever is clicked. The search stays in the
+ * page behind another view: it keeps its choice, and follows the saves.
  */
 
 /** the tabs, in order. Each one but the search gives the component of its view */
@@ -39,12 +40,13 @@ onUnmounted(() => window.removeEventListener('focus', takeKeyboard))
 const results = useTemplateRef('results')
 /** the keys of the lines and the marks of the chosen one, only while the search shows */
 const shownResults = computed(() => (isSearch.value ? results.value : null))
-/** a change of the text is a search, whatever view shows */
-const backToSearch = () => (view.tab = 'search')
-function clearText() {
-  search.q = ''
-  backToSearch()
+/** the search lists the commands, whatever view shows */
+function showCommands() {
+  if (isCommand(search.q.trim())) view.tab = 'search'
 }
+/** what the text filters, by part of the view shown; none for the search */
+const filtered = computed(() => ({ search: null, mules: view.mulesPart, lists: view.part })[view.tab])
+const fieldText = (forSearch: Key) => t(filtered.value ? `overlay.filterBy.${filtered.value}` : forSearch)
 
 /** when the data were read: the time alone when it was today */
 const readAt = computed(() => {
@@ -75,14 +77,14 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           type="text"
           autocomplete="off"
           spellcheck="false"
-          :placeholder="t('items.search')"
-          :aria-label="t('items.searchLabel')"
+          :placeholder="fieldText('items.search')"
+          :aria-label="fieldText('items.searchLabel')"
           role="combobox"
           aria-autocomplete="list"
           aria-controls="overlay-results"
           :aria-expanded="shownResults?.expanded ?? false"
           :aria-activedescendant="shownResults?.activeLine"
-          @input="backToSearch"
+          @input="showCommands"
           @keydown="shownResults?.onKey"
         />
         <button
@@ -91,7 +93,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           class="ghost"
           :title="t('items.clearSearch')"
           :aria-label="t('items.clearSearch')"
-          @click="clearText"
+          @click="search.q = ''"
         >
           ✕
         </button>

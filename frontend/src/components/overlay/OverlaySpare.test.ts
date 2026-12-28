@@ -10,11 +10,13 @@ import {
   type SpareItems,
   type Status,
 } from '../../api'
+import { page } from '../../favourites.fixture'
+import { foundItems } from '../../foundItems'
 import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard } from '../../overlayOrders'
 import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
-import { copy, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
+import { copy, LOW_RING, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
 import { spareCopies, spareSending } from '../../spareCopies'
 import { store } from '../../store'
 import OverlayPanel from './OverlayPanel.vue'
@@ -68,6 +70,7 @@ beforeEach(() => {
   store.revision++
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
+  Object.assign(foundItems, { text: '', ids: null, awaited: false, error: null })
   Object.assign(overlayPanelView, { tab: 'search', mulesPart: 'room', size: '2×3' })
   Object.assign(spareCopies, { lists: null, error: null })
   Object.assign(spareSending, { running: false, outcome: null })
@@ -76,9 +79,16 @@ beforeEach(() => {
   openedCard.value = null
   vi.spyOn(api, 'spare').mockResolvedValue(SPARE)
   vi.spyOn(api, 'buffer').mockResolvedValue(buffer())
+  // the search behind the view follows the text too
+  vi.spyOn(api, 'items').mockResolvedValue({ ...page([]), entries: [] })
+  vi.spyOn(api, 'catalogue').mockResolvedValue([])
   vi.spyOn(api, 'characters').mockResolvedValue([])
+  vi.spyOn(api, 'itemIds').mockResolvedValue([])
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('parts of the view Mules', () => {
   it('are the free room, the spare copies and the better ones, one at a time; the field keeps the keyboard', async () => {
@@ -376,6 +386,73 @@ describe('buffer, from the spare copies of the overlay', () => {
   })
 })
 
+describe('filter of the spare copies and of the better ones', () => {
+  const type = async (w: VueWrapper, text: string) => {
+    vi.useFakeTimers()
+    await w.get('input').setValue(text)
+    await vi.advanceTimersByTimeAsync(220)
+  }
+
+  it('keeps the rows found, with their cells and the button for them alone', async () => {
+    vi.mocked(api.itemIds).mockResolvedValue([LOW_RING.id])
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('ring-low'))
+    const w = await open()
+    await type(w, 'nagel')
+    expect(vi.mocked(api.itemIds).mock.calls).toEqual([['nagel']])
+    expect(rows(w, 'spare').map((r) => r.get('.item-name').text())).toEqual(['Nagelring'])
+    expect(titles(w)).toEqual(['Spare copies: 1 cell to free'])
+    expect(putAll(w).text()).toBe('Put 1 copy in the buffer')
+    await click(w, '.put-all')
+    expect(add.mock.calls).toEqual([['ring-low']])
+    await click(w, 'button[aria-label="Clear the search"]')
+    expect(rows(w, 'spare')).toHaveLength(2)
+    expect(putAll(w).text()).toBe('Put all in the buffer')
+  })
+
+  it('searches the stored copy of a better pair, and goes on in the next part', async () => {
+    vi.mocked(api.itemIds).mockResolvedValue([WORN.id])
+    const w = await open('better')
+    await type(w, 'shako')
+    expect(rows(w, 'better')).toHaveLength(0)
+    expect(empty(w)).toEqual(['No item matches the search.'])
+    await click(w, '.parts button:nth-child(2)')
+    expect(rows(w, 'spare')).toHaveLength(0)
+    expect(empty(w)).toEqual(['No item matches the search.'])
+    expect(w.find('.put-all').exists()).toBe(false)
+    expect(api.itemIds).toHaveBeenCalledTimes(1)
+    vi.mocked(api.itemIds).mockResolvedValue([STORED.id])
+    store.revision++
+    await flushPromises()
+    await click(w, '.parts button:nth-child(3)')
+    expect(rows(w, 'better')).toHaveLength(1)
+  })
+
+  it('waits for its first answer when the part opens with a text, then starts its rows from the top', async () => {
+    let answer = (_: string[]) => {}
+    vi.mocked(api.itemIds).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    overlaySearch.q = 'shako'
+    const w = await open()
+    expect([rows(w, 'spare').length, empty(w)]).toEqual([0, ['Loading…']])
+    answer(['crest-old', 'ring-low'])
+    await flushPromises()
+    const list = w.get('.spare-rows').element
+    vi.mocked(api.itemIds).mockResolvedValue(['crest-old'])
+    await type(w, 'crest')
+    expect(rows(w, 'spare')).toHaveLength(1)
+    // another element: its scroll starts again
+    expect(w.get('.spare-rows').element).not.toBe(list)
+  })
+
+  it.each<MulesPart>(['spare', 'better'])('keeps the rows under the reason of a failure: %s', async (part) => {
+    vi.mocked(api.itemIds).mockRejectedValue(new Error('Unreadable'))
+    const w = await open(part)
+    const before = rows(w, part as 'spare').length
+    await type(w, 'shako')
+    expect(errors(w)).toEqual(['Unreadable'])
+    expect(rows(w, part as 'spare')).toHaveLength(before)
+  })
+})
+
 describe('spare copies of the overlay in French', () => {
   it('have their texts', async () => {
     store.status = { ...store.status!, language: 'fr', itemLanguage: 'fr' }
@@ -385,7 +462,7 @@ describe('spare copies of the overlay in French', () => {
     expect(w.get('.mules .note').text()).toBe(
       "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.",
     )
-    expect(titles(w)).toEqual(['Exemplaires en trop : 5 cases à libérer'])
+    expect(titles(w)).toEqual(['Exemplaires en trop : 1 case à libérer'])
     expect(texts(w, '.spare-values dt')).toEqual(['Gardé'])
     expect(texts(w, '.spare-rows dd')).toEqual(['mêmes valeurs Shared stash · Tab 1'])
     expect(w.get('.cells').text()).toBe('1 case')
