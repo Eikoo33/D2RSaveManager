@@ -3,10 +3,10 @@ id: TASK-225
 title: >-
   Two-handed sword held alone by a Barbarian uses the one-hand damage instead of
   the two-hand damage
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-28T07:21:47Z'
+updated_date: '2026-12-28T07:25:25Z'
 labels:
   - backend
   - game-data
@@ -32,19 +32,19 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The sheet of a Barbarian who holds a two-handed sword with the other hand empty computes its physical damage from the two-hand damage of the sword
-- [ ] #2 With an item in the other hand, the one-hand damage is kept
-- [ ] #3 Picsou's case gives 116-230 with skills in a test
-- [ ] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
+- [x] #1 The sheet of a Barbarian who holds a two-handed sword with the other hand empty computes its physical damage from the two-hand damage of the sword
+- [x] #2 With an item in the other hand, the one-hand damage is kept
+- [x] #3 Picsou's case gives 116-230 with skills in a test
+- [x] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -52,11 +52,10 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | two-hand damage of a two-handed sword held alone by a Barbarian, tests of Picsou (116-230 alone, 93-204 with a shield), documents | - | - | in progress |
-| 2 | 2 | doc-reviewer | wording of the documents changed | - | - | to do |
-| 3 | 3 | orchestrator | merge into main after TASK-224, groma scan and lint | - | - | to do |
-
-Branch wt/t225, created from wt/t224 (9c9a93cb): both tasks change damage.rs, TASK-224 is merged first.
+| 1 | 1 | rust-developer | two-hand damage of a two-handed sword held alone by a Barbarian, tests of Picsou (116-230 alone, 93-204 with a shield), two comments left by TASK-224, documents | 28888878, 4b0be42e | GATES OK on 63da7844 (main with TASK-224 merged in), 3695 passed, 2 ignored | done |
+| 2 | 2 | doc-reviewer | wording of the four documents changed | 2bd8f43a | - | done |
+| 2 | 3 | rust-developer | unusable item in the other hand marked to check, the rule in the functional specification, precisions of the reviewers, documents only | 43a463a2 | doc_links: 0 problems | done |
+| 3 | 4 | orchestrator | merge into main after TASK-224, groma scan and lint | 9805bb8d | no code change after the Rust green; front end unchanged since its green of TASK-224 (4298 tests, build); groma: 30 findings, all accepted, 0 new | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -75,3 +74,15 @@ Decisions:
 
 Check to make in the game: Picsou, Shadowfang, and in the other hand a shield he cannot use.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A Barbarian who holds a two-handed sword (1or2handed) with his other hand empty now gets the two-hand damage of the sword on his sheet, as the game shows (Picsou, Shadowfang: 116-230). With a usable item in the other hand the one-hand damage stays (93-204 with a shield, seen in the game; second weapon deduced). An item he cannot use leaves the hand empty: deduced from the game, marked to check (capture to make: Picsou, Shadowfang and a shield he cannot use). The mercenary of act 5 is unchanged.
+
+Merge commit: 9805bb8d on main. Ships in release 1.9.
+
+Checks: cargo xtask verify --without-mutants GATES OK, 3695 tests passed, 2 ignored; the front end is unchanged since its green run (4298 tests, coverage gate, build); doc_links 0 problems; groma scan and lint: nothing new.
+
+Documents modified: business-rules.md, rules-implementation.md, functional-specification.md, procedures new-class-or-skills.md and game-data-update.md, testing.md. User guide checked: no passage nor screenshot shows this rule, nothing to change.
+<!-- SECTION:FINAL_SUMMARY:END -->
