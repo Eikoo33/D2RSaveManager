@@ -258,8 +258,9 @@ frontend/src/
   overlayCards.ts   openCard(), closeOpenedCard(), closeCopiesList(): the messages that open and close a card and the
                     list of the copies. isOpened(): whether a row has opened this card. Used by OverlaySearch and
                     OverlayListRow
-  overlayPanelView.ts  view of the panel of the overlay: the open tab, the part of the view Lists, the chosen
-                    favourite list. showLists() opens a part
+  overlayPanelView.ts  view of the panel of the overlay: the open tab, the size looked for on the mules, the part of
+                    the view Lists, the chosen favourite list. showRoom() opens the mules, showLists() a part of the
+                    lists
   overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it, and
                     keeps the refusal of an action. Used by OverlayFavourites and OverlayBuffer
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
@@ -270,7 +271,8 @@ frontend/src/
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
-  overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked
+  overlayCommands.ts  commands of the overlay typed after "/": their list, the reading of the size of /room, and
+                    what /backup and /scan asked
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. shortcutState: the
@@ -324,9 +326,12 @@ frontend/src/
                     spaces), the variant icon of the mercenary card
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
-  freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
+  freeSpace.ts      freeSpace(): free and taken cells and number of storable items per size of a character (inventory + personal
                     stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
-                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
+                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells.
+                    sizeText(): a size as the interface writes it
+  muleRooms.ts      free room of every mule of the game mode shown, archives included, read a few sheets at a time and kept
+                    until the saves change. followMuleRooms(): reads while a view shows it. Used by OverlayRooms
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -3158,6 +3163,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
 | Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, with its keys |
+| Overlay | `OverlayMules` | `overlay/` | the view Mules |
+| Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules, the most room first |
+| Overlay | `OverlayRoomRow` | `overlay/` | a mule: how many items of the size it takes, its free cells, its two grids |
+| Overlay | `OverlayRoomGrid` | `overlay/` | small drawing of a grid: the taken cells, and the spots of the size in green |
 | Overlay | `OverlayLists` | `overlay/` | the view Lists: the choice of its part, the favourites or the buffer |
 | Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. An item can be removed from its list |
 | Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. An item can be removed |

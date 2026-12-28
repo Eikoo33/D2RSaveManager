@@ -1146,6 +1146,14 @@ const messages: Record<Key, string> = {
   'overlay.gameStopped': "Le jeu n'est pas lancé.",
   'overlay.tabs': 'Vues',
   'overlay.tab.lists': 'Listes',
+  'overlay.roomTitle': 'Quelle mule peut prendre un objet de cette taille ?',
+  'overlay.roomHelp': "Le plus de place d'abord. En vert : où il tient",
+  'overlay.roomTakes': 'Peut prendre encore {n} objets {size}',
+  'overlay.roomTakesOne': 'Peut prendre encore {n} objet {size}',
+  'overlay.roomNone': 'Pas de place pour cette taille',
+  'overlay.noMule':
+    "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom.",
+  'overlay.unknownSize': 'Taille inconnue : {size}. Choisissez parmi {sizes}.',
   'overlay.part.buffer': 'Tampon de déplacement',
   'overlay.bufferNote':
     "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.",
@@ -1166,7 +1174,7 @@ const messages: Record<Key, string> = {
   'overlay.enterKey': 'Entrée',
   'overlay.command.run': 'Compter une partie de plus',
   'overlay.command.backup': 'Faire un backup maintenant',
-  'overlay.command.room': 'Trouver une mule qui a de la place pour un objet',
+  'overlay.command.room': 'Trouver une mule qui a de la place pour un objet : /room 2x3',
   'overlay.command.spare': 'Lister les exemplaires dont vous pouvez vous séparer',
   'overlay.command.cube': 'Lister les runes à améliorer',
   'overlay.command.goals': 'Ouvrir vos objectifs',

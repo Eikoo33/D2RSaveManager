@@ -930,7 +930,7 @@ The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never t
 
 ([`EF-MULE-02`](../functional/functional-specification.md#ef-mule-02), [`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
 
-The free-space strip is `FreeSpacePanel`, computed by `freeSpace.ts`. The sheet shows it for a mule only. The Transfer tab shows it for every character (see [Owner panels](frontend-item-move.md#owner-panels-ownerpanel)).
+The free-space strip is `FreeSpacePanel`, computed by `freeSpace.ts`. The sheet shows it for a mule only. The Transfer tab shows it for every character (see [Owner panels](frontend-item-move.md#owner-panels-ownerpanel)). The overlay draws the same computation in its [tab Mules](frontend.md#free-room-of-the-mules).
 
 - Each item size is drawn cell by cell.
 - `mule.fits` ("Room left for:" / « Place pour : ») starts the line of the sizes.

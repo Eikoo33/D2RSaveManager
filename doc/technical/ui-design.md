@@ -929,8 +929,8 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
-- It also applies to the dark background of the search field and of the quick filters that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the highlighted copy, the ticked list of a card and the row under the pointer.
+- It also applies to the dark background of the search field, of the small grids of the view Mules, and of the quick filters and the sizes that are not chosen.
+- It does not apply to the gold veils: the chosen quick filter, the chosen size, the chosen place, the chosen row, the highlighted copy, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -995,6 +995,20 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
+**Mules.** From top to bottom:
+
+1. The question is a gold title in the display font (`.section-title`).
+2. The seven sizes are flat buttons of the same width, with the look of the quick filters. Each one shows the shape of the size, cell by cell, above its text. A cell is 6 px wide.
+3. A line in 13 px and in `--muted` says what the order and the green mean. The names of the two grids are on its right, above their columns.
+4. The rows are the mules. A row is 90 px high.
+   - The name is semi-bold. The badge of the folder of an archived mule is beside it.
+   - The room for the size is in `--ok`. Without room, it is in `--muted`. The number of free cells is under it, in 13 px and in `--muted`.
+   - The inventory and the personal stash are on the right. A cell is 8 px wide. A taken cell is in `--gold-dim`. A free one shows the dark background of a field.
+   - A free spot of the size has a dashed `--ok` outline and a `--spot-line` fill at 45 %. The fill is stronger than on the layout of a sheet, because the cells are small and the game shows through.
+   - A mule that cannot be read has no grid. The reason is in the error red.
+
+A row has no veil under the pointer, because a click on it does nothing.
+
 **Lists.** From top to bottom:
 
 1. The two parts, "Favourites" and "Move buffer", are flat buttons with the look of the quick filters.
@@ -1019,9 +1033,10 @@ A click anywhere on a row opens the card of the first copy. The row has the mark
 
 The head, the tabs, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Eight parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Nine parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
+- the rows of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
 - the items of the view Lists;
 - the names of the favourite lists, beyond two lines;
 - a long result of a command;

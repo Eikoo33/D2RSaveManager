@@ -8,6 +8,7 @@ import { sendToShell } from '../../overlayShell'
 import { store } from '../../store'
 import OverlayButton from './OverlayButton.vue'
 import OverlayLists from './OverlayLists.vue'
+import OverlayMules from './OverlayMules.vue'
 import OverlaySearch from './OverlaySearch.vue'
 import OverlaySurface from './OverlaySurface.vue'
 import OverlayTabs from './OverlayTabs.vue'
@@ -20,6 +21,7 @@ import OverlayTabs from './OverlayTabs.vue'
 /** the tabs, in order. Each one but the search gives the component of its view */
 const TABS: { id: OverlayTab; label: Key; component?: Component }[] = [
   { id: 'search', label: 'items.searchLabel' },
+  { id: 'mules', label: 'chars.mules', component: OverlayMules },
   { id: 'lists', label: 'overlay.tab.lists', component: OverlayLists },
 ]
 const tab = computed(() => TABS.find(({ id }) => id === view.tab)!)
@@ -101,7 +103,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 
     <OverlayTabs v-model="view.tab" :tabs="TABS" />
     <div v-show="isSearch" role="tabpanel" :aria-label="t('items.searchLabel')"><OverlaySearch ref="results" /></div>
-    <div v-if="tab.component" role="tabpanel" :aria-label="t(tab.label)"><component :is="tab.component" /></div>
+    <div v-if="tab.component" role="tabpanel" :aria-label="t(tab.label)">
+      <!-- the press of the mouse does not take the keyboard from the field -->
+      <component :is="tab.component" class="tab-view" @mousedown.prevent />
+    </div>
     <footer class="foot">
       <span v-if="readAt" class="read-at">{{ readAt }}</span>
       <span v-if="isSearch && search.results && search.results.entryTotal > search.results.entries.length" class="rows-shown">
@@ -148,6 +153,12 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   outline: 0;
   background: none;
   font-size: 16px;
+}
+/* the panel is never higher than its window (544 px): the rows of the view give the height that the rest takes */
+.tab-view {
+  display: flex;
+  flex-direction: column;
+  max-height: 390px;
 }
 .foot {
   display: flex;

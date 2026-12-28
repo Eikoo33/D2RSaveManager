@@ -5004,7 +5004,8 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 | `component` | its view. The search has none |
 
 - To add a tab, add its name to `OverlayTab` and its entry to `TABS`.
-- `overlayPanelView` holds the open tab, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
+- `OverlayPanel` gives the class `tab-view` to the root of each view. This class limits the view to 390 px, so that the panel fits in the 544 px of its window. The rows of a view scroll inside it. The press of the mouse in a view does not take the keyboard from the field.
+- `overlayPanelView` holds the open tab, the size looked for on the mules, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
 - The tabs have no address. The shell only knows `#/panel`.
 - `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
 - An `input` event of the field and its ✕ open the tab of the search. A text that the page writes itself does not.
@@ -5260,7 +5261,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 |---|---|
 | `name` | what the user types, with its "/" |
 | `label` | the key of its text |
-| `run` | what it does. The field is missing while the command is not available |
+| `run` | what it does, with the text typed after the name. The field is missing while the command is not available. `run` returns a text when it refuses what was typed |
 | `inFull` | `true` for `/quit` only. The start of its name is not enough for Enter to run it |
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
@@ -5274,7 +5275,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
   | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
   | any other text, when there is no such command, for example `/q` | none |
 
-- `runCommand` of `OverlaySearch` empties the field, then calls `run`. It does nothing for a command without `run`.
+- `runCommand` of `OverlaySearch` gives `run` the text typed after the name (`typedAfterName`), then empties the field. When `run` refuses this text, the field stays and the reason shows under the list (`refused`). `runCommand` does nothing for a command without `run`.
 - When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
 - A command without `run` has `aria-disabled`.
 - `/quit` runs in three cases:
@@ -5299,6 +5300,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 |---|---|
 | `/fold` | sends the message `fold` |
 | `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
+| `/room` | reads the size (`room`), then calls `showRoom(size)`, which opens the [free room of the mules](#free-room-of-the-mules). The size is compared with `ITEM_SIZES`, once written by `sizeText`. An unknown size gives `overlay.unknownSize` |
 | `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts` |
 | `/settings` | sends the message `openSettings` |
 | `/close` | sends the message `closeCards` |
@@ -5326,6 +5328,39 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | the `gitStatus` of the run is `ERROR` | its `gitMessage` in `.error-text`, under the result of the copy | – |
 
 `forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
+
+### Free room of the mules
+
+(`OverlayMules`, `OverlayRooms`, `OverlayRoomRow`, `OverlayRoomGrid`, `muleRooms.ts`, `freeSpace.ts`, [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
+
+`OverlayMules` is the view of the tab. It holds one part, `OverlayRooms`: the choice of a size, then one `OverlayRoomRow` per mule.
+
+- `freeSpace` computes the room of a mule from its sheet, hidden cells included. `OverlayRoomGrid` draws `taken` of each grid and the `spots` of the size. No component computes the room again.
+- A change of size only sorts the rows. It asks the backend for nothing.
+- `overlayPanelView.size` holds the size, as `sizeText` writes it (`2×3`).
+
+**The readings.** `muleRooms` of `muleRooms.ts` holds what is read. It is in a module, so it outlives the view. `followMuleRooms()` reads while the view is mounted:
+
+```mermaid
+flowchart TD
+  start["the view shows, the saves change, a status comes, or an answer comes"] --> mounted{"is the view mounted?"}
+  mounted -- no --> stop["ask for nothing"]
+  mounted -- yes --> list{"are the characters those of this revision?"}
+  list -- no --> characters["ask for api.characters()"]
+  list -- yes --> missing{"is there a mule not read at this revision?"}
+  missing -- no --> stop
+  missing -- yes --> sheets["ask for api.character(), four sheets at a time at most"]
+  characters --> same{"is the revision still the same?"}
+  sheets --> same
+  same -- yes --> keep["keep the answer"] --> start
+  same -- no --> drop["drop the answer"] --> start
+```
+
+- The room of a mule is kept with its revision (`store.revision`). It is not read again until the revision changes. The former room stays shown until the new answer.
+- A sheet that fails keeps its reason in its row. The other sheets go on. What has failed is asked again at each new `store.status`.
+- `CharacterInfo.error` tells that a save cannot be read. Its sheet is not asked: it has no item, so the mule would look empty.
+- The panel does not know that the overlay is folded. The view stays mounted then, and follows the saves if its tab is open.
+- `CharactersView` has its own reading (`loadSpaces`). It reads one folder at once, shows its counts together and tells a failure in a toast. `muleRooms.ts` shows each mule as it comes and tells a failure in its row. The two only share `freeSpace`.
 
 ### Lists of the overlay
 
@@ -5955,7 +5990,7 @@ Three places read this variable:
 |---|---|
 | `OverlayTexture` | the texture of a surface, on a layer under its texts |
 | the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
-| `--overlay-veil`, in `textures.css` | the dark background of a field, or of a quick filter or a place that is not chosen |
+| `--overlay-veil`, in `textures.css` | the dark background of a field, of a small grid of the view Mules, or of a quick filter, a size or a place that is not chosen |
 
 The texts, the icons and the outlines stay opaque. The gold strip is part of the texture `metal`, so it takes the opacity. The band and the head of the panel have this texture. The head of the card has no gold strip.
 
@@ -5963,7 +5998,7 @@ Some backgrounds are a gold veil. The opacity does not change them:
 
 | Element | Veil |
 |---|---|
-| the chosen quick filter, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
+| the chosen quick filter, the chosen size, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
 | the row under the pointer, the line of this menu under the pointer or with the focus | 12 % |
 
 A new surface of the overlay follows two rules:

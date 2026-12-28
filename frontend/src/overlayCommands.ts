@@ -1,7 +1,8 @@
 import { reactive, type Reactive } from 'vue'
 import { api, type BackupOverview, type Status } from './api'
-import type { Key } from './i18n'
-import { showLists } from './overlayPanelView'
+import { ITEM_SIZES, sizeText } from './freeSpace'
+import { type Key, t } from './i18n'
+import { showLists, showRoom } from './overlayPanelView'
 import { sendToShell } from './overlayShell'
 import { changed } from './store'
 
@@ -10,8 +11,11 @@ export interface OverlayCommand {
   name: string
   /** what it does, in the interface language */
   label: Key
-  /** what runs once it is chosen; missing while the command is not available: it is then greyed */
-  run?: () => void
+  /**
+   * what runs once it is chosen, with the text typed after its name; missing while the command is not available: it is
+   * then greyed. It gives the reason when it refuses this text
+   */
+  run?: (typed: string) => string | void
   /** Enter never runs it from the start of its name: the user types it in full, or chooses its row */
   inFull?: true
 }
@@ -55,13 +59,21 @@ async function rescan() {
   return status
 }
 
+/** "2x3", with an "x" in upper case, a "×" or spaces if need be; without a size, the last one used */
+function room(typed: string) {
+  const sizes = ITEM_SIZES.map(([w, h]) => sizeText(w, h))
+  const size = typed.replace(/\s/g, '').replace(/x/i, '×')
+  if (size && !sizes.includes(size)) return t('overlay.unknownSize', { size: typed, sizes: sizes.join(', ') })
+  showRoom(size || undefined)
+}
+
 /** every command. A `run` makes a command available */
 const COMMANDS: OverlayCommand[] = [
   // the first one is what "/" then Enter runs: it changes nothing
   { name: '/fold', label: 'overlay.command.fold', run: () => sendToShell({ type: 'fold' }) },
   { name: '/run', label: 'overlay.command.run' },
   { name: '/backup', label: 'overlay.command.backup', run: () => void ask(overlayBackup, api.runBackup) },
-  { name: '/room', label: 'overlay.command.room' },
+  { name: '/room', label: 'overlay.command.room', run: room },
   { name: '/spare', label: 'overlay.command.spare' },
   { name: '/cube', label: 'overlay.command.cube' },
   { name: '/goals', label: 'overlay.command.goals' },
@@ -82,6 +94,9 @@ const isGreyed = (command: OverlayCommand) => Number(!command.run)
 COMMANDS.sort((a, b) => isGreyed(a) - isGreyed(b))
 
 const firstWord = (text: string) => text.toLowerCase().split(/\s/)[0]
+
+/** what follows the name of a command */
+export const typedAfterName = (text: string) => text.replace(/^\S+\s*/, '')
 
 /** commands whose name starts with the first word of a text, whatever its case */
 export const matchingCommands = (text: string) => COMMANDS.filter(({ name }) => name.startsWith(firstWord(text)))

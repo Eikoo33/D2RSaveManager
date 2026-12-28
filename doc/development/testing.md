@@ -32,7 +32,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 - A step is only finished if these commands pass.
 - The builds (`cargo build`, installers) do not run these gates.
-- `npm run test:coverage` takes about 15 seconds on the Linux disk. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
+- `npm run test:coverage` takes 15 to 30 seconds on the Linux disk, depending on the load of the machine. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
 - The full `cargo xtask verify` takes several minutes, mostly for the mutations.
 
 ### Front: coverage (Vitest)
@@ -235,16 +235,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5302, in 192 files | 100% | empty |
+| Front end | 5358, in 193 files | 100% | empty |
 | Rust backend | 4334 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 829 | 3536 |
-| `component` | 3155 | — |
-| `integration` | 1318 | 747 |
+| `unit` | 831 | 3536 |
+| `component` | 3192 | — |
+| `integration` | 1335 | 747 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -545,6 +545,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
 - `src/components/overlay/OverlayPanel.test.ts` tests the search and the tabs of the overlay. It mounts the panel alone. It empties `overlayPanelView`, `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/components/overlay/OverlayMules.test.ts` tests the view Mules, in the panel. `muleRooms.ts` is a module: it keeps its readings and its requests from one test to the next. So each test starts at a new revision, and a request left without an answer is rejected after the test.
 - `src/components/overlay/OverlayLists.test.ts` tests the view Lists, in the panel too. It gives another answer to the mocks of the API, then a new status, to stand for a change made in another window.
 - `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
 - `src/components/overlay/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.

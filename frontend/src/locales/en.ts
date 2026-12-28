@@ -1141,6 +1141,14 @@ const messages = {
   'overlay.gameStopped': 'The game is not running.',
   'overlay.tabs': 'Views',
   'overlay.tab.lists': 'Lists',
+  'overlay.roomTitle': 'Which mule can take an item of this size?',
+  'overlay.roomHelp': 'Most room first. Green: where it fits',
+  'overlay.roomTakes': 'Takes {n} more of {size}',
+  'overlay.roomTakesOne': 'Takes {n} more of {size}',
+  'overlay.roomNone': 'No room for this size',
+  'overlay.noMule':
+    'No character is a mule. The setting “Mule pattern” of the application chooses them by their name.',
+  'overlay.unknownSize': 'Unknown size: {size}. Choose among {sizes}.',
   'overlay.part.buffer': 'Move buffer',
   'overlay.bufferNote':
     'Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application.',
@@ -1161,7 +1169,7 @@ const messages = {
   'overlay.enterKey': 'Enter',
   'overlay.command.run': 'Count one more run',
   'overlay.command.backup': 'Back up the saves now',
-  'overlay.command.room': 'Find a mule with room for an item',
+  'overlay.command.room': 'Find a mule with room for an item: /room 2x3',
   'overlay.command.spare': 'List the copies you can part with',
   'overlay.command.cube': 'List the runes you can upgrade',
   'overlay.command.goals': 'Open your goals',

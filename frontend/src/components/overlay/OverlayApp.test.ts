@@ -6,6 +6,7 @@ import {
   ApiError,
   type BackupOverview,
   type BufferedItem,
+  type GameMode,
   type ItemPage,
   type Settings,
   type Status,
@@ -309,7 +310,7 @@ describe('page in an ordinary browser', () => {
 
   it('comes back from the settings to the search, which their button names, whatever tab was open', async () => {
     const w = await open('#/panel')
-    await w.findAll('[role="tab"]')[1].trigger('click')
+    await w.findAll('[role="tab"]')[2].trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Lists'])
     await button(w, 'Settings').trigger('click')
     await button(w, 'Search').trigger('click')
@@ -319,7 +320,7 @@ describe('page in an ordinary browser', () => {
   it('shows the lists again once unfolded, and a card of their items beside them', async () => {
     vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [GRIP])] })
     const w = await open('#/panel')
-    await w.findAll('[role="tab"]')[1].trigger('click')
+    await w.findAll('[role="tab"]')[2].trigger('click')
     await press('Escape')
     expect(surfaces(w)).toEqual(['band'])
     await w.get('.overlay-band').trigger('click')
@@ -332,6 +333,22 @@ describe('page in an ordinary browser', () => {
     expect(w.find('.copy[aria-current]').exists()).toBe(true)
     await w.get('.card button[aria-label="Close"]').trigger('click')
     expect(w.find('.copy[aria-current]').exists()).toBe(false)
+  })
+
+  it('folds on Escape from the mules, and shows them again with their size once unfolded', async () => {
+    const gameMode: GameMode = { gameKind: 'rotw', hardcore: false }
+    serve({}, 1, { gameMode, gameModes: [gameMode] })
+    vi.spyOn(api, 'characters').mockResolvedValue([])
+    const w = await open('#/panel')
+    await w.get('input').setValue('/room 2x4')
+    await w.get('input').trigger('keydown', { key: 'Enter' })
+    expect(surfaces(w)).toEqual(['band', 'Mules'])
+    await press('Escape')
+    expect(surfaces(w)).toEqual(['band'])
+    await w.get('.overlay-band').trigger('click')
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Mules'])
+    expect(w.get('.sizes [aria-pressed="true"]').text()).toBe('2×4')
   })
 
   it('closes the list of the copies when the settings take the place of the search', async () => {

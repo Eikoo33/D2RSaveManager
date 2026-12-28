@@ -212,7 +212,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/common/item-move/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/common/item-layout/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/common/item-layout/EquipmentDoll.vue` | `slots` | draws a doll |
-| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
+| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab, tab Mules of the overlay): `inventory` 10 × 4, `stash` 10 × 10 |
 | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | the size of a normal tab of a stash, 10 × 10 |
 | `freeSpace.ts` | `stashSpace` | the normal tabs of a stash, with their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |

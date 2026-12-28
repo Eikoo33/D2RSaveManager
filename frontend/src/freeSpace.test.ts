@@ -1,7 +1,7 @@
 /** @module-tag unit */
 import { describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, OccupiedCells } from './api'
-import { freeSpace, gridSpace, ITEM_SIZES, stashSpace } from './freeSpace'
+import { freeSpace, gridSpace, ITEM_SIZES, sizeText, stashSpace } from './freeSpace'
 
 /** minimal item put in a grid; only its size counts here */
 function record(location: string, x: number, y: number, w?: number, h?: number): ItemRecord {
@@ -37,6 +37,15 @@ describe('freeSpace', () => {
     expect(freeSpace([record('equipped', 0, 0, 2, 4)]).free).toBe(140)
   })
 
+  it('gives the taken cells of each grid, row by row, for a drawing', () => {
+    const hidden: OccupiedCells[] = [{ location: 'inventory', x: 9, y: 3, width: 1, height: 1 }]
+    const [inventory, stash] = freeSpace([record('inventory', 0, 0, 2, 3)], hidden).grids
+    const taken = ({ taken }: typeof inventory) =>
+      taken.map((row) => row.map((cell) => (cell ? '#' : '.')).join(''))
+    expect(taken(inventory)).toEqual(['##........', '##........', '##........', '.........#'])
+    expect(taken(stash)).toEqual(Array(10).fill('..........'))
+  })
+
   it('ignores the part of an item that goes out of the grid', () => {
     const s = freeSpace([record('inventory', 9, 3, 2, 2), record('inventory', -1, -1, 2, 2)])
     expect(s.grids[0].free).toBe(38)
@@ -53,6 +62,12 @@ describe('freeSpace', () => {
       { location: 'inventory', x: 0, y: 0, w: 2, h: 2 },
       { location: 'inventory', x: 2, y: 0, w: 2, h: 2 },
     ])
+  })
+})
+
+describe('sizeText', () => {
+  it('writes a size as its width and its height in cells', () => {
+    expect(ITEM_SIZES.map(([w, h]) => sizeText(w, h))).toEqual(['1×1', '1×2', '1×3', '2×1', '2×2', '2×3', '2×4'])
   })
 })
 
