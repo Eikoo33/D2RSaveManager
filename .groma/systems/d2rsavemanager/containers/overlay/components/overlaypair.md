@@ -8,6 +8,7 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayPair.vue
+description: Two cards of a row in one window of the overlay, with the pin, the close button, the buffer and the favourites
 ---
 
 ## Derived relationships

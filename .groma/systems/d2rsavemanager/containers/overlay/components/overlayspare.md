@@ -9,5 +9,5 @@ groma:
     - scanner: vue
       file: frontend/src/components/overlay/OverlaySpare.vue
   technology: Vue
-description: Lists the copies that can be given away, and puts them all in the buffer
+description: Lists the spare copies, and puts them all in the buffer
 ---

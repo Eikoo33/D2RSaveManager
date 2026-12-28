@@ -8,4 +8,5 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/common/item-card/ComparedLine.vue
+description: 'Line of a card that differs from the other copy: highlighted, with its gap'
 ---

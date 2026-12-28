@@ -8,4 +8,5 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/common/item-card/CardPlace.vue
+description: Owner, place and size of the item of a card
 ---

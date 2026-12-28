@@ -9,5 +9,5 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-core/src/spare_copies.rs
   technology: Rust
-description: 'Compares the rolls and the defense of alike copies: finds the copies to give away, and those better than a worn one'
+description: 'Compares the rolls and the defense of alike copies: finds the spare ones, and those better than a worn one'
 ---

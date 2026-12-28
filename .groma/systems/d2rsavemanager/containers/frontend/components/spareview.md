@@ -9,5 +9,5 @@ groma:
     - scanner: vue
       file: frontend/src/components/transfer/spare/SpareView.vue
   technology: Vue
-description: 'Screen of the Transfer tab: the stored copies better than a worn one, and the copies that can be given away'
+description: 'Screen of the Transfer tab: the stored copies better than a worn one, and the spare copies'
 ---

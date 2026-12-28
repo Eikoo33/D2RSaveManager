@@ -8,6 +8,7 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/common/item-card/ComparedCards.vue
+description: Draws two cards side by side, with their matching parts at the same height, or one under the other when there is no room
 ---
 
 ## Derived relationships
