@@ -2499,8 +2499,8 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 
 Two groups of these 97 statistics are exceptions:
 
-- The auras, the chances to cast and the reanimations. The game does not show them.
-- Four statistics that vary with the time of day in the game. They are the absorbed cold, fire, lightning and poison, such as `item_absorb_cold_bytime`. The application [leaves them out](#advanced-statistics-left-out). Whether the game shows them is not checked.
+- The game does not show the auras, the chances to cast nor the reanimations.
+- Four statistics vary with the time of day in the game. They are the absorbed cold, fire, lightning and poison. Example: `item_absorb_cold_bytime` is the absorbed cold. The application [leaves them out](#advanced-statistics-left-out). It is not checked whether the game shows them.
 
 The values come from the table. The role of the column is deduced from the game. Captures of the game confirm it for the statistics that they show:
 
@@ -2508,7 +2508,12 @@ The values come from the table. The role of the column is deduced from the game.
 - Valhara has 25 lines with weapon set I and 20 lines with weapon set II.
 - Ilda, Urdyl and two mercenaries confirm it too.
 
-In each capture, the lines of the items are the same in the game and in the application, in the same order. This comparison is about the lines of the items. It leaves out the lines that the application adds. It also leaves out what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda, while her items give 45 %. See [Warmth does not agree with the game](#warmth-does-not-agree-with-the-game). The other statistics of the table are to check.
+In each capture, the lines of the items are the same in the game and in the application, in the same order. This comparison leaves out two things:
+
+- the lines that the application adds;
+- what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda. Her items give 45 %. See [Warmth does not agree with the game](#warmth-does-not-agree-with-the-game).
+
+The other statistics of the table are to check.
 
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
@@ -2927,10 +2932,11 @@ Three captures of Picsou show the choice of the columns. He holds Shadowfang, a 
 - The physical damage and the damage of every kind count his skills. His strength adds 48 % to the physical damage. Blade Mastery adds 53 %.
 - The elemental damages of his items give 84–162. This value is computed too. Stormguild adds 1–6 lightning damage.
 - The other hand belongs to the same weapon set.
-- The sword has its two-hand damage only when the other hand holds nothing. Any item there keeps the one-hand damage, even an item that the character cannot use.
+- The sword has its two-hand damage only when the other hand holds nothing. With any item there, the sword has its one-hand damage. This is true even for an item that the character cannot use.
   - The case of the unusable shield is seen in the game. The Monarch asks for 156 strength, and Picsou has 48.
-  - The unusable weapon is deduced from this case. The grimoire is deduced from it too: a Barbarian cannot use it.
+  - The cases of the unusable weapon and of the grimoire are deduced from the case of the shield. A Barbarian cannot use a grimoire.
   - Such an item counts for nothing else ([Active items](#active-items)). With the Monarch, the game shows a defense of 354. This is his defense without a shield.
+  - The other hand can hold an item of a later version of the game. The application does not know the base of this item. The sword keeps its one-hand damage. This is a choice of the application. No capture of the game shows this case.
 - This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 
 ##### What the game confirms for the bare hands
@@ -3292,7 +3298,7 @@ In the formulas, `Level` is the level of that row.
 | Value | Formula | Unit of the `…/Lvl` column | Rounding |
 |---|---|---|---|
 | strength ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Str` + `Str/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
-| dexterity ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down. A capture of the game confirms it, see below |
+| dexterity ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down. A capture of the game confirms it. See below |
 | life ([`EF-PERS-09`](functional-specification.md#ef-pers-09)) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
 | minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
 | attack rating | `AR` + `AR/Lvl` × (L − `Level`) | whole points | none. The formula is deduced from the game. The game does not show this value. So the formula cannot be checked in the game |
@@ -3303,9 +3309,9 @@ What supports each formula:
 - **Strength, dexterity, in the game**: a capture confirms them for one type at one level. The mercenary of Ilda has the type 12 and the level 90. The game shows 230 strength and 166 dexterity, with its items.
   - Strength: 173 + 14 × 15 / 8 = 199.25, so 199. Andariel's Visage adds 26 and Insight adds 5.
   - Dexterity: 139 + 12 × 15 / 8 = 161.5, so 161. Insight adds 5. Rounded up, the total would be 167. So the dexterity is rounded down.
-  - The capture does not tell how the strength is rounded: 199.25 also gives 199 to the nearest.
+  - The capture does not tell how the strength is rounded. Rounded to the nearest, 199.25 also gives 199.
   - The other types and the other levels are to check.
-- **Strength, dexterity, in the tables**: not checked in D2MOO. The rows of the table are consistent with the formula for the dexterity. For the strength, some rows are one point above: the Rogue gives 76 at level 36 by the formula, 77 in its row.
+- **Strength, dexterity, in the tables**: the formula is not checked in D2MOO. The rows of the table are consistent with the formula for the dexterity. For the strength, some rows are one point above the formula. Example: for the Rogue at level 36, the formula gives 76. Its row gives 77.
 - **Strength, dexterity**: the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity.
 - **Damage**: the rows of the table follow from each other so. The desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell.
 - **Attack rating**: the formula is deduced from the game. The game does not show the attack rating of a mercenary. So the formula cannot be checked in the game. The rows of the table follow from each other so. The Rogue has 406 at level 36, that is 10 + 12 × 33.
@@ -3591,7 +3597,13 @@ Other rules:
 | Sorceress | −15 | a total of the game |
 | Assassin | 15 | a total of the game, with Claw Mastery |
 | Warlock | 5 | the total of Eikar, above |
-| Paladin | 20 | the total of Clood: 5 × (93 − 7) + 20 + 120 = 570. 93 is his dexterity without his items. His two rings give 33 and 82. One point of dexterity from his items gives the last 5 |
+| Paladin | 20 | the total of Clood, under this table |
+
+The total of Clood, a Paladin, is 5 × (93 − 7) + 20 + 120 = 570:
+
+- 93 is his dexterity without his items;
+- 20 is the bonus of his class;
+- 120 comes from his items. His two rings give 33 and 82. One point of dexterity from his items gives the last 5.
 
 #### What gives no attack rating
 
@@ -4780,7 +4792,7 @@ Particular cases:
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
-- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent, and Lightning Mastery the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
+- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
 

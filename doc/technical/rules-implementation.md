@@ -1237,7 +1237,7 @@ The second rule is the [two-handed sword of a Barbarian](../functional/business-
 | character of another class | `weapon_damage` | never |
 | mercenary | `mercenary_weapon_damage` | always |
 
-`Weapon.alone` is false when the other hand holds an item that the Barbarian cannot use. So `in_hands` receives all the items of the wearer, beside the items that count. It looks for a worn item (`Mode::Equipped`) in the other hand.
+An item that the Barbarian cannot use still fills his other hand. `Weapon.alone` is then false. So `in_hands` receives two lists: all the items of the wearer, and the items that count. It looks in the first list for a worn item (`Mode::Equipped`) in the other hand.
 
 These tests check this choice:
 
@@ -1246,6 +1246,7 @@ These tests check this choice:
 | `the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows` | `src/statistics/with_skills.rs` | Picsou with Shadowfang, as the game shows: 116–230 alone, 93–204 with a shield, 92–198 with a shield he cannot use |
 | `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other` | `src/statistics/damage.rs` | the cases of the other hand, for a Barbarian, a Paladin and a Warlock |
 | `an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand` | `src/statistics/damage.rs` | a shield, a weapon and a grimoire he cannot use. The same shield in the other weapon set, then beside the sword of a Paladin |
+| `an_item_of_unknown_base_keeps_the_two_handed_sword_of_a_barbarian_in_one_hand` | `src/statistics/damage.rs` | an item whose code names no base of the tables, in each hand. A choice of the application, without a capture of the game |
 | `an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty` | `src/statistics/damage.rs` | a stored item that keeps the number of a hand |
 | `a_two_handed_sword_of_a_barbarian_follows_the_other_hand_of_its_weapon_set` | `src/statistics/damage.rs` | a sword in each weapon set, one with a shield and one alone |
 | `a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand` | `src/statistics/two_weapons.rs` | a second weapon in the other hand |
@@ -1681,7 +1682,7 @@ Where the values take the auras:
   - It keeps the options whose key is in the text. It ignores an unknown key.
   - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
 - `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
-- With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras but not the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
+- With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
 |---|---|

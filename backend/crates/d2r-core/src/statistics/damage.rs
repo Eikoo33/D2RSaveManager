@@ -1580,6 +1580,19 @@ mod tests {
         assert_eq!(bounds, expected);
     }
 
+    /// A choice of the application, that no capture of the game shows: the item can come from a
+    /// later version of the game.
+    #[test]
+    fn an_item_of_unknown_base_keeps_the_two_handed_sword_of_a_barbarian_in_one_hand() {
+        assert!(CodecTables::game(GameKind::Warlock).item("zzz").is_none());
+        // Two-Handed Sword: 2–9 in one hand, × 300 %; the maximum damage of the item does not count
+        for (sword, other) in [(4, 5), (5, 4)] {
+            let unknown = worn("zzz", other, &[(MAX_DAMAGE, 5)]);
+            let (min, max, _) = physical_of(&barbarian(vec![worn("2hs", sword, &[]), unknown]));
+            assert_eq!((min, max), (6, 27), "sword in the slot {sword}");
+        }
+    }
+
     #[test]
     fn an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty() {
         // the save can keep the number of a slot on a stored item
