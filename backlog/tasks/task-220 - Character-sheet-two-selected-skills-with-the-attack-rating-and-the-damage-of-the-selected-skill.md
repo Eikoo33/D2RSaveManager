@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:01:04Z'
+updated_date: '2026-12-28T12:10:35Z'
 labels:
   - backend
   - frontend
@@ -26,7 +26,7 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Several mockups of the interface are shown to the user, who chooses one before any code
+- [x] #1 Several mockups of the interface are shown to the user, who chooses one before any code
 - [ ] #2 The user selects two skills or auras on the character sheet; a Paladin has at most one aura per selection
 - [ ] #3 The sheet shows the attack rating and the damage of the selected skill
 - [ ] #4 The values agree with a capture of the game for each skill delivered, on a reference save
@@ -44,6 +44,35 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/selected-skills`, worktrees `wt/skills-*`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | orchestrator | Mockups, variant B chosen; `doc/design/selected-skills-mockup/` | on the branch | no code | done |
+| 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | | | in progress |
+| 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | | | in progress |
+| 2 | 3 | rust-developer | Weapon skills: `descdam` 7, 1, 19, 13, 14, 26, then 10, 15, 16; attack rating of the skill | | | to do |
+| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | | | to do |
+| 2 | 5 | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files; the own aura follows the selection | | | to do |
+| 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
+| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | | | to do |
+| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | | | to do |
+| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | | | to do |
+| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
+| 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
+| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
+
+| Formulas of the damage (`descdam`) | Skills of a class, passive ones left out |
+| --- | --- |
+| none | 91 (curses, most summons, war cries, most auras) |
+| 5 | 55 |
+| 7 | 17 |
+| the 25 others | 1 to 5 each |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -59,4 +88,16 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Finding (2026-12-28) | Detail |
 | --- | --- |
 | The save holds the four buttons | In the eight reference saves read (version 105), four 32-bit words from byte 104: left and right of weapon set I, left and right of weapon set II. Picsou: Berserk / Battle Command; Ilda: Chain Lightning / Telekinesis. The other versions (97 to 99) are to check |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Mockup B: a Skills block under the equipment, one card per skill | user |
+| 2026-12-28 | The menu offers the active skills of level 1 or more, items included; no passive skill | user |
+| 2026-12-28 | Delivery by family of formula. A skill without a capture of the game is delivered and marked to check in business-rules.md | user |
+| 2026-12-28 | The families are the formulas `descdam` of skilldesc.txt, which the character screen of the game reads | orchestrator |
+
+| Open point | Detail |
+| --- | --- |
+| missiles.txt | Not in the repository. Some formulas read a missile (`descmissile1`, `m1en`): Fire Ball, Fire Wall, Fist of the Heavens, Flame Wave... The file is to add before increments 4, 7 and 8 |
+| Meaning of each `descdam` | The number names a function of the game, not described by the tables. Each one is deduced, then checked with a capture |
 <!-- SECTION:NOTES:END -->
