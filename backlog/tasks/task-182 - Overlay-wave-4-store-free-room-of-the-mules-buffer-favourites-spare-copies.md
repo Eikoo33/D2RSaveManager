@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T20:27:53Z'
+updated_date: '2026-12-28T20:31:27Z'
 labels:
   - backend
   - frontend
@@ -152,7 +152,7 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | Front end, at cf6bb178 (the code did not change after it) | green |
 | Alignment of the two cards, headless Edge | 0.00 px on 25 to 28 parts per pair |
 | groma scan | aa53b81a |
-| groma lint | 34 findings, 33 accepted, 1 new: move_beside / resize_beside of d2r-overlay, to decide with the user |
-| Buffer and favourite lists of the overlay over 500 rows | they still freeze 100 to 160 ms, to decide with the user |
+| groma lint, at 1f24c5c3 | 34 findings, 34 accepted by the user, 0 new; the 8 new elements are described |
+| Buffer and favourite lists of the overlay over 500 rows | they still freeze 100 to 160 ms, left as is by the user |
 | Window of the pair above the game | not tried yet |
 <!-- SECTION:NOTES:END -->
