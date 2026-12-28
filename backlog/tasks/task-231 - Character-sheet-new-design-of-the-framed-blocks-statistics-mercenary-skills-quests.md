@@ -3,10 +3,10 @@ id: TASK-231
 title: >-
   Character sheet: new design of the framed blocks (statistics, mercenary,
   skills, quests)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
-updated_date: '2026-12-28T18:46:25Z'
+updated_date: '2026-12-28T21:46:05Z'
 labels:
   - frontend
   - docs
@@ -71,6 +71,16 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | orchestrator | Three mockups, variant C chosen | `85a54fcd` | | done |
+| 1 | 1 | frontend-developer | Shared style of the blocks of the four tabs, documents, headless screenshots | | | in progress |
+| 2 | 2 | orchestrator | The user looks at the result, then screenshots and PDF of the guide, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -92,4 +102,10 @@ The mockup is committed on the local branch `feature/sheet-blocks` (`doc/design/
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-28 | The code starts with TASK-235 as soon as TASK-219 is merged | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The result is accepted on the screenshots of the four tabs | user |
+| 2026-12-28 | The veil of the mockup stays. The red of a lowered value has a contrast of 4.14 at the lightest point, at the very bottom of a block (4.70 before). It is accepted | user |
+| 2026-12-28 | The three skill trees and the block Skills from items follow the design too, as on the mockup | frontend-developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
