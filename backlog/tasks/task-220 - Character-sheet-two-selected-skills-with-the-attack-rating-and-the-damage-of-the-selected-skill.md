@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T17:28:58Z'
+updated_date: '2026-12-28T17:39:32Z'
 labels:
   - backend
   - frontend
@@ -66,9 +66,10 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
 | 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` / `66059aae` | verify without mutants green, 3862 tests | done |
 | 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38`, `689eaddd` / `66059aae` | with 8 and the API: verify without mutants green, 3885 tests | done |
-| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab | 10a `4eb20d57` / `95f7d365` | 10a: verify without mutants green, 3911 tests | 10a done, 10b in progress |
+| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab | 10a `4eb20d57` / `95f7d365`, 10b `c403ad4c` / `f79cc9b9` | 10a: 3911 tests; 10b: coverage and build green, 4407 tests | done |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
-| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
+| 5 | 10c | rust-developer | Shock Wave asks for the shape of the bear | | | in progress |
+| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge |  |  | in progress: documents under review |
 
 | Formulas of the damage (`descdam`) | Skills of a class, passive ones left out |
 | --- | --- |
