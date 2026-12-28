@@ -3,10 +3,10 @@ id: TASK-225
 title: >-
   Two-handed sword held alone by a Barbarian uses the one-hand damage instead of
   the two-hand damage
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-28T07:25:25Z'
+updated_date: '2026-12-28T07:31:26Z'
 labels:
   - backend
   - game-data
@@ -33,18 +33,18 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The sheet of a Barbarian who holds a two-handed sword with the other hand empty computes its physical damage from the two-hand damage of the sword
-- [x] #2 With an item in the other hand, the one-hand damage is kept
+- [ ] #2 With an item in the other hand, the one-hand damage is kept
 - [x] #3 Picsou's case gives 116-230 with skills in a test
-- [x] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
+- [ ] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [x] #4 groma scan and groma lint run after the merge and reported
-- [x] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -56,6 +56,13 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 | 2 | 2 | doc-reviewer | wording of the four documents changed | 2bd8f43a | - | done |
 | 2 | 3 | rust-developer | unusable item in the other hand marked to check, the rule in the functional specification, precisions of the reviewers, documents only | 43a463a2 | doc_links: 0 problems | done |
 | 3 | 4 | orchestrator | merge into main after TASK-224, groma scan and lint | 9805bb8d | no code change after the Rust green; front end unchanged since its green of TASK-224 (4298 tests, build); groma: 30 findings, all accepted, 0 new | done |
+
+Reopened after the check in the game:
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 4 | 5 | rust-developer | an item the Barbarian cannot use in the other hand keeps the one-hand damage (game: 92-198), test of Picsou with a Monarch, documents | - | - | in progress |
+| 5 | 6 | orchestrator | merge into main, groma scan and lint | - | - | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -73,6 +80,14 @@ Decisions:
 | 2026-12-28 | An item the character cannot use in the other hand leaves it empty: two-hand damage. Kept, marked "deduced from the game, to check" | developer for the rule, user for the mark |
 
 Check to make in the game: Picsou, Shadowfang, and in the other hand a shield he cannot use.
+
+| Date | Check in the game | Game | Result |
+|---|---|---|---|
+| 2026-12-28 | Picsou, Shadowfang, and in the other hand a plain Monarch he cannot use (156 strength required, he has 48) | Attack Damage 92-198, Attack Rating 1742, Defense 354 | WRONG in the application (116-230): the game keeps the one-hand damage 4-18 as soon as the other hand holds an item, usable or not: 8-36 + 84-162 = 92-198. The defense of the unusable shield does not count (354) |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | The task is reopened to fix this case: only a hand that holds nothing gives the two-hand damage | orchestrator, from the capture of the user |
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
