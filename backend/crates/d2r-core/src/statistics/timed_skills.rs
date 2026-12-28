@@ -928,8 +928,11 @@ mod tests {
         }
     }
 
-    /// The lines of the speeds of `values`, `(statistic, value, text, parts)`.
-    fn speeds(values: &WithSkills) -> Vec<(&'static str, i64, &str, Vec<(&'static str, i64)>)> {
+    /// The statistic of a line, its value, its text and its parts.
+    type SpeedLine<'a> = (&'static str, i64, &'a str, Vec<(&'static str, i64)>);
+
+    /// The lines of the speeds of `values`.
+    fn speeds(values: &WithSkills) -> Vec<SpeedLine<'_>> {
         let lines = values.advanced.iter();
         let lines = lines.filter(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
         let part = |part: &Contribution| match part.source {
