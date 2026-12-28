@@ -264,14 +264,15 @@ mod tests {
             let points = [("Shock Wave", 5), ("Wearwolf", 1), ("Wearbear", bear)];
             let shown = selected(&druid(&points, &[]), "Shock Wave", shape);
             let Some(SelectedSkill::Spell(damages)) = shown else {
-                panic!("{shown:?}");
+                return None;
             };
             let bounds = damages.iter().map(|damage| (damage.min, damage.max));
-            bounds.collect::<Vec<_>>()
+            Some(bounds.collect::<Vec<_>>())
         };
         for shape in [None, Some(Werewolf), Some(Werebear)] {
-            assert_eq!(of(1, shape), [(22, 32)]);
-            assert_eq!(of(20, shape), [(22, 32)]);
+            assert_eq!(of(0, shape), None);
+            assert_eq!(of(1, shape), Some(vec![(22, 32)]));
+            assert_eq!(of(20, shape), Some(vec![(22, 32)]));
         }
     }
 

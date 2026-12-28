@@ -2239,7 +2239,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
 | `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore` and `GET/POST/DELETE /api/collection/dated`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
-| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `dated_choice` reads the choice `dated` of the import; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
+| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `import` reads the choice `dated` with `one_of` of `params`; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
@@ -2297,6 +2297,9 @@ Every list is answered after each command, even while D2R runs. Missing body fie
 - `in_range` checks an integer against an `IntegerRange`: a least value, and a greatest one or none.
   - It refuses a value outside the range with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range.
   - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
+- `one_of` reads a text that must be one of a few words, and gives the value of the word. An absent or empty text gives none.
+  - It refuses another word with the same `InvalidParameter`, of the type given by the route.
+  - The shape of a Druid (`shape`) and the choice of an import (`dated`) go through it.
 
 **`views/`.**
 

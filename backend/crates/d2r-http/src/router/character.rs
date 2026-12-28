@@ -7,7 +7,7 @@ use d2r_core::statistics::selected_skill::SkillOptions;
 use d2r_core::statistics::shapes::Shape;
 use serde::Deserialize;
 
-use crate::params::{InvalidParameter, ParameterType, boolean, number};
+use crate::params::{InvalidParameter, ParameterType, boolean, number, one_of};
 
 /// Parameters of `GET /api/character` and of `GET /api/backup/copies/{day}/character`.
 #[derive(Deserialize)]
@@ -56,7 +56,8 @@ pub(super) struct AskedSheet {
 impl CharacterParams {
     /// The sheet asked for, or the refusal of its shape.
     pub(super) fn sheet(self) -> Result<AskedSheet, InvalidParameter> {
-        let shape = shape(self.shape)?;
+        let shapes = [("werewolf", Shape::Werewolf), ("werebear", Shape::Werebear)];
+        let shape = one_of("shape", self.shape, &shapes, ParameterType::Shape)?;
         Ok(AskedSheet {
             folder: self.folder.unwrap_or_default(),
             name: self.name,
@@ -79,19 +80,5 @@ impl CharacterParams {
                 mercenary_skill: self.mercenary_skill,
             },
         })
-    }
-}
-
-/// The shape that `shape` names, none when absent or empty, or its refusal.
-fn shape(shape: Option<String>) -> Result<Option<Shape>, InvalidParameter> {
-    match shape.as_deref() {
-        None | Some("") => Ok(None),
-        Some("werewolf") => Ok(Some(Shape::Werewolf)),
-        Some("werebear") => Ok(Some(Shape::Werebear)),
-        Some(value) => Err(InvalidParameter {
-            name: "shape",
-            value: value.to_owned(),
-            expected: ParameterType::Shape,
-        }),
     }
 }
