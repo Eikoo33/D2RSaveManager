@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T13:10:20Z'
+updated_date: '2026-12-28T13:50:11Z'
 labels:
   - backend
   - frontend
@@ -55,13 +55,14 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | `3edcb9a0` / `5b3a463a` | verify without mutants green, 3731 tests | done |
 | 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
 | 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / `fd05fc94` | verify without mutants green, 3742 tests | done |
-| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | `ba6243ec` / `c8943ae0` | verify without mutants green, 3766 tests | done |
-| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | to do |
-| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / | checked with 4b | in progress |
-| 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | | | in progress |
-| 2 | 5 | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files; the own aura follows the selection | | | to do |
+| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | `ba6243ec` / `c8943ae0` | verify without mutants green, 3767 tests | done |
+| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | in progress |
+| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / `f8e373e9` | checked with 4b | done |
+| 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | `7b7e5712` / `f8e373e9` | verify without mutants green, 3799 tests | done |
+| 2 | 5a | rust-developer | `d2r-core`: skills each button can take, own aura for each weapon set, shape of the druid | | | in progress |
+| 2 | 5b | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files | | | to do |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
-| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | | | to do |
+| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | | | in progress |
 | 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | | | to do |
 | 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | | | to do |
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
@@ -136,4 +137,10 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Damage of Multiple Shot, Blade Sentinel, Blade Shield | 96/128 of the weapon: what the share applies to is not known |
 | Hunger | its 75 % penalty is not understood |
 | Enhanced Entropy | no damage in the tables |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Fire Claws: the user chooses the shape, werewolf or werebear, on the card of the skill; the browser keeps it | user |
+| 2026-12-28 | No partial damage is shown: a value is complete or absent | orchestrator |
+| 2026-12-28 | The own aura counts for the weapon set whose button holds it. By default it is the aura of the save, so the column With skills changes for a paladin | orchestrator, from the decision of the user on the auras |
 <!-- SECTION:NOTES:END -->
