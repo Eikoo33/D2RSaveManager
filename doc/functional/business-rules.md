@@ -4566,14 +4566,14 @@ Source: a choice of the application, not a rule of the game. The rolls come from
 
 A **spare copy** is a copy that its owner can give away without losing anything. Another copy of the same item is kept, and it is at least as good on every value ([`RG-OBJ-08`](functional-specification.md#rg-obj-08)). No score is computed.
 
-The copies of every folder are compared, archive folders included. They are those of one game mode.
+The application compares the copies of one game mode. It looks in every folder, archive folders included.
 
 #### Items whose copies are compared
 
 - Only the unique items, the set items and the runewords are compared.
 - Two runewords are copies of each other by the rule [Copies of a runeword](#copies-of-a-runeword).
 - An item in a socket of another item is not a copy.
-- A unique item whose base is a quest item, such as the Horadric Staff, is left out. The column `quest` of its base is not 0.
+- A unique item whose base is a quest item is left out. The column `quest` of such a base is not 0. Example: the Horadric Staff.
 
 #### An item seen twice
 
@@ -4584,7 +4584,7 @@ Two items are the same one when both of these are equal:
 - the identifier the game gave to the item;
 - the content of the item in its save, sockets included. Its place does not count.
 
-Only one of them is compared:
+The application chooses only one of them, in this order:
 
 1. the one of the active saves, before the one of the archive folders;
 2. then the one in use, before a stored one;
@@ -4592,20 +4592,24 @@ Only one of them is compared:
 
 The others are ignored. They are never spare, kept, worn nor better than a worn copy.
 
+- An item without an identifier is never seen as the same item as another one.
 - When only the identifier or only the content is equal, there are two items. They are compared like any others. Example: the archived copy of an item that has changed since.
-- The one compared can lie on a corpse or in another place left out. The item is then not compared at all.
+- The one chosen can lie on a corpse or in another place left out. The item is then not compared at all.
 
 #### Copies in use and stored copies
 
 | Where the copy lies | What it is |
 |---|---|
-| worn by a character, both weapon sets included, or by its mercenary | in use |
+| worn by a character, both weapon sets included | in use |
+| worn by the mercenary of a character | in use |
 | a charm in the inventory of a character that is not a [mule](#mules) | in use |
-| any other item in an inventory, a charm in the inventory of a mule | stored |
+| a charm in the inventory of a mule | stored |
+| any other item in an inventory | stored |
 | the Horadric Cube, the personal stash, a tab of a shared stash | stored |
-| the belt, the cursor, a corpse, the iron golem, an unknown place | left out: never spare, and it makes no other copy spare |
+| the belt, the cursor, a corpse, the iron golem, an unknown place | left out |
 
-A copy in use is never spare. It counts as a kept copy.
+- A copy in use is never spare. It counts as a kept copy.
+- A copy left out is never spare. It makes no other copy spare.
 
 #### Alike copies
 
@@ -4614,7 +4618,9 @@ Two copies are compared only when they are alike. They then have in common:
 - the base;
 - the ethereal state;
 - the number of sockets;
-- everything the save holds on the item outside its rolls. Examples: the class of a Hellfire Torch, the skill of Ormus' Robes, the bonus of the superior base of a runeword.
+- every statistic the save holds on the item outside its rolls. Examples: the class of a Hellfire Torch, the skill of Ormus' Robes, the bonus of the superior base of a runeword.
+
+The other data of the item do not count: its level, the name a player gave it, its current durability and its image.
 
 Some copies are never compared:
 
@@ -4622,11 +4628,15 @@ Some copies are never compared:
 |---|---|
 | not identified | its values are not known in the game |
 | a roll missing or out of its range | the item was made with other tables |
-| something in a socket | the copy is worth more than its rolls. Two filled copies are not compared either |
+| something in a socket (spare copies only) | the copy is worth more than its rolls |
+
+Two copies with something in a socket are not compared either.
+
+The sockets count only to find the spare copies. They do not count in the comparison with a worn copy ([Better than what is worn](#better-than-what-is-worn)).
 
 The runes of a runeword are the runeword itself. They do not count as something in a socket.
 
-The charges left of a skill do not count, because a vendor recharges them. Example: a copy with 5 charges out of 11 and a copy with 11 are alike. The skill, its level and its highest number of charges must be the same.
+The charges left of a skill do not count. A vendor recharges them. Example: a copy with 5 charges out of 11 and a copy with 11 are alike. The skill, its level and its highest number of charges must be the same.
 
 Two values are not rolls here. They make two copies different:
 
@@ -4637,22 +4647,29 @@ A fixed value per level is compared as the save holds it. The level of the owner
 
 #### Copy at least as good
 
-The compared values are:
+| Value compared | The better one |
+|---|---|
+| each roll | the closer one to the best end of the range |
+| the defense of the item, when it has one | the higher one |
 
-- each roll. The better value is the closer one to the best end of the range. In a negative range, -70 is better than -90;
-- the defense of the item, when it has one. The higher value is the better one. The game picks the defense of the base when it makes the item. Example: a Harlequin Crest has a defense from 98 to 141.
+- Example of a negative range: -70 is better than -90.
+- The game picks the defense of the base when it makes the item. Example: a Harlequin Crest has a defense from 98 to 141.
 
 A copy is at least as good as another one when it is better or equal on every value. Two copies that each have a strong point are both kept.
 
 #### Copy kept among several ones
 
-A copy is spare only behind a copy that is itself kept. A stored copy [better than what is worn](#better-than-what-is-worn) is always kept: giving it away loses something.
+A copy is spare only behind a copy that is itself kept. A stored copy given as [better than what is worn](#better-than-what-is-worn) is always kept. Giving it away loses something.
 
 ```mermaid
 flowchart TD
     A[Copy of a unique, a set item or a runeword] --> F{Is it an item already seen in a place that comes before?}
     F -- yes --> I[Ignored]
-    F -- no --> B{In use?}
+    F -- no --> L{Does its place count?}
+    L -- no --> O[Left out]
+    L -- yes --> N{Can it be compared?}
+    N -- no --> M[Not compared: never spare, makes no other copy spare]
+    N -- yes --> B{In use?}
     B -- yes --> K[Kept]
     B -- no --> E{Is it given as better than a worn copy?}
     E -- yes --> K
@@ -4667,10 +4684,11 @@ The order of equal copies is:
 
 1. the copies in use;
 2. the copies of the active saves;
-3. the copies of the archive folders;
-4. in each of these groups, the order of the scan.
+3. the copies of the archive folders.
 
-The copy named beside a spare one is the first kept copy of this order that is at least as good.
+In each of these groups, the copies follow the order of the scan.
+
+One kept copy is named beside each spare copy. It is the first one of this order that is at least as good.
 
 #### Better than what is worn
 
@@ -4680,8 +4698,17 @@ A stored copy is better than a worn one when it is better on at least one value 
 - The number of sockets and their content do not count. A roll of the number of sockets does not count either. A worn item nearly always has its socket filled.
 - A charm in use is not worn. No stored copy is shown as better than it.
 - Several stored copies can be better than a worn one. Only those that no other one beats are given. Among equal copies, the first one of the order above is given.
-- A stored copy given as better is never spare, even when another wearer has a better one. Example: Harlequin Crests of defense 102 and 141 are worn, and one of 130 is stored. The stored one is better than the first, so it is kept.
-- The other stored copies can still be spare behind it. Example: a stored one of defense 120 is spare.
+- A stored copy given as better is never spare, even when another wearer has a better one.
+- The other stored copies can still be spare behind it.
+
+Example with four Harlequin Crests:
+
+| Defense | Where the copy lies | Result |
+|---|---|---|
+| 102 | worn | in use |
+| 141 | worn by another wearer | in use |
+| 130 | stored | kept: it is better than the one of 102 |
+| 120 | stored | spare |
 
 ### Identifier and ethereal
 

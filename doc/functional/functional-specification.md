@@ -1245,11 +1245,11 @@ The interface is a web application, served on the user's machine by the backend,
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
-- <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application finds two lists among the unique items, the set items and the runewords of the game mode shown:
-  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept, and it is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes.
+- <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application compares the unique items, the set items and the runewords of the game mode shown. It finds two lists:
+  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes.
   - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A worn item is never spare. A stored copy of this list is never spare either.
   - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
-  - **Item seen twice**: an old copy of a character in an archive folder holds the same items as the active character. Such an item is one item. Only the active one is compared.
+  - **Item seen twice**: an old copy of a character in an archive folder holds the same items as the active character. Such an item is one item. Only one of them is compared, the active one first.
   - **Order**: by name in the item language.
   - **Effect**: finding them changes nothing in the saves.
   - **Business rule**: [Spare copies](business-rules.md#spare-copies). **Technical**: [Spare copies](../technical/rules-implementation.md#spare-copies).
@@ -2225,36 +2225,6 @@ Moving items between saves, and inside one save.
     - for a hidden item taken out of a shared stash (see "Which items" above).
   - **Refused undo**: nothing is written, and the item stays where the drop put it.
 
-- <a id="ef-dep-08"></a>**EF-DEP-08** Spare copies sub-tab of the Transfer tab ("Spare copies" / "Exemplaires en trop"). It lists the doubles that can be given away. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
-  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says what a spare copy is, and that the application moves and deletes nothing by itself.
-  - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
-
-    | Place | Window |
-    |---|---|
-    | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
-    | right | "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer": the copies that can be given away |
-
-  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
-  - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
-  - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
-  - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
-    - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
-    - The button is disabled during the action, and while there is no spare copy. During the action, it says "Putting in the buffer…" / "Mise dans le tampon…".
-    - A refused copy does not stop the next ones.
-    - The action goes on when the user leaves the sub-tab.
-    - It writes no save. So it works while the game runs ([RG-DEP-10](#rg-dep-10)).
-  - **Result of the button**: a block above the foot has one line per outcome. An outcome without a copy has no line. The block stays until its ✕ or the next use of the button.
-
-    | Outcome | Line |
-    |---|---|
-    | put in the buffer | "43 items put in the buffer." / "43 objets mis dans le tampon." |
-    | already there | "2 items were already in the buffer." / "2 objets étaient déjà dans le tampon." |
-    | no longer a spare copy, because the saves changed during the action | "Changed meanwhile, left where they are: {names}." / "Modifiés entre-temps, laissés à leur place : {names}." |
-    | refused | "Not put in the buffer: {names}. {reason}" / "Pas mis dans le tampon : {names}. {reason}". Each reason has one line |
-
-  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
-  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own.
-
     | Reason | What the user sees |
     |---|---|
     | another item is on the cell of origin | "{name}: its place of origin is taken" / "{name} : sa place d'origine est prise" |
@@ -2271,6 +2241,36 @@ Moving items between saves, and inside one save.
     | the Move sub-tab is shown, and a side shows the owner of origin | at the top of its window, as for a refused drop |
     | the Move sub-tab is shown, but no side shows this owner | above the windows |
     | the Move sub-tab is no longer shown | at the bottom right, as an error message |
+
+- <a id="ef-dep-08"></a>**EF-DEP-08** Spare copies sub-tab of the Transfer tab ("Spare copies" / "Exemplaires en trop"). It lists the copies that can be given away. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says what a spare copy is, and that the application moves and deletes nothing by itself.
+  - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
+
+    | Place | Window |
+    |---|---|
+    | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
+    | right | "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer": the copies that can be given away. Without a spare copy, the title is only "Spare copies" / "Exemplaires en trop" |
+
+  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
+  - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
+  - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
+    - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
+    - The button is disabled during the action, and while there is no spare copy. During the action, it says "Putting in the buffer…" / "Mise dans le tampon…".
+    - A refused copy does not stop the next ones.
+    - The action goes on when the user leaves the sub-tab.
+    - It writes no save. So it works while the game runs ([RG-DEP-10](#rg-dep-10)).
+  - **Result of the button**: a block above the foot has one line per outcome. An outcome without a copy has no line. The block stays until its ✕ or the next use of the button.
+
+    | Outcome | Line |
+    |---|---|
+    | put in the buffer | "36 items put in the buffer." / "36 objets mis dans le tampon." |
+    | already there | "2 items were already in the buffer." / "2 objets étaient déjà dans le tampon." |
+    | no longer a spare copy, because the saves changed during the action | "Changed meanwhile, left where they are: {names}." / "Modifiés entre-temps, laissés à leur place : {names}." |
+    | refused | "Not put in the buffer: {names}. {reason}" / "Pas mis dans le tampon : {names}. {reason}". Each reason has one line |
+
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own message of an empty list or of the first reading. The reason of a failed reading shows once, above the two windows.
 
 - <a id="rg-dep-01"></a>**RG-DEP-01** The Horadric Cube stays with its character.
 
@@ -3895,8 +3895,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Five light gold backgrounds do not follow the opacity:
+  - Some light gold backgrounds do not follow the opacity:
     - the chosen filter;
+    - the chosen part of the tab "Mules", the chosen size and the chosen favourite list;
     - the chosen place;
     - the chosen row;
     - the ticked list of a card;
@@ -4448,7 +4449,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
-  - **`/buffer`** and **`/fav`** open the tab "Lists" on the move buffer or on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
+  - **`/buffer`** opens the tab "Lists" on the move buffer ([EF-OVL-09](#ef-ovl-09)).
+  - **`/fav`** opens the tab "Lists" on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
   - **`/room`** opens the tab "Mules" on the free room ([EF-OVL-10](#ef-ovl-10)):
 
     | Text | What happens |
@@ -4507,12 +4509,18 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     The row is marked while its card is open. The text of the field does not join the recent searches.
   - **Favourites**: one button per list, then the items of the open list ([EF-FAV-02](#ef-fav-02)). The first list is open at the start. The chosen list stays open when the overlay opens again.
     - A duplicated item has one line per copy. A click on a line opens the card of this copy.
-    - An item that is no longer in the saves is dimmed. It opens no card. Its row says "Not found — last seen: …" / "Introuvable — vu en dernier : …", with its last place.
+    - An item that is no longer in the saves has a dimmed image. It opens no card. Its row says "Not found — last seen: …" / "Introuvable — vu en dernier : …", with its last place.
     - The ✕ of such an item asks first, because the item could not be put back: "It is not found in the saves: this cannot be undone." / "Il est introuvable dans les sauvegardes : ce retrait ne peut pas être annulé.". The ✕ of any other item asks nothing. The user can put this item back from its card.
   - **Move buffer**: a sentence comes first: "Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application." / "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.".
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). A message names it until the user closes it. The application does not show this message again.
     - An item whose save cannot be read stays in the buffer. A message names it and its file. The ✕ of this message removes the item.
-  - **What stays in the application**: to create, rename or delete a list, to put a list in the buffer, to empty the buffer and to move an item. The spare copies can be put in the buffer from the overlay ([EF-OVL-11](#ef-ovl-11)).
+  - **What stays in the application**:
+    - create, rename or delete a list;
+    - put a list in the buffer;
+    - empty the buffer;
+    - move an item.
+
+    The spare copies can be put in the buffer from the overlay ([EF-OVL-11](#ef-ovl-11)).
   - **Changes made elsewhere**: a card or the application can change the lists and the buffer. The view follows within a few seconds, and as soon as the overlay opens again.
   - **Messages**:
 
@@ -4538,7 +4546,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | free cells | "42 free cells out of 140" / "42 cases libres sur 140" |
     | two small grids | the inventory and the personal stash, with their taken cells. The spots of the size are in green |
 
-  - **Order**: the mule with the most room comes first. Mules with the same room are sorted by name, then by folder. The mules without room come next. The mules that cannot be read come last.
+  - **Order**:
+    1. the mules with room for the size, the most room first;
+    2. the mules without room;
+    3. the mules that cannot be read.
+
+    Mules with the same room are sorted by name, then by folder.
   - A click on a mule does nothing.
   - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
   - **Messages**:
@@ -4546,21 +4559,22 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Case | Message |
     |---|---|
     | the mules are being read for the first time | "Loading…" / "Chargement…". Each mule shows as soon as it is read |
-    | no mule has room for the size | "No mule has room for a 2×3 item." / "Aucune mule n’a de place pour un objet 2×3.", above the rows |
+    | at least one mule has room, or a mule cannot be read | "Most room first. Green: where it fits" / "Le plus de place d'abord. En vert : où il tient", above the rows |
+    | no mule has room for the size, and all of them are read | "No mule has room for a 2×3 item." / "Aucune mule n’a de place pour un objet 2×3.", above the rows |
     | no character is a mule | "No character is a mule. The setting “Mule pattern” of the application chooses them by their name." / "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom." |
-    | the game mode has no save | the message of the empty lists ([RG-MOD-07](#rg-mod-07)) |
+    | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
     | a mule cannot be read | the reason, in red, in its row. The other mules stay |
     | the characters cannot be read, or the backend does not answer | the reason, in red. The rows already read stay |
 
     The overlay reads again by itself what has failed.
 
-- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay, and copies better than a worn one. Each list is a part of the tab "Mules". The command `/spare` opens the spare copies too ([EF-OVL-07](#ef-ovl-07)).
+- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay, and copies better than a worn one. Each of the two lists is a part of the tab "Mules". The command `/spare` opens the spare copies too ([EF-OVL-07](#ef-ovl-07)).
   - **Rule**: [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
   - **Two parts**:
 
     | Part | Rows |
     |---|---|
-    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer" |
+    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer" |
     | "Better than worn" / "Mieux que porté" | the stored copies better than a worn one |
 
   - **Sentence**: each part has its own. It always shows, above the rows.
@@ -4571,7 +4585,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | "Better than worn" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
 
   - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
-  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line of the other copy also gives its owner and its place.
+  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line "Kept" or "Worn" also gives the owner and the place of its copy.
 
     | Copy | First line | Second line |
     |---|---|---|
@@ -4579,7 +4593,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a copy better than a worn one | "Worn" / "Porté" | "This one" / "Celui-ci" |
 
     - Two copies with the same values have one line: "Kept: same values" / "Gardé : mêmes valeurs".
-    - A line of the item can also count what its socketed items add. The comparison leaves them out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
+    - A line of the item can also count what its socketed items add. The comparison leaves this addition out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
   - **Cells**: a spare copy also gives the cells it takes, such as "4 cells" / "4 cases".
   - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
@@ -4592,7 +4606,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the lists are being read for the first time | "Loading…" / "Chargement…" |
     | no stored copy is better than a worn one | "No stored copy is better than the one worn." / "Aucun exemplaire rangé n'est meilleur que celui qui est porté." |
     | there is no spare copy | "Nothing to give away: you have no spare copy." / "Rien à donner : vous n'avez aucun exemplaire en trop.". The button "Put all in the buffer" does not show |
-    | the game mode has no save | the message of the empty lists ([RG-MOD-07](#rg-mod-07)) |
+    | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
     | the reading fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
 
 ## 5. Interface: screens
