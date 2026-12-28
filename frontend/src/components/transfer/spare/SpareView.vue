@@ -23,7 +23,6 @@ const better = computed(() =>
   (spareCopies.lists?.better ?? []).map(({ worn, stored }) => ({ key: `${worn.id} ${stored.id}`, copy: stored, worn })),
 )
 const spare = computed(() => (spareCopies.lists?.spare ?? []).map((row) => ({ ...row, key: row.copy.id })))
-const cells = computed(() => spareCopies.lists?.cells ?? 0)
 /** what a window without a row says, from the text of its empty list; null when the lists could not be read */
 const lacking = computed(() => {
   if (spareCopies.lists) return (none: Key) => noSaveInMode.value ?? t(none)
@@ -101,7 +100,11 @@ onDeactivated(() => (active.value = false))
       </section>
       <section class="spare-column window">
         <h2 class="window-title">
-          {{ spare.length ? tCount('spare.title', cells, { n: cells }) : t('transfer.tab.spare') }}
+          {{
+            spare.length
+              ? tCount('spare.title', spareCopies.lists!.cells, { n: spareCopies.lists!.cells })
+              : t('transfer.tab.spare')
+          }}
         </h2>
         <div class="window-body">
           <ul v-if="spare.length">
