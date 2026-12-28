@@ -1247,6 +1247,10 @@ mod tests {
                 content_height(Window::Panel, 300),
                 Command::ResizePanel(300.0),
             ),
+            (
+                page(Window::Panel, PageMessage::Opacity(35)),
+                Command::TellOpacity(Window::Band, 35),
+            ),
             (TRAY_STOP, STOP),
             (Event::BackendLost, STOP),
             (Event::PanelClosed, STOP),
@@ -2853,7 +2857,14 @@ mod tests {
         // the same item then keeps its top while it fits there
         overlay.handle(content_height(CARD, 900));
         assert_eq!(overlay.handle(low.clone()), [height(300.0)]);
-        // so does a card that the player has pinned or moved in the meantime
+        // until it is placed again
+        let mut overlay = started_there();
+        overlay.handle(open_copies("/Eikar#2"));
+        assert_eq!(
+            overlay.handle(low.clone()),
+            [to(1232.0, 60.0), height(300.0)]
+        );
+        // a card that the player has pinned or moved in the meantime keeps it too
         for gestures in [&[PIN][..], &[GRAB, drag(-10, 0)]] {
             let mut overlay = started_there();
             for gesture in gestures {
