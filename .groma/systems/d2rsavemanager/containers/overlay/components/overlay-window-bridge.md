@@ -17,3 +17,9 @@ groma:
   technology: Vue
 description: The messages between a page of the overlay and its native window
 ---
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/overlayShell.ts](../../../../../../frontend/src/overlayShell.ts) | [backend/crates/d2r-overlay/src/native.rs](../../../../../../backend/crates/d2r-overlay/src/native.rs) | Sends the page's messages | WebView2 IPC |

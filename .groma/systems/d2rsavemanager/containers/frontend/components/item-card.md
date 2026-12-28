@@ -47,3 +47,5 @@ description: The card of the chosen item, with its copies, its set or runeword a
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [frontend/src/components/common/item-card/RunewordPanel.vue](../../../../../../frontend/src/components/common/item-card/RunewordPanel.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Reads the copies of a runeword | TypeScript |
+| [frontend/src/components/common/item-card/ItemCardColumn.vue](../../../../../../frontend/src/components/common/item-card/ItemCardColumn.vue) | [frontend/src/components/common/item-card/CardTabs.vue](../../../../../../frontend/src/components/common/item-card/CardTabs.vue) | Splits the card in tabs | Vue |
+| [frontend/src/components/common/item-card/ItemCardColumn.vue](../../../../../../frontend/src/components/common/item-card/ItemCardColumn.vue) | [frontend/src/components/common/item-card/RollsPanel.vue](../../../../../../frontend/src/components/common/item-card/RollsPanel.vue) | Shows the rolls | Vue |

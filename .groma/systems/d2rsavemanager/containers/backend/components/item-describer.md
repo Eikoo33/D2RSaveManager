@@ -39,3 +39,4 @@ Builds a `DescribedItem` from an item of the save reader and the game tables, in
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [backend/crates/d2r-core/src/describe/item_describer.rs](../../../../../../backend/crates/d2r-core/src/describe/item_describer.rs) | [backend/crates/d2r-core/src/codec_tables.rs](../../../../../../backend/crates/d2r-core/src/codec_tables.rs) | Reads game data | Rust |
+| [backend/crates/d2r-core/src/describe/described_item.rs](../../../../../../backend/crates/d2r-core/src/describe/described_item.rs) | [backend/crates/d2r-core/src/describe/rolls.rs](../../../../../../backend/crates/d2r-core/src/describe/rolls.rs) | Lists the rolls | Rust |

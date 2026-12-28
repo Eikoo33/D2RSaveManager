@@ -14,3 +14,9 @@ groma:
   technology: Rust
 description: The values the game picked when it made an item, with their ranges
 ---
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [backend/crates/d2r-core/src/describe/rolls.rs](../../../../../../backend/crates/d2r-core/src/describe/rolls.rs) | [backend/crates/d2r-core/src/properties.rs](../../../../../../backend/crates/d2r-core/src/properties.rs) | Reads the ranges | Rust |

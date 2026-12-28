@@ -23,3 +23,4 @@ The icon of `d2r-save-manager.exe` in the Windows notification area, with its me
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [backend/crates/d2r-server/src/tray.rs](../../../../../../backend/crates/d2r-server/src/tray.rs) | [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | Rescans and backs up | TrayFacade port |
+| [backend/crates/d2r-server/src/tray.rs](../../../../../../backend/crates/d2r-server/src/tray.rs) | [backend/crates/d2r-server/src/overlay_control.rs](../../../../../../backend/crates/d2r-server/src/overlay_control.rs) | Starts and stops the overlay | Rust |

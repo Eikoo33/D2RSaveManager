@@ -22,3 +22,10 @@ groma:
   technology: Rust
 description: The card of a unique or set item that nobody has to own, from the game tables alone
 ---
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [backend/crates/d2r-core/src/describe/reference.rs](../../../../../../backend/crates/d2r-core/src/describe/reference.rs) | [backend/crates/d2r-core/src/uniques_and_sets.rs](../../../../../../backend/crates/d2r-core/src/uniques_and_sets.rs) | Reads the game tables | Rust |
+| [backend/crates/d2r-core/src/describe/reference.rs](../../../../../../backend/crates/d2r-core/src/describe/reference.rs) | [backend/crates/d2r-core/src/describe/item_describer.rs](../../../../../../backend/crates/d2r-core/src/describe/item_describer.rs) | Writes the property lines | Rust |

@@ -25,3 +25,13 @@ groma:
   technology: Vue
 description: 'Root of the page of the overlay: each window shows the view of its address'
 ---
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/components/overlay/OverlayApp.vue](../../../../../../frontend/src/components/overlay/OverlayApp.vue) | [frontend/src/components/overlay/OverlayPanel.vue](../../../../../../frontend/src/components/overlay/OverlayPanel.vue) | Shows the band and the search | Vue |
+| [frontend/src/components/overlay/OverlayApp.vue](../../../../../../frontend/src/components/overlay/OverlayApp.vue) | [frontend/src/components/overlay/OverlayCard.vue](../../../../../../frontend/src/components/overlay/OverlayCard.vue) | Shows an item card | Vue |
+| [frontend/src/components/overlay/OverlayApp.vue](../../../../../../frontend/src/components/overlay/OverlayApp.vue) | [frontend/src/components/overlay/OverlaySettings.vue](../../../../../../frontend/src/components/overlay/OverlaySettings.vue) | Shows the settings | Vue |
+| [frontend/src/components/overlay/OverlayApp.vue](../../../../../../frontend/src/components/overlay/OverlayApp.vue) | [frontend/src/overlayShell.ts](../../../../../../frontend/src/overlayShell.ts) | Listens to its window | TypeScript |
+| [frontend/src/components/overlay/OverlayApp.vue](../../../../../../frontend/src/components/overlay/OverlayApp.vue) | [frontend/src/statusPolling.ts](../../../../../../frontend/src/statusPolling.ts) | Polls the status | TypeScript |
