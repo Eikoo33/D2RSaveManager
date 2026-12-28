@@ -384,7 +384,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
 - **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
-- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even when you no longer have it. The tab carries a badge with the number of new finds.
+- **Kept up to date by the scans:** an item seen for the first time is recorded with its date. It stays found, even when you no longer have it. The tab carries a badge with the number of new finds.
 - **Dated collections:** a dated collection counts only what you find after its start. When it is complete at 100 %, it becomes a trophy. A new one can then start.
 - **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
@@ -634,7 +634,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ### Favourite lists
 
-A favourite list is a named list of items: the items you are collecting for a character, those that help you find magic items… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
+A favourite list is a named list of items. For example, it holds the items you are collecting for a character, or those that help you find magic items. Each entry is a precise item. The application finds it again wherever you move it. So a list helps you find items and gather them for a move.
 
 **The Favourites sub-tab** of the Transfer tab has three windows.
 
@@ -734,7 +734,7 @@ An old copy of a character in an archive folder holds the same items as the char
   - What a mule wears does not count as worn here.
   - Each copy is better on at least one value and worse on none. When several copies are better, only the best ones are shown.
   - The sockets do not count here. So look at what the worn item has in its sockets before you change it.
-- **Not as good or the same**, on the right: the spare copies. The title gives the number of cells to free. It counts the rows shown.
+- **Not as good or the same**, on the right: the spare copies. The title gives the number of cells to free. It counts only the cells of the rows shown.
 
 **A row.**
 
@@ -1317,7 +1317,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **The star of a row is disabled.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
-- **A favourite is marked "Not found".** The item is no longer in the saves: destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
+- **A favourite is marked "Not found".** The item is no longer in the saves. It was destroyed, or it is a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
 - **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the filters left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
