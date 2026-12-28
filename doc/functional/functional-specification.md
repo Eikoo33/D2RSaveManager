@@ -1246,8 +1246,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
 - <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application compares the unique items, the set items and the runewords of the game mode shown. It finds two lists:
-  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes.
-  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A worn item is never spare. A stored copy of this list is never spare either.
+  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
+  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A stored copy of this list is never spare.
+  - **Worn items**: an item worn by a character that is not a mule, or by its mercenary, is never spare.
+  - **Mules**: an item worn by a mule ([EF-MULE-01](#ef-mule-01)) or by its mercenary counts as stored. It can be spare. It can be better than a worn one. No copy is shown as better than it. It takes no cell of a grid, so it counts for 0 cells.
   - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
   - **Item seen twice**: an old copy of a character in an archive folder holds the same items as the active character. Such an item is one item. Only one of them is compared, the active one first.
   - **Order**: by name in the item language.
@@ -2249,9 +2251,9 @@ Moving items between saves, and inside one save.
     | Place | Window |
     |---|---|
     | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
-    | right | "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer": the copies that can be given away. Without a spare copy, the title is only "Spare copies" / "Exemplaires en trop" |
+    | right | "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer": the copies that can be given away. When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
 
-  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
+  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes in a grid. A copy worn by a mule or by its mercenary takes none, so its row gives no number. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
   - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
   - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
@@ -4574,7 +4576,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Part | Rows |
     |---|---|
-    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer" |
+    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer". When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
     | "Better than worn" / "Mieux que porté" | the stored copies better than a worn one |
 
   - **Sentence**: each part has its own. It always shows, above the rows.
@@ -4594,7 +4596,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - Two copies with the same values have one line: "Kept: same values" / "Gardé : mêmes valeurs".
     - A line of the item can also count what its socketed items add. The comparison leaves this addition out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
-  - **Cells**: a spare copy also gives the cells it takes, such as "4 cells" / "4 cases".
+  - **Cells**: a spare copy also gives the cells it takes in a grid, such as "4 cells" / "4 cases". A copy worn by a mule or by its mercenary takes none, so its row gives no number.
   - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
   - **Click on a row**: it opens the [card](#ef-ovl-04) of the copy. A second click closes the card, unless it is pinned.

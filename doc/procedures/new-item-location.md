@@ -164,6 +164,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/numbered_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**. Item ids rest on this numbering |
 | `item_move/save_items.rs` | `movable` | where an item may leave from |
 | `spare/spare_items.rs` | `place` | whether a copy is worn, a charm that acts, stored, or left out of the [spare copies](../technical/rules-implementation.md#spare-copies) |
+| `spare/spare_items.rs` | `cells` | the cells a spare copy takes in a grid: none in the locations where an item is worn |
 | `scan/numbered_items.rs` | `NumberedItem::listed` | where the scan lists the item, and its cell or slot |
 | `item_move/move_request.rs` | `place_kind` | the API keys a move can target: `inventory`, `stash`, `cube`, `equipped`, `mercenary`, `stash-tab-<n>` |
 | `item_move/move_service.rs` | `Target`, `check_target` | where the item goes, and whether the receiver takes it there |
@@ -656,7 +657,7 @@ First ask the user:
    |---|---|---|
    | `scan/character_scan.rs` | `is_grid` | add the location, so that the hidden cells and hidden items of that grid are served for the layout |
    | `item_move/save_items.rs` | `movable` | add it to `(Mode::Stored, Location::Inventory \| Location::Cube \| Location::Stash)`, otherwise it stays [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed) |
-   | `spare/spare_items.rs` | `place` | an arm that gives `Stored`, otherwise the items there are left out of the [spare copies](../functional/business-rules.md#spare-copies) |
+   | `spare/spare_items.rs` | `place` | add it to the arm of the places that only store (`Location::Inventory \| Location::Cube \| …`), otherwise the items there are left out of the [spare copies](../functional/business-rules.md#spare-copies) |
    | `item_move/move_request.rs` | `place_kind` | its key → `Place::Grid(StoragePage::<New>)` |
    | `item_move/move_service.rs` | `grid_location`, `Save::place` | the page number (third copy) |
    | `item_move/move_service.rs` | `place_in_grid` | its conditions |

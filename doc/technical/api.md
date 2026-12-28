@@ -1082,12 +1082,13 @@ The copies compared:
 
 - The copies are those of the game mode shown, in every folder. The fields `folder` and `archived` of an `ItemRecord` tell where the copy lies.
 - Two records with the same game identifier and the same `contentHash` are one item. Only one of them is compared: the active one first, then the one in use, then the first one of the scan. So an item is never spare because of its own archived copy.
-- The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules.
+- The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules. What a mule or its mercenary wears is stored, like the charms of its inventory. So it is never a `worn` of `better`.
 
 The answer:
 
 - Both lists follow the names in the item language ([`itemLanguage`](configuration.md#itemlanguage)), then the order of the scan.
 - A `stored` of `better` is never a `copy` of `spare`. It can be the `kept` of a spare copy.
+- The `cells` of a spare copy are those it takes in a grid. They are 0 when a mule or its mercenary wears it: its `location` is then `equipped` or `mercenary`.
 - No text explains a comparison. The client compares `item.rolls` and `item.defense` of the two records. It leaves out the rolls whose `place` is `sockets`, which come from the content of the sockets.
 - With no save, the answer is `{ "better": [], "spare": [], "cells": 0 }`.
 

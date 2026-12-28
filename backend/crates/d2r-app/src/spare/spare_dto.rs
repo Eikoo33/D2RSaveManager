@@ -11,14 +11,14 @@ pub struct SpareItems {
     pub better: Vec<BetterCopy>,
     /// The copies that can be given away, in the same order.
     pub spare: Vec<SpareItem>,
-    /// Number of cells that the spare copies take.
+    /// Number of cells of the grids that the spare copies take.
     pub cells: u32,
 }
 
 /// A stored copy better than a worn one.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct BetterCopy {
-    /// The copy worn by a character or its mercenary.
+    /// The copy worn by a character that is not a mule, or by its mercenary.
     pub worn: ItemRecord,
     /// The better copy.
     pub stored: ItemRecord,
@@ -31,7 +31,7 @@ pub struct SpareItem {
     pub copy: ItemRecord,
     /// The copy that makes it spare: alike, at least as good, and kept.
     pub kept: ItemRecord,
-    /// Number of cells it takes.
+    /// Number of cells of a grid it takes: none when a mule or its mercenary wears it.
     pub cells: u32,
 }
 
