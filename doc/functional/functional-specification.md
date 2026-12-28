@@ -1249,6 +1249,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Spare copies**: the copies that can be given away. Another copy of the same item is kept, and it is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes.
   - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A worn item is never spare. A stored copy of this list is never spare either.
   - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
+  - **Item seen twice**: an old copy of a character in an archive folder holds the same items as the active character. Such an item is one item. Only the active one is compared.
   - **Order**: by name in the item language.
   - **Effect**: finding them changes nothing in the saves.
   - **Business rule**: [Spare copies](business-rules.md#spare-copies). **Technical**: [Spare copies](../technical/rules-implementation.md#spare-copies).

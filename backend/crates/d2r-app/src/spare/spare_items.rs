@@ -1,13 +1,15 @@
 //! The copies of each unique, set item and runeword that the saves hold, compared: those that can
 //! be given away, and the stored ones better than those that are worn.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::scan_labels::Location;
 use d2r_core::search::sort_text;
 use d2r_core::spare_copies::{HeldCopy, Holding, SpareCopy, better_copies, spare_copies};
 
+use crate::scan::item_key::ItemKey;
+use crate::scan::item_keys::ItemKeys;
 use crate::scan::item_search::copies_key;
 use crate::scan::items_dto::ItemRecord;
 use crate::scan::snapshot::Snapshot;
@@ -68,17 +70,29 @@ fn copies_of_each_item<'a>(
     mules: &MulePattern,
 ) -> HashMap<String, Vec<PlacedCopy<'a>>> {
     let tables = CodecTables::game(snapshot.game_mode.game_kind);
-    let mut items: HashMap<String, Vec<PlacedCopy>> = HashMap::new();
+    let mut records = Vec::new();
     for (rank, indexed) in snapshot.items.iter().enumerate() {
         let record = &indexed.record;
         // some quest items are unique items of the tables: they serve their quest, not a wearer
         let quest_item = tables
             .item(&record.item.code)
             .is_some_and(|base| base.quest_item);
-        if !quest_item
-            && let Some(key) = copies_key(&record.item)
-            && let Some(place) = place(record, mules)
-        {
+        if !quest_item && let Some(key) = copies_key(&record.item) {
+            records.push((key, rank, record, place(record, mules)));
+        }
+    }
+    // of the records of a same item, the first one alone counts, wherever it lies
+    records.sort_by_key(|(_, _, record, place)| {
+        let holding = place.map_or(Holding::Stored, Place::holding);
+        (record.archived, holding)
+    });
+    let mut seen = HashSet::new();
+    records.retain(|(_, _, record, _)| {
+        identity(record, &snapshot.item_keys).is_none_or(|identity| seen.insert(identity))
+    });
+    let mut items: HashMap<String, Vec<PlacedCopy>> = HashMap::new();
+    for (key, rank, record, place) in records {
+        if let Some(place) = place {
             let copy = PlacedCopy {
                 record,
                 rank,
@@ -88,9 +102,16 @@ fn copies_of_each_item<'a>(
         }
     }
     for copies in items.values_mut() {
-        copies.sort_by_key(|copy| (copy.place.holding(), copy.record.archived));
+        copies.sort_by_key(|copy| copy.place.holding());
     }
     items
+}
+
+/// What makes two records one item, seen twice: the game identifier of `record`, one of `keys`,
+/// and its content; none without identifier.
+fn identity(record: &ItemRecord, keys: &ItemKeys) -> Option<(u32, u64)> {
+    let identifier = keys.identifier(&ItemKey::parse(&record.id)?)?;
+    Some((identifier, record.content_hash.0))
 }
 
 /// What `record` does where it lies; none where it is neither used nor stored: held by the
@@ -193,6 +214,8 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::spare_items;
+    use crate::scan::item_id::OwnerId;
+    use crate::scan::item_keys::ItemKeys;
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::library::ScanSettings;
     use crate::scan::parse_cache::SaveCache;
@@ -463,6 +486,105 @@ mod tests {
                 copy("better", Location::Stash, 130),
             ]),
             pairs(&[("lower", "better")])
+        );
+    }
+
+    /// The item of game identifier `a1`, of the defense `defense` and of the content `content`,
+    /// held by `owner` at `location`: a scan that sees that identifier several times names it by
+    /// its owner too.
+    fn seen(owner: &str, location: Location, defense: i32, content: u64) -> ItemRecord {
+        ItemRecord {
+            content_hash: ContentHash(content),
+            ..held(
+                &format!("{owner}#000000a1"),
+                owner,
+                location,
+                &crest(defense),
+            )
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_item_seen_twice_is_one_item_and_the_active_one_is_kept() {
+        let archived = |location| seen("Old/Lydia", location, 120, 1);
+        let active = |location| seen("/Lydia", location, 120, 1);
+        // the copy of its save in an archive folder, before it in the scan
+        let twice = vec![archived(Location::Stash), active(Location::Stash)];
+        assert_eq!(spare(twice.clone()), []);
+        // it is no longer worn: nothing is better than it, and it makes no copy spare as worn
+        let best = || held("best", "/MuleA", Location::Stash, &crest(141));
+        let copies = vec![archived(WORN), active(Location::Stash), best()];
+        assert_eq!(better(copies.clone()), []);
+        assert_eq!(spare(copies), pairs(&[("/Lydia#000000a1", "best")]));
+        // it is worn, and no longer stored
+        let copies = vec![archived(Location::Stash), active(WORN), best()];
+        assert_eq!(
+            better(copies.clone()),
+            pairs(&[("/Lydia#000000a1", "best")])
+        );
+        assert_eq!(spare(copies), []);
+        // nor better than what is worn twice
+        let worn = held("worn", "/Eikar", WORN, &crest(102));
+        let copies = [vec![worn], twice].concat();
+        assert_eq!(better(copies), pairs(&[("worn", "/Lydia#000000a1")]));
+        // the active one is left out where it lies, the archived one with it
+        let copies = vec![archived(Location::Stash), active(Location::Corpse), best()];
+        assert_eq!(spare(copies), []);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn of_an_item_seen_twice_in_the_active_saves_the_one_in_use_then_the_first_is_kept() {
+        let on = |owner, location| seen(owner, location, 120, 1);
+        let low = || held("low", "/MuleB", Location::Stash, &crest(98));
+        let kept = |copies: Vec<ItemRecord>| spare([copies, vec![low()]].concat());
+        assert_eq!(
+            kept(vec![on("/MuleA", Location::Stash), on("/Eikar", WORN)]),
+            pairs(&[("low", "/Eikar#000000a1")])
+        );
+        assert_eq!(
+            kept(vec![
+                on("/MuleC", Location::Stash),
+                on("/MuleA", Location::Stash)
+            ]),
+            pairs(&[("low", "/MuleC#000000a1")])
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_item_held_twice_by_its_save_is_one_item() {
+        // named by its number there: the scan alone knows its identifier
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        let copy = |id| held(id, "/Lydia", Location::Stash, &crest(120));
+        let scan = Snapshot {
+            item_keys: ItemKeys::of(&[(lydia, vec![Some(0xa1), Some(0xa1)])]),
+            ..snapshot(vec![copy("/Lydia#0"), copy("/Lydia#1")])
+        };
+        assert_eq!(spare_items(&scan, &MulePattern::of("")).spare, []);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn another_content_or_another_identifier_is_another_item() {
+        // the archived copy is older: the item has changed since
+        let archived = seen("Old/Lydia", Location::Stash, 110, 2);
+        let active = seen("/Lydia", Location::Stash, 120, 1);
+        assert_eq!(
+            spare(vec![archived, active.clone()]),
+            pairs(&[("Old/Lydia#000000a1", "/Lydia#000000a1")])
+        );
+        let other = ItemRecord {
+            id: "000000a2".to_owned(),
+            ..active.clone()
+        };
+        assert_eq!(
+            spare(vec![active, other]),
+            pairs(&[("000000a2", "/Lydia#000000a1")])
         );
     }
 
