@@ -82,6 +82,8 @@ graph TD
   xtask["xtask"] --> replay
 ```
 
+The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests only.
+
 ### Crates
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
@@ -93,7 +95,8 @@ graph TD
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
-| `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
+| `d2r-test-tag` | tooling | attribute `#[tag(<type>)]`, which gives a test its type. The other crates and `xtask` use it as a dev-dependency | — | — |
+| `xtask` | tooling | development tasks: `verify` (gates), `test-types`, `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
 #### Content of d2r-app
 
@@ -220,6 +223,7 @@ backend/
     d2r-server/   assembly and life cycle                                          → d2r-server modules
       icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
+    d2r-test-tag/ attribute that gives a test its type                             → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
@@ -2204,8 +2208,10 @@ Assembly and life cycle.
 |---|---|---|
 | `d2r-replay` | (crate) | test bench of the API golden files: replay against a `Router`, normalisations; also used by `cargo xtask compare` |
 | `d2r-replay` | `index` | the golden requests, in their order |
-| `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
+| `d2r-test-tag` | (crate) | attribute `tag`: ends the compiled name of a test with its type. See [Types of the tests](../development/testing.md#types-of-the-tests) |
+| `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, types of the tests, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
 | `xtask` | `layers` | reads the layers file (`Layers`) and the `crate::` paths of the sources of `d2r-app`. `judge` finds the links that do not go to a strictly lower layer |
+| `xtask` | `tags` | reads the tags of the tests. `check` counts the tests of each type and finds the tests without exactly one known type. The command `test-types` prints the count |
 | `xtask` | `mutants` / `mutants-check` | the CI shards of the mutation run |
 | `xtask` | `measure` | start-up, scans, memory |
 | `xtask` | `compare` | two servers compared; `--writes`, `--exhaustive` |

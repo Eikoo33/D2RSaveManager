@@ -17,6 +17,7 @@ Arrête-toi après chaque étape et rends compte à l'orchestrateur : étape, fi
 
 ## Règles de test
 
+- Type de chaque test, un seul par test : `/** @module-tag unit */` (ou `component`, `integration`) en première ligne du fichier ; si le fichier mélange des types, `{ tags: ['unit'] }` sur chaque `describe` ou test à la place (`doc/development/testing.md`, « Types of the tests »). Un test sans tag échoue.
 - Vitest (environnement `happy-dom`) ; composants avec `@vue/test-utils` (`mount`, `trigger`, `emitted`). Les appels REST se simulent avec `vi.spyOn(api, '<méthode>')`, jamais par un vrai backend. Horloge : `vi.useFakeTimers()`.
 - Couverture : 100 % des lignes et des branches de chaque fichier touché. Un fichier de `frontend/coverage-ledger.txt` que tu complètes doit en être retiré ; n'y ajoute jamais un fichier pour faire passer la barrière.
 - Teste ce que voit ou reçoit l'utilisateur (texte rendu, événement émis, appel d'API avec ses paramètres), pas l'état interne.
