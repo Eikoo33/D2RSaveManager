@@ -1,0 +1,70 @@
+---
+id: TASK-231
+title: >-
+  Character sheet: new design of the framed blocks (statistics, mercenary,
+  skills, quests)
+status: To Do
+assignee: []
+created_date: '2026-12-28T16:35:36Z'
+labels:
+  - frontend
+  - docs
+milestone: m-15
+dependencies:
+  - TASK-220
+references:
+  - frontend/src/style.css
+  - frontend/src/textures.css
+documentation:
+  - doc/technical/ui-design.md
+  - doc/technical/ui-design-character-sheet.md
+type: enhancement
+ordinal: 239000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User's request (2026-12-28), with a capture of the Statistics block of a mercenary: rework the design of this type of framed block. It holds for the statistics of the character, the mercenary, the skills, the quests, and so on.
+
+Today the block is the class `panel`: a flat dark background, a thin border, a title `panel-title` in gold capitals, then the content. The capture shows a table of values (Base, With items, With skills) and a list of boxes (Other auras).
+
+Blocks concerned, found on 2026-12-28:
+
+| Tab of the sheet | Blocks |
+| --- | --- |
+| Character | Statistics, Resistances, Advanced statistics, and the Skills block that TASK-220 adds |
+| Mercenary | Statistics, Resistances, Advanced statistics, Auras, and the Skills block of TASK-220 |
+| Skills | Points, Bonuses, detail of the chosen skill |
+| Quests | acts, chosen quest, rewards, unfinished quests, legend |
+
+TASK-220 is done first: it adds a block of this type.
+
+Open points, to ask the user through the question dialog when the task starts:
+
+| Point | Proposal |
+| --- | --- |
+| What bothers the user today: the frame, the title, the background, the density of the table, or the whole | ask first, before any mockup |
+| Way to choose the design | three mockups on the real sheet, for one block of values and one block of quests, as for TASK-220 |
+| Scope | every block of the character sheet; ask whether the blocks of the other screens (backup settings, collection, transfer) follow |
+| Inside of the blocks | ask whether the tables (rows, column headings, colours of the values) change too, or the frame and the title only |
+| Textures | stay within the textures already in the application (CC0), no file of the game |
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The open points of the description are asked to the user through the question dialog before any mockup
+- [ ] #2 The user chose the design among mockups, kept in doc/design/
+- [ ] #3 Every framed block of the Character, Mercenary, Skills and Quests tabs follows the chosen design, through shared styles and without a copy per tab
+- [ ] #4 The blocks stay readable: the contrasts of the texts respect the table of ui-design.md, and no value is cut at the widths the sheet supports
+- [ ] #5 ui-design.md and ui-design-character-sheet.md describe the new block, and the screenshots of the user guide that show it are taken again
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
