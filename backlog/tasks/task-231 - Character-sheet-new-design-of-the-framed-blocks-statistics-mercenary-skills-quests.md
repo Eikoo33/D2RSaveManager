@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
-updated_date: '2026-12-28T21:11:16Z'
+updated_date: '2026-12-28T21:46:05Z'
 labels:
   - frontend
   - docs
@@ -102,4 +102,10 @@ The mockup is committed on the local branch `feature/sheet-blocks` (`doc/design/
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-28 | The code starts with TASK-235 as soon as TASK-219 is merged | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The result is accepted on the screenshots of the four tabs | user |
+| 2026-12-28 | The veil of the mockup stays. The red of a lowered value has a contrast of 4.14 at the lightest point, at the very bottom of a block (4.70 before). It is accepted | user |
+| 2026-12-28 | The three skill trees and the block Skills from items follow the design too, as on the mockup | frontend-developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
