@@ -6,12 +6,18 @@ groma:
   id: scans-view
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/ScansView.vue
     - scanner: typescript
       file: frontend/src/scans.ts
     - scanner: vue
       file: frontend/src/scans.ts
+    - scanner: vue
+      file: frontend/src/components/scans/ScanHistory.vue
+    - scanner: vue
+      file: frontend/src/components/scans/ScanSettings.vue
+    - scanner: vue
+      file: frontend/src/components/scans/ScanState.vue
+    - scanner: vue
+      file: frontend/src/components/scans/ScansView.vue
   technology: Vue
 description: History of scans and the saves they changed
 ---
@@ -24,3 +30,5 @@ The Scans tab: the state of the last scan with the button to scan now, the scan 
 | --- | --- | --- | --- |
 | [frontend/src/components/ScansView.vue](../../../../../../frontend/src/components/ScansView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Lists scans | TypeScript |
 | [frontend/src/components/ScansView.vue](../../../../../../frontend/src/components/ScansView.vue) | [frontend/src/components/HistoryPager.vue](../../../../../../frontend/src/components/HistoryPager.vue) | Pages the history | Vue |
+| [frontend/src/components/scans/ScansView.vue](../../../../../../frontend/src/components/scans/ScansView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Lists scans | TypeScript |
+| [frontend/src/components/scans/ScansView.vue](../../../../../../frontend/src/components/scans/ScansView.vue) | [frontend/src/components/common/HistoryPager.vue](../../../../../../frontend/src/components/common/HistoryPager.vue) | Pages the history | Vue |

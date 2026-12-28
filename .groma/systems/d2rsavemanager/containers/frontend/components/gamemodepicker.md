@@ -10,6 +10,8 @@ groma:
       file: frontend/src/gameMode.ts
     - scanner: vue
       file: frontend/src/gameMode.ts
+    - scanner: vue
+      file: frontend/src/components/shell/GameModePicker.vue
 description: 'The game mode shown: its picker in the header and the texts of a mode without saves'
 ---
 

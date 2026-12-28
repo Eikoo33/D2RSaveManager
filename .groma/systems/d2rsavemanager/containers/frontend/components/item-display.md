@@ -6,8 +6,6 @@ groma:
   id: item-display
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/ItemTooltip.vue
     - scanner: typescript
       file: frontend/src/itemTypeIcons.ts
     - scanner: vue
@@ -41,6 +39,16 @@ groma:
       symbol: useDraggableCard
     - scanner: vue
       file: frontend/src/draggableCard.ts
+    - scanner: vue
+      file: frontend/src/components/common/item-card/ItemTooltip.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-list/ItemBadges.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-card/ItemSize.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-list/ItemTypeIcon.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-list/DuplicateMark.vue
   technology: Vue, TypeScript
 description: Item card, icons and status badges
 ---
@@ -53,6 +61,8 @@ The item card in the item language, the image of an item or its category pictogr
 | --- | --- | --- | --- |
 | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | [frontend/src/i18n.ts](../../../../../../frontend/src/i18n.ts) | Labels the item card | tItem, item language |
 | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Names the item lists | Vue reactivity |
+| [frontend/src/components/common/item-card/ItemTooltip.vue](../../../../../../frontend/src/components/common/item-card/ItemTooltip.vue) | [frontend/src/i18n.ts](../../../../../../frontend/src/i18n.ts) | Labels the item card | tItem, item language |
+| [frontend/src/components/common/item-card/ItemTooltip.vue](../../../../../../frontend/src/components/common/item-card/ItemTooltip.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Names the item lists | Vue reactivity |
 
 ## Derived relationships
 

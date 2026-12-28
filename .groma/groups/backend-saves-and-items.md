@@ -18,3 +18,5 @@ Scanning the saves into a snapshot, answering reads and searches, moving items a
 - [Inventory export](../systems/d2rsavemanager/containers/backend/components/inventory-export.md "inventory-export")
 - [Favourite lists](../systems/d2rsavemanager/containers/backend/components/favourites.md "favourites")
 - [Collection tracking](../systems/d2rsavemanager/containers/backend/components/collection.md "collection")
+- [Dated collections](../systems/d2rsavemanager/containers/backend/components/dated-collections.md "dated-collections")
+- [Item identifiers](../systems/d2rsavemanager/containers/backend/components/item-identifiers.md "item-identifiers")

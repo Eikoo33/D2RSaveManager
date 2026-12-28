@@ -17,6 +17,10 @@ groma:
       symbol: to_error_report
     - scanner: rust
       file: backend/crates/d2r-app/src/backup/backup_history.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/mode_files.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/older_copies.rs
   technology: Rust, crate d2r-app
 description: Copies the saves into a dated backup folder on schedule or on demand
 ---
@@ -33,3 +37,6 @@ Copies new or changed files of the saves folder into one dated folder per game m
 | [backend/crates/d2r-app/src/backup/recorded_backups.rs](../../../../../../backend/crates/d2r-app/src/backup/recorded_backups.rs) | [backend/crates/d2r-app/src/history/backup_history.rs](../../../../../../backend/crates/d2r-app/src/history/backup_history.rs) | Records each backup | Rust |
 | [backend/crates/d2r-app/src/backup/backup_scheduler.rs](../../../../../../backend/crates/d2r-app/src/backup/backup_scheduler.rs) | [backend/crates/d2r-app/src/backup/game_process.rs](../../../../../../backend/crates/d2r-app/src/backup/game_process.rs) | Detects game start and stop | Rust |
 | [backend/crates/d2r-app/src/backup.rs](../../../../../../backend/crates/d2r-app/src/backup.rs) | [backend/crates/d2r-app/src/backup/collection_copies.rs](../../../../../../backend/crates/d2r-app/src/backup/collection_copies.rs) | Copies the collection with each backup | Rust |
+| [backend/crates/d2r-app/src/backup/recorded_backups.rs](../../../../../../backend/crates/d2r-app/src/backup/recorded_backups.rs) | [backend/crates/d2r-app/src/backup/backup_history.rs](../../../../../../backend/crates/d2r-app/src/backup/backup_history.rs) | Records each backup | Rust |
+| [backend/crates/d2r-app/src/backup/backup_scheduler.rs](../../../../../../backend/crates/d2r-app/src/backup/backup_scheduler.rs) | [backend/crates/d2r-app/src/game_process.rs](../../../../../../backend/crates/d2r-app/src/game_process.rs) | Detects game start and stop | Rust |
+| [backend/crates/d2r-app/src/backup/backup_history.rs](../../../../../../backend/crates/d2r-app/src/backup/backup_history.rs) | [backend/crates/d2r-app/src/history/history_store.rs](../../../../../../backend/crates/d2r-app/src/history/history_store.rs) | Records each backup | Rust |

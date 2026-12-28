@@ -7,7 +7,9 @@ groma:
   parent: frontend
   code:
     - scanner: vue
-      file: frontend/src/components/FolderBadge.vue
+      file: frontend/src/components/common/owner/FolderBadge.vue
+    - scanner: vue
+      file: frontend/src/components/common/owner/FolderIcon.vue
   technology: Vue
 description: Badge naming the archive folder of a save
 ---

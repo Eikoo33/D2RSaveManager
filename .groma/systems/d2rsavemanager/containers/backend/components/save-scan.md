@@ -31,6 +31,9 @@ groma:
       symbol: to_error_report
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/scan_history.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/homonyms.rs
+      symbol: mark_homonyms
   technology: Rust, crate d2r-app
 description: Reads the saves folder into an immutable snapshot
 ---
@@ -47,3 +50,5 @@ description: Reads the saves folder into an immutable snapshot
 | [backend/crates/d2r-app/src/scan/snapshot.rs](../../../../../../backend/crates/d2r-app/src/scan/snapshot.rs) | [backend/crates/d2r-app/src/save_store.rs](../../../../../../backend/crates/d2r-app/src/save_store.rs) | Reads save files | SaveStore port |
 | [backend/crates/d2r-app/src/scan/recorded_scans.rs](../../../../../../backend/crates/d2r-app/src/scan/recorded_scans.rs) | [backend/crates/d2r-app/src/history/scan_history.rs](../../../../../../backend/crates/d2r-app/src/history/scan_history.rs) | Records each scan | Rust |
 | [backend/crates/d2r-app/src/scan/recorded_scans.rs](../../../../../../backend/crates/d2r-app/src/scan/recorded_scans.rs) | [backend/crates/d2r-app/src/favourites/favourites_service.rs](../../../../../../backend/crates/d2r-app/src/favourites/favourites_service.rs) | Refreshes the lists | after_each_scan callback |
+| [backend/crates/d2r-app/src/scan/recorded_scans.rs](../../../../../../backend/crates/d2r-app/src/scan/recorded_scans.rs) | [backend/crates/d2r-app/src/scan/scan_history.rs](../../../../../../backend/crates/d2r-app/src/scan/scan_history.rs) | Records each scan | Rust |
+| [backend/crates/d2r-app/src/scan/scan_history.rs](../../../../../../backend/crates/d2r-app/src/scan/scan_history.rs) | [backend/crates/d2r-app/src/history/history_store.rs](../../../../../../backend/crates/d2r-app/src/history/history_store.rs) | Records each scan | Rust |

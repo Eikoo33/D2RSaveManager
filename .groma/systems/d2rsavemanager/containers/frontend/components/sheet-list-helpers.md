@@ -31,6 +31,8 @@ groma:
       symbol: itemPlace
     - scanner: vue
       file: frontend/src/itemPlace.ts
+    - scanner: vue
+      file: frontend/src/components/common/item-list/SheetItems.vue
   technology: Vue, TypeScript
 description: Collapsible item groups, arrow-key selection and item sizes of the sheets
 ---

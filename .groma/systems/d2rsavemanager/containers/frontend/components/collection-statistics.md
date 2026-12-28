@@ -6,12 +6,16 @@ groma:
   id: collection-statistics
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/CollectionStats.vue
     - scanner: typescript
       file: frontend/src/collectionChart.ts
     - scanner: vue
       file: frontend/src/collectionChart.ts
+    - scanner: vue
+      file: frontend/src/components/collection/CollectionStats.vue
+    - scanner: vue
+      file: frontend/src/components/collection/CollectionProgressChart.vue
+    - scanner: vue
+      file: frontend/src/components/collection/CollectionSummary.vue
   technology: Vue, SVG
 description: Percentages found, last finds and progress over time
 ---

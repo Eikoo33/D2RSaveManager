@@ -7,9 +7,17 @@ groma:
   parent: frontend
   code:
     - scanner: vue
-      file: frontend/src/components/FavouritesView.vue
+      file: frontend/src/components/transfer/favourites/FavouritesView.vue
     - scanner: vue
-      file: frontend/src/components/ItemSearchPicker.vue
+      file: frontend/src/components/transfer/favourites/ItemSearchPicker.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/favourites/FavouriteAddItems.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/favourites/FavouriteEntries.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/favourites/FavouriteLists.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/favourites/ListRename.vue
   technology: Vue
 description: The Favourites sub-tab of the Transfer tab
 ---
@@ -22,3 +30,5 @@ Three columns: the lists with their item counts (create, rename, delete), the it
 | --- | --- | --- | --- |
 | [frontend/src/components/FavouritesView.vue](../../../../../../frontend/src/components/FavouritesView.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Changes the lists | Vue reactivity |
 | [frontend/src/components/ItemSearchPicker.vue](../../../../../../frontend/src/components/ItemSearchPicker.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Searches items to add | TypeScript |
+| [frontend/src/components/transfer/favourites/FavouritesView.vue](../../../../../../frontend/src/components/transfer/favourites/FavouritesView.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Changes the lists | Vue reactivity |
+| [frontend/src/components/transfer/favourites/ItemSearchPicker.vue](../../../../../../frontend/src/components/transfer/favourites/ItemSearchPicker.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Searches items to add | TypeScript |

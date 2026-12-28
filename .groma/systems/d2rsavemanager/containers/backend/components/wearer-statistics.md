@@ -13,6 +13,18 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/defense.rs
       symbol: mercenary_defense
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/advanced.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/attack.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/auras.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/passives.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/two_weapons.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/with_skills.rs
   technology: Rust, crate d2r-core
 description: Statistics of a character and its mercenary, base and with items
 ---

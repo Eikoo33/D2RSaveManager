@@ -6,8 +6,6 @@ groma:
   id: history-pager
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/HistoryPager.vue
     - scanner: typescript
       file: frontend/src/pagedHistory.ts
       symbol: usePagedHistory
@@ -18,6 +16,8 @@ groma:
       symbol: usePolling
     - scanner: vue
       file: frontend/src/polling.ts
+    - scanner: vue
+      file: frontend/src/components/common/HistoryPager.vue
   technology: Vue
 description: Paging of the backup and scan histories
 ---

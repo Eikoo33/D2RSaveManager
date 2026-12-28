@@ -24,6 +24,8 @@ groma:
       file: backend/crates/d2r-core/src/describe/required_level.rs
     - scanner: rust
       file: backend/crates/d2r-core/src/describe/required_attributes.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/describe/badges.rs
   technology: Rust, crate d2r-core
 description: Turns a parsed item into the text the game shows
 ---
