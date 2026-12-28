@@ -13,7 +13,8 @@ import {
   type StashInfo,
 } from '../../../api'
 import { dialog } from '../../../dialogs'
-import { endItemDrag } from '../../../itemDrag'
+import { stubIntersectionObserver } from '../../../intersectionObserver.fixture'
+import { endItemDrag, itemDrag } from '../../../itemDrag'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import BufferPanel from './BufferPanel.vue'
@@ -247,6 +248,100 @@ describe('buffer panel: reading', () => {
     await flushPromises()
     expect(w.find('.load-error').exists()).toBe(false)
     expect(entries(w)).toHaveLength(2)
+  })
+})
+
+describe('buffer panel: long buffer', () => {
+  const LONG = Array.from({ length: 50 }, (_, n) => ({ ...GRIP, reference: `r${n}`, itemId: `i${n}` }))
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    read.mockResolvedValue(view({ entries: LONG }))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  /** the user comes near the last tile drawn */
+  async function goDown() {
+    end.seen()
+    await flushPromises()
+  }
+
+  it('draws its first tiles, then more on the way down; its title counts them all', async () => {
+    const w = await open()
+    expect(entries(w)).toHaveLength(20)
+    expect(panel(w).get('.window-title').text()).toBe('Buffer (50)')
+    await goDown()
+    expect(entries(w)).toHaveLength(40)
+    await goDown()
+    expect(entries(w)).toHaveLength(50)
+  })
+
+  /** the panel, 40 tiles drawn and scrolled */
+  async function openedFarDown() {
+    const w = await open()
+    await goDown()
+    const scrolled = panel(w).get('.window-body').element
+    scrolled.scrollTop = 900
+    return { w, scrolled }
+  }
+  const isWhereItWas = (w: VueWrapper, scrolled: Element) => {
+    expect(panel(w).get('.window-body').element).toBe(scrolled)
+    expect(scrolled.scrollTop).toBe(900)
+    expect(entries(w)).toHaveLength(40)
+  }
+
+  it('keeps its tiles and its place when the saves change, under the message of an item gone', async () => {
+    const { w, scrolled } = await openedFarDown()
+    read.mockResolvedValue(view({ entries: LONG.slice(1), removed: [MISSING] }))
+    await reread()
+    isWhereItWas(w, scrolled)
+    expect(notices(w)).toHaveLength(1)
+    expect(panel(w).get('.window-title').text()).toBe('Buffer (49)')
+  })
+
+  it('keeps its place when a tile is removed, the next one in its room', async () => {
+    const { w, scrolled } = await openedFarDown()
+    remove.mockResolvedValue(view({ entries: LONG.filter((_, n) => n !== 30) }))
+    const next = entries(w)[31].element
+    await entries(w)[30].get('button.remove').trigger('click')
+    await flushPromises()
+    expect(remove).toHaveBeenCalledExactlyOnceWith('r30')
+    expect(entries(w)[30].element).toBe(next)
+    isWhereItWas(w, scrolled)
+  })
+
+  // the list scrolls while an item is held near its edge
+  it('draws more tiles during a drag, without letting the item go', async () => {
+    const w = await open()
+    const held = entries(w)[19]
+    await held.trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
+    await goDown()
+    expect(entries(w)).toHaveLength(40)
+    expect(entries(w)[19].element).toBe(held.element)
+    expect(itemDrag.item?.id).toBe('i19')
+    await held.trigger('dragend')
+    expect(itemDrag.item).toBeNull()
+  })
+
+  it('drags and marks an item that was not drawn at first', async () => {
+    const w = await open()
+    await w.setProps({ shownId: 'i30' })
+    expect(w.find('.entry.shown').exists()).toBe(false)
+    await goDown()
+    expect(w.get('.entry.shown').attributes('data-item-id')).toBe('i30')
+    await entries(w)[30].trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
+    expect(w.emitted('drag')).toEqual([[LONG[30]]])
+    await entries(w)[30].trigger('dragend')
+  })
+
+  it('empties itself whole, then starts again from its first tiles', async () => {
+    const { w } = await openedFarDown()
+    await clearButton(w).trigger('click')
+    dialog.current!.resolve('')
+    await flushPromises()
+    expect(clear).toHaveBeenCalledOnce()
+    expect(entries(w)).toHaveLength(0)
+    await reread()
+    expect(entries(w)).toHaveLength(20)
   })
 })
 

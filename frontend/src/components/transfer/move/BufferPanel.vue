@@ -7,15 +7,16 @@ import { t } from '../../../i18n'
 import { ownerLabel } from '../../../ownerLabel'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../../../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../../../moveBuffer'
+import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
 
 /**
- * Buffer panel of the Transfer tab: the items set aside, as tiles (image, name, owner, and place under it). A note says
- * that they stay in their save. The hovering of a tile is signalled, to show its card. An item dragged onto the panel
- * enters it; an item of the buffer is dragged onto a cell or a slot to be moved there. The messages and the tiles scroll
- * in the height left; the invitation to drop an item and the button that empties the buffer stay in view under them. The
- * messages of the references removed or not verified stay until they are closed. The buffer is read again at each change
- * of the saves.
+ * Buffer panel of the Transfer tab: the items set aside, as tiles (image, name, owner, and place under it), drawn
+ * little by little. A note says that they stay in their save. The hovering of a tile is signalled, to show its card. An
+ * item dragged onto the panel enters it; an item of the buffer is dragged onto a cell or a slot to be moved there. The
+ * messages and the tiles scroll in the height left; the invitation to drop an item and the button that empties the
+ * buffer stay in view under them. The messages of the references removed or not verified stay until they are closed.
+ * The buffer is read again at each change of the saves.
  */
 const props = defineProps<{
   characters: CharacterInfo[]
@@ -129,23 +130,25 @@ function dragEnd() {
         </li>
       </ul>
       <ul v-if="moveBuffer.entries.length > 0" class="entries tile-grid">
-        <li
-          v-for="e in moveBuffer.entries"
-          :key="e.reference"
-          class="entry"
-          :class="{ shown: e.itemId === shownId }"
-          :aria-current="e.itemId === shownId || undefined"
-          :data-item-id="e.itemId"
-          draggable="true"
-          @mouseenter="emit('hover', e)"
-          @dragstart="dragStart($event, e)"
-          @dragend="dragEnd"
-        >
-          <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" :duplicate-id="e.duplicateId" />
-          <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
-            ✕
-          </button>
-        </li>
+        <GrowingRows v-slot="{ shown }" :rows="moveBuffer.entries">
+          <li
+            v-for="e in shown"
+            :key="e.reference"
+            class="entry"
+            :class="{ shown: e.itemId === shownId }"
+            :aria-current="e.itemId === shownId || undefined"
+            :data-item-id="e.itemId"
+            draggable="true"
+            @mouseenter="emit('hover', e)"
+            @dragstart="dragStart($event, e)"
+            @dragend="dragEnd"
+          >
+            <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" :duplicate-id="e.duplicateId" />
+            <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
+              ✕
+            </button>
+          </li>
+        </GrowingRows>
       </ul>
     </div>
     <p class="drop-hint">{{ t('buffer.empty') }}</p>

@@ -1144,6 +1144,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 - The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the background through the class `.item-frame`.
 - The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
+- [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws the tiles little by little. The title counts the whole buffer.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.
 - An empty buffer keeps its title, its note and its invitation.
@@ -1523,7 +1524,7 @@ From top to bottom:
 1. the title: the name of the list, or `favourites.panelList` without a list;
 2. the refusal (`.refused.error-text`);
 3. `.summary`: the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
-4. `ul.entries`, one `li.entry` per entry, in the order of the API;
+4. `ul.entries`, one `li.entry` per entry, in the order of the API. [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws them little by little;
 5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
 6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer` (`buffer.put`).
 
@@ -1699,7 +1700,7 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 
 The entries are tiles laid out like those of the buffer (TASK-26):
 
-- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕;
+- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws its tiles little by little. Another list starts from its beginning. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕;
 - the name in its quality colour (UI font, no `.item-name`), followed by `×N` (`times`, from two copies on);
 - then `.owner` (`recordOwner` of the first copy) and `.place` (`locationLabel` of its location), on their own lines.
 
@@ -1824,7 +1825,7 @@ The lists can hold hundreds of rows. The page freezes for a moment when it draws
 
 ```mermaid
 flowchart TD
-  open["the list opens, or shows another text"] --> long{"has the list more than 20 rows?"}
+  open["the list opens, or shows another text or another list"] --> long{"has the list more than 20 rows?"}
   long -- no --> whole["all the rows, without an empty li"]
   long -- yes --> first["20 rows, then an empty li at the end"]
   first --> near{"is the end less than 1000 px from the part in view?"}
@@ -1837,20 +1838,24 @@ flowchart TD
 
 - The component goes inside the `ul`. Its prop `rows` is the whole list. Its slot gets `shown`, the rows to draw.
 - The code that counts the rows or acts on them reads the whole list. So the title and "Put all in the buffer" never depend on `shown`.
-- An `IntersectionObserver` watches the empty `li`. This `li` holds an invisible box. The box is 1000 px high and goes up over the last rows. So it comes into view before the end does. The component does not need to know which element scrolls.
+- An `IntersectionObserver` watches the empty `li`. This `li` holds an invisible box. The box is 1000 px high and 1000 px wide. It goes up and to the left over the last rows. So it comes into view before the end does, in a list that scrolls down or sideways. The component does not need to know which element scrolls.
 - An observer only reports a change. So each growth starts a new observer. The new one tells whether the end is still near.
 - The number of rows drawn stays when the list is read again. The scroll stays too.
+- The empty `li` is hidden (`visibility`). In a `.tile-grid`, it would have the frame of a tile.
 - Another text gives another `:key` to the list. The component then starts again from the top, with 20 rows.
+- In `FavouriteEntries`, the key is `opening`. It changes when another list opens. A renamed list has another name and the same items: the key stays, and so do the scroll and the rows drawn.
 - The keyboard reaches every row. The focus scrolls the list, so the next rows come. A screen reader does not read the empty `li` (`aria-hidden`).
 - Three lists of the overlay add `content-visibility: auto` to their rows. The browser then skips the layout of the rows out of view. Without it, each growth lays out all the rows again. `contain-intrinsic-height` gives the usual height of a row, until the browser knows the real one:
   - 84 px in `OverlaySpare`, whose rows hold a comparison;
   - 48 px in `OverlayFavourites` and `OverlayBuffer` (class `plain-rows` of `overlayListPart.css`).
 - A removed row leaves the list. The scroll and the number of rows drawn stay.
+- The rows grow during a drag too. The held row stays the same element, so the drag goes on.
+- A card can be open on an item whose row is not drawn yet. The card then stays where it is ([`follow()`](frontend.md#several-floating-cards-usefloatingcards)).
 
 These lists use this component:
 
 - in the overlay, `OverlaySpare`, `OverlayBetter`, `OverlayFavourites` and `OverlayBuffer`;
-- in the application, both windows of `SpareView`.
+- in the application, both windows of `SpareView`, `FavouriteEntries`, `BufferPanel` and `FavouritesPanel`.
 
 ### Putting them all in the buffer
 

@@ -13,6 +13,7 @@ import {
 import { dialog } from '../../../dialogs'
 import { favourites } from '../../../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../../../favourites.fixture'
+import { stubIntersectionObserver } from '../../../intersectionObserver.fixture'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import FavouriteEntries from './FavouriteEntries.vue'
@@ -188,6 +189,102 @@ describe('FavouriteEntries, items shown', () => {
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
     expect(w.getComponent(FavouriteEntries).emitted('hover')).toEqual([[SHAKO], [RING]])
+  })
+})
+
+describe('FavouriteEntries, long list', () => {
+  /** items whose identifier and only copy have the same id */
+  const items = (ids: string[]) => ids.map((id) => entry({ id, copies: [{ ...GRIP.copies[0], id }] }))
+  const LONG = Array.from({ length: 50 }, (_, n) => `i${n}`)
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    favourites.lists = [list('Build', items(LONG))]
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  /** the user comes near the last row drawn */
+  async function goDown() {
+    end.seen()
+    await flushPromises()
+  }
+
+  it('draws its first rows, then more on the way down; its numbers count them all', async () => {
+    const w = view()
+    await flushPromises()
+    expect(w.findAll('.entry')).toHaveLength(20)
+    expect(w.get('.summary').text()).toContain('50 items · 50 found')
+    await goDown()
+    expect(w.findAll('.entry')).toHaveLength(40)
+    await goDown()
+    expect(w.findAll('.entry')).toHaveLength(50)
+  })
+
+  /** the window, 40 rows drawn and scrolled */
+  async function openedFarDown() {
+    const w = view()
+    await flushPromises()
+    await goDown()
+    const scrolled = w.get('.window-body').element
+    scrolled.scrollTop = 900
+    return { w, scrolled }
+  }
+
+  it('starts another list from its top', async () => {
+    const { w } = await openedFarDown()
+    favourites.lists = [list('Trade', items(LONG.map((id) => `other ${id}`)))]
+    await flushPromises()
+    expect(w.get('.window-body').element.scrollTop).toBe(0)
+    expect(w.findAll('.entry')).toHaveLength(20)
+  })
+
+  const isWhereItWas = (w: Wrapper, scrolled: Element) => {
+    expect(w.get('.window-body').element).toBe(scrolled)
+    expect(scrolled.scrollTop).toBe(900)
+    expect(w.findAll('.entry')).toHaveLength(40)
+  }
+
+  it('keeps its rows and its place when the lists are read again', async () => {
+    const { w, scrolled } = await openedFarDown()
+    favourites.lists = [list('Build', items(LONG.slice(1)))]
+    await flushPromises()
+    isWhereItWas(w, scrolled)
+    expect(w.get('.summary').text()).toContain('49 items')
+  })
+
+  it('keeps its place when an item is removed far down, then put back at its position', async () => {
+    const { w, scrolled } = await openedFarDown()
+    const without = LONG.filter((id) => id !== 'i30')
+    vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', items(without))] })
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [list('Build', items(LONG))] })
+    const ids = () => w.findAll('.entry').map((e) => e.attributes('data-item-id'))
+    await w.findAll('.entry')[30].get('button.remove').trigger('click')
+    await flushPromises()
+    expect(ids()).toEqual(without.slice(0, 40))
+    isWhereItWas(w, scrolled)
+    store.toasts.at(-1)!.action!.run()
+    await flushPromises()
+    expect(add).toHaveBeenCalledExactlyOnceWith('Build', 'i30', 30)
+    expect(ids()).toEqual(LONG.slice(0, 40))
+    isWhereItWas(w, scrolled)
+  })
+
+  it('counts the items not found beyond the rows drawn, and outlines the asked one once it is drawn', async () => {
+    const entries = [...items(LONG.slice(0, 49)), entry({ id: 'lost' })]
+    const w = mount(FavouriteEntries, { props: { list: list('Build', entries), askedId: 'i30' } })
+    await flushPromises()
+    expect(w.get('.summary').text()).toContain('50 items · 49 found · 1 not found')
+    expect(w.get('.to-buffer-help').text()).toContain('the 49 items found')
+    expect(w.find('.target').exists()).toBe(false)
+    await goDown()
+    expect(w.get('.target').attributes('data-item-id')).toBe('i30')
+  })
+
+  it('keeps its place when it is renamed', async () => {
+    const { w, scrolled } = await openedFarDown()
+    favourites.lists = [list('Best', items(LONG))]
+    await flushPromises()
+    expect(w.get('.window-title').text()).toBe('Best')
+    isWhereItWas(w, scrolled)
   })
 })
 

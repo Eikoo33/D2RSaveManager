@@ -16,19 +16,20 @@ import { keepRefusal } from '../../../refusal'
 import { qualityClass, toast, toastError } from '../../../store'
 import BufferToggle from '../../common/item-list/BufferToggle.vue'
 import DuplicateMark from '../../common/item-list/DuplicateMark.vue'
+import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
 import OwnerLink from '../../common/owner/OwnerLink.vue'
 
 /**
  * Window of the chosen list of the Favourites sub-tab: its name, its numbers of items, then its items (image and name
- * of their snapshot, copies found at the last scan), each with a ✕ that removes it from the list. An item not found has
- * its image dimmed; its row gives the last place where it was seen, why it may be missing, and the button "Remove from
- * the list". The owner of a copy is a link that opens its sheet on the item. An item with several copies says that the
- * first one goes to the buffer: it is the one that the buffer button of the row puts there; "In the buffer" is written
- * on the place of the copy that is in it (the parent follows the buffer). The items scroll alone; "Put in the buffer"
- * stays in the foot, with what it does or why it is disabled; its result is written above the foot. The row of an item
- * found carries the id of its first copy (`data-item-id`). The hovering of each row is signalled, for the card of its
- * item.
+ * of their snapshot, copies found at the last scan), drawn little by little, each with a ✕ that removes it from the
+ * list. Another list starts from its top. An item not found has its image dimmed; its row gives the last place where it
+ * was seen, why it may be missing, and the button "Remove from the list". The owner of a copy is a link that opens its
+ * sheet on the item. An item with several copies says that the first one goes to the buffer: it is the one that the
+ * buffer button of the row puts there; "In the buffer" is written on the place of the copy that is in it (the parent
+ * follows the buffer). The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why it is
+ * disabled; its result is written above the foot. The row of an item found carries the id of its first copy (`data-
+ * item-id`). The hovering of each row is signalled, for the card of its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
@@ -46,6 +47,16 @@ const emit = defineEmits<{
   /** the Move sub-tab is asked, where the buffer is */
   openMove: []
 }>()
+
+/** number of the lists opened: another list starts from its top. A renamed one, with the same items, keeps its place */
+const opening = ref(0)
+const itemIds = (list?: FavouriteList) => list?.entries.map(({ id }) => id).join()
+watch(
+  () => props.list,
+  (list, former) => {
+    if (list?.name !== former?.name && itemIds(list) !== itemIds(former)) opening.value++
+  },
+)
 
 const holds = (e: FavouriteItem, id?: string) => e.copies.some((c) => c.id === id)
 
@@ -115,7 +126,7 @@ watch(
   <section class="entries-column window">
     <h2 class="window-title">{{ list ? list.name : t('favourites.panelList') }}</h2>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <div class="window-body">
+    <div :key="opening" class="window-body">
       <p v-if="!list" class="none-open muted">{{ t('favourites.noneOpen') }}</p>
       <p v-else-if="list.entries.length === 0" class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       <template v-else>
@@ -128,52 +139,54 @@ watch(
           <span class="muted">{{ t('favourites.order') }}</span>
         </p>
         <ul class="entries">
-          <li
-            v-for="e in list.entries"
-            :key="e.id"
-            class="entry"
-            :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
-            :aria-current="holds(e, shownId) || undefined"
-            :data-item-id="e.copies[0]?.id"
-            @mouseenter="emit('hover', e)"
-          >
-            <span class="icon-box">
-              <ItemTypeIcon :item="e" />
-              <DuplicateMark v-if="e.copies.length > 1" class="corner" />
-            </span>
-            <span class="text">
-              <span class="title">
-                <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
-                <template v-if="e.copies.length > 1">
-                  <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
-                  <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
+          <GrowingRows v-slot="{ shown }" :rows="list.entries">
+            <li
+              v-for="e in shown"
+              :key="e.id"
+              class="entry"
+              :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
+              :aria-current="holds(e, shownId) || undefined"
+              :data-item-id="e.copies[0]?.id"
+              @mouseenter="emit('hover', e)"
+            >
+              <span class="icon-box">
+                <ItemTypeIcon :item="e" />
+                <DuplicateMark v-if="e.copies.length > 1" class="corner" />
+              </span>
+              <span class="text">
+                <span class="title">
+                  <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
+                  <template v-if="e.copies.length > 1">
+                    <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
+                    <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
+                  </template>
+                </span>
+                <span v-for="c in e.copies" :key="c.id" class="copy">
+                  <OwnerLink
+                    :owner-type="c.ownerType"
+                    :owner-id="c.ownerId"
+                    :name="recordOwner(c)"
+                    :item-id="c.id"
+                    :detail="locationLabel(c.location, c.x)"
+                  />
+                  <span v-if="bufferEntryOf(c.id)" class="in-buffer">{{ t('buffer.in') }}</span>
+                </span>
+                <template v-if="e.copies.length === 0">
+                  <span class="not-found">{{ notFoundText(e) }}</span>
+                  <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
                 </template>
               </span>
-              <span v-for="c in e.copies" :key="c.id" class="copy">
-                <OwnerLink
-                  :owner-type="c.ownerType"
-                  :owner-id="c.ownerId"
-                  :name="recordOwner(c)"
-                  :item-id="c.id"
-                  :detail="locationLabel(c.location, c.x)"
-                />
-                <span v-if="bufferEntryOf(c.id)" class="in-buffer">{{ t('buffer.in') }}</span>
-              </span>
-              <template v-if="e.copies.length === 0">
-                <span class="not-found">{{ notFoundText(e) }}</span>
-                <span class="why muted">{{ t('favourites.notFoundWhy') }}</span>
+              <template v-if="e.copies.length > 0">
+                <BufferToggle :item="e.copies[0]" />
+                <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
+                  ✕
+                </button>
               </template>
-            </span>
-            <template v-if="e.copies.length > 0">
-              <BufferToggle :item="e.copies[0]" />
-              <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(e)">
-                ✕
+              <button v-else type="button" class="small remove" @click="removeEntry(e)">
+                {{ t('favourites.remove') }}
               </button>
-            </template>
-            <button v-else type="button" class="small remove" @click="removeEntry(e)">
-              {{ t('favourites.remove') }}
-            </button>
-          </li>
+            </li>
+          </GrowingRows>
         </ul>
       </template>
     </div>
