@@ -142,14 +142,14 @@ const unfinished = computed(() =>
 </template>
 
 <style scoped>
-/* column: the summary or the detail, then the legend in its own frame */
+/* column: the summary or the detail, then the legend in its own block */
 .column,
 .summary {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* summary: two framed panels one under the other; each difficulty under a small gold title, like the acts of the
+/* summary: two blocks one under the other; each difficulty under a small gold title, like the acts of the
    grid */
 .sub-title {
   margin: 6px 0 2px;
