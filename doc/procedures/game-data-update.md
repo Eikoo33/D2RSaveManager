@@ -148,6 +148,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 - **Backend internal**:
   - `d2r-core` `skills_and_classes.rs` (reads `charstats.txt`, `skills.txt`, `skilldesc.txt`);
   - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
+  - `d2r-core` `skill_screen.rs` (reads the columns of `skilldesc.txt` that tell how the game shows a skill);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
 - **Front / back interface**: `class` values, Skills tab DTOs, golden files.
@@ -332,7 +333,7 @@ What differs between the two sets on the columns read:
    6. Run `the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game`. The six tables read by position (`magicprefix`, `magicsuffix`, `automagic`, `rareprefix`, `raresuffix`, `lowqualityitems`) must have as many rows in both sets. Update the counts of the test only when the patch notes explain the new rows.
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
-   - The tests of `skill_effects.rs` show a new column, a new formula and a changed value.
+   - The tests of `skill_effects.rs` and `skill_screen.rs` show a new column, a new formula and a changed value.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 
@@ -519,7 +520,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `properties.txt` | `properties.rs` | `code`, `func1…7`, `stat1…7`, `val1…7` (`set1…7` kept, not used) | `code` | converted from d2data, 29 columns |
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
-| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
+| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
 | `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle), or `Key` (a word of a magic or rare name, such as `GhoulRI` or `Tainted`) | same, every entry kept |
@@ -538,6 +539,7 @@ What the readers do:
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
+| `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations and the formulas of its damage |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
 | `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find, and the words of a magic or rare name missing from the item strings |
