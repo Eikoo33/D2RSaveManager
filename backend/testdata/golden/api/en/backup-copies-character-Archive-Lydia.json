@@ -6601,16 +6601,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 34,
-                            "max": 38
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 35,
+                            "max": 39
                           }
                         ]
                       }
@@ -6687,16 +6679,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 34,
-                            "max": 38
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 35,
+                            "max": 39
                           }
                         ]
                       }

@@ -205,14 +205,18 @@ impl Strike<'_> {
         let hit = (!striker.ethereal).then_some(&striker.hit)?;
         let damages = weapon_damage(self.kind, self.character, Some(hit), &self.totals, &raises);
         let mut damages = damages.into_iter();
-        damages.find(|damage| damage.kind == DamageKind::Physical)
+        damages
+            .find(|damage| damage.kind == DamageKind::Physical)
+            .map(Damage::from)
     }
 
     /// The damage of fire that the skill adds to the physical damage `kick`: `share` % of it.
     fn fire(&self, kick: &Damage, share: i64) -> Damage {
         let caster = Caster::of(&self.bonuses, &self.totals.total);
         let fire = crate::skills_and_classes::SkillElement::Fire;
-        caster.part_of(kick, fire, self.source.clone(), share)
+        caster
+            .part_of([kick.min, kick.max], fire, self.source.clone(), share)
+            .into()
     }
 }
 
@@ -235,9 +239,9 @@ struct Striker {
 fn holy_shield(bonuses: &SkillBonuses, items: &StatTotals) -> Option<(Source, StatTotals)> {
     let (skill_id, level) = holy_shield_level(bonuses.skills, &bonuses.levels)?;
     let damages = Caster::of(bonuses, items).own_damages(skill_id, level, false)?;
-    let damage = damages.first()?;
+    let [min, max] = damages.first()?.steps.bounds();
     let id = |name: &str| stat_id(bonuses.tables, name);
-    let flat = [(id("mindamage"), damage.min), (id("maxdamage"), damage.max)];
+    let flat = [(id("mindamage"), min), (id("maxdamage"), max)];
     let source = Source::Skill {
         skill_id,
         level: level.with_items,
@@ -710,8 +714,7 @@ mod tests {
         assert_eq!(bounds(&raised), Some(vec![kick, fire]));
         let of = |source| part(&raised, DamageKind::Fire, &source);
         let skill_id = id("Dragon Tail");
-        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((72, 126)));
+        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((73, 126)));
         assert_eq!(of(Source::Percent), Some((36, 63)));
-        assert_eq!(of(Source::Rounding), Some((1, 0)));
     }
 }

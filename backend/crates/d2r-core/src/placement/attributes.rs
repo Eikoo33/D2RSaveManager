@@ -75,8 +75,9 @@ pub enum WeaponSet {
 pub struct StatTotals {
     /// The sums, by stat and layer.
     sums: BTreeMap<(i32, i32), i64>,
-    /// The part of the sum of a stat that a "per character level" stat gives.
-    per_level: BTreeMap<i32, i64>,
+    /// The part of the sum of a stat and layer that a "per character level" stat gives, before it is
+    /// rounded down, in eighths of a point ([`EIGHTHS`]).
+    per_level: BTreeMap<(i32, i32), i64>,
 }
 
 impl StatTotals {
@@ -87,7 +88,40 @@ impl StatTotals {
 
     /// The value of the stat `id` without what a "per character level" stat gives to it.
     pub(crate) fn without_per_level(&self, id: i32) -> i64 {
-        self.get(id) - self.per_level.get(&id).copied().unwrap_or_default()
+        let per_level = self.per_level.range((id, i32::MIN)..=(id, i32::MAX));
+        let points = per_level.map(|(_, eighths)| eighths.div_euclid(EIGHTHS));
+        self.get(id) - points.sum::<i64>()
+    }
+
+    /// The stats that a "per character level" stat gives, each with its layer.
+    pub(crate) fn given_per_level(&self) -> impl Iterator<Item = (i32, i32)> {
+        self.per_level.keys().copied()
+    }
+
+    /// The value of `stat`, a stat and its layer, before what a "per character level" stat gives to
+    /// it is rounded down, in eighths of a point ([`EIGHTHS`]).
+    pub(crate) fn in_eighths(&self, stat: (i32, i32)) -> i64 {
+        let [points, per_level] =
+            [&self.sums, &self.per_level].map(|values| values.get(&stat).copied().unwrap_or(0));
+        points * EIGHTHS + per_level.rem_euclid(EIGHTHS)
+    }
+
+    /// These totals before what the "per character level" stats give is rounded down, every value in
+    /// eighths of a point ([`EIGHTHS`]).
+    pub(crate) fn all_in_eighths(&self) -> StatTotals {
+        let sums = self.sums.keys().map(|&stat| (stat, self.in_eighths(stat)));
+        let per_level = self.per_level.iter();
+        StatTotals {
+            sums: sums.collect(),
+            per_level: per_level
+                .map(|(&stat, eighths)| (stat, eighths * EIGHTHS))
+                .collect(),
+        }
+    }
+
+    /// Replaces the value of `stat`, a stat and its layer, by `value`.
+    pub(crate) fn set(&mut self, stat: (i32, i32), value: i64) {
+        self.sums.insert(stat, value);
     }
 
     /// The layers of the stat `id` that the active items give, each with its summed value,
@@ -101,8 +135,8 @@ impl StatTotals {
         for (&key, value) in &more.sums {
             *self.sums.entry(key).or_default() += value;
         }
-        for (&id, value) in &more.per_level {
-            *self.per_level.entry(id).or_default() += value;
+        for (&key, value) in &more.per_level {
+            *self.per_level.entry(key).or_default() += value;
         }
     }
 
@@ -429,6 +463,9 @@ const DEXTERITY: i32 = 2;
 const NON_CLASS_SKILL: i32 = 97;
 /// Identifier of `item_allskills`, "+N to all skills".
 const ALL_SKILLS: i32 = 127;
+/// The unit of a stat per character level before it is rounded down: an eighth of a point, the
+/// smallest `op param` of the game being 1 and the largest 3.
+pub(crate) const EIGHTHS: i64 = 8;
 /// `op` of `itemstatcost.txt` of a stat that gives another one per character level: the
 /// value × the level / 2^`op param`, added to the stat named by `op stat1` (`item_hp_perlevel`,
 /// `item_strength_perlevel`, `item_resist_fire_perlevel`, `item_find_magic_perlevel`...).
@@ -649,9 +686,9 @@ fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level:
                 let raised = tables
                     .stat_id(&definition.op_stat1)
                     .expect("the game names the stat of a per level stat");
-                let value = (value * i64::from(level)).div_euclid(1 << definition.op_param);
-                *totals.per_level.entry(raised).or_default() += value;
-                (raised, value)
+                let eighths = value * i64::from(level) * EIGHTHS / (1 << definition.op_param);
+                *totals.per_level.entry((raised, layer)).or_default() += eighths;
+                (raised, eighths.div_euclid(EIGHTHS))
             }
             _ => (id, value),
         };
@@ -864,6 +901,39 @@ mod tests {
         totals.add(&totals.clone());
         assert_eq!(both(&totals), (254, 14));
         assert_eq!(totals.without_per_level(ENERGY), 0);
+        assert_eq!(totals.given_per_level().collect::<Vec<_>>(), [(LIFE, 0)]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_total_keeps_the_eighths_of_a_stat_per_level() {
+        // at level 81: 7 points and 12 / 8 per level, 121.5; 3 / 2 per level, 121.5
+        let stats = [
+            stat(LIFE, 7),
+            stat(LIFE_PER_LEVEL, 12),
+            stat(ATTACK_RATING_PER_LEVEL, 3),
+            stat(ENERGY, 5),
+        ];
+        let totals = resolve(GameKind::Warlock, stats.iter(), 81);
+        let of = |id| (totals.get(id), totals.in_eighths((id, 0)));
+        assert_eq!(of(LIFE), (128, 128 * 8 + 4));
+        assert_eq!(of(ATTACK_RATING), (121, 121 * 8 + 4));
+        assert_eq!(of(ENERGY), (5, 40));
+        // −1.125 is −2 and 0.875
+        let lost = resolve(GameKind::Warlock, [stat(LIFE_PER_LEVEL, -1)].iter(), 9);
+        assert_eq!((lost.get(LIFE), lost.in_eighths((LIFE, 0))), (-2, -9));
+    }
+
+    /// At level 81: 7 points and 121.5 of life, in eighths. The 7 points alone are the part that is
+    /// not per level.
+    #[tag(unit)]
+    #[test]
+    fn all_the_values_in_eighths_keep_apart_what_the_level_gives() {
+        let stats = [stat(LIFE, 7), stat(LIFE_PER_LEVEL, 12), stat(ENERGY, 5)];
+        let totals = resolve(GameKind::Warlock, stats.iter(), 81).all_in_eighths();
+        let both = |id| (totals.get(id), totals.without_per_level(id));
+        assert_eq!(both(LIFE), (7 * 8 + 972, 7 * 8));
+        assert_eq!(both(ENERGY), (40, 40));
     }
 
     /// Stat `id` of `value`.

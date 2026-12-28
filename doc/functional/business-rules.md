@@ -2453,13 +2453,11 @@ Each statistic with items (each weapon set of the character, and the mercenary) 
    - a set item that has active own set bonuses is followed by them, as a part of their own;
 3. then each whole set, by its first active piece. Its part holds the partial and the full bonuses together.
 
-The per level stats are resolved on the values of each source alone (rounded down).
-
 **Parts by kind of statistic.**
 
 - **Life, mana and stamina.**
-  1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
-  2. Then comes a percent part, rounded down:
+  1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters.
+  2. Then comes a percent part:
      - life and mana: the percent of the items summed × (the base value + the flat bonus of the items) / 100 ([Percent of the life and of the mana](#percent-of-the-life-and-of-the-mana));
      - stamina: none.
 - **Resistances, for each difficulty.** In order:
@@ -2470,10 +2468,9 @@ The per level stats are resolved on the values of each source alone (rounded dow
   5. the cap: down to the maximum resistance, or up to −100.
 - **Maximum resistances.** The base 75 and the sources, then the cap (down to 95).
 
-**Rounding and empty parts.**
+**Empty parts.**
 
-- A rounding part closes the sources, before the penalty of a resistance. It holds the difference between the value and the sum of the parts. It appears when the parts, rounded down on their own, do not add up to the value (per level stats, quarters, percent).
-- A part of 0 is left out (a base of 0 too).
+- A part of 0 is left out (a base of 0 too). A part under one point that gets no point is left out too.
 - A statistic that has no value (vitality, energy, mana and stamina of the mercenary) has no detail.
 
 **The totals and the values themselves are unchanged**: the raw stats of every source are summed, then the per level stats resolved once.
@@ -2485,6 +2482,83 @@ Choices of the application:
 - the maximum resistances detailed too.
 
 **What is shown.** One line per part. An item is named as its description names it, and a set by its name, in the item language. The maximum resistances are not shown.
+
+##### Whole points of the parts
+
+This rule holds for every detail: statistics, defense, attack rating, damage, advanced statistics and selected skills. It is the same for a character and for its mercenary.
+
+The game usually rounds a value down once, at the end. The parts often have decimals. The application shows them in whole points that add up exactly to the value of the game. No value changes. No part is named "rounding".
+
+1. Compute the exact value of each part, with its decimals.
+2. Round each part down.
+3. Count the missing points: the value of the game minus the sum of these parts.
+4. Give the missing points one by one to the parts with the largest decimals. When two parts have the same decimals, the first one in the detail gets the point.
+
+Two rules follow. Their only exception is a value that needs a share at each step (below).
+
+- A part without decimals does not change.
+- A part stays less than one point from its exact value.
+
+Particular cases:
+
+- The minimum and the maximum of a damage are shared separately.
+- A negative part is rounded down to the lower number. Example: −2.5 gives −3, with 0.5 as its decimals.
+- The base part of the life, of the mana and of the stamina can have decimals too. It can then be 1 above the base value shown.
+- The penalty and the cap of a resistance come after the sharing. They are real differences, without decimals.
+
+Example: the mercenary of Qarom with its Might. Its damage is 266–304.
+
+| Part | Exact minimum | Shown | Exact maximum | Shown |
+|---|---|---|---|---|
+| base | 56 | 56 | 64 | 64 |
+| strength, 185 % | 103.6 | 104 | 118.4 | 118 |
+| Might, 190 % | 106.4 | 106 | 121.6 | 122 |
+| **total** | **266** | **266** | **304** | **304** |
+
+Without Might, the total is 159.6–182.4, so 159–182 in the game. The strength then shows 103–118. No point is missing.
+
+**Values rounded down at several steps.** The game can round down before the end. Its value can then be lower than the sum of the exact parts, rounded down. There are two ways to share the points. The second one is used only when the first one is impossible.
+
+- **A single share.** The points of the value of the game are shared once, from the exact values of the parts. A part without decimals does not change. Each part stays less than one point from its exact value.
+- **A share at each step.** The single share is impossible when the parts rounded down already exceed the value of the game. The points are then shared at each step. After each step, the parts add up to the value of the game. The next step starts from these whole numbers.
+
+The steps of each value:
+
+| Value | Steps |
+|---|---|
+| a statistic per level | the sum of the sources, rounded down to whole points |
+| the own damage of a skill | the synergies, the percents, then the points |
+| the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
+| the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
+
+- The life that a vitality per level gives starts from the whole points of this vitality.
+- The synergies and the percents of a skill are computed in 256ths of a point.
+
+Example of a single share: Holy Fire 29 of Qarom, with 20 points in Resist Fire and in Salvation. One hit does 572.4 at most, so 572. The screen shows twice these points, 1144.
+
+| Part | Exact maximum of one hit | Exact maximum, × 2 | Shown |
+|---|---|---|---|
+| Holy Fire | 79.5 | 159 | 159 |
+| Resist Fire, 420 % | 333.9 | 667.8 | 667 |
+| Salvation, 200 % | 159 | 318 | 318 |
+| **total** | **572.4** | **1144.8** | **1144** |
+
+Example of a share at each step: Holy Shock 22, with 6 points in Resist Lightning. One hit does 302.72 at most, so 302. The screen shows 604. The parts rounded down, 352 and 253, already make 605.
+
+| Part | Exact maximum of one hit | Whole points of one hit | Exact maximum, × 2 | Shown |
+|---|---|---|---|---|
+| Holy Shock | 176 | 176 | 352 | 352 |
+| Resist Lightning, 72 % | 126.72 | 126 | 253.44 | 252 |
+| **total** | **302.72** | **302** | **605.44** | **604** |
+
+Some numbers are rounded down before they enter a detail. They stay so. Examples:
+
+- the damage of an ethereal weapon;
+- the enhanced damage of a weapon;
+- the maximum damage per level of an item;
+- the percent that the strength gives.
+
+The defense needs no sharing without the skills. Its parts are already whole. The dexterity part is the difference between two whole quarters.
 
 #### Advanced statistics
 
@@ -2551,7 +2625,7 @@ Example of a per level statistic: Urdyl wears Skullder's Ire. This armour gives 
 
 The strings of the game hold the words of these texts. The column `descstrneg` of `itemstatcost.txt` names the string of a negative sum. That the second text shows no minus is deduced from the game, to check.
 
-**Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The per level values are rounded down source by source. A rounding part appears when they do not add up to the sum.
+**Parts of a line.** The parts follow [Detail by source](#detail-by-source). There is no base value. The parts share the points of the sum ([Whole points of the parts](#whole-points-of-the-parts)). A percentage in 128ths is rounded toward 0, like its text. The parts of a negative sum are shared without its sign.
 
 **How it was checked in the game.** Eikar with weapon set II has exactly 12 lines, in this order:
 
@@ -2648,7 +2722,7 @@ Other readings give the same damage of Valhara. They are to check in the game:
 | the percent is lost on both bounds as soon as the item adds any damage | a jewel with enhanced damage and maximum damage alone |
 | only the damage that the jewel itself adds cancels its percent. The damage that the item adds does not | a jewel with enhanced damage alone, in an item that adds damage |
 
-**Step 3: the raise.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
+**Step 3: the raise.** The sum × (100 + the three percents) / 100, rounded down once. The lines share its points ([Whole points of the parts](#whole-points-of-the-parts)).
 
 **Step 4: the normal damage.** The normal damage (`item_normaldamage`, "+400 Damage" of the runeword Grief) is added after the percents. No percent raises it. It is in the line of the item that gives it.
 
@@ -2707,7 +2781,7 @@ The statistics of the table above are in `itemstatcost.txt`. The percents count 
 - A percent raises its own element only. It gives nothing without a damage of this element.
 - The percents of a weapon count for [both weapons](#two-weapons-in-hand).
 - An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. In the application, no percent raises it. This last point is to check in the game.
-- The detail has one line for the percents of the items, after the items. Each mastery has its own line. A rounding line closes the difference.
+- The detail has one line for the percents of the items, after the items. Each mastery has its own line. The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
 Captures of the game confirm this computation with one kind of percent at a time. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. No capture shows the two kinds together on the same element. A fourth character shows the percent of the items for the [poison](#poison-damage). The cases still to check are at the end of this section.
 
@@ -2788,7 +2862,7 @@ The computation has three steps:
 
 - The length shown is the average length in seconds of 25 frames, rounded down.
 - The detail of the damage has one line per item, even when the item has several poisons. The set bonuses have their own lines.
-- The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
+- The part of a line is its own damage per frame over the average length. The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
 **Percent of the poison.** The active items of a character can give "+x% to Poison Skill Damage" (`passive_pois_mastery` of `itemstatcost.txt`). The sum of these percents raises the damage of step 3, before the rounding. The damage is then `sum × average length / 256 × (100 + percents) / 100`.
 
@@ -3627,10 +3701,9 @@ The lines add up to the attack rating with the items:
 1. the base line;
 2. one line per item, own set bonus or whole set that adds attack rating, in the order of the statistics;
 3. the dexterity line: what the dexterity of the items adds;
-4. the percent line: what the percent of the items adds, rounded down;
-5. the rounding line. The values per level are rounded down source by source. This line holds the difference with the total.
+4. the percent line: what the percent of the items adds.
 
-A line at 0 is left out.
+The lines share the points of the attack rating ([Whole points of the parts](#whole-points-of-the-parts)). A line at 0 is left out.
 
 Example: the reference character Eikar, a warlock. The bonus of its class is 5. Its dexterity is 20 without its items and 27 with them.
 
@@ -5209,7 +5282,8 @@ Blessed Hammer takes a part of the percent of damage of Concentration. Its formu
 | 3 | the percent of the items |
 | 4 | each mastery, at its level |
 | 5 | Concentration, for Blessed Hammer |
-| 6 | the rounding, which closes the difference |
+
+The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
 ##### Examples of spells
 
@@ -5570,16 +5644,16 @@ The lines are those of the value with the items, with one line per skill. This l
 
 | Value | Place of the line of the skill |
 |---|---|
-| maximum stamina | after the items and the sets, before the rounding |
-| resistance | after the items and the sets, before the rounding, the penalty and the cap |
-| maximum resistance | after the items and the sets, before the rounding and the cap |
-| defense | after the dexterity, before the rounding |
-| attack rating | after the percent of the items, before the rounding |
-| physical damage | after the percent of the items, before the rounding |
-| elemental damage | after the percent of the items, before the rounding |
-| advanced statistic | after the items and the sets, before the rounding |
+| maximum stamina | after the items and the sets |
+| resistance | after the items and the sets, before the penalty and the cap |
+| maximum resistance | after the items and the sets, before the cap |
+| defense | after the dexterity |
+| attack rating | after the percent of the items |
+| physical damage | after the percent of the items |
+| elemental damage | after the percent of the items |
+| advanced statistic | after the items and the sets |
 
-The defense has a rounding only when two percents add up.
+The lines share the points of the value with the skills ([Whole points of the parts](#whole-points-of-the-parts)). So a line can be 1 above or below the same line of the value with the items. For the defense, only the lines of the skills share points.
 
 A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
 

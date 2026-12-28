@@ -4764,16 +4764,8 @@
                     "pieces": null,
                     "level": 16,
                     "origin": "mercenary",
-                    "min": 1,
+                    "min": 2,
                     "max": 7
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 0
                   }
                 ]
               },
@@ -5036,16 +5028,8 @@
                     "pieces": null,
                     "level": 16,
                     "origin": "mercenary",
-                    "min": 1,
+                    "min": 2,
                     "max": 7
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 0
                   }
                 ]
               },
@@ -5400,7 +5384,7 @@
                             "pieces": null,
                             "level": 16,
                             "origin": "mercenary",
-                            "min": 1,
+                            "min": 2,
                             "max": 7
                           },
                           {
@@ -5411,14 +5395,6 @@
                             "level": 23,
                             "min": 1,
                             "max": 6
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -5554,16 +5530,8 @@
                             "pieces": null,
                             "level": 16,
                             "origin": "mercenary",
-                            "min": 1,
+                            "min": 2,
                             "max": 7
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -5915,16 +5883,8 @@
                             "pieces": null,
                             "level": 16,
                             "origin": "mercenary",
-                            "min": 1,
+                            "min": 2,
                             "max": 7
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -6060,16 +6020,8 @@
                             "pieces": null,
                             "level": 16,
                             "origin": "mercenary",
-                            "min": 1,
+                            "min": 2,
                             "max": 7
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -6716,7 +6668,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 103,
+                    "min": 104,
                     "max": 118
                   },
                   {
@@ -6727,15 +6679,7 @@
                     "level": 16,
                     "origin": "mercenary",
                     "min": 106,
-                    "max": 121
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
+                    "max": 122
                   }
                 ]
               }
@@ -6778,7 +6722,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 103,
+                    "min": 104,
                     "max": 118
                   },
                   {
@@ -6789,15 +6733,7 @@
                     "level": 16,
                     "origin": "mercenary",
                     "min": 106,
-                    "max": 121
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
+                    "max": 122
                   }
                 ]
               }
@@ -6876,7 +6812,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 103,
+                            "min": 104,
                             "max": 118
                           },
                           {
@@ -6896,15 +6832,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 28,
-                            "max": 32
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 33
                           }
                         ]
                       }
@@ -6962,7 +6890,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 103,
+                            "min": 104,
                             "max": 118
                           },
                           {
@@ -6982,15 +6910,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 28,
-                            "max": 32
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 33
                           }
                         ]
                       }

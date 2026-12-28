@@ -266,11 +266,10 @@ describe('statistics of a wearer', () => {
 
     const ALL_KINDS = [
       line('base', 50),
-      line('item', 300, 'Shako'),
+      line('item', 399, 'Shako'),
       line('ownSetBonus', 25, 'Tal Rasha’s Fire-Spun Cloth'),
       line('setBonus', 50, 'Tal Rasha’s Wrappings', 3),
       line('percent', 813),
-      line('rounding', -1),
       line('penalty', -100),
       line('cap', -3),
     ]
@@ -285,17 +284,16 @@ describe('statistics of a wearer', () => {
       await row(w, 'Life').get('td.equipped').trigger('mouseenter')
       expect(tip(w)).toEqual([
         ['Base', '50'],
-        ['Shako', '+300'],
+        ['Shako', '+399'],
         ['Tal Rasha’s Fire-Spun Cloth (set bonus)', '+25'],
         ['Tal Rasha’s Wrappings (3 pieces)', '+50'],
         ['% of the maximum', '+813'],
-        ['Rounding', '-1'],
         ['Difficulty penalty', '-100'],
         ['Cap', '-3'],
         ['Total', '1,234'],
       ])
       const classes = w.findAll('.sources tr').map((tr) => tr.classes())
-      expect(classes).toEqual([[], [], ['q-set'], ['q-set-bonus'], [], [], [], [], ['total']])
+      expect(classes).toEqual([[], [], ['q-set'], ['q-set-bonus'], [], [], [], ['total']])
     })
 
     it('details each cell of a resistance with its difficulty', async () => {
@@ -392,7 +390,6 @@ describe('statistics of a wearer', () => {
         'Tal Rasha’s Fire-Spun Cloth (bonus de set)',
         'Tal Rasha’s Wrappings (3 pièces)',
         '% du maximum',
-        'Arrondi',
         'Pénalité de difficulté',
         'Plafond',
         'Total',
@@ -518,10 +515,9 @@ describe('statistics of a wearer', () => {
         part('item', 15, 45, 'Insight'),
         part('ownSetBonus', 2, 2, 'Sigon’s Gage'),
         part('setBonus', 3, 3, 'Sigon’s Complete Steel', 4),
-        part('percent', 20, 50),
+        part('percent', 20, 51),
         part('strength', 6, 18),
         part('dexterity', 4, 12),
-        part('rounding', 0, 1),
       ],
     }
     const FIRE: DamageLine = { ...damage('fire', 5, 15), sources: [part('item', 5, 15, 'Hellfire Torch')] }
@@ -604,10 +600,9 @@ describe('statistics of a wearer', () => {
           ['Insight', '+15', '+45'],
           ['Sigon’s Gage (set bonus)', '+2', '+2'],
           ['Sigon’s Complete Steel (4 pieces)', '+3', '+3'],
-          ['Enhanced damage', '+20', '+50'],
+          ['Enhanced damage', '+20', '+51'],
           ['Strength', '+6', '+18'],
           ['Dexterity', '+4', '+12'],
-          ['Rounding', '0', '+1'],
           ['Fire damage', '5', '15'],
           ['Hellfire Torch', '+5', '+15'],
           ['Cold damage', '1', '3'],
@@ -625,7 +620,7 @@ describe('statistics of a wearer', () => {
         // the sources of a type belong to its section (indented); neither the titles nor the total do
         expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
           ['section'],
-          ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
+          ...[[], [], ['q-set'], ['q-set-bonus'], [], [], []].map((c) => [...c, 'sub']),
           ['section'],
           ['sub'],
           ['section'],
@@ -641,18 +636,18 @@ describe('statistics of a wearer', () => {
         const { w } = await hover([
           PHYSICAL,
           { ...damage('fire', 18, 61), sources: [part('item', 13, 46, 'Lava Gout'), part('item', 5, 15, 'Torch')] },
-          { ...damage('poison', 30, 60, 3), sources: [part('item', 29, 60, 'Venom'), part('rounding', 1, 0)] },
+          { ...damage('poison', 30, 60, 3), sources: [part('item', 25, 48, 'Venom'), part('item', 5, 12, 'Ring')] },
         ])
-        expect(tip(w).slice(10)).toEqual([
+        expect(tip(w).slice(9)).toEqual([
           ['Fire damage', '18', '61'],
           ['Lava Gout', '+13', '+46'],
           ['Torch', '+5', '+15'],
           ['Poison damage (3 s)', '30', '60'],
-          ['Venom', '+29', '+60'],
-          ['Rounding', '+1', '0'],
+          ['Venom', '+25', '+48'],
+          ['Ring', '+5', '+12'],
           ['Total', '108', '272'],
         ])
-        expect(w.findAll('.sources tr.sub')).toHaveLength(12)
+        expect(w.findAll('.sources tr.sub')).toHaveLength(11)
       })
 
       it('names each aura of an element with its level and its origin, like those of the physical damage', async () => {
@@ -684,6 +679,19 @@ describe('statistics of a wearer', () => {
         store.status = { language: 'fr', itemLanguage: 'fr' } as Status
         const { w: french } = await hover(lines)
         expect(tip(french).map((r) => r[0])).toContain('Holy Shock (niveau 12, objet)')
+      })
+
+      it('adds up the whole points of a mercenary with its Might, without a line of rounding', async () => {
+        const might = { ...part('skill', 106, 122, 'Might'), level: 18, origin: 'own' as const }
+        const sources = [part('base', 56, 64), part('strength', 104, 118), might]
+        const { w } = await hover([{ ...damage('physical', 266, 304), sources }])
+        expect(tip(w).slice(1)).toEqual([
+          ['Physical damage', '266', '304'],
+          ['Base', '56', '64'],
+          ['Strength', '+104', '+118'],
+          ['Might (level 18, character)', '+106', '+122'],
+          ['Total', '266', '304'],
+        ])
       })
 
       it('also details damage without a source: its title then the total', async () => {
@@ -726,7 +734,6 @@ describe('statistics of a wearer', () => {
           'Dégâts améliorés',
           'Force',
           'Dextérité',
-          'Arrondi',
           'Dégâts de feu',
           'Hellfire Torch',
           'Dégâts de froid',
@@ -993,6 +1000,8 @@ describe('statistics of a wearer', () => {
         const w = hold(TWO_WEAPONS)
         await w.findAll('table.combat td.skilled')[0].trigger('mouseenter')
         expect(tip(w)).toEqual([
+          ['Base', '500'],
+          ['Ring', '+468'],
           ['Blade Mastery (level 6)', '+774'],
           ['Total', '1,742'],
         ])

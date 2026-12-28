@@ -17,7 +17,8 @@ use d2r_save::character::Character;
 use super::attack::{AttackRating, character_rating, mercenary_rating};
 use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
 use super::damage::{
-    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
+    Damage, Weapon, character_weapons, in_whole_points, mercenary_weapon_damage, mercenary_weapons,
+    weapon_damage,
 };
 use super::skill_bonuses::SkillBonuses;
 use super::with_skills::ValueWithSkills;
@@ -73,7 +74,15 @@ pub fn character_two_weapons(
                 let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
                 character_rating(kind, character, &bonuses)
             },
-            |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
+            |skills| {
+                in_whole_points(weapon_damage(
+                    kind,
+                    character,
+                    Some(weapon),
+                    &totals,
+                    skills,
+                ))
+            },
             &on_hits.attack_rating,
             &on_hits.damage,
         )
@@ -102,7 +111,15 @@ pub fn mercenary_two_weapons(
                 let bonuses = Bonuses::from(totals.clone()).and_skills(auras);
                 mercenary_rating(kind, mercenary, &bonuses)
             },
-            |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
+            |auras| {
+                in_whole_points(mercenary_weapon_damage(
+                    kind,
+                    mercenary,
+                    Some(weapon),
+                    &totals,
+                    auras,
+                ))
+            },
             &auras,
             &auras,
         )
@@ -371,9 +388,9 @@ mod tests {
                 (62 + added, 70 + added),
                 vec![
                     item(index, 31 + added, 35 + added),
-                    part(Source::Strength, 14, 16),
+                    // 14.88 and 16.8
+                    part(Source::Strength, 15, 17),
                     part(mastery.clone(), 16, 18),
-                    part(Source::Rounding, 1, 1),
                 ],
             )
         };
@@ -722,11 +739,7 @@ mod tests {
                 ..damage(
                     DamageKind::Poison,
                     (58, 117),
-                    vec![
-                        item(2, 29, 58),
-                        item(3, 29, 58),
-                        part(Source::Rounding, 0, 1)
-                    ]
+                    vec![item(2, 29, 59), item(3, 29, 58),]
                 )
             }]
         );

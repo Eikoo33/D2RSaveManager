@@ -59,10 +59,10 @@ impl Lasting {
         level: FormulaLevel,
     ) -> Option<LastingSpell> {
         let (per_second, hit) = match self {
-            Lasting::Hits(hits) => (caster.per_second(skill_id, level, hits)?, None),
+            Lasting::Hits(hits) => (caster.per_second(skill_id, level, hits)?.into(), None),
             Lasting::Missile => {
                 let [per_second, hit] = caster.missile_per_second(skill_id, level)?;
-                (per_second, Some(hit))
+                (per_second.into(), Some(hit.into()))
             }
         };
         Some(LastingSpell { per_second, hit })
@@ -489,20 +489,19 @@ mod tests {
             skill_id: id("Warmth"),
             points: 10,
         };
-        // each part × 75 / 256
+        // each part × 75 / 256: the two missing points go to the skill and to the items
         let expected = Damage {
             kind: DamageKind::Fire,
             min: 1171,
             max: 1373,
             seconds: None,
             detail: vec![
-                part(skill("Blaze", 20), 435, 510),
+                part(skill("Blaze", 20), 436, 511),
                 // 60 % of 1488–1744: 892 and 1046
                 part(warmth, 261, 306),
                 // 10 % and 58 % of 2380–2790: 238 and 279, 1380 and 1618
-                part(Source::Percent, 69, 81),
+                part(Source::Percent, 70, 82),
                 part(skill("Fire Mastery", 5), 404, 474),
-                part(Source::Rounding, 2, 2),
             ],
         };
         assert_eq!(spell.per_second, expected);
