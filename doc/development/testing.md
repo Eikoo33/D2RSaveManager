@@ -235,16 +235,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5213, in 190 files | 100% | empty |
-| Rust backend | 4371 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Front end | 5302, in 192 files | 100% | empty |
+| Rust backend | 4373 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 821 | 3573 |
-| `component` | 3114 | — |
-| `integration` | 1278 | 747 |
+| `unit` | 829 | 3575 |
+| `component` | 3155 | — |
+| `integration` | 1318 | 747 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -544,7 +544,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
-- `src/components/overlay/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/components/overlay/OverlayPanel.test.ts` tests the search and the tabs of the overlay. It mounts the panel alone. It empties `overlayPanelView`, `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/components/overlay/OverlayLists.test.ts` tests the view Lists, in the panel too. It gives another answer to the mocks of the API, then a new status, to stand for a change made in another window.
 - `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
 - `src/components/overlay/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
 - `src/overlayMove.test.ts` tests the move of this card. It gives `screenX` and `screenY` to the pointer events, and reads the messages that the page posts.
@@ -584,7 +585,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are four of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are six of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. In the same folder, `OverlaySearch`, `OverlayLists` and `OverlayFavourites` share `overlayChip.css`. `OverlayFavourites` and `OverlayBuffer` share `overlayListPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
 - The tests that read the components find them with `import.meta.glob`, at any depth of `components/`. They cover a new component without any declaration.
 - `PopWindow.test.ts` reads the components in the same way. It checks that no component styles the veil of `PopWindow`.
 - Each of these test files checks its own list of files. The list must hold every component of `src/`, whatever its folder. A pattern that misses a folder makes this test fail.

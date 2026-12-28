@@ -1,0 +1,14 @@
+/* choice among a few, in the panel of the overlay: a quick filter, a part of the view Lists or a favourite list */
+.chip,
+.chip:hover:not(:disabled) {
+  height: 30px;
+  padding: 0 12px;
+  background: var(--overlay-veil);
+  font-size: 13.5px;
+}
+.chip[aria-pressed='true'],
+.chip[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  color: var(--gold-pale);
+}

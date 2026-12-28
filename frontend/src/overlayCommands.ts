@@ -1,6 +1,7 @@
 import { reactive, type Reactive } from 'vue'
 import { api, type BackupOverview, type Status } from './api'
 import type { Key } from './i18n'
+import { showLists } from './overlayPanelView'
 import { sendToShell } from './overlayShell'
 import { changed } from './store'
 
@@ -69,8 +70,8 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/settings', label: 'overlay.command.settings', run: () => sendToShell({ type: 'openSettings' }) },
   { name: '/close', label: 'overlay.command.close', run: () => sendToShell({ type: 'closeCards' }) },
   { name: '/quit', label: 'overlay.command.quit', run: () => sendToShell({ type: 'quit' }), inFull: true },
-  { name: '/buffer', label: 'overlay.command.buffer' },
-  { name: '/fav', label: 'overlay.command.fav' },
+  { name: '/buffer', label: 'overlay.command.buffer', run: () => showLists('buffer') },
+  { name: '/fav', label: 'overlay.command.fav', run: () => showLists('favourites') },
   { name: '/rw', label: 'overlay.command.rw' },
   { name: '/grail', label: 'overlay.command.grail' },
   { name: '/sets', label: 'overlay.command.sets' },

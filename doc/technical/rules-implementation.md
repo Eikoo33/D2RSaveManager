@@ -915,7 +915,7 @@ Both sides of the search go through `word_list`:
 | key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
 | entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
 
-The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize` (`plainText`, same file), and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
 
 `nameFilter`, in the same file, serves the filter of the characters and "Find by name". It first cuts the text into parts, at the spaces. It then cuts each part into words, at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
 
@@ -1395,6 +1395,7 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 | Where | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | search results | `d2r-app` | `scan/item_search.rs` `group_key`, through `copies_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
+| lists of the overlay | front end | `itemGroups.ts` `groupKey` | the same key, computed from an item of a favourite list or of the buffer. The card of the overlay asks for its row with it |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
 | box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |

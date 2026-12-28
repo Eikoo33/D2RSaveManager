@@ -522,7 +522,7 @@ The rest of the search is the same for every language.
    | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
    | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
 
-4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
+4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`. Do not change `plainText`, in the same file: it also gives the keys of the runewords.
 5. **Documents**, four sections:
    - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
    - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);

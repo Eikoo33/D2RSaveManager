@@ -2250,7 +2250,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - drops the answer and the failure of an older request;
 - sends the failure of the last request to `toastError`.
 
-`useListKeys` is used by `SheetItems`, `ItemsView` and `OverlayPanel`. Its handler:
+`useListKeys` is used by `SheetItems`, `ItemsView` and `OverlaySearch`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
@@ -2267,7 +2267,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
-The `resume` of `OverlayPanel` always gives -1. The two other components give their own `resume`:
+The `resume` of `OverlaySearch` always gives -1. The two other components give their own `resume`:
 
 | Component | Function | First position it looks for | Otherwise |
 |---|---|---|---|
@@ -4562,6 +4562,7 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
+| `plainText(s)` | `searchText.ts` | gives the text as `normalize` of the backend does: the replacements of `normalizeSearchText`, without the ligatures | `normalizeSearchText`, `groupKey` |
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `’` → `'`, no-break space → space, ligatures as two letters (`œ` → `oe`, `æ` → `ae`). The backend makes the same replacements for the item search. The function keeps the spaces. No sort uses it | `nameFilter`, `itemFilter` |
 | `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
@@ -4944,7 +4945,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | Address | Component | Width × height |
 |---|---|---|
 | `overlay.html#/band` | `OverlayBand`: the [band](#band-of-the-overlay) | 148 × 26 px |
-| `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
+| `overlay.html#/panel` | `OverlayPanel`: the [tabs](#tabs-of-the-panel), with the search or the lists | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
@@ -4990,11 +4991,33 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 - `aria-describedby` gives the tip of the dot to a screen reader, after the name of the button.
 - In the real overlay, the mouse goes through the window of the band ([windows of the overlay](../design/overlay-study.md#one-small-window-per-surface)). So the two tips only show in an ordinary browser.
 
+### Tabs of the panel
+
+(`OverlayPanel`, `OverlayTabs`, `overlayPanelView.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`OverlayPanel` draws the field, the tab bar, the view of the open tab, then the foot. `TABS` of `OverlayPanel` is the list of the tabs. Each entry has three fields:
+
+| Field | Role |
+|---|---|
+| `id` | the name of the tab, of the type `OverlayTab` |
+| `label` | the key of its text |
+| `component` | its view. The search has none |
+
+- To add a tab, add its name to `OverlayTab` and its entry to `TABS`.
+- `overlayPanelView` holds the open tab, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
+- The tabs have no address. The shell only knows `#/panel`.
+- `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
+- An `input` event of the field and its ✕ open the tab of the search. A text that the page writes itself does not.
+- While another tab is open, the field has no `aria-activedescendant` and its `aria-expanded` is `false`.
+- `OverlayTabs` is a `tablist`. Only the open tab has the `tabindex` 0. ←, →, Home and End act on the bar only when a tab has the focus. They open another tab and give it the focus. The bar ignores ↑ and ↓.
+- `usePostedHeight` watches the whole surface. So the page posts the new height at each change of tab.
+- `openSearch` of `OverlaySettings` opens the tab of the search before it sends the message `openSearch`.
+
 ### Search of the overlay
 
-(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `OverlayCopyCount`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
+(`OverlaySearch`, `OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `OverlayCopyCount`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
 
-The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
+The text of the field decides which list the panel shows. `mode` of `OverlaySearch` names this list:
 
 | Text, without its outer spaces | `mode` | List shown |
 |---|---|---|
@@ -5022,7 +5045,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 - The backend sorts the rows ([Order of the rows](api.md#order-of-the-rows)). Without `sort`, it sorts them by name.
 - `searchOverlay()` drops a late answer. `requestId` numbers the requests.
 
-| When `OverlayPanel` searches | Why |
+| When `OverlaySearch` searches | Why |
 |---|---|
 | 220 ms after the last key | the text changed |
 | at once, when the text becomes blank or a command | nothing is asked. The rows and the message of a failed search leave without delay |
@@ -5046,7 +5069,8 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 **The keyboard.** The field always keeps the keyboard.
 
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
-- A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
+- A click anywhere in the panel gives the focus back to the field. A press on a row leaves the focus in the field.
+- `OverlayPanel` draws the field. It gives each key to `onKey` of `OverlaySearch`, only while the tab of the search is open.
 - The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen line.
 - The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. Each line has an `id`. A line that can be chosen also has a function `run`.
 - `useListKeys` moves the choice among the lines that have a `run`.
@@ -5215,7 +5239,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `recentSearches` | the texts of the last searches, the newest first |
 | `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
 
-- `OverlayPanel` calls `rememberSearch` when the user:
+- `OverlaySearch` calls `rememberSearch` when the user:
   - presses Enter on a search;
   - clicks a row, or a line that opens a card or the list of the copies;
   - chooses a recent search.
@@ -5250,7 +5274,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
   | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
   | any other text, when there is no such command, for example `/q` | none |
 
-- `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
+- `runCommand` of `OverlaySearch` empties the field, then calls `run`. It does nothing for a command without `run`.
 - When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
 - A command without `run` has `aria-disabled`.
 - `/quit` runs in three cases:
@@ -5279,6 +5303,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `/settings` | sends the message `openSettings` |
 | `/close` | sends the message `closeCards` |
 | `/quit` | sends the message `quit` |
+| `/buffer`, `/fav` | call `showLists(part)`, which opens a part of the [view Lists](#lists-of-the-overlay) |
 
 **After a scan.** `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again.
 
@@ -5290,7 +5315,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `answer` | the answer of the API. A backup that failed is an answer too |
 | `refusal` | the message of a refused request |
 
-`reports` of `OverlayPanel` turns the results into lines above the list:
+`reports` of `OverlaySearch` turns the results into lines above the list:
 
 | Case | `/backup` | `/scan` |
 |---|---|---|
@@ -5301,6 +5326,47 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | the `gitStatus` of the run is `ERROR` | its `gitMessage` in `.error-text`, under the result of the copy | – |
 
 `forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
+
+### Lists of the overlay
+
+(`OverlayLists`, `OverlayFavourites`, `OverlayBuffer`, `OverlayListRow`, `OverlayNotice`, `overlayList.ts`, `overlayCards.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`OverlayLists` shows one part at a time, the one of `overlayPanelView.part`:
+
+| Part | Component | State and actions |
+|---|---|---|
+| `favourites` | `OverlayFavourites` | `favourites`, `readFavourites`, `removeFromList` of `favourites.ts` |
+| `buffer` | `OverlayBuffer` | `moveBuffer`, `readBuffer`, `takeOutOfBuffer`, `closeNotice` of `moveBuffer.ts` |
+
+**The readings.** `useOverlayList(read, failures)` of `overlayList.ts` reads the list of the part shown:
+
+- when the part shows;
+- when `store.revision` or `store.status` changes;
+- at each `focus` event of the window.
+
+A card of the overlay is another page. When it changes the buffer or a list, `store.revision` does not change. That is why the part also follows `store.status`. The status comes every 2 s while the game runs, every 10 s otherwise.
+
+| Result of `useOverlayList` | Role |
+|---|---|
+| `answered` | the first reading has ended. The messages of an empty list wait for it |
+| `errors` | the refusal of the last action, the failures of the readings and the text `offline`, each text once |
+| `act(action)` | runs an action and keeps its refusal. After a refusal, it reads the list again |
+
+**A row.** `OverlayListRow` shows an item and its copies.
+
+- An item in the saves is described by its first copy. An item without a copy is described by the snapshot of the favourite.
+- A click on a copy sends `openCard`, then `closeCards` at the second click. The functions of `overlayCards.ts` send these messages. The search uses them too.
+- The button of the first copy covers the whole row (`::after`). The ✕ and the other copies are above it.
+- The card needs the key of the row of the search. The routes of the favourites and of the buffer do not give it. `groupKey` of `itemGroups.ts` computes it, by the rule of `group_key` of the backend ([Copies of a runeword](rules-implementation.md#copies-of-a-runeword)).
+- `aria-current` marks the copy whose card is open (`openedCard`).
+
+**Favourites.** `overlayPanelView.list` holds the name of the chosen list. Without this list, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
+
+**Buffer.**
+
+- `bufferPlace` gives the name of the owner, from `api.characters()` and `api.stashes()`. The part reads both once per `store.revision`, and again after a failure. Until then, the identifier of the owner stands for its name.
+- `moveBuffer.notices` gives the items that have left the buffer. The backend tells them once, to the first page that reads the buffer.
+- `moveBuffer.unverified` gives the items whose save cannot be read.
 
 ### List of the copies of a row
 
@@ -5362,13 +5428,14 @@ The list is a window beside the panel. It works like a menu. A [row with several
 - The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
 - A key alone only comes from an address typed by hand. The list then shows every copy.
 
-`OverlayPanel` keeps the list and the rows together:
+`OverlaySearch` keeps the list and the rows together:
 
 | What changes while the list is open | What happens |
 |---|---|
 | the text of the search. Its outer spaces do not count | the panel sends `closeCopies` at once |
 | the quick filter | the panel sends `closeCopies` at once |
-| the panel shows the settings | `OverlayPanel` sends `closeCopies` when it leaves the page (`onUnmounted`), whatever has opened the settings |
+| the panel shows the settings | `OverlaySearch` sends `closeCopies` when it leaves the page (`onUnmounted`), whatever has opened the settings |
+| another tab opens | `OverlaySearch` sends `closeCopies` at once |
 | the user chooses a row with one copy, or a line that opens a reference card | the panel sends `closeCopies`, then `openCard` |
 | the answer to a new text, for a list opened before it | the panel sends `closeCopies` when the row is not in the results, or when the search failed |
 | `store.revision` | the panel and the list both read again, with the same text. The list stays open, even when its row leaves the results |

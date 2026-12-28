@@ -255,7 +255,14 @@ frontend/src/
   overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
                     openCopiesList: the open list of copies. copyKey: the last key of the panel for this list. Used by
                     overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard, OverlayReferenceCard,
-                    OverlayCardActions, OverlayCopyCount, OverlayCopiesList and OverlayPanel
+                    OverlayCardActions, OverlayCopyCount, OverlayCopiesList, OverlaySearch and overlayCards.ts
+  overlayCards.ts   openCard(), closeOpenedCard(), closeCopiesList(): the messages that open and close a card and the
+                    list of the copies. isOpened(): whether a row has opened this card. Used by OverlaySearch and
+                    OverlayListRow
+  overlayPanelView.ts  view of the panel of the overlay: the open tab, the part of the view Lists, the chosen
+                    favourite list. showLists() opens a part
+  overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it, and
+                    keeps the refusal of an action. Used by OverlayFavourites and OverlayBuffer
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
@@ -311,7 +318,8 @@ frontend/src/
   copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
   itemGroups.ts     groupBase(): base shared by the copies of a group. groupOwners(): its first three owners and the
-                    number of the other ones. Shared by ItemsView and OverlayResult
+                    number of the other ones. Shared by ItemsView and OverlayResult. groupKey(): key of the row of the
+                    search that holds an item, by the rule of the backend. Used by OverlayListRow
   classIcons.ts     images and tints of the classes, by class identifier
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
@@ -427,7 +435,7 @@ frontend/src/
       item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. plainText(): the same without the ligatures, like normalize() of the backend. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
   itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
@@ -3158,7 +3166,14 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayApp` | `overlay/` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
 | Overlay | `OverlayStage` | `overlay/` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
-| Overlay | `OverlayPanel` | `overlay/` | the search of the overlay: field, quick filters, rows, lines "do I own it?", recent searches, commands, messages, time of the data. What the player owns comes first |
+| Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
+| Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, with its keys |
+| Overlay | `OverlayLists` | `overlay/` | the view Lists: the choice of its part, the favourites or the buffer |
+| Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. An item can be removed from its list |
+| Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. An item can be removed |
+| Overlay | `OverlayListRow` | `overlay/` | an item of the view Lists, with the place of each copy and its ✕. A click opens its card |
+| Overlay | `OverlayNotice` | `overlay/` | message about an item of the buffer, with a ✕ |
+| Overlay | `OverlaySearch` | `overlay/` | the search of the overlay: quick filters, rows, lines "do I own it?", recent searches, commands, messages. What the player owns comes first |
 | Overlay | `OverlayResult` | `overlay/` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
 | Overlay | `OverlayAnswer` | `overlay/` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
 | Overlay | `OverlayCopies` | `overlay/` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
@@ -3171,7 +3186,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |
-| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card and in the list of the copies |
+| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card, in the list of the copies and in the view Lists |
 | Overlay | `OverlaySurface` | `overlay/` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
 | Overlay | `OverlayTexture` | `overlay/` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | `overlay/` | icon button of the head of a surface |
