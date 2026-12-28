@@ -1571,6 +1571,7 @@ How `spare_items` sorts the copies:
 
 - `place` reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A new `Location` is left out until it gets its arm there.
 - A quest item is known by `ItemBase.quest_item`.
+- `identity` gives what makes two records one item: the game identifier, found by `ItemKeys::identifier` from `ItemRecord.id`, and `ItemRecord.contentHash`. `copies_of_each_item` keeps the first record of each identity, before any comparison. The active records come first, then those in use, then the order of the scan. A record whose place is left out counts there too.
 - `better_than_worn` comes first. Each stored copy it gives is `Needed` for `spare_rows`. So no copy is in both lists.
 - A spare copy and a kept one are positions in the group. The group is sorted before the comparison: the copies in use, then the active ones, then the archived ones.
 

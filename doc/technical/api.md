@@ -1079,6 +1079,7 @@ The copies are sorted like those of `/unique`: active owners first, then by owne
 ```
 
 - The copies are those of the game mode shown, in every folder. `folder` and `archived` of each `ItemRecord` tell where it lies.
+- Two records with the same game identifier and the same `contentHash` are one item. Only the active one is compared, so an item is never spare because of its own archived copy.
 - The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules.
 - Both lists follow the names in the item language ([`itemLanguage`](configuration.md#itemlanguage)), then the order of the scan.
 - No copy is both a `stored` of `better` and a `copy` of `spare`. A `stored` can be the `kept` of a spare copy.
