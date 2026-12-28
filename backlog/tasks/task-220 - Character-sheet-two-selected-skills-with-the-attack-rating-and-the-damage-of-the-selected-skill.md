@@ -3,10 +3,11 @@ id: TASK-220
 title: >-
   Character sheet: two selected skills, with the attack rating and the damage of
   the selected skill
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-27T20:16:49Z'
+updated_date: '2026-12-28T12:01:04Z'
 labels:
   - backend
   - frontend
@@ -30,6 +31,8 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 - [ ] #3 The sheet shows the attack rating and the damage of the selected skill
 - [ ] #4 The values agree with a capture of the game for each skill delivered, on a reference save
 - [ ] #5 business-rules.md gives the rule of each skill and its source
+- [ ] #6 The two skills shown at first are those of the save, for each weapon set, and a change is kept by the browser
+- [ ] #7 The mercenary has its own skills to select, with their attack rating and their damage
 <!-- AC:END -->
 
 ## Definition of Done
@@ -45,4 +48,15 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 
 <!-- SECTION:NOTES:BEGIN -->
 Game reference for the damage of a selected skill (user's captures, 2026-12-27, Clood, paladin level 91, bare hands, out of town). The character screen of the game shows a second line named after the aura, the damage of the aura itself: Holy Freeze (level 3) 4-10, Holy Shock (level 22) 1-604, Holy Fire (level 3) 4-24. The first line, Attack Damage, was 22-33, 3-1824 and 31-82, equal to the application. The user said this second line belongs to this task.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The two selections are the left and right skill buttons of the game, one pair per weapon set, read in the save. The user can change them on the sheet; the browser keeps the change, and a control goes back to the skills of the game | user |
+| 2026-12-28 | An aura chosen as a skill is the active aura: the selection replaces the radio buttons "Active aura of the character" of TASK-27. The boxes of the auras of the items and of the mercenary stay | user |
+| 2026-12-28 | Scope: every skill of every class, not only those of the characters of the user | user |
+| 2026-12-28 | The mercenary is concerned: its own skills (Jab of act 2, and those of the other acts), besides its aura | user |
+
+| Finding (2026-12-28) | Detail |
+| --- | --- |
+| The save holds the four buttons | In the eight reference saves read (version 105), four 32-bit words from byte 104: left and right of weapon set I, left and right of weapon set II. Picsou: Berserk / Battle Command; Ilda: Chain Lightning / Telekinesis. The other versions (97 to 99) are to check |
 <!-- SECTION:NOTES:END -->
