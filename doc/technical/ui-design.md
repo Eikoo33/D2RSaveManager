@@ -3020,7 +3020,7 @@ Two windows in stone, side by side, fill the height under the strip. The left on
 | Window | Title | Foot |
 |---|---|---|
 | left | "Better than what is worn" | none |
-| right | "Spare copies: 129 cells to free", or "Spare copies" alone without a spare copy | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
+| right | "Spare copies: 102 cells to free", or "Spare copies" alone without a spare copy | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
