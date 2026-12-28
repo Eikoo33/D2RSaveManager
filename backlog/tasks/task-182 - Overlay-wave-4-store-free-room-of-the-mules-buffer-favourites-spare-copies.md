@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T16:43:19Z'
+updated_date: '2026-12-28T17:45:40Z'
 labels:
   - backend
   - frontend
@@ -56,10 +56,13 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 5 | D | frontend-developer, doc-reviewer, orchestrator | wording and facts of 10 documents reviewed, user guide with one new screenshot and three retaken, PDF | 9a17ec85 … 41e08db1 / ecdb4583 | front green on the final result at 41e08db1: 5446 tests, 100 %, build ok; doc_links 0 problem | merged |
 | 6 | R3 | rust-developer | what a mule or its mercenary wears is stored, and takes no cell | 581b89e4 / a4f36612, 1eed6db6 | Rust GATES OK at 581b89e4 (unit 3582, integration 747, golden 52, measure 2; 3 ignored) | merged |
 | 6 | F5 | frontend-developer | no number for a copy without a cell, title without a number when there is no cell to free | d59c2522 / 1eed6db6 | front green at a4f36612: 5453 tests, 196 files, 100 %, gate 269 files, build ok | merged |
+| 7 | R4 | rust-developer | route GET /api/items/ids: the ids of the items that a text finds, same search as the Items tab | 17b3a851 / 38e23744 | Rust GATES OK at 17b3a851 (unit 3584, integration 748, golden 52, measure 2; 3 ignored) | merged |
+| 7 | F6 | frontend-developer | the field of the overlay filters the tab and the part shown; search field in the sub-tab Spare copies; the buffer button takes the rows shown; fix: a size button no longer flickers under the mouse, with a guard on every hover rule | e9835c9b, 1489107a, guide bffa4140 / 38e23744 | front green at 297b3fab: 5496 tests, 197 files, 100 %, gate 270 files, build ok | merged |
 
 | Route | Answer |
 |---|---|
 | GET /api/spare | better: pairs worn / stored; spare: copy, the kept copy that makes it spare, cells; cells: total |
+| GET /api/items/ids?q= | the ids of every copy that the text finds, in the order of the scan |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -86,6 +89,9 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 2026-12-28 | A stored copy better than a worn one is never spare | orchestrator, to show the user |
 | 2026-12-28 | What a mule or its mercenary wears is stored: it can be spare, nothing is shown as better than it (replaces the first choice, "worn") | user; the mercenary and "nothing better" deduced by the orchestrator, told to the user |
 | 2026-12-28 | A copy worn by a mule takes 0 cell | orchestrator, told to the user |
+| 2026-12-28 | The search field filters the tab and the part shown, with the search of the Items tab (replaces "any change of the text goes back to the tab Search") | user, after a trial on a test server |
+| 2026-12-28 | With a filter, the buffer button takes the rows shown only | user |
+| 2026-12-28 | Free room: the text filters the mules by their name. A text that starts with "/" is still a command | orchestrator, told to the user |
 | 2026-12-28 | Trial above the game: later, with the waves 1 to 3 | user |
 | 2026-12-28 | Groma: the 32 elements of the wave described, none moved nor grouped (af0e9aac) | user |
 | 2026-12-28 | Belt, cursor, corpse and iron golem are left out, and so are the quest uniques | developer, to show the user |
@@ -102,10 +108,10 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | better than what is worn | 6 |
 | spare copies | 36, 102 cells (43 and 129 before increment R2) |
 
-| Check on the final result (feature/overlay, 1eed6db6) | Result |
+| Check on the final result (feature/overlay, 38e23744) | Result |
 |---|---|
-| Rust, at 581b89e4 (the backend did not change after it) | GATES OK, mutations not run |
-| Front end, at a4f36612 | green |
+| Rust, at 17b3a851 (the backend did not change after it) | GATES OK, mutations not run |
+| Front end, at 297b3fab | green |
 | groma scan | run after each merge |
 | groma lint | 33 findings, 33 accepted, 0 new |
 | Overlay window above the game | not tried yet, postponed by the user: the page was only seen in a headless browser |

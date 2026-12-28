@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T17:39:32Z'
+updated_date: '2026-12-28T17:53:31Z'
 labels:
   - backend
   - frontend
@@ -29,10 +29,10 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 - [x] #1 Several mockups of the interface are shown to the user, who chooses one before any code
 - [ ] #2 The user selects two skills or auras on the character sheet; a Paladin has at most one aura per selection
 - [ ] #3 The sheet shows the attack rating and the damage of the selected skill
-- [ ] #4 The values agree with a capture of the game for each skill delivered, on a reference save
-- [ ] #5 business-rules.md gives the rule of each skill and its source
-- [ ] #6 The two skills shown at first are those of the save, for each weapon set, and a change is kept by the browser
-- [ ] #7 The mercenary has its own skills to select, with their attack rating and their damage
+- [ ] #4 business-rules.md gives the rule of each skill and its source
+- [ ] #5 The two skills shown at first are those of the save, for each weapon set, and a change is kept by the browser
+- [ ] #6 The mercenary has its own skills to select, with their attack rating and their damage
+- [ ] #7 Each skill without a capture of the game is marked to check in business-rules.md, and TASK-233 lists the captures to take
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,8 +67,9 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` / `66059aae` | verify without mutants green, 3862 tests | done |
 | 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38`, `689eaddd` / `66059aae` | with 8 and the API: verify without mutants green, 3885 tests | done |
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab | 10a `4eb20d57` / `95f7d365`, 10b `c403ad4c` / `f79cc9b9` | 10a: 3911 tests; 10b: coverage and build green, 4407 tests | done |
-| 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
-| 5 | 10c | rust-developer | Shock Wave asks for the shape of the bear | | | in progress |
+| 5 | 11 | orchestrator, user | Captures of the game per family | | moved to TASK-233 (user, 2026-12-28) | moved |
+| 5 | 10c | rust-developer | Shock Wave asks for the shape of the bear | `317acf33` / `e776b26a` | 3913 tests pass, coverage gate red: one line and one branch of `shapes.rs` | sent back, see 10d |
+| 5 | 10d | rust-developer | Missing test of `shapes.rs`, one shared reader of a parameter that chooses between words (`shape`, `dated`) | | | in progress |
 | 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge |  |  | in progress: documents under review |
 
 | Formulas of the damage (`descdam`) | Skills of a class, passive ones left out |
@@ -211,4 +212,11 @@ Correction (2026-12-28), Dragon Tail of Anjali: 35-96 (set I) and 24-66 (set II)
 | Valhara | 15211 | 480-1123 | 1163-2461 |
 
 The game shows the normal attack of a mercenary, not the one of its skill: the comparison is limited. No reference save has a mercenary of acts 1, 3 or 5.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The criterion that asked for a capture of each skill is replaced: the captures are TASK-233 | user |
+| 2026-12-28 | Groma: two new components (Selected skills, Selected skills block), the other files join existing ones | user |
+| 2026-12-28 | Groma finding on `shape` and `dated`: one shared function. The finding on the constructors of the API values is accepted | user |
+| 2026-12-28 | Merge into `main` once the final check is green | user |
 <!-- SECTION:NOTES:END -->
