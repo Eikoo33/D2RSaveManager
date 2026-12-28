@@ -1014,7 +1014,7 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the copies to give away…". Its look does not change. The ✕ empties it.
+**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the not as good or the same…". Its look does not change. The ✕ empties it.
 
 **Mules.** The three parts, "Free room", "Not as good or the same" and "Upgrades", are flat buttons with the look of the quick filters.
 
@@ -1035,7 +1035,7 @@ A row has no veil under the pointer, because a click on it does nothing.
 
 **Not as good or the same.** From top to bottom, under the buttons of the parts:
 
-1. The sentence that says which copies can be given away, in `--muted`.
+1. The sentence that says which copies you do not need, in `--muted`.
 2. The result of "Put all in the buffer", when there is one. It is the block of the [Sort out sub-tab](#sort-out-sub-tab).
 3. The gold title in the display font (`.section-title`), with the cells to free. It has no number when there is no cell to free. The text button "Put all in the buffer" is at its end. With a filter, its text gives the number of rows, so it never says "all" wrongly.
 4. The rows. They scroll under the title. A long result scrolls too, inside its own block.

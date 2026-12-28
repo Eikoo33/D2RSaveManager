@@ -134,8 +134,8 @@ describe('FavouriteEntries, items shown', () => {
   })
 
   it.each([
-    ['en', 'Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves.', 'Remove from the list'],
-    ['fr', 'Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.', 'Retirer de la liste'],
+    ['en', 'Destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves.', 'Remove from the list'],
+    ['fr', 'Détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.', 'Retirer de la liste'],
   ])('says why an item may not be found, and removes it with a written button (%s)', async (language, why, label) => {
     store.status = { language, itemLanguage: 'en' } as Status
     const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [GRIP])] })

@@ -151,7 +151,7 @@ describe('SpareView, the two lists', () => {
     expect(store.navigate).toEqual({ kind: 'character', id: '/Lydia', itemId: 'ring-best' })
   })
 
-  it('says that there is nothing to give away, once the lists are read', async () => {
+  it('says that there is nothing to sort out, once the lists are read', async () => {
     let answer = (_: SpareItems) => {}
     vi.mocked(api.spare).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const w = await open()
@@ -162,7 +162,7 @@ describe('SpareView, the two lists', () => {
     expect(texts(w, '.window-title')).toEqual(['Upgrades', 'Not as good or the same'])
     expect(texts(w, '.empty')).toEqual([
       'No upgrade: no stored copy is better than the one worn.',
-      'Nothing to give away: every copy is worth keeping.',
+      'Nothing to sort out: every copy is worth keeping.',
     ])
     expect(putAll(w).element.disabled).toBe(true)
     store.status = { ...store.status!, gameModes: [] }
@@ -424,7 +424,7 @@ describe('SpareView in French', () => {
     await flushPromises()
     expect(texts(w, '.empty')).toEqual([
       "Aucune amélioration : aucun exemplaire rangé n'est meilleur que celui qui est porté.",
-      'Rien à donner : tous vos exemplaires sont à garder.',
+      'Rien à trier : tous vos exemplaires sont à garder.',
     ])
   })
 })

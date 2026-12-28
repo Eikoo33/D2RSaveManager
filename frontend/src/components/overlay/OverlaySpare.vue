@@ -12,8 +12,8 @@ import OverlayListRow from './OverlayListRow.vue'
 import OverlaySpareList from './OverlaySpareList.vue'
 
 /**
- * Part "Not as good or the same" of the view Mules: the copies that can be given away, under their title and the button that puts
- * the ones shown in the buffer. The page has no toast: a refusal is above the rows.
+ * Part "Not as good or the same" of the view Mules: the copies that the player does not need, under their title and the
+ * button that puts the ones shown in the buffer. The page has no toast: a refusal is above the rows.
  */
 // a card or the application can change the buffer, which the buttons of the rows show
 const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])

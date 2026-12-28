@@ -430,7 +430,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item traded away or destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
+- an item destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -4564,7 +4564,7 @@ This section covers the unique items, the set items and the runewords.
 
 Source: a choice of the application, not a rule of the game. The rolls come from the [ranges of the variable values](#ranges-of-the-variable-values-of-an-item).
 
-A **spare copy** is a copy that its owner can give away without losing anything. Another copy of the same item is kept, and it is at least as good on every value ([`RG-OBJ-08`](functional-specification.md#rg-obj-08)). No score is computed.
+A **spare copy** is a copy that its owner does not need. The owner loses nothing without it. Another copy of the same item is kept, and it is at least as good on every value ([`RG-OBJ-08`](functional-specification.md#rg-obj-08)). No score is computed.
 
 The application compares the copies of one game mode. It looks in every folder, archive folders included.
 

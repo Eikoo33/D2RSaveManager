@@ -7,8 +7,8 @@ import OverlayRooms from './OverlayRooms.vue'
 import OverlaySpare from './OverlaySpare.vue'
 
 /**
- * View Mules of the panel of the overlay: where an item of a given size still fits, what can be given away, or what is
- * better than a worn item.
+ * View Mules of the panel of the overlay: where an item of a given size still fits, which copies are not needed, or what
+ * is better than a worn item.
  */
 </script>
 

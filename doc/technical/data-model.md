@@ -915,7 +915,7 @@ SpareItem       { copy: ItemRecord, kept: ItemRecord, cells: number }
 | Type | Field | Meaning |
 |---|---|---|
 | `SpareItems` | `better` | the stored copies better than a worn one. A worn copy has one row for each better copy that no other one beats. Of several equal copies, only the first one has a row |
-| `SpareItems` | `spare` | the copies that can be given away ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)) |
+| `SpareItems` | `spare` | the copies that you do not need ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)) |
 | `SpareItems` | `cells` | the number of cells that all the spare copies take in the grids. It is the sum of the `cells` of `spare` |
 | `BetterCopy` | `worn` | the copy worn by a character that is not a mule, or by its mercenary |
 | `BetterCopy` | `stored` | the stored copy, better than `worn`. A mule or its mercenary can wear it |

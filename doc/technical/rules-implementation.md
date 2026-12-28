@@ -1547,7 +1547,7 @@ The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the uniq
 | `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item. No served roll explains it. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
 | `d2r-core` | `spare_copies::spare_copies` | the spare copies among the copies of one item, each with the kept one (`SpareCopy`) |
 | `d2r-core` | `spare_copies::better_copies` | the stored copies better than a worn one |
-| `d2r-core` | `spare_copies::Holding` | tells whether a copy can be given away. `Needed`: a copy in use, or a stored copy better than a worn one. `Stored`: any other copy |
+| `d2r-core` | `spare_copies::Holding` | tells whether its owner needs a copy. `Needed`: a copy in use, or a stored copy better than a worn one. `Stored`: any other copy |
 | `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a character is a mule, from its name. An empty or invalid pattern makes no mule, like `isMule` of the front end |
 | `d2r-app` | `scan::item_search::copies_key` | the key shared by the copies of a unique item, a set item or a runeword. The item search uses it too |
 | `d2r-app` | `spare::spare_items::spare_items` | groups the copies of a snapshot, compares them and orders the rows. The answer is `SpareItems` |

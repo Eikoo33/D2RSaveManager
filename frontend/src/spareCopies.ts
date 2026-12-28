@@ -8,7 +8,7 @@ import { textOf } from './rolls'
 import { store } from './store'
 
 /**
- * Spare copies, the doubles that can be given away, and the stored copies better than a worn one. Shared by the overlay
+ * Spare copies, the ones the player does not need, and the stored copies better than a worn one. Shared by the overlay
  * (tab Mules) and by the Transfer tab:
  * - `followSpareCopies()`, in the `setup` of the view: reads them while it shows;
  * - `spareCopies`: what is read;

@@ -154,7 +154,7 @@ describe('parts of the view Mules', () => {
 describe('spare copies in the overlay', () => {
   it('are explained in a sentence, whatever is found', async () => {
     const HELP =
-      'Copies you can give away: you keep one that is as good or better. The application moves and deletes nothing by itself.'
+      'These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself.'
     vi.mocked(api.spare).mockResolvedValue(EMPTY)
     const w = await open()
     expect(w.get('.mules .note').text()).toBe(HELP)
@@ -233,14 +233,14 @@ describe('spare copies in the overlay', () => {
     expect(document.activeElement).toBe(w.get('input').element)
   })
 
-  it('say that there is nothing to give away, once they are read', async () => {
+  it('say that there is nothing to sort out, once they are read', async () => {
     let answer = (_: SpareItems) => {}
     vi.mocked(api.spare).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const w = await open()
     expect(empty(w)).toEqual(['Loading…'])
     answer(EMPTY)
     await flushPromises()
-    expect(empty(w)).toEqual(['Nothing to give away: every copy is worth keeping.'])
+    expect(empty(w)).toEqual(['Nothing to sort out: every copy is worth keeping.'])
     expect(titles(w)).toEqual([])
     expect(w.find('.put-all').exists()).toBe(false)
   })
@@ -480,7 +480,7 @@ describe('spare copies of the overlay in French', () => {
     const w = await open()
     expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Moins bons ou pareils', 'Améliorations'])
     expect(w.get('.mules .note').text()).toBe(
-      "Des exemplaires que vous pouvez donner : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
+      "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
     )
     expect(titles(w)).toEqual(['Moins bons ou pareils : 1 case à libérer'])
     expect(texts(w, '.spare-values dt')).toEqual(['Gardé'])

@@ -164,11 +164,11 @@ describe('TransferView', () => {
   it.each([
     [
       'en',
-      'Copies you can give away: you keep one that is as good or better. The application moves and deletes nothing by itself.',
+      'These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself.',
     ],
     [
       'fr',
-      "Des exemplaires que vous pouvez donner : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
+      "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
     ],
   ])('goes to the spare copies, explained in the strip, and remembers them (%s)', async (language, help) => {
     const gameMode: GameMode = { gameKind: 'rotw', hardcore: false }

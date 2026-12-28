@@ -223,7 +223,7 @@ backend/
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export and its API DTO
-      src/spare/              copies that can be given away, copies better than the worn ones, and their API DTOs
+      src/spare/              copies that you do not need, copies better than the worn ones, and their API DTOs
       src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
       src/data/               export and import of the data of the data folder, and the API DTOs of the import
@@ -682,7 +682,7 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that can be given away. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
+| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
@@ -2047,14 +2047,14 @@ The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### spare/
 
-This folder finds the copies that can be given away. It also finds the stored copies better than the worn ones.
+This folder finds the copies that you do not need. It also finds the stored copies better than the worn ones.
 
 The rules: [Spare copies](rules-implementation.md#spare-copies).
 
 | Module | What it does |
 |---|---|
 | `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot. It then calls `d2r_core::spare_copies`, which compares them. The route `GET /api/spare` calls it directly |
-| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that can be given away |
+| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that you do not need |
 
 #### favourites/
 
@@ -3174,7 +3174,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the two cards of the hovered row |
+| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
 | Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
