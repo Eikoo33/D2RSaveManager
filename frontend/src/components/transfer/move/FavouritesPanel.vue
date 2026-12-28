@@ -5,18 +5,19 @@ import { favourites, favouritesToBuffer, followFavourites, outcomeParts } from '
 import { t } from '../../../i18n'
 import { locationLabel, recordOwner } from '../../../ownerLabel'
 import { toast } from '../../../store'
+import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
 
 /**
- * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered).
- * Open, its title holds the choice of a list (the last one chosen is remembered; the first one when it does not
- * exist or no longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways,
- * as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
- * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
- * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
- * found is signalled, to show the card of its first copy. A brief toast sums up what became of the items put into the
- * buffer, a success if at least one entered it, an information otherwise. A refusal stays shown until another list is
- * chosen or the next try.
+ * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered). Open,
+ * its title holds the choice of a list (the last one chosen is remembered; the first one when it does not exist or no
+ * longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways and is drawn
+ * little by little, as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it
+ * has several copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is
+ * greyed and says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an
+ * item found is signalled, to show the card of its first copy. A brief toast sums up what became of the items put into
+ * the buffer, a success if at least one entered it, an information otherwise. A refusal stays shown until another list
+ * is chosen or the next try.
  */
 /** `shownId`: API id of the item whose card was shown last, the favourite that has this copy is marked in gold */
 const props = defineProps<{ shownId?: string }>()
@@ -106,23 +107,25 @@ async function toBuffer() {
       <p v-if="!current" class="empty muted">{{ t('favourites.empty') }}</p>
       <template v-else>
         <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-        <ul v-if="current.entries.length > 0" class="entries tile-grid">
-          <li
-            v-for="e in current.entries"
-            :key="e.id"
-            class="entry"
-            :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
-            :aria-current="isShown(e) || undefined"
-            :data-item-id="e.copies[0]?.id"
-            @mouseenter="e.copies.length > 0 && emit('hover', e)"
-          >
-            <ItemTile
-              :item="e"
-              :owner="lines(e)[0]"
-              :place="lines(e)[1]"
-              :times="e.copies.length > 1 ? e.copies.length : undefined"
-            />
-          </li>
+        <ul v-if="current.entries.length > 0" :key="current.name" class="entries tile-grid">
+          <GrowingRows v-slot="{ shown }" :rows="current.entries">
+            <li
+              v-for="e in shown"
+              :key="e.id"
+              class="entry"
+              :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
+              :aria-current="isShown(e) || undefined"
+              :data-item-id="e.copies[0]?.id"
+              @mouseenter="e.copies.length > 0 && emit('hover', e)"
+            >
+              <ItemTile
+                :item="e"
+                :owner="lines(e)[0]"
+                :place="lines(e)[1]"
+                :times="e.copies.length > 1 ? e.copies.length : undefined"
+              />
+            </li>
+          </GrowingRows>
         </ul>
         <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       </template>

@@ -38,18 +38,19 @@ watch(
 </template>
 
 <style scoped>
+/* nothing is drawn, not even the frame of a tile in a grid of tiles, and the clicks go through it */
 .end {
   position: relative;
   height: 1px;
+  visibility: hidden;
 }
-/* it reaches up over the last rows, so it comes into view before the end does. Nothing is drawn, and the clicks go
-   through it */
+/* it reaches up and to the left over the last rows, so it comes into view before the end does, in a list that scrolls
+   down as in one that scrolls sideways */
 .near {
   position: absolute;
+  right: 0;
   bottom: 0;
-  width: 1px;
+  width: 1000px;
   height: 1000px;
-  visibility: hidden;
-  pointer-events: none;
 }
 </style>

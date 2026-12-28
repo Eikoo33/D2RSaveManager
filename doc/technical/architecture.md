@@ -3197,7 +3197,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
 | Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
-| Spare copies | `GrowingRows` | `common/item-list/` | rows of a long list: the first ones, then more as the user goes down. The Sort out sub-tab and the views Mules and Lists of the overlay use it |
+| Spare copies | `GrowingRows` | `common/item-list/` | rows of a long list: the first ones, then more as the user goes down. The three sub-tabs of Transfer and the views Mules and Lists of the overlay use it |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |

@@ -1422,6 +1422,18 @@ describe('long lists of the overlay', { tags: ['integration'] }, () => {
   })
 })
 
+describe('end of the rows drawn of a long list', { tags: ['integration'] }, () => {
+  // in a grid of tiles, it would have the frame of a tile
+  it('is never seen, whatever the look of the rows', () => {
+    expect(rule(scoped('GrowingRows'), '.end')).toContain('visibility: hidden;')
+  })
+  // the strip of the favourites of Transfer › Move scrolls sideways
+  it('comes near as soon on the left as above', () => {
+    const near = rule(scoped('GrowingRows'), '.near')
+    expect(near).toMatch(/right: 0;[^]*width: 1000px;[^]*height: 1000px;/)
+  })
+})
+
 describe('vertical gold bar of a selection', () => {
   const WIDTH = 'var(--selection-bar)'
   // on a border of the row: its first pixel is the gold left border, the rest is inside

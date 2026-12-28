@@ -13,6 +13,7 @@ import {
   type Status,
 } from '../../../api'
 import { favourites } from '../../../favourites'
+import { stubIntersectionObserver } from '../../../intersectionObserver.fixture'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import FavouritesPanel from './FavouritesPanel.vue'
@@ -227,6 +228,36 @@ describe('favourites panel: chosen list', () => {
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
     expect(w.emitted('hover')).toEqual([[SHAKO]])
+  })
+})
+
+describe('favourites panel: long list', () => {
+  const long = (name: string) =>
+    list(name, ...Array.from({ length: 50 }, (_, n) => entry(`${name}${n}`, name, 'unique', copy(`${name}${n}`, name))))
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    read.mockResolvedValue({ lists: [long('Build'), long('Trade')] })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  const tiles = (w: Wrapper) => w.findAll('.entry').length
+
+  it('draws its first tiles, then more on the way to its end', async () => {
+    const w = await opened()
+    expect(tiles(w)).toBe(20)
+    end.seen()
+    await flushPromises()
+    expect(tiles(w)).toBe(40)
+  })
+
+  it('starts another list from its beginning', async () => {
+    const w = await opened()
+    end.seen()
+    await flushPromises()
+    w.get('.entries').element.scrollLeft = 900
+    await choose(w, 'Trade')
+    expect(w.get('.entries').element.scrollLeft).toBe(0)
+    expect(tiles(w)).toBe(20)
   })
 })
 
