@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:15:58Z'
+updated_date: '2026-12-28T12:28:56Z'
 labels:
   - backend
   - frontend
@@ -53,9 +53,10 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | 0 | orchestrator | Mockups, variant B chosen; `doc/design/selected-skills-mockup/` | on the branch | no code | done |
 | 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | | | in progress |
-| 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | | | in progress |
+| 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
 | 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | | | in progress |
-| 2 | 3 | rust-developer | Weapon skills: `descdam` 7, 1, 19, 13, 14, 26, then 10, 15, 16; attack rating of the skill | | | to do |
+| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | | | in progress |
+| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | to do |
 | 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | | | to do |
 | 2 | 5 | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files; the own aura follows the selection | | | to do |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
@@ -109,4 +110,10 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | 2026-12-28 | skills.txt, skilldesc.txt and hireling.txt of the repository equal those of the game on every cell, in both sets | orchestrator |
 | 2026-12-28 | Every missile named by descmissile1 to 3 exists in missiles.txt (24 names in Reign of the Warlock, 17 in the Expansion) | orchestrator |
 | 2026-12-28 | skillcalc.txt and misscalc.txt of the game give the meaning of each code of the formulas (m1en, ln12, edns...). They do not give the meaning of the descdam numbers | orchestrator |
+
+| Point to check in the game (2026-12-28) | Detail |
+| --- | --- |
+| Order of the weapon sets | Baltazar: set I must show Blessed Hammer / Concentration, set II Attack / Attack |
+| Rounding of dm12 | Natural Resistance level 2: 21 with two divisions (the application), 22 with the single division skillcalc.txt describes |
+| enms and exms | skillcalc.txt says they include the elemental mastery, the reader does not add it. To settle before increment 4 |
 <!-- SECTION:NOTES:END -->

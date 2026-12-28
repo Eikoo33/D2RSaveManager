@@ -5,6 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T12:17:06Z'
+updated_date: '2026-12-28T12:28:57Z'
 labels:
   - game-data
   - docs
@@ -37,3 +38,9 @@ User's request (2026-12-28): shell scripts to extract the elements of the game w
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Branch feature/game-data-scripts, commits dcbeaea7 and 0b15aaee. Two full runs on build 3.4.95032: 182 tables, 21 text files, copy deleted, 7 files of 56 different, each one explained in the procedure. Wording reviewed. Waits for the merge into main, on the answer of the user.
+<!-- SECTION:NOTES:END -->
