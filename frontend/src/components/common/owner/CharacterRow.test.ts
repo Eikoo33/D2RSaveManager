@@ -34,8 +34,9 @@ function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
   }
 }
 
-/** texts of the row, from left to right */
-const texts = (w: VueWrapper) => [...w.element.children].map((e) => e.textContent!.trim()).filter(Boolean)
+/** text of the first line of the row, then the ones of the second line, from left to right */
+const texts = (w: VueWrapper) =>
+  [w.get('.name').element, ...w.get('.second').element.children].map((e) => e.textContent!.trim())
 const row = (over: Partial<CharacterInfo> = {}) => mount(CharacterRow, { props: { character: character(over) } })
 
 beforeEach(() => {
@@ -43,11 +44,10 @@ beforeEach(() => {
 })
 
 describe('row of a character', () => {
-  it('writes the name in the colour of the class, then the class and the level, next to the portrait', () => {
+  it('writes the name in the colour of the class, then the class and the level under it, next to the portrait', () => {
     const w = row()
-    expect(texts(w)).toEqual(['Azula', 'Amazon', 'lvl 90'])
+    expect(texts(w)).toEqual(['Azula', 'Amazon · lvl 90'])
     expect(w.get('.name').attributes('style')).toContain('color: #d9b04e')
-    // a name or a class cut by the width stays readable in its tooltip
     expect(w.get('.name').attributes('title')).toBe('Azula')
     expect(w.get('.class').attributes('title')).toBe('Amazon')
     const portrait = w.get('img.portrait')
@@ -64,11 +64,13 @@ describe('row of a character', () => {
     expect(w.find('img').exists()).toBe(false)
     expect(w.get('.portrait').text()).toBe('Ba')
     expect(w.get('.portrait').attributes('aria-hidden')).toBe('true')
+    // the bar of an unknown class is in gold, like its name
+    expect(w.get('.portrait').attributes('style')).toContain('border-color: var(--gold)')
   })
 
   it('leaves out the mule, Ladder, RotW and hardcore marks, the number of items and the date', () => {
     const w = row({ name: 'MuleA', ladder: true, gameVersion: 3, hardcore: true })
-    expect(texts(w)).toEqual(['MuleA', 'Amazon', 'lvl 90'])
+    expect(texts(w)).toEqual(['MuleA', 'Amazon · lvl 90'])
     expect(w.findAll('.badge, .hc-banner')).toHaveLength(0)
   })
 
@@ -92,12 +94,12 @@ describe('row of a character', () => {
     expect(row({ dead: true }).find('.badge').exists()).toBe(false)
   })
 
-  it('puts the content given by its parent just before the level', () => {
+  it('puts the content given by its parent after the marks', () => {
     const w = mount(CharacterRow, {
       props: { character: character({ error: 'unexpected end' }) },
       slots: { default: '<span>5</span>' },
     })
-    expect(texts(w)).toEqual(['Azula', 'Amazon', '⚠', '5', 'lvl 90'])
+    expect(texts(w)).toEqual(['Azula', 'Amazon · lvl 90', '⚠', '5'])
   })
 
   it('shows its checkbox on hover, ticked with the selection, and marks the open sheet', async () => {

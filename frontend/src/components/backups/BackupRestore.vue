@@ -350,12 +350,12 @@ watch(
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-top: 3px;
   padding-right: 4px;
-  border-bottom: 1px solid var(--border);
   cursor: pointer;
 }
-.character:hover {
-  background: var(--panel-2);
+.character:hover > .character-row {
+  border-color: var(--border-strong);
 }
 .character:focus-visible {
   outline: 2px solid var(--gold);
@@ -364,7 +364,6 @@ watch(
 .character > .character-row {
   flex: 1;
   min-width: 0;
-  border-bottom: 0;
 }
 .character-row :deep(.check) {
   display: none;

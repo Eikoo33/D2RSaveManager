@@ -407,7 +407,7 @@ function onMoved() {
           <h3 v-if="sec.title" class="section-title">
             {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
           </h3>
-          <!-- cards over the full width; one line per character beside an open sheet -->
+          <!-- cards over the full width; narrow rows beside an open sheet -->
           <div :class="opened ? 'rows' : 'grid'">
             <component
               :is="opened ? CharacterRow : CharacterCard"
@@ -451,7 +451,7 @@ function onMoved() {
 
 <style scoped>
 .layout {
-  /* list beside an open sheet: one line per character */
+  /* list beside an open sheet: one row per character */
   --list-width: 264px;
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) auto;
@@ -563,8 +563,13 @@ select.on {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 10px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 .badge.space {
   display: inline-flex;
@@ -576,9 +581,8 @@ select.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* on a row, the room goes to the name */
+/* on a row, it is as compact as the marks beside it */
 .rows .badge.space {
-  flex: none;
   padding-inline: 4px;
 }
 /* shape of the item, cell by cell (as in the free space panel of a mule) */

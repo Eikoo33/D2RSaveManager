@@ -722,8 +722,6 @@ const messages: Record<Key, string> = {
   'dead': 'Mort',
   'hardcore': 'Extrême',
   'ladder': 'Tournoi',
-  'rotw': 'RotW',
-  'rotwTitle': 'Reign of the Warlock',
   'partial': '⚠ lecture partielle',
   'stash.section': 'Coffre partagé',
   'stash.none': 'Aucun coffre partagé trouvé.',

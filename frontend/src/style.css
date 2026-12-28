@@ -181,6 +181,7 @@ h3 {
 .app-name,
 .sheet-name,
 .detail-name,
+.character-name,
 .window-title,
 .title-strip > :is(h2, h3),
 .dialog-title,
