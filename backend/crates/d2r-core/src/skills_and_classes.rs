@@ -10,6 +10,7 @@ use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
 use crate::skill_effects::SkillEffects;
 use crate::skill_screen::SkillScreen;
+use crate::skill_use::SkillUse;
 use crate::string_table::StringTable;
 
 /// Tables of each kind of game, parsed on first use.
@@ -190,6 +191,8 @@ pub struct SkillsAndClasses {
     effects: HashMap<i32, SkillEffects>,
     /// What the character screen shows for the skills, by identifier.
     screens: HashMap<i32, SkillScreen>,
+    /// How the skills use the weapons, by identifier.
+    uses: HashMap<i32, SkillUse>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -272,6 +275,11 @@ impl SkillsAndClasses {
         self.screens.get(&id)
     }
 
+    /// How skill `id` uses the weapons of its wearer, `None` if the skill is unknown.
+    pub fn skill_use(&self, id: i32) -> Option<&SkillUse> {
+        self.uses.get(&id)
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
@@ -304,6 +312,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
     let mut cells = HashMap::new();
     let mut effects = HashMap::new();
     let mut screens = HashMap::new();
+    let mut uses = HashMap::new();
     for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
@@ -341,6 +350,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         effects.insert(id, SkillEffects::read(&table, row));
         let screen = description.map(|line| SkillScreen::read(&descriptions, line));
         screens.insert(id, screen.unwrap_or_default());
+        uses.insert(id, SkillUse::read(&table, row));
     }
     SkillsAndClasses {
         skills: definitions,
@@ -348,6 +358,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         cells,
         effects,
         screens,
+        uses,
         classes: Vec::new(),
     }
 }

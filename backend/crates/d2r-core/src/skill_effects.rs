@@ -41,24 +41,8 @@ pub struct SkillEffects {
     pub aura_filter: u32,
     /// The statistics its aura gives (`aurastat1` to `aurastat6`), in the order of the columns.
     pub aura_stats: Vec<StatFormula>,
-    /// Its physical damage, without the one of the weapon.
-    pub physical: PhysicalDamage,
     /// The length of its elemental damage (`ELen`, `ELevLen1` to `ELevLen3`), in frames.
     pub element_length: DamageByLevel,
-    /// The share of the damage of the weapon that it deals (`SrcDam`), in 128ths, 0 for a skill
-    /// that does not use the weapon.
-    pub weapon_share: i64,
-}
-
-/// The physical damage of a skill, in the unit of [`ElementalDamage::hit_shift`].
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct PhysicalDamage {
-    /// The minimum (`MinDam`, `MinLevDam1` to `MinLevDam5`).
-    pub min: DamageByLevel,
-    /// The maximum (`MaxDam`, `MaxLevDam1` to `MaxLevDam5`).
-    pub max: DamageByLevel,
-    /// The formula of the percentage that other skills add (`DmgSymPerCalc`), empty without one.
-    pub synergy: String,
 }
 
 /// A statistic that a skill gives, with the formula of its value.
@@ -104,14 +88,8 @@ impl SkillEffects {
             aura_state: table.get(row, "aurastate").to_owned(),
             aura_filter: table.get_number(row, "aurafilter"),
             aura_stats: stats(table, row, "aurastat", "aurastatcalc", AURA_STAT_COUNT),
-            physical: PhysicalDamage {
-                min: damage(table, row, "MinDam", "MinLevDam"),
-                max: damage(table, row, "MaxDam", "MaxLevDam"),
-                synergy: formula(table, row, "DmgSymPerCalc"),
-            },
             // the third column counts from level 17 on, like the last three of a damage
             element_length: by_level(table, row, "ELen", "ELevLen", [1, 2, 3, 3, 3]),
-            weapon_share: table.get_number(row, "SrcDam"),
         }
     }
 }
@@ -130,7 +108,7 @@ impl StatFormula {
 }
 
 /// The damage of the column `first` and of the columns of its levels, `<step>1` to `<step>5`.
-fn damage(table: &TxtTable, row: usize, first: &str, step: &str) -> DamageByLevel {
+pub(crate) fn damage(table: &TxtTable, row: usize, first: &str, step: &str) -> DamageByLevel {
     by_level(table, row, first, step, [1, 2, 3, 4, 5])
 }
 
@@ -172,8 +150,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, PhysicalDamage, SkillEffects,
-        StatFormula,
+        AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
     };
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
@@ -244,36 +221,14 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn the_physical_damage_of_a_skill_its_length_and_its_share_of_the_weapon_are_read() {
+    fn the_length_of_the_elemental_damage_of_a_skill_is_read() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
-            let tornado = effects(kind, "Tornado");
-            let expected = PhysicalDamage {
-                min: DamageByLevel {
-                    first: 25,
-                    steps: [8, 14, 20, 24, 28],
-                },
-                max: DamageByLevel {
-                    first: 35,
-                    steps: [8, 15, 21, 25, 29],
-                },
-                synergy: concat!(
-                    "(skill('Cyclone Armor'.blvl)+skill('Twister'.blvl)",
-                    "+skill('Hurricane'.blvl))*par8"
-                )
-                .to_owned(),
-            };
-            assert_eq!(tornado.physical, expected);
-            assert_eq!(tornado.weapon_share, 0);
             // the third length of the table counts from level 17 on
-            let shiver_armor = effects(kind, "Shiver Armor");
             let length = DamageByLevel {
                 first: 100,
                 steps: [0, 25, 50, 50, 50],
             };
-            assert_eq!(shiver_armor.element_length, length);
-            assert_eq!(shiver_armor.physical, PhysicalDamage::default());
-            assert_eq!(effects(kind, "Fire Arrow").weapon_share, 128);
-            assert_eq!(effects(kind, "Blade Sentinel").weapon_share, 96);
+            assert_eq!(effects(kind, "Shiver Armor").element_length, length);
         }
     }
 

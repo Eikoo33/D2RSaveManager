@@ -1,117 +1,83 @@
-//! Damage of a selected skill, as the character screen of the game shows it, for the
-//! calculations 5 and 12 of `skilldesc.txt` (`descdam`): the damage that `skills.txt` gives to
-//! the skill, raised by its synergies, by the percents of its element and, for Blessed Hammer, by
-//! Concentration. The damage of the weapon is not calculated here ([`SpellDamage::weapon_share`]).
-
-use d2r_save::character::Character;
+//! The damage that a skill deals by itself, without that of the weapon, as the character screen of
+//! the game counts it: the damage that `skills.txt` gives to the skill, raised by its synergies, by
+//! the percents of its element and, for Blessed Hammer, by Concentration. It is the whole damage of
+//! a spell. A skill that hits with a weapon adds it to that of the weapon ([`joined`]).
 
 use super::Source;
-use super::auras::{AuraChoice, NO_LEVEL, aura_bonuses, available_auras, character_level};
+use super::auras::{NO_LEVEL, character_level};
 use super::damage::{Damage, DamageKind, FRAMES_PER_SECOND, enhance, parts, sums};
-use super::passives::passive_bonuses;
-use super::skills::{CharacterSkill, CharacterSkills, character_skills};
+use super::skill_bonuses::SkillBonuses;
+use super::skills::CharacterSkills;
 use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
-use crate::placement::attributes::{StatTotals, WeaponSet, character_totals};
+use crate::placement::attributes::StatTotals;
 use crate::skill_effects::SkillEffects;
 use crate::skill_formulas::{DamageByLevel, FormulaLevel, evaluate};
+use crate::skill_use::OwnDamage;
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
-/// The calculation of the damage of most spells (`descdam`).
-const DIRECT: u32 = 5;
-/// The calculation of the damage of Blessed Hammer (`descdam`), which counts Concentration.
-const WITH_CONCENTRATION: u32 = 12;
 /// The aura that raises Blessed Hammer (`skill` of `skills.txt`).
 const CONCENTRATION: &str = "Concentration";
 /// The formula of the share of Concentration that Blessed Hammer takes, in eighths: its `calc1`,
 /// "Damage % from Concentration (in 8ths)" in `skills.txt`.
 const CONCENTRATION_SHARE: &str = "clc1";
 
-/// The damage of a selected skill.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SpellDamage {
-    /// The share of the damage of the weapon that the skill deals (`SrcDam`), in 128ths, `None`
-    /// for a spell, which takes nothing from the weapon. With a share, [`SpellDamage::damages`]
-    /// is only a part of the damage of the skill: what the weapon gives is missing.
-    pub weapon_share: Option<i64>,
-    /// The damages that the skill gives of its own, those that are not 0: the physical one, then
-    /// the one of its element. Empty for a skill that only has the damage of the weapon.
-    pub damages: Vec<Damage>,
-}
-
-/// The damage of the skill `skill_id` of `character` with its items of `weapon_set` and the
-/// auras of `choice`. `None` for a skill that the character does not have, for a skill that the
-/// character screen shows by another calculation, and for a skill without any damage.
-pub fn character_spell_damage(
-    kind: GameKind,
-    character: &Character,
-    weapon_set: WeaponSet,
-    choice: &AuraChoice,
-    skill_id: i32,
-) -> Option<SpellDamage> {
-    let skills = SkillsAndClasses::game(kind);
-    let tables = CodecTables::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
-    let caster = Caster {
-        skills,
-        tables,
-        items: character_totals(kind, character, weapon_set),
-        passives: passive_bonuses(tables, skills, &levels),
-        auras: aura_bonuses(&available_auras(kind, character, weapon_set), choice),
-        levels,
-    };
-    caster.damage(skill_id)
-}
-
-/// A character that casts a skill.
-struct Caster<'a> {
+/// A character that uses a skill.
+pub(super) struct Caster<'a> {
     skills: &'a SkillsAndClasses,
     tables: &'a CodecTables,
     /// The levels of its skills with its items.
-    levels: CharacterSkills,
+    levels: &'a CharacterSkills,
     /// What its items give.
-    items: StatTotals,
-    /// What its passive skills give.
-    passives: Vec<(Source, StatTotals)>,
-    /// What the auras switched on give.
-    auras: Vec<(Source, StatTotals)>,
+    items: &'a StatTotals,
+    /// What its passive skills and the auras switched on give.
+    bonuses: Vec<(Source, StatTotals)>,
 }
 
-impl Caster<'_> {
-    /// The damage of the skill `skill_id` ([`character_spell_damage`]).
-    fn damage(&self, skill_id: i32) -> Option<SpellDamage> {
-        let mut known = self.levels.class.iter().chain(&self.levels.items);
-        let skill = known.find(|skill| skill.skill_id == skill_id && skill.level.with_items > 0)?;
-        let effects = self.skills.skill_effects(skill_id)?;
+impl<'a> Caster<'a> {
+    /// The character of skills `bonuses`, whose items give `items`.
+    pub(super) fn of(bonuses: &'a SkillBonuses, items: &'a StatTotals) -> Caster<'a> {
+        Caster {
+            skills: bonuses.skills,
+            tables: bonuses.tables,
+            levels: &bonuses.levels,
+            items,
+            bonuses: bonuses.without_weapon(),
+        }
+    }
+
+    /// The damages that the skill `skill_id` deals by itself at `level`, those that are not 0:
+    /// the physical one, then the one of its element. Concentration raises them, when it is
+    /// switched on, if `with_concentration`. `None` when one of them is not calculated.
+    pub(super) fn own_damages(
+        &self,
+        skill_id: i32,
+        level: FormulaLevel,
+        with_concentration: bool,
+    ) -> Option<Vec<Damage>> {
         let mut cast = Cast {
             caster: self,
-            skill,
-            effects,
+            skill_id,
+            level,
+            effects: self.skills.skill_effects(skill_id)?,
             aura: None,
         };
-        match self.skills.skill_screen(skill_id)?.damage? {
-            DIRECT => {}
-            WITH_CONCENTRATION => cast.aura = self.concentration(cast.eighths()?),
-            _ => return None,
+        if with_concentration {
+            cast.aura = self.concentration(cast.eighths()?);
         }
-        let element = self.skills.skill_element(skill_id);
-        let mut damages = vec![cast.physical()?];
-        if let Some(element) = element {
+        let mut damages = vec![cast.physical(&self.skills.skill_use(skill_id)?.own_damage)?];
+        if let Some(element) = self.skills.skill_element(skill_id) {
             damages.push(cast.elemental(element)?);
         }
         damages.retain(|damage| damage.min != 0 || damage.max != 0);
-        let weapon_share = (effects.weapon_share != 0).then_some(effects.weapon_share);
-        (weapon_share.is_some() || !damages.is_empty()).then_some(SpellDamage {
-            weapon_share,
-            damages,
-        })
+        Some(damages)
     }
 
     /// Concentration, when it is switched on, with the percent of its damage times `eighths`.
     fn concentration(&self, eighths: i64) -> Option<(Source, i64)> {
         let concentration = self.skills.skill_named(CONCENTRATION)?.id;
         let percent = self.tables.stat_id("damagepercent")?;
-        self.auras.iter().find_map(|(source, totals)| match source {
+        let mut bonuses = self.bonuses.iter();
+        bonuses.find_map(|(source, totals)| match source {
             Source::Aura { skill_id, .. } if *skill_id == concentration => {
                 Some((source.clone(), totals.get(percent) * eighths))
             }
@@ -123,7 +89,7 @@ impl Caster<'_> {
     /// items, then the one of each mastery.
     fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
         let id = self.tables.stat_id(stat).expect("a stat of the game");
-        let masteries = self.passives.iter();
+        let masteries = self.bonuses.iter();
         let masteries = masteries.map(|(source, totals)| (source.clone(), totals.get(id)));
         std::iter::once((Source::Percent, self.items.get(id)))
             .chain(masteries)
@@ -131,13 +97,63 @@ impl Caster<'_> {
     }
 }
 
+/// The damages `weapon` that a skill deals with the weapon and those that it deals by itself,
+/// `own`, in one damage for each kind, in the order of the game. `None` for a poison in both: how
+/// the game adds up their lengths is not known.
+///
+/// The own damage is added after the percents of the weapon, which is to check in the game. Both
+/// are whole points: their sum can be 1 below what a single rounding gives.
+pub(super) fn joined(weapon: Vec<Damage>, own: &[Damage]) -> Option<Vec<Damage>> {
+    let mut damages = weapon;
+    for own in own {
+        match damages.iter_mut().find(|damage| damage.kind == own.kind) {
+            None => damages.push(own.clone()),
+            Some(damage) if damage.kind == DamageKind::Poison => return None,
+            Some(damage) => add(damage, own),
+        }
+    }
+    damages.sort_by_key(|damage| damage.kind);
+    Some(damages)
+}
+
+/// Adds `own` to `damage`: one line for each source, the rounding last.
+fn add(damage: &mut Damage, own: &Damage) {
+    damage.min += own.min;
+    damage.max += own.max;
+    let lines = &mut damage.detail;
+    for part in &own.detail {
+        match lines.iter_mut().find(|line| line.source == part.source) {
+            Some(line) => {
+                line.min += part.min;
+                line.max += part.max;
+            }
+            None => lines.push(part.clone()),
+        }
+    }
+    lines.sort_by_key(|line| line.source == Source::Rounding);
+}
+
 /// A skill at the level that its caster has.
 struct Cast<'a> {
     caster: &'a Caster<'a>,
-    skill: &'a CharacterSkill,
+    skill_id: i32,
+    /// Its level.
+    level: FormulaLevel,
     effects: &'a SkillEffects,
     /// The aura that raises its damage, with its percent in eighths.
     aura: Option<(Source, i64)>,
+}
+
+impl From<SkillElement> for DamageKind {
+    fn from(element: SkillElement) -> DamageKind {
+        match element {
+            SkillElement::Fire => DamageKind::Fire,
+            SkillElement::Cold => DamageKind::Cold,
+            SkillElement::Lightning => DamageKind::Lightning,
+            SkillElement::Poison => DamageKind::Poison,
+            SkillElement::Magic => DamageKind::Magic,
+        }
+    }
 }
 
 /// The damage that the table gives to a skill, before what raises it.
@@ -152,23 +168,14 @@ struct TableDamage<'a> {
 }
 
 impl Cast<'_> {
-    /// Its level.
-    fn level(&self) -> FormulaLevel {
-        FormulaLevel {
-            base: self.skill.level.base,
-            with_items: self.skill.level.with_items,
-        }
-    }
-
     /// The eighths of the percent of Concentration that count for it.
     fn eighths(&self) -> Option<i64> {
         let numbers = &self.effects.numbers;
-        evaluate(CONCENTRATION_SHARE, numbers, self.level(), &|_| None)
+        evaluate(CONCENTRATION_SHARE, numbers, self.level, &|_| None)
     }
 
-    /// Its physical damage, at 0 without one. No percent raises it but its synergies.
-    fn physical(&self) -> Option<Damage> {
-        let physical = &self.effects.physical;
+    /// Its physical damage, `physical` in the table, at 0 without one. No percent raises it but its synergies.
+    fn physical(&self, physical: &OwnDamage) -> Option<Damage> {
         let table = TableDamage {
             kind: DamageKind::Physical,
             min: &physical.min,
@@ -181,20 +188,20 @@ impl Cast<'_> {
 
     /// The damage of its element, `element`, at 0 without one.
     fn elemental(&self, element: SkillElement) -> Option<Damage> {
-        let (kind, stat) = match element {
-            SkillElement::Fire => (DamageKind::Fire, "passive_fire_mastery"),
-            SkillElement::Cold => (DamageKind::Cold, "passive_cold_mastery"),
-            SkillElement::Lightning => (DamageKind::Lightning, "passive_ltng_mastery"),
-            SkillElement::Poison => (DamageKind::Poison, "passive_pois_mastery"),
-            SkillElement::Magic => (DamageKind::Magic, "passive_mag_mastery"),
+        let stat = match element {
+            SkillElement::Fire => "passive_fire_mastery",
+            SkillElement::Cold => "passive_cold_mastery",
+            SkillElement::Lightning => "passive_ltng_mastery",
+            SkillElement::Poison => "passive_pois_mastery",
+            SkillElement::Magic => "passive_mag_mastery",
         };
         let frames = match element {
-            SkillElement::Poison => Some(self.effects.element_length.at(self.level().with_items)?),
+            SkillElement::Poison => Some(self.effects.element_length.at(self.level.with_items)?),
             _ => None,
         };
         let damage = &self.effects.numbers.damage;
         let table = TableDamage {
-            kind,
+            kind: DamageKind::from(element),
             min: &damage.min,
             max: &damage.max,
             synergy: &damage.synergy,
@@ -211,7 +218,7 @@ impl Cast<'_> {
     /// of Meteor: the mastery multiplies the 256ths, before the last division. The place of the
     /// aura is deduced too.
     fn raised(&self, table: &TableDamage, percents: Vec<(Source, i64)>) -> Option<Damage> {
-        let level = self.level().with_items;
+        let level = self.level.with_items;
         let hit_shift = self.effects.numbers.damage.hit_shift;
         let of_the_table = [
             table.min.in_256ths(hit_shift, level)?,
@@ -224,7 +231,7 @@ impl Cast<'_> {
             (source, min, max)
         };
         let source = Source::Skill {
-            skill_id: self.skill.skill_id,
+            skill_id: self.skill_id,
             level,
         };
         let mut lines = vec![line(source, of_the_table, 100)];
@@ -271,7 +278,7 @@ impl Cast<'_> {
                 let level = character_level(skills, levels, name)?;
                 Some(if counts(name) { level } else { NO_LEVEL })
             };
-            evaluate(formula, &self.effects.numbers, self.level(), &points)
+            evaluate(formula, &self.effects.numbers, self.level, &points)
         };
         let without_points = percent(&|_| false)?;
         let parts = levels.class.iter().map(|other| {
@@ -295,13 +302,15 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{Caster, SpellDamage, character_spell_damage};
+    use super::{Caster, joined};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::{StatTotals, WeaponSet};
+    use crate::skill_formulas::FormulaLevel;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
+    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};
     use crate::statistics::skills::{CharacterSkill, CharacterSkills};
     use crate::statistics::{SkillLevel, Source};
 
@@ -354,23 +363,36 @@ mod tests {
         }
     }
 
-    /// The damage of the skill `points[0]`, the same in both kinds of game, its own aura `aura`
+    /// The damages of the skill `skill_id` of `character`, `None` when it is not a spell.
+    fn spell_of(
+        kind: GameKind,
+        character: &Character,
+        choice: &AuraChoice,
+        skill_id: i32,
+    ) -> Option<Vec<Damage>> {
+        match character_selected_skill(kind, character, WeaponSet::First, choice, skill_id) {
+            Some(SelectedSkill::Spell(damages)) => Some(damages),
+            _ => None,
+        }
+    }
+
+    /// The damages of the spell `points[0]`, the same in both kinds of game, its own aura `aura`
     /// being active. The parts of each damage add up to it.
     fn with_aura(
         points: &[(&str, u8)],
         ring: &[(i32, i32, i32)],
         aura: Option<&str>,
-    ) -> Option<SpellDamage> {
+    ) -> Option<Vec<Damage>> {
         let choice = AuraChoice {
             own: aura.map(id),
             ..AuraChoice::default()
         };
         let [expansion, warlock] = BOTH.map(|kind| {
             let character = character(points, ring);
-            character_spell_damage(kind, &character, WeaponSet::First, &choice, id(points[0].0))
+            spell_of(kind, &character, &choice, id(points[0].0))
         });
         assert_eq!(expansion, warlock, "{points:?}");
-        for damage in expansion.iter().flat_map(|spell| &spell.damages) {
+        for damage in expansion.iter().flatten() {
             let sums = damage
                 .detail
                 .iter()
@@ -382,9 +404,8 @@ mod tests {
 
     /// The damages of the spell `points[0]`: kind, minimum and maximum.
     fn bounds(points: &[(&str, u8)], ring: &[(i32, i32, i32)]) -> Vec<(DamageKind, i64, i64)> {
-        let spell = with_aura(points, ring, None).expect("a damage");
-        assert_eq!(spell.weapon_share, None);
-        let damages = spell.damages.iter();
+        let damages = with_aura(points, ring, None).expect("a damage");
+        let damages = damages.iter();
         damages
             .map(|damage| (damage.kind, damage.min, damage.max))
             .collect()
@@ -448,25 +469,22 @@ mod tests {
         let spell = with_aura(&points, &[(FIRE_SKILL_DAMAGE, 0, 10)], None);
         assert_eq!(
             spell,
-            Some(SpellDamage {
-                weapon_share: None,
-                damages: vec![Damage {
-                    kind: DamageKind::Fire,
-                    min: 443,
-                    max: 589,
-                    seconds: None,
-                    detail: vec![
-                        part(skill("Fire Bolt", 20), 45, 60),
-                        // 320 % and 160 % of 11648–15488
-                        part(synergy("Fire Ball", 20), 145, 193),
-                        part(synergy("Meteor", 10), 72, 96),
-                        // 10 % and 58 % of 67558–89830
-                        part(Source::Percent, 26, 35),
-                        part(skill("Fire Mastery", 5), 153, 203),
-                        part(Source::Rounding, 2, 2),
-                    ],
-                }],
-            })
+            Some(vec![Damage {
+                kind: DamageKind::Fire,
+                min: 443,
+                max: 589,
+                seconds: None,
+                detail: vec![
+                    part(skill("Fire Bolt", 20), 45, 60),
+                    // 320 % and 160 % of 11648–15488
+                    part(synergy("Fire Ball", 20), 145, 193),
+                    part(synergy("Meteor", 10), 72, 96),
+                    // 10 % and 58 % of 67558–89830
+                    part(Source::Percent, 26, 35),
+                    part(skill("Fire Mastery", 5), 153, 203),
+                    part(Source::Rounding, 2, 2),
+                ],
+            }])
         );
     }
 
@@ -556,7 +574,7 @@ mod tests {
     #[test]
     fn a_poison_spell_gives_its_damage_over_its_whole_length() {
         let poison = |points: &[(&str, u8)], ring: &[(i32, i32, i32)]| {
-            let damage = with_aura(points, ring, None).expect("a damage").damages;
+            let damage = with_aura(points, ring, None).expect("a damage");
             assert_eq!(damage.len(), 1);
             assert_eq!(damage[0].kind, DamageKind::Poison);
             (damage[0].min, damage[0].max, damage[0].seconds)
@@ -579,41 +597,6 @@ mod tests {
         );
     }
 
-    /// The share of the weapon and the damages of the skill `name` at `level`.
-    fn weapon_skill(name: &str, level: u8) -> (Option<i64>, Vec<(DamageKind, i64, i64)>) {
-        let spell = with_aura(&[(name, level)], &[], None).expect("a damage");
-        let damages = spell.damages.iter();
-        let damages = damages.map(|damage| (damage.kind, damage.min, damage.max));
-        (spell.weapon_share, damages.collect())
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn a_skill_that_uses_the_weapon_gives_its_own_damage_and_its_share_of_the_weapon() {
-        let whole = Some(128);
-        assert_eq!(
-            weapon_skill("Fire Claws", 1),
-            (whole, vec![(DamageKind::Fire, 32, 48)])
-        );
-        assert_eq!(
-            weapon_skill("Magic Arrow", 3),
-            (whole, vec![(DamageKind::Physical, 3, 3)])
-        );
-        assert_eq!(
-            weapon_skill("Blade Sentinel", 1),
-            (Some(96), vec![(DamageKind::Physical, 6, 10)])
-        );
-        // 18–40, HitShift 1, over 50 frames: 7.03 and 15.6
-        assert_eq!(
-            weapon_skill("Poison Dagger", 1),
-            (whole, vec![(DamageKind::Poison, 7, 15)])
-        );
-        // the damage of the weapon alone
-        for name in ["Conversion", "Tiger Strike", "Cobra Strike"] {
-            assert_eq!(weapon_skill(name, 20), (whole, vec![]), "{name}");
-        }
-    }
-
     /// Blessed Hammer 20: 12 + 7 × 8 + 8 × 10 + 4 × 12 = 196, and 200. Vigor 20, 14 % per
     /// point: 280 %, 190668–194560 in 256ths. Concentration 10: 60 + 9 × 15 = 195 %, of which
     /// the hammer takes 4 eighths: 185901–189696 more.
@@ -628,11 +611,7 @@ mod tests {
         ];
         let magic = [(DamageKind::Magic, 744, 760)];
         assert_eq!(bounds(&points, &[]), magic);
-        let hammer = |aura| {
-            with_aura(&points, &[], Some(aura))
-                .expect("a damage")
-                .damages
-        };
+        let hammer = |aura| with_aura(&points, &[], Some(aura)).expect("a damage");
         let concentration = Source::Aura {
             skill_id: id("Concentration"),
             level: 10,
@@ -668,8 +647,7 @@ mod tests {
         let sorceress = character(&[("Fire Bolt", 1)], &[]);
         let value = |character: &Character, skill_id| {
             let choice = AuraChoice::default();
-            let kind = GameKind::Warlock;
-            character_spell_damage(kind, character, WeaponSet::First, &choice, skill_id)
+            spell_of(GameKind::Warlock, character, &choice, skill_id)
         };
         assert!(value(&sorceress, id("Fire Bolt")).is_some());
         // no point, another class, unknown
@@ -680,7 +658,7 @@ mod tests {
         let unknown = character(&[("Fire Bolt", 1)], &[(NON_CLASS_SKILL, 400_000, 3)]);
         assert_eq!(value(&unknown, 400_000), None);
         // other calculations, or none, although Inferno has an elemental damage in the table
-        for name in ["Inferno", "Zeal", "Teleport"] {
+        for name in ["Inferno", "Teleport"] {
             assert_eq!(value(&character(&[(name, 20)], &[]), id(name)), None);
         }
         // the calculation 5, but no damage in the table
@@ -698,22 +676,20 @@ mod tests {
         for kind in BOTH {
             let choice = AuraChoice::default();
             let fire_ball = id("Fire Ball");
-            let spell =
-                character_spell_damage(kind, &barbarian, WeaponSet::First, &choice, fire_ball)
-                    .expect("a damage");
+            let spell = spell_of(kind, &barbarian, &choice, fire_ball).expect("a damage");
             let detail = vec![part(skill("Fire Ball", 3), 19, 29)];
-            assert_eq!(spell.damages[0].detail, detail);
+            assert_eq!(spell[0].detail, detail);
         }
     }
 
     /// The damage of a skill of level 2 whose table gives 10 fire damage and the synergy
     /// `synergy`, its caster having 3 points in the skill `Other`.
-    fn with_synergy(synergy: &str) -> Option<SpellDamage> {
+    fn with_synergy(synergy: &str) -> Option<Vec<Damage>> {
         of_the_table(10, synergy)
     }
 
     /// The same, the minimum of the table being `min`.
-    fn of_the_table(min: i64, synergy: &str) -> Option<SpellDamage> {
+    fn of_the_table(min: i64, synergy: &str) -> Option<Vec<Damage>> {
         let table = format!(
             concat!(
                 "skill\t*Id\tskilldesc\tcharclass\tHitShift\tEType\tEMin\tEMax\tEDmgSymPerCalc\n",
@@ -732,18 +708,22 @@ mod tests {
                 detail: Vec::new(),
             },
         };
+        let levels = CharacterSkills {
+            class: vec![of_level(1, 2), of_level(2, 3)],
+            ..CharacterSkills::default()
+        };
         let caster = Caster {
             skills: &skills,
             tables: CodecTables::game(GameKind::Warlock),
-            levels: CharacterSkills {
-                class: vec![of_level(1, 2), of_level(2, 3)],
-                ..CharacterSkills::default()
-            },
-            items: StatTotals::default(),
-            passives: Vec::new(),
-            auras: Vec::new(),
+            levels: &levels,
+            items: &StatTotals::default(),
+            bonuses: Vec::new(),
         };
-        caster.damage(1)
+        let level = FormulaLevel {
+            base: 2,
+            with_items: 2,
+        };
+        caster.own_damages(1, level, false)
     }
 
     #[tag(unit)]
@@ -752,13 +732,7 @@ mod tests {
         for left_out in ["new1", "skill('Nobody'.blvl)*10"] {
             assert_eq!(with_synergy(left_out), None, "{left_out}");
         }
-        let detail = |synergy| {
-            with_synergy(synergy)
-                .expect("a damage")
-                .damages
-                .remove(0)
-                .detail
-        };
+        let detail = |synergy| with_synergy(synergy).expect("a damage").remove(0).detail;
         let new = |min| {
             let source = Source::Skill {
                 skill_id: 1,
@@ -784,58 +758,37 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_damage_whose_minimum_is_zero_is_a_damage() {
-        let damages = of_the_table(0, "").expect("a damage").damages;
+        let damages = of_the_table(0, "").expect("a damage");
         let bounds: Vec<(i64, i64)> = damages.iter().map(|fire| (fire.min, fire.max)).collect();
         assert_eq!(bounds, [(0, 10)]);
     }
 
-    /// The class skills of the calculations 5 and 12 and what they have. A new skill of the game
-    /// shows here, and so does a skill that loses its damage.
+    /// The weapon rounds its damage and so does the skill: one line closes the difference.
     #[tag(unit)]
     #[test]
-    fn the_class_skills_that_have_a_value_are_these() {
-        let spells = "Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice Blast, \
-            Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial Spike, Meteor, \
-            Thunder Storm, Blizzard, Chilling Armor, Hydra, Frozen Orb, Teeth, \
-            Poison Explosion, Bone Spear, Poison Nova, Bone Spirit, Holy Bolt, Blessed Hammer, \
-            Fist of the Heavens, War Cry, Molten Boulder, Eruption, Twister, Shock Wave, \
-            Volcano, Tornado, Armageddon, Hurricane, Fire Trauma, Psychic Hammer, Shock Field, \
-            Lightning Sentry, Mind Blast, Death Sentry";
-        let of_the_warlock = ", Eldritch Blast, Ring of Fire, Apocalypse";
-        let with_the_weapon = "Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, \
-            Poison Dagger, Fire Claws, Blade Sentinel, Blade Shield";
-        let weapon_alone = "Conversion, Tiger Strike, Cobra Strike";
-        for (kind, more_spells, nothing) in [
-            (GameKind::Expansion, "", ""),
-            (GameKind::Warlock, of_the_warlock, "Enhanced Entropy"),
-        ] {
-            let skills = SkillsAndClasses::game(kind);
-            let mut lists: [Vec<&str>; 4] = Default::default();
-            for skill_id in (0..8).flat_map(|class_id| skills.class_skill_ids(class_id)) {
-                let calculation = skills.skill_screen(skill_id).and_then(|shown| shown.damage);
-                if !matches!(calculation, Some(5 | 12)) {
-                    continue;
-                }
-                let name = skills.skill(skill_id).expect("a skill").skill.as_str();
-                let character = character(&[(name, 1)], &[]);
-                let choice = AuraChoice::default();
-                let spell =
-                    character_spell_damage(kind, &character, WeaponSet::First, &choice, skill_id);
-                let list = match spell {
-                    Some(spell) if spell.weapon_share.is_none() => 0,
-                    Some(spell) if !spell.damages.is_empty() => 1,
-                    Some(_) => 2,
-                    None => 3,
-                };
-                lists[list].push(name);
-            }
-            let names = lists.map(|list| list.join(", "));
-            let spells = format!("{spells}{more_spells}");
-            assert_eq!(
-                names,
-                [&spells, with_the_weapon, weapon_alone, nothing],
-                "{kind:?}"
-            );
-        }
+    fn the_rounding_stays_the_last_line_of_a_damage_that_the_skill_joins() {
+        let fire = |min, max, detail| Damage {
+            kind: DamageKind::Fire,
+            min,
+            max,
+            seconds: None,
+            detail,
+        };
+        let rounding = |min, max| part(Source::Rounding, min, max);
+        let weapon = fire(6, 11, vec![part(Source::Base, 5, 10), rounding(1, 1)]);
+        let own = fire(
+            4,
+            9,
+            vec![part(skill("Fire Arrow", 1), 4, 8), rounding(0, 1)],
+        );
+        let detail = vec![
+            part(Source::Base, 5, 10),
+            part(skill("Fire Arrow", 1), 4, 8),
+            rounding(1, 2),
+        ];
+        assert_eq!(
+            joined(vec![weapon], &[own]),
+            Some(vec![fire(10, 20, detail)])
+        );
     }
 }

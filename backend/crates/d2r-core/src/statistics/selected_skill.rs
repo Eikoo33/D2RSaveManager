@@ -1,0 +1,1269 @@
+//! Attack rating and damages of a character with a skill selected, as the Character screen of the
+//! game shows them for a skill of one of the two buttons of the mouse.
+
+use d2r_save::character::Character;
+
+use super::attack::character_rating;
+use super::auras::{AuraChoice, character_level, sheet_totals};
+use super::damage::{Damage, DamageKind, Weapon, held_weapons, weapon_damage};
+use super::skill_bonuses::SkillBonuses;
+use super::skills::CharacterSkills;
+use super::spell_damage::{Caster, joined};
+use super::with_skills::ValueWithSkills;
+use super::{Bonuses, Source};
+use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
+use crate::placement::attributes::{
+    StatTotals, WeaponSet, character_detailed_totals, character_hit_totals, character_totals,
+};
+use crate::skill_formulas::{FormulaLevel, evaluate};
+use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
+use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
+
+/// What a skill gives with the weapons that the character holds.
+///
+/// A damage that is there is the whole damage of its calculation. When a part of it is not known,
+/// the whole damage is `None`: a part never stands for the total.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SelectedSkill {
+    /// The character does not hold the weapon that the skill asks for: the skill cannot be used.
+    OtherWeaponNeeded,
+    /// The skill hits with a weapon, or with bare hands.
+    Hits(SkillHits),
+    /// The skill is a spell, which takes nothing from the weapon and has no attack rating: its
+    /// damages, those that are not 0 in the order of the game.
+    Spell(Vec<Damage>),
+}
+
+/// The values of a skill that hits with a weapon.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SkillHits {
+    /// The values with each weapon that the skill uses, the one of the right hand first; one with
+    /// bare hands.
+    pub weapons: Vec<SkillHit>,
+    /// The part of the physical damage that the skill deals as another damage. The damages are
+    /// those before this change: it keeps their sum.
+    pub converted: Option<ConvertedPart>,
+    /// The minimum and the maximum of the physical damage that the skill deals by itself, as a
+    /// second value that the damages do not hold: `None` without one.
+    pub own_damage: Option<(i64, i64)>,
+}
+
+/// A part of the physical damage that a skill turns into another damage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ConvertedPart {
+    /// The kind of damage that it becomes.
+    pub kind: DamageKind,
+    /// The part of the physical damage, in percent.
+    pub percent: i64,
+}
+
+/// The values of a skill with a weapon.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SkillHit {
+    /// Index of the weapon in the items of the character, `None` with bare hands.
+    pub index: Option<usize>,
+    /// The attack rating, `None` when the game shows none with this weapon.
+    pub attack_rating: Option<ValueWithSkills>,
+    /// The damages of the weapon and those that the skill deals by itself, those that are not 0
+    /// in the order of the game; `None` when a part of them is not known.
+    pub damage: Option<Vec<Damage>>,
+}
+
+/// The skills that every character has, without a level: Attack, Throw and Left Hand Throw.
+const BASIC_ATTACKS: [i32; 3] = [0, 2, 4];
+
+/// The number of `descatt` that only shows the attack rating of the first weapon.
+const FIRST_WEAPON: u32 = 1;
+
+/// The numbers of `descdam` whose calculation is the damage of a thrown weapon: that of Throw, of
+/// Left Hand Throw and of Double Throw.
+const THROW: u32 = 3;
+const LEFT_HAND_THROW: u32 = 4;
+const DOUBLE_THROW: u32 = 13;
+
+/// The number of `descdam` whose calculation adds the own damage of the skill, as another value:
+/// that of Leap Attack.
+const OWN_DAMAGE_APART: u32 = 26;
+
+/// The number of `descdam` whose calculation adds the own damage of the skill to that of the
+/// weapon: that of the arrows, and that of most spells, which take nothing from the weapon.
+const OWN_DAMAGE_ADDED: u32 = 5;
+/// The same, the own damage being raised by Concentration: that of Blessed Hammer.
+const WITH_CONCENTRATION: u32 = 12;
+
+/// The `SrcDam` of a skill that keeps the whole damage of the weapon.
+const WHOLE_WEAPON: u32 = 128;
+
+/// The attack rating and the damages of `character` with the skill `skill_id` selected and the
+/// weapons of `weapon_set`, its passive skills and the auras of `choice` counted. `None` for a
+/// skill whose calculation is not known, without any damage, or that the character does not have.
+///
+/// The skill adds its percents to those of the sheet. What the numbers of `descatt` and `descdam`
+/// mean comes from a public guide to the files of the game, to check in the game but for the plain
+/// attack.
+pub fn character_selected_skill(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<SelectedSkill> {
+    let tables = CodecTables::game(kind);
+    let skills = SkillsAndClasses::game(kind);
+    let screen = skills.skill_screen(skill_id)?;
+    let calculation = screen.damage?;
+    let thrown = match calculation {
+        1 | 7 | 19 | OWN_DAMAGE_APART | OWN_DAMAGE_ADDED | WITH_CONCENTRATION => false,
+        THROW | LEFT_HAND_THROW | DOUBLE_THROW => true,
+        _ => return None,
+    };
+    let bonuses = SkillBonuses::of(kind, character, weapon_set, choice);
+    let level = level_of(&bonuses.levels, skill_id)?;
+    let skill_use = skills.skill_use(skill_id)?;
+    let items = character_totals(kind, character, weapon_set);
+    let with_concentration = calculation == WITH_CONCENTRATION;
+    let is_added = matches!(calculation, OWN_DAMAGE_ADDED | WITH_CONCENTRATION);
+    let is_apart = calculation == OWN_DAMAGE_APART;
+    let own = if is_added || is_apart {
+        Caster::of(&bonuses, &items).own_damages(skill_id, level, with_concentration)
+    } else {
+        Some(Vec::new())
+    };
+    if is_added && skill_use.weapon_share.is_none() {
+        return own
+            .filter(|damages| !damages.is_empty())
+            .map(SelectedSkill::Spell);
+    }
+    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states)?;
+    let numbers = &skills.skill_effects(skill_id)?.numbers;
+    let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
+    // an empty formula adds nothing
+    let value = |formula: &str| match formula {
+        "" => Some(0),
+        formula => evaluate(formula, numbers, level, &level_of_another),
+    };
+
+    let hands = Held::by(kind, character, weapon_set, thrown);
+    let Some(used) = used_weapons(tables, skill_use, hands, calculation == THROW) else {
+        return Some(SelectedSkill::OtherWeaponNeeded);
+    };
+
+    let percent = match (calculation, &screen.damage_formulas[0]) {
+        (DOUBLE_THROW, _) => value("clc1"),
+        (_, formula) => value(formula),
+    };
+    let rating_percent = match skill_use.attack_rating_formula.as_str() {
+        "" => value("toht"),
+        formula => value(formula),
+    };
+    let added = SkillPercents {
+        attack_rating: rating_percent,
+        damage: percent.zip(value(&screen.damage_formulas[1])),
+        keeps_the_weapon: skill_use
+            .weapon_share
+            .is_none_or(|part| part == WHOLE_WEAPON),
+    };
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let of_the_skill = |stats: &[(&str, i64)]| -> (Source, StatTotals) {
+        let stats = stats.iter().map(|&(name, value)| (id(name), value));
+        let level = level.with_items;
+        (Source::Skill { skill_id, level }, stats.collect())
+    };
+    let hit = |(position, held): (usize, Option<Held>)| {
+        let weapon = held.as_ref().map(|held| &held.weapon);
+        let totals = match held.as_ref().and_then(|held| held.other) {
+            Some(other) => character_hit_totals(kind, character, weapon_set, other),
+            None => character_detailed_totals(kind, character, weapon_set),
+        };
+        let on_hits = bonuses.with(weapon);
+        let is_shown = match screen.attack_rating {
+            None => false,
+            Some(FIRST_WEAPON) => position == 0,
+            Some(_) => true,
+        };
+        let attack_rating = added.attack_rating.filter(|_| is_shown).map(|percent| {
+            let own = of_the_skill(&[("item_tohit_percent", percent)]);
+            let ratings = [&on_hits.attack_rating[..], &shape, &[own]].concat();
+            let bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
+            ValueWithSkills::of(character_rating(kind, character, &bonuses).detail)
+        });
+        // the damage of a potion is that of its explosion
+        let is_known =
+            added.keeps_the_weapon && weapon.is_none_or(|weapon| !weapon.base.throwing_potion);
+        let damage = added
+            .damage
+            .filter(|_| is_known)
+            .and_then(|(percent, flat)| {
+                let raises = of_the_skill(&[
+                    ("damagepercent", percent),
+                    ("mindamage", flat),
+                    ("maxdamage", flat),
+                ]);
+                let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
+                let damages = weapon_damage(kind, character, weapon, &totals, &hits);
+                let own = own.as_ref()?;
+                joined(damages, if is_apart { &[] } else { own })
+            });
+        SkillHit {
+            index: weapon.map(|weapon| weapon.index),
+            attack_rating,
+            damage,
+        }
+    };
+    let element = skills.skill_element(skill_id);
+    let converted = match screen.converted_percent.as_str() {
+        "" if element == Some(SkillElement::Magic) => value("clc4"),
+        formula => value(formula),
+    };
+    // that of Leap Attack is only physical
+    let apart = own.iter().flatten().filter(|_| is_apart);
+    Some(SelectedSkill::Hits(SkillHits {
+        weapons: used.into_iter().enumerate().map(hit).collect(),
+        converted: converted
+            .filter(|&percent| percent > 0)
+            .map(|percent| ConvertedPart {
+                kind: element.map_or(DamageKind::Magic, DamageKind::from),
+                percent: percent.min(100),
+            }),
+        own_damage: apart.map(|damage| (damage.min, damage.max)).next(),
+    }))
+}
+
+/// What a skill adds to the values of the sheet; `None` for what is not calculated.
+struct SkillPercents {
+    /// Its percent of the attack rating.
+    attack_rating: Option<i64>,
+    /// Its percent of the physical damage, and its flat damage.
+    damage: Option<(i64, i64)>,
+    /// Whether it keeps the whole damage of the weapon: how it keeps a part of it is not known.
+    keeps_the_weapon: bool,
+}
+
+/// A weapon in a hand of a character.
+struct Held {
+    weapon: Weapon,
+    /// Index of the weapon of the other hand, `None` without one.
+    other: Option<usize>,
+}
+
+impl Held {
+    /// The weapon that `character` can use in its right hand and the one in its left hand with
+    /// `weapon_set`, `thrown` or used to hit in the hand.
+    fn by(
+        kind: GameKind,
+        character: &Character,
+        weapon_set: WeaponSet,
+        thrown: bool,
+    ) -> [Option<Held>; 2] {
+        let [right, left] = held_weapons(kind, character, weapon_set);
+        let index = |weapon: &Option<Weapon>| weapon.as_ref().map(|weapon| weapon.index);
+        let (of_right, of_left) = (index(&right), index(&left));
+        let held = |weapon: Option<Weapon>, other| {
+            weapon.map(|mut weapon| {
+                weapon.thrown = thrown;
+                Held { weapon, other }
+            })
+        };
+        [held(right, of_left), held(left, of_right)]
+    }
+
+    /// Whether the weapon is one of the types `asked`.
+    fn is_one_of(&self, tables: &CodecTables, asked: &WeaponTypes) -> bool {
+        let is = |root: &String| tables.is_type(&self.weapon.base.type_code, root);
+        (asked.allowed.is_empty() || asked.allowed.iter().any(is)) && !asked.refused.iter().any(is)
+    }
+}
+
+/// The weapons of the hands `[right, left]` that a skill uses as `skill_use` tells, `None` standing
+/// for bare hands; no list when the character does not hold what the skill asks for. With
+/// `first_only`, the skill only looks at the right hand, or at the only weapon.
+///
+/// Bare hands are enough for a melee skill, but for those that the table keeps from them: the
+/// plain attack asks for a weapon in the table, and the game shows it with bare hands.
+fn used_weapons(
+    tables: &CodecTables,
+    skill_use: &SkillUse,
+    [right, left]: [Option<Held>; 2],
+    first_only: bool,
+) -> Option<Vec<Option<Held>>> {
+    let [first, second] = &skill_use.weapon_types;
+    let is = |asked| move |held: &Held| held.is_one_of(tables, asked);
+    let (right, left) = if first_only {
+        (right.or(left), None)
+    } else {
+        (right, left)
+    };
+    match skill_use.weapon {
+        WeaponChoice::Both => {
+            let (right, left) = right.filter(is(first)).zip(left.filter(is(second)))?;
+            Some(vec![Some(right), Some(left)])
+        }
+        WeaponChoice::Left => Some(vec![Some(left.filter(is(first))?)]),
+        WeaponChoice::Any if right.is_none() && left.is_none() => {
+            (!skill_use.ranged && !skill_use.needs_weapon).then(|| vec![None])
+        }
+        WeaponChoice::Any => {
+            let held = [right, left].into_iter().flatten();
+            let used: Vec<Option<Held>> = held.filter(is(first)).map(Some).collect();
+            (!used.is_empty()).then_some(used)
+        }
+    }
+}
+
+/// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
+/// skill: nothing for a skill without a shape. `None` when the character does not have the skill
+/// that gives this shape, or when several shapes are possible: the values depend on the shape.
+fn shape_bonuses(
+    tables: &CodecTables,
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+    states: &[String],
+) -> Option<Vec<(Source, StatTotals)>> {
+    if states.is_empty() {
+        return Some(Vec::new());
+    }
+    let learned = levels.class.iter().chain(&levels.items);
+    let mut shapes = learned.filter_map(|skill| {
+        let effects = skills
+            .skill_effects(skill.skill_id)
+            .filter(|effects| states.contains(&effects.aura_state))
+            .filter(|_| skill.level.with_items > 0)?;
+        Some((skill, effects))
+    });
+    let (skill, effects) = shapes.next()?;
+    if shapes.next().is_some() {
+        return None;
+    }
+    let level_of_another = |name: &str| character_level(skills, levels, name);
+    let lines = effects.aura_stats.iter();
+    let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of_another);
+    let source = Source::Skill {
+        skill_id: skill.skill_id,
+        level: skill.level.with_items,
+    };
+    Some(vec![(source, totals)])
+}
+
+/// The level of the skill `skill_id` among `levels`, those of a character: `None` for a skill that
+/// it does not have.
+fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
+    if BASIC_ATTACKS.contains(&skill_id) {
+        return Some(FormulaLevel {
+            base: 0,
+            with_items: 1,
+        });
+    }
+    let mut learned = levels.class.iter().chain(&levels.items);
+    learned
+        .find(|skill| skill.skill_id == skill_id && skill.level.with_items > 0)
+        .map(|skill| FormulaLevel {
+            base: skill.level.base,
+            with_items: skill.level.with_items,
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_save::character::Character;
+    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_test_tag::tag;
+
+    use super::{ConvertedPart, SelectedSkill, SkillHits, character_selected_skill};
+    use crate::game_mode::GameKind;
+    use crate::placement::attributes::WeaponSet;
+    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::Source;
+    use crate::statistics::auras::AuraChoice;
+    use crate::statistics::damage::{Damage, DamageKind, DamagePart};
+
+    /// Classes (`Character.class_id`).
+    const AMAZON: u8 = 0;
+    const SORCERESS: u8 = 1;
+    const NECROMANCER: u8 = 2;
+    const PALADIN: u8 = 3;
+    const BARBARIAN: u8 = 4;
+    const DRUID: u8 = 5;
+    const ASSASSIN: u8 = 6;
+    const WARLOCK: u8 = 7;
+
+    /// Identifiers of statistics (`itemstatcost.txt`): `mindamage`, `maxdamage`,
+    /// `item_allskills` and `item_nonclassskill`.
+    const MIN_DAMAGE: i32 = 21;
+    const MAX_DAMAGE: i32 = 22;
+    const ALL_SKILLS: i32 = 127;
+    const ANY_CLASS_SKILL: i32 = 97;
+
+    const RIGHT: u8 = 4;
+    const LEFT: u8 = 5;
+
+    /// Item of base `code` on the slot `slot`, with `stats`: identifier, parameter and value.
+    fn worn(code: &str, slot: u8, stats: &[(i32, i32, i32)]) -> Item {
+        let stats = stats.iter();
+        Item {
+            code: code.to_owned(),
+            stats: stats
+                .map(|&(id, layer, value)| ItemStat { id, layer, value })
+                .collect(),
+            mode: Mode::Equipped,
+            body_location: slot,
+            ..Item::new(0)
+        }
+    }
+
+    /// Weapon of base `code` in the hand `hand`, that adds `min` and `max` to its damage.
+    fn weapon(code: &str, hand: u8, (min, max): (i32, i32)) -> Item {
+        worn(code, hand, &[(MIN_DAMAGE, 0, min), (MAX_DAMAGE, 0, max)])
+    }
+
+    /// Hand axe (3–6) of 20–100, that each point of strength raises by 1 %.
+    fn axe(hand: u8) -> Item {
+        weapon("hax", hand, (17, 94))
+    }
+
+    /// Falchion (9–17) of 30–100, that each point of strength raises by 1 %.
+    fn sword(hand: u8) -> Item {
+        weapon("flc", hand, (21, 83))
+    }
+
+    /// Short bow (1–4) of 20–100, that each point of dexterity raises by 1 %.
+    fn bow() -> Item {
+        weapon("sbw", RIGHT, (19, 96))
+    }
+
+    /// Spear (3–15) of 20–100, that each point of strength raises by 1 %.
+    fn spear() -> Item {
+        weapon("spr", RIGHT, (17, 85))
+    }
+
+    /// Throwing knife that has 20–100 when it is thrown (4–9) and 18–94 in the hand (2–3), that
+    /// each point of strength and of dexterity raises by 0.75 %.
+    fn knife(hand: u8) -> Item {
+        weapon("tkf", hand, (16, 91))
+    }
+
+    /// Katar (4–7) of 20–100, that each point of strength and of dexterity raises by 0.75 %.
+    fn claw(hand: u8) -> Item {
+        weapon("ktr", hand, (16, 93))
+    }
+
+    /// The identifier of the skill `name`.
+    fn id(name: &str) -> i32 {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        skills.skill_named(name).expect(name).id
+    }
+
+    /// A character of class `class_id`, of level 90, of 100 strength and 100 dexterity, with the
+    /// points `points` in its skills. It holds `weapons`, and its amulet gives 2 levels to all
+    /// its skills. The attack rating without a skill is 465 and the bonus of its class.
+    fn character(class_id: u8, points: &[(&str, u8)], weapons: Vec<Item>) -> Character {
+        let ids = SkillsAndClasses::game(GameKind::Warlock).class_skill_ids(class_id);
+        let points: Vec<(i32, u8)> = points.iter().map(|&(name, n)| (id(name), n)).collect();
+        let points_of = |skill: i32| points.iter().find(|&&(id, _)| id == skill);
+        let mut items = weapons;
+        items.push(worn("amu", 2, &[(ALL_SKILLS, 0, 2)]));
+        Character {
+            class_id,
+            level: 90,
+            strength: 100,
+            dexterity: 100,
+            skills: std::array::from_fn(|index| points_of(ids[index]).map_or(0, |&(_, n)| n)),
+            items,
+            ..Character::default()
+        }
+    }
+
+    /// What the skill `name` gives to `character`, the same in both kinds of game, except for the
+    /// Warlock, who is not in the Expansion.
+    fn selected(character: &Character, name: &str) -> Option<SelectedSkill> {
+        let of_a_kind = |kind| {
+            let choice = AuraChoice::default();
+            character_selected_skill(kind, character, WeaponSet::First, &choice, id(name))
+        };
+        let values = of_a_kind(GameKind::Warlock);
+        if character.class_id != WARLOCK {
+            assert_eq!(of_a_kind(GameKind::Expansion), values, "{name}");
+        }
+        values
+    }
+
+    /// The hits of the skill `name` of `character`, `None` when it does not hit.
+    fn hits_if_any(character: &Character, name: &str) -> Option<SkillHits> {
+        match selected(character, name) {
+            Some(SelectedSkill::Hits(hits)) => Some(hits),
+            _ => None,
+        }
+    }
+
+    /// The hits of the skill `name` of `character`.
+    fn hits(character: &Character, name: &str) -> SkillHits {
+        hits_if_any(character, name).expect("a skill that hits")
+    }
+
+    /// The attack rating and the physical damage with a weapon.
+    type Shown = (Option<i64>, Option<(i64, i64)>);
+
+    /// The attack rating and the physical damage of the skill `name` of `character`, with each
+    /// weapon that it uses.
+    fn shown(character: &Character, name: &str) -> Vec<Shown> {
+        let weapons = hits(character, name).weapons.into_iter();
+        weapons
+            .map(|hit| {
+                let damage = hit.damage.map(|damages| {
+                    assert_eq!(damages.len(), 1, "a physical damage");
+                    (damages[0].min, damages[0].max)
+                });
+                (hit.attack_rating.map(|rating| rating.value), damage)
+            })
+            .collect()
+    }
+
+    fn converted(kind: DamageKind, percent: i64) -> Option<ConvertedPart> {
+        Some(ConvertedPart { kind, percent })
+    }
+
+    /// The attack rating and the damages, with their kinds, of the skill `name` of `character`
+    /// with its only weapon. The parts of each damage add up to it.
+    fn with_kinds(character: &Character, name: &str) -> (Option<i64>, Option<Vec<Bounds>>) {
+        let hit = hits(character, name).weapons.remove(0);
+        for damage in hit.damage.iter().flatten() {
+            let parts = damage.detail.iter();
+            let sums = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+            assert_eq!(sums, (damage.min, damage.max), "{name} {:?}", damage.kind);
+        }
+        let bounds = |damage: Damage| (damage.kind, damage.min, damage.max);
+        let damages = hit.damage.map(|all| all.into_iter().map(bounds).collect());
+        (hit.attack_rating.map(|rating| rating.value), damages)
+    }
+
+    /// The kind of a damage, its minimum and its maximum.
+    type Bounds = (DamageKind, i64, i64);
+
+    /// The percents of the damage are 100 for the strength, or 100 for the dexterity with a bow,
+    /// and the one of the skill. The attack rating of the Amazon is 470, the one of the Paladin
+    /// and of the Barbarian 485.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_adds_its_percents_to_those_of_the_attack_rating_and_of_the_damage() {
+        let amazon = |points, weapon| character(AMAZON, points, vec![weapon]);
+        // level 9: −15 + 8 × 3 = 9 % and 10 + 8 × 9 = 82 %
+        let jab = amazon(&[("Jab", 7)], spear());
+        assert_eq!(shown(&jab, "Jab"), [(Some(855), Some((41, 209)))]);
+        // level 4: 70 + 3 × 10 = 100 % and 40 + 3 × 10 = 70 %
+        let fend = amazon(&[("Fend", 2)], spear());
+        assert_eq!(shown(&fend, "Fend"), [(Some(799), Some((60, 300)))]);
+        let paladin = |points| character(PALADIN, points, vec![axe(RIGHT)]);
+        // level 4, no percent of its own, and 5 × 12 of Sacrifice: 60 %, and 10 + 3 × 10 = 40 %
+        let zeal = paladin(&[("Zeal", 2), ("Sacrifice", 5)]);
+        assert_eq!(shown(&zeal, "Zeal"), [(Some(679), Some((52, 260)))]);
+        // level 7: 180 + 6 × 15 + 1 × 15 + 2 × 5 = 295 % and 20 + 6 × 7 = 62 %
+        let sacrifice = paladin(&[("Sacrifice", 5), ("Redemption", 1), ("Fanaticism", 2)]);
+        assert_eq!(
+            shown(&sacrifice, "Sacrifice"),
+            [(Some(785), Some((99, 495)))]
+        );
+        // level 5: 100 + 4 × 25 + (2 + 1) × 20 = 260 % and 50 + 4 × 15 = 110 %
+        let charge = paladin(&[("Charge", 3), ("Vigor", 2), ("Might", 1)]);
+        assert_eq!(shown(&charge, "Charge"), [(Some(1018), Some((92, 460)))]);
+        // level 5: 30 + 4 × 5 = 50 % and 50 + 4 × 5 = 70 %
+        let whirlwind = character(BARBARIAN, &[("Whirlwind", 3)], vec![axe(RIGHT)]);
+        assert_eq!(
+            shown(&whirlwind, "Whirlwind"),
+            [(Some(824), Some((50, 250)))]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_whose_screen_shows_no_attack_rating_has_none() {
+        // level 4: 300 + 3 × 25 = 375 %
+        let impale = character(AMAZON, &[("Impale", 2)], vec![spear()]);
+        assert_eq!(shown(&impale, "Impale"), [(None, Some((115, 575)))]);
+        // level 5: 4 × 7 + 4 × 12 = 76 %
+        let points = [("Guided Arrow", 3), ("Multiple Shot", 4)];
+        let arrow = character(AMAZON, &points, vec![bow()]);
+        assert_eq!(shown(&arrow, "Guided Arrow"), [(None, Some((55, 276)))]);
+    }
+
+    /// Multiple Shot keeps 96 / 128 of the damage of the weapon, in a way that is not known.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_keeps_a_part_of_the_damage_of_the_weapon_has_an_attack_rating_alone() {
+        let points = [("Guided Arrow", 3), ("Multiple Shot", 4)];
+        let amazon = character(AMAZON, &points, vec![bow()]);
+        assert_eq!(shown(&amazon, "Multiple Shot"), [(Some(470), None)]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_formula_can_give_the_attack_rating_and_a_flat_damage_is_raised_like_that_of_the_items() {
+        let points = [("Bash", 8), ("Stun", 4), ("Concentrate", 3), ("Berserk", 7)];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT)]);
+        // level 10: 50 + 9 × 5 + 4 × 5 = 115 %, 1 + 9 = 10 of flat damage and
+        // 15 + 10 × 5 + 3 × 5 = 80 % of attack rating. (20–100 + 10) × 315 %
+        assert_eq!(shown(&barbarian, "Bash"), [(Some(873), Some((94, 346)))]);
+        // level 6: 8 × 8 = 64 %, and 10 + 6 × 5 + 3 × 5 = 55 %
+        assert_eq!(shown(&barbarian, "Stun"), [(Some(751), Some((52, 264)))]);
+        let bash = &hits(&barbarian, "Bash").weapons[0];
+        let line = Source::Skill {
+            skill_id: id("Bash"),
+            level: 10,
+        };
+        let rating = bash.attack_rating.as_ref().expect("an attack rating");
+        let of_the_rating = rating.detail.iter().find(|part| part.source == line);
+        // 485 × 80 %
+        assert_eq!(of_the_rating.map(|part| part.value), Some(388));
+        let damage = &bash.damage.as_ref().expect("a damage")[0];
+        let of_the_damage = damage.detail.iter().find(|part| part.source == line);
+        // 10 and 30–110 × 115 % = 34–126
+        assert_eq!(
+            of_the_damage.map(|part| (part.min, part.max)),
+            Some((44, 136))
+        );
+        let parts = damage.detail.iter();
+        let sums = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+        assert_eq!(sums, (94, 346));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_part_of_the_damage_is_magic_for_some_skills_of_the_barbarian() {
+        let points = [("Bash", 8), ("Concentrate", 3), ("Berserk", 7)];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT)]);
+        // level 5: 70 + 4 × 5 + 8 × 5 = 130 %, and 60 + 4 × 10 = 100 %
+        assert_eq!(
+            shown(&barbarian, "Concentrate"),
+            [(Some(970), Some((66, 330)))]
+        );
+        // the points in Berserk
+        let magic = |percent| converted(DamageKind::Magic, percent);
+        assert_eq!(hits(&barbarian, "Concentrate").converted, magic(7));
+        assert_eq!(hits(&barbarian, "Berserk").converted, magic(100));
+        assert_eq!(hits(&barbarian, "Bash").converted, None);
+        let points = [("Concentrate", 3)];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT)]);
+        assert_eq!(hits(&barbarian, "Concentrate").converted, None);
+    }
+
+    /// The falchion has 100 % of strength too.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_with_two_weapons_has_the_values_of_each_one() {
+        let points = [
+            ("Bash", 8),
+            ("Double Swing", 3),
+            ("Taunt", 2),
+            ("Frenzy", 5),
+            ("Berserk", 7),
+        ];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT), sword(LEFT)]);
+        // level 5: 8 × 10 = 80 %, and 15 + 4 × 5 = 35 %
+        assert_eq!(
+            shown(&barbarian, "Double Swing"),
+            [(Some(654), Some((56, 280))), (Some(654), Some((84, 280)))]
+        );
+        // level 7: 90 + 6 × 5 + (3 + 2) × 8 = 160 %, and 100 + 6 × 7 = 142 %
+        assert_eq!(
+            shown(&barbarian, "Frenzy"),
+            [
+                (Some(1173), Some((72, 360))),
+                (Some(1173), Some((108, 360)))
+            ]
+        );
+        let frenzy = hits(&barbarian, "Frenzy");
+        assert_eq!(frenzy.converted, converted(DamageKind::Magic, 7));
+        let indexes: Vec<_> = frenzy.weapons.iter().map(|hit| hit.index).collect();
+        assert_eq!(indexes, [Some(0), Some(1)]);
+        // Dragon Claw, level 8: 50 + 7 × 15 = 155 %, and 40 + 7 × 25 = 215 %. Claw Mastery, level
+        // 4: 35 + 3 × 4 = 47 % and 30 + 3 × 10 = 60 %. The attributes give 75 % each
+        let points = [("Dragon Claw", 6), ("Claw Mastery", 2)];
+        let assassin = character(ASSASSIN, &points, vec![claw(RIGHT), claw(LEFT)]);
+        let each = (Some(1800), Some((90, 452)));
+        assert_eq!(shown(&assassin, "Dragon Claw"), [each, each]);
+    }
+
+    /// `descatt` 1, against 2 for Berserk.
+    #[tag(unit)]
+    #[test]
+    fn some_skills_only_show_the_attack_rating_of_the_first_of_two_weapons() {
+        let points = [("Concentrate", 3), ("Berserk", 1)];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT), sword(LEFT)]);
+        // level 5: 90 % and 100 %
+        assert_eq!(
+            shown(&barbarian, "Concentrate"),
+            [(Some(970), Some((58, 290))), (None, Some((87, 290)))]
+        );
+        // level 3: 180 % and 130 %
+        assert_eq!(
+            shown(&barbarian, "Berserk"),
+            [
+                (Some(1115), Some((76, 380))),
+                (Some(1115), Some((114, 380)))
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn leap_attack_deals_a_damage_of_its_own_besides_that_of_the_weapon() {
+        let points = [("Leap", 4), ("Leap Attack", 5)];
+        let barbarian = character(BARBARIAN, &points, vec![axe(RIGHT)]);
+        // level 7: 200 + 6 × 30 + 4 × 10 = 420 %, and 100 + 6 × 20 = 220 %
+        assert_eq!(
+            shown(&barbarian, "Leap Attack"),
+            [(Some(1552), Some((124, 620)))]
+        );
+        // (10 + 6 × 4) × 140 % = 47, and (20 + 6 × 8) × 140 % = 95
+        assert_eq!(hits(&barbarian, "Leap Attack").own_damage, Some((47, 95)));
+        assert_eq!(hits(&barbarian, "Attack").own_damage, None);
+    }
+
+    /// Double Throw, level 6: 16 + 5 × 8 + 3 × 8 = 80 %, and 20 + 5 × 10 = 70 %. Throwing Mastery,
+    /// level 3: 28 + 2 × 5 = 38 %, and 44 + 2 × 8 = 60 %. Blade Mastery only counts in the hand:
+    /// 38 % and 40 + 2 × 8 = 56 %. The attributes give 75 % each.
+    #[tag(unit)]
+    #[test]
+    fn a_thrown_weapon_has_its_damage_when_it_is_thrown_and_the_mastery_of_thrown_weapons() {
+        let points = [
+            ("Double Throw", 4),
+            ("Double Swing", 3),
+            ("Throwing Mastery", 1),
+        ];
+        let two = |points| character(BARBARIAN, points, vec![knife(RIGHT), knife(LEFT)]);
+        let barbarian = two(&points);
+        let each = (Some(1115), Some((73, 368)));
+        assert_eq!(shown(&barbarian, "Double Throw"), [each, each]);
+        // 20–100 × (100 + 150 + 38) %, and 485 × 160 %
+        let one = (Some(776), Some((57, 288)));
+        assert_eq!(shown(&barbarian, "Throw"), [one]);
+        assert_eq!(hits(&barbarian, "Throw").weapons[0].index, Some(0));
+        assert_eq!(shown(&barbarian, "Left Hand Throw"), [one]);
+        assert_eq!(
+            hits(&barbarian, "Left Hand Throw").weapons[0].index,
+            Some(1)
+        );
+        // in the hand: 18–94 × 250 %
+        assert_eq!(shown(&barbarian, "Attack")[0], (Some(485), Some((45, 235))));
+        let blades = two(&[("Blade Mastery", 1)]);
+        // 250 %
+        assert_eq!(shown(&blades, "Throw"), [(Some(485), Some((50, 250)))]);
+        // 18–94 × 288 %, and 485 × 156 %
+        assert_eq!(shown(&blades, "Attack")[0], (Some(756), Some((51, 270))));
+    }
+
+    /// Wearwolf, level 4: 50 + 3 × 15 = 95 % of attack rating. Wearbear, level 3: 55 + 2 × 15 =
+    /// 85 % of damage. The attack rating of the Druid is 470.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_a_shape_counts_what_the_shape_gives() {
+        let points = [
+            ("Wearwolf", 2),
+            ("Wearbear", 1),
+            ("Feral Rage", 4),
+            ("Maul", 3),
+            ("Fury", 5),
+        ];
+        let druid = character(DRUID, &points, vec![axe(RIGHT)]);
+        // level 6: 50 + 5 × 5 = 75 %, and 20 + 5 × 10 = 70 %
+        assert_eq!(shown(&druid, "Feral Rage"), [(Some(1245), Some((55, 275)))]);
+        // level 7: 100 + 6 × 17 = 202 %, and 50 + 6 × 10 = 110 %
+        assert_eq!(shown(&druid, "Fury"), [(Some(1433), Some((80, 402)))]);
+        // level 5, without a charge: nothing, and 40 + 4 × 15 = 100 %
+        assert_eq!(shown(&druid, "Maul"), [(Some(940), Some((57, 285)))]);
+        let shape = Source::Skill {
+            skill_id: id("Wearwolf"),
+            level: 4,
+        };
+        let fury = &hits(&druid, "Fury").weapons[0];
+        let rating = fury.attack_rating.as_ref().expect("an attack rating");
+        let line = rating.detail.iter().find(|part| part.source == shape);
+        // 470 × 95 %
+        assert_eq!(line.map(|part| part.value), Some(446));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_a_shape_has_no_value_without_the_shape_or_with_two_possible_shapes() {
+        let points = [("Fury", 5), ("Hunger", 5), ("Wearbear", 1)];
+        let druid = character(DRUID, &points, vec![axe(RIGHT)]);
+        assert_eq!(selected(&druid, "Fury"), None);
+        let points = [("Hunger", 5), ("Wearwolf", 1), ("Wearbear", 1)];
+        let druid = character(DRUID, &points, vec![axe(RIGHT)]);
+        assert_eq!(selected(&druid, "Hunger"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_skills_of_the_warlock_that_hit_with_a_weapon() {
+        let points = [
+            ("Cleave", 5),
+            ("Mirrored Blades", 8),
+            ("Hex Purge", 3),
+            ("Eldritch Blast", 1),
+        ];
+        let warlock = character(WARLOCK, &points, vec![axe(RIGHT)]);
+        // level 7: 20 + 6 × 5 + (8 + 3 + 1) × 10 = 170 %, and 50 + 6 × 7 = 92 %
+        assert_eq!(shown(&warlock, "Cleave"), [(Some(902), Some((74, 370)))]);
+        // level 10: 2 + 10 / 5 = 4 attacks of 50 + 70 × 68 / 100 = 97 %: 388 %, and
+        // 100 + 9 × 15 = 235 %
+        assert_eq!(
+            shown(&warlock, "Mirrored Blades"),
+            [(Some(1574), Some((117, 588)))]
+        );
+        let warlock = character(WARLOCK, &points, vec![]);
+        for skill in ["Cleave", "Mirrored Blades"] {
+            let needed = Some(SelectedSkill::OtherWeaponNeeded);
+            assert_eq!(selected(&warlock, skill), needed, "{skill}");
+            assert_eq!(hits_if_any(&warlock, skill), None, "{skill}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_asks_for_its_weapon() {
+        let needs = |class_id, points: &[(&str, u8)], weapons: Vec<Item>, skill: &str| {
+            let selected = selected(&character(class_id, points, weapons), skill);
+            selected == Some(SelectedSkill::OtherWeaponNeeded)
+        };
+        let strafe = [("Strafe", 1)];
+        assert!(!needs(AMAZON, &strafe, vec![bow()], "Strafe"));
+        assert!(needs(AMAZON, &strafe, vec![spear()], "Strafe"));
+        assert!(needs(AMAZON, &strafe, vec![], "Strafe"));
+        let zeal = [("Zeal", 1)];
+        assert!(needs(PALADIN, &zeal, vec![bow()], "Zeal"));
+        assert!(!needs(PALADIN, &zeal, vec![], "Zeal"));
+        // an exploding potion is thrown, it does not hit
+        let potion = |hand| worn("opm", hand, &[]);
+        assert!(needs(PALADIN, &[], vec![potion(RIGHT)], "Attack"));
+        let paladin = character(PALADIN, &[], vec![potion(RIGHT)]);
+        assert_eq!(shown(&paladin, "Throw"), [(Some(485), None)]);
+        // both hands
+        let swing = [("Double Swing", 1), ("Double Throw", 1)];
+        let both = |weapons, skill| needs(BARBARIAN, &swing, weapons, skill);
+        assert!(!both(vec![axe(RIGHT), knife(LEFT)], "Double Swing"));
+        assert!(both(vec![axe(RIGHT)], "Double Swing"));
+        assert!(both(vec![axe(LEFT)], "Double Swing"));
+        assert!(both(vec![], "Double Swing"));
+        assert!(both(vec![axe(RIGHT), knife(LEFT)], "Double Throw"));
+        assert!(both(vec![knife(RIGHT), axe(LEFT)], "Double Throw"));
+        // the right hand, or the only weapon, for Throw
+        assert!(both(vec![axe(RIGHT), knife(LEFT)], "Throw"));
+        assert!(!both(vec![knife(LEFT)], "Throw"));
+        // the left hand
+        assert!(!both(vec![axe(RIGHT), knife(LEFT)], "Left Hand Throw"));
+        assert!(both(vec![knife(RIGHT), axe(LEFT)], "Left Hand Throw"));
+        assert!(both(vec![knife(RIGHT)], "Left Hand Throw"));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_weapon_in_the_left_hand_alone_hits() {
+        let barbarian = character(BARBARIAN, &[], vec![axe(LEFT)]);
+        assert_eq!(shown(&barbarian, "Attack"), [(Some(485), Some((40, 200)))]);
+        assert_eq!(hits(&barbarian, "Attack").weapons[0].index, Some(0));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_weapon_that_the_skill_refuses_does_not_hit_beside_another_one() {
+        let potion = worn("opm", RIGHT, &[]);
+        let barbarian = character(BARBARIAN, &[], vec![potion, axe(LEFT)]);
+        // 20–100 × 200 %
+        assert_eq!(shown(&barbarian, "Attack"), [(Some(485), Some((40, 200)))]);
+        assert_eq!(hits(&barbarian, "Attack").weapons[0].index, Some(1));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_an_item_gives_to_any_class_counts() {
+        let gives_zeal = worn("rin", 6, &[(ANY_CLASS_SKILL, id("Zeal"), 1)]);
+        let druid = character(DRUID, &[], vec![axe(RIGHT), gives_zeal]);
+        // level 3: no percent of damage, and 10 + 2 × 10 = 30 %
+        assert_eq!(shown(&druid, "Zeal"), [(Some(611), Some((40, 200)))]);
+    }
+
+    /// The bow has 20–100 × 200 %. The amulet gives 2 levels, and the attack rating of the
+    /// Amazon is 470.
+    #[tag(unit)]
+    #[test]
+    fn an_arrow_adds_its_own_damage_to_that_of_the_bow() {
+        let points = [
+            ("Magic Arrow", 3),
+            ("Fire Arrow", 3),
+            ("Cold Arrow", 8),
+            ("Ice Arrow", 3),
+            ("Exploding Arrow", 5),
+        ];
+        let amazon = character(AMAZON, &points, vec![bow()]);
+        let physical = (DamageKind::Physical, 40, 200);
+        // level 5: 10 + 4 × 9 = 46 % and 1 + 4 of physical damage, that no percent raises
+        assert_eq!(
+            with_kinds(&amazon, "Magic Arrow"),
+            (Some(686), Some(vec![(DamageKind::Physical, 45, 205)]))
+        );
+        // level 5: (1 + 4 × 2) and (4 + 4 × 2) × 160 %, 12 % per point of Exploding Arrow
+        assert_eq!(
+            with_kinds(&amazon, "Fire Arrow"),
+            (Some(686), Some(vec![physical, (DamageKind::Fire, 14, 19)]))
+        );
+        // level 10: 10 + 9 × 9 = 91 %. 6 + 7 × 4 + 2 × 5 = 44 and 46 half points, with 12 % per
+        // point of Ice Arrow: 136 %, 29.9 and 31.3
+        assert_eq!(
+            with_kinds(&amazon, "Cold Arrow"),
+            (Some(897), Some(vec![physical, (DamageKind::Cold, 29, 31)]))
+        );
+        // level 5: 20 + 4 × 9 = 56 %. 6 + 4 × 6 = 30 and 34, with 8 % per point of Cold Arrow:
+        // 164 %, 49.2 and 55.8
+        assert_eq!(
+            with_kinds(&amazon, "Ice Arrow"),
+            (Some(733), Some(vec![physical, (DamageKind::Cold, 49, 55)]))
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn some_arrows_turn_a_part_of_the_physical_damage_into_another_one() {
+        let points = [
+            ("Magic Arrow", 3),
+            ("Fire Arrow", 3),
+            ("Cold Arrow", 8),
+            ("Ice Arrow", 3),
+        ];
+        let amazon = character(AMAZON, &points, vec![bow()]);
+        let of = |name| hits(&amazon, name).converted;
+        // 5 + 4 × 2, 3 + 4 × 2 and 3 + 9 × 2
+        assert_eq!(of("Magic Arrow"), converted(DamageKind::Magic, 13));
+        assert_eq!(of("Fire Arrow"), converted(DamageKind::Fire, 11));
+        assert_eq!(of("Cold Arrow"), converted(DamageKind::Cold, 21));
+        assert_eq!(of("Ice Arrow"), None);
+        // level 62: 3 + 61 × 2 = 125, never more than the whole
+        let amazon = character(AMAZON, &[("Fire Arrow", 60)], vec![bow()]);
+        let whole = converted(DamageKind::Fire, 100);
+        assert_eq!(hits(&amazon, "Fire Arrow").converted, whole);
+    }
+
+    /// Fire Arrow of level 5: 9–12 of fire. The ring gives 10–20 of fire and 50 % more.
+    #[tag(unit)]
+    #[test]
+    fn the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind() {
+        let ring = worn(
+            "rin",
+            6,
+            &[
+                (48, 0, 10),
+                (49, 0, 20),
+                (329, 0, 50),
+                (50, 0, 3),
+                (51, 0, 4),
+            ],
+        );
+        let amazon = character(AMAZON, &[("Fire Arrow", 3)], vec![bow(), ring]);
+        let hit = hits(&amazon, "Fire Arrow").weapons.remove(0);
+        let damages = hit.damage.expect("a damage");
+        let kinds: Vec<_> = damages.iter().map(|damage| damage.kind).collect();
+        let expected = [
+            DamageKind::Physical,
+            DamageKind::Fire,
+            DamageKind::Lightning,
+        ];
+        assert_eq!(kinds, expected);
+        let part = |source, min, max| DamagePart { source, min, max };
+        let skill_id = id("Fire Arrow");
+        assert_eq!(
+            damages[1],
+            Damage {
+                kind: DamageKind::Fire,
+                // 15 + 13 and 30 + 18
+                min: 28,
+                max: 48,
+                seconds: None,
+                detail: vec![
+                    part(Source::Item { index: 1 }, 10, 20),
+                    // 5 + 4 and 10 + 6
+                    part(Source::Percent, 9, 16),
+                    part(Source::Skill { skill_id, level: 5 }, 9, 12),
+                ],
+            }
+        );
+    }
+
+    /// The spear has 20–100 × 200 %.
+    #[tag(unit)]
+    #[test]
+    fn power_strike_adds_lightning_to_the_damage_of_the_weapon() {
+        let points = [("Power Strike", 3), ("Charged Strike", 1)];
+        let amazon = character(AMAZON, &points, vec![spear()]);
+        // level 5: 20 + 4 × 12 = 68 %. 1 and 16 + 4 × 18 = 88, with 14 %: 1.1 and 100.3
+        let physical = (DamageKind::Physical, 40, 200);
+        let lightning = (DamageKind::Lightning, 1, 100);
+        assert_eq!(
+            with_kinds(&amazon, "Power Strike"),
+            (Some(789), Some(vec![physical, lightning]))
+        );
+        let amazon = character(AMAZON, &points, vec![bow()]);
+        let needed = Some(SelectedSkill::OtherWeaponNeeded);
+        assert_eq!(selected(&amazon, "Power Strike"), needed);
+    }
+
+    /// Without a charge.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_can_give_the_damage_of_the_weapon_alone() {
+        // 20–100 × 200 %, and no percent of attack rating
+        let paladin = character(PALADIN, &[("Conversion", 3)], vec![axe(RIGHT)]);
+        let whole = vec![(DamageKind::Physical, 40, 200)];
+        assert_eq!(with_kinds(&paladin, "Conversion"), (Some(485), Some(whole)));
+        // level 5: 25 + 4 × 10 = 65 %, of the first claw only. The attributes give 75 % each
+        let points = [("Tiger Strike", 3), ("Cobra Strike", 3)];
+        let assassin = character(ASSASSIN, &points, vec![claw(RIGHT), claw(LEFT)]);
+        let damage = Some((50, 250));
+        for name in ["Tiger Strike", "Cobra Strike"] {
+            let expected = [(Some(792), damage), (None, damage)];
+            assert_eq!(shown(&assassin, name), expected, "{name}");
+        }
+    }
+
+    /// Poison Dagger, level 5: 30 + 4 × 20 = 110 %. 18 + 4 × 10 = 58 and 80, HitShift 1, over
+    /// 50 + 4 × 10 = 90 frames: 40.8 and 56.25.
+    #[tag(unit)]
+    #[test]
+    fn poison_dagger_has_no_damage_when_the_items_give_a_poison_too() {
+        let necromancer = |items| character(NECROMANCER, &[("Poison Dagger", 3)], items);
+        let (rating, damage) = with_kinds(&necromancer(vec![knife(RIGHT)]), "Poison Dagger");
+        let physical = (DamageKind::Physical, 45, 235);
+        let poison = (DamageKind::Poison, 40, 56);
+        assert_eq!(damage, Some(vec![physical, poison]));
+        // `poisonmindam`, `poisonmaxdam` and `poisonlength`
+        let ring = worn("rin", 6, &[(57, 0, 100), (58, 0, 100), (59, 0, 75)]);
+        let with_two = necromancer(vec![knife(RIGHT), ring]);
+        assert_eq!(with_kinds(&with_two, "Poison Dagger"), (rating, None));
+        assert!(rating.is_some());
+    }
+
+    /// Fire Claws, level 5: 50 + 4 × 15 = 110 %, and 32 + 4 × 16 = 96 and 48 + 4 × 17 = 116 of
+    /// fire. Wearwolf, level 4, gives 95 % of attack rating and Wearbear, level 3, 85 % of damage.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_two_shapes_has_the_values_of_the_only_one_that_is_possible() {
+        let druid = |shapes: &[(&str, u8)]| {
+            let points = [&[("Fire Claws", 3)], shapes].concat();
+            character(DRUID, &points, vec![axe(RIGHT)])
+        };
+        let fire = (DamageKind::Fire, 96, 116);
+        assert_eq!(
+            with_kinds(&druid(&[("Wearwolf", 2)]), "Fire Claws"),
+            (
+                Some(1433),
+                Some(vec![(DamageKind::Physical, 40, 200), fire])
+            )
+        );
+        assert_eq!(
+            with_kinds(&druid(&[("Wearbear", 1)]), "Fire Claws"),
+            (Some(987), Some(vec![(DamageKind::Physical, 57, 285), fire]))
+        );
+        let both = [("Wearwolf", 2), ("Wearbear", 1)];
+        assert_eq!(selected(&druid(&both), "Fire Claws"), None);
+        assert_eq!(selected(&druid(&[]), "Fire Claws"), None);
+    }
+
+    /// Blade Sentinel and Blade Shield keep 96 / 128 of the damage of the weapon.
+    #[tag(unit)]
+    #[test]
+    fn the_blades_of_the_assassin_have_an_attack_rating_alone() {
+        let points = [("Blade Sentinel", 3), ("Blade Shield", 3)];
+        let assassin = character(ASSASSIN, &points, vec![claw(RIGHT)]);
+        for name in ["Blade Sentinel", "Blade Shield"] {
+            assert_eq!(shown(&assassin, name), [(Some(480), None)], "{name}");
+            // the fourth formula of Blade Sentinel is its length: it is not a magic damage
+            assert_eq!(hits(&assassin, name).converted, None, "{name}");
+        }
+    }
+
+    /// Fire Bolt, level 3: 6 + 2 × 3 and 12 + 2 × 3 half points.
+    #[tag(unit)]
+    #[test]
+    fn a_spell_has_its_damage_whatever_the_weapon() {
+        let source = Source::Skill {
+            skill_id: id("Fire Bolt"),
+            level: 3,
+        };
+        let (min, max) = (6, 9);
+        let fire = Damage {
+            kind: DamageKind::Fire,
+            min,
+            max,
+            seconds: None,
+            detail: vec![DamagePart { source, min, max }],
+        };
+        let spell = Some(SelectedSkill::Spell(vec![fire]));
+        for weapons in [vec![], vec![axe(RIGHT)]] {
+            let sorceress = character(SORCERESS, &[("Fire Bolt", 1)], weapons);
+            assert_eq!(selected(&sorceress, "Fire Bolt"), spell);
+        }
+    }
+
+    /// What each skill of the classes that has a calculation of its damage gives, with a weapon
+    /// that it accepts and in a shape that it asks for. A skill that has a value for the first
+    /// time shows here, and so does a new skill of the game.
+    #[tag(unit)]
+    #[test]
+    fn the_class_skills_that_have_a_value_are_these() {
+        let results = |kind: GameKind| -> Vec<String> {
+            let skills = SkillsAndClasses::game(kind);
+            let mut lists = std::collections::BTreeMap::<(u32, &str), Vec<&str>>::new();
+            for class_id in 0..8 {
+                for skill_id in skills.class_skill_ids(class_id) {
+                    let screen = skills.skill_screen(skill_id);
+                    let Some(calculation) = screen.and_then(|screen| screen.damage) else {
+                        continue;
+                    };
+                    let name = skills.skill(skill_id).expect("a skill").skill.as_str();
+                    let result = best_result(kind, class_id, skill_id, name);
+                    lists.entry((calculation, result)).or_default().push(name);
+                }
+            }
+            let line = |((number, result), names): ((u32, &str), Vec<&str>)| {
+                format!("{number} {result}: {}", names.join(", "))
+            };
+            lists.into_iter().map(line).collect()
+        };
+        assert_eq!(results(GameKind::Expansion), EXPANSION);
+        assert_eq!(results(GameKind::Warlock), WARLOCK_KIND);
+    }
+
+    const EXPANSION: [&str; 26] = [
+        "1 weapon: Whirlwind, Maul",
+        "5 attack rating alone: Blade Sentinel, Blade Shield",
+        "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
+            Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
+            Spike, Meteor, Thunder Storm, Blizzard, Chilling Armor, Hydra, Frozen Orb, \
+            Teeth, Poison Explosion, Bone Spear, Poison Nova, Bone Spirit, Holy Bolt, Fist \
+            of the Heavens, War Cry, Molten Boulder, Eruption, Twister, Shock Wave, \
+            Volcano, Tornado, Armageddon, Hurricane, Fire Trauma, Psychic Hammer, Shock \
+            Field, Lightning Sentry, Mind Blast, Death Sentry",
+        "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
+            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+        "6 nothing: Exploding Arrow, Immolation Arrow, Freezing Arrow, Thorns",
+        "7 attack rating alone: Multiple Shot",
+        "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
+            Bash, Stun, Concentrate, Berserk, Feral Rage, Fury",
+        "8 nothing: Inferno, Arctic Blast, Inferno Sentry",
+        "9 nothing: Blaze, Fire Wall, Firestorm",
+        "10 nothing: Smite",
+        "11 nothing: Vengeance",
+        "12 spell: Blessed Hammer",
+        "13 weapon: Double Throw",
+        "14 nothing: Hunger",
+        "15 nothing: Dragon Talon, Dragon Flight",
+        "16 nothing: Dragon Tail",
+        "17 nothing: Charged Strike, Lightning Strike",
+        "18 nothing: Royal Strike",
+        "19 weapon: Double Swing, Frenzy, Dragon Claw",
+        "20 nothing: Fists of Fire, Claws of Thunder, Blades of Ice",
+        "21 nothing: Lightning Bolt",
+        "22 nothing: Poison Javelin, Plague Javelin, Lightning Fury",
+        "23 nothing: Rabies",
+        "24 nothing: Blade Fury",
+        "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
+        "26 weapon: Leap Attack",
+    ];
+    const WARLOCK_KIND: [&str; 29] = [
+        "1 weapon: Whirlwind, Maul",
+        "5 attack rating alone: Blade Sentinel, Blade Shield",
+        "5 nothing: Enhanced Entropy",
+        "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
+            Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
+            Spike, Meteor, Thunder Storm, Blizzard, Chilling Armor, Hydra, Frozen Orb, \
+            Teeth, Poison Explosion, Bone Spear, Poison Nova, Bone Spirit, Holy Bolt, Fist \
+            of the Heavens, War Cry, Molten Boulder, Eruption, Twister, Shock Wave, \
+            Volcano, Tornado, Armageddon, Hurricane, Fire Trauma, Psychic Hammer, Shock \
+            Field, Lightning Sentry, Mind Blast, Death Sentry, Eldritch Blast, Ring of \
+            Fire, Apocalypse",
+        "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
+            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+        "6 nothing: Exploding Arrow, Immolation Arrow, Freezing Arrow, Thorns, Blade \
+            Warp",
+        "7 attack rating alone: Multiple Shot",
+        "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
+            Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades",
+        "8 nothing: Inferno, Arctic Blast, Inferno Sentry",
+        "9 nothing: Blaze, Fire Wall, Firestorm",
+        "10 nothing: Smite",
+        "11 nothing: Vengeance",
+        "12 spell: Blessed Hammer",
+        "13 weapon: Double Throw",
+        "14 nothing: Hunger",
+        "15 nothing: Dragon Talon, Dragon Flight",
+        "16 nothing: Dragon Tail",
+        "17 nothing: Charged Strike, Lightning Strike",
+        "18 nothing: Royal Strike",
+        "19 weapon: Double Swing, Frenzy, Dragon Claw",
+        "20 nothing: Fists of Fire, Claws of Thunder, Blades of Ice",
+        "21 nothing: Lightning Bolt",
+        "22 nothing: Poison Javelin, Plague Javelin, Lightning Fury",
+        "23 nothing: Rabies, Blood Boil",
+        "24 nothing: Blade Fury",
+        "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
+        "26 weapon: Leap Attack",
+        "27 nothing: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
+        "28 nothing: Echoing Strike",
+    ];
+
+    /// What the skill `name`, of `class_id`, gives with the first weapons and the first shape that
+    /// it accepts.
+    fn best_result(kind: GameKind, class_id: u8, skill_id: i32, name: &str) -> &'static str {
+        let shapes: [&[(&str, u8)]; 3] = [&[], &[("Wearwolf", 1)], &[("Wearbear", 1)]];
+        let weapons = [
+            vec![axe(RIGHT), axe(LEFT)],
+            vec![knife(RIGHT), knife(LEFT)],
+            vec![claw(RIGHT), claw(LEFT)],
+            vec![spear()],
+            vec![bow()],
+        ];
+        let choice = AuraChoice::default();
+        for shape in shapes {
+            for weapons in &weapons {
+                let points = [&[(name, 1)], shape].concat();
+                let character = character(class_id, &points, weapons.clone());
+                let set = WeaponSet::First;
+                match character_selected_skill(kind, &character, set, &choice, skill_id) {
+                    Some(SelectedSkill::Spell(_)) => return "spell",
+                    Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
+                        return "weapon";
+                    }
+                    Some(SelectedSkill::Hits(_)) => return "attack rating alone",
+                    Some(SelectedSkill::OtherWeaponNeeded) | None => {}
+                }
+            }
+        }
+        "nothing"
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_whose_calculation_is_not_known_has_no_value() {
+        let points = [("Smite", 5), ("Vengeance", 5), ("Might", 5)];
+        let paladin = character(PALADIN, &points, vec![axe(RIGHT)]);
+        let skills = points.iter().map(|&(name, _)| name);
+        // a skill without a point, of another class, of no class, and a hit that the screen
+        // does not show
+        let others = ["Zeal", "Bash", "Goatman Berserk", "Kick", "Left Hand Swing"];
+        for name in skills.chain(others) {
+            let choice = AuraChoice::default();
+            let kind = GameKind::Warlock;
+            assert_eq!(
+                character_selected_skill(kind, &paladin, WeaponSet::First, &choice, id(name)),
+                None,
+                "{name}"
+            );
+        }
+        for unknown in [-1, 100_000] {
+            let choice = AuraChoice::default();
+            let kind = GameKind::Expansion;
+            assert_eq!(
+                character_selected_skill(kind, &paladin, WeaponSet::First, &choice, unknown),
+                None
+            );
+        }
+    }
+}

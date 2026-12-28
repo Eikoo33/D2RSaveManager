@@ -15,22 +15,17 @@
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
-use super::auras::{
-    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
-};
+use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
 use super::damage::{
     Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
 };
-use super::passives::{passive_bonuses, weapon_mastery};
-use super::skills::character_skills;
+use super::skill_bonuses::SkillBonuses;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals, mercenary_level,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The values of a wearer with one of the two weapons it holds.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -68,17 +63,10 @@ pub fn character_two_weapons(
     choice: &AuraChoice,
 ) -> Option<[HeldWeapon; 2]> {
     let weapons = character_weapons(kind, character, weapon_set)?;
-    let tables = CodecTables::game(kind);
-    let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
-    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
-    let mut passives = passive_bonuses(tables, skills, &levels);
-    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
+    let skills = SkillBonuses::of(kind, character, weapon_set, choice);
     Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
-        let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
-        let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
-        let hits = [&passives[..], &mastery.damage, &auras].concat();
+        let on_hits = skills.with(Some(weapon));
         held_weapon(
             weapon.index,
             |skills| {
@@ -86,8 +74,8 @@ pub fn character_two_weapons(
                 character_rating(kind, character, &bonuses)
             },
             |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
-            &ratings,
-            &hits,
+            &on_hits.attack_rating,
+            &on_hits.damage,
         )
     }))
 }

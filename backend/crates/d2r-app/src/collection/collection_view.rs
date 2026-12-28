@@ -483,6 +483,7 @@ mod tests {
             one_or_two_handed: false,
             one_hand_damage: (0, 0),
             two_hand_damage: (0, 0),
+            throw_damage: (0, 0),
             strength_bonus: 0,
             dexterity_bonus: 0,
             charm: false,

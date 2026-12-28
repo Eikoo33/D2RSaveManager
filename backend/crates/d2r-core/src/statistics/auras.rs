@@ -311,7 +311,7 @@ fn totals_of(
 /// The values at `level` of the statistics `lines` of the skill of effects `effects` that the
 /// sheet has a value for ([`SHEET_STATS`]), those at 0 left out, the levels of the other skills
 /// given by `skill_level`.
-fn sheet_totals<'a>(
+pub(super) fn sheet_totals<'a>(
     tables: &CodecTables,
     effects: &SkillEffects,
     lines: impl Iterator<Item = &'a StatFormula>,

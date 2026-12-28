@@ -18,15 +18,30 @@ pub struct SkillScreen {
     /// The two formulas that the calculation of the damage uses (`ddam calc1`, `ddam calc2`),
     /// for [`evaluate`](crate::skill_formulas::evaluate). Empty when the table gives none.
     pub damage_formulas: [String; 2],
+    /// The formula of the part of the physical damage that it turns into another damage, in
+    /// percent, as its description gives it (`desccalca1` to `desccalca6`). Empty without one.
+    pub converted_percent: String,
 }
+
+/// The texts of a description that give this part (`desctexta1` to `desctexta6`): "Converts x%
+/// Physical Damage to Magic Damage", and the same for the element of the skill. The names of the
+/// two texts are swapped in the game.
+const CONVERSION_TEXTS: [&str; 2] = ["Convphy2elemalt", "Convphy2magalt"];
 
 impl SkillScreen {
     /// Reads row `row` of `skilldesc.txt`.
     pub(crate) fn read(table: &TxtTable, row: usize) -> SkillScreen {
+        let conversion = (1..=6).find(|number| {
+            let text = table.get(row, &format!("desctexta{number}"));
+            CONVERSION_TEXTS.contains(&text)
+        });
         SkillScreen {
             attack_rating: table.get(row, "descatt").parse().ok(),
             damage: table.get(row, "descdam").parse().ok(),
             damage_formulas: ["ddam calc1", "ddam calc2"].map(|column| formula(table, row, column)),
+            converted_percent: conversion.map_or_else(String::new, |number| {
+                formula(table, row, &format!("desccalca{number}"))
+            }),
         }
     }
 }
@@ -52,6 +67,7 @@ mod tests {
             attack_rating,
             damage,
             damage_formulas: formulas.map(str::to_owned),
+            converted_percent: String::new(),
         }
     }
 
@@ -69,6 +85,29 @@ mod tests {
             is("Teleport", shown(None, None, ["", ""]));
             // no row in skilldesc.txt
             is("Fire Hit", shown(None, None, ["", ""]));
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_description_of_a_skill_gives_the_part_of_the_physical_damage_that_it_converts() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let skills = SkillsAndClasses::game(kind);
+            let ids = (0..8).flat_map(|class_id| skills.class_skill_ids(class_id));
+            let converting: Vec<(&str, &str)> = ids
+                .map(|id| {
+                    let screen = skills.skill_screen(id).expect("a skill");
+                    let name = skills.skill(id).expect("a skill of a class");
+                    (name.skill.as_str(), screen.converted_percent.as_str())
+                })
+                .filter(|(_, formula)| !formula.is_empty())
+                .collect();
+            let expected = [
+                ("Magic Arrow", "5+(lvl-1)*2"),
+                ("Fire Arrow", "3+(lvl-1)*2"),
+                ("Cold Arrow", "3+(lvl-1)*2"),
+            ];
+            assert_eq!(converting, expected, "{kind:?}");
         }
     }
 

@@ -1,5 +1,5 @@
-//! Damage of the spells of the reference characters (`backend/testdata/saves/`), from their
-//! points and their active items (`d2r_core::statistics::spell_damage`). The values are
+//! Damage of the spells and of the arrows of the reference characters (`backend/testdata/saves/`), from their
+//! points and their active items (`d2r_core::statistics::selected_skill`). The values are
 //! calculated from the tables of the game: they are to check in the game.
 
 use std::path::Path;
@@ -8,9 +8,10 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::auras::AuraChoice;
-use d2r_core::statistics::damage::DamageKind;
-use d2r_core::statistics::spell_damage::{SpellDamage, character_spell_damage};
-use d2r_save::character::read_d2s;
+use d2r_core::statistics::damage::{Damage, DamageKind};
+use d2r_core::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+use d2r_save::character::{Character, read_d2s};
+use d2r_save::item::{Item, Mode};
 use d2r_test_tag::tag;
 
 const KIND: GameKind = GameKind::Warlock;
@@ -21,32 +22,49 @@ fn id(name: &str) -> i32 {
     skills.skill_named(name).expect(name).id
 }
 
-/// The damage of the skill `skill` of the character of the save `name`, its own aura `aura`
-/// being active.
+/// The reference character of the save `name`.
+fn reference(name: &str) -> Character {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../testdata/saves")
+        .join(format!("{name}.d2s"));
+    read_d2s(&std::fs::read(&path).unwrap()).unwrap()
+}
+
+/// What the skill `skill` of `character` gives, its own aura `aura` being active.
+fn selected(
+    character: &Character,
+    weapon_set: WeaponSet,
+    skill: &str,
+    aura: Option<&str>,
+) -> Option<SelectedSkill> {
+    let choice = AuraChoice {
+        own: aura.map(id),
+        ..AuraChoice::default()
+    };
+    character_selected_skill(KIND, character, weapon_set, &choice, id(skill))
+}
+
+/// The kind, the minimum and the maximum of each damage.
+fn bounds(damages: &[Damage]) -> Vec<(DamageKind, i64, i64)> {
+    let damages = damages.iter();
+    damages
+        .map(|damage| (damage.kind, damage.min, damage.max))
+        .collect()
+}
+
+/// The only damage of the spell `skill` of the reference character `name`.
 fn spell(
     name: &str,
     weapon_set: WeaponSet,
     skill: &str,
     aura: Option<&str>,
-) -> Option<SpellDamage> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../testdata/saves")
-        .join(format!("{name}.d2s"));
-    let character = read_d2s(&std::fs::read(&path).unwrap()).unwrap();
-    let choice = AuraChoice {
-        own: aura.map(id),
-        ..AuraChoice::default()
+) -> (DamageKind, i64, i64) {
+    let Some(SelectedSkill::Spell(damages)) = selected(&reference(name), weapon_set, skill, aura)
+    else {
+        panic!("a spell");
     };
-    character_spell_damage(KIND, &character, weapon_set, &choice, id(skill))
-}
-
-/// The kind, the minimum and the maximum of the only damage of a spell.
-fn only(spell: Option<SpellDamage>) -> (DamageKind, i64, i64) {
-    let spell = spell.expect("a damage");
-    assert_eq!(spell.weapon_share, None);
-    assert_eq!(spell.damages.len(), 1);
-    let damage = &spell.damages[0];
-    (damage.kind, damage.min, damage.max)
+    assert_eq!(damages.len(), 1);
+    bounds(&damages)[0]
 }
 
 /// Ilda, Sorceress. Synergies of Chain Lightning, 4 % per point: Charged Bolt 20, Lightning 20
@@ -57,13 +75,13 @@ fn chain_lightning_of_the_reference_sorceress() {
     // level 28: 1, and 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401. Lightning Mastery 29:
     // 386 %. 1 × 3.24 × 4.86 = 15.7 and 401 × 3.24 × 4.86 = 6314.3
     assert_eq!(
-        only(spell("Ilda", WeaponSet::First, "Chain Lightning", None)),
+        spell("Ilda", WeaponSet::First, "Chain Lightning", None),
         (DamageKind::Lightning, 15, 6314)
     );
     // level 22: 1 and 311. Lightning Mastery 22: 50 + 21 × 12 = 302 %.
     // 1 × 3.24 × 4.02 = 13.02 and 311 × 3.24 × 4.02 = 4050.7
     assert_eq!(
-        only(spell("Ilda", WeaponSet::Second, "Chain Lightning", None)),
+        spell("Ilda", WeaponSet::Second, "Chain Lightning", None),
         (DamageKind::Lightning, 13, 4050)
     );
 }
@@ -74,7 +92,7 @@ fn chain_lightning_of_the_reference_sorceress() {
 #[test]
 fn blessed_hammer_of_a_reference_paladin_with_and_without_concentration() {
     for weapon_set in [WeaponSet::First, WeaponSet::Second] {
-        let hammer = |aura| only(spell("Baltazar", weapon_set, "Blessed Hammer", aura));
+        let hammer = |aura| spell("Baltazar", weapon_set, "Blessed Hammer", aura);
         assert_eq!(hammer(None), (DamageKind::Magic, 1709, 1735));
         // Concentration 20: 60 + 19 × 15 = 345 %, half of it 172.5 %:
         // 1709.4 × 2.725 = 4658.1 and 1735.8 × 2.725 = 4730.05
@@ -89,31 +107,52 @@ fn blessed_hammer_of_a_reference_paladin_with_and_without_concentration() {
 #[test]
 fn fist_of_the_heavens_of_a_reference_paladin() {
     assert_eq!(
-        only(spell(
-            "Clood",
-            WeaponSet::First,
-            "Fist of the Heavens",
-            None
-        )),
+        spell("Clood", WeaponSet::First, "Fist of the Heavens", None),
         (DamageKind::Lightning, 1836, 1956)
     );
 }
 
-/// Lydia, Amazon. The character screen has another calculation for Freezing Arrow. Fire Arrow
-/// 25: 1 + 7 × 2 + 8 × 3 + 6 × 6 + 3 × 12 = 111 and 4 + 7 × 2 + 8 × 3 + 6 × 7 + 3 × 14 = 126.
-/// Exploding Arrow 20, 12 % per point: 240 %, 377.4 and 428.4, added to the damage of the bow.
+/// Lydia, Amazon, does not have the strength nor the dexterity that her bow asks for: she cannot shoot. A short
+/// bow in its place has 1–4. Her items add 0–17, and her 159 of dexterity 159 %: 2–54. They have
+/// 15–45 of cold and 2–51 of lightning too.
+///
+/// Fire Arrow 25: 1 + 7 × 2 + 8 × 3 + 6 × 6 + 3 × 12 = 111 and 4 + 7 × 2 + 8 × 3 + 6 × 7 +
+/// 3 × 14 = 126 of fire. Exploding Arrow 20, 12 % per point: 240 %, 377.4 and 428.4. The attack
+/// rating is 1048 × (100 + 45 + 10 + 24 × 9) / 100 = 3888, 45 % being those of Penetrate.
 #[tag(integration)]
 #[test]
-fn the_arrows_of_the_reference_amazon() {
-    let arrow = |name| spell("Lydia", WeaponSet::First, name, None);
-    assert_eq!(arrow("Freezing Arrow"), None);
-    let fire_arrow = arrow("Fire Arrow").expect("a damage");
-    assert_eq!(fire_arrow.weapon_share, Some(128));
-    let [fire] = &fire_arrow.damages[..] else {
-        panic!("a single damage");
+fn the_fire_arrow_of_the_reference_amazon_with_a_bow_that_she_can_use() {
+    let mut lydia = reference("Lydia");
+    let arrow = |character: &Character, name| selected(character, WeaponSet::First, name, None);
+    assert_eq!(arrow(&lydia, "Freezing Arrow"), None);
+    let needed = Some(SelectedSkill::OtherWeaponNeeded);
+    assert_eq!(arrow(&lydia, "Fire Arrow"), needed);
+    let mut items = lydia.items.iter_mut();
+    let bow = items
+        .find(|item| item.mode == Mode::Equipped && item.body_location == 4)
+        .expect("a bow");
+    *bow = Item {
+        code: "sbw".to_owned(),
+        mode: Mode::Equipped,
+        body_location: 4,
+        ..Item::new(0)
     };
+    let Some(SelectedSkill::Hits(hits)) = arrow(&lydia, "Fire Arrow") else {
+        panic!("a skill that hits");
+    };
+    let hit = &hits.weapons[0];
+    let rating = hit.attack_rating.as_ref().map(|rating| rating.value);
+    assert_eq!(rating, Some(3888));
     assert_eq!(
-        (fire.kind, fire.min, fire.max),
-        (DamageKind::Fire, 377, 428)
+        bounds(hit.damage.as_ref().expect("a damage")),
+        [
+            (DamageKind::Physical, 2, 54),
+            (DamageKind::Fire, 377, 428),
+            (DamageKind::Cold, 15, 45),
+            (DamageKind::Lightning, 2, 51),
+        ]
     );
+    // 3 + 24 × 2 % of the physical damage
+    let converted = hits.converted.expect("a converted part");
+    assert_eq!((converted.kind, converted.percent), (DamageKind::Fire, 51));
 }

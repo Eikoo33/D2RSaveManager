@@ -1253,7 +1253,7 @@ These tests check this choice:
 | `a_two_handed_sword_beside_an_unusable_weapon_has_one_damage_in_one_hand` | `src/statistics/two_weapons.rs` | a weapon he cannot use in the other hand: one damage, that of the sword |
 | `a_two_handed_sword_of_a_barbarian_mercenary_keeps_its_damage_in_one_hand` | `src/statistics/damage.rs` | the mercenary of act 5 with the sword alone |
 
-`damages` leaves out the magic damage of the items. `DamageKind::Magic` is only for the [damage of a selected spell](#damage-of-a-selected-spell).
+`damages` leaves out the magic damage of the items. `DamageKind::Magic` is only for the [values of a selected skill](#values-of-a-selected-skill).
 
 These tests of `d2r-core` pin the damages that the game shows:
 
@@ -1311,7 +1311,8 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 
 | Function or type | What it does |
 |---|---|
-| `passives::weapon_mastery` | what the masteries give to a weapon of a given type. It keeps the passive skills whose `passiveitype` is this type, or a type it descends from |
+| `passives::weapon_mastery` | what the masteries give to a weapon. It keeps the passive skills whose `passiveitype` is the type of the weapon, or a type it descends from |
+| `skill_bonuses::SkillBonuses::with` | the bonuses of the skills and of the auras for the hits with a weapon, its masteries included |
 | `passives::WeaponMastery` | the result: `attack_rating` and `damage`, one line per skill |
 | `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
 | `with_skills::character_with_skills` | the attack rating and the damage with the mastery of the only weapon |
@@ -1319,7 +1320,8 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 
 - `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
 - `weapon_mastery` turns the damage of a mastery (`passive_mastery_melee_dmg`) into a `damagepercent`, the statistic of the auras. `physical` then adds both to the same sum of percents.
-- `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
+- For a thrown weapon (`Weapon.thrown`), `weapon_mastery` reads `passive_mastery_throw_th` and `passive_mastery_throw_dmg` instead.
+- `weapon_mastery` does not read `passivereqweaponcount`.
 - The tests of `with_skills.rs` check these cases:
   - one weapon;
   - bare hands;
@@ -1495,7 +1497,7 @@ Names of the bits in the code:
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
 | Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
 | Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
-| Damage of a selected spell | `d2r-core` | `statistics::spell_damage::character_spell_damage` | the damage of a selected skill, for the calculations 5 and 12 of `descdam` ([below](#damage-of-a-selected-spell)) |
+| Values of a selected skill | `d2r-core` | `statistics::selected_skill::character_selected_skill` | the attack rating and the damages of a selected skill, spells included ([below](#values-of-a-selected-skill)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
 
@@ -1510,7 +1512,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
 | Columns of a skill | `SkillNumbers.to_hit` | `ToHit` and `LevToHit`. `None` when the skill has a `ToHitCalc` |
 | Columns of a skill | `SkillNumbers.damage` | an `ElementalDamage`: `min` (`EMin…`), `max` (`EMax…`), `hit_shift` (`HitShift`), `synergy` (`EDmgSymPerCalc`) |
 | Columns of a skill | `SkillNumbers.calcs` | `calc1` to `calc10` |
-| Columns of a skill | `SkillEffects.physical`, `element_length`, `weapon_share` | the [damage of a selected spell](#damage-of-a-selected-spell): `MinDam`…, `MaxDam`… and `DmgSymPerCalc`, then `ELen`…, then `SrcDam` |
+| Columns of a skill | `SkillEffects.element_length` | `ELen`…: the length of the elemental damage, for the [poison of a selected skill](#damage-of-a-selected-spell) |
 | Columns of a skill | `SkillEffects.passive`, `passive_state`, `passive_item_type`, `passive_weapon_count` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` |
 | Columns of a skill | `SkillEffects.passive_stats` | one `StatFormula` per `passivestat…` that is not empty, with its `passivecalc…` |
 | Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
@@ -1561,6 +1563,66 @@ Tests, in the three modules:
 | `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels` | `skill_screen.rs` | the examples of the rule |
 | `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | `skill_screen.rs` | Echoing Strike and Mirrored Blades, whose formulas use `clc5` and `clc6` |
 
+### Values of a selected skill
+
+Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. No code of `d2r-app` calls them yet.
+
+| Function or type | What it does |
+|---|---|
+| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages |
+| `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage` (Leap Attack) |
+| `selected_skill::SkillHit` | the index of the weapon in the items, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
+| `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
+| `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
+| `selected_skill::shape_bonuses` | what the shape of a Druid gives |
+| `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
+| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, and the formula of the converted part (`converted_percent`) |
+| `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
+| `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
+| `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
+
+- The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
+- `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
+- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
+- `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names: `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
+- A `damage` that is there is complete. `Spell` never holds a part of a damage.
+
+| Test | File | What it pins |
+|---|---|---|
+| `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
+| `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
+| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a spell, an attack rating alone or nothing |
+| the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
+| the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+
+#### Damage of a selected spell
+
+The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-selected-spell). The code is in `statistics::spell_damage`, private to `statistics`.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
+| Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
+| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
+| Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It calculates the formula once with all the points, then once per skill with the points of this skill alone |
+| Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
+| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
+| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura`, `Source::Rounding` | the lines. `Source::Synergy` holds the points invested in another skill |
+
+- `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
+- The physical damage of the table is `SkillUse.own_damage`.
+- `DamageLine` and `SourceNames::name` of `d2r-app` accept `DamageKind::Magic` and `Source::Synergy`. No answer of the API holds them. The contract does not list the kind `magic`.
+- `SourceNames::name` names a synergy like a skill, with the points invested as its `level`. This form is provisional: the contract does not describe it.
+
+| Test | File | What it checks |
+|---|---|---|
+| `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
+| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
+| `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
+| `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
+| the four tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia with a bow that she can use |
+
 ### Damage of a missile
 
 The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. No other module uses it yet.
@@ -1576,34 +1638,6 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-m
 | Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |
 
 The damage and the length use the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
-
-### Damage of a selected spell
-
-The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-selected-spell). The code is in `statistics::spell_damage` of `d2r-core`. No route serves it yet.
-
-| Rule | Function or type | What it does |
-|---|---|---|
-| Damage of a selected spell | `character_spell_damage(kind, character, weapon_set, choice, skill_id)` | the damage of a skill of a character, with an `AuraChoice`. `None` for a skill without a level, with another `descdam`, without any damage, or unknown |
-| A skill that uses the weapon | `SpellDamage.weapon_share` | the share of the weapon, in 128ths. `None` for a spell. With a share, the damages are only a part of the damage of the skill |
-| Damage of a selected spell | `SpellDamage.damages` | a list of `Damage`: the physical one, then the one of the element. Those at 0 are left out |
-| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
-| Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It calculates the formula once with all the points, then once per skill with the points of this skill alone |
-| Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
-| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
-| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura`, `Source::Rounding` | the lines. `Source::Synergy` holds the points invested in another skill |
-
-- `DamageLine` and `SourceNames::name` of `d2r-app` accept `DamageKind::Magic` and `Source::Synergy`. No answer of the API holds them. The contract does not list the kind `magic`.
-- `SourceNames::name` names a synergy like a skill, with the points invested as its `level`. This form is provisional: the contract does not describe it.
-
-Tests:
-
-| Test | File | What it checks |
-|---|---|---|
-| `the_class_skills_that_have_a_value_are_these` | `src/statistics/spell_damage.rs` | the lists of the skills of the calculations 5 and 12: spells, skills with a share of the weapon, skills without a value |
-| `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
-| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
-| `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
-| the four tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia |
 
 ### Passive skills in the statistics
 
