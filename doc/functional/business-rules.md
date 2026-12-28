@@ -2883,8 +2883,8 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
 | a two-handed sword (`1or2handed`) held by a Barbarian, the other hand empty | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
 | the same sword held by a Barbarian, a shield in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
-| the same sword held by a Barbarian, an item he cannot use in the other hand | `2handmindam` / `2handmaxdam`, as with an empty hand | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check: see [below](#two-handed-sword-of-a-barbarian) |
-| the same sword held by a Barbarian, any other usable item in the other hand, such as a second weapon | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game. The case of the shield is the basis |
+| the same sword held by a Barbarian, a shield he cannot use in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, any other item in the other hand, usable or not, such as a second weapon or a grimoire | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game. The two cases of the shield are the basis |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
@@ -2895,21 +2895,23 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 ##### Two-handed sword of a Barbarian
 
-Two captures of Picsou show the choice of the columns. He holds Shadowfang, a two-handed sword. Its card gives a one-hand damage of 4–18 and a two-hand damage of 16–34.
+Three captures of Picsou show the choice of the columns. He holds Shadowfang, a two-handed sword. Its card gives a one-hand damage of 4–18 and a two-hand damage of 16–34.
 
 | Other hand | Damage of the sword | Physical damage | Damage of every kind, in the game |
 |---|---|---|---|
 | empty | 16–34 | 32–68 | 116–230 |
 | the shield Stormguild | 4–18 | 8–36 | 93–204 |
+| a plain Monarch, a shield he cannot use | 4–18 | 8–36 | 92–198 |
 
-- The game shows the damage of the sword on its card. The two captures show the damage of every kind.
+- The game shows the damage of the sword on its card. The three captures show the damage of every kind.
 - The physical damage is computed. It counts in the damage of every kind.
 - The physical damage and the damage of every kind count his skills. His strength adds 48 % to the physical damage. Blade Mastery adds 53 %.
 - The elemental damages of his items give 84–162. This value is computed too. Stormguild adds 1–6 lightning damage.
 - The other hand belongs to the same weapon set.
-- An item that the character cannot use leaves the other hand empty for this rule. The sword then has its two-hand damage.
-  - Such an item can be a shield or a weapon with too high requirements. For a Barbarian, a grimoire is such an item too.
-  - This is deduced from the game, to check. The game ignores a weapon that the character cannot use ([Weapon in hand](#weapon-in-hand)). No capture shows this case with a two-handed sword.
+- The sword has its two-hand damage only when the other hand holds nothing. Any item there keeps the one-hand damage, even an item that the character cannot use.
+  - The case of the unusable shield is seen in the game. The Monarch asks for 156 strength, and Picsou has 48.
+  - The unusable weapon is deduced from this case. The grimoire is deduced from it too: a Barbarian cannot use it.
+  - Such an item counts for nothing else ([Active items](#active-items)). With the Monarch, the game shows a defense of 354. This is his defense without a shield.
 - This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 
 ##### What the game confirms for the bare hands
