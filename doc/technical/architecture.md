@@ -438,10 +438,10 @@ frontend/src/
     scans/             Scans tab
     settings/          Settings window
     overlay/           overlay above the game, page overlay.html. Style sheets shared by several components:
-                       overlayCardPart.css: the content of a tab of a card. overlayChip.css: the small buttons of a choice.
+                       overlayCardPart.css: the content of a tab of a card of the overlay, shared by OverlayCard,
+                       OverlayCardSet, OverlayCopiesList and OverlayReferenceCard.
+                       overlayChip.css: the small buttons of a choice.
                        overlayListPart.css: the parts of the views Lists and Mules
-                       of the overlay, shared by OverlayCard, OverlayCardSet, OverlayCopiesList and
-                       OverlayReferenceCard
     common/            what several screens share, and the general parts
       owner/           characters and shared stashes: rows, names, folders, badges
       item-card/       card of an item and its blocks. itemText.css: the text of an item, shared by ItemTooltip and
