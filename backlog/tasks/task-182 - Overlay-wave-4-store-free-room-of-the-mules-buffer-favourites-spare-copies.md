@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T12:30:21Z'
+updated_date: '2026-12-28T12:58:52Z'
 labels:
   - backend
   - frontend
@@ -48,8 +48,8 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | Wave | # | Agent | Content | Commits work / merge | Runner | State |
 |---|---|---|---|---|---|---|
 | 1 | R1 | rust-developer | rule of the spare copies and of "better than what is worn", route GET /api/spare, contract, golden files, business-rules.md | | | in progress |
-| 1 | F1 | frontend-developer | overlay: tab bar Search / Mules / Lists, view Lists (favourites and buffer, see and remove), commands /buffer and /fav | | | in progress |
-| 2 | F2 | frontend-developer | overlay: view Mules, free room for a size over every folder, command /room with a size | | | to do |
+| 1 | F1 | frontend-developer | overlay: tab bar Search / Lists, view Lists (favourites and buffer, see and remove), commands /buffer and /fav | 77988a79 … 10bc70fd / c0376572 | front green: 5302 tests, 192 files, 100 %, gate 253 files, build ok | merged |
+| 2 | F2 | frontend-developer | overlay: view Mules, free room for a size over every folder, command /room with a size | | | in progress |
 | 3 | F3 | frontend-developer | spare copies: view of the overlay with /spare, view of the Transfer tab with "Put all in the buffer" (needs R1) | | | to do |
 | 4 | D | developers, doc-reviewer | wording review, user guide, screenshots, PDF | | | to do |
 
@@ -75,4 +75,6 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 2026-12-28 | A roll without value or out of its range is not compared. Random skills or class that differ make two copies unlike | orchestrator, to show the user |
 | 2026-12-28 | A filled copy is never spare and makes no copy spare, even beside another filled copy | orchestrator, to show the user |
 | 2026-12-28 | Better than what is worn ignores the sockets and their content, since a worn item is nearly always filled | orchestrator, to show the user |
+| 2026-12-28 | Overlay: any change of the text goes back to the tab Search. Removing an item asks a question only when the item is no longer in the saves | developer, told to the user |
+| 2026-12-28 | An item that has left the buffer is announced once, by the first of the overlay and the application that reads it | developer, told to the user |
 <!-- SECTION:NOTES:END -->
