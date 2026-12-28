@@ -114,7 +114,12 @@ export const TWO_WEAPONS: WeaponStats[] = (
     damageLine('lightning', 1, 8),
     damageLine('poison', 46, 46),
   ]
-  const attackRating = { value: 1742, sources: [skillLine('Blade Mastery', 6, 774)] }
+  const sources: SourceLine[] = [
+    { kind: 'base', name: null, pieces: null, itemId: null, value: 500 },
+    { kind: 'item', name: 'Ring', pieces: null, itemId: 'ring', value: 468 },
+    skillLine('Blade Mastery', 6, 774),
+  ]
+  const attackRating = { value: 1742, sources }
   return {
     name,
     itemId,

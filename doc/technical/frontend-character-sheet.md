@@ -1715,6 +1715,8 @@ A [`SourcedValue`](#sourcedvalue) draws each "With items" value. It opens the de
 1. one row per `SourceLine`, in the order received: label, then value;
 2. a total row (`tr.total`, `stats.source.total`), equal to the value.
 
+The parts received add up exactly to the value ([Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts)). The component computes no part and adds no row for a difference.
+
 A value with an empty list, the unused points and every value without `sources` have no detail.
 
 Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
@@ -1729,7 +1731,6 @@ Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
 | `skill` | "{name} (level {level})" | "{name} (niveau {level})" |
 | `skill` with `passiveAuraPoints` | "{name}, passive bonus ({points} base points)" | "{name}, bonus passif ({points} points de base)" |
 | `percent` | "% of the maximum" | "% du maximum" |
-| `rounding` | "Rounding" | "Arrondi" |
 | `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
 | `cap` | "Cap" | "Plafond" |
 
@@ -1929,8 +1930,7 @@ The component keeps the order of the API for the lines of an elemental damage:
 1. the items and the set bonuses;
 2. the `percent` line;
 3. Fire Mastery or Lightning Mastery;
-4. the auras;
-5. the rounding.
+4. the auras.
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 

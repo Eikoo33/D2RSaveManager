@@ -53,7 +53,13 @@ export const poisonLine = (min: number, max: number): DamageLine => ({
 export const skillHit = (over: Partial<SkillHit> = {}): SkillHit => ({
   name: 'Grief',
   itemId: 'grief',
-  attackRating: { value: 1500, sources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 500 }] },
+  attackRating: {
+    value: 1500,
+    sources: [
+      { kind: 'base', name: null, pieces: null, itemId: null, value: 500 },
+      { kind: 'item', name: 'Ring', pieces: null, itemId: 'ring', value: 1000 },
+    ],
+  },
   damage: [damageLine('physical', 10, 20)],
   ...over,
 })
