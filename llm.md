@@ -85,6 +85,7 @@ Windows delivery only.
 
 Manual procedures, one file each, followed by hand.
 
+- [Extracting the data of the game](doc/procedures/game-data-extraction.md): the scripts `tools/game-data/extract.sh` and `compare.sh`, to run when a new version of the game is installed: folders asked, files obtained, reading the comparison, messages and what to do.
 - [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): entry point of every game change.
   - Impact of a game change by layer (backend, front / back interface, front end), with the procedure of each case and a symptom table.
   - Sources of the embedded game tables, and where each table is read (code, columns, key, format kept).
