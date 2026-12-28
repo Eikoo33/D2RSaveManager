@@ -62,7 +62,7 @@ pub(super) const NO_LEVEL: FormulaLevel = FormulaLevel {
 /// Where an aura that acts on a character comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum AuraOrigin {
-    /// A skill of its class with at least one point.
+    /// A skill that it has at level 1 or more, by its points or by the bonuses of its items.
     Own,
     /// Its active items (`item_aura`).
     Item,
@@ -165,7 +165,8 @@ fn auras_on(
     let tables = CodecTables::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let level_of = |name: &str| character_level(skills, &levels, name);
-    let own = levels.class.iter().filter(|skill| skill.level.base > 0);
+    let own = levels.class.iter().chain(&levels.items);
+    let own = own.filter(|skill| skill.level.with_items > 0);
     let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
@@ -770,6 +771,45 @@ mod tests {
                 vec![Source::Item { index: 1 }]
             ]
         );
+    }
+
+    /// An aura that goes on a button counts, whoever has the skill: a scepter that raises
+    /// Concentration gives it to a Paladin without a point in it, and an item can give it to
+    /// another class.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_that_items_give_as_a_skill_is_an_aura_of_the_character() {
+        // `item_nonclassskill` and `item_singleskill`
+        const ANY_CLASS_SKILL: i32 = 97;
+        const SINGLE_SKILL: i32 = 107;
+        let with = |class_id, stat, skill_id| {
+            let stat = item::ItemStat {
+                id: stat,
+                layer: skill_id,
+                value: 3,
+            };
+            let ring = item::Item {
+                code: "rin".to_owned(),
+                stats: vec![stat],
+                mode: item::Mode::Equipped,
+                body_location: 6,
+                ..item::Item::new(0)
+            };
+            let character = Character {
+                class_id,
+                level: 90,
+                items: vec![ring],
+                ..Character::default()
+            };
+            available(&character, WeaponSet::First)
+        };
+        // 60 + 2 × 15
+        let concentration = [aura(CONCENTRATION, Own, 3, &[("damagepercent", 90)])];
+        let [amazon, paladin] = [0, 3];
+        assert_eq!(with(paladin, SINGLE_SKILL, CONCENTRATION), concentration);
+        assert_eq!(with(amazon, ANY_CLASS_SKILL, CONCENTRATION), concentration);
+        // the bonus to a skill of another class gives nothing
+        assert_eq!(with(amazon, SINGLE_SKILL, CONCENTRATION), []);
     }
 
     /// A bearer gets the damage of its Holy aura and the full damage of its Fanaticism. An ally

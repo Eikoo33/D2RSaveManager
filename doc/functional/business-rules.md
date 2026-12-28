@@ -4553,7 +4553,7 @@ The character sheet does not use the buttons yet. It offers [one aura for both w
 
 The other auras do not depend on the buttons. The user [switches them on and off](#auras-counted-by-default).
 
-An aura without an invested point can go on the button. It gives nothing: it [is not an aura of the character](#where-the-auras-come-from) for the application. Example: a scepter gives Concentration to a Paladin who has no point in it. What the game does is to check.
+An aura without an invested point can go on the button too, when an item gives it. It then [counts like any other](#where-the-auras-come-from), at the level that the items give. Example: a scepter gives Concentration to a Paladin who has no point in it. What the game does is to check.
 
 #### Examples of the buttons
 
@@ -5306,7 +5306,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 
 | Origin | Which auras | Level | Bearer |
 |---|---|---|---|
-| the character | a skill of its class with at least one point | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
+| the character | a skill that it has at level 1 or more: a skill of its class, or a [skill from an item](#skills-from-items-outside-the-class) | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
 | the items of the character | the [auras of its items](#item-auras) | the level of the statistic | the character |
 | the mercenary | the skill of its type (`Skill2` of `hireling.txt`), when it is an aura | the level of its type at its level (`Level2`, `LvlPerLvl2`), raised by its items | the mercenary |
 | the items of the mercenary | the [auras of its items](#item-auras-of-the-mercenary) | the level of the statistic | the mercenary |
@@ -5314,7 +5314,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 - Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
 - The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
 - The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
-- An aura without an invested point is not an aura of the character. This holds even when an item raises it, or gives it as a skill. Only the points and the [auras of the items](#item-auras) count. This is a choice of the application.
+- An aura that only an item gives as a skill counts too, without an invested point. Example: a scepter with +3 to Concentration gives Concentration at level 3 to a Paladin who has no point in it. This is a choice of the application.
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
 #### Auras that help

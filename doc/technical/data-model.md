@@ -530,7 +530,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 
 | `origin` | Where the aura comes from |
 |---|---|
-| `own` | a skill of the character with at least one point |
+| `own` | a skill that the character has at level 1 or more, by its points or by its items |
 | `item` | an active item of the character |
 | `mercenary` | the skill of its mercenary, dead or alive |
 | `mercenaryItem` | an item that its mercenary wears. An item whose requirements the mercenary does not meet gives no aura |

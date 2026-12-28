@@ -2332,7 +2332,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/AuraOption' }
     AuraOrigin:
-      description: 'where an aura comes from: own: a skill of the character with at least one point; item: an active item of the character; mercenary: the skill of its mercenary, dead or alive; mercenaryItem: an item its mercenary wears and whose requirements it meets'
+      description: 'where an aura comes from: own: a skill that the character has at level 1 or more, by its points or by its items; item: an active item of the character; mercenary: the skill of its mercenary, dead or alive; mercenaryItem: an item its mercenary wears and whose requirements it meets'
       type: string
       enum: [own, item, mercenary, mercenaryItem]
     AuraOption:
