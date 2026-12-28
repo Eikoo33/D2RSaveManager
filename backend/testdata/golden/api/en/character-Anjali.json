@@ -7091,6 +7091,45 @@
             }
           ]
         ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 14,
+              "text": "14% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 14,
+                  "value": 14,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Claw Mastery",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 7,
+                      "value": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          []
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 263,
+              "name": "Weapon Block",
+              "level": 7,
+              "lines": [
+                "46% chance"
+              ]
+            }
+          ],
+          []
+        ],
         "defense": [
           {
             "base": 9,

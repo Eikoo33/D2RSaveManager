@@ -7086,22 +7086,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+20% Deadly Strike",
-              "value": 20,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Grief",
-                  "itemId": "044c2505",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
               "stat": "item_absorbfire_percent",
               "layer": 0,
               "text": "Fire Absorb +15%",
@@ -7558,6 +7542,67 @@
                   "pieces": null,
                   "value": 5
                 }
+              ]
+            }
+          ]
+        ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 35,
+              "text": "35% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 19,
+                  "value": 19,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Blade Mastery",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 19
+                    }
+                  ]
+                },
+                {
+                  "chance": 20,
+                  "value": 16,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Grief",
+                      "itemId": "044c2505",
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          []
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 148,
+              "name": "Increased Speed",
+              "level": 6,
+              "lines": [
+                "Run/Walk Speed: +30%"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 148,
+              "name": "Increased Speed",
+              "level": 8,
+              "lines": [
+                "Run/Walk Speed: +33%"
               ]
             }
           ]

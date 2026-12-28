@@ -2661,6 +2661,14 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 27,

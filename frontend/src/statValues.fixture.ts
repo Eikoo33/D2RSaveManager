@@ -4,6 +4,7 @@ import type {
   CharacterStats,
   DamageLine,
   DetailedValue,
+  PassiveChance,
   SourceLine,
   StatBreakdown,
   StatsWithSkills,
@@ -82,6 +83,32 @@ export const skillLine = (name: string, level: number, value: number): SourceLin
   value,
 })
 
+/** line of an item in the detail of a value; its name is its identifier too */
+export const itemLine = (name: string, value: number): SourceLine => ({
+  kind: 'item',
+  name,
+  pieces: null,
+  itemId: name,
+  value,
+})
+
+/** chances of the reference character Valhara, an Amazon: two rolls for the critical strike, one for the pierce */
+export const CRITICAL_STRIKE: PassiveChance = {
+  kind: 'criticalStrike',
+  value: 75,
+  text: '75% Chance of Critical Strike',
+  rolls: [
+    { chance: 63, value: 63, sources: [skillLine('Critical Strike', 15, 63)] },
+    { chance: 33, value: 12, sources: [itemLine('Highlord’s Wrath', 33)] },
+  ],
+}
+export const PIERCE: PassiveChance = {
+  kind: 'pierce',
+  value: 98,
+  text: '98% Chance to Pierce',
+  rolls: [{ chance: 98, value: 98, sources: [skillLine('Pierce', 8, 65), itemLine('Razortail', 33)] }],
+}
+
 /** values that the passive skills and the auras change, none here; `over` replaces the given fields */
 export const statsWithSkills = (over: Partial<StatsWithSkills> = {}): StatsWithSkills => ({
   stamina: null,
@@ -142,5 +169,7 @@ export const characterStats = (damage: CharacterStats['damage'] = [[], []]): Cha
   damage,
   advanced: [[], []],
   withSkills: [null, null],
+  passiveChances: [[], []],
+  passiveSkills: [[], []],
   skillButtons: [null, null],
 })

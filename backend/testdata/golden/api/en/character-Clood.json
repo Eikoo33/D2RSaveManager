@@ -2940,6 +2940,14 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 23,

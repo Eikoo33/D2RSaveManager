@@ -20,6 +20,8 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `backend/crates/d2r-app/src/scan/auras_dto.rs` | `AuraOption`, and the text of the origin of an aura. Made from the auras of `d2r_core::statistics::auras` for both weapon sets |
+| `backend/crates/d2r-app/src/scan/passive_chances_dto.rs` | `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. Made from `d2r_core::statistics::passive_chances` |
+| `backend/crates/d2r-app/src/scan/passive_skills_dto.rs` | `PassiveSkill`. Made from `d2r_core::statistics::passive_lines` |
 | `backend/crates/d2r-app/src/scan/skill_buttons_dto.rs` | `SkillButtons`, `UsableSkill`, `TreePlace`, `Buttons`, `SkillButton`, `SkillValues`, `SkillValuesKind`, `SkillHit`, `ConvertedPart`. Made from `usable_skills`, `button_choice`, `selected_skill` and `shapes` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/mercenary_skills_dto.rs` | `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill`. Made from `mercenary_skills` and `selected_skill` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
@@ -392,7 +394,8 @@ WaypointLine    { name: string, active: boolean[3] }
 
 ```ts
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
-                  equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][], defense: DetailedValue[],
+                  equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][],
+                  passiveChances: PassiveChance[][], passiveSkills: PassiveSkill[][], defense: DetailedValue[],
                   attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
                   withSkills: (StatsWithSkills | null)[], skillButtons: (SkillButtons | null)[],
                   twoWeapons?: (WeaponStats[] | null)[] }
@@ -403,7 +406,9 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `base` | the values of the save, without the items |
 | `equipped` | two values with the active items ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
-| `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. Both lists are empty when the save cannot be read. See `AdvancedStatLine` |
+| `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. The line `item_deadlystrike` is not there when `passiveChances` holds a `criticalStrike`. The line `item_pierce` is not there when it holds a `pierce`. Both lists are empty when the save cannot be read. See `AdvancedStatLine` |
+| `passiveChances` | the chances of critical strike and of pierce of the passive skills and of the items, parallel to `equipped`: one list per weapon set. Both lists are empty when the save cannot be read. See `PassiveChance` |
+| `passiveSkills` | what the passive skills give and no other field shows, parallel to `equipped`: one list of skills per weapon set. Both lists are empty when the save cannot be read. See `PassiveSkill` |
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison. The auras and the skills do not count. See `DamageLine` |
@@ -593,6 +598,39 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 - **Whole points.** The parts are whole numbers that add up to `value`. The points that the decimals make go to the parts with the largest decimals ([rule](../functional/business-rules.md#whole-points-of-the-parts)).
 
 ```ts
+PassiveChance   { kind: "criticalStrike" | "thrownCriticalStrike" | "pierce", value, text, rolls: ChanceRoll[] }
+ChanceRoll      { chance, value, sources: SourceLine[] }
+```
+
+A chance that a passive skill of a character gives, with what its items add to it ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). A mercenary has none. Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce). Computed by `d2r-core` `statistics::passive_chances`.
+
+| Field | Meaning |
+|---|---|
+| `kind` | what the chance is for: a critical strike, a critical strike with a thrown weapon, or a missile that passes through its target. The kinds are in this order. `criticalStrike` is there twice with two weapons of different masteries: the right hand, then the left hand. The two others are there once at most |
+| `value` | the whole chance, in percent, rounded down |
+| `text` | the text of the game for it, in the item language |
+| `rolls` | the successive rolls, at least one. The pierce has one |
+| `chance` | the chance of a roll alone, in percent, at most 100 |
+| `value` of a roll | what the roll adds to the whole chance. The values of the rolls add up to it. It can be 0 after a roll of 100 |
+| `sources` | the parts of `chance`, adding up to it: the skills, then the items, then the `cap` above 100 |
+
+```ts
+PassiveSkill    { skillId, name, level, lines: string[] }
+```
+
+A passive skill of a character, with what it gives that no other field shows ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). A mercenary has none. Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills). Computed by `d2r-core` `statistics::passive_lines`.
+
+| Field | Meaning |
+|---|---|
+| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it once |
+| `name` | the name of the skill, in the item language |
+| `level` | its level with the items of the weapon set, 1 or more |
+| `lines` | the texts of the game for what it gives, in the item language, such as "42% chance". There is at least one |
+
+- **Order.** The skills of the class come first, in the order of the save. Those that the items give come after.
+- **Skill without a line.** A skill that gives nothing with a weapon set is not in its list.
+
+```ts
 DetailedValue   { base, withItems, sources: SourceLine[] }
 ```
 
@@ -666,7 +704,7 @@ One part of a value.
 | `percent` | the percent bonuses of life / mana, or of an attack rating |
 | `dexterity` | what the dexterity of the items adds to the defense and to the attack rating, in a `DetailedValue` or in a `withSkills` |
 | `penalty` | the penalty of the difficulty |
-| `cap` | the bound of a resistance: its maximum, or -100 |
+| `cap` | the bound of a resistance: its maximum, or -100. Also the bound of the chance of a roll: 100 |
 
 | Field | Meaning |
 |---|---|
@@ -689,7 +727,7 @@ Order of the lines:
 8. penalty;
 9. cap.
 
-A part at 0 is left out. The parts are whole numbers that add up to the value ([rule](../functional/business-rules.md#whole-points-of-the-parts)).
+A part at 0 is left out. The parts are whole numbers that add up to the value ([rule](../functional/business-rules.md#whole-points-of-the-parts)). In a `ChanceRoll`, the lines `skill` come before the items.
 
 ```ts
 DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,

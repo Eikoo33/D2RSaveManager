@@ -196,7 +196,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
+      src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
                               button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
@@ -581,6 +581,7 @@ The pure domain.
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
 | `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
 | `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
@@ -637,16 +638,18 @@ Embedded tables of `donnees/`:
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
 | `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
 | `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
 | `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
 | `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
 
 #### skill_effects and skill_formulas
 
-Four modules read and calculate what a skill does:
+Five modules read and calculate what a skill does:
 
 - `skill_effects` reads the columns of a skill.
 - `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill).
 - `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
+- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
 - `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
 
 These submodules of `statistics` use them:
@@ -654,6 +657,7 @@ These submodules of `statistics` use them:
 | Submodule | Modules it uses | For |
 |---|---|---|
 | `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
+| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
 | `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
 | `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
 | `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
@@ -1064,6 +1068,10 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. Only `attacker` calls it.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+
+**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+
+**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
@@ -1524,6 +1532,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
+| `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
@@ -2440,7 +2450,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `DuplicateMark` | `common/item-list/` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | `common/item-move/` | carry-limit warnings, CharacterDetail and OwnerPanel |
 | Statistics and skills of the wearer tabs | `StatsPanel` | `character-sheet/statistics/` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer, one text per line. They are the lines of the Advanced Stats screen of the game and those that the application adds. The lines that the skills change or add come last |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer, one text per line. They are the lines of the Advanced Stats screen of the game and those that the application adds. The lines that the skills change or add come next. The passive skills of a character whose effect no other value shows come last |
 | Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats, MercenaryCard and SelectedSkillCard |
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |

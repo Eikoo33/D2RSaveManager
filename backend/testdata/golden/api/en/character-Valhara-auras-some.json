@@ -6100,22 +6100,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% Deadly Strike",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_slow",
               "layer": 0,
               "text": "Slows Target by 33%",
@@ -6160,22 +6144,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -6651,22 +6619,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% Deadly Strike",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_aura",
               "layer": 122,
               "text": "Level 1 Fanaticism Aura When Equipped",
@@ -6695,22 +6647,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -6831,6 +6767,190 @@
                   "pieces": null,
                   "value": -9
                 }
+              ]
+            }
+          ]
+        ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
               ]
             }
           ]

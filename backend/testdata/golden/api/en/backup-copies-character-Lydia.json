@@ -4216,22 +4216,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% Deadly Strike",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Cold Absorb +20%",
@@ -4260,22 +4244,6 @@
                   "itemId": "/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4442,22 +4410,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% Deadly Strike",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Cold Absorb +20%",
@@ -4486,22 +4438,6 @@
                   "itemId": "/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4535,6 +4471,190 @@
                   "pieces": null,
                   "value": 10
                 }
+              ]
+            }
+          ]
+        ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 2,
+              "lines": [
+                "31% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 2,
+              "lines": [
+                "31% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 2,
+              "lines": [
+                "24% chance"
               ]
             }
           ]

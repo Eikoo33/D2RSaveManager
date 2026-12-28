@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { api, API_ERROR_CODES, ApiError, EXPORT_FORMATS, instantMs } from './api'
-import type { ApiInstant, ExportFormat, Status } from './api'
+import type { ApiInstant, ChanceRoll, ExportFormat, PassiveChance, Status } from './api'
 import { store } from './store'
 // the contract of the API, read as text (Vite resolves the path from this file)
 import contract from '../../doc/technical/openapi.yaml?raw'
@@ -500,14 +500,40 @@ describe('dates of the backend', { tags: ['unit'] }, () => {
  * each code is a line `        - CODE` of its enum, the block ends at the next line indented by 4 spaces at most
  */
 function contractErrorCodes(): string[] {
-  const lines = contract.split(/\r?\n/)
-  const start = lines.indexOf('    ErrorCode:')
-  expect(start, 'ErrorCode schema not found in openapi.yaml').toBeGreaterThanOrEqual(0)
-  const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
-  const codes = lines.slice(start + 1, end).flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
+  const codes = contractSchema('ErrorCode').flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
   expect(codes, 'no code in the ErrorCode schema of openapi.yaml').not.toHaveLength(0)
   return codes
 }
+
+/** lines of a schema of the contract, from its name to the next schema */
+function contractSchema(name: string): string[] {
+  const lines = contract.split(/\r?\n/)
+  const start = lines.indexOf(`    ${name}:`)
+  expect(start, `${name} schema not found in openapi.yaml`).toBeGreaterThanOrEqual(0)
+  const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
+  return lines.slice(start + 1, end)
+}
+/** names of the bracketed list that follows `key`, in a schema */
+const contractNames = (schema: string, key: string) =>
+  contractSchema(schema)
+    .flatMap((line) => new RegExp(`^ +${key}: \\[(.+)\\]$`).exec(line)?.[1].split(', ') ?? [])
+    .sort()
+
+describe('chances of the passive skills', { tags: ['integration'] }, () => {
+  it('the front end knows exactly the fields and the kinds of the contract openapi.yaml', () => {
+    // vue-tsc checks that these lists hold every field and every kind of the types
+    const chance: Record<keyof PassiveChance, true> = { kind: true, value: true, text: true, rolls: true }
+    const roll: Record<keyof ChanceRoll, true> = { chance: true, value: true, sources: true }
+    const kinds: Record<PassiveChance['kind'], true> = {
+      criticalStrike: true,
+      thrownCriticalStrike: true,
+      pierce: true,
+    }
+    expect(Object.keys(chance).sort()).toEqual(contractNames('PassiveChance', 'required'))
+    expect(Object.keys(roll).sort()).toEqual(contractNames('ChanceRoll', 'required'))
+    expect(Object.keys(kinds).sort()).toEqual(contractNames('PassiveChance', 'enum'))
+  })
+})
 
 describe('error codes', { tags: ['integration'] }, () => {
   it('the front end knows exactly the codes of the contract openapi.yaml', () => {
