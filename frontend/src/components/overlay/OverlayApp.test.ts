@@ -607,7 +607,7 @@ describe('language and opacity', () => {
     expect(opacity()).toBe('0.2')
   })
 
-  it.each(['#/band', '#/card/a/copy/1', '#/card/a/copy/1/with/worn:2', '#/copies/a'])(
+  it.each(['#/band', '#/card/a/copy/1', '#/card/a/copy/1/with/better:2', '#/copies/a'])(
     'draws %s at the opacity that its window orders, then at the one saved',
     async (hash) => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
