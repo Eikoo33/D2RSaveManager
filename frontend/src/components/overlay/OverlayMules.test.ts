@@ -93,7 +93,7 @@ beforeEach(() => {
   } as Status
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
-  Object.assign(overlayPanelView, { tab: 'search', size: '2×3' })
+  Object.assign(overlayPanelView, { tab: 'search', mulesPart: 'room', size: '2×3' })
   sheets = { '/MuleOne': ONE_LEFT, '/MuleNone': NARROW, 'Old/MuleTwo': TWO_LEFT }
   vi.spyOn(api, 'characters').mockResolvedValue([
     character('Eikar'),

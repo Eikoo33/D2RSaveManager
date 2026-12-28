@@ -3,6 +3,8 @@ import { sizeText } from './freeSpace'
 
 /** view of the panel of the overlay that has a tab */
 export type OverlayTab = 'search' | 'mules' | 'lists'
+/** part of the view Mules */
+export type MulesPart = 'room' | 'spare'
 /** part of the view Lists */
 export type ListsPart = 'favourites' | 'buffer'
 
@@ -12,6 +14,7 @@ export type ListsPart = 'favourites' | 'buffer'
  */
 export const overlayPanelView = reactive({
   tab: 'search' as OverlayTab,
+  mulesPart: 'room' as MulesPart,
   /** size of an item whose room is looked for on the mules (`sizeText`): the last one chosen */
   size: sizeText(2, 3),
   part: 'favourites' as ListsPart,
@@ -20,6 +23,9 @@ export const overlayPanelView = reactive({
 })
 
 /** opens the free room of the mules, for this size when it is given, otherwise for the last one */
-export const showRoom = (size = overlayPanelView.size) => void Object.assign(overlayPanelView, { tab: 'mules', size })
+export const showRoom = (size = overlayPanelView.size) =>
+  void Object.assign(overlayPanelView, { tab: 'mules', mulesPart: 'room', size })
+/** opens the spare copies */
+export const showSpare = () => void Object.assign(overlayPanelView, { tab: 'mules', mulesPart: 'spare' })
 /** opens a part of the view Lists */
 export const showLists = (part: ListsPart) => void Object.assign(overlayPanelView, { tab: 'lists', part })

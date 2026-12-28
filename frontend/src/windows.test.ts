@@ -7,6 +7,7 @@ import BackupView from './components/backups/BackupView.vue'
 import CharactersView from './components/characters/CharactersView.vue'
 import CollectionView from './components/collection/CollectionView.vue'
 import FavouritesView from './components/transfer/favourites/FavouritesView.vue'
+import SpareView from './components/transfer/spare/SpareView.vue'
 import ItemsView from './components/items/ItemsView.vue'
 import MoveView from './components/transfer/move/MoveView.vue'
 import ScansView from './components/scans/ScansView.vue'
@@ -119,6 +120,13 @@ describe('windows of the tabs', () => {
     ])
   })
 
+  it('frames the two lists of the spare copies, not the card of an item', () => {
+    expect(windows(show(SpareView))).toEqual([
+      ['better-column', 'Better than what is worn'],
+      ['spare-column', 'Spare copies'],
+    ])
+  })
+
   // class `side`: worn metal instead of stone (textures.css)
   it('marks the side windows: the places, the lists, the search, and what is around the wall of the Collection', () => {
     const sides = (view: Component) => {
@@ -131,11 +139,11 @@ describe('windows of the tabs', () => {
     expect(sides(ItemsView)).toEqual(['filters-window'])
     expect(sides(CollectionView)).toEqual(['collections', 'statistics'])
     expect(sides(FavouritesView)).toEqual(['lists-column', 'add-items'])
-    for (const view of [BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
+    for (const view of [BackupView, ScansView, MoveView, SpareView]) expect(sides(view)).toEqual([])
   })
 
   it('never puts a window inside a window', async () => {
-    for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView, FavouritesView]) {
+    for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView, FavouritesView, SpareView]) {
       const w = show(view)
       expect(w.find('.window .window').exists()).toBe(false)
       w.unmount()

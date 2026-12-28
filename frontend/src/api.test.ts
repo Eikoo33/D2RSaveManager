@@ -104,6 +104,7 @@ describe('errors', { tags: ['unit'] }, () => {
 describe('routes', { tags: ['unit'] }, () => {
   it.each([
     ['status', () => api.status(), 'GET', '/api/status', undefined],
+    ['spare', () => api.spare(), 'GET', '/api/spare', undefined],
     ['rescan', () => api.rescan(), 'POST', '/api/rescan', undefined],
     ['settings', () => api.settings(), 'GET', '/api/settings', undefined],
     ['saveSettings', () => api.saveSettings({ muleRegex: '^M' }), 'PUT', '/api/settings', { muleRegex: '^M' }],

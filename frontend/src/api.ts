@@ -490,6 +490,16 @@ export interface ItemRecord {
   duplicateId: boolean
 }
 
+/** copies that can be given away, and stored copies better than a worn one (`GET /api/spare`) */
+export interface SpareItems {
+  /** a worn copy has one row for each stored copy that no other one beats */
+  better: { worn: ItemRecord; stored: ItemRecord }[]
+  /** `kept`: the kept copy that makes `copy` spare; `cells`: the cells that `copy` takes */
+  spare: { copy: ItemRecord; kept: ItemRecord; cells: number }[]
+  /** cells that all the spare copies take */
+  cells: number
+}
+
 /** sheet of a character (`GET /api/character`) */
 export interface CharacterDetail {
   character: CharacterInfo
@@ -1767,6 +1777,8 @@ export type ExportFormat = (typeof EXPORT_FORMATS)[number]
 
 export const api = {
   status: () => request<Status>('GET', '/api/status'),
+  /** spare copies of the uniques, set items and runewords, and stored copies better than a worn one */
+  spare: () => request<SpareItems>('GET', '/api/spare'),
   rescan: () => request<Status>('POST', '/api/rescan'),
   settings: () => request<Settings>('GET', '/api/settings'),
   saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),

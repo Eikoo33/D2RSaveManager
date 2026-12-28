@@ -2,7 +2,7 @@ import { reactive, type Reactive } from 'vue'
 import { api, type BackupOverview, type Status } from './api'
 import { ITEM_SIZES, sizeText } from './freeSpace'
 import { type Key, t } from './i18n'
-import { showLists, showRoom } from './overlayPanelView'
+import { showLists, showRoom, showSpare } from './overlayPanelView'
 import { sendToShell } from './overlayShell'
 import { changed } from './store'
 
@@ -74,7 +74,7 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/run', label: 'overlay.command.run' },
   { name: '/backup', label: 'overlay.command.backup', run: () => void ask(overlayBackup, api.runBackup) },
   { name: '/room', label: 'overlay.command.room', run: room },
-  { name: '/spare', label: 'overlay.command.spare' },
+  { name: '/spare', label: 'overlay.command.spare', run: showSpare },
   { name: '/cube', label: 'overlay.command.cube' },
   { name: '/goals', label: 'overlay.command.goals' },
   { name: '/char', label: 'overlay.command.char' },

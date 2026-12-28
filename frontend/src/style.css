@@ -698,10 +698,10 @@ input::placeholder {
 :is(.tile-grid > li, .item-frame):hover {
   background: var(--panel-3);
 }
-/* the frame of the image never leaves its tile, nor its row in the open list of Transfer › Favourites: this limit wins
-   over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
+/* the frame of the image never leaves its tile, nor its row in Transfer › Favourites (open list) and
+   Transfer › Spare copies: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
    no height to refer to */
-#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon {
+#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon {
   width: 40px;
   height: 40px;
   max-height: 60px;
@@ -1101,7 +1101,7 @@ kbd {
 /* row of the item shown: gold highlight, a gold bar on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight. The bar starts at the edge of the row, under its border: a gold border
    (open list of Transfer › Favourites) draws its first pixel and adds nothing to it */
-#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown) {
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));
