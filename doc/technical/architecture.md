@@ -196,7 +196,8 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, selected_skill, spell_damage, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
+                              button_choice, selected_skill, shapes, spell_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -482,7 +483,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
-| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | nothing yet |
+| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | `button_choice` of `d2r-core` |
 
 Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
@@ -573,6 +574,7 @@ The pure domain.
 | `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
 | `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -625,6 +627,7 @@ Embedded tables of `donnees/`:
 | `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
 | `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
 | `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
+| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
 
 #### skill_effects and skill_formulas
 
@@ -1036,9 +1039,10 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both.
+- `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
+- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
@@ -1062,11 +1066,25 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character with a skill selected:
 
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::character_selected_skill_in_shape` does the same in a chosen shape of a Druid.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
 - `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 
 It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `d2r-app` does not call it yet. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
+
+**Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
+
+- `shapes::possible_shapes(kind, character, WeaponSet, skill_id)` gives the shapes in which a character can use a skill.
+- `shapes::shape_bonuses` gives what the shape adds. Only `selected_skill` calls it.
+
+**Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
+
+- `usable_skills::usable_skills(kind, character, WeaponSet)` gives the skills that a character can put on a button, `UsableSkill`. It reads the levels of `skills` and the columns of `skill_buttons`.
+- `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set, from those that the user asks for and those of the save.
+- `ChosenButtons::own_aura(usable)` gives the aura of the character for this weapon set.
+
+`d2r-app` does not call them yet. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
 
 **Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. Only `selected_skill` uses it:
 

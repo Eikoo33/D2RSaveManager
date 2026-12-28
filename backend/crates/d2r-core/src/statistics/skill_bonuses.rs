@@ -45,7 +45,8 @@ impl SkillBonuses {
         let tables = CodecTables::game(kind);
         let skills = SkillsAndClasses::game(kind);
         let levels = character_skills(kind, skills, character, weapon_set);
-        let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
+        let available = available_auras(kind, character, weapon_set);
+        let auras = aura_bonuses(&available, choice, weapon_set);
         let mut passives = passive_bonuses(tables, skills, &levels);
         passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
         SkillBonuses {

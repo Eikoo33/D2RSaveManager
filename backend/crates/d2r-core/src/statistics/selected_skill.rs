@@ -4,8 +4,9 @@
 use d2r_save::character::Character;
 
 use super::attack::character_rating;
-use super::auras::{AuraChoice, character_level, sheet_totals};
+use super::auras::{AuraChoice, character_level};
 use super::damage::{Damage, DamageKind, Weapon, held_weapons, weapon_damage};
+use super::shapes::{Shape, shape_bonuses};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
@@ -109,6 +110,20 @@ pub fn character_selected_skill(
     choice: &AuraChoice,
     skill_id: i32,
 ) -> Option<SelectedSkill> {
+    character_selected_skill_in_shape(kind, character, weapon_set, choice, skill_id, None)
+}
+
+/// [`character_selected_skill`] in the shape `shape`, for a skill of a Druid that it can use in
+/// several shapes ([`possible_shapes`](super::shapes::possible_shapes)). Without a shape, or with
+/// one that is not possible, the values are those of the first possible shape.
+pub fn character_selected_skill_in_shape(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+    shape: Option<Shape>,
+) -> Option<SelectedSkill> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
     let screen = skills.skill_screen(skill_id)?;
@@ -135,7 +150,7 @@ pub fn character_selected_skill(
             .filter(|damages| !damages.is_empty())
             .map(SelectedSkill::Spell);
     }
-    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states)?;
+    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
     let numbers = &skills.skill_effects(skill_id)?.numbers;
     let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
     // an empty formula adds nothing
@@ -309,40 +324,6 @@ fn used_weapons(
             (!used.is_empty()).then_some(used)
         }
     }
-}
-
-/// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
-/// skill: nothing for a skill without a shape. `None` when the character does not have the skill
-/// that gives this shape, or when several shapes are possible: the values depend on the shape.
-fn shape_bonuses(
-    tables: &CodecTables,
-    skills: &SkillsAndClasses,
-    levels: &CharacterSkills,
-    states: &[String],
-) -> Option<Vec<(Source, StatTotals)>> {
-    if states.is_empty() {
-        return Some(Vec::new());
-    }
-    let learned = levels.class.iter().chain(&levels.items);
-    let mut shapes = learned.filter_map(|skill| {
-        let effects = skills
-            .skill_effects(skill.skill_id)
-            .filter(|effects| states.contains(&effects.aura_state))
-            .filter(|_| skill.level.with_items > 0)?;
-        Some((skill, effects))
-    });
-    let (skill, effects) = shapes.next()?;
-    if shapes.next().is_some() {
-        return None;
-    }
-    let level_of_another = |name: &str| character_level(skills, levels, name);
-    let lines = effects.aura_stats.iter();
-    let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of_another);
-    let source = Source::Skill {
-        skill_id: skill.skill_id,
-        level: skill.level.with_items,
-    };
-    Some(vec![(source, totals)])
 }
 
 /// The level of the skill `skill_id` among `levels`, those of a character: `None` for a skill that
@@ -783,13 +764,10 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_skill_of_a_shape_has_no_value_without_the_shape_or_with_two_possible_shapes() {
-        let points = [("Fury", 5), ("Hunger", 5), ("Wearbear", 1)];
+    fn a_skill_of_a_shape_has_no_value_without_the_shape() {
+        let points = [("Fury", 5), ("Wearbear", 1)];
         let druid = character(DRUID, &points, vec![axe(RIGHT)]);
         assert_eq!(selected(&druid, "Fury"), None);
-        let points = [("Hunger", 5), ("Wearwolf", 1), ("Wearbear", 1)];
-        let druid = character(DRUID, &points, vec![axe(RIGHT)]);
-        assert_eq!(selected(&druid, "Hunger"), None);
     }
 
     #[tag(unit)]
@@ -1038,32 +1016,6 @@ mod tests {
         let with_two = necromancer(vec![knife(RIGHT), ring]);
         assert_eq!(with_kinds(&with_two, "Poison Dagger"), (rating, None));
         assert!(rating.is_some());
-    }
-
-    /// Fire Claws, level 5: 50 + 4 × 15 = 110 %, and 32 + 4 × 16 = 96 and 48 + 4 × 17 = 116 of
-    /// fire. Wearwolf, level 4, gives 95 % of attack rating and Wearbear, level 3, 85 % of damage.
-    #[tag(unit)]
-    #[test]
-    fn a_skill_of_two_shapes_has_the_values_of_the_only_one_that_is_possible() {
-        let druid = |shapes: &[(&str, u8)]| {
-            let points = [&[("Fire Claws", 3)], shapes].concat();
-            character(DRUID, &points, vec![axe(RIGHT)])
-        };
-        let fire = (DamageKind::Fire, 96, 116);
-        assert_eq!(
-            with_kinds(&druid(&[("Wearwolf", 2)]), "Fire Claws"),
-            (
-                Some(1433),
-                Some(vec![(DamageKind::Physical, 40, 200), fire])
-            )
-        );
-        assert_eq!(
-            with_kinds(&druid(&[("Wearbear", 1)]), "Fire Claws"),
-            (Some(987), Some(vec![(DamageKind::Physical, 57, 285), fire]))
-        );
-        let both = [("Wearwolf", 2), ("Wearbear", 1)];
-        assert_eq!(selected(&druid(&both), "Fire Claws"), None);
-        assert_eq!(selected(&druid(&[]), "Fire Claws"), None);
     }
 
     /// Blade Sentinel and Blade Shield keep 96 / 128 of the damage of the weapon.

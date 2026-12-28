@@ -100,8 +100,10 @@ pub struct AvailableAura {
 /// its mercenary: [`AuraOrigin::Own`] is always the character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AuraChoice {
-    /// The aura of the character itself: it has one active at a time.
-    pub own: Option<i32>,
+    /// The aura of the character itself with its weapon set I, then with its weapon set II: it
+    /// has one active at a time, that of one of its two skill buttons
+    /// ([`own_aura`](super::button_choice::ChosenButtons::own_aura)).
+    pub own: [Option<i32>; 2],
     /// The auras of the other origins, by origin and skill.
     pub others: BTreeSet<(AuraOrigin, i32)>,
 }
@@ -114,7 +116,7 @@ impl AuraChoice {
             .iter()
             .filter(|aura| aura.origin != AuraOrigin::Own);
         AuraChoice {
-            own: None,
+            own: [None; 2],
             others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
         }
     }
@@ -199,14 +201,20 @@ fn auras_on(
     auras
 }
 
-/// The auras of `available` that `choice` switches on, in their order. The same aura from two
+/// The auras of `available` that `choice` switches on with `weapon_set`, in their order. The same aura from two
 /// origins acts once, at its highest level; at the same level, the first one is kept.
 pub fn active_auras<'a>(
     available: &'a [AvailableAura],
     choice: &AuraChoice,
+    weapon_set: WeaponSet,
 ) -> Vec<&'a AvailableAura> {
+    let [first, second] = choice.own;
+    let own = match weapon_set {
+        WeaponSet::First => first,
+        WeaponSet::Second => second,
+    };
     let is_chosen = |aura: &AvailableAura| match aura.origin {
-        AuraOrigin::Own => choice.own == Some(aura.skill_id),
+        AuraOrigin::Own => own == Some(aura.skill_id),
         origin => choice.others.contains(&(origin, aura.skill_id)),
     };
     let mut active: Vec<&AvailableAura> = Vec::new();
@@ -223,12 +231,14 @@ pub fn active_auras<'a>(
     active
 }
 
-/// What the auras of `available` that `choice` switches on give, a source per aura.
+/// What the auras of `available` that `choice` switches on with `weapon_set` give, a source per
+/// aura.
 pub(super) fn aura_bonuses(
     available: &[AvailableAura],
     choice: &AuraChoice,
+    weapon_set: WeaponSet,
 ) -> Vec<(Source, StatTotals)> {
-    active_auras(available, choice)
+    active_auras(available, choice, weapon_set)
         .into_iter()
         .map(|aura| {
             let source = Source::Aura {
@@ -1012,10 +1022,10 @@ mod tests {
         ];
         let active = |own, others: &[(AuraOrigin, i32)]| {
             let choice = AuraChoice {
-                own,
+                own: [own, None],
                 others: others.iter().copied().collect(),
             };
-            active_auras(&auras, &choice)
+            active_auras(&auras, &choice, WeaponSet::First)
                 .iter()
                 .map(|aura| (aura.origin, aura.skill_id))
                 .collect::<Vec<_>>()
@@ -1035,6 +1045,26 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn each_weapon_set_has_its_own_aura_of_the_character_and_the_same_other_auras() {
+        let auras = [
+            made(MIGHT, Own, 1, 40),
+            made(CONCENTRATION, Own, 1, 60),
+            made(FANATICISM, Item, 1, 50),
+        ];
+        let choice = AuraChoice {
+            own: [Some(CONCENTRATION), Some(MIGHT)],
+            others: [(Item, FANATICISM)].into(),
+        };
+        let active = |weapon_set| {
+            let active = active_auras(&auras, &choice, weapon_set);
+            active.iter().map(|aura| aura.skill_id).collect::<Vec<_>>()
+        };
+        assert_eq!(active(WeaponSet::First), [CONCENTRATION, FANATICISM]);
+        assert_eq!(active(WeaponSet::Second), [MIGHT, FANATICISM]);
+    }
+
+    #[tag(unit)]
+    #[test]
     fn by_default_every_aura_is_active_but_those_of_the_character_itself() {
         let auras = [
             made(MIGHT, Own, 1, 40),
@@ -1043,7 +1073,7 @@ mod tests {
             made(THORNS, MercenaryItem, 1, 1),
         ];
         let choice = AuraChoice {
-            own: None,
+            own: [None; 2],
             others: [
                 (Item, FANATICISM),
                 (Mercenary, MIGHT),
@@ -1065,10 +1095,10 @@ mod tests {
                 made(MIGHT, MercenaryItem, levels[2], 0),
             ];
             let choice = AuraChoice {
-                own: Some(MIGHT),
+                own: [None, Some(MIGHT)],
                 others: [(Mercenary, MIGHT), (MercenaryItem, MIGHT)].into(),
             };
-            active_auras(&auras, &choice)
+            active_auras(&auras, &choice, WeaponSet::Second)
                 .iter()
                 .map(|aura| (aura.origin, aura.level.with_items))
                 .collect::<Vec<_>>()

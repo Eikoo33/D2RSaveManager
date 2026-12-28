@@ -4479,6 +4479,86 @@ The column `Skill` names a skill for some missiles. The damage then comes from t
 
 A few missiles have both a skill and a damage of their own. Example: `abyssexplode` names Abyss and has 10 to 15 at level 1. Which one the game uses is to check.
 
+### Skills of the two buttons
+
+The game has two skill buttons, the left one and the right one. Each weapon set has its own two skills. The save holds these four skills. They are the skills selected by default. The user can ask for another skill on a button.
+
+#### Skills that a character can use
+
+These skills can go on a button with a weapon set:
+
+| Skill | Condition | Level |
+|---|---|---|
+| Attack | none. Every character has it | none |
+| Throw | a weapon to throw in the right hand, or as the only weapon | none |
+| Left Hand Throw | a weapon to throw in the left hand | none |
+| a skill of the class | its [level with the items](#level-of-a-skill-of-the-class) is 1 or more | points and level with the items |
+| a [skill from an item](#skills-from-items-outside-the-class) | its level is 1 or more | level with the items, no point |
+
+- **Order.** The list follows the order of this table. The skills of the class keep the order of the save. The skills from items are sorted by identifier.
+- **Passive skills.** They are not in the list. No button accepts them.
+- **Item auras.** The [aura of an item](#item-auras) is not in the list. It acts without a button.
+- **Skill that needs another weapon.** It stays in the list. It then [cannot be used](#weapon-of-a-selected-skill). Example: Strafe without a bow. The game keeps such a skill on its button. This is to check.
+- **Left out.** The skills with charges, Unsummon, and the scrolls and tomes are not in the list. This is a choice of the application.
+- **Skill of no class.** A skill that an item gives can belong to no class. It is in the list too. Example: the town portal that an item gives as a skill (`Townportal O Skill`), on the right button only.
+
+The conditions of Throw and of Left Hand Throw are deduced from the [weapon that they ask for](#weapon-of-a-selected-skill). They are to check in the game.
+
+#### Buttons that accept a skill
+
+Two columns of `skills.txt` tell which buttons accept a skill. `leftskill` is 1 when the left button accepts it. `rightskill` is 1 when the right button accepts it. The meaning is deduced from the names and the values of the columns. It is to check in the game.
+
+| Skills | Left button | Right button |
+|---|---|---|
+| Attack, Throw, Left Hand Throw, most attacks and missiles. Examples: Zeal, Blessed Hammer, Fire Ball | yes | yes |
+| auras, curses, war cries, most summons, some spells. Examples: Concentration, Teleport, Holy Shield | no | yes |
+| passive skills | no | no |
+
+- The two kinds of game give the same buttons to the same skills.
+- Every active skill of a class goes on the right button.
+- An aura never goes on the left button. So a character has at most one aura on its buttons with a weapon set.
+
+#### Skill that a button holds
+
+The application chooses the skill of each button by itself, for each weapon set:
+
+```mermaid
+flowchart TD
+    A["A button of a weapon set"] --> B{"Did the user ask for a skill?"}
+    B -->|yes| C{"Can the character use it<br/>on this button?"}
+    C -->|yes| D["The skill asked"]
+    C -->|no| E{"Can the character use the skill<br/>of the save on this button?"}
+    B -->|no| E
+    E -->|yes| F["The skill of the save"]
+    E -->|no| G["Attack"]
+```
+
+- An unknown skill counts as a skill that the character cannot use.
+- The save can hold a skill that the character does not have any more. Example: the Teleport of an item that it has put away. The button then holds Attack.
+- An aura asked on the left button is refused. The button keeps the skill of the save.
+- These rules are a choice of the application.
+
+#### Aura of the buttons
+
+The aura that the right button holds is the active aura of the character itself. It acts with this weapon set only. It changes every value with the skills of this weapon set: the statistics, the values of each weapon, those of a selected skill, and those of the mercenary.
+
+The character sheet does not use the buttons yet. It offers [one aura for both weapon sets](#auras-counted-by-default).
+
+The other auras do not depend on the buttons. The user [switches them on and off](#auras-counted-by-default).
+
+An aura without an invested point can go on the button. It gives nothing: it [is not an aura of the character](#where-the-auras-come-from) for the application. Example: a scepter gives Concentration to a Paladin who has no point in it. What the game does is to check.
+
+#### Examples of the buttons
+
+| Character | Weapon set I: left, right | Weapon set II: left, right | Active aura |
+|---|---|---|---|
+| Baltazar | Blessed Hammer, Concentration | Attack, Attack | Concentration with the weapon set I only |
+| Clood | Fist of the Heavens, Holy Shield | the same | none |
+| Picsou | Berserk, Battle Command | the same | none |
+| Ilda | Chain Lightning, Telekinesis | the same | none |
+
+Baltazar has two values of Blessed Hammer: 4658–4730 with the weapon set I, and 1709–1735 with the weapon set II. They are to check in the game.
+
 ### Values of a selected skill
 
 The application calculates what the character screen shows for a selected skill. There are two families of skills:
@@ -4648,8 +4728,11 @@ Feral Rage and Fury ask for the shape of the werewolf. Maul asks for the shape o
 
 - The shape has its own line in the detail.
 - A character without the skill of the shape has no value for these skills.
-- Fire Claws has a value when the character has one of the two shapes only. With both shapes, the values depend on the shape. The save does not tell which one is used. So the skill has no value.
-- Fire Claws asks for Feral Rage and Maul, and these two ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes, and no value.
+- A shape is possible for a skill when the skill accepts it and the character has the skill of this shape.
+- Fire Claws asks for Feral Rage and Maul, and these two ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes.
+- The values depend on the shape. The save does not tell which one is used. So the user chooses the shape.
+- Without a choice, the shape is the werewolf when both are possible. This is a choice of the application.
+- When a single shape is possible, the skill has the values of this shape. The choice of the user does not count.
 - Maul has the value without a charge. Each charge adds damage in the game. The application does not count it.
 - These rules are to check.
 
@@ -4659,7 +4742,6 @@ Feral Rage and Fury ask for the shape of the werewolf. Maul asks for the shape o
 |---|---|---|
 | Multiple Shot, Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`). It is not known whether this part applies to the total, to the percents or to the elemental damages |
 | Poison Dagger, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
-| Fire Claws, with both shapes | everything | [the shape](#skills-of-a-shape) is not known |
 | Enhanced Entropy | everything | it is a passive skill. It has the calculation 5 and no damage in the table |
 | Left Hand Swing | everything | its `descdam` is empty |
 | a throwing potion | the damage | its damage is the one of its explosion |
@@ -5029,6 +5111,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 
 - Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
 - The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
+- The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
 - An aura without an invested point is not an aura of the character. This holds even when an item raises it, or gives it as a skill. Only the points and the [auras of the items](#item-auras) count. This is a choice of the application.
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
@@ -5193,7 +5276,7 @@ So his maximum is 85, as in the computation: 75 + 10.
 
 #### Several auras
 
-- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
+- A character has one aura of its own active at a time. It can be another one with each weapon set. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
 - An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
@@ -5213,7 +5296,8 @@ A choice of auras tells which auras are switched on. The application starts from
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
-- The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
+- The auras of the items and of the mercenary have the same choice for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
+- The character sheet offers one aura of the character itself. It counts with both weapon sets.
 - This default choice is a choice of the application.
 - The default choice gives the values outside town. [In town](#auras-in-town), the game counts fewer auras.
 - Another choice replaces the default one. Only the auras of this choice then count.

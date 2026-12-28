@@ -89,7 +89,10 @@ pub(crate) fn choice_of(options: &[AuraOption], keys: &str) -> AuraChoice {
             continue;
         }
         if option.origin == AuraOrigin::Own {
-            choice.own.get_or_insert(option.skill_id);
+            // the same one with the two weapon sets
+            for own in &mut choice.own {
+                own.get_or_insert(option.skill_id);
+            }
         } else {
             choice.others.insert((option.origin, option.skill_id));
         }
@@ -187,18 +190,21 @@ mod tests {
             let AuraChoice { own, others } = choice_of(&options, keys);
             (own, others.into_iter().collect::<Vec<_>>())
         };
-        assert_eq!(chosen(""), (None, vec![]));
+        assert_eq!(chosen(""), ([None; 2], vec![]));
         assert_eq!(
             chosen("item:122,mercenaryItem:120,own:113"),
             (
-                Some(113),
+                [Some(113); 2],
                 vec![(AuraOrigin::Item, 122), (AuraOrigin::MercenaryItem, 120)]
             )
         );
         // an aura it does not have, a wrong origin, a text that is not a key
         let ignored = "own:122,item:98,mercenary:98,mercenary,:98,item:+122, item:122";
-        assert_eq!(chosen(ignored), (None, vec![(AuraOrigin::Mercenary, 98)]));
-        assert_eq!(chosen("own:113,own:98"), (Some(98), vec![]));
+        assert_eq!(
+            chosen(ignored),
+            ([None; 2], vec![(AuraOrigin::Mercenary, 98)])
+        );
+        assert_eq!(chosen("own:113,own:98"), ([Some(98); 2], vec![]));
     }
 
     /// The JSON of `options`.

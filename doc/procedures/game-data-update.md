@@ -151,6 +151,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
   - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the damages and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - `d2r-core` `skill_screen.rs` (reads the columns of `skilldesc.txt` that tell how the game shows a skill);
   - `d2r-core` `skill_use.rs` (reads the columns of `skills.txt` that tell how a skill uses the weapons);
+  - `d2r-core` `skill_buttons.rs` (reads the columns of `skills.txt` that tell which skill buttons accept a skill);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
 - **Front / back interface**: `class` values, Skills tab DTOs, golden files.
@@ -340,6 +341,7 @@ What differs between the two sets on the columns read:
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
    - The tests of `skill_effects.rs` and `skill_screen.rs` show a new column, a new formula and a changed value.
    - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs` show a changed damage. Run them too when `skilldesc.txt` changed.
+   - The tests of `skill_buttons.rs` show a skill that goes on another button.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 6. When `missiles.txt` or `skilldesc.txt` changed, run the tests of `missiles.rs`. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
@@ -527,7 +529,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `properties.txt` | `properties.rs` | `code`, `func1…7`, `stat1…7`, `val1…7` (`set1…7` kept, not used) | `code` | converted from d2data, 29 columns |
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
-| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_use.rs` for its weapon columns, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
+| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_use.rs` for its weapon columns, `skill_buttons.rs` for `leftskill` and `rightskill`, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `missiles.txt` | `missiles.rs` | `Missile`, `Range`, `Skill`, `HitShift`, `SrcDamage`, `MinDamage`, `MinLevDam1…5`, `MaxDamage`, `MaxLevDam1…5`, `EType`, `EMin`, `MinELev1…5`, `EMax`, `MaxELev1…5`, `EDmgSymPerCalc`, `ELen`, `ELevLen1…3` | `Missile`, in any case | whole file, from the game's archives |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
@@ -550,6 +552,7 @@ What the readers do:
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its damages, and the statistics it gives with their formulas |
 | `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations and the formulas of its damage |
 | `skill_use.rs` | how a skill uses the weapons: the hand, the types of weapon, the shape, its own damage |
+| `skill_buttons.rs` | which of the two skill buttons accept a skill |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
 | `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find, and the words of a magic or rare name missing from the item strings |

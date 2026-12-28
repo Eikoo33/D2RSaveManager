@@ -384,7 +384,7 @@ mod tests {
         aura: Option<&str>,
     ) -> Option<Vec<Damage>> {
         let choice = AuraChoice {
-            own: aura.map(id),
+            own: [aura.map(id); 2],
             ..AuraChoice::default()
         };
         let [expansion, warlock] = BOTH.map(|kind| {

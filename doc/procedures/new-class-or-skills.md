@@ -126,6 +126,7 @@ The item statistics of a class:
 | Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile`, the columns of the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam…`, `MaxDam…`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
+| Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
@@ -176,6 +177,9 @@ What the files of `d2r-core` do:
 | `src/missiles.rs` | the missiles of the skills, and their damage by level |
 | `src/skill_screen.rs` | what the character screen of the game shows for a skill |
 | `src/skill_use.rs` | how a skill uses the weapons |
+| `src/skill_buttons.rs` | which of the two skill buttons accept a skill |
+| `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
+| `src/statistics/shapes.rs` | the shapes of a Druid, by the state that a skill asks for (`wolf`, `bear`). A new shape needs a new value of `Shape`: the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows it |
 | `src/statistics/selected_skill.rs` | the attack rating and the damage of a selected skill. It knows the numbers of `descdam` listed in its constants. A new number gives no value |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
@@ -378,6 +382,15 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 | the other tests, and those of `tests/selected_skill_reference_saves.rs` and `tests/spell_damage_reference_saves.rs` | the damage, a synergy or a mastery changed | check the new values by hand from the table |
 
 Then update [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).
+
+**The skill buttons.** The tests of `skill_buttons.rs` read the columns `leftskill` and `rightskill`:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | a passive skill goes on a button, an active skill does not go on the right one, or the left one accepts an aura | check in the game. If the left button accepts an aura, a character can hold two: ask the user for the rule, then change `ChosenButtons::own_aura` of `statistics/button_choice.rs`. For a new class, raise the range `0..8` |
+| `a_skill_goes_on_the_buttons_that_the_table_gives_it` | the buttons of one of its skills changed | check in the game, then change the test |
+
+Then update [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons).
 
 **The missiles of the skills.** The tests of `missiles.rs` read `missiles.txt` and `skilldesc.txt`:
 
@@ -732,6 +745,7 @@ Languages of the names:
 - [ ] Missiles of the skills: the tests of `missiles.rs` are green
 - [ ] Formulas of the skills: the tests of `skill_effects.rs` and `skill_screen.rs` are green, their lists reviewed
 - [ ] Selected skills: the tests of `statistics/selected_skill.rs` and `statistics/spell_damage.rs` are green, the lists of the skills reviewed
+- [ ] Skill buttons: the tests of `skill_buttons.rs` are green
 - [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
 - [ ] Auras: the tests of `statistics/auras.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class

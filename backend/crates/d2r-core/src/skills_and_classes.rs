@@ -8,6 +8,7 @@ use serde::Serialize;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
+use crate::skill_buttons::AcceptedButtons;
 use crate::skill_effects::SkillEffects;
 use crate::skill_screen::SkillScreen;
 use crate::skill_use::SkillUse;
@@ -193,6 +194,8 @@ pub struct SkillsAndClasses {
     screens: HashMap<i32, SkillScreen>,
     /// How the skills use the weapons, by identifier.
     uses: HashMap<i32, SkillUse>,
+    /// The buttons that accept the skills, by identifier.
+    buttons: HashMap<i32, AcceptedButtons>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -280,6 +283,11 @@ impl SkillsAndClasses {
         self.uses.get(&id)
     }
 
+    /// The buttons of the game that accept skill `id`, none if the skill is unknown.
+    pub fn accepted_buttons(&self, id: i32) -> AcceptedButtons {
+        self.buttons.get(&id).copied().unwrap_or_default()
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
@@ -313,6 +321,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
     let mut effects = HashMap::new();
     let mut screens = HashMap::new();
     let mut uses = HashMap::new();
+    let mut buttons = HashMap::new();
     for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
@@ -351,6 +360,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         let screen = description.map(|line| SkillScreen::read(&descriptions, line));
         screens.insert(id, screen.unwrap_or_default());
         uses.insert(id, SkillUse::read(&table, row));
+        buttons.insert(id, AcceptedButtons::read(&table, row));
     }
     SkillsAndClasses {
         skills: definitions,
@@ -359,6 +369,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         effects,
         screens,
         uses,
+        buttons,
         classes: Vec::new(),
     }
 }

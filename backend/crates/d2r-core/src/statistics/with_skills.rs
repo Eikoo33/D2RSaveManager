@@ -144,7 +144,7 @@ pub fn mercenary_with_skills(
     let tables = CodecTables::game(kind);
     let (mercenary, base) = mercenary_base(kind, character)?;
     let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice);
+    let auras = aura_bonuses(&available, choice, weapon_set);
     let skills = SkillsAndClasses::game(kind);
     let levels = CharacterSkills {
         class: mercenary_skill(kind, skills, character)

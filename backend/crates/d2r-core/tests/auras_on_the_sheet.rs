@@ -67,10 +67,10 @@ macro_rules! reference {
     };
 }
 
-/// The aura `own` of the character and the auras `others`.
+/// The aura `own` of the character with its two weapon sets and the auras `others`.
 fn choice(own: Option<i32>, others: &[(AuraOrigin, i32)]) -> AuraChoice {
     AuraChoice {
-        own,
+        own: [own; 2],
         others: others.iter().copied().collect(),
     }
 }

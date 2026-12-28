@@ -38,7 +38,7 @@ fn selected(
     aura: Option<&str>,
 ) -> Option<SelectedSkill> {
     let choice = AuraChoice {
-        own: aura.map(id),
+        own: [aura.map(id); 2],
         ..AuraChoice::default()
     };
     character_selected_skill(KIND, character, weapon_set, &choice, id(skill))
