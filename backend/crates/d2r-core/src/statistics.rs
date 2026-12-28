@@ -27,6 +27,7 @@ pub mod damage;
 pub mod defense;
 mod passives;
 pub mod selected_skill;
+mod shield_and_boots;
 mod skill_bonuses;
 pub mod skills;
 mod spell_damage;

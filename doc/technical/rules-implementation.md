@@ -1572,7 +1572,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
 | `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages |
 | `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage` (Leap Attack) |
-| `selected_skill::SkillHit` | the index of the weapon in the items, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
+| `selected_skill::SkillHit` | the index of the weapon in the items, or the one of the shield or of the boots, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
 | `selected_skill::shape_bonuses` | what the shape of a Druid gives |
@@ -1581,6 +1581,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
+| `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
 
 - The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
@@ -1592,9 +1593,35 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
-| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a spell, an attack rating alone or nothing |
+| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a shield, boots, a spell, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+
+#### Smite and the kicks
+
+The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the-kicks). The code is in `statistics::shield_and_boots`, private to `statistics`. `character_selected_skill` calls `character_strike` for the numbers `SMITE`, `KICK` and `FIRE_KICK` of `descdam`.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
+| Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
+| A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
+| Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
+| Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon, and keeps the physical damage alone |
+| Damage of Holy Shield | `holy_shield` | its `Caster::own_damages`, given as `mindamage` and `maxdamage` of its own `Source::Skill` |
+| Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
+| Fire of Dragon Tail | `Strike::fire` | the part of the kick, raised by `Caster::percents` of the fire |
+| Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
+
+- `SkillBonuses::without_weapon` gives the passive skills and the auras. The masteries of the weapons are left out.
+- `SkillHit.index` is the index of the shield or of the boots. It is `None` for a kick without boots that count.
+- The damages of the shield and of the boots are `ItemBase.one_hand_damage` (`mindam`, `maxdam` of `armor.txt`), with `strength_bonus` and `dexterity_bonus`.
+
+| Test | File | What it checks |
+|---|---|---|
+| the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the fire of Dragon Tail |
+| `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite |
+| `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
 #### Damage of a selected spell
 

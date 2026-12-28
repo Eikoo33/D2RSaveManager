@@ -364,7 +364,7 @@ fn mercenary_held_weapons(
 }
 
 /// A weapon in a hand of a wearer: its index in the items of the wearer, its base and what the
-/// other hand holds.
+/// other hand holds. Also a shield or boots that hit in the place of a weapon.
 pub(super) struct Weapon {
     pub(super) index: usize,
     pub(super) base: &'static ItemBase,
@@ -377,6 +377,18 @@ pub(super) struct Weapon {
 }
 
 impl Weapon {
+    /// The shield or the boots of base `base`, at `index` in the items of the wearer, that are not
+    /// ethereal, as what hits.
+    pub(super) fn shield_or_boots(index: usize, base: &'static ItemBase) -> Weapon {
+        Weapon {
+            index,
+            base,
+            ethereal: false,
+            alone: false,
+            thrown: false,
+        }
+    }
+
     /// The base damage of the weapon as its wearer uses it: its damage when it is thrown for a
     /// thrown weapon; in both hands for a weapon of both hands (`2handed`) but a `1or2handed`
     /// sword its wearer holds in one hand (`sword_in_one_hand`); otherwise in one hand. Half more
@@ -660,7 +672,7 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
 pub(super) const FRAMES_PER_SECOND: i64 = 25;
 
 /// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
-fn hands(weapon_set: WeaponSet) -> [u8; 2] {
+pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
     match weapon_set {
         WeaponSet::First => [4, 5],
         WeaponSet::Second => [11, 12],
