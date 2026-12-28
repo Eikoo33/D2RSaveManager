@@ -3929,7 +3929,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the chosen row;
     - the ticked list of a card;
     - the row under the pointer.
-  - Every window of the overlay follows the slider while it moves: the settings, the band, the open cards and the list of the copies. The opacity is saved when the user releases the slider.
+  - Every window of the overlay follows the slider while it moves: the settings, the band, the open cards and the list of the copies.
+  - The opacity is saved when the user releases the slider. If the settings close before that, the windows take the saved opacity again.
   - The place is saved as soon as it is chosen.
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
@@ -4171,8 +4172,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list marks the piece and the copy described.
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
     - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
-  - **Height**: the card shows whole. When it would pass the bottom of the screen, it goes up, just enough. It does not go up over the band. The card is shorter than its content only when the content is higher than the screen under the band.
-  - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the screen is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
+  - **Fixed parts**: the head, the two buttons and the tab bar never move.
+  - **Height**: the card shows whole, without a scroll bar, as long as the screen has room.
+    - When the card would pass the bottom of the screen, it goes up, just enough. It does not go up over the band.
+    - When the content is higher than the screen under the band, the list of the open tab gets shorter first, and scrolls. If the room is still too small, the description scrolls in its own area. An open menu of the favourite lists scrolls last.
   - **Changes**: the card follows the saves. It keeps the copy that the user has opened, whatever its rank.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." as soon as its copy is gone. It does so even when other copies are left. It never shows another copy in its place.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
@@ -4648,7 +4651,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Both cards are one [card of the overlay](#ef-ovl-04) for the user. The user moves, pins and closes them together. They have one pin and one ✕. Either band moves them.
     - "Put in the buffer" and "☆ Favourite" are on the card of the copy of the row only.
     - The two cards do not show the pieces of a set. The card opened from the search shows them.
-    - Two cards higher than their window scroll together. Their bands stay in view.
+    - Two cards higher than the screen scroll together. Their bands stay in view.
     - On a narrow screen, the second card is under the first one. Its band stays at the bottom of the window until the user reaches it.
     - The cards follow the saves. The values, the highlighted lines and the bands change with them.
     - Only the card of the copy of the row stays in these cases:

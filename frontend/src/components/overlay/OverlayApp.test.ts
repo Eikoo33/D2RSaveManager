@@ -606,6 +606,24 @@ describe('language and opacity', () => {
     await vi.advanceTimersByTimeAsync(2000)
     expect(opacity()).toBe('0.2')
   })
+
+  it.each(['#/band', '#/card/a/copy/1', '#/card/a/copy/1/with/better:2', '#/copies/a'])(
+    'draws %s at the opacity that its window orders, then at the one saved',
+    async (hash) => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      nativeShell()
+      serve({}, 1, { gameRunning: true })
+      await open(hash)
+      await order({ type: 'opacity', percent: 70 })
+      expect(opacity()).toBe('0.7')
+      // a status without a new opacity leaves the one of the slider
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(opacity()).toBe('0.7')
+      serve({ overlayOpacity: 20 }, 2, { gameRunning: true })
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(opacity()).toBe('0.2')
+    },
+  )
 })
 
 describe('search that follows the status', () => {

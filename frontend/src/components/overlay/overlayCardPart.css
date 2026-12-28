@@ -7,8 +7,14 @@
 .card-part {
   border-top: 1px solid var(--gold-deep);
 }
-/* description of the item, the last part to give its height: the head, and what is under it, stay in view */
+/* the parts of a card in a window too low: each one gives its height once the one before has no more to give. Their
+   `flex-shrink` are far apart, so that the next one does not lose a pixel before its turn:
+   1. the list of a tab (.card-part);
+   2. the description of the item (.text);
+   3. the open menu of the favourite lists (OverlayCardActions).
+   The head, the buttons and the tabs stay in view */
 .text {
+  flex: 0 100000 auto;
   min-height: 0;
   overflow: hidden auto;
 }
@@ -26,7 +32,7 @@
 .card-part {
   display: flex;
   flex-direction: column;
-  flex: 0 1000000 auto;
+  flex: 0 10000000000 auto;
   min-height: 104px;
   padding: 8px 0 6px;
 }
@@ -39,10 +45,6 @@
   padding: 0 14px 4px;
   font-size: 13px;
   color: var(--gold);
-}
-/* a line cut in two tells that the list scrolls: the length of a list never makes the card too high */
-.card-part .scroll {
-  max-height: 240px;
 }
 .card-part ul {
   margin: 0;

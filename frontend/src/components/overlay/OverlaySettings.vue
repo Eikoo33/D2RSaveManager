@@ -28,12 +28,18 @@ const refusal = ref<string | null>(null)
 /** the last save carried the shortcut: its refusal shows under the field of the shortcut */
 const shortcutSent = ref(false)
 
-// the page is drawn at the opacity shown, saved or not; the view gone, at the saved one
-watch(
-  () => shown.value?.overlayOpacity,
-  (percent) => applyOverlayOpacity(percent),
-)
-onUnmounted(() => applyOverlayOpacity(config.settings?.overlayOpacity))
+/** opacity that the other windows have: the one read, then the last one told */
+let told = config.settings?.overlayOpacity
+/** draws the page at this opacity, and tells it to the other windows. Reading the settings changes nothing for them */
+function applyOpacity(percent: number | undefined) {
+  applyOverlayOpacity(percent)
+  // settings read once are never lost
+  if (told !== undefined && percent !== told) sendToShell({ type: 'opacity', percent: percent! })
+  told = percent
+}
+// the opacity shown, saved or not; the view gone, the saved one
+watch(() => shown.value?.overlayOpacity, applyOpacity)
+onUnmounted(() => applyOpacity(config.settings?.overlayOpacity))
 
 const choose = (choice: Choice) => (chosen.value = { ...chosen.value, ...choice })
 

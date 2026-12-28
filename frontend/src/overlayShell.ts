@@ -41,6 +41,8 @@ export type PageMessage =
   | { type: 'askShortcut' }
   /** a setting of the overlay has just been saved: the window reads them again at once */
   | { type: 'settingsSaved' }
+  /** sent by the settings: the opacity that they show, saved or not. The window gives it to the others at once */
+  | { type: 'opacity'; percent: number }
   /** stops the overlay */
   | { type: 'quit' }
   /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */

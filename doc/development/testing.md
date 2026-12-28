@@ -235,16 +235,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5683, in 202 files | 100% | empty |
-| Rust backend | 4414 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Front end | 5695, in 202 files | 100% | empty |
+| Rust backend | 4421 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 904 | 3615 |
+| `unit` | 906 | 3622 |
 | `component` | 3362 | — |
-| `integration` | 1417 | 748 |
+| `integration` | 1427 | 748 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 

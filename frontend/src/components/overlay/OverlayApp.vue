@@ -29,7 +29,7 @@ function onEscape(e: KeyboardEvent) {
 }
 
 // the status carries the language of the user, and the version of the settings: each window is a page of its own, which
-// learns there that another one saved the opacity
+// learns there that another one saved the opacity. While the slider moves, an order gives it sooner (overlayOrders.ts)
 useStatusPolling()
 watch(() => config.settings?.overlayOpacity, (percent) => applyOverlayOpacity(percent), { immediate: true })
 watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })

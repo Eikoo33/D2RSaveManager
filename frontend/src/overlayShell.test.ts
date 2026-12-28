@@ -44,6 +44,7 @@ describe('messages from the page to its window', () => {
     [{ type: 'askShortcut' }, '{"type":"askShortcut"}'],
     [{ type: 'askPanel' }, '{"type":"askPanel"}'],
     [{ type: 'settingsSaved' }, '{"type":"settingsSaved"}'],
+    [{ type: 'opacity', percent: 70 }, '{"type":"opacity","percent":70}'],
     [{ type: 'quit' }, '{"type":"quit"}'],
     [{ type: 'contentHeight', height: 520 }, '{"type":"contentHeight","height":520}'],
   ])('posts %o as JSON text', (message, text) => {
@@ -108,6 +109,14 @@ describe('orders from the window to its page', () => {
     window.overlayShell!.receive({ itemId: 'unique:248', type: 'copiesClosed' })
     expect(openCopiesList.value).toBe(left)
     openCopiesList.value = null
+    stop()
+  })
+
+  it('draws the page at the opacity that the settings show', () => {
+    const stop = followShell()
+    window.overlayShell!.receive({ percent: 70, type: 'opacity' })
+    expect(document.documentElement.style.getPropertyValue('--overlay-opacity')).toBe('0.7')
+    document.documentElement.removeAttribute('style')
     stop()
   })
 

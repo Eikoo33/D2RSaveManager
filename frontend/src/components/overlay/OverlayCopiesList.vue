@@ -117,9 +117,6 @@ usePostedHeight(
 .card-part {
   border-top: 0;
 }
-.card-part .scroll {
-  max-height: none;
-}
 /* the button is the whole line */
 .card-part li {
   padding: 0;
