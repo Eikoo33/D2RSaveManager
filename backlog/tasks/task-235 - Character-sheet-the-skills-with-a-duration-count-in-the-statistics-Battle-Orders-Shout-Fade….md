@@ -3,10 +3,10 @@ id: TASK-235
 title: >-
   Character sheet: the skills with a duration count in the statistics (Battle
   Orders, Shout, Fade…)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-28T18:46:24Z'
+updated_date: '2026-12-28T21:11:16Z'
 labels:
   - backend
   - frontend
@@ -65,6 +65,17 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | | | in progress |
+| 2 | 2 | rust-developer | API: parameter, list of the skills, contract, golden files | | | to do |
+| 3 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | to do |
+| 4 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

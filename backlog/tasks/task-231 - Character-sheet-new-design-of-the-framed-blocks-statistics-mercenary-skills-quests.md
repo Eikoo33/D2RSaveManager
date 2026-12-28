@@ -3,10 +3,10 @@ id: TASK-231
 title: >-
   Character sheet: new design of the framed blocks (statistics, mercenary,
   skills, quests)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
-updated_date: '2026-12-28T18:46:25Z'
+updated_date: '2026-12-28T21:11:16Z'
 labels:
   - frontend
   - docs
@@ -70,6 +70,16 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | orchestrator | Three mockups, variant C chosen | `85a54fcd` | | done |
+| 1 | 1 | frontend-developer | Shared style of the blocks of the four tabs, documents, headless screenshots | | | in progress |
+| 2 | 2 | orchestrator | The user looks at the result, then screenshots and PDF of the guide, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
