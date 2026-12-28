@@ -492,9 +492,11 @@ export interface ItemRecord {
 
 /** copies that can be given away, and stored copies better than a worn one (`GET /api/spare`) */
 export interface SpareItems {
-  /** a worn copy has one row for each stored copy that no other one beats */
+  /** a worn copy has one row for each better copy that no other one beats; of several equal ones, only the first */
   better: { worn: ItemRecord; stored: ItemRecord }[]
-  /** `kept`: the kept copy that makes `copy` spare; `cells`: the cells that `copy` takes */
+  /**
+   * `kept`: the kept copy that makes `copy` spare; `cells`: the cells that `copy` takes, 0 for a copy worn by a mule
+   */
   spare: { copy: ItemRecord; kept: ItemRecord; cells: number }[]
   /** cells that all the spare copies take */
   cells: number

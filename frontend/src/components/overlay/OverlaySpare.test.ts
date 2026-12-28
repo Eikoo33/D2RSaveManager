@@ -14,7 +14,7 @@ import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard } from '../../overlayOrders'
 import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
-import { copy, SPARE, STORED } from '../../spare.fixture'
+import { copy, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
 import { spareCopies, spareSending } from '../../spareCopies'
 import { store } from '../../store'
 import OverlayPanel from './OverlayPanel.vue'
@@ -183,6 +183,31 @@ describe('spare copies in the overlay', () => {
     expect(ring.find('[role="link"]').exists()).toBe(false)
   })
 
+  it('have a title without a number when they take no cell, and still go in the buffer together', async () => {
+    const spare = [{ copy: MULE_CREST, kept: STORED, cells: 0 }]
+    vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 0 })
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('crest-mule'))
+    const w = await open()
+    expect(titles(w)).toEqual(['Spare copies'])
+    await click(w, '.put-all')
+    expect(add.mock.calls).toEqual([['crest-mule']])
+    expect(outcome(w)).toEqual(['1 item put in the buffer.'])
+    store.status = { ...store.status!, language: 'fr' }
+    await flushPromises()
+    expect(titles(w)).toEqual(['Exemplaires en trop'])
+  })
+
+  // the empty place keeps the owners and the buttons aligned from row to row
+  it('leave the place of the cells empty for a copy worn by a mule', async () => {
+    const spare = [{ copy: MULE_CREST, kept: STORED, cells: 0 }, SPARE.spare[1]]
+    vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 1 })
+    const w = await open()
+    const [crest] = rows(w, 'spare')
+    expect(texts(crest, '.owner, .badge, .place')).toEqual(['MuleTwo', 'Mule', 'Equipped — Head'])
+    expect(rows(w, 'spare').map((r) => texts(r, '.end .cells'))).toEqual([[''], ['1 cell']])
+    expect(crest.find('.end .cells + .buffer-toggle').exists()).toBe(true)
+  })
+
   it('open the card of the copy, closed by a second click', async () => {
     const w = await open()
     await rows(w, 'spare')[1].get('.copy').trigger('click')
@@ -252,6 +277,16 @@ describe('stored copies better than a worn one, in the overlay', () => {
       'Defense: 141',
     ])
     expect(better.find('.cells').exists()).toBe(false)
+  })
+
+  it('can be worn by a mule', async () => {
+    vi.mocked(api.spare).mockResolvedValue({ ...EMPTY, better: [{ worn: WORN, stored: MULE_CREST }] })
+    const [better] = rows(await open('better'), 'better')
+    expect(texts(better, '.where .owner, .where .badge, .where .place')).toEqual([
+      'MuleTwo',
+      'Mule',
+      'Equipped — Head',
+    ])
   })
 
   it('open the card of the copy, and have no other button', async () => {

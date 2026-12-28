@@ -1738,7 +1738,7 @@ The backend finds the spare copies and the copies better than a worn one ([Spare
 
 | File or component | What it does |
 |---|---|
-| `spareCopies.ts` | reads the lists, compares two copies, puts the spare copies in the buffer |
+| `spareCopies.ts` | reads the lists, gives the title of the spare copies, compares two copies, puts the spare copies in the buffer |
 | `SpareValues` | the comparison of the two copies of a row |
 | `SpareOutcome` | the result of "Put all in the buffer", with its ✕ |
 
@@ -1816,10 +1816,11 @@ flowchart TD
 | Window | Rows | Title |
 |---|---|---|
 | `.better-column` | `better`: a stored copy and the worn one | `spare.better` |
-| `.spare-column` | `spare`: a spare copy with its cells, and the kept one | `spare.title` with the cells, or `transfer.tab.spare` without a row |
+| `.spare-column` | `spare`: a spare copy with its cells, and the kept one | `spareTitle()` |
 
-- `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, then `BufferToggle`. A spare copy also shows its cells, before the button. It emits `hover`.
+- `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, then `BufferToggle`. A spare copy also shows its cells, before the button. A copy worn by a mule takes no cell, so it shows none. The row emits `hover`.
 - Its image has the size of the image of a tile. The rule `.type-icon` of `style.css` sets it, as in the [buffer panel](#buffer-panel-bufferpanel).
+- `spareTitle()` of `spareCopies.ts` gives `spare.title` with the cells to free. When there is no cell to free, it gives `transfer.tab.spare`. The overlay uses it too.
 - The foot of `.spare-column` holds `spare.toBufferHelp` and the button. `SpareOutcome` is above the foot.
 - In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or the text of the empty list.
 - When the first reading fails, the windows stay empty. Only the error shows.

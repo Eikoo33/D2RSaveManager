@@ -3,9 +3,9 @@ import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, 
 import type { ItemRecord } from '../../../api'
 import { noSaveInMode } from '../../../gameMode'
 import { useHoverCards } from '../../../hoverCards'
-import { type Key, t, tCount } from '../../../i18n'
+import { type Key, t } from '../../../i18n'
 import { followBuffer } from '../../../moveBuffer'
-import { followSpareCopies, spareCopies, spareSending, spareToBuffer } from '../../../spareCopies'
+import { followSpareCopies, spareCopies, spareSending, spareTitle, spareToBuffer } from '../../../spareCopies'
 import ItemCardColumn from '../../common/item-card/ItemCardColumn.vue'
 import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
 import SpareRow from './SpareRow.vue'
@@ -99,13 +99,7 @@ onDeactivated(() => (active.value = false))
         </div>
       </section>
       <section class="spare-column window">
-        <h2 class="window-title">
-          {{
-            spare.length
-              ? tCount('spare.title', spareCopies.lists!.cells, { n: spareCopies.lists!.cells })
-              : t('transfer.tab.spare')
-          }}
-        </h2>
+        <h2 class="window-title">{{ spareTitle() }}</h2>
         <div class="window-body">
           <ul v-if="spare.length">
             <SpareRow

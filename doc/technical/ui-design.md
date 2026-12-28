@@ -1023,7 +1023,7 @@ A row has no veil under the pointer, because a click on it does nothing.
 
 1. The sentence that says what a spare copy is, in `--muted`.
 2. The result of "Put all in the buffer", when there is one. It is the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
-3. The gold title in the display font (`.section-title`), with the cells to free. The text button "Put all in the buffer" is at its end.
+3. The gold title in the display font (`.section-title`), with the cells to free. It has no number when there is no cell to free. The text button "Put all in the buffer" is at its end.
 4. The rows. They scroll under the title. A long result scrolls too, inside its own block.
 
 **Better than worn.** This part shows its sentence, in `--muted`, then the rows. It has no title, because its button already names it.
@@ -1031,7 +1031,7 @@ A row has no veil under the pointer, because a click on it does nothing.
 In "Spare copies" and in "Better than worn", a row is the same as in the view Lists, without the ✕:
 
 - The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. In this comparison, the owner is plain text.
-- The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows.
+- The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows. A copy worn by a mule has no number. Its place stays empty, so the owners and the buttons stay aligned.
 
 **Lists.** From top to bottom:
 
@@ -3020,7 +3020,7 @@ Two windows in stone, side by side, fill the height under the strip. The left on
 | Window | Title | Foot |
 |---|---|---|
 | left | "Better than what is worn" | none |
-| right | "Spare copies: 102 cells to free", or "Spare copies" alone without a spare copy | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
+| right | "Spare copies: 102 cells to free", or "Spare copies" alone when there is no cell to free | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
@@ -3029,7 +3029,7 @@ Two windows in stone, side by side, fill the height under the strip. The left on
    - the name in its quality colour;
    - an `OwnerLink`, with the owner then the place;
    - the comparison of the two copies (below);
-3. for a spare copy, the number of cells, muted;
+3. for a spare copy, the number of cells, muted. A copy worn by a mule has none;
 4. the buffer button.
 
 **The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:

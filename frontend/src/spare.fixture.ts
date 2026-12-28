@@ -64,6 +64,17 @@ export const OLD_CREST = copy({
   archived: true,
 })
 
+/** worn by a mule, so stored: it takes no cell of a grid */
+export const MULE_CREST = copy({
+  id: 'crest-mule',
+  ownerId: '/MuleTwo',
+  ownerName: 'MuleTwo',
+  location: 'equipped',
+  locationLabel: 'Equipped — Head',
+  x: 1,
+  y: 0,
+})
+
 /** one stored copy better than a worn one, two spare copies */
 export const SPARE: SpareItems = {
   better: [{ worn: WORN, stored: STORED }],

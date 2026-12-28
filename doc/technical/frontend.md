@@ -4309,7 +4309,7 @@ The windows of each tab:
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
-| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `transfer.tab.spare` without a row). The cards of the hovered items are not windows |
+| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `transfer.tab.spare` when there is no cell to free). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 
@@ -5419,12 +5419,12 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 | Component | What it shows |
 |---|---|
 | `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot |
-| `OverlaySpare` | `lists.spare`: `SpareOutcome`, the title with the button, the rows |
+| `OverlaySpare` | `lists.spare`: `SpareOutcome`, the title (`spareTitle()`) with the button, the rows |
 | `OverlayBetter` | `lists.better`: the rows |
 
 - The slot of `OverlaySpareList` receives `lists` once they are read. Before that, the frame shows `loading`. When the first reading fails, it shows only the reason, in red. In a mode without any save, it shows `noSaveInMode`.
 - `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
-- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`.
+- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`. A copy worn by a mule takes no cell. Its `.cells` stays, without text, so the rows stay aligned.
 - Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
 - The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
 
