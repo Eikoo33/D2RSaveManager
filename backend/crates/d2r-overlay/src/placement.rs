@@ -627,6 +627,19 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
+    #[test]
+    fn a_card_goes_to_the_left_first_only_beside_a_list_that_starts_before_the_panel() {
+        let places = places(1920, 1080, 1.0);
+        for (list, left) in [(639.0, 320.0), (640.0, 1296.0)] {
+            let list = Place {
+                left: list,
+                ..places.card
+            };
+            assert_eq!(places.next_card(&[], Some(list)).left, left, "{list:?}");
+        }
+    }
+
     /// Far less than a pixel: what the computations lose.
     const NOTHING: f64 = 1e-6;
 
