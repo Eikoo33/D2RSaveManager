@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:35:02Z'
+updated_date: '2026-12-28T12:36:07Z'
 labels:
   - backend
   - frontend
@@ -54,7 +54,7 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 0 | 0 | orchestrator | Mockups, variant B chosen; `doc/design/selected-skills-mockup/` | on the branch | no code | done |
 | 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | `3edcb9a0` / `5b3a463a` | verify without mutants green, 3731 tests | done |
 | 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
-| 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / | runner started | in progress |
+| 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / `fd05fc94` | verify without mutants green, 3742 tests | done |
 | 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | | | in progress |
 | 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | to do |
 | 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | | | in progress |
