@@ -451,7 +451,7 @@ The save format, without input / output: bytes in, model out.
 | `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
-| `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
+| `character` | `read_d2s`, v97 to v105: the character, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
 | `stash` | `read_d2i`, materials tab included. `chronicle` reads the Chronicle tab |
 | `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
 | `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
@@ -481,9 +481,18 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | nothing yet |
 
-Where the quests, Anya's scroll, the waypoints and the skills lie in the save:
+Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
+- **Skill buttons.**
+  - Four little-endian 32-bit words in the header: left and right of weapon set I, then left and right of weapon set II.
+  - They start at byte 104 from version 104 on, and at byte 120 up to version 103. The older header holds a 16-byte name before them.
+  - Each word is the `*Id` of a skill in `skills.txt`. 0 is Attack.
+  - The reference saves of version 105 confirm the position and the left / right order.
+  - The order of the two weapon sets comes from the known format. No reference save proves it.
+  - Those of versions 97 to 99 only hold zeros there. Their position fits, but their order comes from the known format.
+  - No reference save has a version from 100 to 104.
 - **Quests.**
   - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
   - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
