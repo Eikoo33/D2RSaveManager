@@ -6113,22 +6113,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% de chances de coup mortel",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Courroux du Seigneur",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_slow",
               "layer": 0,
               "text": "Ralentit l’adversaire de 33%",
@@ -6173,22 +6157,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% de chances d’attaque perforante",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Tranchant du rasoir",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -6664,22 +6632,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% de chances de coup mortel",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Courroux du Seigneur",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_aura",
               "layer": 122,
               "text": "Aura de niveau 1 pour Fanatisme quand équipé",
@@ -6708,22 +6660,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% de chances d’attaque perforante",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Tranchant du rasoir",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -6848,58 +6784,138 @@
             }
           ]
         ],
-        "passiveSkills": [
+        "passiveChances": [
           [
             {
-              "skillId": 9,
-              "name": "Coup critique",
-              "level": 15,
-              "lines": [
-                "63% de chances"
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Coup critique",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
               ]
             },
             {
-              "skillId": 13,
-              "name": "Esquive",
-              "level": 7,
-              "lines": [
-                "42% de chances"
-              ]
-            },
-            {
-              "skillId": 18,
-              "name": "Éviter",
-              "level": 7,
-              "lines": [
-                "50% de chances"
-              ]
-            },
-            {
-              "skillId": 29,
-              "name": "Feinte",
-              "level": 7,
-              "lines": [
-                "42% de chances"
-              ]
-            },
-            {
-              "skillId": 33,
-              "name": "Percer",
-              "level": 8,
-              "lines": [
-                "65% de chances"
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% de chances de percer",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Percer",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Tranchant du rasoir",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
               ]
             }
           ],
           [
             {
-              "skillId": 9,
-              "name": "Coup critique",
-              "level": 15,
-              "lines": [
-                "63% de chances"
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Coup critique",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
               ]
             },
+            {
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% de chances de percer",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Percer",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Tranchant du rasoir",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
             {
               "skillId": 13,
               "name": "Esquive",
@@ -6923,13 +6939,31 @@
               "lines": [
                 "42% de chances"
               ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Esquive",
+              "level": 7,
+              "lines": [
+                "42% de chances"
+              ]
             },
             {
-              "skillId": 33,
-              "name": "Percer",
-              "level": 8,
+              "skillId": 18,
+              "name": "Éviter",
+              "level": 7,
               "lines": [
-                "65% de chances"
+                "50% de chances"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Feinte",
+              "level": 7,
+              "lines": [
+                "42% de chances"
               ]
             }
           ]

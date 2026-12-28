@@ -4374,6 +4374,10 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
         "passiveSkills": [
           [],
           []

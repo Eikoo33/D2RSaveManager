@@ -7086,22 +7086,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+20% de chances de coup mortel",
-              "value": 20,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Grand chagrin",
-                  "itemId": "044c2505",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
               "stat": "item_absorbfire_percent",
               "layer": 0,
               "text": "Absorption du Feu : +15%",
@@ -7562,16 +7546,47 @@
             }
           ]
         ],
-        "passiveSkills": [
+        "passiveChances": [
           [
             {
-              "skillId": 127,
-              "name": "Maîtrise de l'épée",
-              "level": 6,
-              "lines": [
-                "19% de chances d’infliger un coup critique"
+              "kind": "criticalStrike",
+              "value": 35,
+              "text": "35% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 19,
+                  "value": 19,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Maîtrise de l'épée",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 19
+                    }
+                  ]
+                },
+                {
+                  "chance": 20,
+                  "value": 16,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Grand chagrin",
+                      "itemId": "044c2505",
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                }
               ]
-            },
+            }
+          ],
+          []
+        ],
+        "passiveSkills": [
+          [
             {
               "skillId": 148,
               "name": "Vitesse accrue",

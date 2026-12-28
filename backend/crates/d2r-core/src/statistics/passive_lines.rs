@@ -1,6 +1,7 @@
-//! What the passive skills of a character give that no value of its sheet shows: the chances to
-//! dodge or to strike a critical hit, the speed... Each one with the text that the game writes in
-//! the description of the skill (`skilldesc.txt`).
+//! What the passive skills of a character give that no other value of its sheet shows: the chances
+//! to dodge, the speed... Each one with the text that the game writes in the description of the
+//! skill (`skilldesc.txt`). The chances of critical strike and of pierce are not here: they count
+//! the items too ([`passive_chances`](super::passive_chances)).
 
 use d2r_save::character::Character;
 
@@ -16,22 +17,16 @@ use crate::skill_description::DescriptionLine;
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 
-/// The statistics of the passive skills that no value of the sheet shows (`itemstatcost.txt`),
+/// The statistics of the passive skills that no other value of the sheet shows (`itemstatcost.txt`),
 /// each one after the formula of its line in the description of its skill (`skilldesc.txt`). The
 /// names in four letters are those of `skillcalc.txt`. The line of the replenished quantity has no
 /// number, so no formula.
-const LINES: [(&str, &str); 14] = [
-    ("dm12", "passive_critical_strike"),
+const LINES: [(&str, &str); 8] = [
     ("dm12", "passive_dodge"),
     ("dm12", "passive_avoid"),
     ("dm12", "passive_evade"),
-    ("dm12", "skill_pierce"),
     ("dm12", "passive_weaponblock"),
     ("dm12", "velocitypercent"),
-    ("macr", "passive_mastery_melee_crit"),
-    ("macr", "passive_mastery_throw_crit"),
-    ("pst1", "passive_mastery_melee_crit"),
-    ("mapi", "skill_pierce"),
     ("manc", "passive_mastery_noconsume"),
     ("mair", "passive_mastery_item_req_percent"),
     ("", "passive_mastery_replenish_oncrit"),
@@ -133,7 +128,7 @@ pub(super) mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::character_passive_lines;
+    use super::{character_passive_lines, counted_passives};
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
@@ -241,24 +236,24 @@ pub(super) mod tests {
 
     #[tag(unit)]
     #[test]
-    fn only_the_skills_whose_effect_the_sheet_does_not_show_are_listed() {
+    fn only_the_skills_whose_effect_no_other_value_shows_are_listed() {
         let points = [
+            // in the chances of the skills and the items
             ("Critical Strike", 1),
             ("Dodge", 1),
             ("Avoid", 1),
             // its attack rating is in the statistics
             ("Penetrate", 1),
             ("Evade", 1),
+            // in these chances too
             ("Pierce", 1),
         ];
         assert_eq!(
             shown(&character(AMAZON, &points, vec![])),
             [
-                entry("Critical Strike", 1, &["16% chance"]),
                 entry("Dodge", 1, &["18% chance"]),
                 entry("Avoid", 1, &["24% chance"]),
                 entry("Evade", 1, &["18% chance"]),
-                entry("Pierce", 1, &["23% chance"]),
             ]
         );
         let points = [
@@ -288,18 +283,26 @@ pub(super) mod tests {
         );
     }
 
+    /// The names of the passive skills of `character` that count with `weapon_set`.
+    fn counted(character: &Character, weapon_set: WeaponSet) -> Vec<String> {
+        let kind = GameKind::Warlock;
+        let names = SkillsAndClasses::game(kind);
+        counted_passives(kind, character, weapon_set)
+            .into_iter()
+            .map(|(skill, _)| names.skill_name(StringTable::game(), skill.skill_id, Language::En))
+            .collect()
+    }
+
     #[tag(unit)]
     #[test]
-    fn a_mastery_gives_its_critical_chance_with_a_weapon_of_its_type_in_either_hand() {
+    fn a_mastery_counts_with_a_weapon_of_its_type_in_either_hand() {
         let points = [("Blade Mastery", 1), ("Axe Mastery", 1)];
-        let with = |weapons| shown(&character(BARBARIAN, &points, weapons));
-        let blade = || entry("Blade Mastery", 1, &["5% Chance of Critical Strike"]);
-        let axe = || entry("Axe Mastery", 1, &["5% Chance of Critical Strike"]);
-        assert_eq!(with(vec![]), []);
-        assert_eq!(with(vec![worn("lsd", RIGHT_HAND, &[])]), [blade()]);
-        assert_eq!(with(vec![worn("hax", LEFT_HAND, &[])]), [axe()]);
+        let with = |weapons| counted(&character(BARBARIAN, &points, weapons), WeaponSet::First);
+        assert!(with(vec![]).is_empty());
+        assert_eq!(with(vec![worn("lsd", RIGHT_HAND, &[])]), ["Blade Mastery"]);
+        assert_eq!(with(vec![worn("hax", LEFT_HAND, &[])]), ["Axe Mastery"]);
         let both = vec![worn("hax", RIGHT_HAND, &[]), worn("lsd", LEFT_HAND, &[])];
-        assert_eq!(with(both), [blade(), axe()]);
+        assert_eq!(with(both), ["Blade Mastery", "Axe Mastery"]);
     }
 
     #[tag(unit)]
@@ -307,11 +310,8 @@ pub(super) mod tests {
     fn a_mastery_follows_the_weapon_set() {
         let sword = worn("lsd", RIGHT_HAND_OF_SET_II, &[]);
         let barbarian = character(BARBARIAN, &[("Blade Mastery", 1)], vec![sword]);
-        assert_eq!(shown(&barbarian), []);
-        assert_eq!(
-            shown_with(&barbarian, WeaponSet::Second, Language::En),
-            [entry("Blade Mastery", 1, &["5% Chance of Critical Strike"])]
-        );
+        assert!(counted(&barbarian, WeaponSet::First).is_empty());
+        assert_eq!(counted(&barbarian, WeaponSet::Second), ["Blade Mastery"]);
     }
 
     #[tag(unit)]
@@ -320,7 +320,7 @@ pub(super) mod tests {
         let points = [("Blade Mastery", 1)];
         let mut weak = character(BARBARIAN, &points, vec![worn("lsd", RIGHT_HAND, &[])]);
         weak.strength = 1;
-        assert_eq!(shown(&weak), []);
+        assert!(counted(&weak, WeaponSet::First).is_empty());
     }
 
     #[tag(unit)]
@@ -337,8 +337,6 @@ pub(super) mod tests {
                 "Throwing Mastery",
                 6,
                 &[
-                    "19% Chance of Critical Strike",
-                    "30% Chance to Pierce",
                     "36% Chance to not consume Quantity",
                     "Replenish Quantity on Critical Strike",
                 ]
@@ -352,30 +350,25 @@ pub(super) mod tests {
     fn weapon_block_asks_for_a_claw_in_each_hand() {
         let points = [("Claw Mastery", 1), ("Weapon Block", 1)];
         let with = |weapons| shown(&character(ASSASSIN, &points, weapons));
-        let mastery = || entry("Claw Mastery", 1, &["3% Chance of Critical Strike"]);
         let block = entry("Weapon Block", 1, &["26% chance"]);
         let [claw, knife] = ["ktr", "dgr"].map(|code| move |hand| worn(code, hand, &[]));
         let two_claws = vec![claw(RIGHT_HAND), claw(LEFT_HAND)];
-        assert_eq!(with(two_claws), [mastery(), block]);
-        assert_eq!(with(vec![claw(RIGHT_HAND)]), [mastery()]);
-        assert_eq!(with(vec![claw(LEFT_HAND)]), [mastery()]);
+        assert_eq!(with(two_claws), [block]);
+        assert_eq!(with(vec![claw(RIGHT_HAND)]), []);
+        assert_eq!(with(vec![claw(LEFT_HAND)]), []);
         let beside_a_knife = vec![claw(RIGHT_HAND), knife(LEFT_HAND)];
-        assert_eq!(with(beside_a_knife), [mastery()]);
+        assert_eq!(with(beside_a_knife), []);
     }
 
     #[tag(unit)]
     #[test]
-    fn levitate_gives_its_critical_chance_and_lowers_the_requirements_of_the_weapon() {
+    fn levitate_lowers_the_requirements_of_the_weapon() {
         let points = [("Levitate", 1)];
         let with = |weapons| shown(&character(WARLOCK, &points, weapons));
         assert_eq!(with(vec![]), []);
         assert_eq!(
             with(vec![worn("lsd", RIGHT_HAND, &[])]),
-            [entry(
-                "Levitation Mastery",
-                1,
-                &["Critical Strike Chance: +5%", "Weapon Requirements -2%",]
-            )]
+            [entry("Levitation Mastery", 1, &["Weapon Requirements -2%"])]
         );
     }
 
@@ -385,19 +378,11 @@ pub(super) mod tests {
     #[test]
     fn the_skills_listed_are_these_in_both_kinds_of_game() {
         let expected = [
-            "Critical Strike",
             "Dodge",
             "Avoid",
             "Evade",
-            "Pierce",
-            "Blade Mastery",
-            "Axe Mastery",
-            "Mace Mastery",
-            "Pole Arm Mastery",
             "Throwing Mastery",
-            "Spear Mastery",
             "Increased Speed",
-            "Claw Mastery",
             "Weapon Block",
         ];
         for (kind, of_the_warlock) in [

@@ -7105,16 +7105,34 @@
             }
           ]
         ],
-        "passiveSkills": [
+        "passiveChances": [
           [
             {
-              "skillId": 252,
-              "name": "Maîtrise des griffes",
-              "level": 7,
-              "lines": [
-                "14% de chances d’infliger un coup critique"
+              "kind": "criticalStrike",
+              "value": 14,
+              "text": "14% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 14,
+                  "value": 14,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Maîtrise des griffes",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 7,
+                      "value": 14
+                    }
+                  ]
+                }
               ]
-            },
+            }
+          ],
+          []
+        ],
+        "passiveSkills": [
+          [
             {
               "skillId": 263,
               "name": "Blocage des armes",

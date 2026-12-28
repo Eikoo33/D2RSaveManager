@@ -16,6 +16,7 @@ use serde::Serialize;
 
 use crate::scan::auras_dto::origin_text;
 use crate::scan::mercenary_skills_dto::MercenarySkills;
+use crate::scan::passive_chances_dto::PassiveChance;
 use crate::scan::passive_skills_dto::PassiveSkill;
 use crate::scan::skill_buttons_dto::SkillButtons;
 
@@ -724,8 +725,12 @@ pub struct CharacterStats {
     pub equipped: [StatValues; 2],
     /// Parts of the values with the active items, parallel to `equipped`.
     pub equipped_sources: [StatBreakdown; 2],
-    /// Advanced statistics with the active items, parallel to `equipped`.
+    /// Advanced statistics with the active items, parallel to `equipped`, but the lines that
+    /// `passive_chances` counts.
     pub advanced: [Vec<AdvancedStatLine>; 2],
+    /// The chances of critical strike and of pierce that the passive skills give, with those of
+    /// the items, parallel to `equipped`.
+    pub passive_chances: [Vec<PassiveChance>; 2],
     /// What the passive skills give that no other value shows, parallel to `equipped`: the
     /// skills that give something, those of the class then those of the items.
     pub passive_skills: [Vec<PassiveSkill>; 2],
@@ -759,7 +764,7 @@ impl CharacterStats {
     /// items of each weapon set; `advanced` the advanced statistics, `defense` the defense,
     /// `attack_rating` the attack rating, `damage` the damages and `unusable_items` the ids of
     /// the active items that do not count, with each weapon set. No value is changed by the
-    /// skills, no passive skill is listed, no weapon set has two weapons, and the buttons have no
+    /// skills, no passive skill is listed nor gives a chance, no weapon set has two weapons, and the buttons have no
     /// skill.
     pub fn new(
         statistics: CharacterStatistics,
@@ -777,6 +782,7 @@ impl CharacterStats {
             equipped: statistics.equipped.map(StatValues::from),
             equipped_sources,
             advanced,
+            passive_chances: [Vec::new(), Vec::new()],
             passive_skills: [Vec::new(), Vec::new()],
             defense,
             attack_rating,
@@ -1177,7 +1183,7 @@ pub(crate) mod tests {
             })
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),

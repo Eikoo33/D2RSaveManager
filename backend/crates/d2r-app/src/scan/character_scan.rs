@@ -22,6 +22,7 @@ use d2r_core::statistics::auras::{available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
+use d2r_core::statistics::passive_chances::character_passive_chances;
 use d2r_core::statistics::passive_lines::character_passive_lines;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
@@ -39,6 +40,7 @@ use crate::scan::auras_dto::{AuraOption, aura_choice};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::mercenary_skills_dto::MercenarySkills;
+use crate::scan::passive_chances_dto::PassiveChance;
 use crate::scan::passive_skills_dto::PassiveSkill;
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::saves_dto::{
@@ -447,7 +449,18 @@ fn wearers(
             .map(|skill| PassiveSkill::new(skill, character_names))
             .collect()
     });
+    let [first, second] = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        let advanced = character_advanced_lines(kind, character, weapon_set, languages.items);
+        let (chances, advanced) =
+            character_passive_chances(kind, character, weapon_set, languages.items, advanced);
+        let chances: Vec<PassiveChance> = chances
+            .into_iter()
+            .map(|chance| PassiveChance::new(chance, character_names))
+            .collect();
+        (chances, advanced_stat_lines(advanced, character_names))
+    });
     let stats = CharacterStats {
+        passive_chances: [first.0, second.0],
         passive_skills,
         with_skills,
         two_weapons: (two_weapons != [None, None]).then_some(two_weapons),
@@ -456,12 +469,7 @@ fn wearers(
             statistics,
             character_breakdown(kind, character)
                 .map(|breakdown| StatBreakdown::new(breakdown, character_names)),
-            [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-                advanced_stat_lines(
-                    character_advanced_lines(kind, character, weapon_set, languages.items),
-                    character_names,
-                )
-            }),
+            [first.1, second.1],
             defense,
             [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
                 let rating = character_attack_rating(kind, character, weapon_set);
@@ -655,6 +663,7 @@ mod tests {
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::passive_chances_dto::PassiveChanceKind;
     use crate::scan::passive_skills_dto::PassiveSkill;
     use crate::scan::quests_dto::QuestAct;
     use crate::scan::saves_dto::{
@@ -1056,22 +1065,48 @@ mod tests {
         let bytes = include_bytes!("../../../../testdata/saves/Anjali.d2s").to_vec();
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
         let [first, second] = scan(&store, file, "", FRENCH_ITEMS).stats.passive_skills;
-        // Claw Mastery and Weapon Block, both at level 7 with a claw in each hand
+        // Weapon Block, at level 7 with a claw in each hand
         let skill = |skill_id, name: &str, line: &str| PassiveSkill {
             skill_id,
             name: name.to_owned(),
             level: 7,
             lines: vec![line.to_owned()],
         };
-        let critical = "14% de chances d’infliger un coup critique";
-        assert_eq!(
-            first,
-            [
-                skill(252, "Maîtrise des griffes", critical),
-                skill(263, "Blocage des armes", "46% de chances"),
-            ]
-        );
+        assert_eq!(first, [skill(263, "Blocage des armes", "46% de chances")]);
         assert_eq!(second, []);
+    }
+
+    /// The sword of the weapon set I of Picsou gives a Deadly Strike, and his Blade Mastery counts
+    /// with this set alone.
+    #[tag(integration)]
+    #[test]
+    fn a_chance_that_a_skill_and_an_item_give_replaces_the_line_of_the_item() {
+        let file = "Picsou.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let stats = scan(&store, file, "", FRENCH_ITEMS).stats;
+        let [first, second] = &stats.passive_chances;
+        let [critical_strike] = &first[..] else {
+            panic!("one chance: {first:?}");
+        };
+        assert_eq!(critical_strike.kind, PassiveChanceKind::CriticalStrike);
+        assert_eq!(
+            critical_strike.text,
+            "35% de chances d’infliger un coup critique"
+        );
+        let sources: Vec<(&str, i64)> = critical_strike
+            .rolls
+            .iter()
+            .flat_map(|roll| &roll.sources)
+            .map(|source| (source.name.as_deref().expect("a name"), source.value))
+            .collect();
+        assert_eq!(sources[0], ("Maîtrise de l'épée", 19));
+        assert_eq!(sources[1].1, 20);
+        assert_eq!(second, &[]);
+        let has_deadly_strike = |lines: &Vec<AdvancedStatLine>| {
+            lines.iter().any(|line| line.stat == "item_deadlystrike")
+        };
+        assert!(!stats.advanced.iter().any(has_deadly_strike));
     }
 
     /// Picsou holds two swords with the weapon set I and two wands with the set II.

@@ -181,6 +181,7 @@ mod tests {
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::advanced::character_advanced_lines;
     use crate::statistics::passive_lines::tests::{
         AMAZON, BARBARIAN, LEFT_HAND, NECK, RIGHT_HAND, character, id, worn,
@@ -465,5 +466,48 @@ mod tests {
             [(CriticalStrike, 53, vec![(16, 16), (45, 37)])]
         );
         assert!(kept.is_empty());
+    }
+
+    /// The skills of the game that give one of these chances: a new one shows here.
+    #[tag(unit)]
+    #[test]
+    fn the_skills_that_give_a_chance_are_these_in_both_kinds_of_game() {
+        let mastery = "passive_mastery_melee_crit";
+        let expected = [
+            ("Critical Strike", "passive_critical_strike"),
+            ("Pierce", "skill_pierce"),
+            ("Blade Mastery", mastery),
+            ("Axe Mastery", mastery),
+            ("Mace Mastery", mastery),
+            ("Pole Arm Mastery", mastery),
+            ("Throwing Mastery", "passive_mastery_throw_crit"),
+            ("Throwing Mastery", "skill_pierce"),
+            ("Spear Mastery", mastery),
+            ("Claw Mastery", mastery),
+        ];
+        let stats = [
+            "passive_critical_strike",
+            mastery,
+            "passive_mastery_throw_crit",
+            "skill_pierce",
+        ];
+        for (kind, of_the_warlock) in [
+            (GameKind::Expansion, &[][..]),
+            (GameKind::Warlock, &[("Levitate", mastery)][..]),
+        ] {
+            let skills = SkillsAndClasses::game(kind);
+            let of_the_classes = (0..8).flat_map(|class| skills.class_skill_ids(class));
+            let given: Vec<(&str, &str)> = of_the_classes
+                .filter_map(|id| Some((id, skills.skill_effects(id)?)))
+                .filter(|(_, effects)| effects.passive)
+                .flat_map(|(id, effects)| {
+                    let name = skills.skill(id).expect("a skill").skill.as_str();
+                    let lines = effects.passive_stats.iter();
+                    let lines = lines.map(move |line| (name, line.stat.as_str()));
+                    lines.filter(|(_, stat)| stats.contains(stat))
+                })
+                .collect();
+            assert_eq!(given, [&expected[..], of_the_warlock].concat(), "{kind:?}");
+        }
     }
 }

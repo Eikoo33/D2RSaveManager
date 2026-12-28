@@ -41,11 +41,9 @@ fn the_passive_skills_of_an_amazon_count_with_both_weapon_sets() {
         assert_eq!(
             shown("Valhara", weapon_set),
             [
-                "Critical Strike 15: 63% chance",
                 "Dodge 7: 42% chance",
                 "Avoid 7: 50% chance",
                 "Evade 7: 42% chance",
-                "Pierce 8: 65% chance",
             ]
         );
     }
@@ -53,13 +51,10 @@ fn the_passive_skills_of_an_amazon_count_with_both_weapon_sets() {
 
 #[tag(integration)]
 #[test]
-fn the_passive_skills_of_a_barbarian_follow_the_weapon_and_the_levels_of_the_set() {
+fn the_passive_skills_of_a_barbarian_follow_the_levels_of_the_set() {
     assert_eq!(
         shown("Picsou", WeaponSet::First),
-        [
-            "Blade Mastery 6: 19% Chance of Critical Strike",
-            "Increased Speed 6: Run/Walk Speed: +30%",
-        ]
+        ["Increased Speed 6: Run/Walk Speed: +30%",]
     );
     assert_eq!(
         shown("Picsou", WeaponSet::Second),
@@ -72,10 +67,7 @@ fn the_passive_skills_of_a_barbarian_follow_the_weapon_and_the_levels_of_the_set
 fn the_passive_skills_of_an_assassin_ask_for_her_claws() {
     assert_eq!(
         shown("Anjali", WeaponSet::First),
-        [
-            "Claw Mastery 7: 14% Chance of Critical Strike",
-            "Weapon Block 7: 46% chance",
-        ]
+        ["Weapon Block 7: 46% chance",]
     );
     assert!(shown("Anjali", WeaponSet::Second).is_empty());
 }
