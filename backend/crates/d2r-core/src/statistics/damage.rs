@@ -5,7 +5,7 @@
 //! [`two_weapons`](super::two_weapons)).
 
 use d2r_save::character::Character;
-use d2r_save::item::Item;
+use d2r_save::item::{Item, Mode};
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
@@ -333,7 +333,8 @@ pub(super) fn held_weapons(
     weapon_set: WeaponSet,
 ) -> [Option<Weapon>; 2] {
     let counted = character_counted_items(kind, character, weapon_set);
-    in_hands(CodecTables::game(kind), &counted, hands(weapon_set))
+    let tables = CodecTables::game(kind);
+    in_hands(tables, &character.items, &counted, hands(weapon_set))
 }
 
 /// The weapons that the mercenary of `character`, of type and level `mercenary`, can use in its
@@ -355,7 +356,9 @@ fn mercenary_held_weapons(
     mercenary: (u16, u8),
 ) -> [Option<Weapon>; 2] {
     let counted = mercenary_counted(kind, character, mercenary);
-    in_hands(CodecTables::game(kind), &counted, hands(WeaponSet::First))
+    let tables = CodecTables::game(kind);
+    let hands = hands(WeaponSet::First);
+    in_hands(tables, &character.merc_items, &counted, hands)
 }
 
 /// A weapon in a hand of a wearer: its index in the items of the wearer, its base and what the
@@ -364,8 +367,8 @@ pub(super) struct Weapon {
     pub(super) index: usize,
     pub(super) base: &'static ItemBase,
     ethereal: bool,
-    /// The other hand holds no item that counts for the wearer: neither a weapon nor a shield, a
-    /// grimoire or a quiver. An item the wearer cannot use leaves it empty.
+    /// The other hand holds nothing: neither a weapon nor a shield, a grimoire or a quiver, even
+    /// one the wearer cannot use.
     alone: bool,
 }
 
@@ -400,16 +403,20 @@ impl Weapon {
 }
 
 /// The weapon on each of the slots `hands` among the items `counted` of a wearer (those it can
-/// use, with their index), its base read in `tables`.
+/// use, with their index), its base read in `tables`. All its items, `items`, tell whether the
+/// other hand is empty.
 fn in_hands(
     tables: &'static CodecTables,
+    items: &[Item],
     counted: &[(usize, &Item)],
     hands: [u8; 2],
 ) -> [Option<Weapon>; 2] {
     hands.map(|hand| {
-        let alone = !counted
-            .iter()
-            .any(|(_, item)| item.body_location != hand && hands.contains(&item.body_location));
+        let alone = !items.iter().any(|item| {
+            item.mode == Mode::Equipped
+                && item.body_location != hand
+                && hands.contains(&item.body_location)
+        });
         counted
             .iter()
             .filter(|(_, item)| item.body_location == hand)
@@ -1530,13 +1537,6 @@ mod tests {
             // a shield of the other weapon set, a cap
             (BARBARIAN, 4, Some(worn("buc", 12, &[])), &in_both_hands),
             (BARBARIAN, 4, Some(worn("cap", 1, &[])), &in_both_hands),
-            // a shield beyond the level 90 of the character: it counts for nothing
-            (
-                BARBARIAN,
-                4,
-                Some(worn("buc", 5, &[(LEVEL_REQUIREMENT, 95)])),
-                &in_both_hands,
-            ),
             (PALADIN, 4, None, &in_both_hands),
             (WARLOCK, 4, Some(worn("wa1", 5, &[])), &in_both_hands),
         ] {
@@ -1550,6 +1550,45 @@ mod tests {
                 wearer.items
             );
         }
+    }
+
+    /// The game shows it with a shield (`with_skills`). Deduced from it for a weapon and for a
+    /// grimoire.
+    #[test]
+    fn an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand() {
+        // beyond the level 90 of the character; its maximum damage would show if it counted
+        let beyond = |code, slot| worn(code, slot, &[(LEVEL_REQUIREMENT, 95), (MAX_DAMAGE, 5)]);
+        // a grimoire is for a Warlock
+        let grimoire = |slot| worn("wa1", slot, &[(MAX_DAMAGE, 5)]);
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both, × 300 %
+        let (in_one_hand, in_both_hands) = ((6, 27), (24, 51));
+        let cases = [
+            ("shield", BARBARIAN, 4, beyond("buc", 5), in_one_hand),
+            ("shield, right", BARBARIAN, 5, beyond("buc", 4), in_one_hand),
+            ("weapon", BARBARIAN, 4, beyond("hax", 5), in_one_hand),
+            ("weapon, right", BARBARIAN, 5, beyond("hax", 4), in_one_hand),
+            ("grimoire", BARBARIAN, 4, grimoire(5), in_one_hand),
+            ("other set", BARBARIAN, 4, beyond("buc", 12), in_both_hands),
+            ("other class", PALADIN, 4, beyond("buc", 5), in_both_hands),
+        ];
+        let expected = cases.each_ref().map(|case| (case.0, case.4));
+        let bounds = cases.map(|(name, class_id, slot, other, _)| {
+            let items = vec![worn("2hs", slot, &[]), other];
+            let (min, max, _) = physical_of(&of_class(class_id, barbarian(items)));
+            (name, (min, max))
+        });
+        assert_eq!(bounds, expected);
+    }
+
+    #[test]
+    fn an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty() {
+        // the save can keep the number of a slot on a stored item
+        let stored = Item {
+            mode: Mode::Stored,
+            ..worn("buc", 5, &[])
+        };
+        let (min, max, _) = physical_of(&barbarian(vec![worn("2hs", 4, &[]), stored]));
+        assert_eq!((min, max), (24, 51));
     }
 
     #[test]

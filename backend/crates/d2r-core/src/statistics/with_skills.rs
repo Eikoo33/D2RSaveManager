@@ -437,7 +437,7 @@ mod tests {
         );
     }
 
-    /// A weapon of base `code` in the hand `slot`.
+    /// A weapon or a shield of base `code` in the hand `slot`.
     fn weapon(code: &str, slot: u8) -> Item {
         Item {
             code: code.to_owned(),
@@ -650,8 +650,9 @@ mod tests {
     }
 
     /// Picsou with Shadowfang, a two-handed sword: 4–18 in one hand and 16–34 in both with its
-    /// +100 %. The game shows 116–230 when his other hand is empty and 93–204 with the shield
-    /// Stormguild, which adds 1–6 lightning damage (captures of the user).
+    /// +100 %. The game shows 116–230 when his other hand is empty, 93–204 with the shield
+    /// Stormguild, which adds 1–6 lightning damage, and 92–198 with a Monarch, which asks for
+    /// more strength than he has (captures of the user).
     #[test]
     fn the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows() {
         let shadowfang = Item {
@@ -671,7 +672,8 @@ mod tests {
         // × 201 %, 48 % for the strength and 53 % for Blade Mastery
         for (items, physical, total) in [
             (vec![shadowfang.clone()], (32, 68), (116, 230)),
-            (vec![shadowfang, stormguild], (8, 36), (93, 204)),
+            (vec![shadowfang.clone(), stormguild], (8, 36), (93, 204)),
+            (vec![shadowfang, weapon("uit", 5)], (8, 36), (92, 198)),
         ] {
             let mut picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
             picsou.items.retain(|item| {
