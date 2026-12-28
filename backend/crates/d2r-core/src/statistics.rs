@@ -30,6 +30,7 @@ pub mod lasting_damage;
 mod passives;
 pub mod selected_skill;
 pub mod shapes;
+mod shield_and_boots;
 mod skill_bonuses;
 pub mod skills;
 mod spell_damage;

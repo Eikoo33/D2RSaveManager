@@ -340,7 +340,7 @@ What differs between the two sets on the columns read:
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
    - The tests of `skill_effects.rs` and `skill_screen.rs` show a new column, a new formula and a changed value.
-   - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs` and `statistics/lasting_damage.rs` show a changed damage. Run them too when `skilldesc.txt` or `missiles.txt` changed.
+   - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs`, `statistics/shield_and_boots.rs` and `statistics/lasting_damage.rs` show a changed damage. Run them too when `skilldesc.txt` or `missiles.txt` changed.
    - The tests of `skill_buttons.rs` show a skill that goes on another button.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.

@@ -151,7 +151,7 @@ impl<'a> Caster<'a> {
 
     /// The percents of the damage of an element, read in the statistic `stat`: the one of the
     /// items, then the one of each mastery.
-    fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
+    pub(super) fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
         let id = self.tables.stat_id(stat).expect("a stat of the game");
         let masteries = self.bonuses.iter();
         let masteries = masteries.map(|(source, totals)| (source.clone(), totals.get(id)));

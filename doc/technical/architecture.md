@@ -197,7 +197,7 @@ backend/
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
-                              button_choice, selected_skill, shapes, spell_damage, lasting_damage, defense, attack, damage, advanced)
+                              button_choice, selected_skill, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -776,6 +776,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. It leaves out the statistics of the items `weapons` that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
@@ -1069,7 +1070,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::character_selected_skill_in_shape` does the same in a chosen shape of a Druid.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
-- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses.
+- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
@@ -1088,7 +1089,19 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 
 `d2r-app` does not call them yet. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
 
-**Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. Only `selected_skill` uses it:
+**Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of the skills that hit with the shield (Smite) or with a kick (Dragon Talon, Dragon Flight, Dragon Tail). It reads:
+
+| What | Where |
+|---|---|
+| the shield and the boots that count | `attributes::character_counted_items` |
+| the bonuses of the items, without those of the hits of the weapons | `attributes::character_totals_without_weapons` |
+| the passive skills and the auras | `skill_bonuses::SkillBonuses` |
+| the damage of Holy Shield and the percents of the fire | `spell_damage::Caster` |
+| the values | `attack::character_rating` and `damage::weapon_damage` |
+
+The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
+
+**Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. `selected_skill` and `shield_and_boots` use it:
 
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.

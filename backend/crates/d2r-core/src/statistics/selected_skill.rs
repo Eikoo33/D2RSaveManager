@@ -8,6 +8,7 @@ use super::auras::{AuraChoice, character_level};
 use super::damage::{Damage, DamageKind, Weapon, held_weapons, weapon_damage};
 use super::lasting_damage::{Lasting, LastingSpell};
 use super::shapes::{Shape, shape_bonuses};
+use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
@@ -30,7 +31,7 @@ use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 pub enum SelectedSkill {
     /// The character does not hold the weapon that the skill asks for: the skill cannot be used.
     OtherWeaponNeeded,
-    /// The skill hits with a weapon, or with bare hands.
+    /// The skill hits with a weapon, with bare hands, with the shield or with a kick.
     Hits(SkillHits),
     /// The skill is a spell, which takes nothing from the weapon and has no attack rating: its
     /// damages, those that are not 0 in the order of the game.
@@ -44,7 +45,7 @@ pub enum SelectedSkill {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SkillHits {
     /// The values with each weapon that the skill uses, the one of the right hand first; one with
-    /// bare hands.
+    /// bare hands, with the shield or with a kick.
     pub weapons: Vec<SkillHit>,
     /// The part of the physical damage that the skill deals as another damage. The damages are
     /// those before this change: it keeps their sum.
@@ -63,14 +64,15 @@ pub struct ConvertedPart {
     pub percent: i64,
 }
 
-/// The values of a skill with a weapon.
+/// The values of a skill with a weapon, with the shield or with a kick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SkillHit {
-    /// Index of the weapon in the items of the character, `None` with bare hands.
+    /// Index of the weapon in the items of the character, or of the shield or the boots that give
+    /// the damage. `None` with bare hands, and for a kick without boots that count.
     pub index: Option<usize>,
     /// The attack rating, `None` when the game shows none with this weapon.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages of the weapon and those that the skill deals by itself, those that are not 0
+    /// The damages of what hits and those that the skill deals by itself, those that are not 0
     /// in the order of the game; `None` when a part of them is not known. Those of Rabies are its
     /// own alone.
     pub damage: Option<Vec<Damage>>,
@@ -107,6 +109,7 @@ const WHOLE_WEAPON: u32 = 128;
 /// The attack rating and the damages of `character` with the skill `skill_id` selected and the
 /// weapons of `weapon_set`, its passive skills and the auras of `choice` counted. `None` for a
 /// skill whose calculation is not known, without any damage, or that the character does not have.
+/// Smite with a shield whose damage is not known is a hit without a value.
 ///
 /// The skill adds its percents to those of the sheet. What the numbers of `descatt` and `descdam`
 /// mean comes from a public guide to the files of the game, to check in the game but for the plain
@@ -142,6 +145,9 @@ pub fn character_selected_skill_in_shape(
         1 | 7 | 19 | OWN_DAMAGE_APART | OWN_DAMAGE_ADDED | WITH_CONCENTRATION
         | OWN_DAMAGE_ALONE => false,
         THROW | LEFT_HAND_THROW | DOUBLE_THROW => true,
+        SMITE | KICK | FIRE_KICK => {
+            return character_strike(kind, character, weapon_set, choice, skill_id);
+        }
         _ => return None,
     };
     let bonuses = SkillBonuses::of(kind, character, weapon_set, choice);
@@ -348,7 +354,7 @@ fn used_weapons(
 
 /// The level of the skill `skill_id` among `levels`, those of a character: `None` for a skill that
 /// it does not have.
-fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
+pub(super) fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
     if BASIC_ATTACKS.contains(&skill_id) {
         return Some(FormulaLevel {
             base: 0,
@@ -1075,8 +1081,8 @@ mod tests {
     }
 
     /// What each skill of the classes that has a calculation of its damage gives, with a weapon
-    /// that it accepts and in a shape that it asks for. A skill that has a value for the first
-    /// time shows here, and so does a new skill of the game.
+    /// that it accepts, a shield and boots, and in a shape that it asks for. A skill that has a
+    /// value for the first time shows here, and so does a new skill of the game.
     #[tag(unit)]
     #[test]
     fn the_class_skills_that_have_a_value_are_these() {
@@ -1121,13 +1127,13 @@ mod tests {
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury",
         "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
         "9 damage per second: Blaze, Fire Wall, Firestorm",
-        "10 nothing: Smite",
+        "10 shield: Smite",
         "11 nothing: Vengeance",
         "12 spell: Blessed Hammer",
         "13 weapon: Double Throw",
         "14 nothing: Hunger",
-        "15 nothing: Dragon Talon, Dragon Flight",
-        "16 nothing: Dragon Tail",
+        "15 boots: Dragon Talon, Dragon Flight",
+        "16 boots: Dragon Tail",
         "17 nothing: Charged Strike, Lightning Strike",
         "18 nothing: Royal Strike",
         "19 weapon: Double Swing, Frenzy, Dragon Claw",
@@ -1160,13 +1166,13 @@ mod tests {
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades",
         "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
         "9 damage per second: Blaze, Fire Wall, Firestorm",
-        "10 nothing: Smite",
+        "10 shield: Smite",
         "11 nothing: Vengeance",
         "12 spell: Blessed Hammer",
         "13 weapon: Double Throw",
         "14 nothing: Hunger",
-        "15 nothing: Dragon Talon, Dragon Flight",
-        "16 nothing: Dragon Tail",
+        "15 boots: Dragon Talon, Dragon Flight",
+        "16 boots: Dragon Tail",
         "17 nothing: Charged Strike, Lightning Strike",
         "18 nothing: Royal Strike",
         "19 weapon: Double Swing, Frenzy, Dragon Claw",
@@ -1182,8 +1188,8 @@ mod tests {
         "28 nothing: Echoing Strike",
     ];
 
-    /// What the skill `name`, of `class_id`, gives with the first weapons and the first shape that
-    /// it accepts.
+    /// What the skill `name`, of `class_id`, gives with the first weapons, or the shield, and
+    /// the first shape that it accepts. The character wears boots.
     fn best_result(kind: GameKind, class_id: u8, skill_id: i32, name: &str) -> &'static str {
         let shapes: [&[(&str, u8)]; 3] = [&[], &[("Wearwolf", 1)], &[("Wearbear", 1)]];
         let weapons = [
@@ -1192,18 +1198,27 @@ mod tests {
             vec![claw(RIGHT), claw(LEFT)],
             vec![spear()],
             vec![bow()],
+            vec![worn("pa9", LEFT, &[])],
         ];
         let choice = AuraChoice::default();
         for shape in shapes {
             for weapons in &weapons {
                 let points = [&[(name, 1)], shape].concat();
-                let character = character(class_id, &points, weapons.clone());
+                let boots = worn("xtb", 9, &[]);
+                let items = [&weapons[..], &[boots]].concat();
+                let character = character(class_id, &points, items);
                 let set = WeaponSet::First;
                 match character_selected_skill(kind, &character, set, &choice, skill_id) {
                     Some(SelectedSkill::Spell(_)) => return "spell",
                     Some(SelectedSkill::Lasting(_)) => return "damage per second",
                     Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
-                        return "weapon";
+                        // none with bare hands
+                        let index = hits.weapons[0].index;
+                        return match index.map(|index| character.items[index].code.as_str()) {
+                            Some("pa9") => "shield",
+                            Some("xtb") => "boots",
+                            _ => "weapon",
+                        };
                     }
                     Some(SelectedSkill::Hits(_)) => return "attack rating alone",
                     Some(SelectedSkill::OtherWeaponNeeded) | None => {}
@@ -1216,7 +1231,7 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_skill_whose_calculation_is_not_known_has_no_value() {
-        let points = [("Smite", 5), ("Vengeance", 5), ("Might", 5)];
+        let points = [("Vengeance", 5), ("Might", 5)];
         let paladin = character(PALADIN, &points, vec![axe(RIGHT)]);
         let skills = points.iter().map(|&(name, _)| name);
         // a skill without a point, of another class, of no class, and a hit that the screen
