@@ -2487,18 +2487,22 @@ Choices of the application:
 
 This rule holds for every detail: statistics, defense, attack rating, damage, advanced statistics and selected skills. It is the same for a character and for its mercenary.
 
-The game rounds a value down once, at the end. The parts often have decimals. The application shows them in whole points that add up exactly to the value of the game. No value changes. No part is named "rounding".
+The game usually rounds a value down once, at the end. The parts often have decimals. The application shows them in whole points that add up exactly to the value of the game. No value changes. No part is named "rounding".
 
 1. Compute the exact value of each part, with its decimals.
 2. Round each part down.
 3. Count the missing points: the value of the game minus the sum of these parts.
 4. Give the missing points one by one to the parts with the largest decimals. When two parts have the same decimals, the first one in the detail gets the point.
 
+Two rules follow. Their only exception is a value that needs a share at each step (below).
+
 - A part without decimals does not change.
 - A part stays less than one point from its exact value.
-- These two rules have one exception: a value that needs a share at each step (below).
+
+Particular cases:
+
 - The minimum and the maximum of a damage are shared separately.
-- A negative part is rounded down to the lower number: −2.5 gives −3, with 0.5 as its decimals.
+- A negative part is rounded down to the lower number. Example: −2.5 gives −3, with 0.5 as its decimals.
 - The base part of the life, of the mana and of the stamina can have decimals too. It can then be 1 above the base value shown.
 - The penalty and the cap of a resistance come after the sharing. They are real differences, without decimals.
 
@@ -2511,19 +2515,24 @@ Example: the mercenary of Qarom with its Might. Its damage is 266–304.
 | Might, 190 % | 106.4 | 106 | 121.6 | 122 |
 | **total** | **266** | **266** | **304** | **304** |
 
-Without Might, the total is 159.6–182.4, so 159–182 in the game. The strength then shows 103–118: no point is missing.
+Without Might, the total is 159.6–182.4, so 159–182 in the game. The strength then shows 103–118. No point is missing.
 
-**Values rounded down at several steps.** The game can round down before the end. Its value is then lower than the sum of the exact parts, rounded down. The parts are shared in this order:
+**Values rounded down at several steps.** The game can round down before the end. Its value can then be lower than the sum of the exact parts, rounded down. There are two ways to share the points. The second one is used only when the first one is impossible.
 
-1. Share the points of the value of the game once, from the exact values of the parts. So a part without decimals does not change, and each part stays less than one point from its exact value.
-2. Sometimes this is not possible: the parts rounded down already exceed the value of the game. Share them then at each step. They add up to the value of the game after each step, and the next step starts from these whole numbers.
+- **A single share.** The points of the value of the game are shared once, from the exact values of the parts. A part without decimals does not change. Each part stays less than one point from its exact value.
+- **A share at each step.** The single share is impossible when the parts rounded down already exceed the value of the game. The points are then shared at each step. After each step, the parts add up to the value of the game. The next step starts from these whole numbers.
+
+The steps of each value:
 
 | Value | Steps |
 |---|---|
-| a statistic per level | the sum of the sources is rounded down to whole points. The life that a vitality per level gives starts from these points |
-| the own damage of a skill | the synergies, the percents, then the points. The first two are in 256ths of a point |
+| a statistic per level | the sum of the sources, rounded down to whole points |
+| the own damage of a skill | the synergies, the percents, then the points |
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
+
+- The life that a vitality per level gives starts from the whole points of this vitality.
+- The synergies and the percents of a skill are computed in 256ths of a point.
 
 Example of a single share: Holy Fire 29 of Qarom, with 20 points in Resist Fire and in Salvation. One hit does 572.4 at most, so 572. The screen shows twice these points, 1144.
 
@@ -2542,7 +2551,12 @@ Example of a share at each step: Holy Shock 22, with 6 points in Resist Lightnin
 | Resist Lightning, 72 % | 126.72 | 126 | 253.44 | 252 |
 | **total** | **302.72** | **302** | **605.44** | **604** |
 
-Some numbers are rounded down before they enter a detail, and stay so. Examples: the damage of an ethereal weapon, the enhanced damage of a weapon, the maximum damage per level of an item, the percent that the strength gives.
+Some numbers are rounded down before they enter a detail. They stay so. Examples:
+
+- the damage of an ethereal weapon;
+- the enhanced damage of a weapon;
+- the maximum damage per level of an item;
+- the percent that the strength gives.
 
 The defense needs no sharing without the skills. Its parts are already whole. The dexterity part is the difference between two whole quarters.
 
@@ -5269,7 +5283,7 @@ Blessed Hammer takes a part of the percent of damage of Concentration. Its formu
 | 4 | each mastery, at its level |
 | 5 | Concentration, for Blessed Hammer |
 
-The lines share the points of the damage at each step ([Whole points of the parts](#whole-points-of-the-parts)).
+The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
 ##### Examples of spells
 
