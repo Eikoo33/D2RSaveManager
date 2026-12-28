@@ -1245,6 +1245,15 @@ The interface is a web application, served on the user's machine by the backend,
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
+- <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application finds two lists among the unique items, the set items and the runewords of the game mode shown:
+  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept, and it is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes.
+  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A worn item is never spare. A stored copy of this list is never spare either.
+  - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
+  - **Order**: by name in the item language.
+  - **Effect**: finding them changes nothing in the saves.
+  - **Limit**: no screen shows these lists yet.
+  - **Business rule**: [Spare copies](business-rules.md#spare-copies). **Technical**: [Spare copies](../technical/rules-implementation.md#spare-copies).
+
 - <a id="rg-obj-07"></a>**RG-OBJ-07** The application describes each item with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
   - **Kind of a save**: a character has the kind of its game version. A shared stash has the kind of its file name. A character of an unknown game version is described as one of Reign of the Warlock.
   - **Where it applies**: the card, the required level, the set bonuses, the statistics and the skills of a character, the move checks, the export and the messages.

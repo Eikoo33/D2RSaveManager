@@ -49,7 +49,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 253 names per language).
+Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 254 names per language).
 
 The inventory export is there for its JSON form and its two parameter errors only. The zip of CSV files and the `.xlsx` are binary, and the replay does not record binary answers. The tests of `d2r-http` and `d2r-server/tests/inventory_export.rs` check these two formats.
 
@@ -84,6 +84,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
   | `/api/stash` | each stash, and an unknown stash: `200 []` |
   | `/api/unique` | 275, 367, 400 |
   | `/api/set` | a set with a copy of each piece, two sets with pieces missing, a set without any copy |
+  | `/api/spare` | one request: spare copies behind a worn, an active and a stored copy, archives included, and copies better than a worn one |
   | `/api/items`, text searched | free text, AND, OR, exclusion, expression, unclosed quote, accents and case, owner, lone dash, no result |
   | `/api/items`, filters and order | category, code, quality, scope, owner, ethereal, sockets, three sorts, pagination, a page beyond the end, combination, key of a group, several qualities and several categories at once |
   | `/api/items` with `buffered=true` | the items of the move buffer, after the buffer is filled (`items-buffered`) and after it is emptied (`items-buffered-empty`) |

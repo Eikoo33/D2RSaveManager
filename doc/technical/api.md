@@ -169,6 +169,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
 | GET | `/runeword?name=&category=` | `RunewordInfo`: the copies of a runeword made in a base of one category, see [Copies of a runeword](#copies-of-a-runeword) |
+| GET | `/spare` | `SpareItems`: the copies that can be given away and those better than what is worn, see [Spare copies](#spare-copies) |
 | GET | `/items?…` | `ItemPage`: the item search, see [Item search](#item-search) |
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |
 | POST | `/items/move/preview-series` | `{ destination, items: [{ itemId, cell?, slot? }] }` → `{ items: [{ itemId, preview, error }] }`: previews a series of moves to one place, each item after the previous ones, without writing anything (see below) |
@@ -207,7 +208,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11), [`EF-MULE-01`](../functional/functional-specification.md#ef-mule-01) to [`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04), [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01) to [`EF-COF-03`](../functional/functional-specification.md#ef-cof-03) |
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
+| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/spare`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
 | Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`, `GET /api/reference`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
@@ -1064,6 +1065,26 @@ Without a category, `codes` is empty. The other filters apply to every facet.
 | no copy of that name in a base of that category | 404 | [`NOT_FOUND`](#not-found) | `Runeword not found: Spirit (weap)` / `Mot runique introuvable : Spirit (weap)` |
 
 The copies are sorted like those of `/unique`: active owners first, then by owner name. The sort ignores accents and capitals. It reads a ligature as its two letters. `name` and `categoryLabel` are those of the first copy found.
+
+### Spare copies
+
+`GET /spare` compares the copies of each unique item, set item and runeword of the last scan ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)). It takes no parameter. Type: [`SpareItems`](data-model.md#spare-copies-of-an-item). Rule: [Spare copies](../functional/business-rules.md#spare-copies).
+
+```
+{
+  "better": [ { "worn": ItemRecord, "stored": ItemRecord } ],
+  "spare": [ { "copy": ItemRecord, "kept": ItemRecord, "cells": 4 } ],
+  "cells": 4
+}
+```
+
+- The copies are those of the game mode shown, in every folder. `folder` and `archived` of each `ItemRecord` tell where it lies.
+- The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules.
+- Both lists follow the names in the item language ([`itemLanguage`](configuration.md#itemlanguage)), then the order of the scan.
+- No copy is both a `stored` of `better` and a `copy` of `spare`. A `stored` can be the `kept` of a spare copy.
+- No text explains a comparison. The client compares `item.rolls` and `item.defense` of the two records.
+- With no save, the answer is `{ "better": [], "spare": [], "cells": 0 }`.
+- The route writes nothing. It is served while the game runs.
 
 ### Restore from a backup
 

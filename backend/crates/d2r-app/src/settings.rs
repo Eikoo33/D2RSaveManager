@@ -8,6 +8,7 @@
 //! no global state, the language is passed as an argument to the use cases.
 
 pub mod log_level;
+pub mod mule_pattern;
 pub mod overlay_place;
 pub mod overlay_shortcut;
 mod settings_error_reports;

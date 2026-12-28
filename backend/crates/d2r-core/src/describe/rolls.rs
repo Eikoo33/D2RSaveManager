@@ -49,11 +49,39 @@ pub struct RolledValue {
     pub text: Option<String>,
 }
 
+/// A stat an item saves that no roll of its card explains: what the game gives to every copy, or
+/// draws without a range (the class of a Hellfire Torch), and the stats of the base of a
+/// runeword. What the sockets add is no part of it.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct UnrolledStat {
+    /// List of the save that holds the stat: 0 the item itself, 1 to 5 the set bonus of this
+    /// number, 6 the runeword.
+    pub list: u8,
+    /// Identifier of the stat (row of `itemstatcost.txt`).
+    pub id: i32,
+    /// Layer of the stat.
+    pub layer: i32,
+    /// Value of the stat; for the charges of a skill, their highest number alone: those left
+    /// change with use, and a vendor recharges them.
+    pub value: i32,
+}
+
+/// Stat of the charges of a skill (`item_charged_skill`): its value is their highest number,
+/// then those left in its low 8 bits.
+const CHARGED_SKILL: i32 = 204;
+
+/// [`UnrolledStat::list`] of the stats of the item itself.
+const OWN_LIST: u8 = 0;
+/// [`UnrolledStat::list`] of the stats of a runeword.
+const RUNEWORD_LIST: u8 = 6;
+
 /// Where the values of some properties are looked for: the stats the item saves for them, and
 /// the lines the card shows for these stats.
 #[derive(Clone, Copy)]
 struct Held<'a> {
     place: RollPlace,
+    /// Number of the list that saves these stats, as [`UnrolledStat::list`].
+    list: u8,
     stats: &'a [ItemStat],
     /// The stats each line describes.
     lines: &'a [Vec<StatKey>],
@@ -63,7 +91,8 @@ struct Held<'a> {
 
 impl ItemDescriber<'_> {
     /// The rolls of `item`, of the base `base`, whose card shows `properties`, then the lists of
-    /// bonuses `set_bonuses` one after another, in `language`.
+    /// bonuses `set_bonuses` one after another, in `language`; and the stats of `item` that none
+    /// of these rolls explains, sorted.
     pub(super) fn rolls(
         &self,
         item: &Item,
@@ -71,7 +100,7 @@ impl ItemDescriber<'_> {
         properties: &Properties,
         set_bonuses: &[Properties],
         language: Language,
-    ) -> Vec<RolledValue> {
+    ) -> (Vec<RolledValue>, Vec<UnrolledStat>) {
         let tables = self.uniques_and_sets;
         let (own, bonuses): (&[Property], &[(u8, Property)]) = match item.quality {
             QualityData::Unique { row } => (
@@ -87,26 +116,43 @@ impl ItemDescriber<'_> {
             .runeword_id
             .and_then(|saved_id| self.runewords.runeword(saved_id))
             .map_or(&[][..], |runeword| &runeword.properties);
-        let of_properties = |stats| Held {
+        let of_properties = |list, stats| Held {
             place: RollPlace::Properties,
+            list,
             stats,
             lines: &properties.stats,
             first_line: 0,
         };
         let own = own
             .iter()
-            .map(|property| (property, of_properties(&item.stats)));
+            .map(|property| (property, of_properties(OWN_LIST, &item.stats)));
         // saved apart from the stats of the item: those of a superior base are no part of them
         let runeword = runeword
             .iter()
-            .map(|property| (property, of_properties(&item.runeword_stats)));
+            .map(|property| (property, of_properties(RUNEWORD_LIST, &item.runeword_stats)));
         let bonuses = bonuses
             .iter()
             .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
-        own.chain(runeword)
-            .chain(bonuses)
-            .filter_map(|(property, held)| self.rolled_value(property, item, base, held, language))
-            .collect()
+        let mut rolls = Vec::new();
+        let mut explained = Vec::new();
+        for (property, held) in own.chain(runeword).chain(bonuses) {
+            let Some(roll) = self.rolled_value(property, item, base, held, language) else {
+                continue;
+            };
+            if let Some(value) = roll.value {
+                let stats = self.properties.stats(self.codec, property).into_iter();
+                explained.extend(
+                    stats.map(|stat| unrolled_stat(held.list, &ItemStat { value, ..stat })),
+                );
+            }
+            rolls.push(roll);
+        }
+        let mut unrolled: Vec<UnrolledStat> = saved_lists(item)
+            .flat_map(|(list, stats)| stats.iter().map(move |stat| unrolled_stat(list, stat)))
+            .filter(|stat| !explained.contains(stat))
+            .collect();
+        unrolled.sort();
+        (rolls, unrolled)
     }
 
     /// The roll of `property`, whose value is in `held`, or is the number of sockets of `item`:
@@ -178,10 +224,41 @@ impl ItemDescriber<'_> {
     }
 }
 
+/// `stat`, saved in the list `list`.
+fn unrolled_stat(list: u8, stat: &ItemStat) -> UnrolledStat {
+    let ItemStat { id, layer, value } = *stat;
+    UnrolledStat {
+        list,
+        id,
+        layer,
+        value: if id == CHARGED_SKILL {
+            value >> 8
+        } else {
+            value
+        },
+    }
+}
+
+/// The lists of stats that `item` saves, each with its number ([`UnrolledStat::list`]).
+fn saved_lists(item: &Item) -> impl Iterator<Item = (u8, &Vec<ItemStat>)> {
+    let bonuses = (1..=5).filter(|&list| saves_list(item, list));
+    [
+        (OWN_LIST, &item.stats),
+        (RUNEWORD_LIST, &item.runeword_stats),
+    ]
+    .into_iter()
+    .chain(bonuses.zip(&item.set_bonus_stats))
+}
+
+/// Whether `item` saves the list `list`, from 1 to 5, of its set bonuses.
+fn saves_list(item: &Item, list: u8) -> bool {
+    item.set_bonus_mask & (1 << (list - 1)) != 0
+}
+
 /// The list `list`, from 1 to 5, of the set bonuses of `item`, whose lists saved are shown by
 /// `set_bonuses`; empty when the item does not save it (its bit of the mask is 0).
 fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -> Held<'a> {
-    let saved = |list: u8| item.set_bonus_mask & (1 << (list - 1)) != 0;
+    let saved = |list| saves_list(item, list);
     // only the lists saved are in the item: their rank is not their number
     let rank = (1..list).filter(|&before| saved(before)).count();
     let (stats, lines) = saved(list)
@@ -190,6 +267,7 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
         .map_or((&[][..], &[][..]), |(stats, shown)| (stats, &shown.stats));
     Held {
         place: RollPlace::SetBonuses,
+        list,
         stats,
         lines,
         first_line: set_bonuses
@@ -228,6 +306,7 @@ mod tests {
     const MAXDURABILITY: i32 = 73;
     const ITEM_ATTACKERTAKESDAMAGE: i32 = 78;
     const ITEM_MAGICBONUS: i32 = 80;
+    const ITEM_ADDCLASSSKILLS: i32 = 83;
     const ITEM_NONCLASSSKILL: i32 = 97;
     const ITEM_SINGLESKILL: i32 = 107;
     const ITEM_TOHIT_PERCENT: i32 = 119;
@@ -837,6 +916,90 @@ mod tests {
             ["28% Better Chance of Getting Magic Items"]
         );
         assert!(nagelring.rolls.contains(&roll(0, 28, 15, 30)));
+    }
+
+    /// The stats of `item` that no roll explains, as `(list, id, layer, value)`.
+    fn unrolled(item: &Item) -> Vec<(u8, i32, i32, i32)> {
+        let stats = describe(item).unrolled_stats.into_iter();
+        stats
+            .map(|stat| (stat.list, stat.id, stat.layer, stat.value))
+            .collect()
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_stats_that_no_roll_explains_are_kept_apart() {
+        // Hellfire Torch: its class is drawn without a range, its attributes and resistances are
+        // two rolls of four stats each
+        let mut torch = vec![(ITEM_ADDCLASSSKILLS, 3, 3)];
+        torch.extend([0, 1, 2, 3].map(|id| (id, 0, 15)));
+        torch.extend([39, 41, 43, 45].map(|id| (id, 0, 12)));
+        let mut torch = unique("cm2", 400, &torch);
+        assert_eq!(unrolled(&torch), [(0, ITEM_ADDCLASSSKILLS, 3, 3)]);
+        // what a socketed item adds is no part of the item
+        torch.socketed = vec![item(
+            "jew",
+            QualityData::Superior { row: 0 },
+            &[(MAXMANA, 0, 5)],
+        )];
+        assert_eq!(unrolled(&torch), [(0, ITEM_ADDCLASSSKILLS, 3, 3)]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_stat_of_a_roll_that_holds_another_value_is_explained_by_no_roll() {
+        // Mara's Kaleidoscope: one roll of four resistances, one of them changed
+        let resistances = [(39, 0, 25), (41, 0, 25), (43, 0, 30), (45, 0, 25)];
+        assert_eq!(
+            unrolled(&unique("amu", 272, &resistances)),
+            [(0, COLDRESIST, 0, 30)]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_roll_left_out_of_the_card_explains_no_stat() {
+        // Umbral Disk: its durability is rolled, and has no text
+        let stats = [(ITEM_ARMOR_PERCENT, 0, 45), (MAXDURABILITY, 0, 12)];
+        assert_eq!(
+            unrolled(&unique("sml", 95, &stats)),
+            [(0, MAXDURABILITY, 0, 12)]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_stats_that_no_roll_explains_keep_the_list_that_holds_them() {
+        // Insight in a superior base: the damage of the base is not that of the runeword
+        let mut insight = runeword(
+            "7pa",
+            INSIGHT,
+            &[
+                (ITEM_MAXDAMAGE_PERCENT, 0, 240),
+                (ITEM_MINDAMAGE_PERCENT, 0, 240),
+                (MAXMANA, 0, 7),
+            ],
+        );
+        insight.stats = stats(&[
+            (ITEM_MINDAMAGE_PERCENT, 0, 240),
+            (ITEM_MAXDAMAGE_PERCENT, 0, 240),
+        ]);
+        assert_eq!(
+            unrolled(&insight),
+            [
+                (0, ITEM_MAXDAMAGE_PERCENT, 0, 240),
+                (0, ITEM_MINDAMAGE_PERCENT, 0, 240),
+                (6, MAXMANA, 0, 7),
+            ]
+        );
+        // Civerb's Ward: the mana of the item is not that of its first bonus, the only roll
+        // here: the fifth list, saved second, holds a stat of no roll
+        let ward = Item {
+            set_bonus_mask: 0b1_0001,
+            set_bonus_stats: vec![stats(&[(MAXMANA, 0, 22)]), stats(&[(MAXMANA, 0, 22)])],
+            ..item("lrg", QualityData::Set { row: 0 }, &[(MAXMANA, 0, 22)])
+        };
+        assert_eq!(unrolled(&ward), [(0, MAXMANA, 0, 22), (5, MAXMANA, 0, 22)]);
     }
 
     #[tag(unit)]

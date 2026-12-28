@@ -1057,13 +1057,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (148, Vec::<String>::new()));
+        assert_eq!((count, gaps), (149, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 150);
+        assert_eq!(candidate.requests().len(), 151);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1254,13 +1254,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (393, Vec::<String>::new()));
+        assert_eq!((count, gaps), (395, Vec::<String>::new()));
         let requests = candidate.requests();
-        assert!(requests[112].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[243].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[244].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[248].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 396);
+        assert!(requests[113].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
+        assert!(requests[244].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[245].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[249].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 398);
         assert!(
             !requests
                 .iter()
@@ -1323,7 +1323,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (242 requests)\n".to_owned())
+            (0, "SAME RESPONSES (243 requests)\n".to_owned())
         );
     }
 
@@ -1345,7 +1345,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (487 requests)\n"
+                 SAME RESPONSES (489 requests)\n"
                     .to_owned()
             )
         );
@@ -1492,7 +1492,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (266 requests)\n";
+        expected += "SAME RESPONSES (267 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1510,7 +1510,7 @@ mod tests {
     #[test]
     fn the_command_sends_the_writes_before_the_exhaustive_pass_and_shows_200_gaps_at_most() {
         // the reads of the characters, of a set, of the runewords, of the dated collections, of the
-        // catalogue, of the items described from the tables and of the logs of the overlay are
+        // catalogue, of the spare copies, of the items described from the tables and of the logs of the overlay are
         // answered alike, so that the gaps of the writes stay among the 200 shown
         fn candidate(_: &str, target: &str) -> Vec<u8> {
             let alike = [
@@ -1527,6 +1527,7 @@ mod tests {
                 "/api/reference-",
                 "/api/error-reference-",
                 "/api/logs-overlay",
+                "/api/spare",
                 "/api/error-logs-source",
             ];
             if alike.iter().any(|prefix| target.starts_with(prefix)) {

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 use d2r_core::codec_tables::Category;
 use d2r_core::collection_catalogue::Catalogue;
+use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::search::{normalize, sort_text};
@@ -119,19 +120,24 @@ fn group(sorted: Vec<&ItemRecord>) -> Vec<(String, Vec<&ItemRecord>)> {
 /// `runeword:<normalized name>:<category key of the base>` (a runeword made in a weapon and the
 /// same one made in a shield are two groups), otherwise `item:<item id>`.
 fn group_key(record: &ItemRecord) -> String {
-    let item = &record.item;
+    copies_key(&record.item).unwrap_or_else(|| format!("item:{}", record.id))
+}
+
+/// Key of the group of the copies of `item`, a unique, a set item or a runeword (see
+/// [`group_key`]); none for another item, which has no copies.
+pub(crate) fn copies_key(item: &DescribedItem) -> Option<String> {
     if let Some(id) = item.unique_id {
-        format!("unique:{id}")
+        Some(format!("unique:{id}"))
     } else if let Some(id) = item.set_item_id {
-        format!("set:{id}")
+        Some(format!("set:{id}"))
     } else if item.runeword {
-        format!(
+        Some(format!(
             "runeword:{}:{}",
             normalize(&item.name),
             item.category.code()
-        )
+        ))
     } else {
-        format!("item:{}", record.id)
+        None
     }
 }
 

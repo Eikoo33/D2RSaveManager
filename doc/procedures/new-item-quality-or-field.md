@@ -288,7 +288,7 @@ Where: `scan/search_index.rs`, `scan/item_search.rs`.
 
 ### Grouping
 
-Where: `scan/item_search.rs` `group_key`.
+Where: `scan/item_search.rs` `group_key`, which calls `copies_key`.
 
 The group key is `item:<id>`: the item has no unique / set row and is not a runeword. Its `catalogue_key` is `None`: the collection has no entry for it.
 
@@ -480,7 +480,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - an arm `(_, "mythic") => Sheet::Mythic`;
    - tests in `sheet.rs`'s `mod tests`: the `(QualityData, Sheet)` table of `the_other_items_are_in_the_sheet_of_their_quality`, and the keys and labels tests.
 3. **Counts**: `scan/stash_scan.rs`, `readable`, counts the uniques and sets of a shared stash by key. Nothing to do, unless the new quality must be counted there.
-4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. `groupKey` of `frontend/src/itemGroups.ts` holds the same rule for the lists of the overlay: change it too, with its tests in `itemGroups.test.ts`. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `Catalogue::key_of` (`d2r-core` `collection_catalogue.rs`) gives `ItemGroup.catalogue_key`. Change `key_of` when the new quality has entries in the collection.
+4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies. Its function `copies_key` gives the key of an item that can have copies. The [spare copies](../technical/rules-implementation.md#spare-copies) use it too. The key is `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. `groupKey` of `frontend/src/itemGroups.ts` holds the same rule for the lists of the overlay: change it too, with its tests in `itemGroups.test.ts`. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `Catalogue::key_of` (`d2r-core` `collection_catalogue.rs`) gives `ItemGroup.catalogue_key`. Change `key_of` when the new quality has entries in the collection.
 5. **Search**: nothing to do. The label is already in the searched text (`search_index.rs` `append_item`).
 
 ### A5. Contract

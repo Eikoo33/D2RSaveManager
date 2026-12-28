@@ -1398,7 +1398,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `/run` | counts one more run | the counter of runs, which is missing |
 | `/backup` | backs up the saves now | nothing: it works |
 | `/room 2x3` | finds a mule with room for this size | nothing: it works |
-| `/spare` | lists the spare copies | the rule of a spare copy, which is missing |
+| `/spare` | lists the spare copies | the view of the spare copies. The route `/spare` exists |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
 | `/goals` | opens the goals | the goals, which are missing |
 | `/char` | opens the character | the view of the character |
@@ -1431,7 +1431,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `runes` | the runes of a shared stash, the runes of each runeword | the runes counted over every owner, the runewords that can be made, those one rune short |
 | `cube` | the number of runes each upgrade takes, used by the collection ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | the gem of each recipe, the gems in stock, the list of the possible upgrades |
 | `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)). The tab Mules shows them for every folder ([`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10)) | nothing. The cells of the small grids are 8 px wide instead of 10, so that three mules show |
-| `spare` | the copies of an item | the rule of a spare copy, the rule "better than what is worn" |
+| `spare` | the spare copies and the copies better than what is worn ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)). The route `/spare` gives both lists | the display |
 | `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)). The view Lists shows it ([`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09)) | nothing |
 
 ### States that follow the progress
@@ -1464,7 +1464,7 @@ These rules serve the overlay and the ordinary application. Each one goes into [
 | try-on | the [statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
 | runewords that can be made | the runes and the bases of the saves, compared with the recipes of `runes.txt`: see [Runewords that can be made](#runewords-that-can-be-made) | medium: the code reads the runes of a recipe, not its base types |
 | cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
-| spare copies | the copies and the score (Backlog task TASK-200) | medium: to write with the user |
+| [spare copies](../functional/business-rules.md#spare-copies) | a choice of the application: the rolls of two copies compared one by one, without a score | low: the rule is written |
 | speed breakpoints | not in the embedded tables. Tables known to the players, to cite as a source | high: they depend on the class, the shape and the weapon |
 | goals | a choice of the application | medium |
 | runs of a session | the writes of the saves: see [Runs of a session](#runs-of-a-session) | high: no reliable sign is known |
@@ -1567,7 +1567,7 @@ flowchart LR
 |---|---|
 | reference card | the ranges of the values |
 | score of the rolls (Backlog task TASK-200) | the ranges of the values |
-| spare copies | the score and the try-on |
+| spare copies | the ranges of the values |
 | goal on a runeword | the runewords that can be made |
 | goals on screen | the goals |
 | a command typed after "/" | the view it opens |

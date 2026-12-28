@@ -393,7 +393,7 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 253 names of `API_REQUESTS` (`d2r-replay`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 254 names of `API_REQUESTS` (`d2r-replay`).
    - Each of these files holds only its `request`: copy the `request` part of the `en/` file. The update mode writes the `response` (see `backend/testdata/golden/README.md`).
    - The `catalogue-*` requests search a name in the item language. Their text matches in English and in French. Check that each text finds the same entries in the new language. If it does not, change the text.
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
