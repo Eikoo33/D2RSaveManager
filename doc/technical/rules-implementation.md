@@ -1311,7 +1311,8 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 
 | Function or type | What it does |
 |---|---|
-| `passives::weapon_mastery` | what the masteries give to a weapon of a given type. It keeps the passive skills whose `passiveitype` is this type, or a type it descends from |
+| `passives::weapon_mastery` | what the masteries give to a weapon. It keeps the passive skills whose `passiveitype` is the type of the weapon, or a type it descends from |
+| `skill_bonuses::SkillBonuses::with` | the bonuses of the skills and of the auras for the hits with a weapon, its masteries included |
 | `passives::WeaponMastery` | the result: `attack_rating` and `damage`, one line per skill |
 | `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
 | `with_skills::character_with_skills` | the attack rating and the damage with the mastery of the only weapon |
@@ -1319,7 +1320,8 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 
 - `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
 - `weapon_mastery` turns the damage of a mastery (`passive_mastery_melee_dmg`) into a `damagepercent`, the statistic of the auras. `physical` then adds both to the same sum of percents.
-- `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
+- For a thrown weapon (`Weapon.thrown`), `weapon_mastery` reads `passive_mastery_throw_th` and `passive_mastery_throw_dmg` instead.
+- `weapon_mastery` does not read `passivereqweaponcount`.
 - The tests of `with_skills.rs` check these cases:
   - one weapon;
   - bare hands;
@@ -1556,6 +1558,35 @@ Tests, in the three modules:
 | `every_damage_formula_of_the_active_skills_is_evaluated_but_these` | `skill_screen.rs` | the exact list of the damage formulas left out, and the number of the others, in both kinds of game |
 | `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels` | `skill_screen.rs` | the examples of the rule |
 | `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | `skill_screen.rs` | Echoing Strike and Mirrored Blades, whose formulas use `clc5` and `clc6` |
+
+### Values of a selected skill
+
+Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. No code of `d2r-app` calls them yet.
+
+| Function or type | What it does |
+|---|---|
+| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, or `Hits` |
+| `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `magic_percent` and `own_damage` (Leap Attack) |
+| `selected_skill::SkillHit` | the index of the weapon in the items, `attack_rating` and `damage`. Each value is `None` when the game shows none or when its calculation is not known |
+| `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
+| `selected_skill::shape_bonuses` | what the shape of a Druid gives |
+| `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
+| `skill_screen::SkillScreen` | `descatt`, `descdam` and the formulas of the damage |
+| `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
+| `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
+| `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
+
+- The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
+- `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
+- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
+
+| Test | File | What it pins |
+|---|---|---|
+| `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
+| `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe and Zeal | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
+| the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
+| the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
 
 ### Passive skills in the statistics
 

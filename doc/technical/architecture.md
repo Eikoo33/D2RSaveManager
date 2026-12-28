@@ -196,7 +196,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, selected_skill, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -562,6 +562,7 @@ The pure domain.
 | `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
 | `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -611,10 +612,11 @@ Embedded tables of `donnees/`:
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
 | `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
 | `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
+| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
 
 #### skill_effects and skill_formulas
 
-`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras. `skill_screen` reads the columns of `skilldesc.txt` that tell how the game shows a skill. No other module uses it yet.
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras. `skill_screen` reads the columns of `skilldesc.txt` that tell how the game shows a skill. `skill_use` reads the columns of `skills.txt` that tell how a skill uses the weapons. `statistics::selected_skill` uses both.
 
 | Function or type | Module | What it does |
 |---|---|---|
@@ -625,6 +627,7 @@ Embedded tables of `donnees/`:
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
 | `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, and the two formulas of the damage. `evaluate` calculates these formulas |
+| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
 
@@ -899,7 +902,7 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -986,7 +989,7 @@ It is computed from:
 - the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, plus `BARE_HANDS_DAMAGE` for a character or a mercenary without a usable weapon;
 - the attribute bonuses of a character or a mercenary without a usable weapon: `BARE_HANDS_BONUSES`;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
-- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
+- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `throw_damage` (for a thrown weapon), `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
 **Submodule `statistics/advanced.rs`.** It gives the lines of the advanced statistics. They are the lines of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. Its functions are:
 
@@ -1000,7 +1003,8 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
 - `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
-- `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
+- `passives::weapon_mastery(tables, skills, levels, weapon)` gives what the masteries of a weapon add to the attack rating and to the damage.
+- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the skills and the auras of a character give. `without_weapon` gives the bonuses that depend on no weapon. `with(weapon)` adds the masteries of a weapon: it calls `weapon_mastery`. `with_skills`, `two_weapons` and `selected_skill` use it. It is internal to `statistics`.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
@@ -1010,8 +1014,8 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
 - `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
-- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `with_skills` and `two_weapons` call it.
+- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
+- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
@@ -1025,11 +1029,19 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 | What | For the character | For the mercenary |
 |---|---|---|
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
-| the masteries of the weapon | `passives::weapon_mastery` | none |
-| the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
+| the masteries of the weapon | `skill_bonuses::SkillBonuses` | none |
+| the auras | `skill_bonuses::SkillBonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
+
+**Submodule `statistics/selected_skill.rs`.** It gives the values of a character with a skill selected:
+
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
+- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses.
+
+It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `d2r-app` does not call it yet. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 

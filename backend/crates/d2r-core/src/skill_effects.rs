@@ -68,8 +68,8 @@ impl SkillEffects {
                     )
                 }),
                 damage: ElementalDamage {
-                    min: damage(table, row, "EMin"),
-                    max: damage(table, row, "EMax"),
+                    min: damage(table, row, "EMin", "EMinLev"),
+                    max: damage(table, row, "EMax", "EMaxLev"),
                     hit_shift: table.get_number(row, "HitShift"),
                     synergy: formula(table, row, "EDmgSymPerCalc"),
                 },
@@ -103,13 +103,12 @@ impl StatFormula {
     }
 }
 
-/// The damage of the column `column` and of the columns of its levels, `<column>Lev1` to
-/// `<column>Lev5`.
-fn damage(table: &TxtTable, row: usize, column: &str) -> DamageByLevel {
+/// The damage of the column `column` and of the columns of its levels, `<levels>1` to
+/// `<levels>5`.
+pub(crate) fn damage(table: &TxtTable, row: usize, column: &str, levels: &str) -> DamageByLevel {
     DamageByLevel {
         first: table.get_number(row, column),
-        steps: [1, 2, 3, 4, 5]
-            .map(|bracket| table.get_number(row, &format!("{column}Lev{bracket}"))),
+        steps: [1, 2, 3, 4, 5].map(|bracket| table.get_number(row, &format!("{levels}{bracket}"))),
     }
 }
 

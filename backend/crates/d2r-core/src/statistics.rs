@@ -26,6 +26,8 @@ pub mod auras;
 pub mod damage;
 pub mod defense;
 mod passives;
+pub mod selected_skill;
+mod skill_bonuses;
 pub mod skills;
 pub mod two_weapons;
 pub mod with_skills;
@@ -160,7 +162,8 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
-    /// A passive skill of the character ([`with_skills`]).
+    /// A passive skill of the character ([`with_skills`]), or the skill selected and the shape it
+    /// asks for ([`selected_skill`]).
     Skill {
         /// Identifier of the skill (`*Id` of `skills.txt`).
         skill_id: i32,
