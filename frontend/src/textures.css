@@ -89,8 +89,8 @@
 }
 
 /* card and row of a character: worn metal, darker towards the right. Its lightest end keeps the names of every class
-   readable (guard test in style.test.ts). Ticked or open, they stay flat. The neighbours start at other places of the
-   tile */
+   readable (guard test in style.test.ts). Ticked or open, they stay flat. In the lists of
+   the Characters tab, the neighbours start at other places of the tile */
 #app :is(.character-card, .character-row):not(.selected, .open) {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.42)),
