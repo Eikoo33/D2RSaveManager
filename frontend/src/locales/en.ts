@@ -954,6 +954,8 @@ const messages = {
   'stats.base': 'Base',
   'stats.equipped': 'With items',
   'stats.withSkills': 'With skills',
+  'stats.passiveSkills': 'Passive skills',
+  'stats.thrownWeapons': 'thrown weapons',
   'stats.withItemsBase': 'with items (base)',
   'stats.help': 'Click an underlined value to see where it comes from.',
   'stats.legend.raised': 'Raised by items or skills',
@@ -1018,9 +1020,11 @@ const messages = {
   'stats.source.enhanced.magic': '% to Magic Skill Damage',
   'stats.source.min': 'Min',
   'stats.source.max': 'Max',
-  'stats.source.rounding': 'Rounding',
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
+  // roll of a chance after the first one
+  'stats.source.deadlyStrike': 'Deadly Strike',
+  'stats.source.ofTheRest': '{name}: {chance} of the rest',
   'stats.source.total': 'Total',
   // durations: under one second, then in seconds (formatDuration); in days and hours (formatDays)
   'duration.ms': '{n} ms',

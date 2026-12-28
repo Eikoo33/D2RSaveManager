@@ -19,9 +19,15 @@ pub struct SummedStatText {
 /// The number the text of description function `func` shows for the value `value` of the save:
 /// a percentage for the functions 5 and 10, whose value is in 128ths, rounded toward 0.
 pub(crate) const fn shown_value(func: i32, value: i64) -> i64 {
+    let (exact, unit) = shown_fraction(func, value);
+    exact / unit
+}
+
+/// The same number before it is rounded, as a numerator and its denominator.
+pub(crate) const fn shown_fraction(func: i32, value: i64) -> (i64, i64) {
     match func {
-        5 | 10 => value * 100 / 128,
-        _ => value,
+        5 | 10 => (value * 100, 128),
+        _ => (value, 1),
     }
 }
 

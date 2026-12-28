@@ -737,12 +737,52 @@ export interface CharacterStats {
   /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
   withSkills: (StatsWithSkills | null)[]
   /**
+   * chances of critical strike and of pierce of the passive skills, with those of the items, always two lists: weapon
+   * set I, weapon set II
+   */
+  passiveChances: PassiveChance[][]
+  /** passive skills whose effect no other value shows, always two lists: weapon set I, weapon set II */
+  passiveSkills: PassiveSkill[][]
+  /**
    * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
    * weapons, absent when neither weapon set has them
    */
   twoWeapons?: (WeaponStats[] | null)[]
   /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
   skillButtons: (SkillButtons | null)[]
+}
+
+/** chance that a passive skill of a character gives, with what its items add to it */
+export interface PassiveChance {
+  /** a list can hold `criticalStrike` twice: one per weapon, each with its own mastery */
+  kind: 'criticalStrike' | 'thrownCriticalStrike' | 'pierce'
+  /** whole chance, in percent */
+  value: number
+  /** text of the game, in the language of the items */
+  text: string
+  /** at least one; a roll only counts when the ones before it failed */
+  rolls: ChanceRoll[]
+}
+
+/** roll of a chance */
+export interface ChanceRoll {
+  /** chance of this roll alone, in percent */
+  chance: number
+  /** what it adds to the whole chance: the values of the rolls add up to it */
+  value: number
+  /** at least one; they add up to `chance` */
+  sources: SourceLine[]
+}
+
+/** what a passive skill gives and no other value shows; texts of the game, in the language of the items */
+export interface PassiveSkill {
+  /** `*Id` of skills.txt */
+  skillId: number
+  name: string
+  /** with the items of the weapon set */
+  level: number
+  /** at least one */
+  lines: string[]
 }
 
 /** skills of the two buttons of a character with a weapon set */
@@ -975,7 +1015,6 @@ export type DamageSourceKind =
   | 'dexterity'
   | 'skill'
   | 'synergy'
-  | 'rounding'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
@@ -1009,7 +1048,6 @@ export type SourceKind =
   | 'skill'
   | 'percent'
   | 'dexterity'
-  | 'rounding'
   | 'penalty'
   | 'cap'
 

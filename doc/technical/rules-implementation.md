@@ -1161,7 +1161,7 @@ Names in the code and the API:
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
-| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_line` give the lines of the detail |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_of_the_items` give the exact lines of the detail, in hundredths of the unit of the save |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1180,8 +1180,52 @@ The sources of a part:
   - what the dexterity gives to the physical damage;
   - what the dexterity of the items adds to the defense or to the attack rating;
 - `Penalty`;
-- `Cap`;
-- `Rounding`.
+- `Cap`.
+
+#### Whole points of the parts
+
+Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts). The code is in `d2r-core`, `statistics::shares`. A caller gives the exact value of each line as an integer over a common denominator, the unit. So no decimal is lost before the sharing, and no floating-point number is used.
+
+| Function or type | What it does |
+|---|---|
+| `shares::shared(exact, unit)` | rounds each part down, then gives the missing points to the largest decimals. The sum of the parts is the sum of the exact values, rounded down |
+| `shares::shared_lines` | the same for the lines of a `Detail` |
+| `shares::shared_to(exact, unit, total)` | the same for a given total. It returns `None` when the parts cannot reach this total |
+| `shares::Steps` | the lines of a value computed in several steps. Each line keeps its exact value and its whole number after the last step. It holds one bound for a statistic, two for a damage |
+| `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
+| `Steps::bounds` | the value of the game after the last step |
+| `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
+| `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
+| `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
+| `Bonuses::from` | the bonuses of the items by source. The sources share the points of each statistic per level. All the details of the statistics start from it |
+| `StatTotals::all_in_eighths`, `Bonuses::steps` | the first gives all the statistics of a source in eighths of a point. The second computes the lines of a value twice, from these eighths and from the whole points of the sources |
+
+| Value | Unit of its exact lines |
+|---|---|
+| a statistic per level (`Bonuses::from`) | 8 |
+| life, mana, stamina (`Base::breakdown`) | 100 × 256 × 8 × 8. A line can multiply two statistics in eighths |
+| attack rating (`attack_rating`) | 100 × 8 × 8 |
+| percents of the defense (`raised_defense`) | 100 |
+| physical damage (`physical`), damage of an element (`elemental`) | 100 |
+| poison (`poison`) | 100 × 256 |
+| a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
+| the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
+| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × 800 for Concentration × the unit of `Count::whole_points` |
+| an advanced statistic (`advanced_lines`) | the one of `shown_fraction`: 128 for a percentage of 128ths, otherwise 1 |
+
+`Count::whole_points` turns the lines of a skill, in 256ths of a point, into points:
+
+| Variant of `Count` | Steps |
+|---|---|
+| `Once` | over 256 |
+| `Frames`, `PerSecond` | multiplied by the number of frames or of hits, then over 256 |
+| `WholePoints` | over 256, multiplied by the first formula of the screen, then over the second one |
+
+| Test | What it checks |
+|---|---|
+| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, and the share at each step |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step |
+| `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
 
@@ -1430,7 +1474,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
 | `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
 | `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
-| `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
+| `shares::shared_lines`, `statistics::detail` | the first shares the points of the sum between the parts ([Whole points of the parts](#whole-points-of-the-parts)). The second leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
 - The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
@@ -1715,15 +1759,14 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Rule | Function or type | What it does |
 |---|---|---|
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
-| Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. `None` when a formula is not calculated |
-| Damage of an aura around its bearer | `raised_apart(damage, percents)` | raises the whole points and each line of the detail by the two percents. `Source::Rounding` closes the difference |
+| Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. They apply to the whole points of one hit (`Steps::scaled`). `None` when a formula is not calculated |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
 | Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
 | Vengeance, fire of Dragon Tail | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
 | Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
-| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura`, `Source::Rounding` | the lines. `Source::Synergy` holds the points invested in another skill |
+| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
 
 - `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
 - The physical damage of the table is `SkillUse.own_damage`.
@@ -1735,7 +1778,6 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
 | `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
-| `the_minimum_the_maximum_and_each_line_of_the_damage_of_an_aura_are_raised_apart` | `src/statistics/spell_damage.rs` | the two percents and the lines of the detail of an aura |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |
 
@@ -1760,7 +1802,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 |---|---|---|
 | `the_descriptions_of_the_skills_give_the_hits_per_second` | `src/statistics/lasting_damage.rs` | the formulas of the descriptions, where 12 and 75 come from |
 | `the_missile_has_its_own_synergy_and_the_percent_of_its_element` | `src/statistics/lasting_damage.rs` | Miasma Bolt and Miasma Chains |
-| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, and its rounding |
+| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, rounded down twice |
 | `rabies_has_an_attack_rating_and_its_poison_alone` | `src/statistics/lasting_damage.rs` | Rabies, with a poison on the items |
 | `flame_wave_of_the_reference_warlock` | `tests/spell_damage_reference_saves.rs` | Flame Wave of Eikar with each weapon set |
 
@@ -1829,6 +1871,38 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills` and `MercenaryStats.withSkills`, one element per weapon set of the character |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
+**Lines of the passive skills.** Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+
+| Function or type | What it does |
+|---|---|
+| `passive_lines::character_passive_lines(kind, character, weapon_set, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
+| `passive_lines::counted_passives(kind, character, weapon_set)` | the passive skills that count, each one with its statistics. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
+| `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
+| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
+| `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
+| `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
+
+A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.
+
+**Critical strike and pierce.** Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+
+| Function or type | What it does |
+|---|---|
+| `passive_chances::character_passive_chances(kind, character, weapon_set, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `passive_chances::chance` | a chance from its rolls: the whole value, the part of each roll and the text |
+| `passive_chances::capped` | the chance of a roll: the sum of its sources, at most 100, closed by a line `Source::Cap` |
+| `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
+| `d2r-app` `PassiveChance::new` | the chance of the API, its sources named. Served as `CharacterStats.passiveChances`, one list per weapon set |
+
+- `character_passive_chances` reads the weapons with `damage::held_weapons`, the right hand first. It keeps the masteries of each weapon by their `passiveitype`. The same masteries in both hands give one line.
+- Only a `CriticalStrike` or a `Pierce` takes the line of the items away. A `ThrownCriticalStrike` does not.
+- The computation only uses integers. `chance` keeps the product of the failed chances and the matching power of 100.
+- The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
+- `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
+- No passive skill and no aura gives `item_deadlystrike` or `item_pierce`. So the advanced lines of `WithSkills` never hold them.
+- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance.
+
 What `WithSkills` holds when no skill changes a value:
 
 | Field | Without a change |
@@ -1872,7 +1946,7 @@ Eikrud is not a reference save. The test builds him in memory.
   - `character_rating` or `mercenary_rating` for the attack rating;
   - `weapon_damage` or `mercenary_damage_with` for the damage. The code keeps the result only when it differs from the damage without the skills;
   - `advanced_lines` for the advanced statistics.
-- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
+- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. The new lines share the points of the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
@@ -1880,6 +1954,10 @@ Eikrud is not a reference save. The test builds him in memory.
 | Test | File | What it checks |
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| `the_skills_listed_are_these_in_both_kinds_of_game` | `passive_lines.rs` | the exact list of the passive skills with a line, in both kinds of game |
+| the tests of `passive_lines_reference_saves.rs` | `d2r-core/tests/` | the lines of Valhara, Picsou and Anjali with each weapon set |
+| `the_skills_that_give_a_chance_are_these_in_both_kinds_of_game` | `passive_chances.rs` | the exact list of the skills that give a chance of critical strike or of pierce, in both kinds of game |
+| the tests of `passive_chances_reference_saves.rs` | `d2r-core/tests/` | the chances of Valhara, Lydia, Picsou, Anjali and Qarom. The parts add up on every reference save |
 | the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
 
 ### Auras that act on a character

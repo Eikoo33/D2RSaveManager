@@ -129,7 +129,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     |---|---|
     | **Statistics** | in a third column |
     | **Resistances** | in a row under each resistance that a passive skill or an aura changes |
-    | **Advanced statistics** | in the last lines: those that a passive skill or an aura changes or adds |
+    | **Advanced statistics** | under the title **With skills**: the lines that a passive skill or an aura changes or adds |
 
     The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an active aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
@@ -198,6 +198,12 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
   - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. So the block shows two lines of attack rating and two lines of damage. The right hand comes first. A click on the name opens the card of the weapon.
 - **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it.
+  - **Critical strike and pierce:** a passive skill can give such a chance. The group **Passive skills**, at the end of this block, then shows it first. The line counts the skills and the items together. Click the line to see where the chance comes from.
+    - **Several rolls:** a critical strike can have several chances, one after the other. The next one only counts when the first one fails. Example: Critical Strike gives 63%. The items give 33% of Deadly Strike. It counts for the rest only, so it adds 12%. The total is 75%.
+    - **Two weapons:** a Barbarian with a sword and an axe has one line per weapon. Each line names the mastery of its weapon.
+    - **Thrown weapons:** Throwing Mastery gives a line of its own, with the words "thrown weapons".
+    - **Lines of the items:** Deadly Strike and Piercing Attack then leave the lines of the items, so that they show once only. Deadly Strike stays there beside a line for thrown weapons alone, because it also counts in melee.
+  - **Passive skills:** the last group of this block, for a character only. After these chances, it gives the passive skills whose effect no other value shows, such as Dodge or Increased Speed. Each row gives the skill, its level with the items and its effect. Example: "Dodge (level 7)", then "42% chance". A skill that needs a type of weapon shows only when the character holds this weapon. Example: Claw Mastery needs a claw. So the group can change with the weapon set.
   - **Lines without a number:** some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items.
   - **Lines left out:** a statistic whose total is 0 has no line. The lines that change with the time of day in the game are left out too.
   - **Lines added:** the application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not show them on its Advanced Stats screen. The effect of these auras counts only in the values with the skills.
@@ -233,7 +239,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     4. **Enhanced damage**: that of the items other than the weapon.
     5. In a value with the skills, the mastery of the weapon, then the auras you choose.
 
-    A **Rounding** line can end each type.
+    The lines of a type add up exactly to its damage ([rule](business-rules.md#whole-points-of-the-parts)).
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.
@@ -1280,7 +1286,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the speeds that the auras Vigor and Fanaticism give;
   - the effects of an aura that no value of the sheet shows, such as the life that Prayer gives back;
   - the skills you cast, even when their effect lasts, such as Battle Orders;
-  - the passive skills whose effect is not a value of the sheet, such as Critical Strike, Dodge or Increased Speed.
+  - the passive skills that only act on summoned monsters, on a shape or on other skills, such as Skeleton Mastery, Lycanthropy or Enhanced Entropy.
 - The statistics of a mercenary leave out:
   - the skills it casts;
   - the same effects of the auras as for a character;

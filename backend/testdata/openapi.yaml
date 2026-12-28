@@ -2451,7 +2451,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2467,10 +2467,24 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
         advanced:
-          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; the line item_deadlystrike is not there when passiveChances holds a criticalStrike, nor the line item_pierce when it holds a pierce; every list empty when no item gives any or when the save could not be read'
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/AdvancedStatLines' }
+        passiveChances:
+          description: 'the chances of critical strike and of pierce that the passive skills of the character give, with those of its items (RG-PERS-06), one list per weapon set, parallel to equipped (weapon set I, then II), in the order criticalStrike, thrownCriticalStrike, pierce; criticalStrike is there twice with two weapons of different masteries (the weapon of the right hand, then the one of the left hand), the two other kinds once at most; a chance that no skill gives is not there, the line of the items is then in advanced; every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/PassiveChance' }
+        passiveSkills:
+          description: 'what the passive skills of the character give that no other value shows (RG-PERS-06), one list per weapon set, parallel to equipped (weapon set I, then II): the skills of its class in the order of the save, then those that its items give; a skill that gives nothing with the weapon set is not there; every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/PassiveSkill' }
         defense:
           description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
           type: array
@@ -2523,6 +2537,50 @@ components:
             oneOf:
               - $ref: '#/components/schemas/SkillButtons'
               - type: 'null'
+    PassiveChance:
+      description: 'a chance that a passive skill of a character gives, with what its items add to it; it is made of successive rolls, a roll only counts when the ones before it failed'
+      type: object
+      additionalProperties: false
+      required: [kind, value, text, rolls]
+      properties:
+        kind:
+          description: 'criticalStrike: the chance of a critical strike; thrownCriticalStrike: the chance of a critical strike with a thrown weapon; pierce: the chance that a missile passes through its target'
+          type: string
+          enum: [criticalStrike, thrownCriticalStrike, pierce]
+        value: { type: integer, format: int64, minimum: 1, maximum: 100, description: 'the whole chance, in percent, rounded down' }
+        text: { type: string, description: 'text of the game for that chance, in the item language' }
+        rolls:
+          description: 'the rolls in their order, their values adding up to value: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items; a roll without a source is not there; the pierce has a single roll, where the skills and the items add up'
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ChanceRoll' }
+    ChanceRoll:
+      description: 'a roll of a chance'
+      type: object
+      additionalProperties: false
+      required: [chance, value, sources]
+      properties:
+        chance: { type: integer, format: int64, minimum: 1, maximum: 100, description: 'the chance of this roll alone, in percent' }
+        value: { type: integer, format: int64, minimum: 0, maximum: 100, description: 'what this roll adds to the whole chance, in whole points' }
+        sources:
+          description: 'parts of chance, adding up to it: the passive skills, then the active items (by slot) with the set bonuses, then the cap above 100'
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SourceLine' }
+    PassiveSkill:
+      description: 'a passive skill of a character, with what it gives that no other value of its statistics shows: a chance to dodge, a speed of movement...'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, level, lines]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill (*Id of skills.txt)' }
+        name: { type: string, description: 'name of the skill, in the item language' }
+        level: { type: integer, format: int64, minimum: 1, description: 'level of the skill with the items of the weapon set' }
+        lines:
+          description: 'texts of the game for what the skill gives, in the item language'
+          type: array
+          minItems: 1
+          items: { type: string }
     SkillButtons:
       description: 'the skills of the two buttons of a character with the items of a weapon set'
       type: object
@@ -2699,7 +2757,7 @@ components:
       required: [attackRating, damage]
       properties:
         attackRating:
-          description: 'the attack rating; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          description: 'the attack rating; its sources are those of DetailedValue, a skill line per skill after the percent line'
           oneOf:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
@@ -2716,7 +2774,7 @@ components:
       required: [stamina, resistances, maxResistances, defense, attackRating, damage, advanced]
       properties:
         stamina:
-          description: 'the maximum stamina, always null for a mercenary; its sources are those of StatBreakdown, then one skill line per skill, before the rounding line'
+          description: 'the maximum stamina, always null for a mercenary; its sources are those of StatBreakdown, then one skill line per skill'
           oneOf:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
@@ -2746,7 +2804,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         attackRating:
-          description: 'the attack rating, the mastery of the weapon counted when the character can use one weapon only; with a weapon in each hand, the masteries are in twoWeapons; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          description: 'the attack rating, the mastery of the weapon counted when the character can use one weapon only; with a weapon in each hand, the masteries are in twoWeapons; its sources are those of DetailedValue, a skill line per skill after the percent line'
           oneOf:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
@@ -2921,7 +2979,7 @@ components:
         value: { type: integer, format: int64, description: 'the sum, in the unit of the text and with the sign it shows (-18 for -18% to Enemy Physical Damage Resistance): for the monsters that flee (item_howl), the percentage shown, not the 128ths of the save' }
         numbered: { type: boolean, description: 'whether the text shows a number; false for a text such as Monster Fire Immunity is Sundered (value 300): neither value nor the values of the sources are to be shown' }
         sources:
-          description: 'parts of value, adding up to it: the active items (by slot), each followed by its own set bonuses, then the whole sets, then the rounding; no base line, a part at 0 left out'
+          description: 'parts of value, adding up to it: the active items (by slot), each followed by its own set bonuses, then the whole sets; no base line, a part at 0 left out'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
     DetailedValue:
@@ -2933,7 +2991,7 @@ components:
         base: { type: integer, format: int64, description: 'the value without the items' }
         withItems: { type: integer, format: int64, description: 'the value with the active items' }
         sources:
-          description: 'parts of withItems, adding up to it: a base line first (equal to base), then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds to it, then a dexterity line (what the dexterity of the items adds), then for an attack rating a percent line (the percent of the items) and a rounding line; a part at 0 is left out'
+          description: 'parts of withItems, adding up to it: a base line first (equal to base), then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds to it, then a dexterity line (what the dexterity of the items adds), then for an attack rating a percent line (the percent of the items); a part at 0 is left out'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
     DamageLine:
@@ -2953,7 +3011,7 @@ components:
           type: [integer, 'null']
           format: int64
         sources:
-          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength and dexterity, then percent, the passive skills and the auras (withSkills only) and rounding; a part at 0 on both bounds is left out'
+          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength and dexterity, then percent, the passive skills and the auras (withSkills only); a part at 0 on both bounds is left out'
           type: array
           items: { $ref: '#/components/schemas/DamageSourceLine' }
     DamageSourceLine:
@@ -2963,9 +3021,9 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: for the physical damage, what the enhanced damage of the items other than the weapon gives; for an element of a character, what the percents of the items give (+x% to Cold Skill Damage), which do not count for a mercenary; skill: the damage that a mastery, an aura or the selected skill itself gives (withSkills and skillButtons only); synergy: what the points invested in another skill give to the selected skill (skillButtons only); rounding: the difference the rounding makes'
+          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: for the physical damage, what the enhanced damage of the items other than the weapon gives; for an element of a character, what the percents of the items give (+x% to Cold Skill Damage), which do not count for a mercenary; skill: the damage that a mastery, an aura or the selected skill itself gives (withSkills and skillButtons only); synergy: what the points invested in another skill give to the selected skill (skillButtons only)'
           type: string
-          enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, synergy, rounding]
+          enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, synergy]
         name:
           description: 'name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill, synergy), in the item language; null otherwise'
           type: [string, 'null']
@@ -3073,7 +3131,7 @@ components:
       minItems: 3
       items: { $ref: '#/components/schemas/SourceLines' }
     SourceLines:
-      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills, the bonuses of the auras that are not active and the active auras (withSkills only), the rounding, then the penalty and the cap of a resistance; a part at 0 is left out'
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills, the bonuses of the auras that are not active and the active auras (withSkills only), then the penalty and the cap of a resistance; a part at 0 is left out'
       type: array
       items: { $ref: '#/components/schemas/SourceLine' }
     SourceLine:
@@ -3083,9 +3141,9 @@ components:
       required: [kind, name, itemId, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read, the same in every difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (withSkills only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read, the same in every difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (withSkills and passiveChances only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100), or of the chance of a roll (100)'
           type: string
-          enum: [base, quest, item, ownSetBonus, setBonus, skill, percent, dexterity, rounding, penalty, cap]
+          enum: [base, quest, item, ownSetBonus, setBonus, skill, percent, dexterity, penalty, cap]
         name:
           description: 'name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the item language; null otherwise'
           type: [string, 'null']

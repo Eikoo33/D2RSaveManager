@@ -412,7 +412,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
-  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line of these two groups opens its detail by source. For a character, a last group gives the passive skills whose effect no other value shows. Its title is "Passive skills" / « Compétences passives ». Its rows have no detail. Without such a skill, there is no title ([`RG-PERS-06`](#rg-pers-06)).
   - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
 
     | Text | Language |
@@ -420,7 +420,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the statistics and of the resistances | item language |
     | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
     | the maximum of a resistance | item language |
-    | the lines of the advanced statistics | item language |
+    | the lines of the advanced statistics, passive skills included | item language |
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
@@ -496,8 +496,7 @@ The interface is a web application, served on the user's machine by the backend,
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
-      - a rounding line at the end of a type. Each line of the type is rounded down on its own. The rounding line appears when these lines do not add up to the damage of the type. The physical damage and the poison can have it. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
-      - the total.
+      - the total. The lines of each type are in whole points and add up exactly to the damage of the type ([rule](business-rules.md#whole-points-of-the-parts));
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
@@ -687,6 +686,7 @@ The interface is a web application, served on the user's machine by the backend,
     | lightning damage of the items | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
+  - **Lines of the passive skills**: some passive skills have an effect that no value of the sheet shows. A group of its own lists them under the advanced statistics of the character ([`RG-PERS-06`](#rg-pers-06)).
   - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
 
     | Where the aura comes from | Before any choice |
@@ -737,16 +737,13 @@ The interface is a web application, served on the user's machine by the backend,
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
   - **Left out** (limits of the application, see § 7):
-    - Throwing Mastery. The statistics do not give the values of a thrown weapon. This mastery counts only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
-    - Weapon Block. The sheet does not show the chance to block of a weapon.
-    - The lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable.
+    - The attack rating and the damage of Throwing Mastery. The statistics do not give the values of a thrown weapon. They count only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
+    - The lower requirements that Levitation Mastery gives a Warlock. A line gives their percent, but the application does not apply it. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
     - The effects of an aura that no value of the sheet shows, such as the life that Prayer gives back.
     - The speeds that Vigor and Fanaticism give. The sheet shows speeds, but only those of the items.
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
-    - The chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206).
-    - Increased Speed. The sheet has no value that it changes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
@@ -800,9 +797,9 @@ The interface is a web application, served on the user's machine by the backend,
 
        The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
-    9. a rounding line, when the lines rounded down on their own do not add up to the value;
-    10. for a resistance, the penalty of the difficulty and the cap;
-    11. a "Total" line closes the detail.
+    9. for a resistance, the penalty of the difficulty and the cap;
+    10. a "Total" line closes the detail.
+  - **Whole points**: every line is a whole number. The lines add up exactly to the value shown. The points that the decimals make go to the lines with the largest decimals ([rule](business-rules.md#whole-points-of-the-parts)).
   - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It shows neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
@@ -824,11 +821,26 @@ The interface is a web application, served on the user's machine by the backend,
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Examples: the chance of Dodge, the speed of Increased Speed.
+    - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
+    - A skill counts from level 1, by its points or by its items.
+    - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
+    - A skill that gives nothing is not listed.
+    - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
+    - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
+  - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
+    - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
+    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
+    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is to check in the game.
+    - The chances to pierce add up, at most 100 %.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
+    - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
+    - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills and the chances of critical strike and of pierce follow the weapon set displayed too.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
@@ -842,9 +854,8 @@ The interface is a web application, served on the user's machine by the backend,
     6. in a value with the skills, these lines:
        - each passive skill, with its level;
        - then each bonus of an aura that is not active, with the points invested in the aura;
-       - then each active aura, with its level;
-    7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). For a character, the fire, cold and lightning damage can have a rounding line too. In a value with the skills, the detail has more lines:
+       - then each active aura, with its level.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
     - one line for the mastery of the weapon;
     - one line for each aura that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
@@ -852,8 +863,6 @@ The interface is a web application, served on the user's machine by the backend,
       1. the items and the set bonuses;
       2. the skill damage bonus of the items;
       3. Fire Mastery or Lightning Mastery.
-
-      A rounding line can come after the auras.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
     - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).

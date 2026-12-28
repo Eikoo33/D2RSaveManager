@@ -4,6 +4,8 @@
 //! The API DTOs filled from a scan are in the files `<topic>_dto`:
 //!
 //! - [`items_dto`]: the items, their pages of results and their facets;
+//! - [`passive_chances_dto`]: the chances that its passive skills share with its items;
+//! - [`passive_skills_dto`]: what the passive skills of a character give beside its statistics;
 //! - [`quests_dto`]: the quests and waypoints of a character;
 //! - [`saves_dto`]: the characters, the shared stashes and the folders;
 //! - [`sets_and_uniques_dto`]: the sets, the unique items and the runewords, with their copies;
@@ -28,6 +30,8 @@ pub mod mercenary_skills_dto;
 pub mod mode_entries;
 pub(crate) mod numbered_items;
 pub mod parse_cache;
+pub mod passive_chances_dto;
+pub mod passive_skills_dto;
 pub mod quests_dto;
 pub mod read_queries;
 pub mod recorded_scans;

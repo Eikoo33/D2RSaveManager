@@ -25,11 +25,17 @@ groma:
       file: backend/crates/d2r-core/src/statistics/two_weapons.rs
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/with_skills.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/passive_lines.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/shares.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/passive_chances.rs
   technology: Rust, crate d2r-core
 description: Statistics of a character and its mercenary, base and with items
 ---
 
-Computes attributes, life, mana, resistances by difficulty, speeds, find and reductions of a character, and of its mercenary its defense and damage, both from the save alone and with the active items, set bonuses and socketed items; every value comes with its detail by source (base, quest, item, set bonus, rounding, cap).
+Computes attributes, life, mana, resistances by difficulty, speeds, find and reductions of a character, and of its mercenary its defense and damage, both from the save alone and with the active items, set bonuses and socketed items; every value comes with its detail by source (base, quest, item, set bonus, cap), whose whole points add up exactly to it.
 
 ## Relationships
 

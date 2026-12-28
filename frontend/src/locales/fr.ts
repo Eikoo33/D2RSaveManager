@@ -961,6 +961,8 @@ const messages: Record<Key, string> = {
   'stats.base': 'Base',
   'stats.equipped': 'Avec objets',
   'stats.withSkills': 'Avec compétences',
+  'stats.passiveSkills': 'Compétences passives',
+  'stats.thrownWeapons': 'armes lancées',
   'stats.withItemsBase': 'avec objets (base)',
   'stats.help': "Cliquez sur une valeur soulignée pour voir d'où elle vient.",
   'stats.legend.raised': 'Augmenté par les objets ou les compétences',
@@ -1025,9 +1027,11 @@ const messages: Record<Key, string> = {
   'stats.source.enhanced.magic': '% aux dégâts magiques',
   'stats.source.min': 'Min',
   'stats.source.max': 'Max',
-  'stats.source.rounding': 'Arrondi',
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
+  // roll of a chance after the first one
+  'stats.source.deadlyStrike': 'Coup mortel',
+  'stats.source.ofTheRest': '{name} : {chance} du reste',
   'stats.source.total': 'Total',
   // durations: under one second, then in seconds (formatDuration); in days and hours (formatDays)
   'duration.ms': '{n} ms',

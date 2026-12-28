@@ -2142,6 +2142,14 @@
           [],
           []
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 6,

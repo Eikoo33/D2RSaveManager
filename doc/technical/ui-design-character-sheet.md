@@ -644,9 +644,10 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Each section lists its source lines under its title. Each line has its minimum and its maximum. The sources depend on the type:
-  - physical damage: base, items, set bonuses, strength / dexterity bonus, enhanced damage, mastery and auras, rounding;
-  - fire, cold and lightning: items, set bonuses, percent of the element, Fire Mastery (fire) or Lightning Mastery (lightning), auras and rounding;
-  - poison: items, set bonuses, percent of the poison and rounding.
+  - physical damage: base, items, set bonuses, strength / dexterity bonus, enhanced damage, mastery and auras;
+  - fire, cold and lightning: items, set bonuses, percent of the element, Fire Mastery (fire) or Lightning Mastery (lightning), auras;
+  - poison: items, set bonuses, percent of the poison.
+- The lines of a type add up exactly to its title row ([Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts)).
 - The lines "percent of the element" and "percent of the poison" exist for a character only. The detail of a mercenary never has them.
 - The label of the percent of an element is the text of the items. Examples: "% to Fire Skill Damage", "% aux dégâts de Feu".
 - In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".
@@ -696,7 +697,16 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because a line has no base to compare with;
 - after the lines of the items, the lines that a passive skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
-- the text underlined with muted dots, like any value that has a detail. The whole line opens the detail;
+- then the passive skills of a character. Their title is "Passive skills" / « Compétences passives », in the same style. Without any row, there is no title;
+- in this group, first the chances of critical strike and of pierce, one row per chance:
+  - the text is the text of the game, underlined with muted dots. The row opens its detail;
+  - two rows can have the same text. Words in parentheses tell them apart, in `--muted`, not underlined: "(thrown weapons)" or the mastery of the weapon, "(Blade Mastery)";
+- in this group, then the skills whose effect no other value shows:
+  - one row per skill, in `--text`. The name and the level are on the left: "Dodge (level 7)". What the skill gives is on the right: "42% chance";
+  - several lines of a skill are one under the other, aligned on the right;
+  - when both sides do not fit on the row, the right side goes under the name. It stays aligned on the right;
+  - the row of a skill has no detail. It is not underlined and a click does nothing;
+- the text of the first two groups and of the chances underlined with muted dots, like any value that has a detail. The whole line opens the detail;
 - a long text wraps. There is never a horizontal scroll;
 - the box has no scroll of its own. It takes the height of its lines. The whole sheet scrolls;
 - a faint `—` when the items give no line.
@@ -849,6 +859,11 @@ The colour of a charm, of the Hellfire Torch or of Annihilus covers the whole ro
 The same rows have the same colours in the skill compositions and the skills summary.
 
 The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is not a link. It is in the normal text colour. In the detail of a damage, its label is in `--muted`, like the other sources.
+
+The detail of a chance of critical strike or of pierce gives percents. A critical strike can have several rolls. Each roll after the first one has these rows:
+
+- a row in the normal text colour, with what the roll adds to the chance: "Deadly Strike: 33% of the rest", "+12%";
+- under it, its sources, indented 14 px. Their label and their percent are in `--muted`, without a sign. So the reader does not add them to the other rows.
 
 Some texts of the advanced statistics have no number, such as "Monster Fire Immunity is Sundered". The block of such a text shows only the names of its sources. It has neither value nor "Total" row.
 

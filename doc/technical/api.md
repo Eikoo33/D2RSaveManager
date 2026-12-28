@@ -494,10 +494,10 @@ It is null when its save could not be read.
 The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. For a mercenary, the auras and its passive skill count. They count in `withSkills`. The auras also count in the `withSkills` of each weapon of `twoWeapons`.
 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
-- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
+- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison. The magic damage of the items is not served. It is null with a usable weapon in each hand.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
-  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
+  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity and percent for the physical damage. The lines are whole numbers ([rule](../functional/business-rules.md#whole-points-of-the-parts)). See [data-model.md](data-model.md).
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
 - **`withSkills`**: the values that the auras and the passive skill of the mercenary change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `stamina` is always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
 
@@ -731,9 +731,8 @@ Example: the reference character Picsou, with weapon set I. The example shows th
         "kind": "physical", "min": 62, "max": 70, "seconds": null,
         "sources": [
           { "kind": "item", "name": "Phase Blade", "itemId": "f6382abc", "pieces": null, "min": 31, "max": 35 },
-          { "kind": "strength", "name": null, "itemId": null, "pieces": null, "min": 14, "max": 16 },
-          { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "min": 16, "max": 18 },
-          { "kind": "rounding", "name": null, "itemId": null, "pieces": null, "min": 1, "max": 1 }
+          { "kind": "strength", "name": null, "itemId": null, "pieces": null, "min": 15, "max": 17 },
+          { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "min": 16, "max": 18 }
         ]
       }
     ]
@@ -764,7 +763,7 @@ This field gives the values that the passive skills of the character and the aur
 - Some auras give a bonus when they are not active. The line of this bonus has the field `passiveAuraPoints`. This field holds the points invested in the aura, without the items. The other lines do not have it.
 - [`mercenaryStats`](#mercenarystats) has the same field, for the mercenary.
 
-Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It leaves out the line of the rounding too. It also leaves out the damages. Two auras change them with the weapon set I, three with the weapon set II.
+Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It also leaves out the damages. Two auras change them with the weapon set I, three with the weapon set II.
 
 ```json
 "withSkills": [
@@ -891,6 +890,7 @@ Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics
 
 - In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
 - In `mercenaryStats`, there is one list.
+- In `stats`, two lines can leave the list for a chance of [`passiveChances`](#passivechances-of-stats): `item_deadlystrike` for a `criticalStrike`, and `item_pierce` for a `pierce`. A `thrownCriticalStrike` alone leaves `item_deadlystrike` in the list.
 - A list is empty when the active items give no advanced statistic. Both lists of `stats` are also empty when the save could not be read.
 
 A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
@@ -902,9 +902,76 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 | `text` | the text of the game with the sum, in the item language |
 | `value` | the sum, in the unit of the text and with the sign it shows: -18 for "-18% to Enemy Physical Damage Resistance" |
 | `numbered` | false when the text shows no number, such as "Cannot Be Frozen". Do not show the values of such a line |
-| `sources` | the `SourceLine`s adding up to `value`: items and set bonuses, then rounding |
+| `sources` | the `SourceLine`s adding up to `value`: items and set bonuses |
 
 `stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
+
+#### `passiveChances` of `stats`
+
+This field gives the chances of critical strike and of pierce that the passive skills of the character give, with those of its items ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
+
+- A list holds one `PassiveChance { kind, value, text, rolls }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
+- `criticalStrike` is there twice when the character holds two weapons of different masteries: the weapon of the right hand, then the one of the left hand. The skill in `sources` tells them apart.
+- `value` is the whole chance, in percent. `text` is the text of the game for it, in the item language.
+- `rolls` holds the successive rolls, `ChanceRoll { chance, value, sources }`:
+  - `chance` is the chance of this roll alone. Its `sources` are `SourceLine`s that add up to it;
+  - `value` is what the roll adds to the whole chance. The values of the rolls add up to the `value` of the chance.
+- `pierce` has one roll.
+- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced).
+- Both lists are empty when the save could not be read.
+- The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
+
+Example: the reference character Picsou, a Barbarian. He holds two swords with the weapon set I and two wands with the weapon set II.
+
+```json
+"passiveChances": [
+  [
+    {
+      "kind": "criticalStrike", "value": 35, "text": "35% Chance of Critical Strike",
+      "rolls": [
+        {
+          "chance": 19, "value": 19,
+          "sources": [
+            { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "value": 19 }
+          ]
+        },
+        {
+          "chance": 20, "value": 16,
+          "sources": [
+            { "kind": "item", "name": "Grief", "itemId": "044c2505", "pieces": null, "value": 20 }
+          ]
+        }
+      ]
+    }
+  ],
+  []
+]
+```
+
+Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+
+#### `passiveSkills` of `stats`
+
+This field gives what the passive skills of the character do and no other field shows, such as the chance to dodge ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
+
+- A list holds one `PassiveSkill { skillId, name, level, lines }` per skill that gives something.
+- The chances of critical strike and of pierce are not there. They are in [`passiveChances`](#passivechances-of-stats).
+- `name` and `lines` are texts of the game, in the item language. `level` is the level with the items.
+- A list is empty when no skill gives anything. Both lists are empty when the save could not be read.
+- The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
+
+Example: the reference character Anjali, an Assassin. She holds two claws with the weapon set I and no weapon with the weapon set II.
+
+```json
+"passiveSkills": [
+  [
+    { "skillId": 263, "name": "Weapon Block", "level": 7, "lines": ["46% chance"] }
+  ],
+  []
+]
+```
+
+Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
 
 #### `quests`
 

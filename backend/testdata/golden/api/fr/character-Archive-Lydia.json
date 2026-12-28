@@ -4219,22 +4219,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% de chances de coup mortel",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Courroux du Seigneur",
-                  "itemId": "Archive/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Absorption du Froid : +20%",
@@ -4263,22 +4247,6 @@
                   "itemId": "Archive/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% de chances d’attaque perforante",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Tranchant du rasoir",
-                  "itemId": "Archive/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4445,22 +4413,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% de chances de coup mortel",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Courroux du Seigneur",
-                  "itemId": "Archive/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Absorption du Froid : +20%",
@@ -4489,22 +4441,6 @@
                   "itemId": "Archive/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% de chances d’attaque perforante",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Tranchant du rasoir",
-                  "itemId": "Archive/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4538,6 +4474,190 @@
                   "pieces": null,
                   "value": 10
                 }
+              ]
+            }
+          ]
+        ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Coup critique",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "itemId": "Archive/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% de chances de percer",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Percer",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Tranchant du rasoir",
+                      "itemId": "Archive/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Coup critique",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Courroux du Seigneur",
+                      "itemId": "Archive/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% de chances de percer",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Percer",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Tranchant du rasoir",
+                      "itemId": "Archive/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 13,
+              "name": "Esquive",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Éviter",
+              "level": 2,
+              "lines": [
+                "31% de chances"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Feinte",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Esquive",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Éviter",
+              "level": 2,
+              "lines": [
+                "31% de chances"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Feinte",
+              "level": 2,
+              "lines": [
+                "24% de chances"
               ]
             }
           ]
@@ -6603,16 +6723,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 34,
-                            "max": 38
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 35,
+                            "max": 39
                           }
                         ]
                       }
@@ -6689,16 +6801,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 34,
-                            "max": 38
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 35,
+                            "max": 39
                           }
                         ]
                       }

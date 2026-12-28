@@ -7086,22 +7086,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+20% de chances de coup mortel",
-              "value": 20,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Grand chagrin",
-                  "itemId": "044c2505",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
               "stat": "item_absorbfire_percent",
               "layer": 0,
               "text": "Absorption du Feu : +15%",
@@ -7558,6 +7542,67 @@
                   "pieces": null,
                   "value": 5
                 }
+              ]
+            }
+          ]
+        ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 35,
+              "text": "35% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 19,
+                  "value": 19,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Maîtrise de l'épée",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 19
+                    }
+                  ]
+                },
+                {
+                  "chance": 20,
+                  "value": 16,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Grand chagrin",
+                      "itemId": "044c2505",
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          []
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 148,
+              "name": "Vitesse accrue",
+              "level": 6,
+              "lines": [
+                "Vitesse de marche/course : +30%"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 148,
+              "name": "Vitesse accrue",
+              "level": 8,
+              "lines": [
+                "Vitesse de marche/course : +33%"
               ]
             }
           ]
@@ -9519,8 +9564,8 @@
                         "name": null,
                         "itemId": null,
                         "pieces": null,
-                        "min": 14,
-                        "max": 16
+                        "min": 15,
+                        "max": 17
                       },
                       {
                         "kind": "skill",
@@ -9530,14 +9575,6 @@
                         "level": 6,
                         "min": 16,
                         "max": 18
-                      },
-                      {
-                        "kind": "rounding",
-                        "name": null,
-                        "itemId": null,
-                        "pieces": null,
-                        "min": 1,
-                        "max": 1
                       }
                     ]
                   },
@@ -9821,8 +9858,8 @@
                         "name": null,
                         "itemId": null,
                         "pieces": null,
-                        "min": 14,
-                        "max": 16
+                        "min": 15,
+                        "max": 17
                       },
                       {
                         "kind": "skill",
@@ -9832,14 +9869,6 @@
                         "level": 6,
                         "min": 16,
                         "max": 18
-                      },
-                      {
-                        "kind": "rounding",
-                        "name": null,
-                        "itemId": null,
-                        "pieces": null,
-                        "min": 1,
-                        "max": 1
                       }
                     ]
                   },
@@ -10451,14 +10480,7 @@
                           "itemId": null,
                           "pieces": null,
                           "level": 25,
-                          "value": 4452
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
+                          "value": 4453
                         }
                       ]
                     },
@@ -10482,8 +10504,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 14,
-                            "max": 16
+                            "min": 15,
+                            "max": 17
                           },
                           {
                             "kind": "skill",
@@ -10502,14 +10524,6 @@
                             "level": 25,
                             "min": 266,
                             "max": 301
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
                           }
                         ]
                       },
@@ -10643,14 +10657,7 @@
                           "itemId": null,
                           "pieces": null,
                           "level": 25,
-                          "value": 4452
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
+                          "value": 4453
                         }
                       ]
                     },
@@ -10674,8 +10681,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 14,
-                            "max": 16
+                            "min": 15,
+                            "max": 17
                           },
                           {
                             "kind": "skill",
@@ -10694,14 +10701,6 @@
                             "level": 25,
                             "min": 266,
                             "max": 301
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
                           }
                         ]
                       },
@@ -11075,7 +11074,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 3,
+                            "min": 4,
                             "max": 8
                           },
                           {
@@ -11086,14 +11085,6 @@
                             "level": 27,
                             "min": 71,
                             "max": 160
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -11235,7 +11226,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 3,
+                            "min": 4,
                             "max": 8
                           },
                           {
@@ -11246,14 +11237,6 @@
                             "level": 27,
                             "min": 71,
                             "max": 160
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -12279,16 +12262,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 144,
-                            "max": 683
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 145,
+                            "max": 684
                           }
                         ]
                       },
@@ -12395,16 +12370,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 23,
-                            "min": 144,
-                            "max": 683
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "min": 145,
+                            "max": 684
                           }
                         ]
                       },

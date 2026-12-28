@@ -4378,6 +4378,14 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 30,
@@ -4939,7 +4947,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 1,
+                    "min": 2,
                     "max": 6
                   },
                   {
@@ -4951,14 +4959,6 @@
                     "origin": "own",
                     "min": 1,
                     "max": 6
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 0
                   }
                 ]
               },
@@ -5303,7 +5303,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 1,
+                            "min": 2,
                             "max": 6
                           },
                           {
@@ -5314,14 +5314,6 @@
                             "level": 23,
                             "min": 1,
                             "max": 6
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -5787,15 +5779,7 @@
                             "pieces": null,
                             "level": 6,
                             "min": 32,
-                            "max": 101
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 0,
-                            "max": 1
+                            "max": 102
                           }
                         ]
                       }
@@ -6508,7 +6492,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 103,
+                            "min": 104,
                             "max": 118
                           },
                           {
@@ -6518,15 +6502,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 28,
-                            "max": 32
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 33
                           }
                         ]
                       }
@@ -6584,7 +6560,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 103,
+                            "min": 104,
                             "max": 118
                           },
                           {
@@ -6604,15 +6580,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 28,
-                            "max": 32
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 33
                           }
                         ]
                       }

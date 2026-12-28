@@ -132,15 +132,30 @@ pub(crate) fn formula(table: &TxtTable, row: usize, column: &str) -> String {
     table.get(row, column).trim_matches('"').to_owned()
 }
 
+/// The texts of the columns `text` 1 to `count` of row `row`, each one with the formula of the
+/// column `calc` of the same number. A number without text is left out.
+pub(crate) fn texts_with_formulas(
+    table: &TxtTable,
+    row: usize,
+    text: &str,
+    calc: &str,
+    count: usize,
+) -> impl Iterator<Item = (String, String)> {
+    (1..=count)
+        .map(move |number| {
+            (
+                table.get(row, &format!("{text}{number}")).to_owned(),
+                formula(table, row, &format!("{calc}{number}")),
+            )
+        })
+        .filter(|(text, _)| !text.is_empty())
+}
+
 /// The statistics of the columns `stat` 1 to `count` of row `row`, each one with the formula of
 /// the column `calc` of the same number.
 fn stats(table: &TxtTable, row: usize, stat: &str, calc: &str, count: usize) -> Vec<StatFormula> {
-    (1..=count)
-        .map(|number| StatFormula {
-            stat: table.get(row, &format!("{stat}{number}")).to_owned(),
-            formula: formula(table, row, &format!("{calc}{number}")),
-        })
-        .filter(|line| !line.stat.is_empty())
+    texts_with_formulas(table, row, stat, calc, count)
+        .map(|(stat, formula)| StatFormula { stat, formula })
         .collect()
 }
 
@@ -151,6 +166,7 @@ mod tests {
 
     use super::{
         AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
+        texts_with_formulas,
     };
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
@@ -171,6 +187,20 @@ mod tests {
             stat: stat.to_owned(),
             formula: formula.to_owned(),
         }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn numbered_texts_are_read_with_their_formulas_up_to_the_count_without_the_empty_ones() {
+        let table = TxtTable::parse(concat!(
+            "text1\tcalc1\ttext2\tcalc2\ttext3\tcalc3\ttext4\tcalc4\n",
+            "other\tlvl\t\t\t\t\t\t\n",
+            "first\t\t\tln12\tthird\t\"min(lvl,2)\"\tfourth\tlvl\n",
+        ));
+        let lines: Vec<(String, String)> =
+            texts_with_formulas(&table, 1, "text", "calc", 3).collect();
+        let line = |text: &str, formula: &str| (text.to_owned(), formula.to_owned());
+        assert_eq!(lines, [line("first", ""), line("third", "min(lvl,2)")]);
     }
 
     #[tag(unit)]

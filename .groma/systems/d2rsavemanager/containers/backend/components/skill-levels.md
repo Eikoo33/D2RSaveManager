@@ -23,6 +23,9 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-core/src/skill_buttons.rs
       symbol: read
+    - scanner: rust
+      file: backend/crates/d2r-core/src/skill_description.rs
+      symbol: description_lines
   technology: Rust, crate d2r-core
 description: Level of each skill of a character, and what the game tables say about a skill
 ---

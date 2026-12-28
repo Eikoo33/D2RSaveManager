@@ -355,17 +355,15 @@ fn the_percents_of_defiance_and_of_iron_skin_add_up() {
         &choice(None, &[(Item, DEFIANCE)]),
     );
     let defense = changed.defense.expect("a defense");
-    let rounding = defense.detail.last().map(|part| part.source.clone());
-    // 197 × 250 % = 492.5; 157.6 and 137.9 rounded down
+    // 197 × 250 % = 492.5; 157.6 and 137.9: the missing point goes to the second one
     let iron_skin = Source::Skill {
         skill_id: IRON_SKIN,
         level: 6,
     };
     assert_eq!(
         raised(Some(defense)),
-        Some((492, vec![(iron_skin, 157), (aura(DEFIANCE, 1, Item), 137)]))
+        Some((492, vec![(iron_skin, 157), (aura(DEFIANCE, 1, Item), 138)]))
     );
-    assert_eq!(rounding, Some(Source::Rounding));
 }
 
 #[tag(integration)]
@@ -395,7 +393,7 @@ fn an_aura_raises_the_damage_of_bare_hands() {
         WeaponSet::First,
         &choice(Some(CONCENTRATION), &[]),
     );
-    // 1 and 2 × 470 %
+    // 1 and 2 × 470 %; 345 % of 2 is 6.9
     assert_eq!(
         hits(changed.damage),
         [
@@ -403,7 +401,7 @@ fn an_aura_raises_the_damage_of_bare_hands() {
                 DamageKind::Physical,
                 4,
                 9,
-                vec![(aura(CONCENTRATION, 20, Own), 3, 6)]
+                vec![(aura(CONCENTRATION, 20, Own), 3, 7)]
             ),
             (DamageKind::Cold, 2, 4, vec![]),
         ]
@@ -447,7 +445,7 @@ fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
                 DamageKind::Physical,
                 4,
                 17,
-                vec![(aura(MIGHT, 16, Mercenary), 1, 7)]
+                vec![(aura(MIGHT, 16, Mercenary), 2, 7)]
             )
         );
     }
@@ -606,8 +604,8 @@ fn different_auras_add_their_percents_to_those_of_the_items() {
             1502,
             10349,
             vec![
-                (aura(MIGHT, 18, Mercenary), 226, 1562),
-                (aura(CONCENTRATION, 20, MercenaryItem), 372, 2566)
+                (aura(MIGHT, 18, Mercenary), 227, 1562),
+                (aura(CONCENTRATION, 20, MercenaryItem), 372, 2567)
             ]
         )
     );
@@ -624,7 +622,7 @@ fn different_auras_add_their_percents_to_those_of_the_items() {
             raised(changed.attack_rating),
             Some((
                 6632,
-                vec![(penetrate, 2842), (aura(FANATICISM, 1, Item), 1082)]
+                vec![(penetrate, 2842), (aura(FANATICISM, 1, Item), 1083)]
             ))
         );
         let (kind, min, max, _) = hits(changed.damage).swap_remove(0);
@@ -913,7 +911,7 @@ fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_me
         (
             1081,
             2118,
-            [lines, vec![(fanaticism.clone(), 30, 60)]].concat()
+            [lines, vec![(fanaticism.clone(), 31, 60)]].concat()
         )
     );
     let changed = of_the_mercenary(&valhara, WeaponSet::Second, &every);
@@ -939,7 +937,7 @@ fn the_auras_of_the_character_reach_its_mercenary() {
     );
     assert_eq!(
         physical_of_the_mercenary(&qarom, WeaponSet::Second, &both),
-        (266, 304, vec![(aura(MIGHT, 16, Mercenary), 106, 121)])
+        (266, 304, vec![(aura(MIGHT, 16, Mercenary), 106, 122)])
     );
     let resisting = |skill_id| {
         of_the_mercenary(&qarom, WeaponSet::Second, &choice(Some(skill_id), &[]))
@@ -1085,7 +1083,7 @@ fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
         ),
         Some((
             5900,
-            vec![(iron_skin, 2860), (aura(DEFIANCE, 1, Own), 1251)]
+            vec![(iron_skin, 2861), (aura(DEFIANCE, 1, Own), 1251)]
         ))
     );
 }

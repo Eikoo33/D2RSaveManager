@@ -108,6 +108,8 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               <AdvancedStats
                 :lines="stats.advanced[weaponSet]"
                 :with-skills="stats.withSkills[weaponSet]?.advanced"
+                :passive-chances="stats.passiveChances[weaponSet]"
+                :passive-skills="stats.passiveSkills[weaponSet]"
                 @pick="emit('pick', $event)"
               />
             </div>
