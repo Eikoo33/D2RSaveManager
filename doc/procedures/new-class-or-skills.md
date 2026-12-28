@@ -202,7 +202,7 @@ The backend cases come first, by topic, then the front end.
 | Damage of a `1or2handed` sword | `statistics/damage.rs` `weapon_damage` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage, even with an item in the other hand |
 | Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands. A two-handed weapon is refused next to a grimoire |
 
-`1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian holds in one hand.
+`1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian can hold in one hand.
 
 Where the `"?"` class name appears:
 
@@ -515,8 +515,10 @@ For this class, the damage of such a sword depends on the other hand:
 
 | Other hand | Damage of the sword |
 |---|---|
-| holds an item | one-handed damage |
-| empty | two-handed damage |
+| holds an item that the character can use | one-handed damage |
+| empty, or holds an item that the character cannot use | two-handed damage |
+
+`Weapon.alone` (`statistics/damage.rs`) is true in the second case.
 
 To give the same rule to the new class:
 

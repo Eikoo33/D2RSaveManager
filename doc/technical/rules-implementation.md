@@ -1225,15 +1225,19 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
-One rule differs. The items can give a [percent of an element](#percent-of-an-element). This percent counts for a character only.
+Two rules depend on the wearer.
 
-The rule of the [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian) differs too. The caller of `Weapon::damage` chooses the hands:
+The first rule is the [percent of an element](#percent-of-an-element) that the items can give. It counts for a character only.
+
+The second rule is the [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian). The caller of `Weapon::damage` chooses the hands:
 
 | Wearer | Function | A `1or2handed` sword is held in one hand |
 |---|---|---|
 | Barbarian | `weapon_damage` | when `Weapon.alone` is false |
 | character of another class | `weapon_damage` | never |
 | mercenary | `mercenary_weapon_damage` | always |
+
+`Weapon.alone` is also true when the other hand holds an item that the Barbarian cannot use. This case is deduced from the game, to check.
 
 These tests check this choice:
 
@@ -1268,7 +1272,7 @@ Two more tests cover the poisons of one item:
 | `the_poisons_of_one_item_add_up_over_the_mean_of_their_lengths` | `src/describe/described_item.rs` | the poison line on the card of a Trident. The game shows the first case: a Tal rune and a Perfect Emerald |
 | `every_poison_of_every_item_has_its_length_in_the_mean` | `tests/auras_on_the_sheet.rs` | the two cases to check in the game. In the first, an item has a poison of its own and one in a socket. In the second, an item with two poisons is worn with another poison |
 
-The first test of the first table builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
+`a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
 
 The two tests on Valhara add up the damages of every kind, as the line of the game does.
 
