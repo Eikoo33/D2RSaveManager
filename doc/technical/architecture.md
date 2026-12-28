@@ -2512,7 +2512,7 @@ These functions of `Places` give the place of the panel and of the windows besid
 3. `list_with_room` says whether the side has room there for the list and every card.
 4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
 
-`with_pairs` works in the same way, on both sides of the panel. It changes nothing without a pair two cards wide. It first looks for room for every window. It then looks for room for the pairs only, then for one pair.
+`with_pairs` works in the same way, on both sides of the panel. It changes nothing without a pair two cards wide. It first looks for room for every window. It then looks for room for the pairs only, then without the pairs that the player has moved, then for one pair.
 
 `with_room`, `copies`, `with_pairs` and `next_place` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
 

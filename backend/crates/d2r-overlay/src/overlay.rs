@@ -574,12 +574,16 @@ impl Overlay {
                 card.address(&self.interface_url),
             ));
             let former = std::mem::replace(&mut card.place.width, width);
-            if card.moved {
-                // it stays there, unless a pair would leave the screen
-                let inside = self.places.moved(card.place, 0, 0);
-                commands.extend(card.go_to(inside));
-            }
             let resized = (former != width).then(|| self.resize(card.id, card.place));
+            if card.moved && resized.is_some() {
+                // it stays there, unless it covers the panel with its new width: it then goes where
+                // a new window opens
+                let inside = self.places.moved(card.place, 0, 0);
+                card.moved = !inside.overlaps(self.places.panel);
+                if card.moved {
+                    commands.extend(card.go_to(inside));
+                }
+            }
             self.cards.push(card);
             commands.extend(self.arrange(None));
             commands.extend(resized);
@@ -1604,11 +1608,18 @@ mod tests {
         );
     }
 
-    /// The window of a moved card stays where the player has put it, whatever it shows.
+    /// The window stays where the player has put it, unless a pair would leave the screen or cover the
+    /// panel there. It then goes where a new pair opens.
     #[tag(unit)]
     #[test]
-    fn a_pair_that_takes_the_window_of_a_moved_card_only_moves_to_stay_inside_the_screen() {
-        for (x, moves) in [(-50, &[][..]), (100, &[first_card_to(1302.0)])] {
+    fn a_pair_that_takes_the_window_of_a_moved_card_leaves_neither_the_screen_nor_the_panel_its_room()
+     {
+        for (x, moves) in [
+            (3, &[][..]),
+            (100, &[first_card_to(1302.0)]),
+            (-50, &[first_card_to(1296.0)]),
+            (-996, &[first_card_to(1296.0)]),
+        ] {
             let events = [
                 SHORTCUT,
                 open_card("/Eikar#1"),
@@ -1619,6 +1630,39 @@ mod tests {
             let commands = last_commands(&events);
             let resize = [Command::ResizePair(CardId(0), 728.0), told("/Eikar#1")];
             assert_eq!(commands[2..], [moves, &resize].concat(), "{x}");
+        }
+    }
+
+    /// The pair of the next row takes the window that the player has moved.
+    #[tag(unit)]
+    #[test]
+    fn a_pair_moved_by_the_player_still_keeps_the_panel_away() {
+        let mut overlay = open_on_narrow();
+        for event in [open_pair(WITH), GRAB, drag(-5, 0)] {
+            overlay.handle(event);
+        }
+        let next = "spare:/B";
+        assert_eq!(
+            overlay.handle(open_pair(next)),
+            [
+                Command::RaiseCard(CardId(0)),
+                navigate_card(&address_of(&pair(next))),
+                told_pair(WITH),
+            ]
+        );
+        assert!(overlay.handle(CLOSE_CARD).contains(&panel_to(448.0)));
+    }
+
+    /// The panel has no place away from it: it stays at its own, and the pair where the player put it.
+    #[tag(unit)]
+    #[test]
+    fn a_pinned_pair_dragged_over_the_panel_stays_there() {
+        let shown = [SHORTCUT, open_pair(WITH), PIN, GRAB, drag(-600, 0)];
+        for next in [open_card("/Eikar#1"), open_copies("/Eikar#1")] {
+            let commands = last_commands(&[&shown[..], std::slice::from_ref(&next)].concat());
+            let stays = |command: &Command| !matches!(command, Command::MoveCard(CardId(0), ..));
+            assert!(commands.iter().all(stays), "{next:?}: {commands:?}");
+            assert!(!commands.is_empty());
         }
     }
 
@@ -1655,10 +1699,6 @@ mod tests {
                 ]
             );
         }
-        // or with the next fold, once the player has moved the pair
-        overlay.handle(GRAB);
-        overlay.handle(drag(-10, 0));
-        assert!(overlay.handle(FOLD).contains(&panel_to(448.0)));
     }
 
     #[tag(unit)]

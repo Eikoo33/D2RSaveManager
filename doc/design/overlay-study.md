@@ -678,7 +678,7 @@ flowchart TB
 - 1274 is the width of the panel, of the gap of 16 and of the pair.
 - The width of a pair depends on the screen only. The other windows do not change it.
 - The process does not say this width to the page. The page follows the width of its window.
-- A pair never covers the panel nor the band, unless the player moves it there.
+- A pair never opens over the panel nor over the band. Only the player can put it there.
 - The next card is 22 away from the pair, not 16. The columns keep their step of 320.
 
 The table gives the places without another card and without the list of the copies. The figures are the distances from the left side of the screen, in logical pixels.
@@ -701,12 +701,12 @@ The table gives the places without another card and without the list of the copi
 **The panel and the other windows, while a pair is open.**
 
 - The panel makes room for the pinned cards too, and for the card that opens beside a pinned pair. When there is no room for all, only the pairs count.
-- The panel keeps away from a pinned pair. It does so after a fold and at the next opening too.
+- The panel keeps away from every open pair, pinned or moved by the player. A pinned pair keeps it away after a fold and at the next opening too.
 - Sometimes the panel has no place away from a pinned pair. This can happen when the setting or the screen changes. The pair then goes beside the panel.
 - The panel comes back to its place when the pair closes. The card that is not pinned follows it.
-- A pair that the player has moved no longer keeps the panel away. The panel then comes back at the next fold, or as soon as a card opens or closes.
+- The player can put a pair where the panel has no place away from it. The panel then takes the place that it would have without this pair, and can overlap it.
 - The list of the copies stands between the panel and the pair. The three fit side by side on a screen at least 1600 wide. On a narrower screen, the pair covers a part of the list.
-- A pair can take the window of a card that is not pinned, and a card that of a pair. The window then takes its new width. A window that the player has moved keeps its place. It only moves to stay whole inside the screen.
+- A pair can take the window of a card that is not pinned, and a card that of a pair. The window then takes its new width. A window that the player has moved keeps its place, but it moves to stay whole inside the screen. When its new width covers the panel, it goes where a new window would open.
 - On another screen, a pinned pair takes the width of a pair there.
 
 <a id="list-of-the-copies"></a>**The list of the copies.** A row of the search can stand for several copies. A click on this row, or Enter on it, opens the list of these copies in a window of its own. It also opens the card of the first copy.
@@ -815,7 +815,7 @@ A change of the setting has [its own rules](#place-on-the-top-edge): the card th
 - The whole card stays inside its screen.
 - It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
 - When a growing card would pass the bottom of the screen, it goes up.
-- The card can take the item of another row. It then stays where the player has put it. Neither the opening nor the end of the list moves it.
+- The card can take the item of another row. It then stays where the player has put it, unless it [becomes a pair](#place-of-a-pair). Neither the opening nor the end of the list moves it.
 - When the player grabs a card, it goes above the others. It also goes above the band, until the next opening or fold.
 
 The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.

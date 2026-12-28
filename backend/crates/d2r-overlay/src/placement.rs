@@ -280,19 +280,28 @@ impl Places {
 
     /// These places without a list of the copies, with the panel moved when a pair has no room beside
     /// it. The band stays where it is. The cards at `moved`, moved by the player, and those at `pinned`
-    /// stay where they are. The panel leaves its place for a pair only: it covers no pair at `pinned`,
-    /// and leaves a free column to each window that is to come, whose widths are `loose`.
+    /// stay where they are. The panel leaves its place for a pair only: it covers no pair, and leaves a
+    /// free column to each window that is to come, whose widths are `loose`.
     ///
     /// The panel goes the shorter way, to the left if both are as long. When there is no room for
-    /// everything, only the pairs count. When there is still none, the panel leaves its room to one pair:
-    /// the pairs at `pinned` that it covers then have to go elsewhere.
+    /// everything, only the pairs count, then only those that the player has not moved. When there is
+    /// still none, the panel leaves its room to one pair: the pairs at `pinned` that it covers then have
+    /// to go elsewhere.
     pub(crate) fn with_pairs(&self, moved: &[Place], pinned: &[Place], loose: &[f64]) -> Places {
-        let is_wide = |width: &f64| self.is_wide(*width);
-        let widths = pinned.iter().map(|card| card.width);
-        if !widths
-            .chain(loose.iter().copied())
-            .any(|width| is_wide(&width))
-        {
+        let pairs_of = |cards: &[Place]| -> Vec<Place> {
+            let pairs = cards.iter().filter(|card| self.is_wide(card.width));
+            pairs.copied().collect()
+        };
+        let (moved_pairs, pinned_pairs) = (pairs_of(moved), pairs_of(pinned));
+        let pairs = loose.iter().copied().filter(|width| self.is_wide(*width));
+        let pairs: Vec<f64> = pairs.collect();
+        // those that go elsewhere when the panel covers them
+        let one_pair = if pinned_pairs.is_empty() && pairs.is_empty() {
+            vec![]
+        } else {
+            vec![self.pair_width()]
+        };
+        if one_pair.is_empty() && moved_pairs.is_empty() {
             return *self;
         }
         let step = self.column_step();
@@ -303,24 +312,19 @@ impl Places {
             ways.into_iter().flatten().map(move |places| (side, places))
         });
         let ways = self.shorter_first(ways);
-        let pairs: Vec<f64> = loose.iter().copied().filter(is_wide).collect();
         let staying = [moved, pinned].concat();
-        let pinned_pairs: Vec<Place> = pinned
-            .iter()
-            .copied()
-            .filter(|card| is_wide(&card.width))
-            .collect();
-        let one_pair = [self.pair_width()];
+        let kept = [&moved_pairs[..], pinned].concat();
+        let kept_pairs = [&moved_pairs[..], &pinned_pairs].concat();
+        // the windows that keep their place, those that the panel covers not, and those to come
         let tries = [
-            (&staying[..], pinned, loose),
+            (&staying, &kept, loose),
+            (&kept_pairs, &kept_pairs, &pairs[..]),
             (&pinned_pairs, &pinned_pairs, &pairs),
-            (&[], &[], &one_pair),
+            (&vec![], &vec![], &one_pair),
         ];
-        let shortest = tries.iter().find_map(|(staying, pinned, loose)| {
+        let shortest = tries.iter().find_map(|(staying, kept, loose)| {
             let mut ways = ways.iter().map(|(_, places)| places);
-            ways.find(|places| {
-                places.panel.is_free_of(pinned) && places.has_columns(staying, loose)
-            })
+            ways.find(|places| places.panel.is_free_of(kept) && places.has_columns(staying, loose))
         });
         shortest.copied().unwrap_or(*self)
     }
@@ -1139,8 +1143,12 @@ mod tests {
             // no room for the card, but the pair is still there
             (&narrow, &[], &[pinned(918.0)], &one, 262.0),
             (&at_left, &[], &[pinned(672.0)], &one, 10.0),
-            // its place is that of the player
-            (&narrow, &[pinned(918.0)], &[], &one, 448.0),
+            // moved by the player, it keeps the panel away too, as long as the panel has a place
+            (&narrow, &[pinned(918.0)], &[], &one, 262.0),
+            (&narrow, &[pinned(898.0)], &[], &[], 256.0),
+            (&narrow, &[pinned(600.0)], &[], &[], 448.0),
+            // one that has no such place does not count for the others
+            (&narrow, &[pinned(600.0)], &[pinned(918.0)], &[], 262.0),
         ] {
             let roomy = places.with_pairs(moved, pinned, loose);
             assert_eq!(roomy.panel.left, panel, "{moved:?}, {pinned:?}, {loose:?}");
