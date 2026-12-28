@@ -32,3 +32,4 @@ backend/crates/d2r-core/src/skill_formulas.rs sum + backend/crates/d2r-core/src/
 backend/crates/d2r-core/src/statistics/damage.rs character_damage + backend/crates/d2r-core/src/statistics/damage.rs mercenary_damage_with | two wearers described before the same computation
 backend/crates/d2r-core/src/statistics/damage.rs held_weapons + backend/crates/d2r-core/src/statistics/damage.rs mercenary_held_weapons | two wearers, each with its own items and its own counted items
 backend/crates/d2r-http/src/router.rs character + backend/crates/d2r-http/src/router/restore.rs backup_character | two routes with the same parameters: the sheet of a character, and that of a backup
+frontend/src/favourites.ts readFavourites + frontend/src/moveBuffer.ts readBuffer | two readings that drop a late answer the same way; the buffer keeps the notices of the removed items, the favourites show an error message
