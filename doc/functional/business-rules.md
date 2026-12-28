@@ -6315,14 +6315,33 @@ The rules of this section come from the tables. They are all to check in the gam
 
 | Condition | Rule |
 |---|---|
-| level | the skill has a level of 1 or more with the items of the weapon set shown |
+| level | the skill has a level of 1 or more with one of the two weapon sets |
 | skill of an item | it counts without an invested point. Example: Call to Arms gives Battle Command to every class |
 | shield | Holy Shield asks for a shield in hand (`itypea1` = `shld`) |
 | weapon | the three hexes ask for a weapon in hand (`itypea1` = `weap`). A claw is refused (`etypea1`) |
+| two weapons | Frenzy asks for a melee weapon in each hand (`itypea1` and `itypeb1` = `mele`) |
 | shape | Feral Rage asks for the werewolf and Maul for the werebear (`State1`). They count only when the skill of this shape is active too |
 
-- The level is the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set shown. In the game, a skill keeps the level that it had when it was cast. The application does not know it.
-- Concentrate and Berserk hit with a weapon. Their bonus stays after the hit. So the application does not look at the weapon for them.
+- The shield and the weapons are those of the weapon set shown. The table asks for them to use the skill. It does not tell whether the skill ends when the character no longer holds them. To check in the game.
+- Concentrate and Berserk hit with one weapon. Their bonus stays after the hit. So the application does not look at the weapon for them.
+- Frenzy hits too, but with both weapons. The application counts it only with the two weapons in hand. To check in the game.
+
+#### Weapon set that gives the level
+
+In the game, a skill stays active after a change of weapons. So its level does not depend on the weapon set shown.
+
+| Case | Level of the active skill |
+|---|---|
+| one weapon set gives the skill. Example: Call to Arms in the second set | the level with this set |
+| both sets give it, at two levels | the highest level |
+| both sets give it at the same level | this level. The set shown gives it |
+
+- The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
+- **Values of the skill.** They are calculated with the set that gives the level. This includes the levels of the other skills that a formula reads. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
+- **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
+- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. These percents are not in the formulas of the two skills. The application takes those of the set shown. To check in the game.
+- **Battle Command.** It is active when one set gives it. It then adds its level to the skills of both sets.
+- **Mercenary.** The same rule gives the level of the skills that reach it.
 
 #### What each skill with a duration gives
 
@@ -6331,6 +6350,7 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 | Skill | Class | Statistic | Formula | Level 1 | Level 20 |
 |---|---|---|---|---|---|
 | Frozen Armor | Sorceress | defense in percent | 30 + 5 × (L − 1) | 30 | 125 |
+| Blaze | Sorceress | speed of movement in percent | 2 + 2 × (L − 1) | 2 | 40 |
 | Shiver Armor | Sorceress | defense in percent | 45 + 6 × (L − 1) | 45 | 159 |
 | Chilling Armor | Sorceress | defense in percent | 60 + 9 × (L − 1) | 60 | 231 |
 | Enchant | Sorceress | fire damage | the [damage of its element](#elemental-damage-of-a-skill), raised by Warmth | 8–10 | 68–89 |
@@ -6341,25 +6361,36 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 | Battle Orders | Barbarian | maximum life, mana and stamina in percent | 35 + 3 × (L − 1) | 35 | 92 |
 | Battle Command | Barbarian | level of the other skills | 1 at every level | 1 | 1 |
 | Berserk | Barbarian | defense | the defense becomes 0 | 0 | 0 |
+| Frenzy | Barbarian | speed of movement in percent | from 20 towards 200 (`dm34`) | 47 | 171 |
+| Frenzy | Barbarian | attack speed in percent | from 0 towards 50 (`dm56`) | 7 | 42 |
 | Werewolf (`Wearwolf`) | Druid | maximum life in percent | 25, and what Lycanthropy gives | 25 | 25 |
 | Werewolf | Druid | maximum stamina in percent | 25 at every level | 25 | 25 |
 | Werewolf | Druid | attack rating in percent | 50 + 15 × (L − 1) | 50 | 335 |
+| Werewolf | Druid | attack speed in percent | from 10 towards 80 (`dm34`) | 20 | 68 |
 | Werebear (`Wearbear`) | Druid | maximum life in percent | 75, and what Lycanthropy gives | 75 | 75 |
 | Werebear | Druid | damage in percent | 55 + 15 × (L − 1) | 55 | 340 |
 | Werebear | Druid | defense in percent | 40 + 10 × (L − 1) | 40 | 230 |
 | Feral Rage | Druid | life stolen per hit in percent | 4 for each [charge](#charges-of-feral-rage-and-of-maul) | 12 | 52 |
+| Feral Rage | Druid | speed of movement in percent | from 10 towards 70 (`dm34`), by the charges | 31 | 55 |
 | Maul | Druid | damage in percent | 30 for each charge | 90 | 390 |
+| Maul | Druid | attack speed in percent | 3 for each charge | 9 | 39 |
 | Cloak of Shadows | Assassin | defense in percent | 10 + 3 × (L − 1) | 10 | 67 |
+| Quickness | Assassin | speed of movement in percent | from 15 towards 70 (`dm12`) | 23 | 61 |
+| Quickness | Assassin | attack speed in percent | from 15 towards 60 (`dm34`) | 21 | 52 |
 | Fade | Assassin | the four resistances | from 10 towards 75 (`dm12`) | 19 | 64 |
 | Fade | Assassin | physical damage reduced in percent | L | 1 | 20 |
 | Venom | Assassin | poison damage | the [damage of its element](#elemental-damage-of-a-skill) per frame, during 10 frames | 60–80 | 425–445 |
 | Consume | Warlock | maximum life in percent | 5 + L − 1 | 5 | 24 |
+| Consume | Warlock | speed of movement in percent | from 10 towards 46 (`dm56`) | 15 | 40 |
 | Hex Bane, Hex Siphon, Hex Purge | Warlock | attack rating in percent | 20 + 9 × (L − 1) | 20 | 191 |
 | Hex Siphon | Warlock | life and mana after each kill | L, and 1 for each point in Engorge | 1 | 20 |
+| Hex Purge | Warlock | attack speed in percent | 10 + L − 1, 30 at most | 10 | 29 |
 
 - **Same rows.** The Expansion and Reign of the Warlock have the same formulas for these skills. Consume and the hexes only exist in Reign of the Warlock.
 - **Source.** The statistics are `aurastat1` to `aurastat6` of `skills.txt`. Their formulas are `aurastatcalc1` to `aurastatcalc6`.
 - **Skills that also act on the enemies.** Cloak of Shadows and the hexes put a state on the enemies (`auratargetstate`). Their `aurastat…` go to the enemies. The one who uses them gets `passivestat1` to `passivestat14`.
+- **Blaze.** Its speed is `passivestat1`. The row has no `aurastat…`.
+- **Frenzy.** Its description gives two bounds for each speed: the speeds grow with the hits. The table above gives the highest bound. The application counts it. The row holds no number of charges.
 - **Cloak of Shadows.** Its statistic is `item_armor_percent`, the percent of an armour. The description of the skill writes "Defense". So the application counts it as a percent of the whole defense.
 - **Lycanthropy.** It gives 20 + 5 × (L − 1) % of life to the two shapes, `L` being its own level. It gives nothing at level 0. Example: at level 5, Werewolf gives 65 % and Werebear 115 %.
 - **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense.
@@ -6379,7 +6410,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 | Group | Skills of the list |
 |---|---|
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
-| 2 | Fade. Quickness has the same group, but [has no value](#skills-with-a-duration-without-a-value) |
+| 2 | Quickness, Fade |
 | 3 | Werewolf, Werebear, Feral Rage, Maul |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
 | 9 | Consume, alone |
@@ -6400,7 +6431,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 #### Skills with a duration that reach the mercenary
 
-Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too, with the level of the character. The other skills act on the character alone.
+Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too, at [their level](#weapon-set-that-gives-the-level) for the character. The other skills act on the character alone.
 
 The mercenary has no mana nor stamina on its sheet. So Battle Orders only changes its life.
 
@@ -6416,18 +6447,34 @@ The mercenary has no mana nor stamina on its sheet. So Battle Orders only change
 | fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it once |
 | poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it |
 | advanced statistics | the value is added to the sum of the items |
+| speeds | [lines of their own](#speeds-of-the-active-skills) |
 
 - **Length of the poison.** Venom replaces the length of every poison by its own length, 10 frames (`skill_poison_override_length`). So the poison of the items deals less damage in total while Venom is active. This rule is deduced from the name of the statistic. To check in the game.
-- **Length shown.** 10 frames are 0.4 second. The length in whole seconds is then 0.
+- **Length shown.** 10 frames are 0.4 second. The length of a poison under one second is known in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
 - **Detail.** Each active skill has its own line, with its name and its level. The lines add up to the value.
+
+#### Speeds of the active skills
+
+The speeds of the active skills have two lines, after the other [advanced statistics](#advanced-statistics):
+
+| Statistic | Text of the game | Skills |
+|---|---|---|
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | Frenzy, Quickness, Werewolf, Maul, Hex Purge |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Frenzy, Quickness, Blaze, Feral Rage, Consume |
+
+- A line is there only when an active skill gives it. Its detail names each skill, with its level and its value.
+- They are not the speeds of the items, `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The lines do not count the items.
+- The values of several skills are added. No table says it. To check in the game.
+- Increased Speed keeps its own [line](#lines-of-the-passive-skills). These lines do not count it.
+- Vigor and Fanaticism give these statistics too. The sheet [does not show them](#auras-that-act-on-a-character).
 
 #### Active skill and selected skill
 
 An active skill also counts for the [selected skill](#values-of-a-selected-skill). No bonus counts twice:
 
-- **Shape.** A skill that asks for a shape already has the bonus of this shape. So the active shape gives nothing more to it. An active skill of the other shape gives nothing to it either. Example: Fury ignores Werebear and Maul.
+- **Shape.** A skill that asks for a shape already has the bonus of this shape. So the active shape gives nothing more to it. The shape then counts at the level of the active skill. An active skill of the other shape gives nothing to it either. Example: Fury ignores Werebear and Maul.
 - **Choice of the shape.** Fire Claws works in both shapes. Without a choice for the skill, it takes the active shape.
-- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks), as the choice of Smite does. It is added once.
+- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks), as the choice of Smite does. It is added once, at the level of the active skill.
 - **Concentrate and Berserk.** Their own percents of damage and of attack rating belong to their hit. The active skill only changes the defense.
 - **Maul.** The hit of Maul has no charge. An active Maul adds the damage of its charges to it.
 
@@ -6437,8 +6484,6 @@ These skills have a duration too. The sheet has no value for what they give. So 
 
 | Skill | What it gives | Text of the game |
 |---|---|---|
-| Quickness, Frenzy | the speeds (`velocitypercent`, `attackrate`) | "Run/Walk Speed: +x%", "Attack Speed: +x%" |
-| Blaze | the speed (`velocitypercent`) | "Run/Walk Speed: +x%" |
 | Bone Armor, Cyclone Armor, Psychic Ward | the damage absorbed | "Absorbs x damage", or in percent |
 | the charges of the Assassin | the finishing move releases them | none on the sheet |
 | Engorge | it acts on the demon of the Warlock | none on the sheet |
@@ -6449,8 +6494,6 @@ Some skills of the list also give a statistic without a value:
 |---|---|---|
 | Holy Shield | the chance to block (`toblock`) | "Successful Blocking: +x%" |
 | Fade | the length of the curses (`curse_resistance`) | "Reduces curse duration by x%" |
-| Werewolf, Hex Purge, Maul | the attack speed (`attackrate`) | "Attack Speed: +x%" |
-| Feral Rage, Consume | the speed (`velocitypercent`) | "Run/Walk Speed: +x%" |
 | Maul | the length of the stun (`stunlength`) | "Stun Length: x seconds" |
 | Werebear | the chance of an attack that cannot be interrupted (`skill_concentration`) | none |
 | Hex Bane | magic damage (`magicmindam`, `magicmaxdam`) | left out like the [magic damage of the items](#magic-damage-of-the-items) |
@@ -6459,22 +6502,24 @@ The skills that an item casts by itself or by its charges are not in the list. E
 
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. They are to check in the game.
+The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So it gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|
-| Picsou, weapon set I | Shout 11: 200 % | defense 354: 197 and 80 % of Iron Skin | 197 × (100 + 80 + 200) % = 748 |
-| Picsou, weapon set I | Battle Orders 30: 122 % | life 1667 | 1667 + (1471 + 124) × 122 % = 3612 |
-| Picsou, weapon set I | Battle Orders 30 | mana 142 | 142 + (84 + 40) × 122 % = 293 |
-| Picsou, weapon set I | Battle Orders 30 | stamina 1059 | 1679 |
-| Picsou, weapon set I | Battle Orders 30 and Battle Command 11 | life 1667 | Battle Orders 31: 125 %, life 3660 |
-| Picsou, weapon set I | Berserk 25 | defense 354 | 0 |
-| the mercenary of Picsou | Battle Orders 30 | life 1480 | 3285 |
-| the mercenary of Picsou | Shout 11: 200 % | defense 1521 | 1521 × 300 % = 4563 |
+| Picsou, weapon set I | Shout 13: 220 % | defense 354: 197 and 80 % of Iron Skin | 197 × (100 + 80 + 220) % = 788 |
+| Picsou, weapon set I | Battle Orders 32: 128 % | life 1667 | 1667 + (1471 + 124) × 128 % = 3708 |
+| Picsou, weapon set I | Battle Orders 32 | mana 142 | 142 + (84 + 40) × 128 % = 300 |
+| Picsou, weapon set I | Battle Orders 32 | stamina 1059 | 1709 |
+| Picsou, weapon set I | Battle Orders 32 and Battle Command 13 | life 1667 | Battle Orders 33: 131 %, life 3756 |
+| Picsou, weapon set I | Berserk 27 | defense 354 | 0 |
+| the mercenary of Picsou | Battle Orders 32 | life 1480 | 3374 |
+| the mercenary of Picsou | Shout 13: 220 % | defense 1521 | 1521 × 320 % = 4867 |
 | Anjali, weapon set I | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
 | Anjali, weapon set I | Cloak of Shadows 8: 31 % | defense 308 | 403 |
+| Anjali, weapon set I | Quickness 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
+| Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 
 Source: `skills.txt`, `states.txt` and `skilldesc.txt`.

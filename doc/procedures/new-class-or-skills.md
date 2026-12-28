@@ -573,7 +573,7 @@ Then update [Auras that act on a character](../functional/business-rules.md#aura
 For a new skill that has a value on the sheet:
 
 1. Add its name (`skill` of `skills.txt`) to `TIMED_SKILLS`.
-2. Add its statistic to `SHEET_STATS` when it is not there. Check that `with_skills` counts it.
+2. Add its statistic to `SHEET_STATS` when it is not there. Check that `with_skills` counts it. A new speed also goes into `SPEEDS` of `statistics/advanced.rs`, with the key of its text.
 3. When its statistics grow with its charges, add its name to `CHARGED`.
 4. Add a test with a value computed by hand.
 

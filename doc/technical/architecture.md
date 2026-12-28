@@ -1038,7 +1038,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 
 Both give a list of `Damage`:
 
-- `Damage { kind, min, max, seconds, detail }`.
+- `Damage { kind, min, max, frames, detail }`. `Damage::seconds` and `Damage::tenths` read the length of a poison.
 - `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out. Only `selected_skill` gives a magic damage. The magic damage of the items does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
@@ -1054,7 +1054,8 @@ It is computed from:
 **Submodule `statistics/advanced.rs`.** It gives the lines of the advanced statistics. They are the lines of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. Its functions are:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
-- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience;
+- `advanced::speed_lines(tables, active, language)` for the speeds of the active skills with a duration. Only `with_skills` calls it.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
@@ -1091,7 +1092,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
-- `timed_skills::available_timed_skills(kind, character, WeaponSet)` gives the `TimedSkill`s of the character. Each one holds its level, the skills that it excludes, the skill of the shape that it asks for, and whether it reaches the mercenary.
+- `timed_skills::available_timed_skills(kind, character, WeaponSet)` gives the `TimedSkill`s of the character. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, and whether it reaches the mercenary.
 - `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
@@ -1147,8 +1148,7 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 **Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
 
 - `shapes::possible_shapes(kind, character, WeaponSet, skill_id)` gives the shapes in which a character can use a skill.
-- `shapes::shape_bonuses` gives what the shape adds. Only `selected_skill` calls it.
-- `shapes::active_shape` gives the shape of the active skills.
+- `shapes::shape_bonuses` gives what the shape adds, from the active skill of the shape when there is one. Only `selected_skill` calls it.
 - `shapes::stays_with_the_shape` tells whether an active skill counts for a selected skill that asks for a shape.
 
 **Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
