@@ -3,10 +3,10 @@ id: TASK-224
 title: >-
   Elemental damage of the sheet ignores the percent to the skill damage of its
   element
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-27T23:02:00Z'
-updated_date: '2026-12-28T07:21:47Z'
+updated_date: '2026-12-28T07:55:54Z'
 labels:
   - backend
   - game-data
@@ -33,18 +33,18 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The sheet of Anjali (two Mosaic, Raven Frost, two lightning charms) gives 198-454 and 201-463 with her skills
-- [ ] #2 The percents of both weapons count for each weapon, each element is rounded down once
-- [ ] #3 business-rules.md, rules-implementation.md and the detail of the damage on the sheet tell the rule
+- [x] #1 The sheet of Anjali (two Mosaic, Raven Frost, two lightning charms) gives 198-454 and 201-463 with her skills
+- [x] #2 The percents of both weapons count for each weapon, each element is rounded down once
+- [x] #3 business-rules.md, rules-implementation.md and the detail of the damage on the sheet tell the rule
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,8 +60,8 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 | 3 | 6 | rust-developer | twelve facts found by the reviewers, documents only | 875c6772 | doc_links: 0 problems | done |
 | 3 | 7 | doc-reviewer | wording of the six documents corrected | 22732f47 | - | done |
 | 3 | 8 | rust-developer | seven precisions of the reviewers, documents only | 962f699b | doc_links: 0 problems | done |
-| 4 | 9 | orchestrator | merge into main, groma scan and lint | e462477a | the two greens cover the merge: no code change after them, main had no code change; groma: 30 findings, all accepted, 0 new | done |
-| 5 | 10 | rust-developer | user guide: lines of the percent and of the mastery in the detail of a damage (with the pass of TASK-197), then its PDF | - | - | in progress |
+| 4 | 9 | orchestrator | merge into main, groma scan and lint | e462477a | the two greens cover the merge; groma: 30 findings, all accepted, 0 new | done |
+| 5 | 10 | rust-developer, doc-reviewer, frontend-developer | user guide: lines of the percent and of the mastery in the detail of a damage, order of the physical lines in ui-design-character-sheet.md, PDF regenerated | ffd57a98, 86136136, dbd06ebe, 04519397, merged with TASK-197 in ea1690d7 | GATES OK, 3698 passed; front end 4298 tests, build | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -92,3 +92,17 @@ Decisions:
 | 2026-12-28 | "Elemental mastery" names the skills Fire Mastery and Lightning Mastery only; the percent of the character is "the percent of the element" | developer, accepted by the orchestrator |
 | 2026-12-28 | The damage of an aura raised by no percent stays marked to check, with a percent of the items and with a mastery | reviewers, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The elemental damage of an attack on the sheet of a character is now raised by the percents "+N% to Fire / Cold / Lightning / Poison Skill Damage" of the items and by the skills Fire Mastery and Lightning Mastery, as the game does (Anjali 198-454 and 201-463, Ilda 74-449, Eikrud 265-365, Urdyl 220-223). The percents of both weapons count for each weapon and each element is rounded down once. A mercenary gets no percent (Durga, 808-1526). The detail of a damage shows the percent line under its element, with the text of the game.
+
+Merge commits: e462477a on main; the sentence of the user guide and its PDF came with ea1690d7. Ships in release 1.9.
+
+Checks: cargo xtask verify --without-mutants GATES OK; front end 4298 tests, coverage gate without gap, build; doc_links 0 problems; groma scan and lint: nothing new.
+
+Still marked to check in business-rules.md: the percents of the items and of a mastery on the same element; an elemental aura with a percent of the items or with a mastery.
+
+Documents modified: business-rules.md, rules-implementation.md, functional-specification.md, api.md, data-model.md, frontend-character-sheet.md, ui-design-character-sheet.md, testing.md, user-guide.md and its PDF.
+<!-- SECTION:FINAL_SUMMARY:END -->

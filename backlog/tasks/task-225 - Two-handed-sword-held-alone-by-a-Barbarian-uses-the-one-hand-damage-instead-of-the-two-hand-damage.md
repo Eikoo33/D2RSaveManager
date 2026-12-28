@@ -3,10 +3,10 @@ id: TASK-225
 title: >-
   Two-handed sword held alone by a Barbarian uses the one-hand damage instead of
   the two-hand damage
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-28T07:31:26Z'
+updated_date: '2026-12-28T07:55:53Z'
 labels:
   - backend
   - game-data
@@ -33,18 +33,18 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The sheet of a Barbarian who holds a two-handed sword with the other hand empty computes its physical damage from the two-hand damage of the sword
-- [ ] #2 With an item in the other hand, the one-hand damage is kept
+- [x] #2 With an item in the other hand, the one-hand damage is kept
 - [x] #3 Picsou's case gives 116-230 with skills in a test
-- [ ] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
+- [x] #4 business-rules.md and rules-implementation.md give the rule and its source, without the mark 'to check'
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [x] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,6 +63,11 @@ Reopened after the check in the game:
 |---|---|---|---|---|---|---|
 | 4 | 5 | rust-developer | an item the Barbarian cannot use in the other hand keeps the one-hand damage (game: 92-198), test of Picsou with a Monarch, documents | - | - | in progress |
 | 5 | 6 | orchestrator | merge into main, groma scan and lint | - | - | to do |
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 4 | 5 | rust-developer | an item the Barbarian cannot use in the other hand keeps the one-hand damage (game: 92-198), test of Picsou with a Monarch, documents | 7995e9da, 194185f1 | GATES OK on the branch that holds this fix and TASK-197, 3698 passed, 2 ignored; front end: 4298 tests, coverage gate without gap, build | done |
+| 5 | 6 | orchestrator | merge into main, groma scan and lint | 7f982e7d | the tree of main after the merges is the tree the runners checked; groma: 30 findings, all accepted, 0 new | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -93,11 +98,11 @@ Check to make in the game: Picsou, Shadowfang, and in the other hand a shield he
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-A Barbarian who holds a two-handed sword (1or2handed) with his other hand empty now gets the two-hand damage of the sword on his sheet, as the game shows (Picsou, Shadowfang: 116-230). With a usable item in the other hand the one-hand damage stays (93-204 with a shield, seen in the game; second weapon deduced). An item he cannot use leaves the hand empty: deduced from the game, marked to check (capture to make: Picsou, Shadowfang and a shield he cannot use). The mercenary of act 5 is unchanged.
+A Barbarian who holds a two-handed sword (1or2handed) gets its two-hand damage on his sheet only when the other hand of the weapon set holds nothing, as the game shows (Picsou, Shadowfang alone: 116-230). Any item worn in the other hand keeps the one-hand damage: a usable shield (93-204, seen in the game), a shield he cannot use (92-198, seen in the game), a second weapon or a grimoire (deduced). An item he cannot use still counts for nothing else. The mercenary of act 5 is unchanged.
 
-Merge commit: 9805bb8d on main. Ships in release 1.9.
+Merge commits: 9805bb8d (first part) and 7f982e7d (unusable item, after the check in the game) on main. Ships in release 1.9.
 
-Checks: cargo xtask verify --without-mutants GATES OK, 3695 tests passed, 2 ignored; the front end is unchanged since its green run (4298 tests, coverage gate, build); doc_links 0 problems; groma scan and lint: nothing new.
+Checks: cargo xtask verify --without-mutants GATES OK, 3698 tests passed, 2 ignored; front end 4298 tests, coverage gate without gap, build; doc_links 0 problems; groma scan and lint: nothing new.
 
-Documents modified: business-rules.md, rules-implementation.md, functional-specification.md, procedures new-class-or-skills.md and game-data-update.md, testing.md. User guide checked: no passage nor screenshot shows this rule, nothing to change.
+Documents modified: business-rules.md, rules-implementation.md, functional-specification.md, procedures new-class-or-skills.md and game-data-update.md, testing.md. User guide checked: no passage nor screenshot shows this rule.
 <!-- SECTION:FINAL_SUMMARY:END -->

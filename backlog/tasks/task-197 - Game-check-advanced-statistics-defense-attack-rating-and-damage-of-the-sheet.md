@@ -3,10 +3,10 @@ id: TASK-197
 title: >-
   Game check: advanced statistics, defense, attack rating and damage of the
   sheet
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-28T07:21:48Z'
+updated_date: '2026-12-28T07:58:40Z'
 labels:
   - game-data
 milestone: m-12
@@ -71,19 +71,34 @@ Attack rating of the mercenary
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each numbered rule is compared with a capture of the game and noted confirmed or wrong
-- [ ] #2 A rule found wrong gets its bug task
-- [ ] #3 business-rules.md loses the mark "to check" on each confirmed rule
+- [x] #1 Each numbered rule is compared with a capture of the game and noted confirmed or wrong
+- [x] #2 A rule found wrong gets its bug task
+- [x] #3 business-rules.md loses the mark "to check" on each confirmed rule
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | the 36 rules in business-rules.md and functional-specification.md: marks removed, lines the application adds, values the game does not show | 9974cc85 | doc_links: 0 problems | done |
+| 1 | 2 | doc-reviewer | wording of the two documents | d220d773 (with the merge of main) | - | done |
+| 2 | 3 | rust-developer | four more marks removed, the other documents and the two openapi.yaml aligned, user guide (with the sentences of TASK-224) | 233606ce, ffd57a98 | doc_links: 0 problems, the two contracts identical | done |
+| 2 | 4 | rust-developer, frontend-developer | comments of the advanced statistics in the code | ff41e700, 42b93524 | - | done |
+| 2 | 5 | doc-reviewer | wording of the documents of the second pass | aa1ed544, 86136136 | - | done |
+| 3 | 6 | rust-developer | four last marks removed, precisions of the reviewers, detail of the damage in the user guide | dbd06ebe | doc_links: 0 problems | done |
+| 3 | 7 | frontend-developer | PDF of the user guide regenerated | 04519397 | 67 pages, version unchanged | done |
+| 4 | 8 | orchestrator | merge into main with the fix of TASK-225, groma scan and lint | ea1690d7 | GATES OK, 3698 passed, 2 ignored; front end 4298 tests in 166 files, coverage gate without gap, build without warning; groma: one new finding (held_weapons), accepted by the user | done |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -149,4 +164,21 @@ All the rules are checked. 34, 35 and 36 cannot be checked.
 
 | 2026-12-28 | The marks "to check" of four cases outside the 36 rules are removed when the captures prove them: terms 5 and 7 of the attack rating, values of the mercenary of Ilda, dexterity bonus of a one-handed weapon with Claw Mastery, bonus of Trang-Oul's Claws | user |
 | 2026-12-28 | The user guide, data-model.md, api.md, architecture.md and openapi.yaml say too that the aura, chance to cast and reanimate lines are an addition of the application | user |
+
+| 2026-12-28 | Four more marks are removed: class bonus of the attack rating of the Paladin, attack rating percent of an aura with Penetrate, attack rating percent of a weapon for that weapon only, strength and dexterity of one mercenary type at one level | user |
+| 2026-12-28 | Rule 14 checked a third time: Picsou, Shadowfang and a Monarch he cannot use: 92-198. Fixed by TASK-225 | user (capture) |
+
+Left open, told to the user: the enhanced damage of a weapon with two weapons (the capture of Anjali may prove it, not computed); an unusable weapon with an empty other hand (no compared capture: a new one is needed); the aura with an attack rating percent of the items, marked in business-rules.md but absent from the table of RG-PERS-07.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The 36 rules of the advanced statistics, the defense, the attack rating and the damage of the sheet are compared with captures of the game. business-rules.md and functional-specification.md lose the mark "to check" on each rule a capture proves, and say exactly what stays open. Rules 34 to 36 cannot be checked: the game does not show the attack rating of a mercenary. Two rules were wrong and got their bug task: TASK-224 (percent to the skill damage of an element) and TASK-225 (two-handed sword of a Barbarian). The lines of the auras, of the chances to cast and "Reanimate as" stay in the advanced statistics on the user's decision; every document, the contract and the comments of the code now say they are an addition of the application.
+
+Merge commit: ea1690d7 on main. Ships in release 1.9.
+
+Checks: cargo xtask verify --without-mutants GATES OK, 3698 tests passed, 2 ignored; front end 4298 tests, coverage gate without gap, build; doc_links 0 problems; the two openapi.yaml identical; groma scan and lint run, one finding accepted by the user.
+
+Documents modified: business-rules.md, functional-specification.md, user-guide.md and its PDF, api.md, data-model.md, architecture.md, ui-design-character-sheet.md, game-data-update.md, openapi.yaml and its copy.
+<!-- SECTION:FINAL_SUMMARY:END -->
