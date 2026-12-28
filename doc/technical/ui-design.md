@@ -813,7 +813,7 @@ The screens are checked at 1440 px and at 1100 px of width. Under that, the head
 
 The overlay above the game has the look of the application: its colours, its fonts, its frame and its textures. The reference is the [mockup of the overlay](../design/overlay-v1-mockup/README.md).
 
-The panel shows the search or the settings.
+The panel shows its three tabs (Search, Mules and Lists) or the settings.
 
 | Surface | Outline |
 |---|---|
@@ -929,8 +929,15 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
-- It also applies to the dark background of the search field, of the small grids of the view Mules, and of the quick filters and the sizes that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen size, the chosen place, the chosen row, the highlighted copy, the ticked list of a card and the row under the pointer.
+- It also applies to the dark background of these parts:
+  - the search field;
+  - the small grids of the view Mules;
+  - the quick filters and the sizes that are not chosen.
+- It does not apply to the gold veils of these parts:
+  - the chosen quick filter, the chosen size and the chosen place;
+  - the chosen row and the row under the pointer;
+  - the highlighted copy;
+  - the ticked list of a card.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -1002,11 +1009,12 @@ The row of a command has three parts:
 1. The question is a gold title in the display font (`.section-title`).
 2. The seven sizes are flat buttons of the same width, with the look of the quick filters. Each one shows the shape of the size, cell by cell, above its text. A cell is 6 px wide.
 3. A line in 13 px and in `--muted` says what the order and the green mean. The names of the two grids are on its right, above their columns.
-4. The rows are the mules. A row is 90 px high.
+4. The rows are the mules. A row with its grids is 90 px high. The row of a mule that cannot be read has no grid and is lower.
    - The name is semi-bold. The badge of the folder of an archived mule is beside it.
-   - The room for the size is in `--ok`. Without room, it is in `--muted`. The number of free cells is under it, in 13 px and in `--muted`.
+   - The line that gives the room for the size is in `--ok`. Without room, this line is in `--muted`.
+   - The number of free cells is under this line, in 13 px and in `--muted`.
    - The inventory and the personal stash are on the right. A cell is 8 px wide. A taken cell is in `--gold-dim`. A free one shows the dark background of a field.
-   - A free spot of the size has a dashed `--ok` outline and a `--spot-line` fill at 45 %. The fill is stronger than on the layout of a sheet, because the cells are small and the game shows through.
+   - A free spot of the size has a dashed `--ok` outline and a `--spot-line` fill at 45 %. The cells are small and the game shows through. So the fill is stronger than on the layout of a sheet.
    - A mule that cannot be read has no grid. The reason is in the error red.
 
 A row has no veil under the pointer, because a click on it does nothing.
@@ -1014,31 +1022,31 @@ A row has no veil under the pointer, because a click on it does nothing.
 **Spare copies.** From top to bottom, under the buttons of the parts:
 
 1. The sentence that says what a spare copy is, in `--muted`.
-2. The result of "Put all in the buffer", when there is one: the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
+2. The result of "Put all in the buffer", when there is one. It is the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
 3. The gold title in the display font (`.section-title`), with the cells to free. The text button "Put all in the buffer" is at its end.
-4. The rows. They alone scroll.
+4. The rows. They scroll under the title. A long result scrolls too, inside its own block.
 
-**Better than worn.** The sentence of this part, in `--muted`, then the rows. The part has no title: its button already names it.
+**Better than worn.** This part shows its sentence, in `--muted`, then the rows. It has no title, because its button already names it.
 
-In both parts, a row is the one of the view Lists, without the ✕:
+In "Spare copies" and in "Better than worn", a row is the same as in the view Lists, without the ✕:
 
-- The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. Its owner is a plain text.
+- The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. In this comparison, the owner is plain text.
 - The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows.
 
 **Lists.** From top to bottom:
 
 1. The two parts, "Favourites" and "Move buffer", are flat buttons with the look of the quick filters.
 2. The favourites have a second line of the same buttons, one per list. A name wider than 200 px ends with "…". The buttons take two lines at most, then scroll.
-3. The buffer has its sentence there instead, in `--muted`.
+3. The buffer has a sentence in place of this second line, in `--muted`.
 4. The rows are the items. A row is about 48 px high, like a row of the search.
    - The image, the name and the base are on the left, like in the search.
-   - The owner and the place are on the right, on two lines, with the badge of a mule and the folder of an archived character.
+   - The owner and the place are on the right, on two lines. The badge of a mule and the folder of an archived character follow the owner.
    - The ✕ is at the end of the row. It is an icon button, without a frame.
    - An item without a copy has its image at 35 % opacity. The text that says so is in `--warn`. Its name stays readable.
    - The question before the removal of such an item is under its row. It has a `.danger` button and "Cancel" / "Annuler".
    - A message about an item of the buffer is a row in `--warn`, with a ✕.
 
-A click anywhere on a row opens the card of the first copy. The row has the marks below. When an item has several copies, only the copy whose card is open is marked.
+A click anywhere on a row opens the card of the first copy. The row has the [marks of a row](#marks-of-a-row). When an item has several copies, only the copy whose card is open is marked.
 
 <a id="marks-of-a-row"></a>**Marks of a row.** Two rows stand out. The game shows through both.
 
@@ -1052,7 +1060,7 @@ The head, the tabs, the filters and the foot never scroll. The whole panel fits 
 **Scroll bars.** No surface of the overlay has a scroll bar around it. Eleven parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
-- the rows of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
+- the rows of the part "Free room" of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
 - the items of the view Lists;
 - the rows of the spare copies, and those of the copies better than a worn one;
 - the result of "Put all in the buffer", beyond 80 px;
@@ -1151,7 +1159,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the search of the overlay | `OverlaySearch` |
-| the item whose card is open, in the view Lists and in the spare copies of the overlay | `OverlayListRow` |
+| the item whose card is open, in the view Lists and in the parts "Spare copies" and "Better than worn" of the overlay | `OverlayListRow` |
 | the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
@@ -1386,6 +1394,7 @@ The gem and the line rely on `aria-selected`: a test checks that every tab bar s
 - the Log tab of the Settings window;
 - the character sheet;
 - the sheet of a shared stash, in the Characters tab;
+- the panel of the overlay ([Surfaces of the overlay](#surfaces-of-the-overlay));
 - a card of the overlay ([Surfaces of the overlay](#surfaces-of-the-overlay)).
 
 A bar changes the look of its tabs with variables only:
@@ -1554,8 +1563,10 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
 | `FavouriteEntries` | the window of the open list |
 | `FavouriteAddItems`, `ItemSearchPicker` | the window "Add items", its search |
-| `SpareView`, `SpareRow` | the Spare copies sub-tab: its two windows and its floating cards; one of its rows |
-| `SpareValues`, `SpareOutcome` | the comparison of two copies, the result of "Put all in the buffer". The overlay uses them too |
+| `SpareView` | the Spare copies sub-tab: its two windows and its floating cards |
+| `SpareRow` | a row of the Spare copies sub-tab |
+| `SpareValues` | the comparison of two copies. The overlay uses it too |
+| `SpareOutcome` | the result of "Put all in the buffer". The overlay uses it too |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionView` | the Collection tab: its three windows |
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |
@@ -1597,7 +1608,7 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the Items filters, list and preview;
 - the Move sub-tab: the body of each window scrolls inside its frame;
 - the Favourites sub-tab: the body of each window scrolls inside its frame;
-- the Spare copies sub-tab: the same;
+- the Spare copies sub-tab: the body of each window scrolls inside its frame;
 - the Collection tab: the content of the left window, the groups of the wall in the middle. In the right window, the last finds never scroll: the list shows only the rows that fit (section 7.11);
 - the Scans tab: in the main window, only the list of the scans scrolls. The settings window scrolls inside its frame;
 - the Backups tab: each of its four windows scrolls inside its frame.
@@ -2644,10 +2655,10 @@ In a narrow window, the choice of an owner takes several rows. The gold lines ar
 
 In each sub-tab, hovering an item opens its **floating card** over the windows (`ItemCardColumn`, section 7.9). No column is kept for the cards. Section 10 gives the gestures.
 
-| Width of the sub-tab | Width of a card |
-|---|---|
-| more than 1300 px | 300 px |
-| 1300 px or less | 268 px. In the Spare copies sub-tab, it stays 300 px |
+| Width of the sub-tab | Width of a card in Move and in Favourites | Width of a card in Spare copies |
+|---|---|---|
+| more than 1300 px | 300 px | 300 px |
+| 1300 px or less | 268 px | 300 px |
 
 A card holds:
 
@@ -2663,7 +2674,9 @@ The sub-tab marks the item of the front card in gold. The mark stays when this c
 |---|---|
 | a tile of a grid or of a doll | the gold mark of the item shown (section 4) |
 | an entry of the buffer or of the favourites panel | the same frame and gold background, on `.tile-grid > li.shown`. The gold lies over `--panel-2` |
-| a row of the Favourites sub-tab or of the Spare copies sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover. A row of the open list or of the spare copies also has a `--gold` border |
+| a row of the Favourites sub-tab or of the Spare copies sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover |
+
+A row of the open list also has a `--gold` border. So does a row of the Spare copies sub-tab.
 
 #### Buffer panel
 
@@ -3007,12 +3020,15 @@ Two windows in stone, side by side, fill the height under the strip. The left on
 | Window | Title | Foot |
 |---|---|---|
 | left | "Better than what is worn" | none |
-| right | "Spare copies: 129 cells to free" | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
+| right | "Spare copies: 129 cells to free", or "Spare copies" alone without a spare copy | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
 1. the image in its frame;
-2. a text column: the name in its quality colour, then an `OwnerLink` with the owner and the place, then the comparison;
+2. a text column:
+   - the name in its quality colour;
+   - an `OwnerLink`, with the owner then the place;
+   - the comparison of the two copies (below);
 3. for a spare copy, the number of cells, muted;
 4. the buffer button.
 
@@ -3024,13 +3040,19 @@ Two windows in stone, side by side, fill the height under the strip. The left on
 - The owner and the place of the other copy follow its values.
 - Two equal copies have one line: "Kept", then "same values" in `--ok`.
 
-**The result of "Put all in the buffer"** (`SpareOutcome`) is a block with a square `--ok-border` line, 13.5 px, above the foot:
+**The result of "Put all in the buffer"** (`SpareOutcome`) is a block with a square `--ok-border` line, 13.5 px, above the foot. It has one line per outcome:
 
-- one line per outcome: added in `--ok`, changed meanwhile and refused in `--warn`, already there in the colour of the text;
-- a ✕ (`ghost small`) at its right;
-- the lines take 80 px at most, then they scroll. So the rows keep their room.
+| Outcome | Colour of the line |
+|---|---|
+| added | `--ok` |
+| already there | the colour of the text |
+| changed meanwhile | `--warn` |
+| refused | `--warn` |
 
-**An empty window** shows a muted sentence. The button is disabled while there is no spare copy.
+- A ✕ (`ghost small`) is at its right.
+- The lines take 80 px at most, then they scroll. So the rows keep their room.
+
+**An empty window** shows a muted sentence. The button "Put all in the buffer" is disabled while there is no spare copy. It is also disabled while the items go in, with the text "Putting in the buffer…".
 
 ### 7.9 Recurring blocks
 
@@ -3191,7 +3213,7 @@ The text of a unique or of a set item described from the game tables. It has the
 
 #### `ItemFavouriteLists`
 
-*(favourite lists, TASK-26)* The second block of the card of a read item, wherever one is shown: Items tab, sheets, Transfer › Move and Favourites. It always comes before the tabs.
+*(favourite lists, TASK-26)* The second block of the card of a read item, wherever one is shown: Items tab, sheets, and the three sub-tabs of the Transfer tab. It always comes before the tabs.
 
 **Shown** only when the item is in at least one list.
 
