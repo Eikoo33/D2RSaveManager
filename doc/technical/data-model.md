@@ -20,6 +20,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `backend/crates/d2r-app/src/scan/auras_dto.rs` | `AuraOption`, and the text of the origin of an aura. Made from the auras of `d2r_core::statistics::auras` for both weapon sets |
+| `backend/crates/d2r-app/src/scan/passive_skills_dto.rs` | `PassiveSkill`. Made from `d2r_core::statistics::passive_lines` |
 | `backend/crates/d2r-app/src/scan/skill_buttons_dto.rs` | `SkillButtons`, `UsableSkill`, `TreePlace`, `Buttons`, `SkillButton`, `SkillValues`, `SkillValuesKind`, `SkillHit`, `ConvertedPart`. Made from `usable_skills`, `button_choice`, `selected_skill` and `shapes` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/mercenary_skills_dto.rs` | `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill`. Made from `mercenary_skills` and `selected_skill` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
@@ -392,7 +393,8 @@ WaypointLine    { name: string, active: boolean[3] }
 
 ```ts
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
-                  equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][], defense: DetailedValue[],
+                  equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][],
+                  passiveSkills: PassiveSkill[][], defense: DetailedValue[],
                   attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
                   withSkills: (StatsWithSkills | null)[], skillButtons: (SkillButtons | null)[],
                   twoWeapons?: (WeaponStats[] | null)[] }
@@ -404,6 +406,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `equipped` | two values with the active items ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
 | `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. Both lists are empty when the save cannot be read. See `AdvancedStatLine` |
+| `passiveSkills` | what the passive skills give and no other field shows, parallel to `equipped`: one list of skills per weapon set. Both lists are empty when the save cannot be read. See `PassiveSkill` |
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison. The auras and the skills do not count. See `DamageLine` |
@@ -591,6 +594,22 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
 - **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text. Each one is the number of the save × 100 / 128, rounded toward 0.
 - **Rounding.** A `rounding` part closes the difference between `value` and the other parts. It has two causes: the percentages of `item_howl`, and the statistics per level, rounded down source by source.
+
+```ts
+PassiveSkill    { skillId, name, level, lines: string[] }
+```
+
+A passive skill of a character, with what it gives that no other field shows ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). A mercenary has none. Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills). Computed by `d2r-core` `statistics::passive_lines`.
+
+| Field | Meaning |
+|---|---|
+| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it once |
+| `name` | the name of the skill, in the item language |
+| `level` | its level with the items of the weapon set, 1 or more |
+| `lines` | the texts of the game for what it gives, in the item language, such as "42% chance". There is at least one |
+
+- **Order.** The skills of the class come first, in the order of the save. Those that the items give come after.
+- **Skill without a line.** A skill that gives nothing with a weapon set is not in its list.
 
 ```ts
 DetailedValue   { base, withItems, sources: SourceLine[] }

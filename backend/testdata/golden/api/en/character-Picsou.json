@@ -7562,6 +7562,36 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 127,
+              "name": "Blade Mastery",
+              "level": 6,
+              "lines": [
+                "19% Chance of Critical Strike"
+              ]
+            },
+            {
+              "skillId": 148,
+              "name": "Increased Speed",
+              "level": 6,
+              "lines": [
+                "Run/Walk Speed: +30%"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 148,
+              "name": "Increased Speed",
+              "level": 8,
+              "lines": [
+                "Run/Walk Speed: +33%"
+              ]
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 25,

@@ -687,6 +687,7 @@ The interface is a web application, served on the user's machine by the backend,
     | lightning damage of the items | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
+  - **Lines of the passive skills**: some passive skills have an effect that no value of the sheet shows. A group of its own lists them under the advanced statistics of the character ([`RG-PERS-06`](#rg-pers-06)).
   - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
 
     | Where the aura comes from | Before any choice |
@@ -737,16 +738,13 @@ The interface is a web application, served on the user's machine by the backend,
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
   - **Left out** (limits of the application, see § 7):
-    - Throwing Mastery. The statistics do not give the values of a thrown weapon. This mastery counts only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
-    - Weapon Block. The sheet does not show the chance to block of a weapon.
-    - The lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable.
+    - The attack rating and the damage of Throwing Mastery. The statistics do not give the values of a thrown weapon. They count only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
+    - The lower requirements that Levitation Mastery gives a Warlock. A line gives their percent, but the application does not apply it. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
     - The effects of an aura that no value of the sheet shows, such as the life that Prayer gives back.
     - The speeds that Vigor and Fanaticism give. The sheet shows speeds, but only those of the items.
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
-    - The chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206).
-    - Increased Speed. The sheet has no value that it changes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
@@ -824,11 +822,18 @@ The interface is a web application, served on the user's machine by the backend,
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Examples: the chance of Dodge, the critical chance of Blade Mastery, the speed of Increased Speed.
+    - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
+    - A skill counts from level 1, by its points or by its items.
+    - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
+    - A skill that gives nothing is not listed.
+    - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
+    - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills follows the weapon set displayed too.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.

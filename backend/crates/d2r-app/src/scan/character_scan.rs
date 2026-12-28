@@ -22,6 +22,7 @@ use d2r_core::statistics::auras::{available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
+use d2r_core::statistics::passive_lines::character_passive_lines;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
@@ -38,6 +39,7 @@ use crate::scan::auras_dto::{AuraOption, aura_choice};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::mercenary_skills_dto::MercenarySkills;
+use crate::scan::passive_skills_dto::PassiveSkill;
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::saves_dto::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
@@ -439,7 +441,14 @@ fn wearers(
         character_two_weapons(kind, character, weapon_set, &auras)
             .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, character_names)))
     });
+    let passive_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        character_passive_lines(kind, character, weapon_set, languages.items)
+            .into_iter()
+            .map(|skill| PassiveSkill::new(skill, character_names))
+            .collect()
+    });
     let stats = CharacterStats {
+        passive_skills,
         with_skills,
         two_weapons: (two_weapons != [None, None]).then_some(two_weapons),
         skill_buttons,
@@ -646,6 +655,7 @@ mod tests {
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::passive_skills_dto::PassiveSkill;
     use crate::scan::quests_dto::QuestAct;
     use crate::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryAura,
@@ -1037,6 +1047,31 @@ mod tests {
             assert_eq!(rating.sources.last(), Some(&penetrate));
         }
         assert_eq!(eikar("", FRENCH_ITEMS).stats.with_skills, [None, None]);
+    }
+
+    #[tag(integration)]
+    #[test]
+    fn the_passive_skills_are_listed_for_each_weapon_set_in_the_item_language() {
+        let file = "Anjali.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Anjali.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let [first, second] = scan(&store, file, "", FRENCH_ITEMS).stats.passive_skills;
+        // Claw Mastery and Weapon Block, both at level 7 with a claw in each hand
+        let skill = |skill_id, name: &str, line: &str| PassiveSkill {
+            skill_id,
+            name: name.to_owned(),
+            level: 7,
+            lines: vec![line.to_owned()],
+        };
+        let critical = "14% de chances d’infliger un coup critique";
+        assert_eq!(
+            first,
+            [
+                skill(252, "Maîtrise des griffes", critical),
+                skill(263, "Blocage des armes", "46% de chances"),
+            ]
+        );
+        assert_eq!(second, []);
     }
 
     /// Picsou holds two swords with the weapon set I and two wands with the set II.

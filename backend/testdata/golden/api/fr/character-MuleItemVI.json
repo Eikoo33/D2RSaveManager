@@ -2415,6 +2415,10 @@
           [],
           []
         ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 5,

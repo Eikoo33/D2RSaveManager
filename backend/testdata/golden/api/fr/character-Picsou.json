@@ -7562,6 +7562,36 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 127,
+              "name": "Maîtrise de l'épée",
+              "level": 6,
+              "lines": [
+                "19% de chances d’infliger un coup critique"
+              ]
+            },
+            {
+              "skillId": 148,
+              "name": "Vitesse accrue",
+              "level": 6,
+              "lines": [
+                "Vitesse de marche/course : +30%"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 148,
+              "name": "Vitesse accrue",
+              "level": 8,
+              "lines": [
+                "Vitesse de marche/course : +33%"
+              ]
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 25,

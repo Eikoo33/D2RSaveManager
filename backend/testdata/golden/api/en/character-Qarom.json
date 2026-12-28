@@ -4374,6 +4374,10 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [],
+          []
+        ],
         "defense": [
           {
             "base": 30,

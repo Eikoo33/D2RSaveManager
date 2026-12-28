@@ -4540,6 +4540,92 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 9,
+              "name": "Coup critique",
+              "level": 2,
+              "lines": [
+                "25% de chances"
+              ]
+            },
+            {
+              "skillId": 13,
+              "name": "Esquive",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Éviter",
+              "level": 2,
+              "lines": [
+                "31% de chances"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Feinte",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 33,
+              "name": "Percer",
+              "level": 3,
+              "lines": [
+                "42% de chances"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 9,
+              "name": "Coup critique",
+              "level": 2,
+              "lines": [
+                "25% de chances"
+              ]
+            },
+            {
+              "skillId": 13,
+              "name": "Esquive",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Éviter",
+              "level": 2,
+              "lines": [
+                "31% de chances"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Feinte",
+              "level": 2,
+              "lines": [
+                "24% de chances"
+              ]
+            },
+            {
+              "skillId": 33,
+              "name": "Percer",
+              "level": 3,
+              "lines": [
+                "42% de chances"
+              ]
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 30,

@@ -7105,6 +7105,27 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 252,
+              "name": "Maîtrise des griffes",
+              "level": 7,
+              "lines": [
+                "14% de chances d’infliger un coup critique"
+              ]
+            },
+            {
+              "skillId": 263,
+              "name": "Blocage des armes",
+              "level": 7,
+              "lines": [
+                "46% de chances"
+              ]
+            }
+          ],
+          []
+        ],
         "defense": [
           {
             "base": 9,

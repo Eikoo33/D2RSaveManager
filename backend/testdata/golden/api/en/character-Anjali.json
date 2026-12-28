@@ -7105,6 +7105,27 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 252,
+              "name": "Claw Mastery",
+              "level": 7,
+              "lines": [
+                "14% Chance of Critical Strike"
+              ]
+            },
+            {
+              "skillId": 263,
+              "name": "Weapon Block",
+              "level": 7,
+              "lines": [
+                "46% chance"
+              ]
+            }
+          ],
+          []
+        ],
         "defense": [
           {
             "base": 9,

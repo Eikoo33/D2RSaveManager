@@ -181,6 +181,7 @@ What the files of `d2r-core` do:
 | `src/skill_formulas.rs` | the value of a formula for a level of the skill |
 | `src/missiles.rs` | the missiles of the skills, and their damage by level |
 | `src/skill_screen.rs` | what the character screen of the game shows for a skill |
+| `src/skill_description.rs` | the lines of the description of a skill |
 | `src/skill_use.rs` | how a skill uses the weapons, and its own physical damage |
 | `src/skill_buttons.rs` | which of the two skill buttons accept a skill |
 | `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
@@ -194,6 +195,7 @@ What the files of `d2r-core` do:
 | `src/mercenaries.rs` | the mercenary types and identity |
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
 | `src/statistics/passives.rs` | what its passive skills give to its statistics |
+| `src/statistics/passive_lines.rs` | the passive skills whose effect no value of the sheet shows. A new statistic to show is a row of `LINES`. The test `the_skills_listed_are_these_in_both_kinds_of_game` lists the skills |
 | `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
 | `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 | `src/statistics/shield_and_boots.rs` | the attack rating and the damage of Smite and of the kicks, from the shield or the boots |
@@ -513,6 +515,7 @@ Then update [Damage of a missile](../functional/business-rules.md#damage-of-a-mi
 | Test | When it fails | What to do |
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | a class has a new passive skill without a weapon, or one of them gives other statistics | add the skill, or its new statistics, to the list of the test. For a new class, raise the range `0..8`. Then look at what the skill changes on the sheet |
+| `the_skills_listed_are_these_in_both_kinds_of_game` (`statistics/passive_lines.rs`) | a class has a new passive skill with a line of its own | add the skill to the list of the test. A skill whose statistic no value shows and that has no row in `LINES` stays unseen here: look at its statistics in the test above |
 | the tests of the reference characters in `with_skills.rs` | the parameters of a skill changed | check the new values by hand from the table |
 
 A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in three places:

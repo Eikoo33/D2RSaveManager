@@ -1829,6 +1829,19 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills` and `MercenaryStats.withSkills`, one element per weapon set of the character |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
+**Lines of the passive skills.** Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+
+| Function or type | What it does |
+|---|---|
+| `passive_lines::character_passive_lines(kind, character, weapon_set, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }`. It checks the weapons with `damage::held_weapons` |
+| `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
+| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
+| `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
+| `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
+
+A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.
+
 What `WithSkills` holds when no skill changes a value:
 
 | Field | Without a change |
@@ -1880,6 +1893,8 @@ Eikrud is not a reference save. The test builds him in memory.
 | Test | File | What it checks |
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| `the_skills_listed_are_these_in_both_kinds_of_game` | `passive_lines.rs` | the exact list of the passive skills with a line, in both kinds of game |
+| the tests of `passive_lines_reference_saves.rs` | `d2r-core/tests/` | the lines of Valhara, Picsou and Anjali with each weapon set |
 | the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
 
 ### Auras that act on a character

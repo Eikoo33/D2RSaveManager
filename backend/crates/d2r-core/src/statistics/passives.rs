@@ -7,7 +7,7 @@
 
 use super::Source;
 use super::damage::Weapon;
-use super::skills::CharacterSkills;
+use super::skills::{CharacterSkill, CharacterSkills};
 use crate::codec_tables::CodecTables;
 use crate::placement::attributes::StatTotals;
 use crate::skill_formulas::FormulaLevel;
@@ -75,12 +75,31 @@ fn bonuses(
     levels: &CharacterSkills,
     counts: impl Fn(&str) -> bool,
 ) -> Vec<(Source, StatTotals)> {
+    passive_statistics(tables, skills, levels, counts)
+        .map(|(skill, totals)| {
+            let source = Source::Skill {
+                skill_id: skill.skill_id,
+                level: skill.level.with_items,
+            };
+            (source, totals)
+        })
+        .collect()
+}
+
+/// The statistics of each passive skill of `levels` whose type of weapon (`passiveitype`, empty
+/// without one) is one that `counts`, at its level: those of the class, then those of the items.
+pub(super) fn passive_statistics<'a>(
+    tables: &'a CodecTables,
+    skills: &'a SkillsAndClasses,
+    levels: &'a CharacterSkills,
+    counts: impl Fn(&str) -> bool + 'a,
+) -> impl Iterator<Item = (&'a CharacterSkill, StatTotals)> {
     levels
         .class
         .iter()
         .chain(&levels.items)
         .filter(|skill| skill.level.with_items > 0)
-        .filter_map(|skill| {
+        .filter_map(move |skill| {
             let effects = skills
                 .skill_effects(skill.skill_id)
                 .filter(|effects| effects.passive && counts(&effects.passive_item_type))?;
@@ -96,13 +115,8 @@ fn bonuses(
                     Some((id, line.value(&effects.numbers, level, &|_| None)?))
                 })
                 .collect();
-            let source = Source::Skill {
-                skill_id: skill.skill_id,
-                level: skill.level.with_items,
-            };
-            Some((source, totals))
+            Some((skill, totals))
         })
-        .collect()
 }
 
 #[cfg(test)]

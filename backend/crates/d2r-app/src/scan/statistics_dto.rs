@@ -16,6 +16,7 @@ use serde::Serialize;
 
 use crate::scan::auras_dto::origin_text;
 use crate::scan::mercenary_skills_dto::MercenarySkills;
+use crate::scan::passive_skills_dto::PassiveSkill;
 use crate::scan::skill_buttons_dto::SkillButtons;
 
 /// A value for each element of the resistances.
@@ -725,6 +726,9 @@ pub struct CharacterStats {
     pub equipped_sources: [StatBreakdown; 2],
     /// Advanced statistics with the active items, parallel to `equipped`.
     pub advanced: [Vec<AdvancedStatLine>; 2],
+    /// What the passive skills give that no other value shows, parallel to `equipped`: the
+    /// skills that give something, those of the class then those of the items.
+    pub passive_skills: [Vec<PassiveSkill>; 2],
     /// Defenses, parallel to `equipped`.
     pub defense: [DetailedValue; 2],
     /// Attack ratings without the skills, parallel to `equipped`.
@@ -755,7 +759,8 @@ impl CharacterStats {
     /// items of each weapon set; `advanced` the advanced statistics, `defense` the defense,
     /// `attack_rating` the attack rating, `damage` the damages and `unusable_items` the ids of
     /// the active items that do not count, with each weapon set. No value is changed by the
-    /// skills, no weapon set has two weapons, and the buttons have no skill.
+    /// skills, no passive skill is listed, no weapon set has two weapons, and the buttons have no
+    /// skill.
     pub fn new(
         statistics: CharacterStatistics,
         equipped_sources: [StatBreakdown; 2],
@@ -772,6 +777,7 @@ impl CharacterStats {
             equipped: statistics.equipped.map(StatValues::from),
             equipped_sources,
             advanced,
+            passive_skills: [Vec::new(), Vec::new()],
             defense,
             attack_rating,
             damage,
@@ -1171,7 +1177,7 @@ pub(crate) mod tests {
             })
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),

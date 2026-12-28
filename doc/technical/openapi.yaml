@@ -2451,7 +2451,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2471,6 +2471,13 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/AdvancedStatLines' }
+        passiveSkills:
+          description: 'what the passive skills of the character give that no other value shows (RG-PERS-03), one list per weapon set, parallel to equipped (weapon set I, then II): the skills of its class in the order of the save, then those that its items give; a skill that gives nothing with the weapon set is not there; every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/PassiveSkill' }
         defense:
           description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
           type: array
@@ -2523,6 +2530,20 @@ components:
             oneOf:
               - $ref: '#/components/schemas/SkillButtons'
               - type: 'null'
+    PassiveSkill:
+      description: 'a passive skill of a character, with what it gives that no other value of its statistics shows: a chance to dodge, to strike a critical hit, to pierce...'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, level, lines]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill (*Id of skills.txt)' }
+        name: { type: string, description: 'name of the skill, in the item language' }
+        level: { type: integer, format: int64, minimum: 1, description: 'level of the skill with the items of the weapon set' }
+        lines:
+          description: 'texts of the game for what the skill gives, in the item language'
+          type: array
+          minItems: 1
+          items: { type: string }
     SkillButtons:
       description: 'the skills of the two buttons of a character with the items of a weapon set'
       type: object

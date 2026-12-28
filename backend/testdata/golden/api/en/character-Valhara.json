@@ -6848,6 +6848,92 @@
             }
           ]
         ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 9,
+              "name": "Critical Strike",
+              "level": 15,
+              "lines": [
+                "63% chance"
+              ]
+            },
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 33,
+              "name": "Pierce",
+              "level": 8,
+              "lines": [
+                "65% chance"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 9,
+              "name": "Critical Strike",
+              "level": 15,
+              "lines": [
+                "63% chance"
+              ]
+            },
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 33,
+              "name": "Pierce",
+              "level": 8,
+              "lines": [
+                "65% chance"
+              ]
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 96,

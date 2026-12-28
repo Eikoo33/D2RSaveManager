@@ -906,6 +906,29 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 
 `stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
 
+#### `passiveSkills` of `stats`
+
+This field gives what the passive skills of the character do and no other field shows, such as the chance to dodge ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
+
+- A list holds one `PassiveSkill { skillId, name, level, lines }` per skill that gives something.
+- `name` and `lines` are texts of the game, in the item language. `level` is the level with the items.
+- A list is empty when no skill gives anything. Both lists are empty when the save could not be read.
+- The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
+
+Example: the reference character Anjali, an Assassin. She holds two claws with the weapon set I and no weapon with the weapon set II.
+
+```json
+"passiveSkills": [
+  [
+    { "skillId": 252, "name": "Claw Mastery", "level": 7, "lines": ["14% Chance of Critical Strike"] },
+    { "skillId": 263, "name": "Weapon Block", "level": 7, "lines": ["46% chance"] }
+  ],
+  []
+]
+```
+
+Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+
 #### `quests`
 
 Its quests and waypoints by act: `QuestAct { act, quests: QuestLine[], waypoints: WaypointLine[] }`, the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. It is `[]` when its save could not be read.
