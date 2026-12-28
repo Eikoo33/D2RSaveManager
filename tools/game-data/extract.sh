@@ -8,11 +8,12 @@
 #   --out FOLDER    folder that receives the extracted files, in a sub-folder named after the version; asked when left out
 #   --no-compare    do not compare the extracted files with those of the application
 # A folder is written as Windows does (C:\dev) or as WSL does (/mnt/c/dev).
-# Variable: D2R_CASC_EXTRACT (an extractor already built, instead of building it with CascLib).
+# Variables: CASCLIB_COMMIT (another version of CascLib, to try it: the full identifier of a commit),
+#            D2R_CASC_EXTRACT (an extractor already built, instead of building it with CascLib).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CASCLIB_URL=https://github.com/ladislav-zezula/CascLib.git
-CASCLIB_COMMIT=52f2edcfad3bf8ba5d88154ae6a1b79348fbe779
+CASCLIB_COMMIT="${CASCLIB_COMMIT:-52f2edcfad3bf8ba5d88154ae6a1b79348fbe779}"   # the version used, chosen by hand
 COPY_NAME=d2r-game-copy          # sub-folder of --copy, the only folder ever deleted there
 MARKER=.made-by-extract-sh       # says that this script created the sub-folder
 
@@ -91,11 +92,12 @@ if [ -z "$EXTRACTOR" ]; then
     if [ ! -f "$SOURCES/.complete" ]; then
       mkdir -p "$SOURCES"
       git init -q "$SOURCES"
-      git -C "$SOURCES" fetch -q --depth 1 "$CASCLIB_URL" "$CASCLIB_COMMIT"
+      git -C "$SOURCES" fetch -q --depth 1 "$CASCLIB_URL" "$CASCLIB_COMMIT" \
+        || die "CascLib $CASCLIB_COMMIT could not be downloaded: check the internet connection and the identifier of the commit"
       git -C "$SOURCES" checkout -q "$CASCLIB_COMMIT"
       touch "$SOURCES/.complete"
     fi
-    BUILD="$CACHE/build"
+    BUILD="$CACHE/build-$CASCLIB_COMMIT"   # one per version: the objects of two versions never mix
     mkdir -p "$BUILD"
     # the sources listed by CascLib itself, its own copy of zlib included
     tr -d '\r' < "$SOURCES/CMakeLists.txt" | grep -oE '^ +src/[^ ]+\.(cpp|c)$' | tr -d ' ' | grep -v DllMain | sort -u > "$BUILD/sources" \
