@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
-updated_date: '2026-12-28T18:41:44Z'
+updated_date: '2026-12-28T18:46:25Z'
 labels:
   - frontend
   - docs
@@ -88,4 +88,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-28 | A block inside a block keeps a thin border, without a strip | orchestrator, shown on the mockup |
 
 The mockup is committed on the local branch `feature/sheet-blocks` (`doc/design/sheet-blocks-mockup/`). To correct in the code: the flat background of the skill names on two lines, in the Skills tab.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The code starts with TASK-235 as soon as TASK-219 is merged | user |
 <!-- SECTION:NOTES:END -->

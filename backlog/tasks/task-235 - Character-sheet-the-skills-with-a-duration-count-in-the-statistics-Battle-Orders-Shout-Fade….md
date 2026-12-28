@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
+updated_date: '2026-12-28T18:46:24Z'
 labels:
   - backend
   - frontend
@@ -49,7 +50,7 @@ Open points, to ask the user through the question dialog when the task starts:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points of the description are asked to the user before development
+- [x] #1 The open points of the description are asked to the user before development
 - [ ] #2 The user says which skills with a duration are active, and the browser keeps the choice
 - [ ] #3 Each value they change shows it, and its detail names the skill and its level
 - [ ] #4 business-rules.md gives the rule of each skill and its source
@@ -64,3 +65,15 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | One checkbox per skill the character has, under the statistics beside Other auras, unticked at first, kept by the browser. Ticking a skill unticks the ones the game excludes | user |
+| 2026-12-28 | The skills with charges count too, at their maximum charge: Frenzy, Feral Rage, Maul, Concentrate, Berserk | user |
+| 2026-12-28 | The level is the one of the weapon set shown, not the best of the two sets | user |
+| 2026-12-28 | Shout, Battle Orders and Battle Command also change the values of the mercenary | user |
+| 2026-12-28 | This task and TASK-231 start together as soon as TASK-219 is merged | user |
+<!-- SECTION:NOTES:END -->
