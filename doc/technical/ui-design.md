@@ -125,7 +125,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | Variable | Value | Use |
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
-| `--panel` | `#141210` | windows, panels, text fields, lists |
+| `--panel` | `#141210` | windows, text fields, lists |
 | `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
@@ -474,7 +474,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 
 - The main texts and the titles keep 7:1 everywhere.
 - Every ratio stays above the one of the same text on `--panel-3`, the lightest background of the palette.
-- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on the plain colours too. The reasons are in "Pairs under 7:1" above.
+- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on `--panel` too. The reasons are in "Pairs under 7:1" above. On the lightest point, their ratios are a little lower than on `--panel`. The lowest are `--charm` (3.42) and `--red` (4.14).
 
 ## 3. Typography and general shapes
 

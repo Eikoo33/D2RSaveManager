@@ -69,8 +69,8 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
-/* block of the character sheet: no box. It opens with a gold strip on its top edge. Its dark veil gets lighter towards the
-   bottom, where the stone of the window shows. Both start at the very edge, over the transparent border */
+/* block of the character sheet: no box. It opens with a gold strip on its top edge. Its dark veil gets lighter towards
+   the bottom, where the stone of the window shows. Both start at the very edge, over the transparent border */
 .panel {
   background:
     url('./assets/textures/gold-trim.webp') left top / 128px 3px repeat-x,
