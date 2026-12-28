@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T20:31:27Z'
+updated_date: '2026-12-28T21:01:36Z'
 labels:
   - backend
   - frontend
@@ -70,6 +70,7 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 9 | F10 | frontend-developer | no text speaks of giving, selling nor trading an item | 59fcbf40 / 6ea8524b | same run as F8 | merged |
 | 10 | F11 | frontend-developer | fix: the long lists of spare copies draw their rows little by little | 16338400 (same content as 5b2dde22) / cf6bb178 | front green at cf6bb178: 5653 tests, 202 files, 100 %, gate 279 files, build ok | merged |
 | 10 | D2 | frontend-developer, doc-reviewer, orchestrator | user guide, six screenshots, PDF; wording and facts of 6 documents reviewed | da88db69 … 0d5cf0f6 / dc97adbc | doc_links 0 problem | merged |
+| 11 | F12 | frontend-developer | fix: the favourites and the buffer of the overlay draw their rows little by little; English placeholder "Filter these copies…" | a2f62353, 31a42ef3, ae6d310c / da3c9329 | front green at ae6d310c: 5667 tests, 202 files, 100 %, gate 279 files, build ok | merged |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -153,6 +154,6 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | Alignment of the two cards, headless Edge | 0.00 px on 25 to 28 parts per pair |
 | groma scan | aa53b81a |
 | groma lint, at 1f24c5c3 | 34 findings, 34 accepted by the user, 0 new; the 8 new elements are described |
-| Buffer and favourite lists of the overlay over 500 rows | they still freeze 100 to 160 ms, left as is by the user |
+| Buffer and favourite lists of the overlay, 585 rows | freeze at the opening: 100 to 140 ms before F12, 8 to 21 ms after |
 | Window of the pair above the game | not tried yet |
 <!-- SECTION:NOTES:END -->
