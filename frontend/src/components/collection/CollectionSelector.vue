@@ -170,19 +170,21 @@ p {
   color: var(--gold-pale);
 }
 /* a line of the list, without the frame of a button; a long label wraps */
-.choice,
-.choice:hover:not(:disabled) {
+.choice {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   gap: 8px;
   width: 100%;
   padding: 7px 8px;
   border: 0;
-  background: none;
   color: inherit;
   font-size: 13.5px;
   line-height: 1.3;
   text-align: left;
+}
+.choice,
+.choice:hover:not(:disabled) {
+  background: none;
 }
 .choices li:not(.on):hover {
   background: var(--panel-3);

@@ -4503,7 +4503,10 @@ The colour of the icon comes from the inline colour of a statistic, or from the 
 Guard tests keep these rules (see [testing.md](../development/testing.md#front-test-conventions)):
 
 - a colour, a rounded corner or a font written in a component must be in the exact list of the allowed literals of `localStyles.test.ts`;
-- a literal colour written in three components or more must become a variable.
+- a literal colour written in three components or more must become a variable;
+- a rule for the hover sets no size: no width, height, margin, padding, border width, font size nor line height.
+
+<a id="no-size-in-a-hover"></a>**No size in a rule for the hover.** An element that shrinks under the mouse loses the hover. It takes its size back, is hovered again, and so on: it flickers. A size that the hover only repeats has the same risk. The rule of the hover is more precise, so it wins over the size that a view gives to the same element. A rule shared with the hover holds only what the hover of `style.css` would change, such as the background.
 
 ## Application icon
 
@@ -4575,7 +4578,7 @@ A function needed by several components lives in one module of `src/`, never cop
 |---|---|---|---|
 | `plainText(s)` | `searchText.ts` | gives the text as `normalize` of the backend does: the replacements of `normalizeSearchText`, except those of the ligatures | `normalizeSearchText`, `groupKey` |
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `’` → `'`, no-break space → space, ligatures as two letters (`œ` → `oe`, `æ` → `ae`). The backend makes the same replacements for the item search. The function keeps the spaces. No sort uses it | `nameFilter`, `itemFilter` |
-| `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`) |
+| `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`), the mules and the lost favourites of the overlay (`OverlayRooms`, `OverlayFavourites`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
 | `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
@@ -5029,12 +5032,33 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
   - the name of the chosen favourite list.
 - The tabs have no address. The shell only knows `#/panel`.
 - `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
-- An `input` event of the field and its ✕ open the tab of the search. A text that the page writes itself does not.
+- An `input` event of the field opens the tab of the search only when the text is a command (`isCommand`). Any other text, and the ✕, leave the open tab.
+- `fieldText` gives the placeholder and the `aria-label` of the field. In the search, they are `items.search` and `items.searchLabel`. In another tab, both are the key `overlay.filterBy.<part>` of the part shown.
 - While another tab is open, the field has no `aria-activedescendant` and its `aria-expanded` is `false`.
 - `OverlayTabs` is a `tablist`. Only the open tab has the `tabindex` 0.
 - ←, →, Home and End act on the bar only when a tab has the focus. They open another tab and give it the focus. The bar ignores ↑ and ↓.
 - `usePostedHeight` watches the whole surface. So the page posts the new height at each change of tab.
 - `openSearch` of `OverlaySettings` opens the tab of the search before it sends the message `openSearch`.
+
+### Filter of the lists of the overlay
+
+(`foundItems.ts`, `listFilter` of `overlaySearch.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`listFilter()` gives the text that filters the views Mules and Lists. It is the text of the field, without its outer spaces. It is empty for a command.
+
+| Part | How it filters |
+|---|---|
+| `OverlayRooms` | `nameFilter(listFilter())` on the name of the mule. It asks the backend for nothing |
+| `OverlaySpare`, `OverlayBetter` | `shownSpare` and `shownBetter` of `spareCopies.ts`. `OverlaySpareList` calls `followFoundItems(listFilter)` for both |
+| `OverlayFavourites` | an item with a copy that `isFound` accepts. An item without a copy goes through `nameFilter`, on its name and its base |
+| `OverlayBuffer` | `isFound(itemId)` |
+
+- [Items found for a text](frontend-item-move.md#items-found-for-a-text) describes `foundItems`, which the Transfer tab uses too.
+- `OverlayFavourites` gives `foundItems.text` to `nameFilter`, not the text of the field. So all its rows change together.
+- The list has the text for `key`. So the rows of a new text are a new element, which starts from its top.
+- `emptyText(list, none)` gives the message of a list without a row.
+- `OverlayRooms` looks at every mule to say that none has room. So the filter cannot make this sentence false.
+- `OverlaySearch` still follows the text behind another tab. Its results are ready when the user comes back.
 
 ### Search of the overlay
 
@@ -5419,8 +5443,8 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 | Component | What it shows |
 |---|---|
 | `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot |
-| `OverlaySpare` | `lists.spare`: `SpareOutcome`, the title (`spareTitle()`) with the button, the rows |
-| `OverlayBetter` | `lists.better`: the rows |
+| `OverlaySpare` | `shownSpare`: `SpareOutcome`, the title (`spareTitle()`) with the button (`toBufferText()`), the rows |
+| `OverlayBetter` | `shownBetter`: the rows |
 
 - The slot of `OverlaySpareList` receives `lists` once they are read. Before that, the frame shows `loading`. When the first reading fails, it shows only the reason, in red. In a mode without any save, it shows `noSaveInMode`.
 - `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.

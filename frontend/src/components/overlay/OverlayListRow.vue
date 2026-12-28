@@ -109,14 +109,16 @@ function toggleCard(copy: (typeof props.copies)[number]) {
   display: grid;
   gap: 2px;
 }
-.copy,
-.copy:hover:not(:disabled) {
+.copy {
   position: relative;
   padding: 1px 6px;
   border: 0;
+  text-align: left;
+}
+.copy,
+.copy:hover:not(:disabled) {
   background: none;
   color: inherit;
-  text-align: left;
 }
 /* the first copy takes the clicks of the whole row; the other ones and the ✕ are above it */
 .copy:first-child {

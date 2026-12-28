@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import { api, type BufferedItem, type BufferView, type GameMode, type SpareItems, type Status } from '../../../api'
+import { foundItems } from '../../../foundItems'
 import { moveBuffer } from '../../../moveBuffer'
 import { stubResizeObserver } from '../../../resizeObserver.fixture'
 import { copy, LOW_RING, MULE_CREST, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
@@ -37,12 +38,16 @@ beforeEach(() => {
   Object.assign(store, { toasts: [], navigate: null })
   Object.assign(spareCopies, { lists: null, error: null })
   Object.assign(spareSending, { running: false, outcome: null })
+  Object.assign(foundItems, { text: '', ids: null, awaited: false, error: null })
   Object.assign(moveBuffer, { entries: [], unverified: [], notices: [], loadError: null })
   vi.spyOn(api, 'spare').mockResolvedValue(SPARE)
   vi.spyOn(api, 'buffer').mockResolvedValue(buffer())
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 /** the sub-tab in a `KeepAlive`, like the one of Transfer; `shown` false: another sub-tab is shown */
 async function open() {
@@ -201,6 +206,73 @@ describe('SpareView, buffer', () => {
     expect(texts(w, '.spare-column .spare-outcome p')).toEqual(['2 items put in the buffer.'])
     await w.get('.spare-outcome button').trigger('click')
     expect(w.find('.spare-outcome').exists()).toBe(false)
+  })
+})
+
+describe('SpareView, search', () => {
+  const type = async (w: VueWrapper, text: string) => {
+    vi.useFakeTimers()
+    await w.get('input[type="search"]').setValue(text)
+    await vi.advanceTimersByTimeAsync(220)
+  }
+
+  it('filters both windows, the title and the button', async () => {
+    const itemIds = vi.spyOn(api, 'itemIds').mockResolvedValue([LOW_RING.id])
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('ring-low'))
+    const w = await open()
+    expect(w.get('input').attributes()).toMatchObject({
+      placeholder: 'Search an item, a property…',
+      'aria-label': 'Search',
+    })
+    await type(w, 'nagel')
+    expect(itemIds.mock.calls).toEqual([['nagel']])
+    expect(rows(w, 'spare').map((r) => r.get('.item-name').text())).toEqual(['Nagelring'])
+    expect(texts(w, '.better-column .empty')).toEqual(['No item matches the search.'])
+    expect(texts(w, '.window-title')).toEqual(['Better than what is worn', 'Spare copies: 1 cell to free'])
+    expect(putAll(w).text()).toBe('Put 1 copy in the buffer')
+    await putAll(w).trigger('click')
+    await flushPromises()
+    expect(add.mock.calls).toEqual([['ring-low']])
+    await w.get('input').setValue('')
+    expect([rows(w, 'spare').length, rows(w, 'better').length]).toEqual([2, 1])
+  })
+
+  it('says that nothing matches, with nothing to send, and starts the rows of another text from the top', async () => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue([])
+    const w = await open()
+    const bodies = () => w.findAll('.window-body').map((body) => body.element)
+    const before = bodies()
+    await type(w, 'zzz')
+    expect(texts(w, '.empty')).toEqual(['No item matches the search.', 'No item matches the search.'])
+    expect(putAll(w).element.disabled).toBe(true)
+    expect(bodies().some((body) => before.includes(body))).toBe(false)
+    store.status = { ...store.status!, gameModes: [] }
+    vi.mocked(api.spare).mockResolvedValue(EMPTY)
+    store.revision++
+    await flushPromises()
+    expect(texts(w, '.empty')[0]).toBe('No save in Reign of the Warlock, Softcore.')
+  })
+
+  it('gives the reason of a failure once, above the rows, which stay', async () => {
+    vi.spyOn(api, 'itemIds').mockRejectedValue(new Error('Unreadable'))
+    const w = await open()
+    await type(w, 'nagel')
+    expect(texts(w, '.error-text')).toEqual(['Unreadable'])
+    expect(rows(w, 'spare')).toHaveLength(2)
+    vi.mocked(api.spare).mockRejectedValue(new Error('Unreadable'))
+    store.revision++
+    await flushPromises()
+    expect(texts(w, '.error-text')).toEqual(['Unreadable'])
+  })
+
+  it('closes the card of a row that the text leaves out', async () => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue([LOW_RING.id])
+    const w = await open()
+    await rows(w, 'spare')[0].trigger('mouseenter')
+    await type(w, 'nagel')
+    expect(cards(w)).toEqual([])
+    await rows(w, 'spare')[0].trigger('mouseenter')
+    expect(cards(w)).toEqual(['Nagelring'])
   })
 })
 

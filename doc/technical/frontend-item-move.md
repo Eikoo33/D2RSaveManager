@@ -1738,7 +1738,8 @@ The backend finds the spare copies and the copies better than a worn one ([Spare
 
 | File or component | What it does |
 |---|---|
-| `spareCopies.ts` | reads the lists, gives the title of the spare copies, compares two copies, puts the spare copies in the buffer |
+| `spareCopies.ts` | reads the lists, keeps the rows found, gives the title of the spare copies, compares two copies, puts the spare copies shown in the buffer |
+| `foundItems.ts` | asks the backend which items a text finds |
 | `SpareValues` | the comparison of the two copies of a row |
 | `SpareOutcome` | the result of "Put all in the buffer", with its ✕ |
 
@@ -1759,6 +1760,37 @@ The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.ta
 - `muleRegex` counts because the charms of a mule are stored, not in use.
 - After a failure, each new `store.status` starts another reading. The former lists stay.
 - A late answer of a reading is dropped, as for the buffer ([Order of the answers](#order-of-the-answers)).
+
+### Items found for a text
+
+(`foundItems.ts`)
+
+A text filters the spare copies, as well as the [lists of the overlay](frontend.md#filter-of-the-lists-of-the-overlay). The backend finds the items: `api.itemIds(q)` gives the `ItemRecord.id` of every copy that the item search finds.
+
+`foundItems` holds the last answer. Everything that a view shows or counts comes from it, never from the text of the field.
+
+| Field | What it is |
+|---|---|
+| `text` | the text of the answer. Empty without a filter |
+| `ids` | the copies found. `null` without a filter |
+| `awaited` | the view has opened with a text whose first answer is still to come. It then shows `loading`, not the whole list |
+| `error` | why the last request failed. `null` when it succeeded |
+
+`followFoundItems(text)` asks while its view shows:
+
+| Event | What happens |
+|---|---|
+| the text changes | a request, 220 ms after the last key. The rows stay until the answer |
+| the text becomes empty | no request. Every row shows at once |
+| `store.revision` or the language of the items changes | a request at once |
+| a request fails | the rows and their text stay. The next `store.status` starts another request |
+| another view opens with the same text | no request |
+
+- A late answer is dropped ([Order of the answers](#order-of-the-answers)).
+- `isFound(id)` tells whether the list shows a copy.
+- `emptyText(list, none)` gives the message of a list without a row: `loading`, `items.none` when the text finds nothing in `list`, or `none` when `list` is empty.
+
+`shownSpare` and `shownBetter` of `spareCopies.ts` are the rows of both lists that the text finds. For a pair of `better`, only the stored copy counts.
 
 ### Comparison of two copies (`SpareValues`)
 
@@ -1784,15 +1816,18 @@ The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.ta
 
 ### Putting them all in the buffer
 
-`spareToBuffer()` puts every copy of `lists.spare` in the buffer, one after the other. No route adds them all at once.
+`spareToBuffer()` puts every copy of `shownSpare` in the buffer, one after the other. No route adds them all at once.
+
+- It takes the rows shown at the click. A change of the text during the action does not change them.
+- `toBufferText()` is the text of the button. It is `spare.toBuffer` without a filter, and `spare.toBufferShown` with the number of rows under a filter. During the action, it is `spare.sending`.
 
 `spareSending` holds the state of the action: `running`, then `outcome`. It belongs to the module, so the action goes on when the view closes.
 
 ```mermaid
 flowchart TD
-  start["next copy of the list"] --> there{"is it in the buffer?"}
+  start["next copy among the rows of the click"] --> there{"is it in the buffer?"}
   there -- yes --> already["already"]
-  there -- no --> still{"is it still in the lists, with the same id and contentHash?"}
+  there -- no --> still{"is it still in lists.spare, with the same id and contentHash?"}
   still -- no --> gone["gone"]
   still -- yes --> can{"does the buffer accept it? (isBufferable)"}
   can -- no --> refused["refused, with the reason"]
@@ -1811,20 +1846,21 @@ flowchart TD
 
 (`SpareView`, `SpareRow`)
 
-`SpareView` has two windows:
+`SpareView` has a search field, then two windows. The field is an `input` of type `search`. Its text filters both windows (`followFoundItems`).
 
 | Window | Rows | Title |
 |---|---|---|
-| `.better-column` | `better`: a stored copy and the worn one | `spare.better` |
-| `.spare-column` | `spare`: a spare copy with its cells, and the kept one | `spareTitle()` |
+| `.better-column` | `shownBetter`: a stored copy and the worn one | `spare.better` |
+| `.spare-column` | `shownSpare`: a spare copy with its cells, and the kept one | `spareTitle()` |
 
 - `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, then `BufferToggle`. A spare copy also shows its cells, before the button. A copy worn by a mule takes no cell, so it shows none. The row emits `hover`.
 - Its image has the size of the image of a tile. The rule `.type-icon` of `style.css` sets it, as in the [buffer panel](#buffer-panel-bufferpanel).
-- `spareTitle()` of `spareCopies.ts` gives `spare.title` with the cells to free. When there is no cell to free, it gives `transfer.tab.spare`. The overlay uses it too.
-- The foot of `.spare-column` holds `spare.toBufferHelp` and the button. `SpareOutcome` is above the foot.
-- In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or the text of the empty list.
+- `spareTitle()` of `spareCopies.ts` gives `spare.title` with the cells that the rows shown free. When there is no cell to free, it gives `transfer.tab.spare`. The overlay uses it too.
+- The foot of `.spare-column` holds `spare.toBufferHelp` and the button (`toBufferText()`). `SpareOutcome` is above the foot.
+- In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or `emptyText`.
+- `foundItems.text` is the `key` of the body of each window. So the rows of a new text start from the top.
 - When the first reading fails, the windows stay empty. Only the error shows.
 - The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab:
   - one stored copy can be better than several worn ones. Several rows then have the same `data-item-id`. So `openers` finds the row by its `data-key`;
   - a scroll in a window closes the card without a pin;
-  - a new reading refreshes the cards. The card of a row that is gone closes.
+  - a new reading or another text refreshes the cards. The card of a row that is gone closes, even with a pin.

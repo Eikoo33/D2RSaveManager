@@ -531,6 +531,7 @@ Classic, the game without its expansions, is not supported: the application exis
 Every search ignores the accents and the capitals:
 - this search, in the Items tab;
 - **Add items**, in the favourite lists of the Transfer tab;
+- the search field of the **Spare copies** sub-tab;
 - the filter of the characters;
 - the filter of the sheet of a character or of the shared stash;
 - **Find by name** in the Collection tab.
@@ -722,10 +723,12 @@ What a mule or its mercenary wears counts as stored. So it can be spare. It take
 
 An old copy of a character in an archive folder holds the same items as the character itself. These items are not doubles. They count once.
 
+**Searching.** Type in the field above the two windows. Both windows then show only the items found. The search is the one of the [Items tab](#searching-for-an-item). It looks at the copy of the row, not at the one it is compared with. Empty the field to see every row again.
+
 **The two windows.**
 
 - **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. What a mule wears does not count as worn here. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
-- **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells they take in all.
+- **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells that the rows shown take in a grid.
 
 **A row.**
 
@@ -737,7 +740,9 @@ An old copy of a character in an archive folder holds the same items as the char
 
 **Giving the doubles away.**
 
-1. Click **Put all in the buffer**, under the spare copies. Every spare copy goes into the move buffer. To take only some of them, use the buffer button of their rows.
+1. Click **Put all in the buffer**, under the spare copies. Every spare copy goes into the move buffer.
+   - With a search, only the rows shown go into the buffer. The button gives their number, for example **Put these 12 in the buffer**. For one row, it says **Put 1 copy in the buffer**.
+   - To take only some copies, use the buffer button of their rows.
 2. Read the result above the button. It gives the number of items put in the buffer, and the number of those already there. It also names the items left out, with the reason. It stays until you close it with ✕ or use the button again.
 3. Open the **Move** sub-tab and choose an owner, for example a mule. Drag the items from the buffer onto its grids.
 

@@ -906,6 +906,30 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
     }
 }
 
+#[tag(unit)]
+#[tokio::test]
+async fn the_ids_of_the_items_found_by_a_text_are_read_in_the_order_of_the_scan() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = searched_items();
+    let app = app_with(Language::En, snapshot);
+    let everything = r#"["/Aaron#0","/Aaron#1","/Zoe#0","Archive/Zoe#0"]"#;
+    for (query, ids) in [
+        ("", everything),
+        ("?q=", everything),
+        ("?q=%20%20", everything),
+        ("?q=zoe", r#"["/Zoe#0","Archive/Zoe#0"]"#),
+        ("?q=zoe%20-ethereal", r#"["Archive/Zoe#0"]"#),
+        ("?q=zzzzzz", "[]"),
+        // the text is the only parameter: neither a filter nor a page
+        ("?ethereal=maybe&page=1&size=1", everything),
+    ] {
+        let answer = get(&app, &format!("/api/items/ids{query}")).await;
+        assert_eq!(answer.status, 200, "{query}");
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        assert_eq!(answer.text(), ids, "{query}");
+    }
+}
+
 /// A buffer whose items found again are named `ids` (`<folder>/<name>#<number>`), with a
 /// reference removed and one kept unverified, which name no item.
 fn buffer_of(ids: &[&str]) -> BufferListing {
@@ -1569,7 +1593,7 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 31] = [
+    let requests: [ContractRequest; 33] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
@@ -1610,6 +1634,8 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/spare", &[]),
         ("GET", "/api/items", &[("q", "rune"), ("size", "2")]),
         ("GET", "/api/items", &[("ethereal", "maybe")]),
+        ("GET", "/api/items/ids", &[("q", "rune")]),
+        ("GET", "/api/items/ids", &[]),
         ("GET", "/api/nope", &[]),
         ("DELETE", "/api/characters", &[]),
         ("GET", "/api/stash", &[]),

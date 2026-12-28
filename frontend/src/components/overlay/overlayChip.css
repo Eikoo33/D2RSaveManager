@@ -1,10 +1,13 @@
 /* choice among a few, in the panel of the overlay: a quick filter, a part of a view or a favourite list */
-.chip,
-.chip:hover:not(:disabled) {
+.chip {
   height: 30px;
   padding: 0 12px;
-  background: var(--overlay-veil);
   font-size: 13.5px;
+}
+/* the hover never repeats the size: it would win over the one that a view gives to its own chips */
+.chip,
+.chip:hover:not(:disabled) {
+  background: var(--overlay-veil);
 }
 .chip[aria-pressed='true'],
 .chip[aria-pressed='true']:hover:not(:disabled) {

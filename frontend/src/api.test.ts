@@ -105,6 +105,7 @@ describe('routes', { tags: ['unit'] }, () => {
   it.each([
     ['status', () => api.status(), 'GET', '/api/status', undefined],
     ['spare', () => api.spare(), 'GET', '/api/spare', undefined],
+    ['itemIds', () => api.itemIds('ber|jah é'), 'GET', '/api/items/ids?q=ber%7Cjah%20%C3%A9', undefined],
     ['rescan', () => api.rescan(), 'POST', '/api/rescan', undefined],
     ['settings', () => api.settings(), 'GET', '/api/settings', undefined],
     ['saveSettings', () => api.saveSettings({ muleRegex: '^M' }), 'PUT', '/api/settings', { muleRegex: '^M' }],

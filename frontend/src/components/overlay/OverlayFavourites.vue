@@ -1,19 +1,33 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { favourites, readFavourites, removeFromList } from '../../favourites'
+import { emptyText, followFoundItems, foundItems, isFound } from '../../foundItems'
 import { t } from '../../i18n'
 import { useOverlayList } from '../../overlayList'
 import { overlayPanelView as view } from '../../overlayPanelView'
+import { listFilter } from '../../overlaySearch'
 import { notFoundText } from '../../ownerLabel'
+import { nameFilter } from '../../searchText'
 import OverlayListRow from './OverlayListRow.vue'
 
 /**
- * Favourite lists in the overlay: the choice of a list, then its items. The ✕ of an item gone from the saves asks first,
+ * Favourite lists in the overlay: the choice of a list, then its items that the text of the
+ * field finds. The ✕ of an item gone from the saves asks first,
  * under its row: nothing could put this item back. The card of any other item can.
  */
-const { answered, errors, act } = useOverlayList(readFavourites, () => [favourites.loadError])
+const { answered, errors, act } = useOverlayList(readFavourites, () => [favourites.loadError, foundItems.error])
+followFoundItems(listFilter)
 
 const list = computed(() => favourites.lists.find(({ name }) => name === view.list) ?? favourites.lists[0])
+
+/** the backend finds the copies in the saves: an item gone from them is found by its name or its base */
+const shown = computed(() => {
+  if (!list.value || foundItems.awaited) return []
+  const isNamed = nameFilter(foundItems.text)
+  return list.value.entries.filter(({ copies, name, baseName }) =>
+    copies.length ? copies.some(({ id }) => isFound(id)) : isNamed(`${name} ${baseName}`),
+  )
+})
 
 /** id of the item gone from the saves whose removal waits for an answer */
 const asked = ref<string | null>(null)
@@ -38,13 +52,13 @@ function remove(id: string) {
     </button>
   </div>
   <p v-for="message in errors" :key="message" class="error-text">{{ message }}</p>
-  <p v-if="answered && !favourites.loadError && !list?.entries.length" class="empty">
-    {{ t(list ? 'favourites.listEmpty' : 'overlay.noFavouriteList') }}
+  <p v-if="answered && !favourites.loadError && !shown.length" class="empty">
+    {{ list ? emptyText(list.entries, 'favourites.listEmpty') : t('overlay.noFavouriteList') }}
   </p>
-  <!-- each list starts from its top -->
-  <ul v-if="list" :key="list.name" class="rows">
+  <!-- each list, and the rows of each text, start from their top -->
+  <ul v-if="list" :key="`${list.name} ${foundItems.text}`" class="rows">
     <OverlayListRow
-      v-for="entry in list.entries"
+      v-for="entry in shown"
       :key="entry.id"
       :item="entry"
       :copies="entry.copies"

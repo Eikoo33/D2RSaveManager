@@ -783,6 +783,30 @@ paths:
               schema: { $ref: '#/components/schemas/ItemPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
+  /items/ids:
+    get:
+      operationId: findItemIds
+      tags: [items]
+      summary: The identifiers of the items found by a text
+      description: |
+        The identifiers of all the items that `GET /items?q=` finds for the same text. Every copy has its own
+        identifier. The order is the one of the scan. There is no page and no other filter. Records nothing; served
+        while the game runs.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: 'searched text, in the syntax of `q` of `GET /items`; blank or absent = every item'
+          schema: { type: string }
+      responses:
+        '200':
+          description: The identifiers (`ItemRecord.id`), an empty array when nothing is found
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+
   /items/export:
     get:
       operationId: exportItems

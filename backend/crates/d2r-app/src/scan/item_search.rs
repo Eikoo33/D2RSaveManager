@@ -30,6 +30,19 @@ pub fn search_items(snapshot: &Snapshot, query: &ItemQuery) -> ItemPage {
     search(&snapshot.items, query, kind, snapshot.languages.items)
 }
 
+/// The identifiers (`ItemRecord.id`) of the items of `items` that the text `q` finds, every copy,
+/// in their order: those of all the pages of [`search_items`] for this text alone.
+pub fn found_ids(items: &[IndexedItem], q: Option<String>) -> Vec<String> {
+    let query = ItemQuery {
+        q,
+        ..ItemQuery::default()
+    };
+    matching(items, &query)
+        .into_iter()
+        .map(|item| item.record.id.clone())
+        .collect()
+}
+
 /// The page of the items of `items`, of the kind of game `kind` and described in `language`,
 /// found by `query`, with their facets: those of the categories, qualities and base types are
 /// counted before the filter they choose from.
@@ -718,6 +731,33 @@ mod tests {
             record.archived = !folder.is_empty();
             record.location_label = location_label.to_owned();
         })
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_ids_found_by_a_text_are_those_of_every_copy_in_the_order_of_the_items() {
+        let shako = |n, owner| {
+            let mut copy = held(n, "Shako", owner, "", "Inventory");
+            copy.record.item.unique_id = Some(248);
+            copy
+        };
+        let items = [
+            named(0, "Zod Shako"),
+            shako(1, "Zoe"),
+            named(2, "Ring"),
+            shako(3, "Aaron"),
+        ];
+        let ids = |q: Option<&str>| super::found_ids(&items, q.map(str::to_owned));
+        assert_eq!(ids(Some("shako")), ["/Azula#0", "/Zoe#1", "/Aaron#3"]);
+        assert_eq!(ids(Some("shako -zod")), ["/Zoe#1", "/Aaron#3"]);
+        assert_eq!(ids(Some("amulet")), [""; 0]);
+        for everything in [None, Some(""), Some("  ")] {
+            assert_eq!(
+                ids(everything),
+                ["/Azula#0", "/Zoe#1", "/Azula#2", "/Aaron#3"],
+                "{everything:?}"
+            );
+        }
     }
 
     #[tag(unit)]

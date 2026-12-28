@@ -270,7 +270,7 @@ frontend/src/
                     the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
-                    filter asks
+                    filter asks. listFilter(): the text that filters the views Mules and Lists
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
   overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked. It also
                     reads the size typed after /room
@@ -337,8 +337,8 @@ frontend/src/
                     what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
                     OverlayRooms
   spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
-                    differentValues(): the values that differ between two copies. spareToBuffer(): puts every spare
-                    copy in the buffer. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    differentValues(): the values that differ between two copies. spareToBuffer(): puts the spare
+                    copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
                     SpareView, OverlaySpareList, OverlaySpare, SpareValues and SpareOutcome
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
@@ -465,7 +465,10 @@ frontend/src/
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
   answerOrder.ts    createAnswerOrder(): tells whether the answer of a reading is older than what is shown. Used by
-                    moveBuffer.ts, favourites.ts and spareCopies.ts
+                    moveBuffer.ts, favourites.ts, spareCopies.ts and foundItems.ts
+  foundItems.ts     items that the text of a field finds, to filter a list. followFoundItems(): asks the backend while the
+                    view shows. isFound(), emptyText(). Used by spareCopies.ts, SpareView, OverlaySpareList, OverlaySpare,
+                    OverlayBetter, OverlayFavourites and OverlayBuffer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
@@ -505,7 +508,7 @@ frontend/src/
                     guard tests of the graphic base (see testing.md). They read style.css, textures.css and the
                     components as text.
                     style.test.ts: palette, fonts, frames, buttons, tabs and marks.
-                    localStyles.test.ts: local colours, corners and fonts of each component.
+                    localStyles.test.ts: local colours, corners and fonts of each component. No size in a hover.
                     windows.test.ts: windows and side windows of each tab.
                     screen.test.ts: zoom of the page.
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
@@ -1508,7 +1511,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, its page (from 0) and its size (`ItemPageSize`). The filter `ids` keeps only the items named. The filter `key` keeps only the copies of one group |
-| `item_search` | the item search: facets, groups, sort, pages. `copies_key`: the key shared by the copies of an item |
+| `item_search` | the item search: facets, groups, sort, pages. `found_ids`: the identifiers of the items that a text finds, in the order of the scan. It uses the same `matching` of `search_index` as the item search. `copies_key`: the key shared by the copies of an item |
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |

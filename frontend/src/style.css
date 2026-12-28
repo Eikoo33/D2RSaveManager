@@ -425,7 +425,6 @@ button.link {
 
 button.link:hover:not(:disabled),
 button.link:focus-visible {
-  border: none;
   background: none;
   color: var(--gold);
   text-decoration-color: currentColor;

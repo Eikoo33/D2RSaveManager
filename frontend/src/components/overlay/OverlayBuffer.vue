@@ -2,15 +2,18 @@
 import { computed, ref, shallowRef } from 'vue'
 import { api, type CharacterInfo, type StashInfo } from '../../api'
 import { bufferPlace } from '../../bufferPlace'
+import { emptyText, followFoundItems, foundItems, isFound } from '../../foundItems'
 import { t } from '../../i18n'
 import { closeNotice, moveBuffer, readBuffer, takeOutOfBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
+import { listFilter } from '../../overlaySearch'
 import { store } from '../../store'
 import OverlayListRow from './OverlayListRow.vue'
 import OverlayNotice from './OverlayNotice.vue'
 
 /**
- * Move buffer in the overlay: what to do with its items, then the items. The items that have left it by themselves are
+ * Move buffer in the overlay: what to do with its items, then the items that the text of the field
+ * finds. The items that have left it by themselves are
  * named above them: the backend tells them once, to the first page that reads the buffer.
  */
 const characters = shallowRef<CharacterInfo[]>([])
@@ -33,17 +36,23 @@ async function readOwners() {
 
 const { answered, errors, act } = useOverlayList(
   () => Promise.all([readBuffer(), readOwners()]),
-  () => [moveBuffer.loadError, ownersError.value],
+  () => [moveBuffer.loadError, ownersError.value, foundItems.error],
 )
+followFoundItems(listFilter)
+const shown = computed(() => moveBuffer.entries.filter(({ itemId }) => isFound(itemId)))
 const removed = computed(() => moveBuffer.notices.filter(({ kind }) => kind === 'removed'))
-const isEmpty = computed(() => !moveBuffer.entries.length && !moveBuffer.unverified.length)
+/** the messages of the items that cannot be read say enough when the buffer has no other one */
+const isEmpty = computed(() => !shown.value.length && (moveBuffer.entries.length || !moveBuffer.unverified.length))
 </script>
 
 <template>
   <p class="note">{{ t('overlay.bufferNote') }}</p>
   <p v-for="message in errors" :key="message" class="error-text">{{ message }}</p>
-  <p v-if="answered && !moveBuffer.loadError && isEmpty" class="empty">{{ t('overlay.bufferEmpty') }}</p>
-  <div class="rows">
+  <p v-if="answered && !moveBuffer.loadError && isEmpty" class="empty">
+    {{ emptyText(moveBuffer.entries, 'overlay.bufferEmpty') }}
+  </p>
+  <!-- the rows of another text start from their top -->
+  <div :key="foundItems.text" class="rows">
     <OverlayNotice
       v-for="{ key, name, message } in removed"
       :key="key"
@@ -60,7 +69,7 @@ const isEmpty = computed(() => !moveBuffer.entries.length && !moveBuffer.unverif
     />
     <ul>
       <OverlayListRow
-        v-for="entry in moveBuffer.entries"
+        v-for="entry in shown"
         :key="entry.reference"
         :item="entry.item"
         :copies="[{ ...bufferPlace(entry, characters, stashes), item: entry.item }]"

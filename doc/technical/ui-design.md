@@ -1002,6 +1002,8 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
+**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the spare copies…". Its look does not change. The ✕ empties it.
+
 **Mules.** The three parts, "Free room", "Spare copies" and "Better than worn", are flat buttons with the look of the quick filters.
 
 **Free room.** From top to bottom, under these buttons:
@@ -1023,7 +1025,7 @@ A row has no veil under the pointer, because a click on it does nothing.
 
 1. The sentence that says what a spare copy is, in `--muted`.
 2. The result of "Put all in the buffer", when there is one. It is the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
-3. The gold title in the display font (`.section-title`), with the cells to free. It has no number when there is no cell to free. The text button "Put all in the buffer" is at its end.
+3. The gold title in the display font (`.section-title`), with the cells to free. It has no number when there is no cell to free. The text button "Put all in the buffer" is at its end. With a filter, its text gives the number of rows, so it never says "all" wrongly.
 4. The rows. They scroll under the title. A long result scrolls too, inside its own block.
 
 **Better than worn.** This part shows its sentence, in `--muted`, then the rows. It has no title, because its button already names it.
@@ -1563,7 +1565,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
 | `FavouriteEntries` | the window of the open list |
 | `FavouriteAddItems`, `ItemSearchPicker` | the window "Add items", its search |
-| `SpareView` | the Spare copies sub-tab: its two windows and its floating cards |
+| `SpareView` | the Spare copies sub-tab: its search field, its two windows and its floating cards |
 | `SpareRow` | a row of the Spare copies sub-tab |
 | `SpareValues` | the comparison of two copies. The overlay uses it too |
 | `SpareOutcome` | the result of "Put all in the buffer". The overlay uses it too |
@@ -3015,12 +3017,12 @@ Without a list, the field is disabled: 45 % opacity.
 
 #### Spare copies sub-tab
 
-Two windows in stone, side by side, fill the height under the strip. The left one takes two fifths of the width, the right one three fifths. The gap between them is `--window-gap`. The content of each window scrolls. The sub-tab never scrolls as a whole.
+A search field is under the strip, above the left window. It is 420 px wide at most. It has the look of the other search fields. Two windows in stone, side by side, fill the height under it. The left one takes two fifths of the width, the right one three fifths. The gap between them is `--window-gap`. The content of each window scrolls. The sub-tab never scrolls as a whole.
 
 | Window | Title | Foot |
 |---|---|---|
 | left | "Better than what is worn" | none |
-| right | "Spare copies: 102 cells to free", or "Spare copies" alone when there is no cell to free | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
+| right | "Spare copies: 102 cells to free", or "Spare copies" alone when there is no cell to free | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab. With a filter, its text gives the number of rows |
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
