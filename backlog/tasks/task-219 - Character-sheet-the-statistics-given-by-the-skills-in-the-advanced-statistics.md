@@ -4,7 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T18:34:49Z'
+updated_date: '2026-12-28T19:10:24Z'
 labels:
   - backend
   - frontend
@@ -38,6 +38,16 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | List of the passive skills per weapon set, API, contract, golden files, rules | `06578ddf` | verify without mutants green, 3930 tests (unit 3135, integration 742, golden 53) | done |
+| 2 | 2 | frontend-developer | Group Passive skills in the Advanced statistics block | | | in progress |
+| 3 | 3 | orchestrator, doc-reviewer | Documents, screenshots, PDF, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -48,4 +58,18 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | 2026-12-28 | The passive skills and the skills with a duration count. The second ones are the bigger part and get their own task, TASK-235, as the question proposed | user, split read by the orchestrator |
 | 2026-12-28 | The lines of the passive skills are a group of their own, under the group With skills, with the name and the level of the skill, then its value | user |
 | 2026-12-28 | TASK-231 waits for this task | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Weapon Block needs a usable claw in each hand. A mastery needs one held weapon of its type | developer, accepted by the orchestrator |
+| 2026-12-28 | Throwing Mastery shows its lines only with a throwing weapon in hand | developer, accepted by the orchestrator |
+| 2026-12-28 | Left out: Lycanthropy, Enhanced Entropy, Blood Oath. They act on a shape, on other skills or on a demon | developer, accepted by the orchestrator |
+| 2026-12-28 | No field for the mercenary: Iron Skin is the only passive skill of hireling.txt, and the defense counts it | developer, accepted by the orchestrator |
+
+| Value to check in the game | Weapon set | Lines |
+| --- | --- | --- |
+| Valhara | I and II | Critical Strike 15: 63 %, Dodge 7: 42 %, Avoid 7: 50 %, Evade 7: 42 %, Pierce 8: 65 % |
+| Picsou | I | Blade Mastery 6: 19 % of critical strike, Increased Speed 6: +30 % |
+| Picsou | II | Increased Speed 8: +33 % |
+| Anjali | I | Claw Mastery 7: 14 % of critical strike, Weapon Block 7: 46 % |
 <!-- SECTION:NOTES:END -->
