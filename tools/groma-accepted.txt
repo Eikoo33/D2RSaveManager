@@ -13,7 +13,8 @@ backend/crates/d2r-core/src/affixes.rs magic_affixes + backend/crates/d2r-core/s
 backend/crates/d2r-core/src/statistics.rs detail + backend/crates/d2r-core/src/statistics/damage.rs parts | a value and a range of damage
 backend/crates/d2r-http/src/params.rs deserialize_i32 + backend/crates/d2r-http/src/params.rs deserialize_bool | two types, the integer alone can be missing
 backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs reading_body + backend/crates/d2r-http/src/router.rs without_answer + backend/crates/d2r-http/src/router.rs download | four kinds of handlers: a JSON body, a body read, no body, a file
-backend/crates/d2r-http/src/router.rs unique + backend/crates/d2r-http/src/router.rs runeword + backend/crates/d2r-http/src/router.rs set | three routes with their own query
+backend/crates/d2r-app/src/collection/collection_service.rs view + backend/crates/d2r-app/src/collection/collection_service.rs search_catalogue | two reads of the collection, each with its own answer
+backend/crates/d2r-http/src/router.rs unique + backend/crates/d2r-http/src/router.rs runeword + backend/crates/d2r-http/src/router.rs set + backend/crates/d2r-http/src/router/collection.rs reference | four routes with their own query
 backend/crates/d2r-http/src/router/backup_writes.rs run_backup + backend/crates/d2r-http/src/router/restore.rs backup_characters | two routes with their own answer
 backend/crates/d2r-http/src/router/item_move.rs execute_move + backend/crates/d2r-http/src/router/item_move.rs preview_move | the preview and the move, which alone checks the hash
 backend/crates/d2r-infra/src/fs_backup_target.rs is_directory + backend/crates/d2r-infra/src/fs_save_store.rs is_directory | one line, two ports with their own adapter
