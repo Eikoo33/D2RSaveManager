@@ -28,6 +28,9 @@ groma:
       file: backend/crates/d2r-app/src/scan/skill_buttons_dto.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/mercenary_skills_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/passive_skills_dto.rs
+      symbol: new
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects the scan fills
 ---

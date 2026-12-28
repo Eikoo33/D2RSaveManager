@@ -25,6 +25,8 @@ groma:
       file: backend/crates/d2r-core/src/statistics/two_weapons.rs
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/with_skills.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/statistics/passive_lines.rs
   technology: Rust, crate d2r-core
 description: Statistics of a character and its mercenary, base and with items
 ---
