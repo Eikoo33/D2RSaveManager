@@ -2684,7 +2684,7 @@ The statistics of the table above are in `itemstatcost.txt`. The percents count 
 - An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. In the application, no percent raises it. This last point is to check in the game.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. A rounding line closes the difference.
 
-Captures of the game confirm the three steps. Three characters show them for the fire, the cold and the lightning. A fourth one shows the percent for the [poison](#poison-damage). The cases still to check are at the end of this section.
+Captures of the game confirm this computation with one kind of percent at a time. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. No capture shows the two kinds together on the same element. A fourth character shows the percent of the items for the [poison](#poison-damage). The cases still to check are at the end of this section.
 
 **Anjali**, an Assassin of level 97, holds a Mosaic claw in each hand. Only her items give percents:
 
@@ -4692,7 +4692,7 @@ Particular cases:
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
-- **Fire, lightning and cold skill damage.** These percents come from the items, from Fire Mastery and from Lightning Mastery. They raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
+- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent, and Lightning Mastery the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
 

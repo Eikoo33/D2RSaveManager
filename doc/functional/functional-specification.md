@@ -847,10 +847,12 @@ The interface is a web application, served on the user's machine by the backend,
     - one line for each aura that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
     - one line for each aura that adds elemental damage, such as the fire damage of Holy Fire. This line is under the type of this damage. It comes after these lines:
-      1. the items;
+      1. the items and the set bonuses;
       2. the skill damage bonus of the items;
       3. Fire Mastery or Lightning Mastery.
-  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both. The bonus does not raise the elemental damage that an aura gives, such as the fire damage of Holy Fire. This last point is to check in the game ([rule](business-rules.md#percent-of-an-element)).
+
+      A rounding line can come after the auras.
+  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both. In the application, the bonus does not raise the elemental damage that an aura gives, such as the fire damage of Holy Fire. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game ([rule](business-rules.md#percent-of-an-element)).
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
