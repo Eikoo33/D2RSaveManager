@@ -11,9 +11,10 @@ use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
 use super::damage::{Damage, held_weapons, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
 use super::passives::passive_bonuses;
+use super::shares::shared_lines;
 use super::skill_bonuses::SkillBonuses;
 use super::skills::{CharacterSkills, mercenary_skill};
-use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, closed, mercenary_base};
+use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, detail, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
@@ -172,7 +173,7 @@ pub fn mercenary_with_skills(
     )
 }
 
-/// The parts `detail` of a defense, then what each of the `skills`, passive ones and auras, adds
+/// The parts `defense` of a defense, then what each of the `skills`, passive ones and auras, adds
 /// to it: its percent (`skill_armor_percent`, read in `tables`) of the whole defense, the
 /// dexterity and the flat defense of the items included. The percents add up, rounded down once.
 ///
@@ -183,20 +184,18 @@ pub fn mercenary_with_skills(
 /// percents of Iron Skin and of Defiance add up is a choice, to check in the game.
 fn raised_defense(
     tables: &CodecTables,
-    mut detail: Detail,
+    mut defense: Detail,
     skills: &[(Source, StatTotals)],
 ) -> Detail {
     let id = tables
         .stat_id("skill_armor_percent")
         .expect("a stat of the game");
-    let whole: i64 = detail.iter().map(|part| part.value).sum();
-    let raised_by = |percent: i64| (whole * percent).div_euclid(100);
-    let percents = skills.iter().map(|(_, totals)| totals.get(id));
+    let whole: i64 = defense.iter().map(|part| part.value).sum();
     let lines = skills
         .iter()
-        .map(|(source, totals)| (source.clone(), raised_by(totals.get(id))));
-    detail.extend(closed(lines.collect(), raised_by(percents.sum())));
-    detail
+        .map(|(source, totals)| (source.clone(), whole * totals.get(id)));
+    defense.extend(detail(shared_lines(lines.collect(), 100)));
+    defense
 }
 
 impl ValueWithSkills {
@@ -423,9 +422,8 @@ mod tests {
                 &[
                     ("items", 0),
                     ("Base", 175),
-                    ("Percent", 43),
+                    ("Percent", 44),
                     (&skill(PENETRATE, 1), 61),
-                    ("Rounding", 1),
                 ]
             ))
         );
@@ -572,9 +570,8 @@ mod tests {
                 seconds: None,
                 detail: vec![
                     part(Source::Item { index: 0 }, 5, 9),
-                    part(Source::Percent, 0, 1),
+                    part(Source::Percent, 1, 1),
                     part(mastery, 2, 4),
-                    part(Source::Rounding, 1, 0),
                 ],
             }]
         );

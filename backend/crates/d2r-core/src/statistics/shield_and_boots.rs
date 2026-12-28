@@ -710,8 +710,7 @@ mod tests {
         assert_eq!(bounds(&raised), Some(vec![kick, fire]));
         let of = |source| part(&raised, DamageKind::Fire, &source);
         let skill_id = id("Dragon Tail");
-        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((72, 126)));
+        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((73, 126)));
         assert_eq!(of(Source::Percent), Some((36, 63)));
-        assert_eq!(of(Source::Rounding), Some((1, 0)));
     }
 }

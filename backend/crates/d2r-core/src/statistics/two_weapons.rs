@@ -371,9 +371,9 @@ mod tests {
                 (62 + added, 70 + added),
                 vec![
                     item(index, 31 + added, 35 + added),
-                    part(Source::Strength, 14, 16),
+                    // 14.88 and 16.8
+                    part(Source::Strength, 15, 17),
                     part(mastery.clone(), 16, 18),
-                    part(Source::Rounding, 1, 1),
                 ],
             )
         };
@@ -722,11 +722,7 @@ mod tests {
                 ..damage(
                     DamageKind::Poison,
                     (58, 117),
-                    vec![
-                        item(2, 29, 58),
-                        item(3, 29, 58),
-                        part(Source::Rounding, 0, 1)
-                    ]
+                    vec![item(2, 29, 59), item(3, 29, 58),]
                 )
             }]
         );

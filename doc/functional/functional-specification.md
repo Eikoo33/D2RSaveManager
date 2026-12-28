@@ -496,8 +496,7 @@ The interface is a web application, served on the user's machine by the backend,
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
-      - a rounding line at the end of a type. Each line of the type is rounded down on its own. The rounding line appears when these lines do not add up to the damage of the type. The physical damage and the poison can have it. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
-      - the total.
+      - the total. The lines of each type are in whole points and add up exactly to the damage of the type ([rule](business-rules.md#whole-points-of-the-parts));
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
@@ -800,9 +799,9 @@ The interface is a web application, served on the user's machine by the backend,
 
        The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
-    9. a rounding line, when the lines rounded down on their own do not add up to the value;
-    10. for a resistance, the penalty of the difficulty and the cap;
-    11. a "Total" line closes the detail.
+    9. for a resistance, the penalty of the difficulty and the cap;
+    10. a "Total" line closes the detail.
+  - **Whole points**: every line is a whole number. The lines add up exactly to the value shown. The points that the decimals make go to the lines with the largest decimals ([rule](business-rules.md#whole-points-of-the-parts)).
   - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It shows neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
@@ -842,9 +841,8 @@ The interface is a web application, served on the user's machine by the backend,
     6. in a value with the skills, these lines:
        - each passive skill, with its level;
        - then each bonus of an aura that is not active, with the points invested in the aura;
-       - then each active aura, with its level;
-    7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). For a character, the fire, cold and lightning damage can have a rounding line too. In a value with the skills, the detail has more lines:
+       - then each active aura, with its level.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
     - one line for the mastery of the weapon;
     - one line for each aura that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
@@ -852,8 +850,6 @@ The interface is a web application, served on the user's machine by the backend,
       1. the items and the set bonuses;
       2. the skill damage bonus of the items;
       3. Fire Mastery or Lightning Mastery.
-
-      A rounding line can come after the auras.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
     - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).

@@ -1161,7 +1161,7 @@ Names in the code and the API:
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
-| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_line` give the lines of the detail |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_of_the_items` give the exact lines of the detail, in hundredths of the unit of the save |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1180,8 +1180,46 @@ The sources of a part:
   - what the dexterity gives to the physical damage;
   - what the dexterity of the items adds to the defense or to the attack rating;
 - `Penalty`;
-- `Cap`;
-- `Rounding`.
+- `Cap`.
+
+#### Whole points of the parts
+
+Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts). The code is in `d2r-core`, `statistics::shares`. A caller gives the exact value of each line as an integer over a common denominator, the unit. So no decimal is lost before the sharing, and no floating-point number is used.
+
+| Function or type | What it does |
+|---|---|
+| `shares::shared(exact, unit)` | rounds each part down, then gives the missing points to the largest decimals. The sum of the parts is the sum of the exact values, rounded down |
+| `shares::shared_lines` | the same for the lines of a `Detail` |
+| `shares::shared_bounds` | the same for the lines of a damage, the minimums and the maximums apart |
+| `Damage::of` | a damage from its lines in whole points. Its minimum and its maximum are their sums |
+| `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
+| `Bonuses::from` | the bonuses of the items by source. The sources share the points of each statistic per level. All the details of the statistics start from it |
+
+| Value | Unit of its exact lines |
+|---|---|
+| a statistic per level (`Bonuses::from`) | 8 |
+| life, mana, stamina (`Base::breakdown`) | 100 × 256 |
+| attack rating (`attack_rating`), percents of the defense (`raised_defense`) | 100 |
+| physical damage (`physical`), damage of an element (`elemental`) | 100 |
+| poison (`poison`) | 100 × 256 |
+| a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
+| the damage of an aura around its bearer (`raised_apart`) | 100, from whole points |
+| the own damage of a skill (`Cast::raised`) | 100 for the synergies, 100 for the percents, then the unit of `Count::whole_points` |
+| an advanced statistic (`advanced_lines`) | the one of `shown_fraction`: 128 for a percentage of 128ths, otherwise 1 |
+
+`Count::whole_points` shares the lines of a skill, in 256ths of a point:
+
+| Variant of `Count` | How the lines are shared |
+|---|---|
+| `Once` | over 256 |
+| `Frames`, `PerSecond` | multiplied by the number of frames or of hits, then over 256 |
+| `WholePoints` | over 256, multiplied by the first formula of the screen, then over the second one |
+
+| Test | What it checks |
+|---|---|
+| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, then every list of four parts from −12 to 12 over the units 1 to 7 |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected |
+| `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
 
@@ -1430,7 +1468,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
 | `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
 | `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
-| `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
+| `shares::shared_lines`, `statistics::detail` | the first shares the points of the sum between the parts ([Whole points of the parts](#whole-points-of-the-parts)). The second leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
 - The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
@@ -1716,14 +1754,14 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 |---|---|---|
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
 | Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. `None` when a formula is not calculated |
-| Damage of an aura around its bearer | `raised_apart(damage, percents)` | raises the whole points and each line of the detail by the two percents. `Source::Rounding` closes the difference |
+| Damage of an aura around its bearer | `raised_apart(damage, percents)` | raises the whole points of each line of the detail by the two percents, then shares the points of the damage |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
 | Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
 | Vengeance, fire of Dragon Tail | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
 | Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
-| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura`, `Source::Rounding` | the lines. `Source::Synergy` holds the points invested in another skill |
+| Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
 
 - `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
 - The physical damage of the table is `SkillUse.own_damage`.
@@ -1760,7 +1798,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 |---|---|---|
 | `the_descriptions_of_the_skills_give_the_hits_per_second` | `src/statistics/lasting_damage.rs` | the formulas of the descriptions, where 12 and 75 come from |
 | `the_missile_has_its_own_synergy_and_the_percent_of_its_element` | `src/statistics/lasting_damage.rs` | Miasma Bolt and Miasma Chains |
-| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, and its rounding |
+| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, rounded down twice |
 | `rabies_has_an_attack_rating_and_its_poison_alone` | `src/statistics/lasting_damage.rs` | Rabies, with a poison on the items |
 | `flame_wave_of_the_reference_warlock` | `tests/spell_damage_reference_saves.rs` | Flame Wave of Eikar with each weapon set |
 
@@ -1872,7 +1910,7 @@ Eikrud is not a reference save. The test builds him in memory.
   - `character_rating` or `mercenary_rating` for the attack rating;
   - `weapon_damage` or `mercenary_damage_with` for the damage. The code keeps the result only when it differs from the damage without the skills;
   - `advanced_lines` for the advanced statistics.
-- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
+- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. The new lines share the points of the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.

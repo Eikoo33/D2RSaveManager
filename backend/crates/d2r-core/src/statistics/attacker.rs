@@ -226,11 +226,11 @@ mod tests {
         }
     }
 
-    /// The parts of `damages` that `is_kept`, without the rounding.
+    /// The parts of `damages` that `is_kept`.
     fn parts(damages: &[Damage], is_kept: impl Fn(&Source) -> bool) -> Vec<DamagePart> {
         let parts = damages.iter().flat_map(|damage| &damage.detail);
         parts
-            .filter(|part| part.source != Source::Rounding && is_kept(&part.source))
+            .filter(|part| is_kept(&part.source))
             .cloned()
             .collect()
     }
@@ -254,7 +254,7 @@ mod tests {
     }
 
     /// The damage starts from the one of the sheet, with the same auras: only the line of the skill
-    /// is new.
+    /// is new. The lines share the points that the new total misses.
     #[tag(unit)]
     #[test]
     fn jab_keeps_every_line_of_the_damage_of_the_mercenary() {
@@ -271,10 +271,15 @@ mod tests {
         let jab = jab[0].damage.as_deref().expect("a damage");
         assert_eq!(bounds(jab)[1..], bounds(&sheet)[1..]);
         let is_jab = |source: &Source| matches!(source, Source::Skill { skill_id: JAB, .. });
-        assert_eq!(
-            parts(jab, |source| !is_jab(source)),
-            parts(&sheet, |_| true)
-        );
+        let mut lines = parts(&sheet, |_| true);
+        let strength = lines
+            .iter_mut()
+            .find(|line| line.source == Source::Strength);
+        let strength = strength.expect("a line of the strength");
+        // 95 × 206 % = 195.7: 290.7 in all on the sheet, and 339.15 with the 48.45 of Jab
+        assert_eq!(strength.max, 195);
+        strength.max = 196;
+        assert_eq!(parts(jab, |source| !is_jab(source)), lines);
         // 73 and 95 with 51 %
         let source = Source::Skill {
             skill_id: JAB,

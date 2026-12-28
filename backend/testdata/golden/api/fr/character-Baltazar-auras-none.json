@@ -2858,15 +2858,7 @@
                     "level": 20,
                     "origin": "own",
                     "min": 3,
-                    "max": 6
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 0,
-                    "max": 1
+                    "max": 7
                   }
                 ]
               },
@@ -3197,7 +3189,7 @@
                         "pieces": null,
                         "points": 20,
                         "min": 725,
-                        "max": 736
+                        "max": 737
                       },
                       {
                         "kind": "synergy",
@@ -3215,16 +3207,8 @@
                         "pieces": null,
                         "level": 20,
                         "origin": "own",
-                        "min": 2948,
+                        "min": 2949,
                         "max": 2994
-                      },
-                      {
-                        "kind": "rounding",
-                        "name": null,
-                        "itemId": null,
-                        "pieces": null,
-                        "min": 1,
-                        "max": 1
                       }
                     ]
                   }
@@ -4224,7 +4208,7 @@
                     "itemId": null,
                     "pieces": null,
                     "min": 124,
-                    "max": 140
+                    "max": 141
                   },
                   {
                     "kind": "skill",
@@ -4235,14 +4219,6 @@
                     "origin": "own",
                     "min": 207,
                     "max": 234
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 0,
-                    "max": 1
                   }
                 ]
               }
@@ -4323,7 +4299,7 @@
                             "itemId": null,
                             "pieces": null,
                             "min": 124,
-                            "max": 140
+                            "max": 141
                           },
                           {
                             "kind": "skill",
@@ -4342,15 +4318,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 30,
-                            "max": 34
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 0,
-                            "max": 2
+                            "max": 35
                           }
                         ]
                       }
@@ -4409,7 +4377,7 @@
                             "itemId": null,
                             "pieces": null,
                             "min": 124,
-                            "max": 140
+                            "max": 141
                           },
                           {
                             "kind": "skill",
@@ -4419,14 +4387,6 @@
                             "level": 23,
                             "min": 30,
                             "max": 34
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 0,
-                            "max": 1
                           }
                         ]
                       }

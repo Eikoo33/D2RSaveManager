@@ -1267,8 +1267,8 @@ mod tests {
             detail: vec![
                 part(Source::Skill { skill_id, level: 5 }, 20, 22),
                 part(synergy("Echoing Strike", 2), 9, 10),
-                part(synergy("Mirrored Blades", 1), 4, 5),
-                part(Source::Rounding, 1, 0),
+                // 4.8 and 5.28
+                part(synergy("Mirrored Blades", 1), 5, 5),
             ],
         };
         let spell = Some(SelectedSkill::Spell(vec![magic]));
