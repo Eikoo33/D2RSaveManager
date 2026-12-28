@@ -1,3 +1,4 @@
+/** @module-tag integration */
 import { describe, expect, it } from 'vitest'
 import html from '../overlay.html?raw'
 import manifest from '../package.json?raw'

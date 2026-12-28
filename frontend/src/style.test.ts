@@ -1243,7 +1243,7 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
   })
 })
 
-describe('card of the overlay', () => {
+describe('card of the overlay', { tags: ['integration'] }, () => {
   it('is never higher than its window: its head, buttons and tabs stay, its open tab gives its height, then its text', () => {
     const surface = scoped('OverlaySurface')
     const height = rule(surface, '.overlay-surface.floats')
