@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T16:01:17Z'
+updated_date: '2026-12-28T16:43:19Z'
 labels:
   - backend
   - frontend
@@ -54,6 +54,8 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 4 | R2 | rust-developer | an item seen twice (same game identifier, same content) counts once, the active one first | 5e8ebe37, fa4a8f1f / 4c33d45a | Rust GATES OK at fa4a8f1f (4378 passed, 3 ignored) | merged |
 | 4 | F4 | frontend-developer | tab Mules of the overlay in three parts: free room, spare copies, better than worn | e3e1317f, e1b21893 / f56706c1 | front green: 5446 tests, 196 files, 100 %, gate 269 files, build ok | merged |
 | 5 | D | frontend-developer, doc-reviewer, orchestrator | wording and facts of 10 documents reviewed, user guide with one new screenshot and three retaken, PDF | 9a17ec85 … 41e08db1 / ecdb4583 | front green on the final result at 41e08db1: 5446 tests, 100 %, build ok; doc_links 0 problem | merged |
+| 6 | R3 | rust-developer | what a mule or its mercenary wears is stored, and takes no cell | 581b89e4 / a4f36612, 1eed6db6 | Rust GATES OK at 581b89e4 (unit 3582, integration 747, golden 52, measure 2; 3 ignored) | merged |
+| 6 | F5 | frontend-developer | no number for a copy without a cell, title without a number when there is no cell to free | d59c2522 / 1eed6db6 | front green at a4f36612: 5453 tests, 196 files, 100 %, gate 269 files, build ok | merged |
 
 | Route | Answer |
 |---|---|
@@ -82,7 +84,11 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 2026-12-28 | The defence of an item counts as a roll, the higher the better: a Harlequin Crest has no other variable value | developer, from the example given to the user |
 | 2026-12-28 | The charges left are ignored, since a vendor recharges them. The skill, its level and its maximum of charges must be the same | orchestrator, to show the user |
 | 2026-12-28 | A stored copy better than a worn one is never spare | orchestrator, to show the user |
-| 2026-12-28 | What a mule wears counts as worn. Belt, cursor, corpse and iron golem are left out, and so are the quest uniques | developer, to show the user |
+| 2026-12-28 | What a mule or its mercenary wears is stored: it can be spare, nothing is shown as better than it (replaces the first choice, "worn") | user; the mercenary and "nothing better" deduced by the orchestrator, told to the user |
+| 2026-12-28 | A copy worn by a mule takes 0 cell | orchestrator, told to the user |
+| 2026-12-28 | Trial above the game: later, with the waves 1 to 3 | user |
+| 2026-12-28 | Groma: the 32 elements of the wave described, none moved nor grouped (af0e9aac) | user |
+| 2026-12-28 | Belt, cursor, corpse and iron golem are left out, and so are the quest uniques | developer, to show the user |
 | 2026-12-28 | The stored items of an archived character of the same name as an active one are spare behind the active ones | developer, to show the user |
 | 2026-12-28 | Free room: equal mules are sorted by name then by folder. The last size is kept until the overlay restarts. The mules without room come last, muted | developer, told to the user |
 | 2026-12-28 | While the panel is folded on the tab Mules, the mules are read again at each change of the saves: the cost is low (61 mules, 0.04 s for the server) | orchestrator, told to the user |
@@ -96,13 +102,13 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | better than what is worn | 6 |
 | spare copies | 36, 102 cells (43 and 129 before increment R2) |
 
-| Check on the final result (feature/overlay, ecdb4583) | Result |
+| Check on the final result (feature/overlay, 1eed6db6) | Result |
 |---|---|
-| Rust, at fa4a8f1f (only documents, screenshots and the PDF changed after it) | GATES OK, mutations not run |
-| Front end, at 41e08db1 | green |
-| groma scan | no change of the map |
+| Rust, at 581b89e4 (the backend did not change after it) | GATES OK, mutations not run |
+| Front end, at a4f36612 | green |
+| groma scan | run after each merge |
 | groma lint | 33 findings, 33 accepted, 0 new |
-| Overlay window above the game | not tried yet: the page was only seen in a headless browser |
+| Overlay window above the game | not tried yet, postponed by the user: the page was only seen in a headless browser |
 
 | Documents modified |
 |---|
