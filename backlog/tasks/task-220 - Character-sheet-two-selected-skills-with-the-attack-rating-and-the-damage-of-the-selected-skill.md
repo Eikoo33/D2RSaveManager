@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:10:35Z'
+updated_date: '2026-12-28T12:13:09Z'
 labels:
   - backend
   - frontend
@@ -100,4 +100,12 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | --- | --- |
 | missiles.txt | Not in the repository. Some formulas read a missile (`descmissile1`, `m1en`): Fire Ball, Fire Wall, Fist of the Heavens, Flame Wave... The file is to add before increments 4, 7 and 8 |
 | Meaning of each `descdam` | The number names a function of the game, not described by the tables. Each one is deduced, then checked with a capture |
+
+| Date | Finding or decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The user allows the extraction of the game tables, from a copy of the archives in another folder | user |
+| 2026-12-28 | missiles.txt taken from build 3.4.95032 with CascLib (commit 52f2edc), read from the copy: Reign of the Warlock 231770 bytes, 742 rows; Expansion 218529 bytes, 736 rows. This closes the open point missiles.txt | orchestrator |
+| 2026-12-28 | skills.txt, skilldesc.txt and hireling.txt of the repository equal those of the game on every cell, in both sets | orchestrator |
+| 2026-12-28 | Every missile named by descmissile1 to 3 exists in missiles.txt (24 names in Reign of the Warlock, 17 in the Expansion) | orchestrator |
+| 2026-12-28 | skillcalc.txt and misscalc.txt of the game give the meaning of each code of the formulas (m1en, ln12, edns...). They do not give the meaning of the descdam numbers | orchestrator |
 <!-- SECTION:NOTES:END -->
