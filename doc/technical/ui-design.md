@@ -883,12 +883,13 @@ The card has up to five parts, from top to bottom:
 
 In the tab "Set", the piece described has the gold bar of a selection at its left. It has no background, because a background would hide the game. Among its owners, the line of the copy described is in bold and `--gold-pale`.
 
-The list of a tab is at most 240 px high. Beyond that, it scrolls.
+The card shows whole, without a scroll bar, as long as the screen has room. The list of a tab has no limit of height.
 
 **Fixed card.** The card never slides inside its window. Its head, its two buttons and its tab bar always stay in view. When the window is too low:
 
 1. The list of the open tab gets shorter first, down to a line and a half.
 2. If this is not enough, the description scrolls in its own area, between the head and the buttons. Its bar is over its right padding.
+3. An open menu of the favourite lists scrolls last. It keeps at least one list in view.
 
 A message can take the place of the item in three cases:
 
