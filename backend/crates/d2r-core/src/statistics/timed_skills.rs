@@ -101,6 +101,8 @@ pub struct TimedSkill {
     pub skill_id: i32,
     /// Its level with the items.
     pub level: SkillLevel,
+    /// The weapon set whose items give this level: the one shown when both give the same.
+    pub weapon_set: WeaponSet,
     /// Whether it acts on the mercenary too.
     pub reaches_the_mercenary: bool,
     /// The other skills of the list that cannot be active with it.
@@ -109,41 +111,98 @@ pub struct TimedSkill {
     pub asks_for: Option<i32>,
 }
 
+/// The skills of a character with the items of each weapon set, those of the set shown first.
+type LevelsOfTheSets = [(WeaponSet, CharacterSkills); 2];
+
+/// The skills that `levels` gives for each weapon set, `shown` being the one shown.
+fn of_both_sets(
+    shown: WeaponSet,
+    levels: impl Fn(WeaponSet) -> CharacterSkills,
+) -> LevelsOfTheSets {
+    let other = match shown {
+        WeaponSet::First => WeaponSet::Second,
+        WeaponSet::Second => WeaponSet::First,
+    };
+    [shown, other].map(|set| (set, levels(set)))
+}
+
+/// The skills of `character` with each weapon set, `shown` being the one shown, without any skill
+/// with a duration active.
+fn without_timed_skills(
+    kind: GameKind,
+    character: &Character,
+    shown: WeaponSet,
+) -> LevelsOfTheSets {
+    let skills = SkillsAndClasses::game(kind);
+    of_both_sets(shown, |set| character_skills(kind, skills, character, set))
+}
+
+/// Each skill of `sets` at the highest level of the two weapon sets, with the set that gives it, the
+/// one shown when both give the same: the skills of the class in the order of the save, then those
+/// of the items by identifier.
+fn highest_levels(sets: &LevelsOfTheSets) -> Vec<(WeaponSet, &CharacterSkill)> {
+    let [(_, shown), (_, other)] = sets;
+    let of_the_class = shown.class.iter().map(|skill| skill.skill_id);
+    let of_the_items = shown.items.iter().chain(&other.items);
+    let of_the_items: BTreeSet<i32> = of_the_items.map(|skill| skill.skill_id).collect();
+    // the last one of the same level counts: the set shown
+    let learned: Vec<(WeaponSet, &CharacterSkill)> = sets
+        .iter()
+        .rev()
+        .flat_map(|(set, levels)| {
+            let learned = levels.class.iter().chain(&levels.items);
+            learned.map(|skill| (*set, skill))
+        })
+        .collect();
+    let highest = |id: i32| {
+        let of_the_skill = learned.iter().filter(|(_, skill)| skill.skill_id == id);
+        of_the_skill.max_by_key(|(_, skill)| skill.level.with_items)
+    };
+    of_the_class
+        .chain(of_the_items)
+        .filter_map(highest)
+        .copied()
+        .collect()
+}
+
 /// The skills with a duration that `character` can have active with its items of `weapon_set`:
-/// those of its class in the order of the save, then those that its items give. One that asks for
-/// a shield or for a weapon to be cast is there only with it, and one that asks for a shape only
-/// with the skill of this shape. The level is the one without any of them active.
+/// those of its class in the order of the save, then those that its items give. A skill stays
+/// active after a change of weapons, so one weapon set that gives it is enough, and its level is
+/// that of the set that gives the highest one. One that asks for a shield or for a weapon is there
+/// only when the character holds it with `weapon_set`, and one that asks for a shape only with the
+/// skill of this shape. The level is the one without any of them active.
 pub fn available_timed_skills(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<TimedSkill> {
-    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
-    timed_skills(kind, character, weapon_set, &levels, |_| true)
+    let sets = without_timed_skills(kind, character, weapon_set);
+    timed_skills(kind, character, &sets, |_| true)
 }
 
-/// The skills with a duration of `character` among its skills `levels`, as if it only had those
-/// that `counts`.
+/// The skills with a duration of `character` among its skills `sets`, as if it only had those that
+/// `counts`.
 fn timed_skills(
     kind: GameKind,
     character: &Character,
-    weapon_set: WeaponSet,
-    levels: &CharacterSkills,
+    sets: &LevelsOfTheSets,
     counts: impl Fn(i32) -> bool,
 ) -> Vec<TimedSkill> {
     let skills = SkillsAndClasses::game(kind);
     let group = |effects: &SkillEffects| States::game(kind).group(&effects.aura_state);
-    let learned = levels.class.iter().chain(&levels.items);
-    let learned: Vec<(&CharacterSkill, &SkillEffects, &[String])> = learned
-        .filter(|skill| skill.level.with_items > 0 && counts(skill.skill_id))
-        .filter(|skill| {
+    let [(shown, _), _] = *sets;
+    let learned: Vec<(WeaponSet, &CharacterSkill, &SkillEffects, &[String])> = highest_levels(sets)
+        .into_iter()
+        .filter(|(_, skill)| skill.level.with_items > 0 && counts(skill.skill_id))
+        .filter(|(_, skill)| {
             let named = skills.skill(skill.skill_id);
             named.is_some_and(|named| TIMED_SKILLS.contains(&named.skill.as_str()))
         })
-        .filter(|skill| holds_what_it_asks_for(kind, character, weapon_set, skill.skill_id))
-        .filter_map(|skill| {
+        .filter(|(_, skill)| holds_what_it_asks_for(kind, character, shown, skill.skill_id))
+        .filter_map(|(set, skill)| {
             let effects = skills.skill_effects(skill.skill_id)?;
             Some((
+                set,
                 skill,
                 effects,
                 &skills.skill_use(skill.skill_id)?.states[..],
@@ -153,22 +212,23 @@ fn timed_skills(
     let asks = |asked: &[String], effects: &SkillEffects| asked.contains(&effects.aura_state);
     let mut timed: Vec<TimedSkill> = learned
         .iter()
-        .map(|&(skill, effects, asked)| {
+        .map(|&(weapon_set, skill, effects, asked)| {
             let others = learned.iter();
-            let excluded = others.filter(|(other, others_effects, others_asked)| {
+            let excluded = others.filter(|(_, other, others_effects, others_asked)| {
                 other.skill_id != skill.skill_id
                     && group(effects).is_some()
                     && group(effects) == group(others_effects)
                     && !asks(asked, others_effects)
                     && !asks(others_asked, effects)
             });
-            let shape = learned.iter().find(|(_, others, _)| asks(asked, others));
+            let shape = learned.iter().find(|(_, _, others, _)| asks(asked, others));
             let timed = TimedSkill {
                 skill_id: skill.skill_id,
                 level: skill.level.clone(),
+                weapon_set,
                 reaches_the_mercenary: effects.aura_target_state == effects.aura_state,
-                excludes: excluded.map(|(other, ..)| other.skill_id).collect(),
-                asks_for: shape.map(|(shape, ..)| shape.skill_id),
+                excludes: excluded.map(|(_, other, ..)| other.skill_id).collect(),
+                asks_for: shape.map(|(_, shape, ..)| shape.skill_id),
             };
             (timed, asked.is_empty())
         })
@@ -210,19 +270,18 @@ fn holds_what_it_asks_for(
         })
 }
 
-/// The skills with a duration of `character` among its skills `levels` that `choice` makes active,
+/// The skills with a duration of `character` among its skills `sets` that `choice` makes active,
 /// in their order. Among those that exclude each other, the first one counts. One that asks for a
 /// shape does not count without it.
 fn active(
     kind: GameKind,
     character: &Character,
-    weapon_set: WeaponSet,
-    levels: &CharacterSkills,
+    sets: &LevelsOfTheSets,
     choice: &AuraChoice,
 ) -> Vec<TimedSkill> {
     let is_chosen = |skill_id: i32| choice.timed.contains(&skill_id);
     let mut active: Vec<TimedSkill> = Vec::new();
-    for skill in timed_skills(kind, character, weapon_set, levels, is_chosen) {
+    for skill in timed_skills(kind, character, sets, is_chosen) {
         let mut kept = active.iter();
         if !kept.any(|kept| kept.excludes.contains(&skill.skill_id)) {
             active.push(skill);
@@ -231,19 +290,21 @@ fn active(
     active
 }
 
-/// What Battle Command adds to the level of each other skill of `character`, whose skills are
-/// `levels`, and of its mercenary; `None` when `choice` does not make it active or when the
-/// character does not have it.
+/// What Battle Command adds to the level of each other skill of `character`, whatever the weapon
+/// set, and of its mercenary; `None` when `choice` does not make it active or when neither weapon
+/// set gives it.
 fn battle_command(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
-    levels: &CharacterSkills,
     choice: &AuraChoice,
 ) -> Option<Contribution> {
     let skills = SkillsAndClasses::game(kind);
-    let id = skills.skill_named(BATTLE_COMMAND)?.id;
-    let skill = active(kind, character, weapon_set, levels, choice)
+    let command = skills.skill_named(BATTLE_COMMAND)?.id;
+    // most characters have no active skill: the levels of the other set are not calculated then
+    let id = Some(command).filter(|id| choice.timed.contains(id))?;
+    let sets = without_timed_skills(kind, character, weapon_set);
+    let skill = active(kind, character, &sets, choice)
         .into_iter()
         .find(|skill| skill.skill_id == id)?;
     let effects = skills.skill_effects(id)?;
@@ -281,7 +342,7 @@ pub(super) fn levels_with(
 ) -> CharacterSkills {
     let skills = SkillsAndClasses::game(kind);
     let mut levels = character_skills(kind, skills, character, weapon_set);
-    if let Some(command) = battle_command(kind, character, weapon_set, &levels, choice) {
+    if let Some(command) = battle_command(kind, character, weapon_set, choice) {
         raise(&mut levels.class, &command);
         raise(&mut levels.items, &command);
     }
@@ -289,7 +350,7 @@ pub(super) fn levels_with(
 }
 
 /// The skills of the mercenary of `character` at their levels with the items it wears, raised by
-/// Battle Command of the character with its items of `weapon_set` when `choice` makes it active.
+/// Battle Command of the character when `choice` makes it active, `weapon_set` being the set shown.
 pub(super) fn mercenary_skills_with(
     kind: GameKind,
     character: &Character,
@@ -297,8 +358,7 @@ pub(super) fn mercenary_skills_with(
     choice: &AuraChoice,
 ) -> Vec<CharacterSkill> {
     let mut skills = mercenary_skills(kind, character);
-    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
-    if let Some(command) = battle_command(kind, character, weapon_set, &levels, choice) {
+    if let Some(command) = battle_command(kind, character, weapon_set, choice) {
         raise(&mut skills, &command);
     }
     skills
@@ -317,9 +377,8 @@ pub(super) struct TimedCaster<'a> {
     pub(super) kind: GameKind,
     pub(super) character: &'a Character,
     pub(super) weapon_set: WeaponSet,
-    /// The levels of its skills ([`levels_with`]).
-    pub(super) levels: &'a CharacterSkills,
-    /// The percent that a statistic of `itemstatcost.txt` gives to the damage of an element.
+    /// The percent that a statistic of `itemstatcost.txt` gives to the damage of an element, with
+    /// the items of the weapon set shown.
     pub(super) percent: &'a dyn Fn(&str) -> i64,
 }
 
@@ -348,10 +407,13 @@ impl TimedCaster<'_> {
             kind,
             character,
             weapon_set,
-            levels,
             ..
         } = *self;
-        active(kind, character, weapon_set, levels, choice)
+        if choice.timed.is_empty() {
+            return Vec::new();
+        }
+        let sets = of_both_sets(weapon_set, |set| levels_with(kind, character, set, choice));
+        active(kind, character, &sets, choice)
             .into_iter()
             .filter(counts)
             .filter_map(|skill| {
@@ -359,20 +421,23 @@ impl TimedCaster<'_> {
                     skill_id: skill.skill_id,
                     level: skill.level.with_items,
                 };
-                Some((source, self.totals(&skill)?))
+                Some((source, self.totals(&skill, &sets)?))
             })
             .filter(|(_, totals)| *totals != StatTotals::default())
             .collect()
     }
 
-    /// What `skill` gives to those it helps.
-    fn totals(&self, skill: &TimedSkill) -> Option<StatTotals> {
+    /// What `skill` gives to those it helps, calculated with the levels of `sets` of the weapon set
+    /// that gives it.
+    fn totals(&self, skill: &TimedSkill, sets: &LevelsOfTheSets) -> Option<StatTotals> {
         let tables = CodecTables::game(self.kind);
         let skills = SkillsAndClasses::game(self.kind);
         let name = skills.skill(skill.skill_id)?.skill.as_str();
         let effects = skills.skill_effects(skill.skill_id)?;
         let level = formula_level(&skill.level);
-        let of_another = |name: &str| character_level(skills, self.levels, name);
+        let mut given = sets.iter();
+        let (_, levels) = given.find(|(set, _)| *set == skill.weapon_set)?;
+        let of_another = |name: &str| character_level(skills, levels, name);
         let missiles = Missiles::game(self.kind);
         let param = |named: Named, number| param_of(skills, missiles, named, number);
         let evaluated = |formula: &str, level| {
@@ -472,6 +537,9 @@ mod tests {
     const RIGHT: u8 = 4;
     const LEFT: u8 = 5;
     const RING: u8 = 6;
+
+    /// The right hand of the weapon set II.
+    const SECOND_RIGHT: u8 = 11;
 
     /// Statistics of `itemstatcost.txt`: `poisonmindam`, `poisonmaxdam`, `poisonlength`,
     /// `item_nonclassskill`, `passive_fire_mastery` and `passive_pois_mastery`.
@@ -697,7 +765,6 @@ mod tests {
             kind,
             character: &character,
             weapon_set: set,
-            levels: &levels_with(kind, &character, set, &choice),
             percent: &|_| 0,
         };
         let is_it = |source: &Source| matches!(source, Source::Skill { skill_id, .. } if *skill_id == id(name));
@@ -872,6 +939,129 @@ mod tests {
                 [("Fade", 1, false), ("Battle Orders", 3, true)]
             );
             assert_eq!(available(kind, &character(ASSASSIN, &[], Vec::new())), []);
+        }
+    }
+
+    /// The skills with a duration of `character` with each weapon set shown: their names, their
+    /// levels and the weapon set that gives them.
+    fn with_each_set(
+        kind: GameKind,
+        character: &Character,
+    ) -> [Vec<(&'static str, i64, WeaponSet)>; 2] {
+        [WeaponSet::First, WeaponSet::Second].map(|set| {
+            let skills = available_timed_skills(kind, character, set).into_iter();
+            let shown = skills.map(|skill| {
+                let name = names([skill.skill_id])[0];
+                (name, skill.level.with_items, skill.weapon_set)
+            });
+            shown.collect()
+        })
+    }
+
+    /// A weapon of the set II that gives warcries, like Call to Arms, to a Sorceress: they are there
+    /// with both sets, at the levels of the set II.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_the_other_weapon_set_gives_is_there_at_its_level() {
+        let warcries = [
+            (OTHER_SKILL, id("Battle Orders"), 6),
+            (OTHER_SKILL, id("Battle Command"), 4),
+        ];
+        let items = vec![
+            worn("ssd", RIGHT, &[]),
+            worn("ssd", SECOND_RIGHT, &warcries),
+        ];
+        let mut sorceress = character(SORCERESS, &[("Enchant", 2)], items);
+        sorceress.max_life = 100 * 256;
+        let second = WeaponSet::Second;
+        for kind in BOTH {
+            let [with_the_first, with_the_second] = with_each_set(kind, &sorceress);
+            let of = |set| {
+                [
+                    ("Enchant", 2, set),
+                    ("Battle Orders", 6, second),
+                    ("Battle Command", 4, second),
+                ]
+            };
+            assert_eq!(with_the_first, of(WeaponSet::First));
+            assert_eq!(with_the_second, of(second));
+            // Battle Orders at level 7 with Battle Command: 35 + 6 x 3 = 53 %
+            let with = values(kind, &sorceress, &["Battle Orders", "Battle Command"]);
+            let life = with.life.expect("a life");
+            let of_battle_orders = life.detail.last().expect("a part");
+            let source = Source::Skill {
+                skill_id: id("Battle Orders"),
+                level: 7,
+            };
+            assert_eq!(of_battle_orders.source, source);
+            assert_eq!(of_battle_orders.value, 53);
+        }
+    }
+
+    /// The level of a skill of the class is the highest of the two weapon sets. At the same level, it
+    /// is that of the set shown.
+    #[tag(unit)]
+    #[test]
+    fn the_weapon_set_of_the_highest_level_gives_the_level_of_a_skill() {
+        let more = |name, value| worn("ssd", RIGHT, &[(OTHER_SKILL, id(name), value)]);
+        let in_the_second = |item: Item| Item {
+            body_location: SECOND_RIGHT,
+            ..item
+        };
+        let points = [("Fade", 3), ("Venom", 3)];
+        let items = vec![more("Fade", 1), in_the_second(more("Venom", 2))];
+        let assassin = character(ASSASSIN, &points, items);
+        let (first, second) = (WeaponSet::First, WeaponSet::Second);
+        for kind in BOTH {
+            let of_both = vec![("Fade", 4, first), ("Venom", 5, second)];
+            assert_eq!(with_each_set(kind, &assassin), [of_both.clone(), of_both]);
+            // without any weapon, both sets give the same levels
+            let without = character(ASSASSIN, &points, Vec::new());
+            let of = |set| vec![("Fade", 3, set), ("Venom", 3, set)];
+            assert_eq!(with_each_set(kind, &without), [of(first), of(second)]);
+        }
+    }
+
+    /// What a formula reads of another skill comes from the weapon set that gives the skill: the
+    /// Werewolf of the set II, level 3, has the life of the Lycanthropy of this set, 1 point, 25 + 20 %,
+    /// not that of the set I, level 5.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_reads_the_others_in_the_weapon_set_that_gives_it() {
+        let items = vec![
+            worn("ssd", RIGHT, &[(OTHER_SKILL, id("Shape Shifting"), 4)]),
+            worn("ssd", SECOND_RIGHT, &[(OTHER_SKILL, id("Wearwolf"), 2)]),
+        ];
+        let mut druid = character(DRUID, &[("Wearwolf", 1), ("Shape Shifting", 1)], items);
+        druid.max_life = 1000 * 256;
+        for kind in BOTH {
+            let life = values(kind, &druid, &["Wearwolf"]).life.expect("a life");
+            assert_eq!(life.detail.last().expect("a part").value, 450);
+        }
+    }
+
+    /// The percents of the fire damage are those of the weapon set shown: Enchant, level 10, gives 8
+    /// + 1.5 x 7 + 7 = 25.5 of fire, without the 20 % of the other set.
+    #[tag(unit)]
+    #[test]
+    fn the_percents_of_a_damage_are_those_of_the_weapon_set_shown() {
+        let staff = worn("ssd", SECOND_RIGHT, &[(FIRE_SKILL_DAMAGE, 0, 20)]);
+        let sorceress = character(SORCERESS, &[("Enchant", 10)], vec![staff]);
+        for kind in BOTH {
+            let fire = |set| {
+                let with = character_with_skills(
+                    kind,
+                    &sorceress,
+                    set,
+                    &choice(&["Enchant"]),
+                    Language::En,
+                );
+                let damage = with.and_then(|with| with.damage);
+                bounds(damage.as_ref(), DamageKind::Fire)
+            };
+            assert_eq!(fire(WeaponSet::First), Some((25, 36, None)));
+            // 25.5 and 36.5 x 1.2
+            assert_eq!(fire(WeaponSet::Second), Some((30, 43, None)));
         }
     }
 
@@ -1190,6 +1380,41 @@ mod tests {
         assert_eq!(of("Maul", &["Wearbear"], None), of("Maul", &[], None));
         // a skill without a shape has what the active one gives
         assert_ne!(of("Attack", &["Wearbear"], None), of("Attack", &[], None));
+    }
+
+    /// A selected skill counts an active skill at its level, that of the other weapon set here: the
+    /// shape of Fury, even when the set shown does not give it, and Holy Shield for Smite.
+    #[tag(unit)]
+    #[test]
+    fn a_selected_skill_counts_an_active_one_at_the_level_of_its_weapon_set() {
+        let first = SkillOptions::default();
+        let staff = |name, levels| worn("ssd", SECOND_RIGHT, &[(OTHER_SKILL, id(name), levels)]);
+        let axe = || worn("hax", RIGHT, &[]);
+        // the staff gives the level 4 in the set II, the points give it in both sets
+        for (points, levels) in [(0, 4), (1, 3)] {
+            let of = |points, items| {
+                let points = [("Fury", 1), ("Wearwolf", points)];
+                let druid = character(DRUID, &points, items);
+                hits(&druid, "Fury", &["Wearwolf"], first)
+            };
+            assert_eq!(
+                of(points, vec![axe(), staff("Wearwolf", levels)]),
+                of(4, vec![axe()])
+            );
+        }
+        let of = |points, items| {
+            let points = [("Smite", 5), ("Holy Shield", points)];
+            let paladin = character(PALADIN, &points, items);
+            hits(&paladin, "Smite", &["Holy Shield"], first)
+        };
+        let shield = || worn("buc", LEFT, &[]);
+        for (points, levels) in [(0, 20), (1, 19)] {
+            assert_eq!(
+                of(points, vec![shield(), staff("Holy Shield", levels)]),
+                of(20, vec![shield()])
+            );
+        }
+        assert_ne!(of(1, vec![shield()]), of(20, vec![shield()]));
     }
 
     /// Neither Battle Command itself nor a skill of level 0 gets a level.

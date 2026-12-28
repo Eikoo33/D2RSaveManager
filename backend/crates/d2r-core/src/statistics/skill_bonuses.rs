@@ -66,7 +66,6 @@ impl SkillBonuses {
             kind,
             character,
             weapon_set,
-            levels: &levels,
             percent: &percent,
         };
         active.extend(caster.bonuses(choice));
@@ -98,7 +97,6 @@ impl SkillBonuses {
             kind,
             character,
             weapon_set,
-            levels: &levels_with(kind, character, weapon_set, choice),
             percent: &|_| 0,
         };
         active.extend(caster.bonuses_of_the_mercenary(choice));

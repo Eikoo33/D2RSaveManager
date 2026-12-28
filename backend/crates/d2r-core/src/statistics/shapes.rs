@@ -81,14 +81,14 @@ fn learned_shapes<'a>(
     })
 }
 
-/// The shape that the active skills `active` give, `None` without one.
-pub(super) fn active_shape(
+/// The shape that the active skills `active` give, with what it gives, `None` without one.
+fn active_shape<'a>(
     skills: &SkillsAndClasses,
-    active: &[(Source, StatTotals)],
-) -> Option<Shape> {
-    active.iter().find_map(|(source, _)| {
-        let effects = skills.skill_effects(skill_of(source)?)?;
-        Shape::of_state(&effects.aura_state)
+    active: &'a [(Source, StatTotals)],
+) -> Option<(Shape, &'a (Source, StatTotals))> {
+    active.iter().find_map(|bonus| {
+        let effects = skills.skill_effects(skill_of(&bonus.0)?)?;
+        Some((Shape::of_state(&effects.aura_state)?, bonus))
     })
 }
 
@@ -116,18 +116,27 @@ fn skill_of(source: &Source) -> Option<i32> {
 }
 
 /// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
-/// skill: that of the shape `chosen`, or of the first possible one when it is not possible.
-/// Nothing for a skill without a shape. `None` when the character has no skill that gives a shape
-/// of `states`.
+/// skill: that of the shape `chosen`, or that of the active skills `active`, or the first possible
+/// one. The active one counts as it is, at the level of the weapon set that gives it. Nothing for a
+/// skill without a shape. `None` when no skill gives a shape of `states`, neither an active one nor
+/// one of `levels`.
 pub(super) fn shape_bonuses(
     tables: &CodecTables,
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
+    active: &[(Source, StatTotals)],
     states: &[String],
     chosen: Option<Shape>,
 ) -> Option<Vec<(Source, StatTotals)>> {
     if states.is_empty() {
         return Some(Vec::new());
+    }
+    let active = active_shape(skills, active);
+    let active = active.filter(|(shape, _)| states.iter().any(|state| state == shape.state()));
+    if let Some((shape, bonus)) = active
+        && chosen.is_none_or(|chosen| chosen == shape)
+    {
+        return Some(vec![bonus.clone()]);
     }
     let possible = || learned_shapes(skills, levels, states);
     let (_, skill, effects) = possible()

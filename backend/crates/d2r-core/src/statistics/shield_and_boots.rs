@@ -9,7 +9,7 @@
 use d2r_save::character::Character;
 
 use super::attack::character_rating;
-use super::auras::AuraChoice;
+use super::auras::{AuraChoice, character_level};
 use super::damage::{Damage, DamageKind, Weapon, hands, held_weapons, weapon_damage};
 use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
@@ -73,12 +73,6 @@ pub(super) fn character_strike(
     let calculation = bonuses.skills.skill_screen(skill_id)?.damage?;
     let level = level_of(&bonuses.levels, skill_id)?;
     let numbers = &bonuses.skills.skill_effects(skill_id)?.numbers;
-    let is_shielded = holy_shield || {
-        let id = bonuses.skills.skill_named(HOLY_SHIELD)?.id;
-        let mut active = bonuses.active().iter();
-        active
-            .any(|(source, _)| matches!(source, Source::Skill { skill_id, .. } if *skill_id == id))
-    };
     let value = |formula: &str| evaluate(formula, numbers, level, &|_| None);
     let weapons = held_weapons(kind, character, weapon_set).into_iter();
     let weapons: Vec<usize> = weapons.flatten().map(|weapon| weapon.index).collect();
@@ -94,7 +88,7 @@ pub(super) fn character_strike(
         bonuses,
     };
     let hit = match calculation {
-        SMITE => match strike.smite(value(SMITE_PERCENT)?, is_shielded) {
+        SMITE => match strike.smite(value(SMITE_PERCENT)?, holy_shield) {
             None => return Some(SelectedSkill::OtherWeaponNeeded),
             Some(smite) => smite,
         },
@@ -121,21 +115,19 @@ struct Strike<'a> {
 }
 
 impl Strike<'_> {
-    /// The hit of Smite, that adds `percent` % to the damage, with Holy Shield when it
-    /// `is_shielded`; `None` without a shield that counts.
+    /// The hit of Smite, that adds `percent` % to the damage, with Holy Shield when the
+    /// option `holy_shield` is chosen or when it is active; `None` without a shield that counts.
     ///
     /// It has no damage with a weapon that gives a physical damage besides its enhanced damage:
     /// whether this damage counts is not known.
-    fn smite(self, percent: i64, is_shielded: bool) -> Option<SkillHit> {
+    fn smite(self, percent: i64, holy_shield: bool) -> Option<SkillHit> {
         let shield = self.striker(&hands(self.weapon_set))?;
         let items = character_totals(self.kind, self.character, self.weapon_set);
         let is_known = DAMAGES_OF_A_WEAPON.iter().all(|name| {
             let id = stat_id(self.bonuses.tables, name);
             items.get(id) == self.totals.total.get(id)
         });
-        let holy_shield = is_shielded
-            .then(|| holy_shield(&self.bonuses, &self.totals.total))
-            .flatten();
+        let holy_shield = holy_shield_damage(&self.bonuses, &self.totals.total, holy_shield);
         let damage = is_known.then(|| self.physical(&shield, percent, holy_shield));
         Some(SkillHit {
             index: Some(shield.hit.index),
@@ -238,10 +230,31 @@ struct Striker {
 }
 
 /// The damage that Holy Shield adds to that of the shield, for a character of skills `bonuses`
-/// that has it, whose items give `items`. It is a flat damage, that the percents raise like that of
-/// the items.
-fn holy_shield(bonuses: &SkillBonuses, items: &StatTotals) -> Option<(Source, StatTotals)> {
-    let (skill_id, level) = holy_shield_level(bonuses.skills, &bonuses.levels)?;
+/// whose items give `items`. It is a flat damage, that the percents raise like that of the items.
+/// An active Holy Shield counts at its own level, that of the weapon set that gives it. Without it,
+/// Holy Shield counts at the level of the set shown when it is `chosen`; `None` otherwise.
+fn holy_shield_damage(
+    bonuses: &SkillBonuses,
+    items: &StatTotals,
+    chosen: bool,
+) -> Option<(Source, StatTotals)> {
+    let skill_id = bonuses.skills.skill_named(HOLY_SHIELD)?.id;
+    let active = bonuses
+        .active()
+        .iter()
+        .find_map(|(source, _)| match source {
+            Source::Skill {
+                skill_id: active,
+                level,
+            } if *active == skill_id => Some(*level),
+            _ => None,
+        });
+    let shown = character_level(bonuses.skills, &bonuses.levels, HOLY_SHIELD)?;
+    let of_the_set_shown = Some(shown.with_items).filter(|&level| chosen && level > 0);
+    let level = FormulaLevel {
+        with_items: active.or(of_the_set_shown)?,
+        ..shown
+    };
     let damages = Caster::of(bonuses, items).own_damages(skill_id, level, false)?;
     let [min, max] = damages.first()?.steps.bounds();
     let id = |name: &str| stat_id(bonuses.tables, name);

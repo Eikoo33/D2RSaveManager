@@ -7,6 +7,7 @@ use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
+use d2r_core::statistics::timed_skills::available_timed_skills;
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
@@ -66,47 +67,61 @@ fn raised(value: Option<ValueWithSkills>) -> (i64, Vec<(i32, i64, i64)>) {
     (value, parts.collect())
 }
 
-/// Picsou, of defense 197 with his items: 80 % of Iron Skin, and 100 + 10 × 10 = 200 % of Shout at
-/// level 11.
+/// Picsou, of defense 197 with his items: 80 % of Iron Skin, and 100 + 12 × 10 = 220 % of Shout at
+/// level 13. The weapon set II gives this level, two more than the set I.
 #[tag(integration)]
 #[test]
 fn shout_raises_the_whole_defense() {
     let defense = values(&reference!("Picsou"), &["Shout"]).defense;
     assert_eq!(
         raised(defense),
-        (748, vec![(id("Iron Skin"), 6, 157), (id("Shout"), 11, 394)])
+        (788, vec![(id("Iron Skin"), 6, 158), (id("Shout"), 13, 433)])
     );
 }
 
-/// Picsou, of life 1471, of mana 84 and of stamina 468 in his save. Battle Orders at level 30 gives
-/// 35 + 29 × 3 = 122 % of these values and of the points of the items, not of what the vitality and
-/// the energy of the items give: 122 % of 1595, of 124 and of 508.
+/// Picsou, of life 1471, of mana 84 and of stamina 468 in his save. Battle Orders at level 32 gives
+/// 35 + 31 × 3 = 128 % of these values and of the points of the items, not of what the vitality and
+/// the energy of the items give: 128 % of 1595, of 124 and of 508.
 #[tag(integration)]
 #[test]
 fn battle_orders_raises_the_life_the_mana_and_the_stamina() {
     let values = values(&reference!("Picsou"), &["Battle Orders"]);
     let orders = id("Battle Orders");
-    assert_eq!(raised(values.life), (3612, vec![(orders, 30, 1945)]));
-    assert_eq!(raised(values.mana), (293, vec![(orders, 30, 151)]));
+    assert_eq!(raised(values.life), (3708, vec![(orders, 32, 2041)]));
+    assert_eq!(raised(values.mana), (300, vec![(orders, 32, 158)]));
     assert_eq!(
         raised(values.stamina),
         (
-            1679,
-            vec![(id("Increased Stamina"), 6, 533), (orders, 30, 620)]
+            1709,
+            vec![(id("Increased Stamina"), 6, 533), (orders, 32, 650)]
         )
     );
 }
 
-/// The mercenary of Picsou, of life 1480 and of defense 1521 with its items: 122 % and 200 %. It has
+/// The mercenary of Picsou, of life 1480 and of defense 1521 with its items: 128 % and 220 %. It has
 /// no mana nor stamina on its sheet.
 #[tag(integration)]
 #[test]
 fn shout_and_battle_orders_reach_the_mercenary() {
     let values = of_the_mercenary(&reference!("Picsou"), &["Shout", "Battle Orders"]);
     let (shout, orders) = (id("Shout"), id("Battle Orders"));
-    assert_eq!(raised(values.life), (3285, vec![(orders, 30, 1805)]));
-    assert_eq!(raised(values.defense), (4563, vec![(shout, 11, 3042)]));
+    assert_eq!(raised(values.life), (3374, vec![(orders, 32, 1894)]));
+    assert_eq!(raised(values.defense), (4867, vec![(shout, 13, 3346)]));
     assert_eq!((values.mana, values.stamina), (None, None));
+}
+
+/// The values of the set I shown read the levels of the set II, and the list says so.
+#[tag(integration)]
+#[test]
+fn the_list_names_the_weapon_set_that_gives_the_level() {
+    let skills = available_timed_skills(GameKind::Warlock, &reference!("Picsou"), WeaponSet::First);
+    let of = |name: &str| {
+        let mut skills = skills.iter();
+        let skill = skills.find(|skill| skill.skill_id == id(name));
+        skill.map(|skill| (skill.level.with_items, skill.weapon_set))
+    };
+    assert_eq!(of("Battle Orders"), Some((32, WeaponSet::Second)));
+    assert_eq!(of("Shout"), Some((13, WeaponSet::Second)));
 }
 
 /// Berserk and Concentrate act on their caster alone.
@@ -122,16 +137,16 @@ fn the_other_skills_do_not_reach_the_mercenary() {
 #[test]
 fn berserk_lowers_the_defense_to_zero() {
     let defense = values(&reference!("Picsou"), &["Berserk", "Concentrate"]).defense;
-    // Concentrate, level 6: 100 + 5 × 10 = 150 % of 197
+    // Concentrate, level 8: 100 + 7 × 10 = 170 % of 197
     let parts = vec![
-        (id("Iron Skin"), 6, 158),
-        (id("Concentrate"), 6, 295),
-        (id("Berserk"), 25, -650),
+        (id("Iron Skin"), 6, 157),
+        (id("Concentrate"), 8, 335),
+        (id("Berserk"), 27, -689),
     ];
     assert_eq!(raised(defense), (0, parts));
 }
 
-/// Battle Command gives a level to every other skill: Battle Orders at level 31, 125 %, and the
+/// Battle Command gives a level to every other skill: Battle Orders at level 33, 131 %, and the
 /// passive skills, Iron Skin at level 7. It does not raise itself.
 #[tag(integration)]
 #[test]
@@ -139,13 +154,13 @@ fn battle_command_raises_the_level_of_the_other_skills() {
     let picsou = reference!("Picsou");
     let names = ["Battle Orders", "Battle Command", "Shout"];
     let with = values(&picsou, &names);
-    assert_eq!(raised(with.life).1, [(id("Battle Orders"), 31, 1993)]);
-    // 90 % of Iron Skin, and 100 + 11 × 10 = 210 % of Shout
-    let parts = vec![(id("Iron Skin"), 7, 177), (id("Shout"), 12, 414)];
-    assert_eq!(raised(with.defense), (788, parts));
+    assert_eq!(raised(with.life).1, [(id("Battle Orders"), 33, 2089)]);
+    // 90 % of Iron Skin, and 100 + 13 × 10 = 230 % of Shout
+    let parts = vec![(id("Iron Skin"), 7, 177), (id("Shout"), 14, 453)];
+    assert_eq!(raised(with.defense), (827, parts));
     let life = of_the_mercenary(&picsou, &names).life;
-    // 125 % of 1480
-    assert_eq!(raised(life), (3330, vec![(id("Battle Orders"), 31, 1850)]));
+    // 131 % of 1480
+    assert_eq!(raised(life), (3418, vec![(id("Battle Orders"), 33, 1938)]));
 }
 
 /// The value of the line `stat` of the advanced statistics of `values`.
