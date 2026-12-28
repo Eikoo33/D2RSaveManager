@@ -1785,7 +1785,7 @@ The label of a `skill` line depends on its `origin` and on its `passiveAuraPoint
 
 `passiveAuraPoints` holds the points invested in the aura, without the items. The bonus depends on these points alone. So the label gives them, not the `level` of the line. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
-An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
+An aura can add elemental damage. Its line is then in the section of this damage. The component keeps the order of the API: the items and the set bonuses, the `percent` line, Fire Mastery or Lightning Mastery, the auras, then the rounding. Example of an aura: "Holy Fire (level 5, character)".
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 
