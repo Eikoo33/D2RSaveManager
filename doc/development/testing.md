@@ -235,17 +235,17 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5207, in 189 files | 100% | empty |
-| Rust backend | 4313 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Front end | 5213, in 190 files | 100% | empty |
+| Rust backend | 4334 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 619 | 2959 |
-| `component` | 2687 | — |
-| `integration` | 998 | 710 |
-| `golden` | — | 51 |
+| `unit` | 821 | 3536 |
+| `component` | 3114 | — |
+| `integration` | 1278 | 747 |
+| `golden` | — | 52 |
 | `measure` | — | 2 |
 
 These tables give the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
