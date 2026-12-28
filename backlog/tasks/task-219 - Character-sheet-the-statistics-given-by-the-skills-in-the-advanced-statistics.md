@@ -4,7 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T19:38:03Z'
+updated_date: '2026-12-28T19:55:47Z'
 labels:
   - backend
   - frontend
@@ -46,8 +46,9 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | List of the passive skills per weapon set, API, contract, golden files, rules | `06578ddf` | verify without mutants green, 3930 tests (unit 3135, integration 742, golden 53) | done |
 | 2 | 2 | frontend-developer | Group Passive skills in the Advanced statistics block | `b1f02212` | 4414 tests (unit 644, component 2756, integration 1014), coverage 100 %, build green | done |
-| 2 | 2b | rust-developer | One reader of the numbered columns of a table (Groma finding) | | | in progress |
-| 3 | 3 | rust-developer, then frontend-developer | One line for the critical strike and one for the pierce, skill and items together, with their detail | | | to do |
+| 2 | 2b | rust-developer | One reader of the numbered columns of a table (Groma finding) | `f4a03429` | verify without mutants green, 3931 tests (unit 3136, integration 742, golden 53); 10 mutants of the diff, 0 missed | done |
+| 3 | 3a | rust-developer | Grouped chances of critical strike and of pierce, by successive rolls: `stats.passiveChances`, contract, golden files, rules | | | in progress |
+| 3 | 3b | frontend-developer | The two lines with their detail in the group Passive skills | | | to do |
 | 4 | 4 | orchestrator, doc-reviewer | Documents, PDF, Groma, merge | | | in progress |
 <!-- SECTION:PLAN:END -->
 
@@ -84,4 +85,9 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | 2026-12-28 | The captures of these values are in TASK-233 | user |
 | 2026-12-28 | Groma: the three new files join existing components. The finding on the numbered columns is factored | user |
 | 2026-12-28 | TASK-206 is closed, this task covers it | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The API gives each roll with its raw chance, its part of the total and its sources (`stats.passiveChances`). The items' line leaves `advanced` for that weapon set only | orchestrator |
+| 2026-12-28 | The critical chance of a thrown weapon (Throwing Mastery) makes a line of its own: it does not count for a melee hit | orchestrator, to check in the game |
 <!-- SECTION:NOTES:END -->
