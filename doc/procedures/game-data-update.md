@@ -147,6 +147,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 
 - **Backend internal**:
   - `d2r-core` `skills_and_classes.rs` (reads `charstats.txt`, `skills.txt`, `skilldesc.txt`);
+  - `d2r-core` `missiles.rs` (reads `missiles.txt`, the damage of the missiles of the skills);
   - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
@@ -218,8 +219,8 @@ The Expansion and Reign of the Warlock each have their own game tables. In the g
 
 | Folder | Kind of game | What it holds |
 |---|---|---|
-| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/` | Reign of the Warlock | the 17 description tables |
-| `backend/crates/d2r-core/donnees/excel/expansion/` | Expansion | the same 17 tables |
+| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/` | Reign of the Warlock | the 18 description tables |
+| `backend/crates/d2r-core/donnees/excel/expansion/` | Expansion | the same 18 tables |
 | `backend/crates/d2r-save/donnees/codec/105/` | Reign of the Warlock | `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`. They read every save of version 104 and later, of both kinds. They also describe the items |
 | `backend/crates/d2r-save/donnees/codec/105-expansion/` | Expansion | the same five tables, for the description only |
 
@@ -235,7 +236,7 @@ What the code reads:
 - `itemtypes.txt` of the Expansion lacks `csch`. It leaves the column `Class` of `warl` and `grim` empty. No base of the Expansion has these types.
 - The kind of a character comes from its game version. The application describes a version that is no kind of game with Reign of the Warlock, the latest kind.
 - The kind of a shared stash comes from its file name (`Modern…` for Reign of the Warlock).
-- The table modules are `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries` and `SkillsAndClasses`. Each one loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind. `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
+- The table modules are `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles` and `SkillsAndClasses`. Each one loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind. `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
 - A row of Reign of the Warlock only is an unknown row in the Expansion. For example, the Expansion describes a unique of `*ID` 426 to 437 as an item of its quality, without its unique name. Nothing panics.
 - A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `CodecTables::knows`). The scan only keeps the cells of the item, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code. Check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
 - The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
@@ -259,7 +260,7 @@ What the code reads:
 | `every_table_has_the_columns_read_in_both_kinds_of_game` | the columns of [Where each table is read](#where-each-table-is-read) |
 | `the_patches_3_3_and_3_4_change_…`, `summon_tainted_and_sigil_death_are_fire_skills_…` | the values the patches 3.3 and 3.4 changed in Reign of the Warlock only (below) |
 
-- The keys are `*ID`, `index`, `code`, `Name`, `skill`, `Level` and `Id`.
+- The keys are `*ID`, `index`, `code`, `Name`, `skill`, `Level`, `Id` and `Missile`.
 - The other naming cells of a row are equal, or empty in the Expansion (content of Reign of the Warlock only).
 - `properties.txt` and `skilldesc.txt` are matched by their key, because their rows are not in the same order.
 
@@ -271,9 +272,11 @@ What the rows of the two sets do not share:
 | `skills.txt` | the last 2 rows: `*Id` 427, 428 (below) |
 | `skilldesc.txt` | 31 rows: the skills of the Warlock and `otownportal` |
 | `itemtypes.txt`, `misc.txt` | `csch`, `cs2` |
+| `missiles.txt` | the last 6 rows: `miasmaboltcloudmaker`, `heraldspawner`, `heraldmist`, `heraldbolt`, `heraldorb`, `colossal thunderstorm` |
 
 - In `skills.txt`, the Expansion keeps the rows 373 to 426 with their name but no `*Id`. These rows are the Warlock's skills and monster skills of Reign of the Warlock. `SkillsAndClasses::parse` leaves out a row without `*Id`. So these skills are unknown in the Expansion (test `a_row_without_an_identifier_is_an_unknown_skill`).
 - The prefix at row 707 is named `Tainted` in the Expansion and `TaintedAffix` in Reign of the Warlock. It is an affix of Reign of the Warlock only. The text of `Tainted` is in `monsters.json`. The text of `TaintedAffix` is in `item-nameaffixes.json`.
+- In `missiles.txt`, the Expansion keeps the names of most missiles of the Warlock's skills, with empty cells. Example: `ringoffire`. Such a missile is known in the Expansion, with a damage of 0.
 - `uniqueitems.txt` and `setitems.txt` of the Expansion have no `disableChronicle` column. The Chronicle came with Reign of the Warlock.
 - `properties.txt` of the Expansion is the whole game file, with its `Expansion` separator row. The one of Reign of the Warlock is converted from d2data, without it.
 
@@ -303,6 +306,7 @@ What differs between the two sets on the columns read:
 | `automagic` | the game's archives (3.4.95032) | the game file of D2ItemToolkit `data/d2r/excel/base/`, copied whole |
 | `experience`, `properties` | converted from d2data `json/` | the game file of D2ItemToolkit `data/d2r/excel/base/`, copied whole |
 | `hireling` | the game's archives (3.4.95032) | a copy of the file of Reign of the Warlock |
+| `missiles` | the game's archives (3.4.95032), `data/global/excel/missiles.txt` | the game's archives (3.4.95032), `data/global/excel/base/missiles.txt` |
 | `rareprefix`, `raresuffix`, `lowqualityitems` | D2ItemToolkit `data/d2r/excel/` | a copy of the file of Reign of the Warlock |
 | `gems` | converted from d2data `json/` | a copy of the file of Reign of the Warlock |
 | `charstats` | D2ItemToolkit `data/d2r/excel/`, with d2data `json/` applied | the file of Reign of the Warlock with d2data `json/base/` applied (below) |
@@ -317,7 +321,7 @@ What differs between the two sets on the columns read:
   | `reign-of-the-warlock/charstats.txt` | 150 |
 
 - The Warlock row exists in the file of the Expansion for two reasons. The file is a copy of the one of Reign of the Warlock. And d2data `json/base/charstats.json` has a Warlock row too. Keeping this row also keeps the rows of both files at the same positions. The application does not read `HealthPotionPercent`.
-- Both sets were checked against the raw game tables of build 3.4.95032: see [Comparing with d2data](#comparing-with-d2data).
+- Both sets, except `missiles.txt`, were checked against the raw game tables of build 3.4.95032: see [Comparing with d2data](#comparing-with-d2data).
 
 **After a patch**:
 
@@ -335,6 +339,7 @@ What differs between the two sets on the columns read:
    - The tests of `skill_effects.rs` show a new column, a new formula and a changed value.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
+6. When `missiles.txt` or `skilldesc.txt` changed, run the tests of `missiles.rs`. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
 
 ```mermaid
 flowchart TD
@@ -350,17 +355,17 @@ flowchart TD
 **[blizzhackers/d2data](https://github.com/blizzhackers/d2data)** (MIT, "Diablo 2 Resurrected 3.0 JSON Data", folder `json/`).
 
 - **What is taken from it**:
-  - for the 22 tables of Reign of the Warlock, the table below gives what d2data `json/<table>.json` does to each one. Its applied values bring a game file to patch 3.4 ([how](#applying-d2data-on-a-game-file)):
+  - for the tables of Reign of the Warlock, the table below gives what d2data `json/<table>.json` does to each one. Its applied values bring a game file to patch 3.4 ([how](#applying-d2data-on-a-game-file)):
 
     | Tables of Reign of the Warlock | d2data `json/` |
     |---|---|
     | `uniqueitems`, `setitems`, `sets`, `runes`, `skills`, `skilldesc`, `charstats`, `weapons` | applied on the game file; it changes cells |
     | `magicprefix`, `magicsuffix`, `itemstatcost`, `itemtypes`, `armor`, `misc` | applied on the game file; it changes no cell |
     | `gems`, `properties`, `experience` | the whole table converted from `json/gems.json`, `json/properties.json`, `json/experience.json` |
-    | `automagic`, `hireling` | not applied: taken from the game's archives |
+    | `automagic`, `hireling`, `missiles` | not applied: taken from the game's archives |
     | `rareprefix`, `raresuffix`, `lowqualityitems` | not applied: taken from D2ItemToolkit |
 
-    The comparison finds all 22 tables equal to d2data on every cell d2data gives. The only exception is the values d2data loses ([Comparing with d2data](#comparing-with-d2data));
+    The comparison covers these tables except `missiles`. It finds the 22 tables equal to d2data on every cell d2data gives. The only exception is the values d2data loses ([Comparing with d2data](#comparing-with-d2data));
   - the values of the Expansion (`json/base/<table>.json`), applied on `charstats.txt`, and checked on the five copies of the Expansion ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 - **Columns kept** (the embedded header):
 
@@ -407,7 +412,7 @@ flowchart TD
 | [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) | MIT | a GitHub repository that holds the game's Excel tables and strings (`data/d2r/strings/`): the source of most embedded tables. `data/d2r/excel/` holds Reign of the Warlock, `data/d2r/excel/base/` the Expansion |
 | [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) | MIT | decoding tables of older save versions |
 | [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | none | the raw game tables of build 3.4.95032, at commit `7871977d`. The root holds Reign of the Warlock, `base/` the Expansion. The repository has no licence. It serves to compare only: nothing embedded comes from it |
-| The game's own archives, extracted with [CascLib](https://github.com/ladislav-zezula/CascLib) | | `hireling.txt`, `automagic.txt` of Reign of the Warlock |
+| The game's own archives, extracted with [CascLib](https://github.com/ladislav-zezula/CascLib) | | `hireling.txt` and `automagic.txt` of Reign of the Warlock, `missiles.txt` of both kinds of game (build 3.4.95032) |
 
 What is taken from D2ItemToolkit:
 
@@ -519,6 +524,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `properties.txt` | `properties.rs` | `code`, `func1…7`, `stat1…7`, `val1…7` (`set1…7` kept, not used) | `code` | converted from d2data, 29 columns |
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
+| `missiles.txt` | `missiles.rs` | `Missile`, `Range`, `Skill`, `HitShift`, `SrcDamage`, `MinDamage`, `MinLevDam1…5`, `MaxDamage`, `MaxLevDam1…5`, `EType`, `EMin`, `MinELev1…5`, `EMax`, `MaxELev1…5`, `EDmgSymPerCalc`, `ELen`, `ELevLen1…3` | `Missile`, in any case | whole file, from the game's archives |
 | `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
@@ -536,6 +542,7 @@ What the readers do:
 | `properties.rs` | the stats each property code gives |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
+| `missiles.rs` | the missiles that the skills launch, and their damage by level |
 | `skills_and_classes.rs` | skills and character classes |
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `string_table.rs` | the game texts in English and French, by key |
@@ -567,6 +574,10 @@ What the columns are:
 | `weaponMod…`, `helmMod…`, `shieldMod…` | `gems.txt` | the three properties of the rune or gem in a weapon, a helm or body armour, a shield: code, parameter, minimum, maximum |
 | `code`, `func1…7`, `stat1…7`, `val1…7` | `properties.txt` | property code, and for each of its stats: function, stat name, value (`set1…7` kept, not used) |
 | `Level`, `MaxLvl`, `Amazon` | `experience.txt` | the row of a level, the row of the highest level, the experience (the same for every class, so only `Amazon` is read) |
+| `Missile` | `missiles.txt` | name of the missile. The columns `descmissile1` to `descmissile3` of `skilldesc.txt` point to it |
+| `Range` | `missiles.txt` | formula of the range of the missile. The table puts some of them between double quotes |
+| `Skill` | `missiles.txt` | the skill that gives the damage of the missile |
+| `HitShift`, `SrcDamage`, `MinDamage`…, `MaxDamage`…, `EType`, `EMin`…, `EMax`…, `EDmgSymPerCalc`, `ELen`… | `missiles.txt` | the damage of the missile: see [Damage of a missile](../functional/business-rules.md#damage-of-a-missile) |
 | `id`, `Key`, `enUS`, `frFR` | `strings/*.json` | identifier of the text in the game, its key, the English and French texts |
 
 ### Format of the `.txt` files

@@ -68,7 +68,7 @@ const BRACKETS: [(i64, i64); 5] = [(1, 8), (8, 16), (16, 22), (22, 28), (28, i64
 
 impl DamageByLevel {
     /// The damage at `level`, the one of level 1 below it.
-    fn at(&self, level: i64) -> Option<i64> {
+    pub(crate) fn at(&self, level: i64) -> Option<i64> {
         BRACKETS
             .iter()
             .zip(self.steps)

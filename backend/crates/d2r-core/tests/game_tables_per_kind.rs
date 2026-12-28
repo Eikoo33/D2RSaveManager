@@ -136,8 +136,33 @@ fn hireling_columns() -> Vec<String> {
     columns
 }
 
-/// The 17 tables of `donnees/excel/`, with the columns their readers use.
-fn tables() -> [Table; 17] {
+/// The columns of `missiles.txt` the missiles are read from.
+fn missile_columns() -> Vec<String> {
+    let mut columns: Vec<String> = [
+        "Missile",
+        "Range",
+        "Skill",
+        "HitShift",
+        "SrcDamage",
+        "MinDamage",
+        "MaxDamage",
+        "EType",
+        "EMin",
+        "EMax",
+        "EDmgSymPerCalc",
+        "ELen",
+    ]
+    .map(String::from)
+    .into();
+    for step in ["MinLevDam", "MaxLevDam", "MinELev", "MaxELev"] {
+        columns.extend((1..=5).map(|n| format!("{step}{n}")));
+    }
+    columns.extend((1..=3).map(|n| format!("ELevLen{n}")));
+    columns
+}
+
+/// The 18 tables of `donnees/excel/`, with the columns their readers use.
+fn tables() -> [Table; 18] {
     let runes = [
         "Name", "complete", "Rune1", "Rune2", "Rune3", "Rune4", "Rune5", "Rune6",
     ];
@@ -178,6 +203,7 @@ fn tables() -> [Table; 17] {
         table!("experience", read: ["Level", "Amazon"], identity: &["Level"], by_key: false),
         table!("hireling", read: hireling_columns(),
             identity: &["Id", "Version", "Class", "Level"], by_key: false),
+        table!("missiles", read: missile_columns(), identity: &["Missile"], by_key: false),
     ]
 }
 

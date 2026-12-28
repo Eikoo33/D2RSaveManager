@@ -108,7 +108,7 @@ fn damage(table: &TxtTable, row: usize, column: &str) -> DamageByLevel {
 }
 
 /// The formula of the column `column`, without the double quotes the table may put around it.
-fn formula(table: &TxtTable, row: usize, column: &str) -> String {
+pub(crate) fn formula(table: &TxtTable, row: usize, column: &str) -> String {
     table.get(row, column).trim_matches('"').to_owned()
 }
 

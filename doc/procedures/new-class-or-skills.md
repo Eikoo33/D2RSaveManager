@@ -74,6 +74,14 @@ The columns of the game tables read for a class:
 | `skilldesc.txt` | `SkillPage` | the tree of the skill, 1 to 3 |
 | `skilldesc.txt` | `SkillRow`, `SkillColumn` | its row and column in the tree |
 | `skilldesc.txt` | `str name` | the key of its name |
+| `skilldesc.txt` | `descmissile1`–`3` | the names of the missiles that the description of the skill uses. Only a test reads them |
+| `missiles.txt` | `Missile` | the name of the missile |
+| `missiles.txt` | `HitShift`, `MinDamage`, `MinLevDam1`–`5`, `MaxDamage`, `MaxLevDam1`–`5` | its physical damage by level |
+| `missiles.txt` | `HitShift`, `EType`, `EMin`, `MinELev1`–`5`, `EMax`, `MaxELev1`–`5`, `EDmgSymPerCalc` | its elemental damage by level, its element, its synergy |
+| `missiles.txt` | `ELen`, `ELevLen1`–`3` | the length of its elemental damage by level |
+| `missiles.txt` | `Range` | the formula of its range |
+| `missiles.txt` | `SrcDamage` | the share of the damage of the weapon it adds |
+| `missiles.txt` | `Skill` | the skill that gives its damage |
 | `charstats.txt` | `StrAllSkills` | the key of the "+n to <class> Skill Levels" modifier |
 | `charstats.txt` | `StrSkillTab1`–`3` | the keys of the "+n to <tab> Skills" modifiers |
 | `charstats.txt` | `StrClassOnly` | the key of the "(<class> Only)" suffix |
@@ -109,6 +117,7 @@ The item statistics of a class:
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
 | What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
+| Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile`, the columns of the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
@@ -156,6 +165,7 @@ What the files of `d2r-core` do:
 | `src/skills_and_classes.rs` | class codes, class and tree names, skills of each class |
 | `src/skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `src/skill_formulas.rs` | the value of a formula for a level of the skill |
+| `src/missiles.rs` | the missiles of the skills, and their damage by level |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
@@ -296,7 +306,7 @@ flowchart LR
 ### 1. Get the data and a save
 
 1. **Get the tables.** From the sources of [game-data-update.md](game-data-update.md#sources-of-the-game-tables), get for the game version of the patch:
-   - `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`;
+   - `skills.txt`, `skilldesc.txt`, `missiles.txt`, `charstats.txt`, `properties.txt`;
    - `hireling.txt`, if mercenaries changed;
    - `itemtypes.txt` and `itemstatcost.txt` of the codec;
    - the strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`.
@@ -323,7 +333,7 @@ Files to replace:
 
 | Folder | Files | Note |
 |---|---|---|
-| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
+| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `missiles.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
 | `backend/crates/d2r-core/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
 | `backend/crates/d2r-save/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
 
@@ -344,6 +354,16 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 | `the_values_of_skills_of_the_game_at_some_levels`, and the tests of Fanaticism, Thorns, Holy Fire, Holy Freeze and Holy Shock | the parameters, the attack rating or the damage of a skill changed | check the new values by hand from the table |
 
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
+
+**The missiles of the skills.** The tests of `missiles.rs` read `missiles.txt` and `skilldesc.txt`:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `every_missile_of_the_description_of_a_skill_is_a_missile_of_the_same_kind_of_game` | a description names a missile that `missiles.txt` does not have, or the number of the names changed | take both tables from the same version of the game. Then set the number of names |
+| `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`, the synergy of its physical damage | read this column in `Missile::read`, and add it to the physical damage |
+| the tests of the damage and of the length | the values of a missile changed | check the new values by hand from the table |
+
+Then update [Damage of a missile](../functional/business-rules.md#damage-of-a-missile).
 
 **The passive skills of the statistics.** The code counts every passive skill that asks for no weapon in the values with the skills. No list in the code names these skills. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
 
@@ -682,10 +702,11 @@ Languages of the names:
 
 ## Checklist
 
-- [ ] Tables replaced and differences reported: `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`, `hireling.txt`, codec `itemtypes.txt` / `itemstatcost.txt`, strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`
+- [ ] Tables replaced and differences reported: `skills.txt`, `skilldesc.txt`, `missiles.txt`, `charstats.txt`, `properties.txt`, `hireling.txt`, codec `itemtypes.txt` / `itemstatcost.txt`, strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`
 - [ ] `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS` appended (sizes changed), tree order checked against `StrSkillTab*`
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
 - [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
+- [ ] Missiles of the skills: the tests of `missiles.rs` are green
 - [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
 - [ ] Auras: the tests of `statistics/auras.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
