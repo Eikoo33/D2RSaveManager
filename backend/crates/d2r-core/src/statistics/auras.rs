@@ -54,7 +54,7 @@ const SHEET_STATS: [&str; 20] = [
 const ALLIES: u32 = 0x1_0000;
 
 /// A skill without a point nor a level.
-const NO_LEVEL: FormulaLevel = FormulaLevel {
+pub(super) const NO_LEVEL: FormulaLevel = FormulaLevel {
     base: 0,
     with_items: 0,
 };

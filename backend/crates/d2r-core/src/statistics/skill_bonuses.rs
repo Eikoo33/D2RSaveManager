@@ -15,8 +15,8 @@ use crate::skills_and_classes::SkillsAndClasses;
 
 /// The bonuses of the skills of a character with its items of a weapon set.
 pub(super) struct SkillBonuses {
-    tables: &'static CodecTables,
-    skills: &'static SkillsAndClasses,
+    pub(super) tables: &'static CodecTables,
+    pub(super) skills: &'static SkillsAndClasses,
     /// The levels of its skills.
     pub(super) levels: CharacterSkills,
     /// What its passive skills that ask for no weapon give, then its auras that are not active.

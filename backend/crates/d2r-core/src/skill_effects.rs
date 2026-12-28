@@ -41,6 +41,8 @@ pub struct SkillEffects {
     pub aura_filter: u32,
     /// The statistics its aura gives (`aurastat1` to `aurastat6`), in the order of the columns.
     pub aura_stats: Vec<StatFormula>,
+    /// The length of its elemental damage (`ELen`, `ELevLen1` to `ELevLen3`), in frames.
+    pub element_length: DamageByLevel,
 }
 
 /// A statistic that a skill gives, with the formula of its value.
@@ -86,6 +88,8 @@ impl SkillEffects {
             aura_state: table.get(row, "aurastate").to_owned(),
             aura_filter: table.get_number(row, "aurafilter"),
             aura_stats: stats(table, row, "aurastat", "aurastatcalc", AURA_STAT_COUNT),
+            // the third column counts from level 17 on, like the last three of a damage
+            element_length: by_level(table, row, "ELen", "ELevLen", [1, 2, 3, 3, 3]),
         }
     }
 }
@@ -103,12 +107,23 @@ impl StatFormula {
     }
 }
 
-/// The damage of the column `column` and of the columns of its levels, `<levels>1` to
-/// `<levels>5`.
-pub(crate) fn damage(table: &TxtTable, row: usize, column: &str, levels: &str) -> DamageByLevel {
+/// The damage of the column `first` and of the columns of its levels, `<step>1` to `<step>5`.
+pub(crate) fn damage(table: &TxtTable, row: usize, first: &str, step: &str) -> DamageByLevel {
+    by_level(table, row, first, step, [1, 2, 3, 4, 5])
+}
+
+/// The value of the column `first`, and what each level adds in each bracket of levels: the
+/// column `step` of the numbers `columns`.
+pub(crate) fn by_level(
+    table: &TxtTable,
+    row: usize,
+    first: &str,
+    step: &str,
+    columns: [u8; 5],
+) -> DamageByLevel {
     DamageByLevel {
-        first: table.get_number(row, column),
-        steps: [1, 2, 3, 4, 5].map(|bracket| table.get_number(row, &format!("{levels}{bracket}"))),
+        first: table.get_number(row, first),
+        steps: columns.map(|number| table.get_number(row, &format!("{step}{number}"))),
     }
 }
 
@@ -202,6 +217,19 @@ mod tests {
                 "skill('Blessed Aim'.blvl) * par8"
             )]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_length_of_the_elemental_damage_of_a_skill_is_read() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            // the third length of the table counts from level 17 on
+            let length = DamageByLevel {
+                first: 100,
+                steps: [0, 25, 50, 50, 50],
+            };
+            assert_eq!(effects(kind, "Shiver Armor").element_length, length);
+        }
     }
 
     #[tag(unit)]
@@ -434,6 +462,9 @@ mod tests {
             assert_eq!(count("aurastatcalc"), AURA_STAT_COUNT);
             assert_eq!(count("EMinLev"), DamageByLevel::default().steps.len());
             assert_eq!(count("EMaxLev"), DamageByLevel::default().steps.len());
+            assert_eq!(count("MinLevDam"), DamageByLevel::default().steps.len());
+            assert_eq!(count("MaxLevDam"), DamageByLevel::default().steps.len());
+            assert_eq!(count("ELevLen"), 3);
         }
     }
 

@@ -29,6 +29,7 @@ mod passives;
 pub mod selected_skill;
 mod skill_bonuses;
 pub mod skills;
+mod spell_damage;
 pub mod two_weapons;
 pub mod with_skills;
 
@@ -178,6 +179,14 @@ pub enum Source {
         /// Its level with the items.
         level: i64,
         /// The points invested in it, the only ones that the bonus depends on.
+        points: i64,
+    },
+    /// What the points invested in another skill add to the damage of a selected skill
+    /// ([`spell_damage`]).
+    Synergy {
+        /// Identifier of the other skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// The points invested in it, the only ones that count.
         points: i64,
     },
     /// An aura that acts on the character ([`auras`]).

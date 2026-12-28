@@ -148,7 +148,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 - **Backend internal**:
   - `d2r-core` `skills_and_classes.rs` (reads `charstats.txt`, `skills.txt`, `skilldesc.txt`);
   - `d2r-core` `missiles.rs` (reads `missiles.txt`, the damage of the missiles of the skills);
-  - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
+  - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the damages and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - `d2r-core` `skill_screen.rs` (reads the columns of `skilldesc.txt` that tell how the game shows a skill);
   - `d2r-core` `skill_use.rs` (reads the columns of `skills.txt` that tell how a skill uses the weapons);
   - description functions 13, 14, 27 (they show class names);
@@ -339,6 +339,7 @@ What differs between the two sets on the columns read:
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
    - The tests of `skill_effects.rs` and `skill_screen.rs` show a new column, a new formula and a changed value.
+   - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs` show a changed damage. Run them too when `skilldesc.txt` changed.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 6. When `missiles.txt` or `skilldesc.txt` changed, run the tests of `missiles.rs`. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
@@ -546,7 +547,7 @@ What the readers do:
 | `mercenaries.rs` | the mercenaries |
 | `missiles.rs` | the missiles that the skills launch, and their damage by level |
 | `skills_and_classes.rs` | skills and character classes |
-| `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
+| `skill_effects.rs` | the parameters of a skill, its attack rating, its damages, and the statistics it gives with their formulas |
 | `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations and the formulas of its damage |
 | `skill_use.rs` | how a skill uses the weapons: the hand, the types of weapon, the shape, its own damage |
 | `string_table.rs` | the game texts in English and French, by key |

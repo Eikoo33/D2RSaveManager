@@ -11,6 +11,8 @@ use d2r_test_tag::tag;
 
 /// Identifiers of skills (`skills.txt`).
 const ATTACK: i32 = 0;
+const MAGIC_ARROW: i32 = 6;
+const COLD_ARROW: i32 = 11;
 const STRAFE: i32 = 26;
 const ZEAL: i32 = 106;
 const BERSERK: i32 = 152;
@@ -144,6 +146,29 @@ fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() 
         screen(&hits(&valhara, First, &choice, STRAFE)),
         [(Some(12939), 1999, 13742)]
     );
+}
+
+/// Magic Arrow and Cold Arrow of Valhara, 1 point each. Her plain attack has 919–6302 with the
+/// weapon set I and 296–1233 with the weapon set II:
+///
+/// - weapon set I, level 10: 10 + 9 × 9 = 91 % of attack rating, 2657 × (205 + 91) / 100 = 7864.
+///   Magic Arrow adds 10 of physical damage. Cold Arrow adds 6 + 7 × 4 + 2 × 5 = 44 and 46 half
+///   points of cold: 22–23.
+/// - weapon set II, level 7: 64 %, 2707 × (205 + 64) / 100 = 7281. Magic Arrow adds 7, and Cold
+///   Arrow 6 + 6 × 4 = 30 and 32 half points: 15–16.
+#[tag(integration)]
+#[test]
+fn the_arrows_of_the_reference_amazon_add_their_own_damage_to_her_plain_attack() {
+    let valhara = reference!("Valhara");
+    let [(_, min, max)] = alone(&valhara, Second, ATTACK)[..] else {
+        panic!("one weapon");
+    };
+    assert_eq!((min, max), (296, 1233));
+    let arrow = |weapon_set, skill_id| alone(&valhara, weapon_set, skill_id);
+    assert_eq!(arrow(First, MAGIC_ARROW), [(Some(7864), 929, 6312)]);
+    assert_eq!(arrow(First, COLD_ARROW), [(Some(7864), 941, 6325)]);
+    assert_eq!(arrow(Second, MAGIC_ARROW), [(Some(7281), 303, 1240)]);
+    assert_eq!(arrow(Second, COLD_ARROW), [(Some(7281), 311, 1249)]);
 }
 
 /// Zeal of Qarom, 20 points, with 3 points in Sacrifice. His strength of 159 gives 159 % to his

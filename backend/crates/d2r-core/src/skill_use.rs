@@ -50,7 +50,8 @@ pub struct WeaponTypes {
     pub refused: Vec<String>,
 }
 
-/// The physical damage that a skill deals by itself, in whole points.
+/// The physical damage that a skill deals by itself, in the unit of
+/// [`ElementalDamage::hit_shift`](crate::skill_formulas::ElementalDamage::hit_shift).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct OwnDamage {
     /// The minimum (`MinDam`, `MinLevDam1` to `MinLevDam5`).

@@ -17,8 +17,8 @@ use crate::placement::attributes::{
     character_detailed_totals, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
 
-/// The kind of a damage.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The kind of a damage, in the order of the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DamageKind {
     /// Physical damage.
     Physical,
@@ -30,6 +30,8 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
+    /// Magic damage, of a skill only ([`selected_skill`](super::selected_skill)).
+    Magic,
 }
 
 /// A part of a damage: what `source` gives to its minimum and its maximum.
@@ -575,12 +577,12 @@ fn enhanced_of_the_wearer(percent: i64, flat: i64) -> i64 {
 }
 
 /// `value` raised by `percent` %, rounded down.
-fn enhance(value: i64, percent: i64) -> i64 {
+pub(super) fn enhance(value: i64, percent: i64) -> i64 {
     (value * (100 + percent)).div_euclid(100)
 }
 
 /// The sums of the minimum and of the maximum parts of `lines`.
-fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
+pub(super) fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
     lines
         .iter()
         .fold((0, 0), |(min, max), (_, part_min, part_max)| {
@@ -589,7 +591,7 @@ fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
 }
 
 /// The parts `lines`, those at 0 on both bounds left out.
-fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
+pub(super) fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
     lines
         .into_iter()
         .filter(|&(_, min, max)| min != 0 || max != 0)
@@ -655,7 +657,7 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
 }
 
 /// Frames of the game in a second.
-const FRAMES_PER_SECOND: i64 = 25;
+pub(super) const FRAMES_PER_SECOND: i64 = 25;
 
 /// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
 fn hands(weapon_set: WeaponSet) -> [u8; 2] {
