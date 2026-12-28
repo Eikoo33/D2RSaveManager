@@ -4,8 +4,11 @@
 use d2r_save::character::Character;
 
 use super::Source;
-use super::auras::{AuraChoice, aura_bonuses, available_auras, permanent_bonuses};
+use super::auras::{
+    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
+};
 use super::damage::Weapon;
+use super::mercenary_skills::mercenary_skills;
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::{CharacterSkills, character_skills};
 use crate::codec_tables::CodecTables;
@@ -25,6 +28,8 @@ pub(super) struct SkillBonuses {
     passives: Vec<(Source, StatTotals)>,
     /// What the auras switched on give.
     auras: Vec<(Source, StatTotals)>,
+    /// Whether they are those of a mercenary.
+    pub(super) of_a_mercenary: bool,
 }
 
 /// The bonuses that count when a character hits with a weapon.
@@ -58,6 +63,32 @@ impl SkillBonuses {
             levels,
             passives,
             auras,
+            of_a_mercenary: false,
+        }
+    }
+
+    /// The bonuses of the skills of the mercenary of `character` for its hits and its spells: the
+    /// auras of `choice` that act on it, those of the character with its items of `weapon_set`.
+    ///
+    /// Its skills are not among those of a class: it has no point in them, so they are no synergy.
+    pub(super) fn of_the_mercenary(
+        kind: GameKind,
+        character: &Character,
+        weapon_set: WeaponSet,
+        choice: &AuraChoice,
+    ) -> SkillBonuses {
+        let available = available_mercenary_auras(kind, character, weapon_set);
+        SkillBonuses {
+            tables: CodecTables::game(kind),
+            skills: SkillsAndClasses::game(kind),
+            missiles: Missiles::game(kind),
+            levels: CharacterSkills {
+                items: mercenary_skills(kind, character),
+                ..CharacterSkills::default()
+            },
+            passives: Vec::new(),
+            auras: aura_bonuses(&available, choice, weapon_set),
+            of_a_mercenary: true,
         }
     }
 

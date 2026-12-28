@@ -889,6 +889,17 @@ The interface is a web application, served on the user's machine by the backend,
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
   - **Limit**: the interface does not offer these choices yet, nor shows the values of the two skills. The aura of the right button already counts in the statistics.
   - **Rules**: [Skills of the two buttons](business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](business-rules.md#values-of-a-selected-skill).
+- <a id="rg-pers-09"></a>**RG-PERS-09** Skills of the mercenary. The application gives the values of the skills of a mercenary, whose type and experience are known.
+  - **List**: all the skills of its type, with their levels. The items that it wears raise these levels.
+  - **Attack skill**: one skill at a time has its values. Without a choice, it is the first one that deals damage. The weapon and the items do not change this choice. A rogue without a bow shows its first arrow skill, which needs another weapon. When no skill deals damage, it is its first skill.
+  - **Choice**: another skill of the mercenary can be asked for. A skill that it does not have is ignored. The save holds no choice for a mercenary.
+  - **Aura**: it is always active, so there is nothing to choose. The application gives the damage that Holy Freeze deals around the mercenary. The other auras have no damage. The choice that [counts this aura or not](#rg-pers-03) in the statistics does not change this damage.
+  - **Values**: they are those of a skill of a character ([`RG-PERS-08`](#rg-pers-08)). They start from the attack rating and from the damage of the mercenary. The auras that act on it count.
+  - **Weapon sets**: the mercenary has one set of weapons. Its values can still differ with the weapon set of the character, because the auras of the character differ.
+  - **Limit**: an item of the mercenary can raise the damage of an element, such as "+x% to Fire Skill Damage". A skill of this element then has no damage.
+  - **Limit**: the interface does not show these values yet.
+  - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
+  - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
 
     | Mastery | Value with the skills |
     |---|---|

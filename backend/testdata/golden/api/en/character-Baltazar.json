@@ -4328,7 +4328,262 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Jab",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 114,
+              "name": "Holy Freeze",
+              "icon": "holyfreeze",
+              "element": "cold",
+              "base": 16,
+              "level": 16,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 7182,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2332
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4850
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 421,
+                        "max": 478,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 60,
+                            "max": 68
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 124,
+                            "max": 140
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "own",
+                            "min": 207,
+                            "max": 234
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 30,
+                            "max": 34
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 125,
+                        "max": 130,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "skill",
+                            "name": "Holy Freeze",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 125,
+                            "max": 130
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 7182,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2332
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4850
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 214,
+                        "max": 243,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 60,
+                            "max": 68
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 124,
+                            "max": 140
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 30,
+                            "max": 34
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 125,
+                        "max": 130,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "skill",
+                            "name": "Holy Freeze",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 125,
+                            "max": 130
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 114,
+            "values": {
+              "kind": "spell",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [
+                {
+                  "kind": "cold",
+                  "min": 25,
+                  "max": 52,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Holy Freeze",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 16,
+                      "min": 25,
+                      "max": 52
+                    }
+                  ]
+                }
+              ],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Ilzan",

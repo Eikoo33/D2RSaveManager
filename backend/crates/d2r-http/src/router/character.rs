@@ -37,6 +37,9 @@ pub(super) struct CharacterParams {
     /// Whether Holy Shield is active; it is not without it.
     #[serde(default, deserialize_with = "boolean")]
     holy_shield: Option<bool>,
+    /// Attack skill of the mercenary; its default one without it.
+    #[serde(default, deserialize_with = "number")]
+    mercenary_skill: Option<i32>,
 }
 
 /// The sheet of a character that a request asks for.
@@ -73,6 +76,7 @@ impl CharacterParams {
                     shape,
                     holy_shield: self.holy_shield.unwrap_or(false),
                 },
+                mercenary_skill: self.mercenary_skill,
             },
         })
     }

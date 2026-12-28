@@ -311,6 +311,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/DruidShape'
         - $ref: '#/components/parameters/HolyShield'
+        - $ref: '#/components/parameters/MercenarySkill'
       responses:
         '200':
           description: Detail of the character
@@ -519,6 +520,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/DruidShape'
         - $ref: '#/components/parameters/HolyShield'
+        - $ref: '#/components/parameters/MercenarySkill'
       responses:
         '200':
           description: Detail of the character
@@ -1736,6 +1738,15 @@ components:
         whether Holy Shield is active: its damage then counts for Smite (`SkillButton.holyShield`).
         Neither `true` nor `false`: 400 `BAD_REQUEST`
       schema: { type: boolean, default: false }
+    MercenarySkill:
+      name: mercenarySkill
+      in: query
+      required: false
+      description: |
+        attack skill of the mercenary (`MercenarySkill.id`). Absent or empty: the default skill
+        (`MercenaryAttack.defaultSkillId`). A skill that the mercenary does not have, or its aura, is
+        ignored. Not an integer: 400 `BAD_REQUEST`
+      schema: { type: integer, format: int32 }
     BackupDay:
       name: day
       in: path
@@ -2811,7 +2822,7 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills]
+      required: [level, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills, skills]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
@@ -2843,6 +2854,58 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/MercenaryWeaponStats' }
+        skills: { $ref: '#/components/schemas/MercenarySkills', description: 'its skills, the values of its attack skill and those of its aura; the parameter mercenarySkill changes the attack skill' }
+    MercenarySkills:
+      description: 'the skills of a mercenary (hireling.txt, Skill1 to Skill6) and the values of those that are shown'
+      type: object
+      additionalProperties: false
+      required: [usable, attack, aura]
+      properties:
+        usable:
+          description: 'its skills, in the order of hireling.txt; those without a value are there, such as Inner Sight'
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/MercenarySkill' }
+        attack: { $ref: '#/components/schemas/MercenaryAttack' }
+        aura:
+          description: 'its aura, always active; null without one: only the mercenaries of act 2 have one'
+          oneOf:
+            - $ref: '#/components/schemas/MercenaryAuraSkill'
+            - type: 'null'
+    MercenarySkill:
+      description: 'a skill of a mercenary'
+      type: object
+      additionalProperties: false
+      required: [id, name, icon, element, base, level, aura]
+      properties:
+        id: { type: integer, format: int32, minimum: 0, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language' }
+        icon: { type: string, description: 'key of its icon (see SkillCell.icon)' }
+        element: { $ref: '#/components/schemas/SkillElement' }
+        base: { type: integer, format: int64, minimum: 0, description: 'its level at the level of the mercenary, without the items' }
+        level: { type: integer, format: int64, minimum: 0, description: 'its level with the items that the mercenary wears' }
+        aura: { type: boolean, description: 'whether it is its aura, which is not an attack skill' }
+    MercenaryAttack:
+      description: 'the attack skill of a mercenary, and its values; the save holds no choice for a mercenary'
+      type: object
+      additionalProperties: false
+      required: [skillId, defaultSkillId, values]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill, among those of MercenarySkills.usable that are not an aura' }
+        defaultSkillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill without the parameter mercenarySkill: the first attack skill of usable that deals damage, even when its kind is otherWeapon or none, otherwise the first one' }
+        values:
+          description: 'the values of the skill, one element per weapon set of the character (I, then II), parallel to withSkills: the auras that act on the mercenary can differ'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/SkillValues' }
+    MercenaryAuraSkill:
+      description: 'the aura of a mercenary, and the damage that it deals around the mercenary'
+      type: object
+      additionalProperties: false
+      required: [skillId, values]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: 'id of the aura, among those of MercenarySkills.usable' }
+        values: { $ref: '#/components/schemas/SkillValues', description: 'spell for Holy Freeze, none for the other auras; it does not depend on the auras that count' }
     AdvancedStatLines:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }

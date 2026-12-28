@@ -54,7 +54,12 @@ pub struct MercenaryDef {
     /// Name (`skill` of `skills.txt`) of the skill that sets its variant apart (`Skill2`),
     /// empty if none.
     pub variant_skill: String,
+    /// Names of its skills (`Skill1` to `Skill6`), empty where it has none.
+    pub skills: [String; SKILLS],
 }
+
+/// The number of skills that a row of `hireling.txt` can give.
+pub(crate) const SKILLS: usize = 6;
 
 impl MercenaryDef {
     /// Key of the name number `number` (`Character.mercenary_name`) in the strings of the
@@ -109,9 +114,9 @@ struct LevelStep {
     /// Resistances at the level of the row (`ResistFire`, `ResistCold`, `ResistLightning`,
     /// `ResistPoison`) and gained per level, in quarters (`ResistFire/Lvl`...).
     resistances: Elements<(u32, u32)>,
-    /// Level of the variant skill at the level of the row (`Level2`) and gained per level, in
-    /// thirty-seconds (`LvlPerLvl2`).
-    variant_skill_level: (u32, u32),
+    /// Level of each skill at the level of the row (`Level1`...) and gained per level, in
+    /// thirty-seconds (`LvlPerLvl1`...).
+    skill_levels: [(u32, u32); SKILLS],
     /// Minimum and maximum damage at the level of the row (`Dmg-Min`, `Dmg-Max`) and their gain
     /// per level, in eighths (`Dmg/Lvl`).
     damage: (u32, u32, u32),
@@ -169,6 +174,9 @@ impl Mercenaries {
                 name_first: table.get(row, "NameFirst").to_owned(),
                 name_last: table.get(row, "NameLast").to_owned(),
                 variant_skill: table.get(row, "Skill2").to_owned(),
+                skills: std::array::from_fn(|position| {
+                    table.get(row, &format!("Skill{}", position + 1)).to_owned()
+                }),
             });
             steps_by_id.entry(id).or_default().push(LevelStep {
                 level: table.get_number(row, "Level"),
@@ -190,10 +198,13 @@ impl Mercenaries {
                     lightning: growing(&table, row, "ResistLightning"),
                     poison: growing(&table, row, "ResistPoison"),
                 },
-                variant_skill_level: (
-                    table.get_number(row, "Level2"),
-                    table.get_number(row, "LvlPerLvl2"),
-                ),
+                skill_levels: std::array::from_fn(|position| {
+                    let number = position + 1;
+                    (
+                        table.get_number(row, &format!("Level{number}")),
+                        table.get_number(row, &format!("LvlPerLvl{number}")),
+                    )
+                }),
                 damage: (
                     table.get_number(row, "Dmg-Min"),
                     table.get_number(row, "Dmg-Max"),
@@ -269,7 +280,7 @@ impl Mercenaries {
         })
     }
 
-    /// Base strength, dexterity, life, resistances, variant skill level, defense, attack rating
+    /// Base strength, dexterity, life, resistances, skill levels, defense, attack rating
     /// and damage of a mercenary of type `mercenary_type` (`Character.mercenary_type`) at `level`, without the
     /// bonuses of its items, `None` if the type is unknown.
     ///
@@ -278,9 +289,9 @@ impl Mercenaries {
     /// `Dex/Lvl` eighths per level above it, rounded down; the life `HP`, raised by `HP/Lvl`
     /// per level; the resistances `ResistFire`... raised by `ResistFire/Lvl`... quarters per
     /// level, rounded down (the rows of the table follow from each other so: the desert
-    /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); the level of its variant skill
-    /// `Level2`, raised by `LvlPerLvl2` thirty-seconds per level, rounded down (deduced from
-    /// the game); the defense `Defense`, raised by `Def/Lvl` per level (the rows follow from
+    /// mercenary has 86 at level 43, 18 + 8 × 34 / 4); the level of each of its
+    /// skills `Level1`..., raised by `LvlPerLvl1`... thirty-seconds per level, rounded down
+    /// (deduced from the game); the defense `Defense`, raised by `Def/Lvl` per level (the rows follow from
     /// each other so: the desert mercenary has 419 at level 43, 45 + 11 × 34); the
     /// attack rating `AR`, raised by `AR/Lvl` per level (the rows follow from each other so:
     /// the rogue has 406 at level 36, 10 + 12 × 33); its damage
@@ -298,8 +309,9 @@ impl Mercenaries {
             resistances: step
                 .resistances
                 .map(|(resistance, per_level)| resistance + per_level * levels / 4),
-            variant_skill_level: step.variant_skill_level.0
-                + step.variant_skill_level.1 * levels / 32,
+            skill_levels: step
+                .skill_levels
+                .map(|(skill_level, per_level)| skill_level + per_level * levels / 32),
             defense: step.defense.0 + step.defense.1 * levels,
             attack_rating: step.attack_rating.0 + step.attack_rating.1 * levels,
             damage: {
@@ -341,7 +353,7 @@ pub struct MercenaryIdentity {
     pub next_level_experience: Option<u64>,
 }
 
-/// Base strength, dexterity, life, resistances, variant skill level, defense, attack rating and
+/// Base strength, dexterity, life, resistances, skill levels, defense, attack rating and
 /// damage of a mercenary.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MercenaryAttributes {
@@ -353,8 +365,8 @@ pub struct MercenaryAttributes {
     pub life: u32,
     /// Base resistances, before the penalty of the difficulty.
     pub resistances: Elements<u32>,
-    /// Base level of its variant skill (`Skill2`).
-    pub variant_skill_level: u32,
+    /// Base level of each of its skills ([`MercenaryDef::skills`]), 0 where it has none.
+    pub skill_levels: [u32; SKILLS],
     /// Base defense.
     pub defense: u32,
     /// Base attack rating, without the dexterity.
@@ -629,12 +641,18 @@ mod tests {
             name_first: String::new(),
             name_last: String::new(),
             variant_skill: String::new(),
+            skills: Default::default(),
         }
+    }
+
+    /// The skills `first` and `second` alone.
+    fn skills(first: &str, second: &str) -> [String; 6] {
+        [first, second, "", "", "", ""].map(str::to_owned)
     }
 
     #[tag(unit)]
     #[test]
-    fn the_act_the_difficulty_the_names_and_the_variant_come_from_the_first_row() {
+    fn the_act_the_difficulty_the_names_and_the_skills_come_from_the_first_row() {
         let mercenaries = Mercenaries::parse(
             "Hireling\tVersion\tId\tClass\tAct\tDifficulty\tNameFirst\tNameLast\t\
              Skill1\tSkill2\n\
@@ -650,6 +668,7 @@ mod tests {
                 name_first: "merca201".to_owned(),
                 name_last: "merca221".to_owned(),
                 variant_skill: "Holy Freeze".to_owned(),
+                skills: skills("Jab", "Holy Freeze"),
                 ..definition(MercenaryKind::Desert, None)
             })
         );
@@ -660,6 +679,7 @@ mod tests {
                 difficulty: 1,
                 name_first: "MercX101".to_owned(),
                 name_last: "MercX167".to_owned(),
+                skills: skills("Bash", ""),
                 ..definition(MercenaryKind::Barbarian, None)
             })
         );
@@ -1059,7 +1079,7 @@ mod tests {
     fn variant_skill_level(mercenary_type: u16, level: u8) -> Option<u32> {
         Mercenaries::game(GameKind::Warlock)
             .attributes(mercenary_type, level)
-            .map(|base| base.variant_skill_level)
+            .map(|base| base.skill_levels[1])
     }
 
     #[tag(unit)]
@@ -1094,26 +1114,26 @@ mod tests {
     /// Base attributes of the act 2 mercenaries of the reference characters, level 94: from
     /// the row of level 75 of their type, Eikar's (34, Hell: strength 173 + 14 × 19 / 8,
     /// dexterity 139 + 12 × 19 / 8, life 1430 + 40 × 19, resistances 142 + 4 × 19 / 4) and
-    /// Lydia's (11, Nightmare: same row); their variant skills, Holy Freeze 16 and Might
-    /// 15 + 19 × 8 / 32; their defense 1027 + 28 × 19; their attack rating 1196 + 36 × 19.
+    /// Lydia's (11, Nightmare: same row); Jab 23, their auras, Holy Freeze 16 and
+    /// Might 15 + 19 × 8 / 32; their defense 1027 + 28 × 19; their attack rating 1196 + 36 × 19.
     #[tag(unit)]
     #[test]
     fn attributes_of_the_mercenaries_of_the_game() {
         let game = Mercenaries::game(GameKind::Warlock);
-        let expected = |variant_skill_level| {
+        let expected = |jab, aura| {
             Some(MercenaryAttributes {
                 strength: 206,
                 dexterity: 167,
                 life: 2190,
                 resistances: elements(161, 161, 161, 161),
-                variant_skill_level,
+                skill_levels: [jab, aura, 0, 0, 0, 0],
                 defense: 1559,
                 attack_rating: 1880,
                 damage: (67, 74),
             })
         };
-        assert_eq!(game.attributes(34, 94), expected(16));
-        assert_eq!(game.attributes(11, 94), expected(19));
+        assert_eq!(game.attributes(34, 94), expected(23, 16));
+        assert_eq!(game.attributes(11, 94), expected(23, 19));
     }
 
     /// Levels of the act 2 mercenaries of the reference characters, from their type and

@@ -1,24 +1,22 @@
 //! Attack rating and damages of a character with a skill selected, as the Character screen of the
-//! game shows them for a skill of one of the two buttons of the mouse.
+//! game shows them for a skill of one of the two buttons of the mouse, and those of its mercenary
+//! with one of its skills.
 
 use d2r_save::character::Character;
 
-use super::attack::character_rating;
+use super::attacker::Attacker;
 use super::auras::{AuraChoice, character_level};
-use super::damage::{Damage, DamageKind, Weapon, held_weapons, weapon_damage};
+use super::damage::{Damage, DamageKind, Weapon};
 use super::lasting_damage::{Lasting, LastingSpell};
 use super::shapes::{Shape, shape_bonuses};
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
-use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
-use crate::placement::attributes::{
-    StatTotals, WeaponSet, character_detailed_totals, character_hit_totals, character_totals,
-};
+use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 use crate::skill_formulas::{FormulaLevel, evaluate};
 use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
@@ -173,8 +171,53 @@ pub fn character_selected_skill(
     skill_id: i32,
     options: SkillOptions,
 ) -> Option<SelectedSkill> {
-    let tables = CodecTables::game(kind);
-    let skills = SkillsAndClasses::game(kind);
+    let screen = SkillsAndClasses::game(kind).skill_screen(skill_id)?;
+    if let Some(SMITE | KICK | FIRE_KICK) = screen.damage {
+        let holy_shield = options.holy_shield;
+        return character_strike(kind, character, weapon_set, choice, skill_id, holy_shield);
+    }
+    let attacker = Attacker {
+        kind,
+        character,
+        weapon_set,
+        mercenary: None,
+    };
+    selected_skill(&attacker, choice, skill_id, options.shape)
+}
+
+/// The attack rating and the damages of the mercenary of `character` with its skill `skill_id`
+/// selected, like [`character_selected_skill`]: its own items, damage and attack rating, and the
+/// auras of `choice` that act on it, those of the character with its items of `weapon_set`. `None`
+/// for a skill that it does not have, or without a known mercenary.
+///
+/// It has no mastery and no point in a skill: no synergy counts.
+pub fn mercenary_selected_skill(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<SelectedSkill> {
+    let attacker = Attacker {
+        kind,
+        character,
+        weapon_set,
+        mercenary: Some(mercenary_level(kind, character)?),
+    };
+    selected_skill(&attacker, choice, skill_id, None)
+}
+
+/// The values of `attacker` with the skill `skill_id` selected, a skill that does not hit with a
+/// shield nor with a kick, and the auras of `choice` counted. `shape` is the one that a user
+/// chooses for a Druid ([`SkillOptions::shape`]).
+fn selected_skill(
+    attacker: &Attacker,
+    choice: &AuraChoice,
+    skill_id: i32,
+    shape: Option<Shape>,
+) -> Option<SelectedSkill> {
+    let tables = CodecTables::game(attacker.kind);
+    let skills = SkillsAndClasses::game(attacker.kind);
     let screen = skills.skill_screen(skill_id)?;
     let calculation = screen.damage?;
     let lasting = Lasting::of(calculation);
@@ -196,16 +239,12 @@ pub fn character_selected_skill(
         | EXPLOSION_ADDED
         | AROUND_THE_BEARER => false,
         THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN => true,
-        SMITE | KICK | FIRE_KICK => {
-            let holy_shield = options.holy_shield;
-            return character_strike(kind, character, weapon_set, choice, skill_id, holy_shield);
-        }
         _ => return None,
     };
-    let bonuses = SkillBonuses::of(kind, character, weapon_set, choice);
-    let level = level_of(&bonuses.levels, skill_id)?;
+    let bonuses = attacker.bonuses(choice);
+    let level = attacker.level_of(&bonuses.levels, skill_id)?;
     let skill_use = skills.skill_use(skill_id)?;
-    let items = character_totals(kind, character, weapon_set);
+    let items = attacker.items();
     let caster = Caster::of(&bonuses, &items);
     if let Some(lasting) = lasting {
         let spell = lasting.spell(&caster, skill_id, level);
@@ -232,7 +271,7 @@ pub fn character_selected_skill(
     // Rabies hits, without the damage of the weapon
     let is_alone = is_added && skill_use.weapon_share.is_none();
     if is_alone && screen.attack_rating.is_none() {
-        let hands = Held::by(kind, character, weapon_set, thrown);
+        let hands = Held::by(attacker, thrown);
         if skill_use.needs_weapon && used_weapons(tables, skill_use, hands, false).is_none() {
             return Some(SelectedSkill::OtherWeaponNeeded);
         }
@@ -240,13 +279,7 @@ pub fn character_selected_skill(
             .filter(|damages| !damages.is_empty())
             .map(SelectedSkill::Spell);
     }
-    let shape = shape_bonuses(
-        tables,
-        skills,
-        &bonuses.levels,
-        &skill_use.states,
-        options.shape,
-    )?;
+    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
     let numbers = &skills.skill_effects(skill_id)?.numbers;
     let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
     // an empty formula adds nothing
@@ -255,7 +288,7 @@ pub fn character_selected_skill(
         formula => evaluate(formula, numbers, level, &level_of_another),
     };
 
-    let hands = Held::by(kind, character, weapon_set, thrown);
+    let hands = Held::by(attacker, thrown);
     let Some(used) = used_weapons(tables, skill_use, hands, calculation == THROW) else {
         return Some(SelectedSkill::OtherWeaponNeeded);
     };
@@ -286,10 +319,7 @@ pub fn character_selected_skill(
     };
     let hit = |(position, held): (usize, Option<Held>)| {
         let weapon = held.as_ref().map(|held| &held.weapon);
-        let totals = match held.as_ref().and_then(|held| held.other) {
-            Some(other) => character_hit_totals(kind, character, weapon_set, other),
-            None => character_detailed_totals(kind, character, weapon_set),
-        };
+        let totals = attacker.hit_totals(held.as_ref().and_then(|held| held.other));
         let on_hits = bonuses.with(weapon);
         let is_shown = match screen.attack_rating {
             None => false,
@@ -300,7 +330,7 @@ pub fn character_selected_skill(
             let own = of_the_skill(&[("item_tohit_percent", percent)]);
             let ratings = [&on_hits.attack_rating[..], &shape, &[own]].concat();
             let bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
-            ValueWithSkills::of(character_rating(kind, character, &bonuses).detail)
+            ValueWithSkills::of(attacker.rating(&bonuses).detail)
         });
         // the damage of a potion is that of its explosion
         let is_known =
@@ -313,7 +343,7 @@ pub fn character_selected_skill(
                 ("maxdamage", flat),
             ]);
             let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
-            let mut damages = weapon_damage(kind, character, weapon, &totals, &hits);
+            let mut damages = attacker.damage(weapon, &totals, &hits);
             if calculation == PHYSICAL_ONLY {
                 damages.retain(|damage| damage.kind == DamageKind::Physical);
             } else if calculation == ELEMENTAL_PARTS {
@@ -376,38 +406,42 @@ struct SkillPercents {
     keeps_the_weapon: bool,
 }
 
-/// A weapon in a hand of a character.
+/// A weapon in a hand of a wearer.
 struct Held {
     weapon: Weapon,
     /// Index of the weapon of the other hand, `None` without one.
     other: Option<usize>,
+    /// Whether a mercenary holds it.
+    of_a_mercenary: bool,
 }
 
 impl Held {
-    /// The weapon that `character` can use in its right hand and the one in its left hand with
-    /// `weapon_set`, `thrown` or used to hit in the hand.
-    fn by(
-        kind: GameKind,
-        character: &Character,
-        weapon_set: WeaponSet,
-        thrown: bool,
-    ) -> [Option<Held>; 2] {
-        let [right, left] = held_weapons(kind, character, weapon_set);
+    /// The weapon that `attacker` can use in its right hand and the one in its left hand, `thrown`
+    /// or used to hit in the hand.
+    fn by(attacker: &Attacker, thrown: bool) -> [Option<Held>; 2] {
+        let [right, left] = attacker.weapons();
         let index = |weapon: &Option<Weapon>| weapon.as_ref().map(|weapon| weapon.index);
         let (of_right, of_left) = (index(&right), index(&left));
         let held = |weapon: Option<Weapon>, other| {
             weapon.map(|mut weapon| {
                 weapon.thrown = thrown;
-                Held { weapon, other }
+                Held {
+                    weapon,
+                    other,
+                    of_a_mercenary: attacker.mercenary.is_some(),
+                }
             })
         };
         [held(right, of_left), held(left, of_right)]
     }
 
-    /// Whether the weapon is one of the types `asked`.
+    /// Whether the weapon is one of the types `asked`. Any weapon that a mercenary can use is: it
+    /// uses Jab with a polearm, which the table keeps from the character.
     fn is_one_of(&self, tables: &CodecTables, asked: &WeaponTypes) -> bool {
         let is = |root: &String| tables.is_type(&self.weapon.base.type_code, root);
-        (asked.allowed.is_empty() || asked.allowed.iter().any(is)) && !asked.refused.iter().any(is)
+        self.of_a_mercenary
+            || (asked.allowed.is_empty() || asked.allowed.iter().any(is))
+                && !asked.refused.iter().any(is)
     }
 }
 
@@ -458,6 +492,11 @@ pub(super) fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<Formul
             with_items: 1,
         });
     }
+    learned_level(levels, skill_id)
+}
+
+/// The level of the skill `skill_id` among `levels` alone.
+pub(super) fn learned_level(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
     let mut learned = levels.class.iter().chain(&levels.items);
     learned
         .find(|skill| skill.skill_id == skill_id && skill.level.with_items > 0)

@@ -10672,7 +10672,313 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Coup",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 98,
+              "name": "Puissance",
+              "icon": "might",
+              "element": null,
+              "base": 18,
+              "level": 18,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Fierté",
+                    "itemId": "2a69cdb4",
+                    "attackRating": {
+                      "value": 15211,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 7492
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5212
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 854,
+                        "max": 1674,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fierté",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 60,
+                            "max": 171
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 244,
+                            "max": 479
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 424,
+                            "max": 831
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 62,
+                            "max": 122
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 50,
+                        "max": 280,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Fierté",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 50,
+                            "max": 280
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Fierté",
+                    "itemId": "2a69cdb4",
+                    "attackRating": {
+                      "value": 16213,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 7492
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanatisme",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1002
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5212
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 885,
+                        "max": 1735,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fierté",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 60,
+                            "max": 171
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 244,
+                            "max": 479
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 424,
+                            "max": 831
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanatisme",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 30,
+                            "max": 60
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 62,
+                            "max": 122
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 2,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 50,
+                        "max": 280,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Fierté",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 50,
+                            "max": 280
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 98,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Ilzan",

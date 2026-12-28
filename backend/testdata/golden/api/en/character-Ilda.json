@@ -7482,7 +7482,306 @@
         "withSkills": [
           null,
           null
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Jab",
+              "icon": "jab",
+              "element": null,
+              "base": 28,
+              "level": 30,
+              "aura": false
+            },
+            {
+              "id": 99,
+              "name": "Prayer",
+              "icon": "prayer",
+              "element": null,
+              "base": 18,
+              "level": 20,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Insight",
+                    "itemId": "1742323f",
+                    "attackRating": {
+                      "value": 13996,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 4606
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 30,
+                          "value": 6859
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 623,
+                        "max": 3585,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 92,
+                            "max": 822
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 356,
+                            "max": 2051
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 30,
+                            "min": 111,
+                            "max": 642
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 5,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 5,
+                            "max": 30
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 75,
+                        "max": 75,
+                        "seconds": 5,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 75,
+                            "max": 75
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Insight",
+                    "itemId": "1742323f",
+                    "attackRating": {
+                      "value": 13996,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 4606
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 30,
+                          "value": 6859
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 623,
+                        "max": 3585,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 92,
+                            "max": 822
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 356,
+                            "max": 2051
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 30,
+                            "min": 111,
+                            "max": 642
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 5,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 5,
+                            "max": 30
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 75,
+                        "max": 75,
+                        "seconds": 5,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Insight",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 75,
+                            "max": 75
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 99,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Zanarhi",

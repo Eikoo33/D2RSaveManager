@@ -185,6 +185,8 @@ What the files of `d2r-core` do:
 | `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
 | `src/statistics/shapes.rs` | the shapes of a Druid, by the state that a skill asks for (`wolf`, `bear`). A new shape needs a new value of `Shape`: the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows it |
 | `src/statistics/selected_skill.rs` | the attack rating and the damage of a selected skill. It knows the numbers of `descdam` listed in its constants. A new number gives no value |
+| `src/statistics/attacker.rs` | who uses the selected skill: a character or its mercenary |
+| `src/statistics/mercenary_skills.rs` | the skills of a mercenary, and the one whose values are shown |
 | `src/statistics/button_choice.rs` | the skill that each button holds, and the aura of the character |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
@@ -389,6 +391,9 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 | `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | the damage per second of a skill of the calculation 8 or 9 has another formula, or a skill has a new one of these calculations | check the formula in `skilldesc.txt`, then change `CHANNELLED_HITS` or `ON_THE_GROUND_HITS`, or the number of skills of the test |
 | `the_missile_that_a_skill_leaves_has_the_element_of_the_skill` of `lasting_damage.rs` | a skill of the calculation 27 changed | give the missile its own element in `Caster::missile_per_second` |
 | `the_description_of_a_skill_names_a_missile_with_or_without_the_percent_of_its_element` of `skill_screen.rs` | the missile of a skill or its formula changed | check the formula in `skilldesc.txt`, then change the values of the test |
+| `every_skill_of_the_table_is_a_skill_of_the_game` of `mercenary_skills.rs` | a mercenary has a skill that `skills.txt` does not have, or another number of skills | check the columns `Skill1` to `Skill6` of `hireling.txt`, then change the numbers of the test |
+| `only_a_desert_mercenary_has_an_aura` of `mercenary_skills.rs` | a mercenary of another act has an aura | check `Skill1` to `Skill6` in `hireling.txt`, then change the test |
+| the tests of `attacker.rs` | a skill or a value of a mercenary changed | check the new values by hand from `hireling.txt` and `skills.txt` |
 | the other tests, and those of `tests/selected_skill_reference_saves.rs` and `tests/spell_damage_reference_saves.rs` | the damage, a synergy or a mastery changed | check the new values by hand from the table |
 
 A new choice of the user for a skill, such as Holy Shield for Smite, goes through these places:
@@ -655,6 +660,7 @@ Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt
 4. **Tests first**:
    - `mercenaries.rs` `tests`: parse of the new rows, `identity`, `level`, `attributes`;
    - `equipment.rs` `tests`: what it takes on each slot, `MercenaryCannotUse` otherwise;
+   - `statistics/mercenary_skills.rs` and `statistics/attacker.rs` `tests`: its skills, its default skill and their values;
    - `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs`, if a reference save has one.
 5. **Front**: `MercenaryCard.vue` shows `kind` and the name of the variant as served. The icon of the variant skill comes from `assets/skills/` (`skillIcon(variantSkill)`).
 

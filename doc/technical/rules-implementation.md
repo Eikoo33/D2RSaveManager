@@ -1050,7 +1050,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
 | Mercenary identity | `d2r-core` | `mercenaries` | turns them into the name, the kind, the act, the difficulty and the variant |
 | Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
-| Level of the variant skill | `d2r-core` | `mercenaries::attributes` | the row of the mercenary at its level |
+| Level of the variant skill | `d2r-core` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
 | Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
@@ -1498,6 +1498,7 @@ Names of the bits in the code:
 | Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
 | Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
 | Skills of the two buttons | `d2r-core` | `statistics::usable_skills::usable_skills`, `statistics::button_choice::ChosenButtons::of` | the skills that a character can put on a button, and those that its buttons hold ([below](#skills-of-the-two-buttons)) |
+| Skills of the mercenary | `d2r-core` | `statistics::mercenary_skills`, `statistics::selected_skill::mercenary_selected_skill` | the skills of a mercenary and their values ([below](#skills-of-the-mercenary)) |
 | Values of a selected skill | `d2r-core` | `statistics::selected_skill::character_selected_skill` | the attack rating and the damages of a selected skill, spells included ([below](#values-of-a-selected-skill)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
@@ -1581,7 +1582,7 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
 | Skills of the buttons in the API | `d2r-app` `skill_buttons_dto::HeldSkills::of_each_set(kind, character, asked)` | the usable skills and the skills of the buttons for each weapon set, without their values |
 | Skills of the buttons in the API | `HeldSkills::own_aura`, then `HeldSkills::with_values(auras, options, names)` | the active aura of the character, then the `SkillButtons` of the API with their values |
-| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the shape and Holy Shield |
+| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary |
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
@@ -1604,6 +1605,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | Function or type | What it does |
 |---|---|
 | `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id, options)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::selected_skill(attacker, choice, skill_id, shape)` | the calculation itself, private, the same for a character and for its mercenary. `attacker::Attacker` gives what differs |
 | `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages, `Lasting` for a spell shown per second |
 | `lasting_damage::LastingSpell` | `per_second`, the damage per second, and `hit`, the damage at once of a spell that leaves a missile |
 | `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage`, the damage of the skill itself, shown apart: a `Damage` of any type, with its detail. It is not in `weapons` (Leap Attack, Charged Strike, Lightning Strike) |
@@ -1732,6 +1734,34 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 | `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, and its rounding |
 | `rabies_has_an_attack_rating_and_its_poison_alone` | `src/statistics/lasting_damage.rs` | Rabies, with a poison on the items |
 | `flame_wave_of_the_reference_warlock` | `tests/spell_damage_reference_saves.rs` | Flame Wave of Eikar with each weapon set |
+
+### Skills of the mercenary
+
+Rules: [Skills of the mercenary](../functional/business-rules.md#skills-of-the-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Skills of each type | `MercenaryDef.skills` of `mercenaries` | the names of `Skill1` to `Skill6`, empty where the type has none |
+| Level of a skill | `MercenaryAttributes.skill_levels` of `mercenaries` | the base levels, parallel to `MercenaryDef.skills` |
+| Level of a skill | `mercenary_skills::mercenary_skill_at(kind, skills, character, position)` | one skill with its level and its detail. `skills::mercenary_skill` calls it for the variant skill |
+| Skills of a mercenary | `mercenary_skills::mercenary_skills(kind, character)` | all of them, as `CharacterSkill` |
+| Attack skill and aura | `mercenary_skills::ShownMercenarySkills::of(kind, character, asked)` | `attack`, `default_attack` and `aura`. An aura is a skill whose `SkillEffects.aura` is true |
+| Default skill | `mercenary_skills::default_attack(skills, attacks)` | the first skill whose `SkillScreen.damage` (`descdam`) is filled, otherwise the first one |
+| Values of a skill | `selected_skill::mercenary_selected_skill(kind, character, weapon_set, choice, skill_id)` | a `SelectedSkill`. `None` for a skill that the mercenary does not have, even Attack |
+| Values of a skill | `attacker::Attacker` | the levels, the items, the weapons, the attack rating and the damage of the wearer |
+| No synergy, no mastery | `skill_bonuses::SkillBonuses::of_the_mercenary` | the skills are in `CharacterSkills.items`, not in `class`. The synergies and the masteries of the class then find nothing |
+| Weapon of a skill | `Held.of_a_mercenary` of `selected_skill` | any weapon of a mercenary is of an accepted type |
+| Percent of an element | `Caster.is_mercenary` of `spell_damage` | `Cast::elemental` gives nothing when the items of a mercenary have a percent of the element |
+| Skills in the API | `d2r-app` `mercenary_skills_dto::MercenarySkills::new` | served as `MercenaryStats.skills` |
+| Choice of the skill | `SheetChoice.mercenary_skill`, from the parameter `mercenarySkill` | the skill asked for |
+
+| Test | File | What it checks |
+|---|---|---|
+| the tests of `attacker.rs` | `src/statistics/attacker.rs` | Jab, Bash, Frenzy, Fire Arrow, Fire Bolt and Holy Freeze of a mercenary, by hand. The damage keeps every line of the damage of the sheet |
+| the tests of `mercenary_skills.rs` | `src/statistics/mercenary_skills.rs` | the levels, the default skill, the choice, the aura. Every skill of `hireling.txt` is a skill of `skills.txt` |
+| `jab_of_the_reference_mercenaries`, `holy_freeze_around_the_reference_mercenaries` | `tests/selected_skill_reference_saves.rs` | the examples of the rule |
+| the tests of `mercenary_skills_dto.rs` | `d2r-app` `src/scan/mercenary_skills_dto.rs` | the JSON |
+| `the_mercenary_shows_the_skill_chosen_among_its_own` | `d2r-app` `src/scan/character_scan.rs` | the choice of a request |
 
 ### Damage of a missile
 

@@ -21,6 +21,7 @@ use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rat
 use d2r_core::statistics::auras::{available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
+use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
@@ -36,6 +37,7 @@ use crate::save_store::{FileMetadata, SaveError};
 use crate::scan::auras_dto::{AuraOption, aura_choice};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
+use crate::scan::mercenary_skills_dto::MercenarySkills;
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::saves_dto::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
@@ -478,47 +480,65 @@ fn wearers(
         item_slot: &mercenary_item_slot,
         ..*character_names
     };
+    let mercenary_skill_names = SkillNames {
+        sources: &mercenary_names,
+        ..skill_names
+    };
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
         .zip(mercenary_advanced_lines(kind, character, languages.items))
         .zip(mercenary_attack_rating(kind, character))
-        .map(|(((statistics, breakdown), advanced), attack_rating)| {
-            let defense = mercenary_defense(
-                kind,
-                character,
-                statistics.base.dexterity,
-                statistics.equipped.dexterity,
-            )
-            .expect("a mercenary with statistics has a defense");
-            let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-                mercenary_with_skills(kind, character, weapon_set, &auras, languages.items)
-                    .map(|values| StatsWithSkills::new(values, &mercenary_names))
-            });
-            // the same two weapons, with the auras of each weapon set of the character
-            let [first, second] = [WeaponSet::First, WeaponSet::Second]
-                .map(|weapon_set| mercenary_two_weapons(kind, character, weapon_set, &auras));
-            let two_weapons =
-                first
-                    .zip(second)
-                    .map(|([right, left], [other_right, other_left])| {
-                        [[right, other_right], [left, other_left]]
-                            .map(|weapon| MercenaryWeaponStats::new(weapon, &mercenary_names))
-                    });
-            MercenaryStats {
-                with_skills,
-                two_weapons,
-                ..MercenaryStats::new(
-                    statistics,
-                    StatBreakdown::new(breakdown, &mercenary_names),
-                    advanced_stat_lines(advanced, &mercenary_names),
-                    DetailedValue::of_defense(defense, &mercenary_names),
-                    DetailedValue::of_attack_rating(attack_rating, &mercenary_names),
-                    mercenary_damage(kind, character)
-                        .map(|damages| mercenary_names.damages(damages)),
-                    ids(mercenary_unusable(kind, character), mercenary_records),
+        .zip(ShownMercenarySkills::of(
+            kind,
+            character,
+            choice.mercenary_skill,
+        ))
+        .map(
+            |((((statistics, breakdown), advanced), attack_rating), shown)| {
+                let defense = mercenary_defense(
+                    kind,
+                    character,
+                    statistics.base.dexterity,
+                    statistics.equipped.dexterity,
                 )
-            }
-        });
+                .expect("a mercenary with statistics has a defense");
+                let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                    mercenary_with_skills(kind, character, weapon_set, &auras, languages.items)
+                        .map(|values| StatsWithSkills::new(values, &mercenary_names))
+                });
+                // the same two weapons, with the auras of each weapon set of the character
+                let [first, second] = [WeaponSet::First, WeaponSet::Second]
+                    .map(|weapon_set| mercenary_two_weapons(kind, character, weapon_set, &auras));
+                let two_weapons =
+                    first
+                        .zip(second)
+                        .map(|([right, left], [other_right, other_left])| {
+                            [[right, other_right], [left, other_left]]
+                                .map(|weapon| MercenaryWeaponStats::new(weapon, &mercenary_names))
+                        });
+                MercenaryStats {
+                    with_skills,
+                    two_weapons,
+                    skills: MercenarySkills::new(
+                        kind,
+                        character,
+                        shown,
+                        &auras,
+                        &mercenary_skill_names,
+                    ),
+                    ..MercenaryStats::new(
+                        statistics,
+                        StatBreakdown::new(breakdown, &mercenary_names),
+                        advanced_stat_lines(advanced, &mercenary_names),
+                        DetailedValue::of_defense(defense, &mercenary_names),
+                        DetailedValue::of_attack_rating(attack_rating, &mercenary_names),
+                        mercenary_damage(kind, character)
+                            .map(|damages| mercenary_names.damages(damages)),
+                        ids(mercenary_unusable(kind, character), mercenary_records),
+                    )
+                }
+            },
+        );
     let mercenary = Mercenaries::game(kind)
         .identity(
             character,
@@ -533,12 +553,7 @@ fn wearers(
                 identity,
                 skill_level.unwrap_or_default(),
                 mercenary_item_auras(kind, character),
-                &SkillNames {
-                    skills: describer.skills_and_classes,
-                    strings: describer.strings,
-                    language: languages.items,
-                    sources: &mercenary_names,
-                },
+                &mercenary_skill_names,
             )
         });
     Wearers {
@@ -627,7 +642,7 @@ mod tests {
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{Source, readable, scan_character};
+    use super::{Source, readable, scan_character, statistics_with};
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
@@ -636,6 +651,8 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryAura,
         MercenaryInfo, OccupiedCells,
     };
+    use crate::scan::sheet_choice::SheetChoice;
+    use crate::scan::skill_buttons_dto::SkillValuesKind;
     use crate::scan::skills_dto::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::scan::statistics_dto::{
         AdvancedStatLine, CharacterStats, DamageKind, DamageLine, DamageSourceLine, DetailedValue,
@@ -1587,6 +1604,7 @@ mod tests {
             mercenary_statistics(GameKind::Warlock, &character)
                 .map(|statistics| MercenaryStats {
                     with_skills: mercenary.with_skills.clone(),
+                    skills: mercenary.skills.clone(),
                     ..MercenaryStats::new(
                         statistics,
                         mercenary.equipped_sources.clone(),
@@ -1599,6 +1617,41 @@ mod tests {
                 })
                 .as_ref()
         );
+    }
+
+    /// The mercenary of Eikar has Jab and Holy Freeze. As a fire rogue without a bow, it shows
+    /// Fire Arrow, its first skill that deals damage, or the one chosen.
+    #[tag(integration)]
+    #[test]
+    fn the_mercenary_shows_the_skill_chosen_among_its_own() {
+        const JAB: i32 = 10;
+        const FIRE_ARROW: i32 = 7;
+        const EXPLODING_ARROW: i32 = 16;
+        let detail = eikar("", ENGLISH);
+        let of_the_save = &detail.mercenary_stats.as_ref().expect("known").skills;
+        assert_eq!(of_the_save.attack.skill_id, JAB);
+        let mut character = read_d2s(EIKAR).expect("reference save");
+        let mut attack = |mercenary_type, mercenary_skill| {
+            character.mercenary_type = Some(mercenary_type);
+            let choice = SheetChoice {
+                mercenary_skill,
+                ..SheetChoice::default()
+            };
+            let keys = ItemKeys::default();
+            let info = &detail.character;
+            let (_, mercenary) = statistics_with(info, &character, EIKAR, &keys, ENGLISH, &choice);
+            mercenary.expect("known").skills.attack
+        };
+        assert_eq!(attack(34, Some(EXPLODING_ARROW)), of_the_save.attack);
+        let default = attack(4, None);
+        assert_eq!(default.skill_id, FIRE_ARROW);
+        let kinds = default.values.map(|values| values.kind);
+        assert_eq!(kinds, [SkillValuesKind::OtherWeapon; 2]);
+        let chosen = attack(4, Some(EXPLODING_ARROW));
+        assert_eq!(chosen.skill_id, EXPLODING_ARROW);
+        assert_eq!(chosen.default_skill_id, FIRE_ARROW);
+        let kinds = chosen.values.map(|values| values.kind);
+        assert_eq!(kinds, [SkillValuesKind::OtherWeapon; 2]);
     }
 
     #[tag(integration)]

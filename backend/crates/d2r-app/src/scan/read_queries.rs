@@ -319,6 +319,7 @@ mod tests {
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::library::ScanSettings;
+    use crate::scan::mercenary_skills_dto::MercenarySkills;
     use crate::scan::parse_cache::SaveCache;
     use crate::scan::quests_dto::QuestAct;
     use crate::scan::saves_dto::{
@@ -453,6 +454,7 @@ mod tests {
             unusable_items: Vec::new(),
             with_skills: [None, None],
             two_weapons: None,
+            skills: MercenarySkills::default(),
         }
     }
 
