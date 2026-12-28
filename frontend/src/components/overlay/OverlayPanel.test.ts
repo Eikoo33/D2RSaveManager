@@ -1490,7 +1490,7 @@ describe('commands', () => {
       ['/fold', 'Fold the overlay', 'Enter'],
       ['/backup', 'Back up the saves now', ''],
       ['/room', 'Find a mule with room for an item: /room 2x3', ''],
-      ['/spare', 'List the copies you can part with', ''],
+      ['/spare', 'List the copies that are not as good or the same', ''],
       ['/scan', 'Read the saves again now', ''],
       ['/settings', 'Open the settings of the overlay', ''],
       ['/close', 'Close the cards that are not pinned', ''],
@@ -2004,12 +2004,12 @@ describe('tabs of the panel', () => {
     const both = (...all: string[]) => all.map((text) => [text, text])
     expect(texts()).toEqual(['Search an item, a property…', 'Search'])
     expect(await partsOf(1)).toEqual(
-      both('Filter the mules by name…', 'Filter the spare copies…', 'Filter the better copies…'),
+      both('Filter the mules by name…', 'Filter the not as good or the same…', 'Filter the upgrades…'),
     )
     expect(await partsOf(2)).toEqual(both('Filter the favourites…', 'Filter the move buffer…'))
     store.status = { ...store.status!, language: 'fr' }
     expect(await partsOf(1)).toEqual(
-      both('Filtrer les mules par nom…', 'Filtrer les exemplaires en trop…', 'Filtrer les meilleurs exemplaires…'),
+      both('Filtrer les mules par nom…', 'Filtrer les moins bons ou pareils…', 'Filtrer les améliorations…'),
     )
     expect(await partsOf(2)).toEqual(both('Filtrer les favoris…', 'Filtrer le tampon…'))
   })

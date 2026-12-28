@@ -235,16 +235,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5496, in 197 files | 100% | empty |
+| Front end | 5635, in 201 files | 100% | empty |
 | Rust backend | 4414 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 852 | 3615 |
-| `component` | 3272 | — |
-| `integration` | 1372 | 748 |
+| `unit` | 904 | 3615 |
+| `component` | 3323 | — |
+| `integration` | 1408 | 748 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -580,7 +580,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
 | `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something. In every style sheet: no size in a rule for the hover |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |

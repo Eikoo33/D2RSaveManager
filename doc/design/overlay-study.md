@@ -450,7 +450,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>/copy/<id>` | the card of one copy of a row of the search results. The address holds the encoded key of the row and the encoded identifier of the copy | built |
 | `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
-| `#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | a [pair](#place-of-a-pair): two copies of an item, side by side. `<with>` is the encoded text of the field `with` of the message `openCard` | the window is built. The page does not read this address yet |
+| `#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | a [pair](#place-of-a-pair): two copies of an item, side by side. `<with>` is the encoded text of the field `with` of the message `openCard` | built |
 | `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy to show. `<key>` is the encoded key of its entry in the Collection | built |
 | `#/copies/<key>` | the list of the copies of this row. `<key>` is an encoded identifier. It holds the key of the row and the text of the search: `<key>?q=<text>`. A click on a copy opens its card | built |
 | `#/hud` (proposed name) | the goals | to build |

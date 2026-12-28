@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { emptyText, foundItems } from '../../foundItems'
 import { t } from '../../i18n'
+import { withOther } from '../../overlayViews'
 import { shownBetter } from '../../spareCopies'
 import SpareValues from '../common/item-list/SpareValues.vue'
 import OverlayListRow from './OverlayListRow.vue'
 import OverlaySpareList from './OverlaySpareList.vue'
 
-/** Part "Better than worn" of the view Mules: the stored copies better than a worn one, compared with it. */
+/** Part "Upgrades" of the view Mules: the stored copies better than a worn one, compared with it. */
 </script>
 
 <template>
@@ -18,6 +19,7 @@ import OverlaySpareList from './OverlaySpareList.vue'
         :key="`${worn.id} ${stored.id}`"
         :item="stored.item"
         :copies="[stored]"
+        :compared-with="withOther('worn', worn.id)"
       >
         <SpareValues class="why" :copy="stored" :other="worn" against="worn" plain />
       </OverlayListRow>

@@ -769,7 +769,7 @@ fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<S
     read_queries::set_info(&snapshot, &key).map_err(|error| app_error(&error, &settings))
 }
 
-/// `GET /api/spare`: the copies that can be given away, and the stored copies better than those
+/// `GET /api/spare`: the copies that can be spared, and the stored copies better than those
 /// that are worn, in every folder.
 fn spare(state: &ApiState, (): ()) -> Result<SpareItems, Failure> {
     let settings = state.app.settings();

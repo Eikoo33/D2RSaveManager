@@ -228,11 +228,20 @@ describe('surfaces of the overlay', () => {
     expect(reading.map(({ selector }) => selector.replace(/:not\((?!\.views).*\)/, ''))).toEqual([
       '#app .overlay-surface',
       '#app .overlay-surface :not(.views) > :is(button, a.button)::before',
+      '#app .overlay-pair .card-block::before',
     ])
     expect(reading[0].body).toContain(
       '--overlay-veil: color-mix(in srgb, var(--well) calc(var(--overlay-opacity) * 70%), transparent);',
     )
-    expect(reading[1].body).toMatch(/\sopacity: var\(--overlay-opacity\);/)
+    for (const { body } of reading.slice(1)) expect(body).toMatch(/\sopacity: var\(--overlay-opacity\);/)
+  })
+
+  it('lays the dark stone of a pair on a layer of each block, under its texts; its title bands have none', () => {
+    const block = rule('#app .overlay-pair .card-block')
+    for (const line of ['position: relative;', 'isolation: isolate;', 'background: none;', 'box-shadow: none;'])
+      expect(block).toContain(line)
+    expect(rule('#app .overlay-pair .card-block::before')).toContain('textures/stone-page.webp')
+    expect(rule('#app .overlay-pair .card-band')).toContain('background: none;')
   })
 
   const surface = (html: string) => sample(`<section class="overlay-surface"><div>${html}</div></section>`)

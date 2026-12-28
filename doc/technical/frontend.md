@@ -3118,7 +3118,7 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `transfer/` | the Transfer tab itself, which holds the three sub-tabs |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
-| `transfer/spare/` | the Spare copies sub-tab |
+| `transfer/spare/` | the Sort out sub-tab |
 | `backups/` | the Backups tab |
 | `scans/` | the Scans tab |
 | `settings/` | the Settings window |
@@ -3419,7 +3419,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except in two cases: [beside a list](#card-beside-a-list-card-beside) and [in the Transfer tab](#card-kept-inside-its-page-in-view) | never |
+| 1. description (`div.card-block.description`) | a top band (`CardPlace`, a `div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except in two cases: [beside a list](#card-beside-a-list-card-beside) and [in the Transfer tab](#card-kept-inside-its-page-in-view) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. tab bar | `CardTabs`, in a `div.card-block.card-tabs` | there are fewer than two tabs |
 | 4. open tab | the panel of the open tab, see [Tabs of the item card](#tabs-of-the-item-card) | there is no tab |
@@ -3483,7 +3483,6 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
-| `SpareView`, cards of the hovered rows | the same as `FavouritesView` |
 
 #### Tabs of the item card
 
@@ -3559,7 +3558,7 @@ The favourite lists keep their height.
 
 #### Card kept inside its page (`.in-view`)
 
-`MoveView`, `FavouritesView` and `SpareView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
+`MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`. The two cards of `SpareView` have their own rule: they [scroll together](#two-cards-side-by-side-itempaircard).
 
 - The root of each view is a size container (`container-type: size`). The `max-height` of the card is `100cqh`. This is the height of the container without its padding. No script computes it. The zoom of the page does not change it.
 - When the blocks are higher than this height, they shrink in this order. Each block has two lowest heights. The smaller one applies:
@@ -3576,6 +3575,89 @@ The favourite lists keep their height.
 - The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
 - The name of the item is in `ItemTooltip`. So it scrolls with the description.
 - `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+
+### Two cards side by side (`ItemPairCard`)
+
+`ItemPairCard` shows two copies of an item side by side, and what differs between them ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)). Only `SpareView` uses it. The overlay shows the same cards with [`OverlayPair`](#two-cards-in-the-overlay-overlaypair).
+
+```mermaid
+flowchart TD
+  pair["cardPair(copy, other, against)"] --> view["ItemPairCard: dialog, move, buttons"]
+  view --> cards["ComparedCards: the grid of both cards"]
+  cards --> band["CardBand"]
+  cards --> tooltip["ItemTooltip, with compared"]
+  tooltip --> line["ComparedLine"]
+  cards --> rolls["RollsPanel"]
+  view -- "slot tools" --> tools["CardTools"]
+  view -- "slot place" --> place["CardPlace"]
+  view -- "slot lists" --> lists["ItemFavouriteLists"]
+```
+
+`cardPair(copy, other, against)` of `cardPair.ts` compares the copies. `against` is `kept` or `worn`, as in [`SpareValues`](frontend-item-move.md#comparison-of-two-copies-sparevalues). It gives a `CardPair`:
+
+| Field | What it is |
+|---|---|
+| `sides` | the first card, then the second one. Each has its `record`, its `tone` (`worse` or `better`), the keys `title` and `note` of its band, and its `lines` |
+| `lines.gaps` | the lines that differ, by part. `defense` is the defence. `properties-3` is the line 3 of `properties` |
+| `lines.rows` | the row of each line of a list, by part |
+| `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part. The variables `--band` and `--block-gap` of `ComparedCards` give the height of the band and the gap between two blocks |
+
+**The words of the bands.** `ROW_SIDES` holds the keys of the title and of the note, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words. When both copies have the same values, `SAME_NOTES` gives the two notes instead: `spare.same` and `spare.sameValues`.
+
+**The gaps.** They come from `comparedValues` of `spareCopies.ts`: the defence, then the rolls.
+
+- A gap is the absolute difference of two values. The arrow follows the card: ▼ on the first one, ▲ on the second one.
+- `gaps` has one number per roll of the line. A line without any difference is not in `lines.gaps`.
+- `bare` holds the compared values, when the line also counts what the socketed items add.
+- A roll without a line on the card gives no gap. The backend compares no copy with a missing roll.
+- `ComparedLine` draws the line. The arrow is hidden from a screen reader, which reads `tip.gap.worse` ("5 less") or `tip.gap.better` ("5 more").
+
+**The alignment.** Both cards share the rows of one grid. No script measures a height.
+
+1. Each part has its own row, down to each line of the description and of the rolls. A part that a card lacks leaves its row empty there.
+2. Every level of a card is a subgrid (`grid-template: subgrid / subgrid`). `ItemTooltip` puts each line in the row of its name.
+3. The description ends above the next block of its card. So both cards have the same bottom.
+
+A level must be a subgrid in both directions. With columns of its own, the browser counts its lines in a column without any width, and the rows get too high.
+
+No row has a name in `-start` or `-end`. CSS gives these names another meaning.
+
+**The lines of a list** (`properties`, `setBonuses`, `socketed`) are matched in their order, as many as possible. Two lines match in one of these cases:
+
+- they show the same roll;
+- they have the same text once their numbers are left out.
+
+A line without a match gets a row of its own. So the next lines stay level.
+
+**`ComparedCards`** holds what a page shares with another one:
+
+| Prop, event or slot | What it is |
+|---|---|
+| `pair` | the `CardPair` |
+| `folded?` | leaves the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
+| `press` | the pointer is down on a band. The page starts the move |
+| slot `tools` | the buttons, in the top right corner |
+| slot `place` | where the copy is, in a root with the class `where`. It has four lines at most |
+| slot `lists` | the block between the description and the rolls. Its root has the class `item-favourite-lists` or `card-actions` |
+| `cards` (exposed) | the element that holds both cards, whole |
+
+- Under 510 px of width, the second card goes under the first one. Each card then has its own rows. It is a container query: the component follows its own width.
+- One under the other, the cards are `display: contents`. A band is `sticky` inside its containing block only. So this block must hold both cards. The band of the second card can then stay at the bottom (`bottom: 0`) while the first card shows.
+- A page limits the height with the variable `--pair-height`. Both cards then scroll together, and their bands stay in view.
+- Each card is a `role="group"`. Its name (`itemCard.compared`) holds the words of its band and the name of the item.
+
+**`isPair(copy, other, against)`** of `cardPair.ts` says whether the bands would be true. It follows the rule of the backend ([Spare copies](../functional/business-rules.md#spare-copies)): a higher value is always the better one. The overlay calls it, because its cards stay open after a change of the saves.
+
+| `against` | Both copies make a pair when |
+|---|---|
+| `kept` | no value of `other` is lower than the one of `copy` |
+| `worn` | `other` is worn by a character or a mercenary. No value of `copy` is lower, and one at least is higher |
+
+In both cases, no roll is missing nor out of its range.
+
+**`ItemPairCard`** is a `role="dialog"` with the name `itemCard.pair`. It takes what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. It moves with [`useDraggableCard`](#floating-card-moved-by-its-band-usedraggablecard).
+
+An `ItemTooltip` without `compared` has neither the class `aligned`, nor a row, nor a gap. A test compares its page with the former one.
 
 ### Rolls of an item (`RollsList`)
 
@@ -3906,7 +3988,7 @@ The cards of each page:
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail`, `CollectionReferenceCard` | a found entry of the collection; a missing unique or set item |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
-| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemCardColumn` | the copy of a row |
+| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemPairCard` | the two copies of a row |
 
 **What the page gives** (`CardsPage`):
 
@@ -4066,7 +4148,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 |---|---|---|---|---|
 | `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` | `.spare-view` |
 | `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` | `Shown` |
-| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the row hovered, found by its `data-key` |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the rows of the window hovered |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` | `.entry` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` | `.entry` |
 | `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view | left out, for the same reason |
@@ -4079,7 +4161,7 @@ The item that `describe` gives:
 | `MoveView` | an entry of the buffer | the entry as it is now |
 | `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
 | `FavouritesView` | a search result | the record received at the hover, always the same |
-| `SpareView` | a row | its copy as the last reading gives it |
+| `SpareView` | a row | its two copies as the last reading gives them (`cardPair`). The `id` is the one of the row, not of a copy |
 
 The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
@@ -4238,7 +4320,7 @@ One rule of `style.css` gives the display font. Nothing else gives it. The rule 
 |---|---|
 | the name of the application | `.app-name` |
 | the title of a window | `.window-title`, `.dialog-title`, the title of a `.title-strip` |
-| the title of a block | `.panel-title`, `.section-title`, `.card-band` |
+| the title of a block | `.panel-title`, `.section-title`, `.card-band`, `.band-title` |
 | the title of a group | the classes of the titles of groups |
 | a tab | `button[role='tab']` |
 | the name that opens a sheet (character, shared stash) | `.sheet-name` |
@@ -4309,7 +4391,7 @@ The windows of each tab:
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
-| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `transfer.tab.spare` when there is no cell to free). The cards of the hovered items are not windows |
+| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `spare.titleAlone` when there is no cell to free). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 
@@ -4967,6 +5049,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | `OverlayCard`: the [two cards](#two-cards-in-the-overlay-overlaypair) of a copy and of the one it is compared with | 618 px × its content, or 304 px on a narrow screen |
 | `overlay.html#/card/reference%3Aunique%3A<id>`, `overlay.html#/card/reference%3Aset%3A<id>` | `OverlayReferenceCard`: the [reference card](#reference-card-of-the-overlay) of an item without a copy to show | 304 px × its content |
 | the same address, then `/pinned` | `OverlayReferenceCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/copies/<list>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
@@ -5450,6 +5533,7 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 - `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
 - The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`. A copy worn by a mule takes no cell. Its `.cells` stays, without text, so the rows stay aligned.
 - Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
+- A click on a row opens the [two cards](#two-cards-in-the-overlay-overlaypair) of its copies. The prop `comparedWith` of `OverlayListRow` names the other copy.
 - The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
 
 ### Lists of the overlay
@@ -5753,6 +5837,7 @@ flowchart TD
 - The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
 - A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
+- The card can also change its surface, between [two cards](#two-cards-in-the-overlay-overlaypair) and one. The observer then leaves the former surface for the new one.
 
 **No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for a card and for the list of the copies. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
@@ -5761,6 +5846,32 @@ flowchart TD
 3. Both bars then stay.
 
 In a window too low for the search or the settings, the page still scrolls, without a bar. The page of a card does not (`overflow: hidden`). The lists inside a surface keep their own bar.
+
+#### Two cards in the overlay (`OverlayPair`)
+
+A row of the [spare copies](#spare-copies-of-the-overlay) opens the cards of its two copies in one window ([`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11)).
+
+```mermaid
+flowchart TD
+  address["address .../copy/id/with/spare:other"] --> card["OverlayCard: reads the copies of the row"]
+  card --> copy{"is the copy of the row there?"}
+  copy -- no --> gone["overlay.itemGone, as for any card"]
+  copy -- yes --> pair{"is the other copy there, and is isPair() true?"}
+  pair -- yes --> both["OverlayPair: both cards"]
+  pair -- no --> single["the card of the copy alone, 618 px wide"]
+```
+
+- `viewOf` of `overlayViews.ts` reads the address. It decodes `with`. A text that it cannot decode is left out, and the card is the one of the copy alone.
+- `withOther(against, other)` writes the field `with`. `comparisonOf(text)` reads it. It gives nothing for a text that it does not know.
+- `useItemCopies` finds the other copy with `otherId`. It makes no other request, because both copies are in the same row.
+- The card works out the pair again at each reading. So it goes from a pair to a single card and back. It does not read `GET /api/spare`. This answer holds the copies of every item, and `isPair` needs only two of them.
+- The pair does not follow the choice of the backend. A third copy can become the kept one. The pair stays, because its bands are still true.
+- `OverlayPair` gives `ComparedCards` the slots of the overlay: `CardTools`, `OverlayPlace` and `OverlayCardActions`. The last one goes on the card of the copy of the row only.
+- A pair does not show the pieces of the set. So the card does not read them.
+- Its messages are those of a single card. `usePostedHeight` posts the height of both cards.
+- When the pair gives way to a single card, the surface of the window is another element. `usePostedHeight` watches this new surface and posts its height, even the same one.
+- The surface has the limit of height of a card. `.scroll` of `ComparedCards` then scrolls both cards.
+- In `textures.css`, the stone of each block is on a `::before` layer that takes `--overlay-opacity`.
 
 #### Buttons of the card
 
@@ -5957,6 +6068,7 @@ flowchart TD
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies that holds a copy, for its first copy. The choice of a copy in this list |
+| `{"type":"openCard","itemId":"…","copy":"…","with":"…"}` | show the [two cards](#two-cards-in-the-overlay-overlaypair) of this copy and of another one | the choice of a row of the spare copies, or of the copies better than a worn one |
 | `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
 | `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, and the opening of the settings. Also the answer to a new text, when it fails or does not hold the row of the list |
 | `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |
@@ -5978,6 +6090,7 @@ The fields of `openCard` and of `openCopies`:
 
 - **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
+- **`with`**, in `openCard` only, names the other copy of a pair: `spare:<id>` for the kept copy, `better:<id>` for the worn copy. For example `spare:/Toto#3`. It is a part of the identity of the card. So a pair and the card of its copy can be open together.
 
 The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
 
@@ -5995,13 +6108,14 @@ A view never changes by itself after a message. The shell changes it with a new 
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` and [`openedCard`](#second-click-on-a-row) when they hold this key. The line is then no longer chosen. The page of the panel receives this order |
+| `{"type":"cardClosed","itemId":"…","copy":"…","with":"…"}` | empties `openedCard` when it holds this pair. The chosen line of the search stays chosen |
 | `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this list. The count of the row is then no longer marked. The page of the panel receives this order |
 | `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | keeps the key in `copyKey`. The page of the list receives this order. It acts on its [highlighted copy](#list-of-the-copies-of-a-row) |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
-- `cardClosed` does not come while another card shows the same item.
+- `cardClosed` does not come while another card shows the same item. A pair does not count among these cards. It has its own order, with `copy` and `with`.
 - `copiesClosed` also comes when the window takes another list. It then holds the name of the former list. The page then keeps the name of the new one.
 - `copiesClosed` also comes when the shell receives `openCopies` while the overlay is folded. No list opens then.
 - `copiesClosed` does not come when the overlay stops.
@@ -6028,8 +6142,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - `escape` closes the list of the copies when it is open. Otherwise, it folds the overlay.
   - `previousCopy`, `nextCopy` and `chooseCopy` go to the list of the copies as they are.
   - Each opening and each fold gives the order `panel`.
-  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. There are two exceptions: `quit`, and a new address that replaces the cards.
-  - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item and the same copy is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. A pair always gives its own order, with `copy` and `with`. There are two exceptions: `quit`, and a new address that replaces the cards.
+  - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item, the same copy and the same `with` is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
   - `fakeShell.copies` holds the name of the open list of copies.
 
     | Event | List of the copies |

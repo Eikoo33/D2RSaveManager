@@ -676,7 +676,7 @@ paths:
     get:
       operationId: getSpareItems
       tags: [items]
-      summary: The copies that can be given away, and the stored copies better than those that are worn
+      summary: The copies that you do not need, and the stored copies better than those that are worn
       description: |
         Built from the last scan, for the game mode shown, in every folder. The copies of a same unique item, set item
         or runeword are compared by their rolls and their defense. An item in a socket of another one is not a copy.
@@ -3405,7 +3405,7 @@ components:
       required: [better, spare, cells]
       properties:
         better: { type: array, items: { $ref: '#/components/schemas/BetterCopy' }, description: 'the stored copies better than a worn one; a worn copy has several rows when none of them is the best on every value' }
-        spare: { type: array, items: { $ref: '#/components/schemas/SpareItem' }, description: 'the copies that can be given away; none of them is the stored copy of a row of `better`' }
+        spare: { type: array, items: { $ref: '#/components/schemas/SpareItem' }, description: 'the copies that you do not need; none of them is the stored copy of a row of `better`' }
         cells: { type: integer, format: int32, minimum: 0, description: 'number of cells that all the spare copies take in the grids: the sum of their `cells`' }
     BetterCopy:
       description: A stored copy better than a worn one on at least one value, and worse on none
@@ -3416,7 +3416,7 @@ components:
         worn: { $ref: '#/components/schemas/ItemRecord' }
         stored: { $ref: '#/components/schemas/ItemRecord' }
     SpareItem:
-      description: A copy that can be given away without losing anything
+      description: A copy that you do not need. You lose nothing without it
       type: object
       additionalProperties: false
       required: [copy, kept, cells]

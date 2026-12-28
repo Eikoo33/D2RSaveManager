@@ -3,6 +3,7 @@ import { emptyText, foundItems } from '../../foundItems'
 import { t, tCount } from '../../i18n'
 import { changeBuffer, moveBuffer, readBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
+import { withOther } from '../../overlayViews'
 import { shownSpare, spareSending, spareTitle, spareToBuffer, toBufferText } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
@@ -11,8 +12,8 @@ import OverlayListRow from './OverlayListRow.vue'
 import OverlaySpareList from './OverlaySpareList.vue'
 
 /**
- * Part "Spare copies" of the view Mules: the copies that can be given away, under their title and the button that puts
- * the ones shown in the buffer. The page has no toast: a refusal is above the rows.
+ * Part "Not as good or the same" of the view Mules: the copies that the player does not need, under their title and the
+ * button that puts the ones shown in the buffer. The page has no toast: a refusal is above the rows.
  */
 // a card or the application can change the buffer, which the buttons of the rows show
 const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
@@ -35,6 +36,7 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
           :key="copy.id"
           :item="copy.item"
           :copies="[copy]"
+          :compared-with="withOther('kept', kept.id)"
         >
           <template #end>
             <span class="cells">{{ cells ? tCount('spare.cells', cells, { n: cells }) : '' }}</span>

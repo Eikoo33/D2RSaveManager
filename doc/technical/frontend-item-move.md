@@ -54,7 +54,7 @@ The item move of the web application, with its buffer, the favourite lists and t
   - [Reading the spare copies](#reading-the-spare-copies)
   - [Comparison of two copies (`SpareValues`)](#comparison-of-two-copies-sparevalues)
   - [Putting them all in the buffer](#putting-them-all-in-the-buffer)
-  - [Spare copies sub-tab](#spare-copies-sub-tab)
+  - [Sort out sub-tab](#sort-out-sub-tab)
 
 ## Selection of the items to move
 
@@ -350,7 +350,7 @@ The tab is `TransferView` (TASK-26), with three sub-tabs ([`EF-FAV-01`](../funct
 |---|---|---|
 | **Move** / « Déplacer » | `MoveView`, described here | `transfer.tab.move` |
 | **Favourites** / « Favoris » | `FavouritesView`, see [Favourite lists](#favourite-lists) | `transfer.tab.favourites` |
-| **Spare copies** / « Exemplaires en trop » | `SpareView`, see [Spare copies sub-tab](#spare-copies-sub-tab) | `transfer.tab.spare` |
+| **Sort out** / « Faire le tri » | `SpareView`, see [Sort out sub-tab](#sort-out-sub-tab) | `transfer.tab.spare` |
 
 - The bar of the sub-tabs is a `div.subtabs` (`role="tablist"`). Its buttons have `role="tab"` and `aria-selected`. The shared rules of `style.css` give the look of the open one (see [frontend.md, Tabs and sub-tabs](frontend.md#tabs-and-sub-tabs)).
 - Under the strip comes `div.tab-panel` (`role="tabpanel"`). It holds the views in a `KeepAlive`. So the owners chosen and the open cards of Move survive a trip through another sub-tab.
@@ -364,7 +364,7 @@ The tab is `TransferView` (TASK-26), with three sub-tabs ([`EF-FAV-01`](../funct
 `TransferView` holds a `div.strip` under the header of the application. It wraps in a narrow window. It holds, in order:
 
 1. the bar of the sub-tabs, on every sub-tab;
-2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites, `spare.help` on Spare copies;
+2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites, `spare.help` on Sort out;
 3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`;
 4. on Favourites only, `.item-filter`, when the lists are filtered on an item (see [Navigation to the favourites](#navigation-to-the-favourites)).
 
@@ -1045,7 +1045,7 @@ It is rendered only for an item that the buffer accepts (`isBufferable`):
   - a right padding of 10 px;
   - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons;
 - on each entry of the Favourites sub-tab found in the saves (`FavouriteEntries`), for its first copy;
-- at the end of each row of the [Spare copies sub-tab](#spare-copies-sub-tab) (`SpareRow`), and of each spare copy of the overlay (`OverlaySpare`).
+- at the end of each row of the [Sort out sub-tab](#sort-out-sub-tab) (`SpareRow`), and of each spare copy of the overlay (`OverlaySpare`).
 
 A click toggles (`toggleBuffer`). The optional prop `toggle(item)` replaces this function. The overlay gives this prop, because its page has no toast.
 
@@ -1073,7 +1073,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 ### Reading the buffer
 
 - `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel`, `FavouritesView`, `SpareView` and `OverlayCardActions`. It reads the buffer when a view opens and counts the open views.
-- The parts Move buffer and Spare copies of the overlay (`OverlayBuffer`, `OverlaySpare`) do not call it. They call `readBuffer` through `useOverlayList`.
+- The parts "Move buffer" and "Not as good or the same" of the overlay (`OverlayBuffer`, `OverlaySpare`) do not call it. They call `readBuffer` through `useOverlayList`.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
 ### Place of a buffer entry (`bufferPlace.ts`)
@@ -1180,7 +1180,7 @@ An entry dropped on a cell or slot:
 | File or component | What it does |
 |---|---|
 | `favourites.ts` | shared module: the lists, their reading and their actions |
-| `TransferView` | the Transfer tab, with its Move, Favourites and Spare copies sub-tabs |
+| `TransferView` | the Transfer tab, with its Move, Favourites and Sort out sub-tabs |
 | `FavouritesView` | the Favourites sub-tab: its three windows, the chosen list, the filter on an item, the floating cards |
 | `FavouriteLists` | the window of the lists |
 | `ListRename` | the renaming of a list, in its row |
@@ -1811,7 +1811,9 @@ A text filters the spare copies, as well as the [lists of the overlay](frontend.
 | `plain?` | shows the owner of `other` as plain text |
 
 - The overlay gives `plain`, because its page opens no sheet.
-- The better copy is always the last line, in `--ok`. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
+- Each label and its values have the colour of their card. The worse copy is in `--worse`, the better one in `--ok`.
+- `ROW_SIDES` of `cardPair.ts` gives the label, the tone and the order of the lines. The [two cards of the row](frontend.md#two-cards-side-by-side-itempaircard) read it too.
+- The better copy is always the last line. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
 - When no value differs, only the line of `other` shows, with `spare.sameValues`.
 
 ### Putting them all in the buffer
@@ -1842,7 +1844,7 @@ flowchart TD
 - The lists can be read again during the action. An `ItemRecord.id` can then name another item. So `spareToBuffer` looks for each copy again in the lists.
 - `outcomeLines(outcome)` writes the result, one line per kind. The refused copies have one line per reason. `SpareOutcome` draws these lines.
 
-### Spare copies sub-tab
+### Sort out sub-tab
 
 (`SpareView`, `SpareRow`)
 
@@ -1855,12 +1857,14 @@ flowchart TD
 
 - `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, then `BufferToggle`. A spare copy also shows its cells, before the button. A copy worn by a mule takes no cell, so it shows none. The row emits `hover`.
 - Its image has the size of the image of a tile. The rule `.type-icon` of `style.css` sets it, as in the [buffer panel](#buffer-panel-bufferpanel).
-- `spareTitle()` of `spareCopies.ts` gives `spare.title` with the cells that the rows shown free. When there is no cell to free, it gives `transfer.tab.spare`. The overlay uses it too.
+- `spareTitle()` of `spareCopies.ts` gives `spare.title` with the cells that the rows shown free. When there is no cell to free, it gives `spare.titleAlone`. The overlay uses it too.
 - The foot of `.spare-column` holds `spare.toBufferHelp` and the button (`toBufferText()`). `SpareOutcome` is above the foot.
 - In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or `emptyText`.
 - `foundItems.text` is the `key` of the body of each window. So the rows of a new text start from the top.
 - When the first reading fails, the windows stay empty. Only the error shows.
-- The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab:
-  - one stored copy can be better than several worn ones. Several rows then have the same `data-item-id`. So `openers` finds the row by its `data-key`;
+- `followFavourites()` reads the favourite lists, which the cards show.
+- The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab. Each one is an [`ItemPairCard`](frontend.md#two-cards-side-by-side-itempaircard) with the two copies of the row:
+  - one stored copy can be better than several worn ones. So the `data-item-id` of a row is the id of the row, not of a copy. For a pair of `better`, it holds the ids of both copies;
+  - the width of the pair follows the room beside the row. The CSS of `SpareView` computes it from the width of the sub-tab;
   - a scroll in a window closes the card without a pin;
   - a new reading or another text refreshes the cards. The card of a row that is gone closes, even with a pin.

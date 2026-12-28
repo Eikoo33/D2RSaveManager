@@ -1,4 +1,4 @@
-//! The copies that can be given away, and the stored copies better than those that are worn. Its
+//! The copies that can be spared, and the stored copies better than those that are worn. Its
 //! parts:
 //!
 //! - `spare_items`: the copies of the saves compared, by the rule of `d2r_core::spare_copies`;

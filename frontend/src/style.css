@@ -47,6 +47,13 @@
   /* warning, that does not stop the action, and the border of its badge */
   --warn: #ffcc66;
   --warn-border: #6b5320;
+  /* two copies compared: the amber of the worse one (text, frame, background). The green of the better one is --ok, with
+     its own frame and background */
+  --worse: #f0b765;
+  --worse-border: #c98a35;
+  --worse-bg: #3a2a12;
+  --better-border: #58a05c;
+  --better-bg: #16301a;
   /* what the application does by itself (scheduled scan, daily backup), and the border of its badge */
   --automatic: #9fc7e8;
   --automatic-border: #2f4a61;
@@ -179,7 +186,7 @@ body {
   scrollbar-width: none;
 }
 /* the window of a card: the card scrolls inside itself */
-:root:has(> body > #app > .overlay-surface.floats) {
+:root:has(> body > #app > :is(.overlay-surface.floats, .overlay-pair)) {
   overflow: hidden;
 }
 
@@ -202,6 +209,7 @@ h3 {
 .section-title,
 .panel-title,
 .card-band,
+.band-title,
 .group-title,
 .subgroup-title,
 .sub-title,
@@ -698,7 +706,7 @@ input::placeholder {
   background: var(--panel-3);
 }
 /* the frame of the image never leaves its tile, nor its row in Transfer › Favourites (open list) and
-   Transfer › Spare copies: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
+   Transfer › Sort out: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
    no height to refer to */
 #app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon {
   width: 40px;

@@ -1,5 +1,5 @@
 //! The copies of each unique, set item and runeword that the saves hold, compared: those that can
-//! be given away, and the stored ones better than those that are worn.
+//! be spared, and the stored ones better than those that are worn.
 
 use std::collections::{HashMap, HashSet};
 

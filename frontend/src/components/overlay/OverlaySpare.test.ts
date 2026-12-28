@@ -13,7 +13,7 @@ import {
 import { page } from '../../favourites.fixture'
 import { foundItems } from '../../foundItems'
 import { moveBuffer } from '../../moveBuffer'
-import { openCopiesList, openedCard } from '../../overlayOrders'
+import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
 import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
 import { copy, LOW_RING, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
@@ -97,8 +97,8 @@ describe('parts of the view Mules', () => {
     await flushPromises()
     expect(parts(w)).toEqual([
       ['Free room', 'true'],
-      ['Spare copies', 'false'],
-      ['Better than worn', 'false'],
+      ['Not as good or the same', 'false'],
+      ['Upgrades', 'false'],
     ])
     expect(w.get('.parts').attributes('aria-label')).toBe('Mules')
     expect(api.spare).not.toHaveBeenCalled()
@@ -135,7 +135,7 @@ describe('parts of the view Mules', () => {
   })
 
   it.each([
-    ['/spare', 'Spare copies'],
+    ['/spare', 'Not as good or the same'],
     ['/room', 'Free room'],
     ['/room 2x4', 'Free room'],
   ])('open by their command: %s', async (command, part) => {
@@ -154,7 +154,7 @@ describe('parts of the view Mules', () => {
 describe('spare copies in the overlay', () => {
   it('are explained in a sentence, whatever is found', async () => {
     const HELP =
-      'Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself.'
+      'These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself.'
     vi.mocked(api.spare).mockResolvedValue(EMPTY)
     const w = await open()
     expect(w.get('.mules .note').text()).toBe(HELP)
@@ -166,7 +166,7 @@ describe('spare copies in the overlay', () => {
 
   it('come under their title, which gives the cells to free, and stay alone', async () => {
     const w = await open()
-    expect(titles(w)).toEqual(['Spare copies: 5 cells to free'])
+    expect(titles(w)).toEqual(['Not as good or the same: 5 cells to free'])
     // the title and its button stay above the rows, which alone scroll
     expect(w.find('.rows .put-all').exists()).toBe(false)
     expect(rows(w, 'better')).toHaveLength(0)
@@ -189,6 +189,9 @@ describe('spare copies in the overlay', () => {
       'Kept',
       '+75 to Attack Rating Lydia · Personal stash',
     ])
+    // without the colours of the two cards of the application
+    const tones = ring.findAll('.spare-values > *').map((e) => e.classes())
+    expect(tones).toEqual([['worse'], ['worse'], ['better'], ['better']])
     // the overlay opens the sheet of no owner
     expect(ring.find('[role="link"]').exists()).toBe(false)
   })
@@ -198,13 +201,13 @@ describe('spare copies in the overlay', () => {
     vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 0 })
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('crest-mule'))
     const w = await open()
-    expect(titles(w)).toEqual(['Spare copies'])
+    expect(titles(w)).toEqual(['Not as good or the same'])
     await click(w, '.put-all')
     expect(add.mock.calls).toEqual([['crest-mule']])
     expect(outcome(w)).toEqual(['1 item put in the buffer.'])
     store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
-    expect(titles(w)).toEqual(['Exemplaires en trop'])
+    expect(titles(w)).toEqual(['Moins bons ou pareils'])
   })
 
   // the empty place keeps the owners and the buttons aligned from row to row
@@ -218,26 +221,26 @@ describe('spare copies in the overlay', () => {
     expect(crest.find('.end .cells + .buffer-toggle').exists()).toBe(true)
   })
 
-  it('open the card of the copy, closed by a second click', async () => {
+  it('open the two cards of the row, closed by a second click', async () => {
     const w = await open()
     await rows(w, 'spare')[1].get('.copy').trigger('click')
     expect(rows(w, 'spare').map((r) => r.get('.copy').attributes('aria-current'))).toEqual([undefined, 'true'])
     await rows(w, 'spare')[1].get('.copy').trigger('click')
     expect(posted).toEqual([
-      { type: 'openCard', itemId: 'unique:122', copy: 'ring-low' },
+      { type: 'openCard', itemId: 'unique:122', copy: 'ring-low', with: 'spare:ring-best' },
       { type: 'closeCards' },
     ])
     expect(document.activeElement).toBe(w.get('input').element)
   })
 
-  it('say that there is nothing to give away, once they are read', async () => {
+  it('say that there is nothing to sort out, once they are read', async () => {
     let answer = (_: SpareItems) => {}
     vi.mocked(api.spare).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const w = await open()
     expect(empty(w)).toEqual(['Loading…'])
     answer(EMPTY)
     await flushPromises()
-    expect(empty(w)).toEqual(['Nothing to give away: you have no spare copy.'])
+    expect(empty(w)).toEqual(['Nothing to sort out: every copy is worth keeping.'])
     expect(titles(w)).toEqual([])
     expect(w.find('.put-all').exists()).toBe(false)
   })
@@ -273,7 +276,7 @@ describe('stored copies better than a worn one, in the overlay', () => {
     store.revision++
     await flushPromises()
     expect(w.get('.mules .note').text()).toBe(HELP)
-    expect(empty(w)).toEqual(['No stored copy is better than the one worn.'])
+    expect(empty(w)).toEqual(['No upgrade: no stored copy is better than the one worn.'])
   })
 
   it('say where they are, and what they are compared with', async () => {
@@ -299,12 +302,29 @@ describe('stored copies better than a worn one, in the overlay', () => {
     ])
   })
 
-  it('open the card of the copy, and have no other button', async () => {
+  it('open the two cards of the row, and have no other button', async () => {
     const w = await open('better')
     expect(w.findAll('.better-rows button')).toHaveLength(1)
     expect(w.find('.put-all').exists()).toBe(false)
     await click(w, '.better-rows .copy')
-    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: 'stored' }])
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: 'stored', with: 'better:worn' }])
+  })
+
+  it('are marked alone, even when the same copy is better than two worn ones, until their pair closes', async () => {
+    const second = { worn: copy({ ...WORN, id: 'worn-too' }, { defense: 110 }), stored: STORED }
+    vi.mocked(api.spare).mockResolvedValue({ ...EMPTY, better: [...SPARE.better, second] })
+    const w = await open('better')
+    const marked = () => rows(w, 'better').map((r) => r.get('.copy').attributes('aria-current'))
+    await rows(w, 'better')[1].get('.copy').trigger('click')
+    expect(marked()).toEqual([undefined, 'true'])
+    const closed = { type: 'cardClosed', itemId: 'unique:248', copy: 'stored' } as const
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:248' })
+    receiveOrder({ ...closed, with: 'better:worn' })
+    await flushPromises()
+    expect(marked()).toEqual([undefined, 'true'])
+    receiveOrder({ ...closed, with: 'better:worn-too' })
+    await flushPromises()
+    expect(marked()).toEqual([undefined, undefined])
   })
 
   it('load, then stay under the reason of a failed reading', async () => {
@@ -400,7 +420,7 @@ describe('filter of the spare copies and of the better ones', () => {
     await type(w, 'nagel')
     expect(vi.mocked(api.itemIds).mock.calls).toEqual([['nagel']])
     expect(rows(w, 'spare').map((r) => r.get('.item-name').text())).toEqual(['Nagelring'])
-    expect(titles(w)).toEqual(['Spare copies: 1 cell to free'])
+    expect(titles(w)).toEqual(['Not as good or the same: 1 cell to free'])
     expect(putAll(w).text()).toBe('Put 1 copy in the buffer')
     await click(w, '.put-all')
     expect(add.mock.calls).toEqual([['ring-low']])
@@ -458,11 +478,11 @@ describe('spare copies of the overlay in French', () => {
     store.status = { ...store.status!, language: 'fr', itemLanguage: 'fr' }
     vi.mocked(api.spare).mockResolvedValue({ ...SPARE, spare: [{ copy: copy({ id: 'x' }), kept: STORED, cells: 1 }] })
     const w = await open()
-    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Exemplaires en trop', 'Mieux que porté'])
+    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Moins bons ou pareils', 'Améliorations'])
     expect(w.get('.mules .note').text()).toBe(
-      "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.",
+      "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
     )
-    expect(titles(w)).toEqual(['Exemplaires en trop : 1 case à libérer'])
+    expect(titles(w)).toEqual(['Moins bons ou pareils : 1 case à libérer'])
     expect(texts(w, '.spare-values dt')).toEqual(['Gardé'])
     expect(texts(w, '.spare-rows dd')).toEqual(['mêmes valeurs Shared stash · Tab 1'])
     expect(w.get('.cells').text()).toBe('1 case')

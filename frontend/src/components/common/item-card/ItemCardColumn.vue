@@ -5,15 +5,13 @@ import type { ItemPlace } from '../../../bufferPlace'
 import { type CardTab, lastCardTab, useCardTabs } from '../../../cardTabs'
 import { useDraggableCard, type Offset } from '../../../draggableCard'
 import { t, tCount } from '../../../i18n'
+import CardPlace from './CardPlace.vue'
 import CardTabs from './CardTabs.vue'
 import CardTools from './CardTools.vue'
 import CopiesPanel from './CopiesPanel.vue'
-import FolderBadge from '../owner/FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemSize from './ItemSize.vue'
 import ItemTypeIcon from '../item-list/ItemTypeIcon.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
-import OwnerLink from '../owner/OwnerLink.vue'
 import RollsPanel from './RollsPanel.vue'
 import RunewordPanel from './RunewordPanel.vue'
 import SetPanel from './SetPanel.vue'
@@ -91,15 +89,17 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
     :aria-label="floating ? t('itemCard.label') : undefined"
   >
     <div class="card-block description">
-      <div
+      <CardPlace
         v-if="place"
-        class="where"
+        :place="place"
+        :item="item"
+        :read-only="readOnly"
+        :folded="folded"
         :class="{
           grip: floating,
           closable: onClose,
           pinnable: floating && onPin,
           foldable: floating && onFold,
-          folded,
         }"
         @pointerdown="startDrag"
       >
@@ -113,25 +113,7 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
           @pin="emit('pin')"
           @close="emit('close')"
         />
-        <template v-if="!folded">
-          <div>
-            <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
-              class="owner"
-              :owner-type="place.ownerType"
-              :owner-id="place.ownerId"
-              :name="place.ownerName"
-              :item-id="place.id"
-              :plain="readOnly"
-            />
-            <span v-if="place.ownerClass" class="faint">{{ ' ' }}({{ place.ownerClass }})</span>
-          </div>
-          <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ place.locationLabel }}</div>
-          <ItemSize :item="item" />
-          <div v-if="place.archived">
-            <FolderBadge>{{ t('items.archivedIn', { folder: place.folder }) }}</FolderBadge>
-          </div>
-        </template>
-      </div>
+      </CardPlace>
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
     <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :name="item.name" />
@@ -189,14 +171,6 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
 .description {
   flex: none;
 }
-.where {
-  display: grid;
-  gap: 1px;
-  padding: 9px 14px 8px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
-  font-size: 13.5px;
-}
 /* room for the close button, in the corner of the band, then for the pin on its left, then for the fold button */
 .where.closable {
   position: relative;
@@ -207,13 +181,5 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
 }
 .where.foldable {
   padding-right: 96px;
-}
-/* folded: the band has no line of text left, and keeps the height of its buttons */
-.where.folded {
-  min-height: 35px;
-  padding-block: 0;
-}
-.owner {
-  font-weight: 600;
 }
 </style>

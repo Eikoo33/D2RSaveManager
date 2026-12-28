@@ -7,8 +7,8 @@ import OverlayRooms from './OverlayRooms.vue'
 import OverlaySpare from './OverlaySpare.vue'
 
 /**
- * View Mules of the panel of the overlay: where an item of a given size still fits, what can be given away, or what is
- * better than a worn item.
+ * View Mules of the panel of the overlay: where an item of a given size still fits, which copies are not needed, or what
+ * is better than a worn item.
  */
 </script>
 
@@ -19,8 +19,8 @@ import OverlaySpare from './OverlaySpare.vue'
     :label="t('chars.mules')"
     :parts="[
       { id: 'room', label: 'overlay.part.room', component: OverlayRooms },
-      { id: 'spare', label: 'transfer.tab.spare', component: OverlaySpare },
-      { id: 'better', label: 'overlay.part.better', component: OverlayBetter },
+      { id: 'spare', label: 'spare.titleAlone', component: OverlaySpare },
+      { id: 'better', label: 'spare.better', component: OverlayBetter },
     ]"
   />
 </template>

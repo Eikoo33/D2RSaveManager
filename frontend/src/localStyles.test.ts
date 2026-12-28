@@ -90,6 +90,7 @@ const COLOURS: Allowed = {
     '#2f7a3a': FREE_ROOM,
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
   },
+  ComparedCards: { 'rgba(0, 0, 0, 0.8)': SHADOW },
   EquipmentDoll: {
     '#3f3933': WELL,
     'rgba(30, 25, 19, 0.85)': TILE,
@@ -117,6 +118,7 @@ const COLOURS: Allowed = {
 }
 
 const RADII: Allowed = {
+  ComparedLine: { '4px': 'line lit in the text of a card, value of the mockup' },
   ExportMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
   SizeSelect: { '6px': 'row lit inside the rounded open list, value of the mockup' },
 }

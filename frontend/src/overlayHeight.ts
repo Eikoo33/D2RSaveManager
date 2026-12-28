@@ -33,7 +33,13 @@ export function usePostedHeight(surface: Shown, contents: Shown[] = []) {
     posted = height
     sendToShell({ type: 'contentHeight', height })
   })
-  onMounted(() => observer.observe(surface.value!))
+  /** another surface can take the place of the first one: the window waits for its height, even the same */
+  function follow(shown: HTMLElement | null | undefined, before: HTMLElement | null | undefined) {
+    if (before) observer.unobserve(before)
+    posted = 0
+    observer.observe(shown!)
+  }
+  onMounted(() => watch(surface, follow, { flush: 'post', immediate: true }))
   watch(contents, (shown) => shown.forEach((content) => content && observer.observe(content)), { flush: 'post' })
   onUnmounted(() => observer.disconnect())
 }

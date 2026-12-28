@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import { config } from './config'
 import { openCopiesList, receiveOrder } from './overlayOrders'
 import type { PageMessage } from './overlayShell'
-import type { CardId, OverlayView } from './overlayViews'
+import { type CardId, isSameCard, type OverlayView } from './overlayViews'
 
 /**
  * Stand-in for the windows of the overlay in an ordinary browser: one page shows every view (OverlayStage), and this
@@ -16,20 +16,27 @@ export const fakeShell = reactive({
   open: false,
   /** what the panel shows: the search, or the settings. Folded, it keeps the last one for the next opening */
   content: 'panel' as 'panel' | 'settings',
-  /** open cards, the oldest one first: at most one per reference card, and one per copy */
+  /** open cards, the oldest one first: at most one per reference card, per copy, and per pair of copies */
   cards: [] as (CardId & { pinned: boolean })[],
   /** open list of copies, by the id that its message gave; null without a list */
   copies: null as string | null,
 })
 
 type Card = (typeof fakeShell.cards)[number]
+const isCard = (id?: CardId) => (card: Card) => id !== undefined && isSameCard(card, id)
 
-/** changes the open cards, and tells the panel each item that none of them shows any more */
+/**
+ * changes the open cards, and tells the panel each pair that has closed, and each item that no other card shows any
+ * more: a pair is not one of the cards of its item
+ */
 function setCards(cards: Card[]) {
   const before = fakeShell.cards
   fakeShell.cards = cards
-  for (const { itemId } of before) {
-    if (!cards.some((c) => c.itemId === itemId)) receiveOrder({ type: 'cardClosed', itemId })
+  for (const { itemId, copy, with: other } of before) {
+    const isOpen = other
+      ? cards.some(isCard({ itemId, copy, with: other }))
+      : cards.some((card) => card.itemId === itemId && !card.with)
+    if (!isOpen) receiveOrder({ type: 'cardClosed', itemId, ...(other && { copy, with: other }) })
   }
 }
 const closeCards = (isClosed: (card: Card) => boolean) => setCards(fakeShell.cards.filter((c) => !isClosed(c)))
@@ -53,13 +60,12 @@ function fold() {
   closeCards(isUnpinned)
 }
 
-const isCard = (id?: CardId) => (card: Card) => card.itemId === id?.itemId && card.copy === id.copy
-
-/** every other card that is not pinned closes. The one of the same item and copy may be there already */
-function openCard({ itemId, copy }: CardId) {
-  const isAsked = isCard({ itemId, copy })
+/** every other card that is not pinned closes. The one asked may be there already */
+function openCard({ itemId, copy, with: other }: CardId) {
+  const asked = { itemId, copy, ...(other && { with: other }) }
+  const isAsked = isCard(asked)
   const kept = fakeShell.cards.filter((card) => card.pinned || isAsked(card))
-  setCards(kept.some(isAsked) ? kept : [...kept, { itemId, copy, pinned: false }])
+  setCards(kept.some(isAsked) ? kept : [...kept, { ...asked, pinned: false }])
 }
 
 /** one list at most: another item takes its place, the same one closes it */
@@ -73,7 +79,11 @@ function toggleCopies(itemId: string) {
 export function showView(view: OverlayView) {
   fakeShell.stopped = false
   setOpen(view.name !== 'band')
-  fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, copy: view.copy, pinned: view.pinned }] : []
+  fakeShell.cards = []
+  if (view.name === 'card') {
+    const { name: _, ...card } = view
+    fakeShell.cards = [card]
+  }
   // no click has opened this list: the panel is told here
   openCopiesList.value = fakeShell.copies = view.name === 'copies' ? view.itemId : null
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'

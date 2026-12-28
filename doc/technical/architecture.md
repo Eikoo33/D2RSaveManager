@@ -223,7 +223,7 @@ backend/
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export and its API DTO
-      src/spare/              copies that can be given away, copies better than the worn ones, and their API DTOs
+      src/spare/              copies that you do not need, copies better than the worn ones, and their API DTOs
       src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
       src/data/               export and import of the data of the data folder, and the API DTOs of the import
@@ -267,7 +267,7 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
-                    the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
+                    the search can limit these copies. It also finds the copy that a pair compares. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks. listFilter(): the text that filters the views Mules and Lists
@@ -337,9 +337,13 @@ frontend/src/
                     what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
                     OverlayRooms
   spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
-                    differentValues(): the values that differ between two copies. spareToBuffer(): puts the spare
-                    copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
-                    SpareView, OverlaySpareList, OverlaySpare, SpareValues and SpareOutcome
+                    comparedValues(): the values that tell the copies of an item apart. differentValues(): those that differ
+                    between two copies. spareToBuffer(): puts the spare copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    SpareView, OverlaySpareList, OverlaySpare, SpareValues, SpareOutcome and cardPair.ts
+  cardPair.ts       two copies of an item compared line by line. ROW_SIDES: the words and the colours of both copies, in a
+                    row and on the cards. cardPair(): both cards, their gaps, and the rows of the grid they share.
+                    isPair(): whether the bands of both cards are still true. Used by SpareView, SpareValues,
+                    ComparedCards, OverlayCard and overlayViews.ts
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -433,7 +437,7 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
-      spare/           Spare copies sub-tab
+      spare/           Sort out sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
@@ -678,7 +682,7 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that can be given away. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
+| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
@@ -2043,14 +2047,14 @@ The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### spare/
 
-This folder finds the copies that can be given away. It also finds the stored copies better than the worn ones.
+This folder finds the copies that you do not need. It also finds the stored copies better than the worn ones.
 
 The rules: [Spare copies](rules-implementation.md#spare-copies).
 
 | Module | What it does |
 |---|---|
 | `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot. It then calls `d2r_core::spare_copies`, which compares them. The route `GET /api/spare` calls it directly |
-| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that can be given away |
+| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that you do not need |
 
 #### favourites/
 
@@ -3111,7 +3115,12 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTabs` | `common/item-card/` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
-| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
+| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, ItemPairCard, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn and ItemPairCard have the fold button |
+| Items | `CardPlace` | `common/item-card/` | the owner, the place, the size and the archive folder of an item, above its description. Shared by ItemCardColumn and ItemPairCard |
+| Items | `ItemPairCard` | `common/item-card/` | floating card of two copies of an item: one dialog, moved by either band, with one set of buttons. Used by SpareView |
+| Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists. ItemPairCard and OverlayPair use it |
+| Items | `CardBand` | `common/item-card/` | the coloured band above one of the two cards |
+| Items | `ComparedLine` | `common/item-card/` | a line of the description. When it differs from the other card, it has a colour and a gap |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
 | Items | `ItemPicture` | `common/item-card/` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
 | Items | `ReferenceItemText` | `common/item-card/` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
@@ -3171,7 +3180,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
 | Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Spare copies (SpareView) |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Sort out (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
@@ -3184,8 +3193,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Spare copies | `SpareView` | `transfer/spare/` | Spare copies sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the floating cards |
-| Spare copies | `SpareRow` | `transfer/spare/` | row of the Spare copies sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
@@ -3237,7 +3246,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayEntry` | `overlay/` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | `overlay/` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | `overlay/` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕. It shows OverlayPair in place of all this while two copies are compared |
+| Overlay | `OverlayPair` | `overlay/` | the two cards of a row of the spare copies, side by side in one window (`ComparedCards`), with one pin and one ✕ |
 | Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |

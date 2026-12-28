@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Settings } from './api'
 import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
-import { copyKey, openCopiesList, panelOpen } from './overlayOrders'
+import { copyKey, openCopiesList, openedCard, panelOpen } from './overlayOrders'
 import { overlaySearch } from './overlaySearch'
 import type { PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
@@ -15,10 +15,13 @@ beforeEach(() => {
   showView({ name: 'band' })
 })
 
-/** a card written in short: "a" for the card of the item a, without a copy, "a/1" for the one of the copy 1 of a */
+/**
+ * a card written in short: "a" for the card of the item a, without a copy, "a/1" for the one of the copy 1 of a,
+ * "a/1/2" for the pair of the copies 1 and 2 of a
+ */
 function cardOf(text: string): CardId {
-  const [itemId, copy] = text.split('/')
-  return { itemId, copy }
+  const [itemId, copy, other] = text.split('/')
+  return { itemId, copy, ...(other && { with: other }) }
 }
 /** the panel is open, with these cards, the oldest one first; one that ends with "!" is pinned */
 function openCards(...texts: string[]) {
@@ -30,7 +33,9 @@ function openCards(...texts: string[]) {
   }
 }
 const cards = () =>
-  fakeShell.cards.map(({ itemId, copy, pinned }) => itemId + (copy ? `/${copy}` : '') + (pinned ? '!' : ''))
+  fakeShell.cards.map(
+    ({ itemId, copy, with: other, pinned }) => [itemId, copy, other].filter(Boolean).join('/') + (pinned ? '!' : ''),
+  )
 
 describe('messages received by the fake shell', () => {
   it('opens the panel on the search, then folds it, at each toggle', () => {
@@ -139,6 +144,16 @@ describe('cards of the fake shell', () => {
   })
 
   it.each([
+    ['a copy, whose card stays', ['a/1!'], 'a/1/2', ['a/1!', 'a/1/2']],
+    ['a copy compared with another one', ['a/1/3!', 'a/1/2'], 'a/1/2', ['a/1/3!', 'a/1/2']],
+    ['a copy, whose card not pinned gives its place', ['a/1/2'], 'a/1', ['a/1']],
+  ])('a pair is a card of its own: %s', (_, before, opened, after) => {
+    openCards(...before)
+    receiveMessage({ type: 'openCard', ...cardOf(opened) })
+    expect(cards()).toEqual(after)
+  })
+
+  it.each([
     ['b', ['d!', 'b']],
     ['a', ['a', 'd!']],
   ])('an item closes every other card not pinned when there are several: %s', (itemId, after) => {
@@ -165,6 +180,7 @@ describe('cards of the fake shell', () => {
     [{ type: 'closeCard' }, 'a/1', ['a/3!', 'a/2']],
     [{ type: 'unpinCard' }, 'a/1', ['a/3!', 'a/1', 'a/2']],
     [{ type: 'pinCard' }, 'a/2', ['a/3!', 'a/1!', 'a/2!']],
+    [{ type: 'closeCard' }, 'a/1/2', ['a/3!', 'a/1!', 'a/2']],
   ])('%o acts on the card %s alone, not on another card of the same item', (message, sender, after) => {
     openCards('a/3!', 'a/1!', 'a/2')
     receiveMessage(message, cardOf(sender))
@@ -354,6 +370,43 @@ describe('chosen row of the search, when a card of the fake shell closes', () =>
     overlaySearch.selected = 'b'
     receiveMessage({ type: 'openCard', itemId: 'b' })
     expect(overlaySearch.selected).toBe('b')
+  })
+})
+
+describe('row of a pair, when a card of the fake shell closes', () => {
+  const opened = () => openedCard.value
+  afterEach(() => (openedCard.value = null))
+
+  it('is left with its pair, even beside a card of the same item', () => {
+    openCards('a/1!', 'a/1/2')
+    openedCard.value = cardOf('a/1/2')
+    receiveMessage({ type: 'closeCard' }, cardOf('a/1/2'))
+    expect(opened()).toBeNull()
+  })
+
+  it.each([
+    ['the card of its copy', ['a/1/2!', 'a/1'], 'a/1'],
+    ['another pair of its copy', ['a/1/2!', 'a/1/3'], 'a/1/3'],
+  ])('stays when %s closes', (_, open, closed) => {
+    openCards(...open)
+    openedCard.value = cardOf('a/1/2')
+    receiveMessage({ type: 'closeCard' }, cardOf(closed))
+    expect(opened()).toEqual(cardOf('a/1/2'))
+  })
+
+  it('does not keep the row of the search, whose card closes', () => {
+    openCards('a/1/2!', 'a/1')
+    overlaySearch.selected = 'a'
+    receiveMessage({ type: 'closeCard' }, cardOf('a/1'))
+    expect(overlaySearch.selected).toBeNull()
+  })
+
+  it('leaves the row of the search, whose card stays, when the pair closes', () => {
+    openCards('a/1!', 'a/1/2')
+    overlaySearch.selected = 'a'
+    receiveMessage({ type: 'closeCard' }, cardOf('a/1/2'))
+    expect(overlaySearch.selected).toBe('a')
+    overlaySearch.selected = null
   })
 })
 
