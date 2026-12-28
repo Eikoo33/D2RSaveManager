@@ -249,11 +249,14 @@ fn holy_shield_damage(
             } if *active == skill_id => Some(*level),
             _ => None,
         });
-    let shown = character_level(bonuses.skills, &bonuses.levels, HOLY_SHIELD)?;
-    let of_the_set_shown = Some(shown.with_items).filter(|&level| chosen && level > 0);
-    let level = FormulaLevel {
-        with_items: active.or(of_the_set_shown)?,
-        ..shown
+    let level = match active {
+        // the points are the same with both weapon sets
+        Some(with_items) => FormulaLevel {
+            with_items,
+            ..character_level(bonuses.skills, &bonuses.levels, HOLY_SHIELD)?
+        },
+        None if chosen => level_of(&bonuses.levels, skill_id)?,
+        None => return None,
     };
     let damages = Caster::of(bonuses, items).own_damages(skill_id, level, false)?;
     let [min, max] = damages.first()?.steps.bounds();

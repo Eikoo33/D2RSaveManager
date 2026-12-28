@@ -1571,6 +1571,28 @@ mod tests {
         assert_eq!(smite(&["Battle Orders"]), smite(&[]));
     }
 
+    /// Smite and Holy Shield that a ring gives to an Assassin: Holy Shield counts by its option as when
+    /// it is active.
+    #[tag(unit)]
+    #[test]
+    fn a_holy_shield_that_an_item_gives_counts_for_smite() {
+        let ring = [
+            (OTHER_SKILL, id("Smite"), 5),
+            (OTHER_SKILL, id("Holy Shield"), 5),
+        ];
+        let items = vec![worn("buc", LEFT, &[]), worn("rin", RING, &ring)];
+        let assassin = character(ASSASSIN, &[], items);
+        let of = |timed: &[&str], holy_shield| {
+            let options = SkillOptions {
+                holy_shield,
+                ..SkillOptions::default()
+            };
+            hits(&assassin, "Smite", timed, options)
+        };
+        assert_ne!(of(&[], true), of(&[], false));
+        assert_eq!(of(&[], true), of(&["Holy Shield"], false));
+    }
+
     /// Neither Battle Command itself nor a skill of level 0 gets a level.
     #[tag(unit)]
     #[test]
