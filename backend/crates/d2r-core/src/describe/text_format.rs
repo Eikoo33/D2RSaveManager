@@ -250,6 +250,8 @@ fn decimal_separator(language: Language) -> char {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Arg, format, format_name, gender, plain, variants};
     use crate::language::Language;
 
@@ -262,11 +264,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_untagged_text_has_a_single_variant_without_tag() {
         assert_eq!(variants("Cap"), vec![("", "Cap")]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_variants_of_a_tagged_text_come_in_order_of_appearance() {
         assert_eq!(
@@ -282,6 +286,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_repeated_tag_keeps_its_first_variant() {
         assert_eq!(
@@ -290,12 +295,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_two_lowercase_letters_in_brackets_make_a_tag() {
         let text = "• Maintenez ÿc4[%s]ÿc0 [MS] [abc] [m] [é] [f1] enfoncé pour courir";
         assert_eq!(variants(text), vec![("", text)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_gender_is_the_first_tag() {
         assert_eq!(
@@ -305,11 +312,13 @@ mod tests {
         assert_eq!(gender("[ms]Casque"), Some("ms"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_untagged_text_has_no_gender() {
         assert_eq!(gender("Cap [%s]"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn plain_keeps_the_first_variant() {
         assert_eq!(
@@ -320,6 +329,7 @@ mod tests {
         assert_eq!(plain("Griffon's Eye"), "Griffon's Eye");
     }
 
+    #[tag(unit)]
     #[test]
     fn plain_removes_the_color_codes() {
         assert_eq!(
@@ -330,17 +340,20 @@ mod tests {
         assert_eq!(plain("ÿcéRune"), "Rune");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_color_code_without_its_character_stays() {
         assert_eq!(plain("ÿc"), "ÿc");
     }
 
+    #[tag(unit)]
     #[test]
     fn plain_trims_the_characters_up_to_space() {
         // the characters <= U+0020 are stripped, not the non-breaking space
         assert_eq!(plain("\u{1} \tCoiffe\u{a0}\r\n"), "Coiffe\u{a0}");
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_the_numbers_with_or_without_sign() {
         assert_eq!(
@@ -355,6 +368,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_range_in_parentheses_after_its_sign() {
         assert_eq!(
@@ -474,6 +488,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_number_for_s_and_a_text_for_d() {
         assert_eq!(
@@ -482,6 +497,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_doubles_the_percent_sign() {
         assert_eq!(
@@ -490,6 +506,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_reads_the_positional_arguments() {
         assert_eq!(
@@ -501,6 +518,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_reads_the_french_typography_of_the_percent_sign() {
         assert_eq!(
@@ -519,6 +537,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_removes_the_color_codes_of_the_format() {
         assert_eq!(
@@ -527,6 +546,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_passes_the_texts_through_plain_and_trims() {
         assert_eq!(
@@ -538,6 +558,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_without_rule_takes_the_plain_texts() {
         assert_eq!(
@@ -546,6 +567,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_agrees_the_adjective_with_a_feminine_noun() {
         assert_eq!(
@@ -561,6 +583,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_agrees_the_adjective_with_a_masculine_noun() {
         assert_eq!(
@@ -572,6 +595,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_keeps_the_first_variant_without_gender_or_variant() {
         // untagged noun: no gender
@@ -591,6 +615,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_reads_a_rule_naming_any_argument() {
         assert_eq!(
@@ -599,12 +624,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_format_name_without_letter_and_digit_before_its_colon_has_no_rule() {
         assert_eq!(format_name(": %0", &["Cap"]), ": Cap");
         assert_eq!(format_name("a0n1 : %0", &["Cap"]), "a0n1 : Cap");
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_merges_the_spaces_left_by_an_empty_argument() {
         assert_eq!(
@@ -613,6 +640,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_name_merges_ascii_spaces_but_not_the_non_breaking_space() {
         // space, \t, \n, \x0B, \f, \r; a single one stays as is

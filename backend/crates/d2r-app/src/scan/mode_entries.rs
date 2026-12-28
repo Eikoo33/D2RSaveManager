@@ -164,6 +164,7 @@ mod tests {
     use d2r_save::error::ReadError;
     use d2r_save::item::{Item, QualityData};
     use d2r_save::stash::{StashTab, TabKind};
+    use d2r_test_tag::tag;
 
     use super::ModeEntries;
     use crate::scan::MiscItems;
@@ -238,6 +239,7 @@ mod tests {
         entries
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_starts_with_nothing_seen_and_every_save_read() {
         assert_eq!(
@@ -252,6 +254,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_kind_of_game_holds_no_entry() {
         // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: an item
@@ -272,6 +275,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_holds_the_entries_of_its_items_its_mercenary_its_corpse_and_its_golem() {
         let character = Character {
@@ -300,6 +304,7 @@ mod tests {
         assert_eq!(entries.chronicles, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_holds_only_the_entries_of_the_catalogue_of_the_mode() {
         // Cold Rupture of the Expansion and its renewal of Reign of the Warlock
@@ -312,6 +317,7 @@ mod tests {
         assert_eq!(held(WARLOCK_HC), [("unique:437", 1)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hidden_misc_item_holds_no_entry_while_the_misc_items_are_hidden() {
         // a key saved as Harlequin Crest: an entry only when the misc items are listed
@@ -324,6 +330,7 @@ mod tests {
         assert_eq!(held(MiscItems::Listed), [("unique:248", 1)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_whose_items_cannot_all_be_read_is_not_every_save_read() {
         let character = Character {
@@ -336,6 +343,7 @@ mod tests {
         assert!(!entries.every_save_read);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stash_holds_its_normal_tabs_by_item_and_its_materials_by_stack_quantity() {
         let tabs = [
@@ -372,6 +380,7 @@ mod tests {
         assert_eq!(entries.chronicles, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stash_whose_tab_cannot_be_read_or_whose_file_cannot_be_read_is_not_every_save_read() {
         for kind in [TabKind::Normal, TabKind::Materials] {
@@ -386,6 +395,7 @@ mod tests {
         assert!(!unreadable.every_save_read);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_of_a_stash_is_kept_read_or_with_its_error() {
         let found = Chronicle {
@@ -425,6 +435,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_keeps_the_identities_of_the_items_of_its_characters_and_stashes() {
         let identified = |identifier| Item {

@@ -157,11 +157,14 @@ fn is_ascii_number(text: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         FolderNameError, WindowsNameError, base_name, extension, is_character_extension,
         may_be_archive_folder, validate_folder_name, validate_windows_name,
     };
 
+    #[tag(unit)]
     #[test]
     fn every_windows_name_error_has_an_english_text_for_the_logs() {
         let texts = [
@@ -185,6 +188,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_windows_rules_refuse_an_empty_an_invalid_or_a_reserved_name() {
         assert_eq!(validate_windows_name(" "), Err(WindowsNameError::Empty));
@@ -202,6 +206,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_folder_name_error_has_an_english_text_for_the_logs() {
         let texts = [
@@ -238,6 +243,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn base_name_and_extension_split_at_the_last_dot() {
         assert_eq!(base_name("Azula.d2s"), "Azula");
@@ -250,12 +256,14 @@ mod tests {
         assert_eq!(extension("fin."), "");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_starting_with_a_dot_has_only_an_extension() {
         assert_eq!(base_name(".git"), "");
         assert_eq!(extension(".git"), "git");
     }
 
+    #[tag(unit)]
     #[test]
     fn extensions_of_a_character_regardless_of_case() {
         for ext in [
@@ -265,6 +273,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn other_extensions_are_not_a_character_s() {
         for ext in [
@@ -290,6 +299,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_plain_name_may_be_an_archive_folder() {
         for name in ["Mules", "Absent", "Notes.txt", "Mules 2", "a.b.c"] {
@@ -297,6 +307,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hidden_entry_or_a_save_file_is_not_an_archive_folder() {
         for name in [
@@ -315,12 +326,14 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_extension_is_lowered_in_unicode_before_being_compared() {
         // the Unicode lower case turns the Kelvin sign into an ASCII `k`
         assert!(!may_be_archive_folder("Azula.\u{212A}EY"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_valid_folder_name_is_returned_trimmed() {
         assert_eq!(
@@ -342,11 +355,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_name_is_refused() {
         assert_eq!(validate_folder_name(None), Err(FolderNameError::Missing));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_folder_name_is_refused() {
         for name in ["", "   ", "\t\n"] {
@@ -358,6 +373,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_name_with_a_forbidden_character_is_invalid() {
         for name in [
@@ -368,6 +384,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_control_character_at_an_end_is_kept_so_the_name_is_invalid() {
         for name in ["\u{1}Mules", "Mules\u{1F}"] {
@@ -375,6 +392,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_name_starting_or_ending_with_a_dot_is_invalid() {
         for name in ["..", ".cache", "fin.", " fin. "] {
@@ -382,6 +400,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_name_is_limited_to_80_utf16_units() {
         let ascii = "x".repeat(80);
@@ -404,6 +423,7 @@ mod tests {
         assert_eq!(validate_folder_name(Some(&padded)), Ok(ascii));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_reserved_by_windows_is_refused() {
         for name in [
@@ -413,6 +433,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_only_resembling_a_reserved_name_is_allowed() {
         for name in [
@@ -433,6 +454,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_may_be_named_backup_whatever_its_case() {
         for name in ["backup", "Backup", "BACKUP", " backup ", "\tBaCkUp\n"] {
@@ -451,6 +473,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_name_is_reported_before_a_reserved_one() {
         assert_eq!(validate_folder_name(Some("CON.")), invalid("CON."));

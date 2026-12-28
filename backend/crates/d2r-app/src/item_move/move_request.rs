@@ -165,6 +165,7 @@ mod tests {
     use d2r_core::placement::Cell;
     use d2r_core::placement::equipment::{Slot, Wearer};
     use d2r_save::item_position::StoragePage;
+    use d2r_test_tag::tag;
 
     use super::{
         DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
@@ -189,6 +190,7 @@ mod tests {
         Err(DestinationError::Invalid(field))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_grid_of_a_character_is_its_inventory_its_personal_stash_or_its_cube() {
         for (place, page) in [
@@ -216,6 +218,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_of_a_shared_stash_is_numbered_by_its_key() {
         let stash = |tab, cell| {
@@ -241,6 +244,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_equipment_slot_is_one_of_the_character_or_of_its_mercenary() {
         let equip = |wearer, slot| Ok(destination("", "Eikar", Target::Equip { wearer, slot }));
@@ -258,6 +262,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_equipment_slot_requires_its_number_from_1_to_12() {
         for place in ["equipped", "mercenary"] {
@@ -276,6 +281,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_equipment_of_a_series_without_a_slot_goes_to_the_first_free_slot() {
         for (place, wearer) in [
@@ -308,6 +314,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_grid_or_a_tab_has_no_slot_and_an_equipment_slot_no_cell() {
         for (owner, place) in [("/Eikar", "inventory"), ("/Shared.d2i", "stash-tab-1")] {
@@ -327,6 +334,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_place_is_refused_as_written() {
         for place in [
@@ -349,6 +357,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_owner_that_names_no_save_is_refused_as_written_before_the_place() {
         for owner in ["Eikar", "/", "Archive/"] {
@@ -360,6 +369,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_content_hash_is_16_hexadecimal_digits() {
         assert_eq!(parse_content_hash("00000000000000ab"), Ok(0xab));

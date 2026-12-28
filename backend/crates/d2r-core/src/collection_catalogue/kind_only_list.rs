@@ -93,6 +93,8 @@ impl KindOnlyList {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{KindOnlyList, ListError};
     use crate::collection_catalogue::{EXPANSION_ONLY_LIST, TABLES_CATALOGUE, WARLOCK_ONLY_LIST};
 
@@ -100,6 +102,7 @@ mod tests {
         KindOnlyList::parse(text, &TABLES_CATALOGUE)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_of_keys_with_their_names_comments_and_blank_lines() {
         let list = parse(
@@ -118,6 +121,7 @@ mod tests {
         assert!(!empty.contains("unique:408"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_without_a_name_is_refused() {
         assert_eq!(
@@ -130,6 +134,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_the_catalogue_does_not_hold_is_refused() {
         assert_eq!(
@@ -141,6 +146,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_that_is_not_the_name_of_the_entry_is_refused() {
         // the identifier 408 shifted to another unique, or a typing error
@@ -154,6 +160,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_listed_twice_is_refused() {
         assert_eq!(
@@ -165,6 +172,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_embedded_lists_are_valid() {
         let warlock = parse(WARLOCK_ONLY_LIST).expect("the list of Reign of the Warlock is valid");

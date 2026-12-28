@@ -91,8 +91,11 @@ impl Clock for SystemClock {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
+    #[tag(unit)]
     #[test]
     fn the_system_clock_moves_forward_while_sleeping() {
         let clock = SystemClock::new();
@@ -121,6 +124,7 @@ mod tests {
             .expect("the process has not ended")
     }
 
+    #[tag(integration)]
     #[test]
     fn the_server_is_launched_with_d2r_port_set_to_the_measured_port() {
         let mut server = SystemLauncher
@@ -129,6 +133,7 @@ mod tests {
         assert_eq!(exit_status(&mut *server), "exit code: 42");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_variables_given_are_added_to_the_environment_but_d2r_port_stays_the_measured_one() {
         let mut arguments = arguments(42, &["cmd", "/c", "exit", "%D2R_MEASURE_VALUE%%D2R_PORT%"]);
@@ -140,6 +145,7 @@ mod tests {
         assert_eq!(exit_status(&mut *server), "exit code: 742");
     }
 
+    #[tag(integration)]
     #[test]
     fn d2r_address_is_removed_from_the_environment() {
         let mut arguments = arguments(
@@ -162,6 +168,7 @@ mod tests {
         assert_eq!(exit_status(&mut *server), "exit code: 42");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_program_is_an_error_naming_it() {
         let error = SystemLauncher
@@ -184,6 +191,7 @@ mod tests {
             .unwrap()
     }
 
+    #[tag(integration)]
     #[test]
     fn a_running_server_has_a_peak_memory_and_ends_once_stopped() {
         let mut server = sleeping_server();
@@ -194,6 +202,7 @@ mod tests {
         assert_eq!(server.exited(), Some("exit code: 1".to_string()));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_peak_memory_of_an_ended_server_is_unreadable() {
         let mut server = sleeping_server();

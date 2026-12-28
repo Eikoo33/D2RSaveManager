@@ -124,6 +124,7 @@ mod tests {
     use axum::http::{Request, StatusCode, header};
     use axum::response::Response as HttpResponse;
     use axum::routing::get;
+    use d2r_test_tag::tag;
     use tokio::sync::oneshot;
     use tower::ServiceExt;
 
@@ -154,6 +155,7 @@ mod tests {
         (addr, stop, task)
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn the_api_answers_on_the_port_listened_until_the_shutdown() {
         let (addr, stop, task) = serve(app(api(), None)).await;
@@ -173,12 +175,14 @@ mod tests {
         assert!(TcpStream::connect(addr).is_err());
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn a_host_name_is_resolved() {
         let server = Server::bind("localhost", 0).await.unwrap();
         assert!(server.local_addr().ip().is_loopback());
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn a_port_already_used_cannot_be_listened_on() {
         let used = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -186,6 +190,7 @@ mod tests {
         assert!(Server::bind("127.0.0.1", port).await.is_err());
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn the_requests_of_the_api_do_not_hold_up_the_runtime() {
         // on the single thread of this runtime, a handler run in place would hold up the
@@ -222,6 +227,7 @@ mod tests {
         task.await.unwrap();
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn a_panic_of_the_api_is_an_internal_error() {
         let api = Router::new().route(
@@ -241,6 +247,7 @@ mod tests {
         task.await.unwrap();
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn without_a_front_end_every_path_goes_to_the_api() {
         let (addr, stop, task) = serve(app(api(), None)).await;
@@ -252,6 +259,7 @@ mod tests {
         task.await.unwrap();
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn the_files_of_the_front_end_are_served_outside_the_api() {
         let web = TempDir::new().expect("temporary folder");
@@ -314,6 +322,7 @@ mod tests {
         web
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_entry_page_and_the_files_without_a_hash_are_revalidated_each_time() {
         let web = front_end();
@@ -326,6 +335,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_file_of_the_assets_named_by_its_content_is_kept_for_a_year() {
         let web = front_end();
@@ -339,6 +349,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn an_unchanged_entry_page_is_answered_not_modified_and_still_revalidated() {
         let web = front_end();
@@ -355,6 +366,7 @@ mod tests {
         assert_eq!(cache_control(&response), Some("no-cache"));
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_answers_of_the_api_and_the_missing_files_have_no_cache_rule() {
         let web = front_end();

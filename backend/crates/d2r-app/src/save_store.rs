@@ -162,8 +162,11 @@ pub trait SaveRewriter {
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_test_tag::tag;
+
     use super::SaveStoreError;
 
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let texts = [
@@ -195,6 +198,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_reason_of_an_error_is_that_of_the_system() {
         let unlistable = SaveStoreError::Unlistable {
@@ -219,6 +223,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_error_is_written_in_json_with_its_path_and_reason_and_read_back() {
         let errors = [

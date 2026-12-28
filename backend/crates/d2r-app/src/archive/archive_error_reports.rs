@@ -95,6 +95,7 @@ mod tests {
 
     use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
     use serde_json::Value;
 
     use crate::archive::ArchiveError;
@@ -156,6 +157,7 @@ mod tests {
         })
     }
 
+    #[tag(golden)]
     #[test]
     fn the_refused_archiving_operations_answer_the_golden_errors() {
         let named = |name: &str| name.to_owned();
@@ -236,6 +238,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_running_game_refuses_with_its_own_code() {
         assert_eq!(
@@ -250,6 +253,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_holding_saves_of_other_modes_only_refuses_with_its_own_code() {
         let error = ArchiveError::FolderHoldsOtherModes {
@@ -267,6 +271,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_saves_folder_is_not_found() {
         let error = ArchiveError::SavesDirNotFound {
@@ -282,6 +287,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_folder_name_is_a_bad_request() {
         assert_eq!(
@@ -294,6 +300,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_already_in_the_target_folder_names_that_folder() {
         let in_folder = |folder: &str| ArchiveError::AlreadyInFolder {
@@ -318,6 +325,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn another_file_of_the_character_in_the_target_folder_names_the_file_and_the_folder() {
         let in_folder = |folder: &str| ArchiveError::FileExists {
@@ -345,6 +353,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_is_an_input_output_error_with_its_path() {
         let error = ArchiveError::CannotCreateFolder(unwritable(r"C:\saves\New"));
@@ -358,6 +367,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_interrupted_move_gives_the_path_and_the_reason_of_the_failure() {
         let error = ArchiveError::MoveInterrupted(unwritable(r"C:\saves\Lydia.key"));
@@ -371,6 +381,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_store_is_an_input_output_error_with_its_path_and_reason() {
         let listing = ArchiveError::Store(SaveStoreError::Unlistable {

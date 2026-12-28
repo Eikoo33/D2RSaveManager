@@ -96,11 +96,13 @@ impl ToErrorReport for DataImportError {
 mod tests {
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use crate::data::data_folder::UnreadableDataFile;
     use crate::data::data_import::DataImportError;
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_read_fails_the_export_with_its_own_code_and_its_path() {
         let unreadable = UnreadableDataFile {
@@ -121,6 +123,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_refusal_of_an_import_has_its_code_and_its_message() {
         let write_failed = |written: &[&str]| DataImportError::WriteFailed {

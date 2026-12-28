@@ -1,5 +1,7 @@
 //! The scheduled jobs through the facade: the scans and the backups started, then run once due.
 
+use d2r_test_tag::tag;
+
 use crate::backup::BackupTrigger;
 use crate::inbound::{Application, Job, Jobs};
 use crate::scan::library::ScanTrigger;
@@ -7,6 +9,7 @@ use crate::time::timestamp::Timestamp;
 
 use super::{Fixture, MINUTE, SECOND, T0, at};
 
+#[tag(unit)]
 #[test]
 fn nothing_is_scheduled_before_the_start() {
     let facade = Fixture::new().with_copies(false).facade();
@@ -19,6 +22,7 @@ fn nothing_is_scheduled_before_the_start() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_while_the_game_runs_gives_the_next_one() {
     let fixture = Fixture::new().with_copies(false);
@@ -38,6 +42,7 @@ fn a_copy_while_the_game_runs_gives_the_next_one() {
     assert_eq!(facade.next_at(Job::GameBackup), at(T0 + 30 * SECOND));
 }
 
+#[tag(unit)]
 #[test]
 fn the_start_of_the_scans_scans_and_schedules_the_next_one() {
     let facade = Fixture::new().facade();
@@ -50,6 +55,7 @@ fn the_start_of_the_scans_scans_and_schedules_the_next_one() {
     assert_eq!(facade.next_at(Job::LiveScan), None);
 }
 
+#[tag(unit)]
 #[test]
 fn the_periodic_scan_runs_once_due_and_is_recorded() {
     let fixture = Fixture::new();
@@ -69,6 +75,7 @@ fn the_periodic_scan_runs_once_due_and_is_recorded() {
     assert_eq!(facade.next_at(Job::Scan), at(T0 + 20 * MINUTE));
 }
 
+#[tag(unit)]
 #[test]
 fn the_live_check_sees_the_game_once_due_and_scans_a_changed_save() {
     let mut fixture = Fixture::new();
@@ -95,6 +102,7 @@ fn the_live_check_sees_the_game_once_due_and_scans_a_changed_save() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_start_of_the_copies_copies_and_schedules_them() {
     let fixture = Fixture::new().with_copies(true);
@@ -112,6 +120,7 @@ fn the_start_of_the_copies_copies_and_schedules_them() {
     assert_eq!(facade.next_at(Job::GameBackup), at(T0 + 15 * SECOND));
 }
 
+#[tag(unit)]
 #[test]
 fn the_daily_copy_runs_once_due_and_is_recorded() {
     let fixture = Fixture::new().with_copies(false);

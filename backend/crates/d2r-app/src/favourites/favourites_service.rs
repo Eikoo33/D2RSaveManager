@@ -250,6 +250,7 @@ mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::save_files::WindowsNameError;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{FavouritesError, FavouritesService};
@@ -313,6 +314,7 @@ mod tests {
         store.lists().into_iter().map(|list| list.name).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_are_sorted_by_name_regardless_of_case() {
         let store = store_with(&["runes", "Build", "Tal Rasha", "amulets"]);
@@ -325,6 +327,7 @@ mod tests {
         assert_eq!(names, ["amulets", "Build", "runes", "Tal Rasha"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_with_a_ligature_is_sorted_as_its_two_letters() {
         let store = store_with(&["Zod", "Ofir", "Œil", "Odin"]);
@@ -361,6 +364,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_load_of_the_lists_is_made_under_the_lock_of_the_changes() {
         let writing = Mutex::new(());
@@ -385,6 +389,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_list_is_logged_and_skipped() {
         let store =
@@ -401,6 +406,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn lists_that_cannot_be_listed_are_an_error() {
         let store = FakeFavouritesStore::default().unlistable("access denied");
@@ -414,6 +420,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_created_list_is_empty_and_its_name_trimmed() {
         let store = store_with(&["Build"]);
@@ -424,6 +431,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_name_follows_the_windows_rules() {
         let store = FakeFavouritesStore::default();
@@ -446,6 +454,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_may_be_named_backup_whatever_its_case() {
         for name in ["backup", "Backup", "BACKUP"] {
@@ -458,6 +467,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_already_taken_regardless_of_case_is_refused() {
         let store = store_with(&["Runes"]);
@@ -470,6 +480,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_an_unreadable_list_stays_taken() {
         let store = FakeFavouritesStore::default().with_unreadable("Runes.json", "Runes", "bad");
@@ -482,6 +493,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_renamed_list_keeps_its_entries() {
         let store = FakeFavouritesStore::default().with_lists(vec![
@@ -498,6 +510,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_can_be_renamed_by_its_case_only() {
         let store = store_with(&["runes"]);
@@ -505,6 +518,7 @@ mod tests {
         assert_eq!(names(&store), ["Runes"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_to_the_same_name_writes_nothing() {
         let store = store_with(&["Runes"]);
@@ -512,6 +526,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_to_the_name_of_another_list_is_refused() {
         let store = store_with(&["Runes", "Build"]).with_unreadable("Old.json", "Old", "bad");
@@ -526,6 +541,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_to_an_invalid_name_is_refused() {
         let store = store_with(&["Runes"]);
@@ -535,6 +551,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_is_found_regardless_of_case() {
         let store = store_with(&["Runes", "Build"]);
@@ -542,6 +559,7 @@ mod tests {
         assert_eq!(names(&store), ["Build"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_list_is_not_found() {
         let store = store_with(&["Runes"]);
@@ -557,6 +575,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_added_at_the_end_of_its_list() {
         let store = FakeFavouritesStore::default().with_lists(vec![
@@ -579,6 +598,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_added_at_the_position_asked_for_the_others_keeping_their_order() {
         let ber = || entry("0000000a", "Ber Rune");
@@ -604,6 +624,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_added_beyond_the_end_of_its_list_is_added_at_the_end() {
         for position in [2, usize::MAX] {
@@ -626,6 +647,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_refused_once_the_list_is_found_is_an_error_and_writes_nothing() {
         let store = store_with(&["Runes"]);
@@ -636,6 +658,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_already_in_the_list_changes_nothing() {
         let store = FakeFavouritesStore::default()
@@ -651,6 +674,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_already_in_the_list_keeps_its_place_whatever_the_position_asked_for() {
         let entries = vec![entry("0000000a", "Ber Rune"), entry("0000000b", "Jah Rune")];
@@ -663,6 +687,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_may_be_in_several_lists_and_is_removed_from_one_of_them_only() {
         let store = FakeFavouritesStore::default().with_lists(vec![
@@ -691,6 +716,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_removed_from_its_list() {
         let store = FakeFavouritesStore::default().with_lists(vec![list(
@@ -711,6 +737,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_removed_by_its_identifier_regardless_of_ascii_case() {
         let store = FakeFavouritesStore::default().with_lists(vec![list(
@@ -724,6 +751,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_not_in_the_list_is_not_found() {
         let store = FakeFavouritesStore::default()
@@ -735,6 +763,7 @@ mod tests {
         assert_eq!(store.writes(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refresh_writes_the_lists_it_changes_only() {
         let store = FakeFavouritesStore::default().with_lists(vec![
@@ -763,6 +792,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refresh_that_cannot_read_or_write_the_lists_is_logged() {
         let store = FakeFavouritesStore::default()
@@ -796,6 +826,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_a_list_waits_for_the_refresh_in_progress() {
         let store = FakeFavouritesStore::default()
@@ -839,6 +870,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_is_an_error() {
         let store = FakeFavouritesStore::default()
@@ -855,6 +887,7 @@ mod tests {
         assert_eq!(service(&store).delete("Runes"), unwritable());
     }
 
+    #[tag(unit)]
     #[test]
     fn each_mode_reads_and_changes_its_own_lists_only() {
         let expansion = GameMode::new(Expansion, true);

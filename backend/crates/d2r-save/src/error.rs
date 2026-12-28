@@ -120,6 +120,9 @@ mod tests {
     use super::{ReadError, Section};
     use std::error::Error;
 
+    use d2r_test_tag::tag;
+
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let texts = [
@@ -175,6 +178,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_section_has_an_english_name() {
         let names = [
@@ -191,6 +195,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_item_gives_its_cause_as_source() {
         let error = ReadError::UnreadableItem {
@@ -203,6 +208,7 @@ mod tests {
         assert!(source.source().is_none());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_errors_have_no_source() {
         let errors = [
@@ -226,6 +232,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_error_is_written_in_json_with_its_data_and_read_back() {
         let errors = [

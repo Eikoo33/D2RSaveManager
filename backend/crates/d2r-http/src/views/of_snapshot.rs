@@ -129,6 +129,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
     use serde::Serialize;
 
     use super::{CharacterDetailBody, Characters, Folders, StashDetailBody, Stashes};
@@ -207,6 +208,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folders_are_written_as_the_snapshot_holds_them() {
         let mut snapshot = snapshot();
@@ -221,6 +223,7 @@ mod tests {
         assert_eq!(text(&Folders(Arc::new(snapshot))), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_characters_of_a_folder_are_written_as_their_views_in_the_interface_language() {
         let mut snapshot = snapshot();
@@ -240,6 +243,7 @@ mod tests {
         assert!(expected.contains("Statistique inconnue"), "{expected}");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_character_is_written_as_its_view() {
         let detail = CharacterDetail {
@@ -295,6 +299,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_stashes_are_written_as_their_views_in_the_interface_language() {
         let mut snapshot = snapshot();
@@ -309,6 +314,7 @@ mod tests {
         assert_eq!(text(&Stashes(Arc::new(snapshot))), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_stash_is_its_items_and_its_hidden_ones_in_the_snapshot_it_owns() {
         let mut snapshot = snapshot();

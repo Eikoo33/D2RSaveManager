@@ -3,6 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use d2r_test_tag::tag;
+
 use crate::backup::BackupTrigger;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
@@ -16,6 +18,7 @@ use crate::time::timestamp::Timestamp;
 
 use super::{Fixture, LYDIA, SAVES, T0, scan_settings, with_backups, with_lydia};
 
+#[tag(unit)]
 #[test]
 fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
     let mut fixture = Fixture::new();
@@ -26,6 +29,7 @@ fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
     assert_eq!(fixture.facade().settings().saves_dir, PathBuf::from(saves));
 }
 
+#[tag(unit)]
 #[test]
 fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
     let fixture = Fixture::new();
@@ -57,6 +61,7 @@ fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
     assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
 }
 
+#[tag(unit)]
 #[test]
 fn each_scan_is_written_to_the_history_before_its_call_returns() {
     let fixture = Fixture::new();
@@ -84,6 +89,7 @@ fn each_scan_is_written_to_the_history_before_its_call_returns() {
     assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
 }
 
+#[tag(unit)]
 #[test]
 fn each_copy_is_written_to_the_history_before_its_call_returns() {
     let fixture = Fixture::new().with_copies(true);
@@ -102,6 +108,7 @@ fn each_copy_is_written_to_the_history_before_its_call_returns() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_copy_is_seen_running_until_it_is_in_the_history() {
     let fixture = Fixture::new().with_copies(false);
@@ -145,6 +152,7 @@ fn a_copy_is_seen_running_until_it_is_in_the_history() {
     assert_eq!(fixture.written_copies(), [BackupTrigger::Manual]);
 }
 
+#[tag(unit)]
 #[test]
 fn the_game_is_the_one_of_the_probe() {
     let fixture = Fixture::new();
@@ -157,12 +165,14 @@ fn the_game_is_the_one_of_the_probe() {
     assert!(!facade.game_running());
 }
 
+#[tag(unit)]
 #[test]
 fn git_is_the_client_of_the_ports() {
     let repo = Fixture::new().facade().git_repo(Path::new(SAVES));
     assert!(!repo.git_found);
 }
 
+#[tag(unit)]
 #[test]
 fn the_time_is_the_one_of_the_clock() {
     let fixture = Fixture::new();
@@ -172,6 +182,7 @@ fn the_time_is_the_one_of_the_clock() {
     assert_eq!(Jobs::now(&facade), Timestamp::from_millis(T0 + 5));
 }
 
+#[tag(unit)]
 #[test]
 fn the_inventory_is_exported_by_the_writer_of_its_format() {
     let facade = Fixture::new().facade();
@@ -187,6 +198,7 @@ fn the_inventory_is_exported_by_the_writer_of_its_format() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_folder_of_the_copies_exists_when_it_is_set_and_found() {
     let found = with_backups().facade();

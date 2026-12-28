@@ -62,6 +62,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
 
     use super::Trophy;
     use crate::collection::dated_collection::{DatedCollection, SeenInMode};
@@ -105,11 +106,13 @@ mod tests {
         dated
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_in_progress_is_no_trophy() {
         assert_eq!(Trophy::of(&dated(3)), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_dated_collection_is_a_trophy_with_its_dates_and_finds_only() {
         let dated = dated(catalogue().entries().len());

@@ -48,11 +48,13 @@ mod tests {
     use std::io::Write;
 
     use d2r_app::logs::log_files::LogFiles;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
 
     use super::LogFolder;
     use crate::rolling_file::RollingFile;
 
+    #[tag(unit)]
     #[test]
     fn the_lines_of_the_current_file_then_of_the_rolled_ones_are_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -70,6 +72,7 @@ mod tests {
         assert_eq!(files.lines(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_are_read_while_their_process_writes_and_rolls_them() {
         let dir = TempDir::new().expect("temporary folder");
@@ -95,6 +98,7 @@ mod tests {
         assert_eq!(files.lines(0), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_has_no_line() {
         let dir = TempDir::new().expect("temporary folder");

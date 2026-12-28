@@ -335,6 +335,7 @@ mod tests {
 
     use crossbeam_channel::{Sender, unbounded};
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tracing::Level;
     use tray_icon::dpi::PhysicalPosition;
     use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId};
@@ -489,6 +490,7 @@ mod tests {
         show_with::<_, WithWindowEvent<_>>(area, tray)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_icon_of_the_application_is_drawn_at_32_pixels() {
         // a valid icon: the pixels are as many as its side asks
@@ -496,6 +498,7 @@ mod tests {
         assert_eq!(super::ICON_PIXELS.len(), 32 * 32 * 4);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_loop_ends_on_close_once_the_icon_is_removed() {
         let runtime = tokio::runtime::Runtime::new().unwrap();
@@ -563,6 +566,7 @@ mod tests {
     }
 
     // a single test runs the loop: winit allows one event loop per process
+    #[tag(unit)]
     #[test]
     fn the_menu_runs_its_actions_until_the_icon_is_dropped() {
         let runtime = tokio::runtime::Runtime::new().unwrap();

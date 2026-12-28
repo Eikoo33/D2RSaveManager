@@ -71,6 +71,8 @@ fn relative_key(path: &str, root: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     const ROOT: &str = r"C:\dev\D2RSaveManager\backend";
@@ -110,6 +112,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fully_covered_file_is_ignored() {
         let json = summary(&[
@@ -131,6 +134,7 @@ mod tests {
         assert_eq!(gaps(&json, ROOT).unwrap(), vec![]);
     }
 
+    #[tag(unit)]
     #[test]
     fn missed_lines_make_a_gap() {
         let json = summary(&[(
@@ -146,6 +150,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn missed_branches_alone_make_a_gap() {
         let json = summary(&[(
@@ -161,6 +166,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_windows_path_is_made_relative_and_normalized() {
         let json = summary(&[(
@@ -176,6 +182,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_root_may_end_with_a_separator() {
         let json = summary(&[(
@@ -200,6 +207,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_outside_the_root_keeps_its_full_normalized_path() {
         let json = summary(&[
@@ -215,6 +223,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn invalid_json_is_refused() {
         let error = gaps("{ not json", ROOT).unwrap_err();
@@ -224,6 +233,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_structure_is_refused() {
         for json in [
@@ -241,6 +251,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn gaps_are_sorted_by_key() {
         let json = summary(&[

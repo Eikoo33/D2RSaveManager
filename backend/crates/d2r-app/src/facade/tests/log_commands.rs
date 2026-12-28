@@ -2,6 +2,8 @@
 
 use std::path::PathBuf;
 
+use d2r_test_tag::tag;
+
 use crate::inbound::{LogCommands, TrayFacade};
 use crate::logs::recent_logs::{LogQuery, LogSource};
 use crate::settings::log_level::LogLevel;
@@ -9,6 +11,7 @@ use crate::testing::log_files::FakeLogFiles;
 
 use super::Fixture;
 
+#[tag(unit)]
 #[test]
 fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
     let mut fixture = Fixture::new();
@@ -26,6 +29,7 @@ fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
     assert!(logs.categories.contains(&"scan"), "{:?}", logs.categories);
 }
 
+#[tag(unit)]
 #[test]
 fn the_last_entries_of_the_overlay_are_read_from_its_own_log_files_with_the_same_filters() {
     let mut fixture = Fixture::new();

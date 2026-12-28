@@ -27,12 +27,13 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 | Side | Command | What must pass |
 | --- | --- | --- |
-| Rust backend | `cd backend && cargo xtask verify` (on Windows, see [development.md](development.md)) | the layers of the modules of `d2r-app`, `cargo fmt --check`, `clippy -D warnings`, tests, coverage (`cargo llvm-cov --branch`), mutations (`cargo-mutants`), `cargo deny`, with the `backend/quality/` ledgers |
+| Rust backend | `cd backend && cargo xtask verify` (on Windows, see [development.md](development.md)) | the layers of the modules of `d2r-app`, the types of the tests, `cargo fmt --check`, `clippy -D warnings`, tests, coverage (`cargo llvm-cov --branch`), mutations (`cargo-mutants`), `cargo deny`, with the `backend/quality/` ledgers |
 | Front | `cd frontend && npm run test:coverage && npm run build` | Vitest tests, `scripts/coverage-gate.mjs`, types (`vue-tsc --noEmit`), build |
 
 - A step is only finished if these commands pass.
 - The builds (`cargo build`, installers) do not run these gates.
-- `npm run test:coverage` takes a few seconds. The full `cargo xtask verify` takes several minutes, mostly for the mutations.
+- `npm run test:coverage` takes about 15 seconds on the Linux disk. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
+- The full `cargo xtask verify` takes several minutes, mostly for the mutations.
 
 ### Front: coverage (Vitest)
 
@@ -46,14 +47,15 @@ How we test, what blocks a change, and who does what. The build commands are in 
 The gate tool is the `backend/xtask` crate, tested like the rest (100% of lines and branches, mutations). `cargo xtask verify` runs, in order:
 
 1. the **layers** of the modules of `d2r-app` (below);
-2. `cargo fmt --all --check`;
-3. `cargo clippy --workspace --all-targets -- -D warnings`;
-4. `cargo test --workspace`;
-5. **coverage** (below);
-6. **mutations** (below);
-7. `cargo deny check` (below).
+2. the **types** of the tests (below);
+3. `cargo fmt --all --check`;
+4. `cargo clippy --workspace --all-targets -- -D warnings`;
+5. `cargo test --workspace`;
+6. **coverage** (below);
+7. **mutations** (below);
+8. `cargo deny check` (below).
 
-A failure of steps 2 to 4 stops the verification. The gaps of steps 1, 5 and 6 do not stop the run. A missing or unreadable ledger does not stop it either. So you see everything at once. The output is in English. It ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
+A failure of steps 3 to 5 stops the verification. The gaps of steps 1, 2, 6 and 7 do not stop the run. A missing or unreadable ledger does not stop it either. So you see everything at once. The output is in English. It ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
 
 #### Step 1: layers of the modules of d2r-app
 
@@ -114,7 +116,24 @@ What a developer does:
 
 The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in `xtask/src/verify.rs`.
 
-#### Step 5: coverage
+#### Step 2: types of the tests
+
+Each Rust test carries one tag. The tag is the type of the test (see [Types of the tests](#types-of-the-tests)).
+
+The step runs no cargo command. `xtask/src/tags.rs` reads the sources of `src` and `tests`, in each crate and in `xtask`. It ignores the comments and the text literals.
+
+Each message starts with `tags: `.
+
+| Case | Message, after `tags: ` |
+|---|---|
+| a test has no tag | `<file>: <function>: no tag` |
+| a test has several tags | `<file>: <function>: <n> tags, only one expected` |
+| the type does not exist | `<file>: <function>: unknown type "<type>" (unit, integration, golden, measure expected)` |
+| a folder cannot be read | `<folder> unreadable (<error of the system>)` |
+
+`cargo xtask test-types` prints the number of tests of each type. It shows the same messages when a tag is wrong.
+
+#### Step 6: coverage
 
 - Command: `cargo +<nightly> llvm-cov --branch --workspace --json --summary-only`.
 - It uses the pinned nightly of `backend/rust-toolchain-coverage.toml`, because branch measurement only exists on nightly. Everything else uses the stable toolchain of `backend/rust-toolchain.toml`.
@@ -124,7 +143,7 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
 - Pitfall: a function can be compiled twice (unit tests and executable). The JSON summary of llvm-cov then reports its best copy, not the union of both.
 - Pitfall: a closure is a function of its own for llvm-cov, in a test file too. A closure that a test passes but never calls counts one missed line. Reuse a closure that another case of the same test calls.
 
-#### Step 6: mutations
+#### Step 7: mutations
 
 - Command: `cargo mutants --workspace --jobs 2 --output target`, two mutants at a time.
 - **Build profile**: the mutants are built with the `mutants` profile of `backend/Cargo.toml`.
@@ -145,7 +164,7 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
   The key of the ledger is `<file>: <cargo-mutants description>`, without line or column.
 - The exit code of cargo-mutants does not count, only its `outcomes.json` report.
 
-#### Step 7: `cargo deny`
+#### Step 8: `cargo deny`
 
 `cargo deny check` reads `backend/deny.toml`, for the Windows target only. It checks:
 
@@ -155,7 +174,7 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
 
 #### Mutations per increment, in the CI, and for a release
 
-`cargo xtask verify --without-mutants` runs the same gates except step 6. The layers step runs in both cases.
+`cargo xtask verify --without-mutants` runs the same gates except step 7. The steps of the layers and of the types run in both cases.
 
 | When | Mutation check |
 |---|---|
@@ -219,21 +238,103 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Front end | 5207, in 189 files | 100% | empty |
 | Rust backend | 4313 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
-This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
+Number of tests of each type:
+
+| Type | Front end | Rust backend |
+| --- | ---: | ---: |
+| `unit` | 619 | 2959 |
+| `component` | 2687 | — |
+| `integration` | 998 | 710 |
+| `golden` | — | 51 |
+| `measure` | — | 2 |
+
+These tables give the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
 What each change tested, and why, is:
 
 - in the git history: `git log -- doc/development/testing.md`;
 - in the notes of its Backlog task.
 
+## Types of the tests
+
+Each test carries exactly one tag. The tag is the type of the test.
+
+| Type | Side | What the test does |
+| --- | --- | --- |
+| `unit` | both | checks a function, a module, a store or a use case with fakes |
+| `component` | front end | mounts a Vue component and checks it |
+| `integration` | both | checks several real parts together (list below) |
+| `golden` | backend | compares an output to a file of `backend/testdata/golden/`, or checks these files against the contract or their index |
+| `measure` | backend | measures a real scan |
+
+- A test of an adapter on a temporary folder is `unit` too.
+- A test that mounts a small component only to run a composable is `component` too.
+- A test that uses the game tables or the translations embedded in the program is `unit` too.
+- A `measure` test is ignored by default. It is run by hand on a copy of the saves.
+
+A test is `integration` in one of these cases:
+
+- it reads a real file of the project as data:
+  - a reference save;
+  - a golden file taken as input;
+  - the contract `openapi.yaml`;
+  - a style sheet;
+  - `index.html`;
+  - a source or a data file that the test opens itself;
+- it mounts the whole application (`App.vue`);
+- it assembles the real backend, or listens on the real port of the application;
+- it runs a real program (`git`, our executables).
+
+The type is chosen test by test, not file by file. A test that fits two types takes the first one of this list: `measure`, `golden`, `integration`, `component`, `unit`.
+
+### Writing the tag
+
+On the backend, the attribute `tag` of the crate `d2r-test-tag` goes above each test:
+
+```rust
+use d2r_test_tag::tag;
+
+#[tag(unit)]
+#[test]
+fn reads_the_header() { /* … */ }
+```
+
+The attribute adds the type to the compiled name: `reads_the_header__unit`. A filter on the name of the source still finds the test. Only the option `--exact` needs the compiled name.
+
+On the front end, the tags are those of Vitest. Their list is in `frontend/vitest.config.ts`.
+
+| File | Where the tag goes |
+| --- | --- |
+| all its tests have the same type | first line of the file: `/** @module-tag unit */` |
+| its tests have several types | on each `describe`: `describe('…', { tags: ['unit'] }, () => {` |
+| a `describe` mixes types | on each test of this `describe` |
+
+Vitest adds up the tags of the file, of the `describe` and of the test. So a file that mixes types has no tag on its first line.
+
+### Running one type
+
+| Side | Command |
+| --- | --- |
+| backend | `cd backend && cargo.exe test --workspace __unit` (or `__integration`, `__golden`) |
+| backend, `measure` | see [Measuring a real scan](development.md#measuring-a-real-scan) |
+| backend, number of tests of each type | `cd backend && cargo.exe xtask test-types` |
+| front end | `cd frontend && npx vitest run --tagsFilter unit` (or `component`, `integration`) |
+
+### Checking the tags
+
+- **Backend**: the step `tags` of `cargo xtask verify` ([Step 2](#step-2-types-of-the-tests)).
+- **Front end**: `src/vitest.setup.ts` calls `checkTypeTag` (`src/typeTag.fixture.ts`) before each test. A test without a tag, or with two tags, fails. Vitest itself refuses an unknown tag.
+
 ## Test levels
+
+This table says where the tests are. Their type is their tag (see [Types of the tests](#types-of-the-tests)): one place can hold several types.
 
 | Level | Where | Role |
 | --- | --- | --- |
-| Rust unit | `#[cfg(test)] mod tests` in each module of `backend/crates/*/src/` and `backend/xtask/src/` | pure logic, use cases with hand-written fakes of the ports, adapters on real files in a temporary folder |
-| Rust integration | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon, the sources of the overlay (`d2r-overlay/tests/sources.rs`) and its executable, read as a file (`tests/executable.rs`) |
+| Rust, in the modules | `#[cfg(test)] mod tests` in each module of `backend/crates/*/src/` and `backend/xtask/src/` | pure logic, use cases with hand-written fakes of the ports, adapters on real files in a temporary folder |
+| Rust, in the `tests/` folders | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon, the sources of the overlay (`d2r-overlay/tests/sources.rs`) and its executable, read as a file (`tests/executable.rs`) |
 | Golden | the golden tests below; files in [`backend/testdata/golden/`](../../backend/testdata/golden/README.md), regenerated by `D2R_GOLDEN_UPDATE=1` | reference outputs compared character for character |
-| Front unit | `frontend/src/**/*.test.ts` | modules and components, API mocked by `vi.spyOn(api, …)` |
+| Front end | `frontend/src/**/*.test.ts` | modules and components, API mocked by `vi.spyOn(api, …)` |
 | Gates | `backend/xtask` (`cargo xtask verify`), `frontend/scripts/coverage-gate.mjs` | layers of the modules of `d2r-app`, coverage and mutations, see above |
 | Real saves | `d2r-infra/tests/measure_scan.rs` and `d2r-infra/tests/measure_store_queries.rs` (`#[ignore]`, on a copy given by `D2R_SAVES_DIR`), `cargo xtask measure` and `cargo xtask compare` (on copies) | non-regression and measurement on a real game, outside the gates |
 | Visual check | temporary page `zz-shot.html` and headless Edge (see CLAUDE.md) | rendering of an interface change, one-off |
@@ -305,6 +406,8 @@ A text that agrees with a count has two keys. The plural goes under its key. The
 The tests of the views check the singular of the texts they show.
 
 ### Rust test conventions
+
+Each test carries its type: `#[tag(…)]` (see [Writing the tag](#writing-the-tag)).
 
 #### Hand-written fakes
 
@@ -416,6 +519,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 ### Front test conventions
 
 - A `<module>.test.ts` file next to the module.
+- Each test carries its type (see [Writing the tag](#writing-the-tag)).
 - `vi.useFakeTimers()` for delays.
 - We test what the user sees or receives (rendering, events, API calls), not the internal state.
 - Test files are also checked by `vue-tsc`.

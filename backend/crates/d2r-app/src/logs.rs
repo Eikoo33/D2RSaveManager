@@ -35,6 +35,7 @@ mod tests {
 
     use super::{log_file_name, logs_folder};
 
+    #[tag(unit)]
     #[test]
     fn the_logs_are_in_the_logs_folder_of_the_data_folder() {
         assert_eq!(

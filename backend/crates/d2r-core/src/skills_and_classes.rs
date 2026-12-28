@@ -387,6 +387,8 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
         element_skills_name, tree_name,
@@ -399,6 +401,7 @@ mod tests {
         SkillsAndClasses::parse(skills, skilldesc, "")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_is_named_by_the_strings_of_the_game_and_an_unknown_class_by_a_question_mark() {
         let strings = StringTable::game();
@@ -407,6 +410,7 @@ mod tests {
         assert_eq!(class_name(strings, 8, En), "?");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_trees_of_a_class_are_named_in_the_order_of_their_pages_by_the_strings_of_the_game() {
         let strings = StringTable::game();
@@ -451,6 +455,7 @@ mod tests {
         assert_eq!(tree_name(strings, 8, 1, En), "?");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_is_named_by_the_strings_of_the_game_and_an_unknown_skill_by_a_question_mark() {
         let tables = SkillsAndClasses::game(GameKind::Warlock);
@@ -460,6 +465,7 @@ mod tests {
         assert_eq!(tables.skill_name(strings, -1, En), "?");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_icon_of_a_skill_of_any_class_is_its_key_and_an_unknown_skill_has_none() {
         let tables = SkillsAndClasses::game(GameKind::Warlock);
@@ -468,6 +474,7 @@ mod tests {
         assert_eq!(tables.skill_icon(-1), "");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_a_skill_comes_from_its_description_and_its_level_from_reqlevel() {
         let tables = skills(
@@ -489,6 +496,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bonus_to_the_skills_of_an_element_is_worded_as_the_game_words_it_without_its_value() {
         let strings = StringTable::game();
@@ -496,6 +504,7 @@ mod tests {
         assert_eq!(element_skills_name(strings, Fr), "aux compétences de Feu");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_element_is_known_by_its_row_in_elemtypes() {
         // `elemtypes.txt`: 0 none, 1 fire, 2 lightning, 3 magic, 4 cold, 5 poison
@@ -512,6 +521,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_is_found_by_its_name_in_the_table_whatever_the_case() {
         let tables = skills(
@@ -530,6 +540,7 @@ mod tests {
         assert_eq!(id(""), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_two_skills_of_the_game_differ_by_the_case_of_their_name_only() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -555,6 +566,7 @@ mod tests {
         assert_eq!(name_key(415), Some("Self Heal"));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_class_of_a_skill_is_the_index_of_its_code_and_minus_one_without_a_class() {
         let tables = skills(
@@ -584,6 +596,7 @@ mod tests {
         assert_eq!(class_id(999), Some(-1));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_row_of_a_duplicate_wins_and_a_known_empty_description_name_is_kept() {
         let tables = skills(
@@ -614,6 +627,7 @@ mod tests {
         assert_eq!(tables.skill(9), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_of_a_class_in_the_order_of_the_save_are_sorted_by_identifier() {
         let tables = skills(
@@ -630,6 +644,7 @@ mod tests {
         assert!(tables.class_skill_ids(1).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_tree_of_a_class_places_its_skills_and_links_them_to_their_prerequisites() {
         let tables = skills(
@@ -666,6 +681,7 @@ mod tests {
         assert_eq!(tables.class_skill_tree(8), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_classes_in_order_without_the_expansion_separator_within_bounds() {
         let tables = SkillsAndClasses::parse(
@@ -703,6 +719,7 @@ mod tests {
 
     /// Values of the `testdata/golden/describe/` files (« Level 1 Teleport »,
     /// « +1 to Bind Demon (Warlock Only) »).
+    #[tag(unit)]
     #[test]
     fn skills_of_the_game() {
         let skill = |id| {
@@ -723,6 +740,7 @@ mod tests {
     /// a 6 × 3 grid of one of the 3 trees, below or beside its prerequisites of the same tree
     /// (Skeleton Mastery follows Raise Skeleton on the same row), named in both languages;
     /// icon keys match the files of the mercenary card (`holyfreeze`, `blessedaim`).
+    #[tag(unit)]
     #[test]
     fn skill_trees_of_the_game() {
         let tables = SkillsAndClasses::game(GameKind::Warlock);
@@ -779,6 +797,7 @@ mod tests {
 
     /// The damage element of skills of every class, the Warlock included, and of skills of
     /// no class, from `EType`: `stun` is no damage element.
+    #[tag(unit)]
     #[test]
     fn damage_elements_of_the_game() {
         let tables = SkillsAndClasses::game(GameKind::Warlock);
@@ -809,6 +828,7 @@ mod tests {
         assert_eq!(tables.skill_element(-1), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn classes_of_the_game() {
         let class_only = |class_id| {
@@ -850,6 +870,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_to_hit_factor_of_each_class_of_the_game() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -861,6 +882,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_skills() {
         let expansion = SkillsAndClasses::game(GameKind::Expansion);
@@ -876,6 +898,7 @@ mod tests {
         assert_eq!(expansion.class_def(0), warlock.class_def(0));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_row_without_an_identifier_is_an_unknown_skill() {
         // the Expansion keeps the rows of the Warlock's skills (373 to 426) without their

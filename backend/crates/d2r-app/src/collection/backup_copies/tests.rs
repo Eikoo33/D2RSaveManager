@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use d2r_core::game_mode::GameKind::Warlock;
 use d2r_core::game_mode::GameMode;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{
@@ -70,6 +71,7 @@ fn folder(day: &str, date: &str) -> DatedFolder {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
     let store = FakeCollectionStore::default()
@@ -129,6 +131,7 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_says_when_one_of_its_trophies_ends_the_dated_collection_in_progress() {
     let trophy = |millis| {
@@ -204,6 +207,7 @@ fn restore(found: bool) -> CopyRestore<'static> {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is_set_aside() {
     let store = FakeCollectionStore::default()
@@ -250,6 +254,7 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
     );
 }
 
+#[tag(unit)]
 #[test]
 fn collections_replaced_in_the_same_second_are_set_aside_under_numbered_names() {
     let store = FakeCollectionStore::default()
@@ -286,6 +291,7 @@ fn collections_replaced_in_the_same_second_are_set_aside_under_numbered_names() 
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_names_of_a_second_stop_at_the_hundredth_with_the_refusal_of_the_store() {
     let tried = Mutex::new(Vec::new());
@@ -309,6 +315,7 @@ fn the_names_of_a_second_stop_at_the_hundredth_with_the_refusal_of_the_store() {
     assert_eq!(tried[99], PathBuf::from(last));
 }
 
+#[tag(unit)]
 #[test]
 fn a_refusal_of_the_store_other_than_an_existing_file_tries_no_other_name() {
     let tried = Mutex::new(Vec::new());
@@ -327,6 +334,7 @@ fn a_refusal_of_the_store_other_than_an_existing_file_tries_no_other_name() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_restored_in_place_of_no_collection_or_of_an_unreadable_one() {
     let store = FakeCollectionStore::default().with_copy(COPY, collection(2, 3));
@@ -359,6 +367,7 @@ fn a_copy_restored_in_place_of_no_collection_or_of_an_unreadable_one() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_missing_or_unreadable_is_refused_and_changes_nothing() {
     let store = FakeCollectionStore::default()
@@ -407,6 +416,7 @@ fn a_copy_missing_or_unreadable_is_refused_and_changes_nothing() {
     assert_eq!(store.writes(), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_that_cannot_be_set_aside_is_not_replaced() {
     let store = FakeCollectionStore::default()
@@ -440,6 +450,7 @@ fn a_collection_that_cannot_be_set_aside_is_not_replaced() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_that_cannot_be_written_keeps_the_one_held() {
     let store = FakeCollectionStore::default()
@@ -468,6 +479,7 @@ fn a_collection_that_cannot_be_written_keeps_the_one_held() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_restore_asked_while_a_backup_runs_is_refused_with_what_runs_and_logged() {
     let cases = [
@@ -509,6 +521,7 @@ fn a_restore_asked_while_a_backup_runs_is_refused_with_what_runs_and_logged() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_refusals_have_an_english_text_for_the_logs() {
     let day = || "20261208-ROTW".to_owned();

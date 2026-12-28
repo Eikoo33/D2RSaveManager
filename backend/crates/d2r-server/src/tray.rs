@@ -204,6 +204,7 @@ mod tests {
     use d2r_app::inbound::LastCopy;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::local_time::DateTime;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::fakes::{FakeApp, FakeBrowser, tray, tray_with};
@@ -212,6 +213,7 @@ mod tests {
     use crate::overlay_link::fakes::{order_sent_by, refusing_orders};
     use tempfile::TempDir;
 
+    #[tag(unit)]
     #[test]
     fn the_status_shows_the_game_and_the_last_copy_in_local_time() {
         let browser = Arc::default();
@@ -246,6 +248,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_last_copy_is_shown_as_failed() {
         let browser = Arc::default();
@@ -263,6 +266,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_status_before_any_copy_and_without_the_game() {
         let browser = Arc::default();
@@ -274,6 +278,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_texts_follow_the_language_of_the_interface() {
         let browser = Arc::default();
@@ -317,6 +322,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn open_shows_the_interface_on_the_address_listened_on() {
         let browser = Arc::new(FakeBrowser::default());
@@ -333,6 +339,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn back_up_now_and_rescan_go_to_the_application() {
         let browser = Arc::default();
@@ -346,6 +353,7 @@ mod tests {
         assert!(!quit.load(Ordering::SeqCst));
     }
 
+    #[tag(unit)]
     #[test]
     fn open_the_logs_folder_goes_to_the_application() {
         let browser = Arc::default();
@@ -357,6 +365,7 @@ mod tests {
         assert!(!quit.load(Ordering::SeqCst));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_menu_starts_the_overlay_shows_that_it_runs_and_sends_it_its_orders() {
         let dir = TempDir::new().expect("temporary folder");
@@ -472,6 +481,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn quit_asks_the_backend_to_stop() {
         let browser = Arc::default();

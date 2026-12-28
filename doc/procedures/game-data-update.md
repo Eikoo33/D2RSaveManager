@@ -1413,6 +1413,7 @@ The functions used by the 105 tables are 5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 
    - or, like `function_10_takes_the_value_in_128ths_like_function_5`, by calling `describe` directly with an existing string key:
 
    ```rust
+   #[tag(unit)]
    #[test]
    fn function_30_shows_the_value_in_tenths() {
        let describer = ItemDescriber::game(GameKind::Warlock);

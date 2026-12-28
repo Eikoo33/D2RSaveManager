@@ -8,6 +8,7 @@ use d2r_save::character::read_d2s;
 use d2r_save::item::{Item, ItemListSpan, Mode};
 use d2r_save::stash::{StashTab, TAB_SIZE_OFFSET, TabKind, read_d2i};
 use d2r_save::stash_graft::{insert_item, move_item, remove_item};
+use d2r_test_tag::tag;
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
@@ -117,6 +118,7 @@ fn placed(item: &Item, x: u16, y: u16) -> Item {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_reference_stash_has_five_normal_tabs_whose_size_is_their_length() {
     let d2i = stash();
@@ -136,6 +138,7 @@ fn the_reference_stash_has_five_normal_tabs_whose_size_is_their_length() {
     assert_valid_sizes(&d2i, "reference");
 }
 
+#[tag(integration)]
 #[test]
 fn removing_an_item_leaves_the_other_items_and_tabs_of_the_file() {
     let original = stash();
@@ -165,6 +168,7 @@ fn assert_inserts(source: &[u8], items: &[Item], tab: usize, name: &str) {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn inserting_the_items_of_a_character_adds_them_to_a_tab() {
     let eikar = bytes("Eikar.d2s");
@@ -174,6 +178,7 @@ fn inserting_the_items_of_a_character_adds_them_to_a_tab() {
     assert_inserts(&eikar, &items, 4, "Eikar");
 }
 
+#[tag(integration)]
 #[test]
 fn inserting_the_items_of_another_tab_adds_them_to_a_tab() {
     let d2i = stash();
@@ -182,6 +187,7 @@ fn inserting_the_items_of_another_tab_adds_them_to_a_tab() {
     assert_inserts(&d2i, items, 4, "tab 1");
 }
 
+#[tag(integration)]
 #[test]
 fn removing_the_last_item_of_a_tab_then_inserting_it_again_gives_back_the_file() {
     let original = stash();
@@ -197,6 +203,7 @@ fn removing_the_last_item_of_a_tab_then_inserting_it_again_gives_back_the_file()
     }
 }
 
+#[tag(integration)]
 #[test]
 fn moving_an_item_inside_its_tab_changes_only_its_position() {
     let original = stash();
@@ -220,6 +227,7 @@ fn moving_an_item_inside_its_tab_changes_only_its_position() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn moving_an_item_in_place_to_its_own_position_gives_back_the_file() {
     let original = stash();
@@ -232,6 +240,7 @@ fn moving_an_item_in_place_to_its_own_position_gives_back_the_file() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn moving_an_item_to_another_tab_cuts_it_out_and_adds_it_placed() {
     let original = stash();
@@ -253,6 +262,7 @@ fn moving_an_item_to_another_tab_cuts_it_out_and_adds_it_placed() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn moving_the_last_item_of_a_tab_to_another_and_back_gives_back_the_file() {
     let original = stash();

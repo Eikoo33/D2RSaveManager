@@ -321,6 +321,7 @@ mod tests {
     };
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
     use d2r_core::string_table::StringTable;
+    use d2r_test_tag::tag;
 
     use super::{
         ItemSkillLine, SkillBonus, SkillBonusKind, SkillCell, SkillNames, SkillTree, SkillTrees,
@@ -342,6 +343,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn skill_trees_are_written_with_the_names_of_the_api() {
         let trees = SkillTrees {
@@ -468,6 +470,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_three_trees_of_the_class_hold_its_skills_by_page_named_in_the_given_language() {
         let tables = SkillsAndClasses::game(GameKind::Warlock);
@@ -535,6 +538,7 @@ mod tests {
         assert_eq!(trees.item_skills, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_unknown_to_the_game_has_three_trees_named_by_a_question_mark_without_skills() {
         let trees = trees_of(
@@ -556,6 +560,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_levels_and_sources_of_a_skill_are_those_of_each_weapon_set() {
         let trees = trees_of(
@@ -589,6 +594,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_whole_set_raising_a_skill_is_named_with_its_pieces() {
         let mut raised = barbarian(None, Vec::new());
@@ -615,6 +621,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_from_items_are_those_of_either_weapon_set_sorted_by_identifier() {
         let trees = trees_of(
@@ -659,6 +666,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_from_items_list_a_skill_given_by_the_second_weapon_set_only() {
         let trees = trees_of(
@@ -707,6 +715,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_bonuses_of_each_weapon_set_are_named_and_sorted_by_kind_value_source_and_target() {
         let item = |index| Source::Item { index };
@@ -777,6 +786,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_source_and_the_target_of_a_bonus_are_sorted_a_ligature_as_its_two_letters() {
         let set = |key: &str| Source::SetBonus {
@@ -811,6 +821,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_element_bonus_is_named_by_the_text_the_game_gives_it_without_its_value() {
         let bonuses = |language| {
@@ -841,6 +852,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_aura_bonus_is_named_by_its_skill_after_the_other_kinds() {
         let mut first = barbarian(None, Vec::new());
@@ -873,6 +885,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_item_auras_are_item_skills_of_their_own_after_the_same_skill_given_as_a_skill() {
         let mut first = barbarian(None, vec![skill(122, 0, Some((5, 2)))]);

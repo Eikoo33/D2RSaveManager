@@ -76,6 +76,8 @@ fn parse(raw: &[u8]) -> Option<Response> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
     use crate::compare::fake_server::FakeServer;
     use crate::fakes::ClosedPort;
@@ -84,6 +86,7 @@ mod tests {
         FakeServer::start(move |_| raw.to_vec())
     }
 
+    #[tag(unit)]
     #[test]
     fn a_response_is_read_with_its_status_content_type_and_body() {
         let server = serving(
@@ -106,6 +109,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_request_is_sent_with_its_method_and_its_json_body() {
         let server = serving(b"HTTP/1.1 200 OK\r\n\r\n");
@@ -127,6 +131,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_response_without_content_type_or_body_has_none() {
         let server = serving(b"HTTP/1.0 204 No Content\r\nServer: fake\r\n\r\n");
@@ -140,6 +145,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_server_that_does_not_listen_is_reported() {
         let closed = ClosedPort::new();
@@ -148,6 +154,7 @@ mod tests {
         assert!(error.starts_with(&format!("{authority}: ")), "{error}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_response_that_is_not_http_is_reported() {
         for raw in [

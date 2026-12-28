@@ -286,6 +286,7 @@ mod tests {
 
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
@@ -316,6 +317,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_scan_settings_hide_the_misc_items_unless_the_settings_show_them() {
         // French interface, English items
@@ -355,6 +357,7 @@ mod tests {
         SaveLibrary::new(store, FakeClock::new(1000, 25))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_access_scans_and_the_next_ones_share_its_snapshot() {
         let library = library(FakeStore::new(&["Azula.d2s"], &[]));
@@ -372,6 +375,7 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
     }
 
+    #[tag(unit)]
     #[test]
     fn each_character_of_the_scan_names_the_other_folders_holding_its_name() {
         let library = library(FakeStore::new(
@@ -394,6 +398,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_homonyms_of_a_character_shown_are_found_among_the_characters_of_every_mode() {
         // Eikar of Reign of the Warlock softcore, the same name in hardcore in `Hardcore`
@@ -419,6 +424,7 @@ mod tests {
         assert_eq!(homonyms, [("/Eikar", &["Hardcore".to_owned()][..])]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_snapshot_taken_with_other_settings_is_scanned_again_after_a_change() {
         let library = library(FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]));
@@ -480,6 +486,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalidated_snapshot_is_scanned_again_at_the_next_access_after_a_change() {
         let library = library(FakeStore::new(&["Azula.d2s"], &[]));
@@ -490,6 +497,7 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_refresh_scans_at_once_with_its_trigger_and_logs_the_result() {
         let store = FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]).with_file(
@@ -528,6 +536,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_scan_is_returned_to_its_caller_with_its_snapshot() {
         let library = library(FakeStore::new(&["Azula.d2s"], &[]));
@@ -563,6 +572,7 @@ mod tests {
         assert!(Arc::ptr_eq(&live.snapshot, &third));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_trigger_is_named_in_upper_case() {
         let names = [
@@ -576,6 +586,7 @@ mod tests {
         assert_eq!(names, ["STARTUP", "SCHEDULED", "MANUAL", "CHANGE", "LIVE"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_trigger_is_written_in_json_as_its_name_and_read_back() {
         for trigger in [
@@ -634,6 +645,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_changing_store_lists_with_their_kinds_the_entries_of_the_store_it_holds_now() {
         let store = Changing::new(FakeStore::new(&["Azula.d2s"], &[]));
@@ -647,6 +659,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_check_scans_without_snapshot_with_other_settings_or_when_a_save_changed() {
         let store = Changing::new(FakeStore::new(&["Azula.d2s"], &[]));
@@ -689,6 +702,7 @@ mod tests {
         assert_eq!(library.current(&french).languages.ui, Language::Fr);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_check_with_other_settings_scans_even_if_the_fingerprint_is_the_same() {
         let library = library(FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]));
@@ -736,6 +750,7 @@ mod tests {
         assert_eq!(library.current(&hardcore).game_mode, hardcore.game_mode);
     }
 
+    #[tag(unit)]
     #[test]
     fn threads_accessing_the_library_together_share_a_single_scan() {
         let library = Arc::new(library(FakeStore::new(&["Azula.d2s"], &[])));
@@ -760,6 +775,7 @@ mod tests {
         ))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_read_of_a_fresh_snapshot_does_not_wait_for_a_scan_in_progress() {
         let library = gated_library();
@@ -787,6 +803,7 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Manual));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalidation_during_a_scan_is_not_lost() {
         let library = gated_library();
@@ -815,6 +832,7 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_read_without_snapshot_shares_the_scan_in_progress() {
         let library = gated_library();

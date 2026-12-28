@@ -274,11 +274,13 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::item_position::StoragePage;
     use d2r_save::stash::read_d2i;
+    use d2r_test_tag::tag;
 
     use super::{Save, Target, free_grid, grid_occupancy, with_cell};
 
     const CELL: Cell = Cell { x: 3, y: 1 };
 
+    #[tag(unit)]
     #[test]
     fn only_a_grid_or_a_tab_without_a_chosen_cell_asks_for_a_free_cell() {
         let page = StoragePage::Cube;
@@ -297,6 +299,7 @@ mod tests {
         assert_eq!(free_grid(chosen), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_cell_replaces_only_the_first_free_one() {
         let page = StoragePage::Stash;
@@ -326,6 +329,7 @@ mod tests {
         assert_eq!(with_cell(worn, CELL), worn);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_grid_of_a_tab_of_a_shared_stash_is_that_of_the_tab() {
         // the fourth normal tab of the reference shared stash is empty

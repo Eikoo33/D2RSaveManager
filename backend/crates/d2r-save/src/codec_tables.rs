@@ -242,6 +242,8 @@ mod tests {
     use crate::txt_table::TxtTable;
     use std::ptr;
 
+    use d2r_test_tag::tag;
+
     fn stat(
         save_bits: u32,
         save_add: i32,
@@ -277,6 +279,7 @@ mod tests {
     const TYPES: &str = "Code\tEquiv1\tEquiv2\nweap\t\t\narmo\t\t\ngold\t\t\n";
     const NO_ITEMS: &str = "code\ttype\n";
 
+    #[tag(unit)]
     #[test]
     fn picks_the_tables_by_version() {
         let v97 = CodecTables::for_version(97);
@@ -297,6 +300,7 @@ mod tests {
         assert!(v105.item("wa1").is_ok());
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_stat_definitions_of_the_game_tables() {
         for version in [97, 99, 105] {
@@ -314,6 +318,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_unknown_stat() {
         let unknown = |id| Err(ReadError::UnknownStat { id });
@@ -327,6 +332,7 @@ mod tests {
         assert_eq!(CodecTables::for_version(99).stat(207), unknown(207));
     }
 
+    #[tag(unit)]
     #[test]
     fn takes_the_identifier_from_star_id_then_id_then_the_row_number() {
         let items = NO_ITEMS;
@@ -345,6 +351,7 @@ mod tests {
         assert_eq!(t.stat(1), Ok(&stat(2, 0, 0, 0)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_stat_identifier_is_star_id_then_id_then_the_row_number() {
         let table = TxtTable::parse("*ID\tID\n5\t9\n\t9\nx\t\n\tx\n-3\t7\n");
@@ -354,6 +361,7 @@ mod tests {
         assert_eq!([stat_id(&table, 0), stat_id(&table, 1)], [0, 1]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_row_of_an_identifier_wins() {
         let items = NO_ITEMS;
@@ -361,6 +369,7 @@ mod tests {
         assert_eq!(t.stat(4), Ok(&stat(2, 0, 0, 0)));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_item_bases_of_the_game_tables() {
         let default = ItemBase::default;
@@ -474,6 +483,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_unknown_item() {
         let unknown = |code: &str| {
@@ -489,6 +499,7 @@ mod tests {
         assert_eq!(CodecTables::for_version(97).item("wa1"), unknown("wa1"));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_code_wins_in_weapons_armor_misc_order() {
         let t = tables(
@@ -521,6 +532,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn descendants_follow_equiv1_and_equiv2_over_several_levels() {
         // children are listed before their parents, with a cycle and a row without a code
@@ -548,6 +560,7 @@ mod tests {
         assert_eq!(descendants("zzz"), ["zzz"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
@@ -619,6 +632,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_numeric_columns_of_items() {
         let t = tables(

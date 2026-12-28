@@ -628,6 +628,7 @@ mod tests {
 
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -848,6 +849,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_run_without_folder_of_the_copies_is_refused_and_does_nothing() {
         for dir in ["", "   "] {
@@ -863,6 +865,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_files_of_each_mode_are_copied_into_its_folder_of_the_local_day() {
         let target = FakeBackupTarget::default();
@@ -920,6 +923,7 @@ mod tests {
             .with_file("C:\\copies\\20261209-ROTW\\Lydia.d2s", LYDIA)
     }
 
+    #[tag(integration)]
     #[test]
     fn the_older_copy_of_a_character_moved_since_the_last_copy_of_the_day_is_removed() {
         let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
@@ -959,6 +963,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn of_a_character_twice_in_the_saves_only_one_copy_is_kept_in_the_backup_of_the_day() {
         // the same date: the active character is kept
@@ -987,6 +992,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_whose_copy_failed_keeps_its_older_copy() {
         let target = FakeBackupTarget::default()
@@ -1002,6 +1008,7 @@ mod tests {
         assert_eq!(target.deleted(), Vec::<PathBuf>::new());
     }
 
+    #[tag(integration)]
     #[test]
     fn nothing_is_removed_when_some_saves_could_not_be_opened() {
         for (disk, failed) in [
@@ -1027,6 +1034,7 @@ mod tests {
         disk.with_file("C:\\D2R\\saves\\Broken.d2s", "not a save")
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_whose_content_cannot_be_read_keeps_no_older_copy_of_the_other_characters() {
         let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
@@ -1043,6 +1051,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_copy_of_the_day_of_a_character_whose_save_cannot_be_read_stays_despite_a_homonym() {
         let disk = archived_since_the_last_copy()
@@ -1101,6 +1110,7 @@ mod tests {
         )
     }
 
+    #[tag(integration)]
     #[test]
     fn after_a_copy_only_the_newest_backups_of_each_mode_are_kept() {
         let target = FakeBackupTarget::default();
@@ -1138,6 +1148,7 @@ mod tests {
         assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
     }
 
+    #[tag(integration)]
     #[test]
     fn the_older_backups_are_still_deleted_when_only_the_content_of_saves_cannot_be_read() {
         let target = FakeBackupTarget::default();
@@ -1160,6 +1171,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_that_failed_deletes_no_backup_even_with_a_save_whose_content_cannot_be_read() {
         for aborted in [false, true] {
@@ -1178,6 +1190,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_with_an_error_deletes_no_backup() {
         for disk in [
@@ -1193,6 +1206,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_a_mode_is_named_after_its_day_and_its_suffix() {
         assert_eq!(
@@ -1205,6 +1219,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_second_copy_of_the_day_updates_the_same_folders() {
         let unchanged = |_: &Path, report: &mut CopyReport| report.add_unchanged();
@@ -1234,6 +1249,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn saves_without_a_supported_mode_fill_no_folder() {
         let disk = FakeDisk::default()
@@ -1254,6 +1270,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_that_cannot_be_read_is_a_failure_and_the_others_are_copied() {
         let disk = saves()
@@ -1278,6 +1295,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_whose_content_cannot_be_read_is_told_by_the_run_and_the_log_and_not_copied() {
         let disk = saves()
@@ -1321,6 +1339,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn two_copies_asked_together_never_overlap() {
         let target = FakeBackupTarget::default();
@@ -1352,6 +1371,7 @@ mod tests {
         assert_eq!(target.copies().len(), 2);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_waits_for_the_end_of_a_write_of_the_saves() {
         // a write (a move of items) holds the shared lock between its two replacements of
@@ -1384,6 +1404,7 @@ mod tests {
         assert_eq!(target.copies().len(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_copy_holds_the_lock_of_the_writes_but_git_runs_without_it() {
         // the copy reads the saves under the lock; git takes it itself while it reads them,
@@ -1405,6 +1426,7 @@ mod tests {
         assert!(!writes.is_held());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_of_the_saves_is_recorded_without_git() {
         let target = FakeBackupTarget::default();
@@ -1441,6 +1463,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_of_the_copies_inside_the_saves_is_recorded_and_git_still_runs() {
         let target = FakeBackupTarget::default();
@@ -1494,6 +1517,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_result_of_git_is_recorded_and_logged() {
         let target = FakeBackupTarget::default().answering(|_, _| {});
@@ -1527,6 +1551,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn git_is_not_run_when_the_option_is_off() {
         let target = FakeBackupTarget::default();
@@ -1550,6 +1575,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_first_failure_of_a_file_is_the_error_in_the_language_of_the_interface() {
         let run = |left: Option<&'static str>, language: &str| {
@@ -1589,6 +1615,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn every_failure_of_a_copy_is_kept_with_the_error_first() {
         let target = FakeBackupTarget::default().answering(|_, report| {
@@ -1623,6 +1650,7 @@ mod tests {
         assert_eq!(run.failed_files, 2);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_failures_are_cut_after_50_of_them_but_all_are_counted() {
         let run = |count: u32| {
@@ -1643,6 +1671,7 @@ mod tests {
         assert_eq!(cut.failures[49..], ["50.d2s: locked", "…"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn each_reason_that_stopped_the_copy_of_a_mode_is_kept_once() {
         let reasons = |expansion: &'static str| {
@@ -1664,6 +1693,7 @@ mod tests {
         assert_eq!(reasons("access denied"), ["access denied"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_that_stopped_keeps_its_reason_and_its_counts_and_the_other_modes_are_copied() {
         let target = FakeBackupTarget::default().answering(|target, report| {
@@ -1687,6 +1717,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_error_and_the_message_of_git_are_cut_to_1000_characters() {
         let long = "é".repeat(1001);
@@ -1702,6 +1733,7 @@ mod tests {
         assert_eq!(run.git.and_then(|git| git.message), cut);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_scheduler_starts_the_copies_of_the_service() {
         let target = FakeBackupTarget::default()
@@ -1714,6 +1746,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_names_of_the_triggers_are_in_screaming_snake_case() {
         let names = [
@@ -1738,6 +1771,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_trigger_is_written_in_json_as_its_name_and_read_back() {
         for trigger in [
@@ -1757,6 +1791,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_that_ends_before_its_start_lasted_no_time() {
         // the clock went back during the copy
@@ -1775,6 +1810,7 @@ mod tests {
         assert_eq!(run.duration, Duration::ZERO);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_run_is_written_in_json_with_camel_case_keys_and_read_back() {
         let run = BackupRun {
@@ -1803,6 +1839,7 @@ mod tests {
         assert_eq!(serde_json::from_str::<BackupRun>(&json).expect("read"), run);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_run_recorded_before_the_copies_by_mode_is_read_with_its_single_folder() {
         let json = concat!(
@@ -1842,6 +1879,7 @@ mod tests {
         collection
     }
 
+    #[tag(integration)]
     #[test]
     fn the_collection_of_each_started_mode_is_copied_into_its_folder_of_the_day() {
         let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
@@ -1875,6 +1913,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_mode_with_a_started_collection_and_no_save_gets_a_folder_with_its_copy_alone() {
         let hardcore = GameMode::new(Expansion, true);
@@ -1919,6 +1958,7 @@ mod tests {
         Collection::start(Timestamp::from_millis(1))
     }
 
+    #[tag(integration)]
     #[test]
     fn a_mode_without_character_whose_collection_is_empty_is_left_out_of_the_backup() {
         let store = FakeCollectionStore::default()
@@ -1940,6 +1980,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_mode_with_a_shared_stash_alone_keeps_its_folder_without_its_empty_collection() {
         let disk = saves().with_file("C:\\D2R\\saves\\SharedStashSoftCoreV2.d2i", "stash");
@@ -1958,6 +1999,7 @@ mod tests {
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_empty_collection_of_a_mode_with_an_archived_character_is_copied() {
         let store = FakeCollectionStore::default()
@@ -1967,6 +2009,7 @@ mod tests {
         assert_eq!(store.copy(EXPANSION_COPY), Some(an_empty_collection()));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_mode_without_character_whose_dated_collection_is_empty_is_left_out_of_the_backup() {
         let dated = FakeDatedCollectionStore::default().with_dated(
@@ -1999,6 +2042,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_empty_collection_left_out_keeps_the_copy_of_the_day() {
         let store = FakeCollectionStore::default()
@@ -2012,6 +2056,7 @@ mod tests {
         assert_eq!(store.copy(EXPANSION_COPY), Some(an_empty_collection()));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_copy_of_the_day_is_replaced_only_when_the_collection_changed() {
         let unchanged = FakeCollectionStore::default()
@@ -2045,6 +2090,7 @@ mod tests {
         assert_eq!(unreadable_copy.copy(WARLOCK_COPY), Some(a_collection(1)));
     }
 
+    #[tag(integration)]
     #[test]
     fn an_unreadable_collection_is_not_copied_and_keeps_the_copy_of_the_day() {
         let hardcore = GameMode::new(Expansion, true);
@@ -2083,6 +2129,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_of_a_collection_that_fails_is_a_failure_of_the_backup() {
         let store = FakeCollectionStore::default()
@@ -2111,6 +2158,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_dated_collection_and_the_trophies_of_each_mode_are_copied_into_its_folder() {
         let hardcore = GameMode::new(Expansion, true);
@@ -2185,6 +2233,7 @@ mod tests {
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
+    #[tag(integration)]
     #[test]
     fn no_collection_is_copied_when_the_saves_are_not_copied() {
         let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
@@ -2215,6 +2264,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_report_counts_the_files_and_keeps_the_failures() {
         let mut report = CopyReport::default();
@@ -2239,6 +2289,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_names_are_cut_once_they_reach_3900_characters() {
         let mut report = CopyReport::default();
@@ -2256,6 +2307,7 @@ mod tests {
         assert_eq!(report.names, "y".repeat(NAMES_MAX - 1));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_length_of_the_names_is_counted_in_utf16_units() {
         let mut accents = CopyReport::default();
@@ -2266,6 +2318,7 @@ mod tests {
         assert!(emojis.names.ends_with("😀\n…"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_up_to_date_with_the_same_size_and_a_date_less_than_a_second_apart() {
         let file = |modified, size| FileMetadata {
@@ -2285,6 +2338,7 @@ mod tests {
         git.commit_and_push(dir, trigger, "{date}")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shared_git_commits_like_the_git() {
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None);
@@ -2304,6 +2358,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_that_cannot_start_has_an_english_text_for_the_logs() {
         let error = BackupError::NoBackupFolder;

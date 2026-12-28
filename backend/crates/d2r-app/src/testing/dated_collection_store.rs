@@ -209,6 +209,7 @@ mod tests {
     use std::path::Path;
 
     use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_test_tag::tag;
 
     use super::FakeDatedCollectionStore;
     use crate::collection::dated_collection::DatedCollection;
@@ -235,6 +236,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_given_saved_or_deleted_is_read_back_for_its_mode_only() {
         let store = FakeDatedCollectionStore::default().with_dated(HARDCORE, dated(1));
@@ -258,6 +260,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_dated_collection_gives_its_reason_until_written_or_deleted() {
         let store = FakeDatedCollectionStore::default()
@@ -281,6 +284,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unwritable_store_refuses_every_write_until_it_is_writable() {
         let store = FakeDatedCollectionStore::default().unwritable();
@@ -300,6 +304,7 @@ mod tests {
         assert_eq!(store.writes(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_undeletable_store_refuses_to_delete_until_it_is_deletable() {
         let store = FakeDatedCollectionStore::default()
@@ -311,6 +316,7 @@ mod tests {
         assert!(store.delete_dated(HARDCORE).expect("deleted"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_store_undeletable_for_one_mode_deletes_the_others() {
         let store = FakeDatedCollectionStore::default()
@@ -322,6 +328,7 @@ mod tests {
         assert!(store.delete_dated(GameMode::default()).expect("deleted"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_readable_or_not_is_set_aside_unless_refused() {
         let store = FakeDatedCollectionStore::default()
@@ -354,6 +361,7 @@ mod tests {
         assert_eq!(refusing.set_aside_files().len(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_are_sorted_by_start_date_once_each_for_their_mode_only() {
         let store = FakeDatedCollectionStore::default().with_trophy(HARDCORE, trophy(5));
@@ -363,6 +371,7 @@ mod tests {
         assert_eq!(store.trophies(GameMode::default()), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_saved_replace_those_kept_even_unreadable_ones() {
         let store = FakeDatedCollectionStore::default()
@@ -378,6 +387,7 @@ mod tests {
         assert_eq!(store.trophies(GameMode::default()), Ok(vec![trophy(2)]));
     }
 
+    #[tag(unit)]
     #[test]
     fn unreadable_trophies_give_their_reason_and_are_never_overwritten() {
         let store = FakeDatedCollectionStore::default().unreadable_trophies(HARDCORE, "bad");

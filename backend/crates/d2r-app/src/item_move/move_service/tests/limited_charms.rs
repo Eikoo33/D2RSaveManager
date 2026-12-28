@@ -2,6 +2,7 @@
 //! Fortune): the inventory of the destination refuses a second one, the other grids do not.
 
 use d2r_save::item_position::StoragePage;
+use d2r_test_tag::tag;
 
 use super::{
     EIKAR, LYDIA, Target, assert_files, execute, grid, hash, item, owner, preview, store,
@@ -27,6 +28,7 @@ fn owner_item(name: &str, number: usize) -> ItemId {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_inventory_that_holds_the_unique_charm_refuses_a_second_one() {
     assert_eq!(
@@ -55,6 +57,7 @@ fn an_inventory_that_holds_the_unique_charm_refuses_a_second_one() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_unique_charm_goes_to_any_other_grid() {
     // Lydia's stash and cube are not limited
@@ -74,6 +77,7 @@ fn the_unique_charm_goes_to_any_other_grid() {
     assert!(moved.is_ok(), "{moved:?}");
 }
 
+#[tag(integration)]
 #[test]
 fn a_unique_charm_in_the_stash_or_the_cube_does_not_count() {
     // an inventory without Gheed's Fortune takes one: Lydia's Gheed's Fortune put in her personal stash (page 4), then in her cube (page 3)
@@ -88,6 +92,7 @@ fn a_unique_charm_in_the_stash_or_the_cube_does_not_count() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_unique_charm_moves_inside_its_own_inventory() {
     let moved = preview(
@@ -98,6 +103,7 @@ fn the_unique_charm_moves_inside_its_own_inventory() {
     assert!(moved.is_ok(), "{moved:?}");
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_second_unique_charm_writes_nothing() {
     let executed = execute(

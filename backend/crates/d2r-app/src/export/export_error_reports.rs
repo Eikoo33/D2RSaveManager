@@ -19,6 +19,7 @@ impl ToErrorReport for ExportWriteError {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::export::table::ExportWriteError;
@@ -36,6 +37,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn an_export_file_that_cannot_be_written_is_an_input_output_error_with_its_reason() {
         let error = ExportWriteError {

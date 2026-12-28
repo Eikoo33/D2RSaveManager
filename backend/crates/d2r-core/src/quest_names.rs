@@ -133,11 +133,14 @@ fn game_text(key: &str, language: Language) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         QUEST_COUNT, WAYPOINT_COUNT, quest_act_number, quest_name, waypoint_act, waypoint_name,
     };
     use crate::language::Language::{self, En, Fr};
 
+    #[tag(unit)]
     #[test]
     fn quests_in_the_order_of_the_save() {
         let quests: Vec<(u8, u8)> = (0..QUEST_COUNT).map(quest_act_number).collect();
@@ -148,6 +151,7 @@ mod tests {
         assert_eq!(quests, expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn quest_titles_in_english_and_french() {
         assert_eq!(quest_name(0, En), "Den of Evil");
@@ -160,6 +164,7 @@ mod tests {
         assert_eq!(quest_name(26, Fr), "Crépuscule de la Destruction");
     }
 
+    #[tag(unit)]
     #[test]
     fn waypoint_acts() {
         let acts: Vec<u8> = (0..WAYPOINT_COUNT).map(waypoint_act).collect();
@@ -170,6 +175,7 @@ mod tests {
         assert_eq!(acts, expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn waypoint_names_in_english_and_french() {
         assert_eq!(waypoint_name(0, En), "Rogue Encampment");
@@ -182,6 +188,7 @@ mod tests {
         assert_eq!(waypoint_name(38, En), "Worldstone Keep Level 2");
     }
 
+    #[tag(unit)]
     #[test]
     fn every_name_is_present_and_trimmed_in_every_language() {
         for language in Language::ALL {

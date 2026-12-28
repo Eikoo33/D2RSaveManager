@@ -307,6 +307,7 @@ mod tests {
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_test_tag::tag;
 
     use d2r_core::move_buffer::content_hash;
     use d2r_save::chronicle::{Chronicle, ChronicleFind};
@@ -347,6 +348,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_is_a_stash_with_the_store_error() {
         let store = FakeStore::new(&[], &[]).with_file(
@@ -470,6 +472,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed()
      {
@@ -532,6 +535,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_a_stash_are_described_with_the_tables_of_its_kind_of_game() {
         // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock
@@ -552,6 +556,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stack_of_the_materials_tab_has_its_size_as_quantity_and_an_empty_one_is_not_listed() {
         let scanned = stash(
@@ -650,6 +655,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stack_counts_its_quantity_an_item_one_and_the_potions_are_neither_listed_nor_counted() {
         let scanned = stash(
@@ -714,6 +720,7 @@ mod tests {
         ]
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hidden_items_of_the_normal_tabs_are_served_with_their_cells_but_not_counted() {
         let scanned = stash(with_hidden_items(), ENGLISH);
@@ -771,6 +778,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken() {
         // the Crafted Sunder Charm (`cs2`, 1 × 3 in Reign of the Warlock) is unknown to the
@@ -814,6 +822,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn with_the_misc_items_listed_nothing_of_the_stash_is_hidden() {
         let scanned = stash_with(with_hidden_items(), ENGLISH, MiscItems::Listed);
@@ -833,6 +842,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_error_of_the_stash_is_the_last_error_of_its_tabs() {
         let error = |tabs| stash(tabs, ENGLISH).stash.error;
@@ -872,6 +882,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_of_the_stash_is_carried_by_its_scan_but_its_error_is_not_the_stash_error() {
         let read = stash(
@@ -933,6 +944,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn each_record_of_the_stash_carries_the_content_hash_of_its_bytes_in_the_file() {
         let tabs = read_d2i(MODERN);
@@ -958,6 +970,7 @@ mod tests {
         assert_eq!(hashes, expected);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_reference_stash_gives_the_information_of_its_golden() {
         // golden `api/en/stashes.json`
@@ -986,6 +999,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_reference_stash_gives_the_items_of_its_golden() {
         // golden `api/en/stash-ModernSharedStashSoftCoreV2.json`
@@ -1079,6 +1093,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_names_and_labels_of_the_reference_stash_are_in_the_interface_language() {
         // golden `api/fr/stash-ModernSharedStashSoftCoreV2.json`, items in English here

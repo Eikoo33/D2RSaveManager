@@ -294,6 +294,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::settings::ConfiguredSettings;
+    use d2r_test_tag::tag;
 
     use super::{Config, ConfigError};
 
@@ -309,6 +310,7 @@ mod tests {
         Config::read(&args, &|name| vars.get(name).cloned(), PathBuf::from(HOME))
     }
 
+    #[tag(unit)]
     #[test]
     fn without_arguments_nor_variables_the_defaults_apply() {
         assert_eq!(
@@ -332,6 +334,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn by_default_the_interface_and_the_items_are_in_english() {
         let configured = read(&[], &[]).unwrap().configured;
@@ -344,6 +347,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_environment_variables_give_the_values() {
         let config = read(
@@ -408,6 +412,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_former_names_of_the_port_address_and_web_folder_are_ignored() {
         assert_eq!(
@@ -428,6 +433,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_web_folder_is_a_plain_folder_with_or_without_a_final_slash() {
         for folder in ["C:/app/web/", "C:/app/web", "file:C:/app/web/"] {
@@ -436,12 +442,14 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_blank_web_folder_serves_no_front_end() {
         let config = read(&[], &[("D2R_WEB_DIR", " ")]).unwrap();
         assert_eq!(config.web_dir, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_double_dash_argument_wins_over_a_jvm_property_which_wins_over_a_variable() {
         let both = read(&["--d2r.port=1", "-Dd2r.port=2"], &[("D2R_PORT", "3")]).unwrap();
@@ -450,6 +458,7 @@ mod tests {
         assert_eq!(jvm.port, 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_size_of_the_log_file_is_read_like_the_other_properties() {
         let config = read(
@@ -462,6 +471,7 @@ mod tests {
         assert_eq!(config.log_max_size_mb, 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_number_of_rolled_log_files_kept_is_read_like_the_other_properties() {
         let config = read(
@@ -474,12 +484,14 @@ mod tests {
         assert_eq!(config.log_max_files, 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_occurrence_of_an_argument_wins() {
         let config = read(&["--d2r.port=1", "--d2r.port=2"], &[]).unwrap();
         assert_eq!(config.port, 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_file_of_the_windows_setup_is_read_from_its_jvm_property() {
         let config = read(
@@ -493,6 +505,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn other_arguments_are_ignored() {
         assert_eq!(
@@ -501,6 +514,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn integers_are_trimmed_and_may_be_signed() {
         let config = read(&[], &[("D2R_SCAN_INTERVAL", " -3 "), ("D2R_PORT", "+80")]).unwrap();
@@ -508,6 +522,7 @@ mod tests {
         assert_eq!(config.port, 80);
     }
 
+    #[tag(unit)]
     #[test]
     fn booleans_are_read_as_true_on_yes_one_or_false_off_no_zero() {
         for (text, expected) in [
@@ -525,6 +540,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_value_refuses_to_start() {
         for (name, property, value) in [
@@ -559,6 +575,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_error_names_the_property_and_its_value() {
         let error = ConfigError {

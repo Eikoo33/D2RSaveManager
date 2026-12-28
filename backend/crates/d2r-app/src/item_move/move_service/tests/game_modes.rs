@@ -12,6 +12,7 @@ use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::Wearer;
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{
@@ -134,6 +135,7 @@ fn first_tab_hash(stash: &[u8], number: usize) -> u64 {
     content_hash(&stash[range])
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_between_a_softcore_and_a_hardcore_character_is_refused_both_ways() {
     let to_hardcore = preview_modes(
@@ -150,6 +152,7 @@ fn a_move_between_a_softcore_and_a_hardcore_character_is_refused_both_ways() {
     assert_eq!(to_softcore, different(WARLOCK_HC, WARLOCK_SC));
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_between_two_kinds_of_game_is_refused_both_ways() {
     let expansion = GameMode::new(Expansion, false);
@@ -165,6 +168,7 @@ fn a_move_between_two_kinds_of_game_is_refused_both_ways() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_classic_character_is_neither_the_origin_nor_the_destination_of_a_move() {
     let not_found = |name: &str| Err(ItemMoveError::CharacterNotFound(owner("", name)));
@@ -198,6 +202,7 @@ fn a_classic_character_is_neither_the_origin_nor_the_destination_of_a_move() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_between_a_character_and_the_shared_stash_of_another_mode_is_refused_both_ways() {
     let expansion_hc = GameMode::new(Expansion, true);
@@ -232,6 +237,7 @@ fn a_move_between_a_character_and_the_shared_stash_of_another_mode_is_refused_bo
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_between_the_softcore_and_the_hardcore_shared_stashes_is_refused_both_ways() {
     assert_eq!(
@@ -252,6 +258,7 @@ fn a_move_between_the_softcore_and_the_hardcore_shared_stashes_is_refused_both_w
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_inside_one_mode_is_allowed() {
     // the short staff of each hardcore shared stash to the character of its mode
@@ -285,6 +292,7 @@ fn a_move_inside_one_mode_is_allowed() {
     assert!(preview_modes(&[], &item("Eikar", 0), &tab(WARLOCK_STASH_NAME, 4)).is_ok());
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_writes_nothing_and_is_logged_with_its_code() {
     let changed = mode_files(&[]);
@@ -318,6 +326,7 @@ fn a_refused_move_writes_nothing_and_is_logged_with_its_code() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_from_or_to_a_dead_hardcore_character_is_refused() {
     let dead_hardcore = [("TestHardcore.d2s", Ok(died(HARDCORE)))];
@@ -350,6 +359,7 @@ fn a_move_from_or_to_a_dead_hardcore_character_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_of_a_dead_hardcore_character_writes_nothing_and_is_logged() {
     let changed = mode_files(&[("TestHardcore.d2s", Ok(died(HARDCORE)))]);
@@ -374,6 +384,7 @@ fn a_refused_move_of_a_dead_hardcore_character_writes_nothing_and_is_logged() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_dead_softcore_character_still_moves_its_items() {
     let moved = preview_modes(
@@ -384,6 +395,7 @@ fn a_dead_softcore_character_still_moves_its_items() {
     assert_eq!(moved, Ok(stored(hash(LYDIA, 0), StoragePage::Stash, 5, 5)));
 }
 
+#[tag(integration)]
 #[test]
 fn the_mode_is_checked_before_the_dead_hardcore_character_and_before_the_item() {
     // a dead hardcore character to a softcore one: refused as a move between two modes
@@ -415,6 +427,7 @@ fn the_mode_is_checked_before_the_dead_hardcore_character_and_before_the_item() 
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_unknown_or_unreadable_destination_comes_before_the_mode() {
     assert!(matches!(
@@ -435,6 +448,7 @@ fn an_unknown_or_unreadable_destination_comes_before_the_mode() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_character_whose_game_version_is_no_kind_of_game_has_no_mode() {
     let mut unknown = LYDIA.to_vec();
@@ -479,6 +493,7 @@ fn to_stash(item: ItemId) -> SeriesMove {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_refuses_each_item_of_another_mode_and_keeps_the_others() {
     let previews = series(
@@ -503,6 +518,7 @@ fn a_series_refuses_each_item_of_another_mode_and_keeps_the_others() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_to_a_dead_hardcore_character_is_refused_whole() {
     let previews = series(
@@ -513,6 +529,7 @@ fn a_series_to_a_dead_hardcore_character_is_refused_whole() {
     assert_eq!(previews, Err(dead("TestHardcore")));
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_refuses_each_item_of_a_dead_hardcore_character() {
     let previews = series(
@@ -529,6 +546,7 @@ fn a_series_refuses_each_item_of_a_dead_hardcore_character() {
     assert_eq!(previews, Ok(vec![Err(dead("TestHardcore"))]));
 }
 
+#[tag(unit)]
 #[test]
 fn the_refusals_of_the_modes_have_an_english_text_for_the_logs() {
     assert_eq!(
@@ -554,6 +572,7 @@ fn expansion_stash_with_a_sunder_charm<'a>() -> [SaveFile<'a>; 1] {
     [(EXPANSION_HC_STASH_NAME, Ok(STASH.to_vec()))]
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found() {
     let changed = expansion_stash_with_a_sunder_charm();

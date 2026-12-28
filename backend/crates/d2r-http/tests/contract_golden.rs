@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::language::Language;
 use d2r_http::contract::Contract;
+use d2r_test_tag::tag;
 use serde_json::Value;
 
 /// Folder `backend/testdata/`.
@@ -37,6 +38,7 @@ fn golden_exchanges() -> Vec<(String, Value)> {
     exchanges
 }
 
+#[tag(golden)]
 #[test]
 fn golden_exchanges_respect_the_contract() {
     let contract = contract();
@@ -57,6 +59,7 @@ fn golden_exchanges_respect_the_contract() {
     );
 }
 
+#[tag(golden)]
 #[test]
 fn every_operation_is_exercised_by_a_golden_file() {
     let contract = contract();

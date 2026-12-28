@@ -150,6 +150,7 @@ fn attack_rating(tables: &CodecTables, base: i64, bonuses: &Bonuses) -> AttackRa
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_test_tag::tag;
 
     use super::{AttackRating, character_attack_rating, mercenary_attack_rating};
     use crate::codec_tables::CodecTables;
@@ -200,6 +201,7 @@ mod tests {
     /// Eikar, a warlock (`ToHitFactor` 5) of dexterity 20 without its items and 27 with them,
     /// shows 209 in the game with its weapon set II: 5 × (20 − 7) + 5, its two rings and
     /// 5 × 7 for the dexterity of its items.
+    #[tag(integration)]
     #[test]
     fn attack_rating_of_the_reference_warlock_as_the_game_shows_it() {
         let lines = named(&[
@@ -213,6 +215,7 @@ mod tests {
 
     /// With the weapon set I, its staff, whose requirements are not met, adds nothing and its
     /// grimoire has no attack rating (not checked in the game).
+    #[tag(integration)]
     #[test]
     fn attack_rating_of_the_reference_warlock_with_its_grimoire() {
         assert_eq!(eikar(WeaponSet::First), eikar(WeaponSet::Second));
@@ -226,6 +229,7 @@ mod tests {
     const ATTACK_RATING_AGAINST_UNDEAD: i32 = 124;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -274,6 +278,7 @@ mod tests {
         (rating.base, rating.with_items, lines)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_percent_of_every_item_raises_the_whole_and_the_bonuses_against_a_kind_do_not_count() {
         let items = vec![
@@ -304,6 +309,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_attack_rating_per_level_is_rounded_once_over_the_items() {
         // 3 / 2 per level at level 51: 76.5 on each ring, 153 on both
@@ -326,6 +332,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_of_an_unknown_class_has_the_attack_rating_of_its_dexterity() {
         let character = Character {
@@ -359,6 +366,7 @@ mod tests {
         Some((rating.base, rating.with_items, lines))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_has_the_attack_rating_of_its_type_of_its_dexterity_and_of_its_items() {
         let merc_items = vec![ring(
@@ -387,6 +395,7 @@ mod tests {
 
     /// The barbarian of act 5 that holds two swords (type 38). The attack rating of each sword
     /// is in `two_weapons`.
+    #[tag(unit)]
     #[test]
     fn the_attack_rating_of_a_mercenary_with_two_weapons_counts_both_as_that_of_a_character() {
         let sword = |slot, stats: &[(i32, i32)]| Item {
@@ -413,6 +422,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_mercenary_has_no_attack_rating_of_a_mercenary() {
         assert_eq!(
@@ -425,6 +435,7 @@ mod tests {
     /// dexterity 161 without its items and 166 with them: 1196 + 36 × 15 and 5 × (161 − 7),
     /// 5 × 5 for the dexterity of its items, and the 182 % of its Insight: 4606.4, rounded
     /// down (not checked in the game).
+    #[tag(integration)]
     #[test]
     fn attack_rating_of_the_mercenary_of_the_reference_character_ilda() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));

@@ -81,6 +81,8 @@ pub fn check(root: &Path, reports: &[String]) -> (Option<Tally>, Vec<String>) {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
     use crate::fakes::{Workspace, mutation_report};
 
@@ -103,6 +105,7 @@ mod tests {
         values.iter().map(|v| v.to_string()).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_is_parsed_from_k_slash_n() {
         assert_eq!(Shard::parse("0/4"), Some(shard(0, 4)));
@@ -110,6 +113,7 @@ mod tests {
         assert_eq!(Shard::parse("12/20"), Some(shard(12, 20)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_shard_is_refused() {
         for text in [
@@ -119,6 +123,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_runs_cargo_mutants_round_robin_into_its_own_folder() {
         let mut workspace = Workspace::new();
@@ -138,6 +143,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_exit_code_of_cargo_mutants_is_not_a_failure_of_the_shard() {
         let mut workspace = Workspace::new();
@@ -146,6 +152,7 @@ mod tests {
         assert_eq!(run(&mut workspace, shard(1, 4)), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_survivor_missing_from_the_ledger_fails_the_shard() {
         let mut workspace = Workspace::new();
@@ -170,6 +177,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_ignores_the_ledger_lines_of_the_other_shards() {
         let mut workspace = Workspace::new();
@@ -185,6 +193,7 @@ mod tests {
         assert_eq!(run(&mut workspace, shard(1, 4)), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_launch_error_of_a_shard_is_returned() {
         let mut workspace = Workspace::new();
@@ -198,6 +207,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_without_report_is_an_error() {
         // cargo-mutants writes no outcomes.json (nor baseline) for a shard without mutants.
@@ -210,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_baseline_of_a_shard_is_an_error_naming_its_report() {
         let mut workspace = Workspace::new();
@@ -250,6 +261,7 @@ mod tests {
         (workspace, reports)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_survivors_of_every_report_are_compared_to_the_ledger() {
         let (workspace, reports) = two_reports();
@@ -267,6 +279,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn survivors_spread_over_the_reports_and_all_listed_are_compliant() {
         let (workspace, reports) = two_reports();
@@ -278,6 +291,7 @@ mod tests {
         assert_eq!(check_gaps(workspace.root(), &reports), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absolute_report_path_is_read_as_is() {
         let (workspace, _) = two_reports();
@@ -296,6 +310,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_check_adds_up_the_counts_of_every_report() {
         let (workspace, reports) = two_reports();
@@ -309,6 +324,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_check_stopped_by_an_unreadable_report_has_no_count() {
         let (workspace, mut reports) = two_reports();
@@ -316,6 +332,7 @@ mod tests {
         assert_eq!(check(workspace.root(), &reports).0, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_report_stops_the_check_with_its_path() {
         let (workspace, mut reports) = two_reports();
@@ -328,6 +345,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_report_with_a_failed_baseline_stops_the_check_with_its_path() {
         let (workspace, reports) = two_reports();
@@ -343,6 +361,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_survivors_ledger_is_a_gap() {
         let (workspace, reports) = two_reports();

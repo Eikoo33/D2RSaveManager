@@ -87,7 +87,7 @@ beforeEach(() => {
   vi.spyOn(api, 'datedCollections').mockResolvedValue(overview())
 })
 
-describe('reading of the collection', () => {
+describe('reading of the collection', { tags: ['unit'] }, () => {
   it('keeps the view read, and tells that a reading is in progress', async () => {
     let done!: (v: CollectionView) => void
     vi.spyOn(api, 'collection').mockReturnValue(new Promise((r) => (done = r)))
@@ -112,7 +112,7 @@ describe('reading of the collection', () => {
   })
 })
 
-describe('restoration of a copy', () => {
+describe('restoration of a copy', { tags: ['unit'] }, () => {
   const restored: CollectionRestored = {
     day: '20261219-ROTW',
     startedAt: Date.UTC(2026, 10, 1),
@@ -152,7 +152,7 @@ describe('restoration of a copy', () => {
   })
 })
 
-describe('new finds seen', () => {
+describe('new finds seen', { tags: ['unit'] }, () => {
   it('clears the new finds and the counter of the status', async () => {
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
     store.status!.collectionNovelties = 3
@@ -176,7 +176,7 @@ describe('new finds seen', () => {
   })
 })
 
-describe('collection followed by its view', () => {
+describe('collection followed by its view', { tags: ['component'] }, () => {
   it('reads the collection when it is shown, without clearing new finds when there are none', async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const seen = vi.spyOn(api, 'markCollectionSeen')
@@ -267,7 +267,7 @@ describe('collection followed by its view', () => {
   })
 })
 
-describe('percentage found', () => {
+describe('percentage found', { tags: ['unit'] }, () => {
   it.each([
     [0, 688, 0],
     [12, 688, 1],
@@ -280,7 +280,7 @@ describe('percentage found', () => {
   })
 })
 
-describe('percentage found, written', () => {
+describe('percentage found, written', { tags: ['unit'] }, () => {
   it.each([
     [0, 135, '0%', '0 %'],
     [1, 135, '< 1%', '< 1 %'],
@@ -296,7 +296,7 @@ describe('percentage found, written', () => {
   })
 })
 
-describe('summary of a collection', () => {
+describe('summary of a collection', { tags: ['unit'] }, () => {
   const started = Date.UTC(2026, 11, 1)
 
   it('tells the start and the finds', () => {
@@ -331,7 +331,7 @@ describe('summary of a collection', () => {
   })
 })
 
-describe('outcome of the dated collection brought by a restoration or an import', () => {
+describe('outcome of the dated collection brought by a restoration or an import', { tags: ['unit'] }, () => {
   it.each([
     ['none', []],
     ['restored', ['The dated collection is put back.']],
@@ -359,7 +359,9 @@ describe('outcome of the dated collection brought by a restoration or an import'
 })
 
 describe('dated collection and trophies', () => {
-  it('reads the dated collection and the trophies at each consultation, then the global collection', async () => {
+  it('reads the dated collection and the trophies at each consultation, then the global collection', {
+    tags: ['component'],
+  }, async () => {
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     const dated = vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     mount(Follower)
@@ -373,7 +375,9 @@ describe('dated collection and trophies', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  it('shows nothing of a dated collection whose reading is refused, and keeps the global one', async () => {
+  it('shows nothing of a dated collection whose reading is refused, and keeps the global one', {
+    tags: ['component'],
+  }, async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view())
     vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable disk'))
     collection.dated = withDated()
@@ -387,7 +391,7 @@ describe('dated collection and trophies', () => {
   it.each([
     ['the dated collection', { which: 'dated' }],
     ['a trophy', { which: 'trophy', started: Date.UTC(2026, 0, 1) }],
-  ] as const)('reads and shows %s when it is chosen', async (_name, choice) => {
+  ] as const)('reads and shows %s when it is chosen', { tags: ['unit'] }, async (_name, choice) => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection(choice)
@@ -398,7 +402,7 @@ describe('dated collection and trophies', () => {
   it.each([
     ['paused', 'paused'],
     ['complete', 'complete'],
-  ] as const)('also shows a %s dated collection', async (_name, state) => {
+  ] as const)('also shows a %s dated collection', { tags: ['unit'] }, async (_name, state) => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated(state))
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection({ which: 'dated' })
@@ -415,7 +419,7 @@ describe('dated collection and trophies', () => {
       overview({ enabled: false, trophies: withDated().trophies }),
       { which: 'trophy', started: Date.UTC(2026, 0, 1) },
     ],
-  ] as const)('does not show %s: back to the global collection', async (_name, dated, choice) => {
+  ] as const)('does not show %s: back to the global collection', { tags: ['unit'] }, async (_name, dated, choice) => {
     vi.mocked(api.datedCollections).mockResolvedValue(dated)
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection(choice)
@@ -424,7 +428,7 @@ describe('dated collection and trophies', () => {
     expect(read).toHaveBeenCalledWith({ which: 'global' })
   })
 
-  it('shows neither the dated collection nor a trophy when they are not read', async () => {
+  it('shows neither the dated collection nor a trophy when they are not read', { tags: ['unit'] }, async () => {
     vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     await chooseCollection({ which: 'dated' })
@@ -432,7 +436,7 @@ describe('dated collection and trophies', () => {
   })
 
   it.each(['DATED_COLLECTIONS_TURNED_OFF', 'DATED_COLLECTION_NOT_FOUND', 'TROPHY_NOT_FOUND'])(
-    'reads the dated collection again and goes back to the global one after a refused reading (%s)',
+    'reads the dated collection again and goes back to the global one after a refused reading (%s)', { tags: ['unit'] },
     async (code) => {
       vi.mocked(api.datedCollections).mockResolvedValue(withDated())
       const read = vi
@@ -448,7 +452,9 @@ describe('dated collection and trophies', () => {
     },
   )
 
-  it('keeps the chosen collection and shows the message after another refused reading', async () => {
+  it('keeps the chosen collection and shows the message after another refused reading', {
+    tags: ['unit'],
+  }, async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(409, 'TROPHIES_UNREADABLE', 'Unreadable trophies'))
     await chooseCollection({ which: 'trophy', started: Date.UTC(2026, 0, 1) })
@@ -456,14 +462,16 @@ describe('dated collection and trophies', () => {
     expect(collection.error).toBe('Unreadable trophies')
   })
 
-  it('does not read a refused global collection in a loop', async () => {
+  it('does not read a refused global collection in a loop', { tags: ['unit'] }, async () => {
     const read = vi.spyOn(api, 'collection').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_NOT_FOUND', 'x'))
     await chooseCollection({ which: 'global' })
     expect(read).toHaveBeenCalledOnce()
     expect(collection.error).toBe('x')
   })
 
-  it('clears the new finds when the dated collection is consulted; a trophy writes nothing', async () => {
+  it('clears the new finds when the dated collection is consulted; a trophy writes nothing', {
+    tags: ['unit'],
+  }, async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(2))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 2 })
@@ -473,7 +481,7 @@ describe('dated collection and trophies', () => {
     expect(seen).toHaveBeenCalledOnce()
   })
 
-  it('goes back to the global collection for another mode', async () => {
+  it('goes back to the global collection for another mode', { tags: ['component'] }, async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
     tabs()
@@ -493,7 +501,9 @@ describe('dated collection and trophies', () => {
 })
 
 describe('new finds of the dated collection', () => {
-  it('clears those that the status counts, even when the global collection shown has none', async () => {
+  it('clears those that the status counts, even when the global collection shown has none', {
+    tags: ['component'],
+  }, async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
@@ -504,7 +514,7 @@ describe('new finds of the dated collection', () => {
     expect(store.status!.collectionNovelties).toBe(0)
   })
 
-  it('never clears those of the status when a trophy is shown', async () => {
+  it('never clears those of the status when a trophy is shown', { tags: ['unit'] }, async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen')
@@ -513,7 +523,7 @@ describe('new finds of the dated collection', () => {
     expect(seen).not.toHaveBeenCalled()
   })
 
-  it('only counts those of the view without a status read', async () => {
+  it('only counts those of the view without a status read', { tags: ['unit'] }, async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view(0))
     const seen = vi.spyOn(api, 'markCollectionSeen')
     store.status = null
@@ -522,7 +532,7 @@ describe('new finds of the dated collection', () => {
   })
 })
 
-describe('label of the collection shown', () => {
+describe('label of the collection shown', { tags: ['unit'] }, () => {
   it('is the one of its line in the list', () => {
     collection.dated = withDated('paused')
     expect(shownCollectionLabel()).toBe('Global collection')
@@ -546,7 +556,7 @@ describe('label of the collection shown', () => {
   })
 })
 
-describe('dated collection and trophies, tab hidden', () => {
+describe('dated collection and trophies, tab hidden', { tags: ['component'] }, () => {
   it('goes back to the global collection for another mode, without reading as long as the tab is hidden', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
     const read = vi.spyOn(api, 'collection').mockResolvedValue(view())
@@ -562,7 +572,7 @@ describe('dated collection and trophies, tab hidden', () => {
   })
 })
 
-describe('start and deletion of the dated collection', () => {
+describe('start and deletion of the dated collection', { tags: ['unit'] }, () => {
   it('starts the dated collection, chooses it, then signals the change', async () => {
     const start = vi.spyOn(api, 'startDatedCollection').mockResolvedValue({ startedAt: STARTED })
     const status = vi.spyOn(api, 'status').mockResolvedValue({ collectionNovelties: 0 } as Status)

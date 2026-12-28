@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ItemRecord, Status } from './api'
 import { itemPlace } from './itemPlace'

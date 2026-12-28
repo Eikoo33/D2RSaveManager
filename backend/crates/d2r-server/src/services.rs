@@ -159,6 +159,7 @@ mod tests {
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_infra::system_clock::SystemClock;
+    use d2r_test_tag::tag;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use super::{Services, services};
@@ -282,6 +283,7 @@ mod tests {
         ScanSettings::of(&services.settings())
     }
 
+    #[tag(integration)]
     #[test]
     fn the_folder_of_a_test_is_deleted_once_its_services_are_dropped_even_after_its_fixture() {
         let fixture = Fixture::new();
@@ -294,6 +296,7 @@ mod tests {
         assert!(!root.exists(), "{} left behind", root.display());
     }
 
+    #[tag(integration)]
     #[test]
     fn the_settings_are_the_configured_ones_overridden_by_their_file() {
         let fixture = Fixture::new();
@@ -305,6 +308,7 @@ mod tests {
         assert_eq!(settings.scan_interval_minutes, 10);
     }
 
+    #[tag(integration)]
     #[test]
     fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
         let mut fixture = Fixture::new();
@@ -315,6 +319,7 @@ mod tests {
         assert_eq!(fixture.services().settings().saves_dir, saves);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_saves_are_scanned_on_the_disk_and_the_scans_written_to_the_data_folder() {
         let fixture = Fixture::new();
@@ -339,6 +344,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_saves_are_copied_on_the_disk_and_the_copies_written_to_the_data_folder() {
         let fixture = Fixture::new().with_copies();
@@ -365,6 +371,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_collection_is_copied_on_the_disk_into_the_dated_folder_of_its_mode() {
         let fixture = Fixture::new().with_copies();
@@ -388,6 +395,7 @@ mod tests {
         assert_eq!(saves, ["Lydia.d2s"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_game_is_the_one_of_the_probe() {
         let fixture = Fixture::new();
@@ -396,6 +404,7 @@ mod tests {
         assert!(!Fixture::new().services().is_game_running());
     }
 
+    #[tag(integration)]
     #[test]
     fn git_is_the_configured_executable() {
         let fixture = Fixture::new();
@@ -403,6 +412,7 @@ mod tests {
         assert!(!repo.git_found);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_time_is_the_one_of_the_system() {
         let services = Fixture::new().services();
@@ -411,6 +421,7 @@ mod tests {
         assert!((before..=SystemClock::local().now()).contains(&time));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_moves_on_the_disk_to_an_archive_folder_unless_the_game_runs() {
         let fixture = Fixture::new();
@@ -434,6 +445,7 @@ mod tests {
         assert!(saves.join("Old").join("Hero.d2s").is_file());
     }
 
+    #[tag(integration)]
     #[test]
     fn the_menu_of_the_tray_dates_the_last_copy_in_local_time() {
         let fixture = Fixture::new().with_copies();
@@ -448,6 +460,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_move_buffer_is_kept_in_the_data_folder() {
         let fixture = Fixture::new();
@@ -465,6 +478,7 @@ mod tests {
         assert_eq!(listing.entries[0].reference, added);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_favourite_lists_are_kept_in_the_data_folder() {
         let fixture = Fixture::new();
@@ -482,6 +496,7 @@ mod tests {
         assert_eq!(fixture.services().favourites(), Ok(added));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_logs_are_read_from_the_log_files_of_the_data_folder() {
         let fixture = Fixture::new();
@@ -509,6 +524,7 @@ mod tests {
         assert_eq!(messages, ["Rolled", "Current"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_logs_of_the_overlay_are_read_from_its_own_files_of_the_same_folder() {
         let fixture = Fixture::new();
@@ -567,6 +583,7 @@ mod tests {
         assert_eq!(fixture.trash.trashed(), [backup]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_data_are_exported_from_the_data_folder() {
         let fixture = Fixture::new();
@@ -582,6 +599,7 @@ mod tests {
         assert_eq!(settings, r#"{"language":"en"}"#);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_folder_of_the_logs_of_the_data_folder_is_opened() {
         let fixture = Fixture::new();

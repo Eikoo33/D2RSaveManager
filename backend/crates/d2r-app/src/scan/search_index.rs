@@ -187,6 +187,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
@@ -250,6 +251,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_searched_text_holds_the_item_its_socketed_items_then_where_it_lies() {
         let tal = described(
@@ -285,6 +287,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_active_stash_item_has_neither_class_nor_folder() {
         let jewel = described(
@@ -325,6 +328,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_scope_keeps_the_active_or_the_archived_owners() {
         let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];
@@ -347,6 +351,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_owner_keeps_its_items_only_unless_blank() {
         let items = [held("Azula", ""), held("Lydia", "Mules"), held("Azula", "")];
@@ -371,6 +376,7 @@ mod tests {
         assert_eq!(owned, [3, 3, 3, 2, 1, 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn ethereal_keeps_the_ethereal_items_only_when_true() {
         let items = [
@@ -396,6 +402,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn identifiers_keep_the_items_named_only_when_given() {
         let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];
@@ -424,6 +431,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_number_of_sockets_is_searched_in_the_singular_for_one() {
         let items = [
@@ -500,6 +508,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn each_word_of_the_sockets_finds_every_item_with_sockets() {
         for q in [
@@ -518,6 +527,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_count_before_a_word_of_the_sockets_finds_that_number_of_sockets_only() {
         for word in [
@@ -544,6 +554,7 @@ mod tests {
         assert_eq!(sockets_found("sockets -\"4 sockets\""), [1, 2, 6]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_that_is_not_a_count_of_sockets_is_searched_apart() {
         // the owner lies in "Tab 2": every item holds a word that starts with 2
@@ -553,6 +564,7 @@ mod tests {
         assert_eq!(sockets_found("2 swords"), [0, 1, 2, 4, 6]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_keeps_the_items_whose_searched_text_matches_it() {
         let items = [held("Azula", ""), held("Lydia", "Mules"), held("Eikar", "")];

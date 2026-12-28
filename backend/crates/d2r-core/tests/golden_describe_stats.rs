@@ -12,6 +12,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_save::item::ItemStat;
+use d2r_test_tag::tag;
 use serde_json::Value;
 
 /// Stats described one by one in the golden file: identifiers 0 to 519.
@@ -167,6 +168,7 @@ fn check(language: Language) {
     );
 }
 
+#[tag(golden)]
 #[test]
 fn stats_match_their_golden_file_in_every_language() {
     for language in Language::ALL {

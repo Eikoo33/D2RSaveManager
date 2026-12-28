@@ -418,6 +418,7 @@ fn poison(value: i64, length: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use d2r_save::item::ItemStat;
+    use d2r_test_tag::tag;
 
     use super::{PerLevel, Span, SpanStat};
     use crate::describe::item_describer::ItemDescriber;
@@ -482,6 +483,7 @@ mod tests {
         (owned(en), owned(fr))
     }
 
+    #[tag(unit)]
     #[test]
     fn identical_stats_are_merged_by_id_and_layer_in_order_of_appearance() {
         assert_eq!(
@@ -503,6 +505,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn lines_are_sorted_by_decreasing_priority() {
         assert_eq!(
@@ -518,6 +521,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_priorities_keep_the_order_of_the_stats() {
         assert_eq!(
@@ -542,6 +546,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lines_are_ordered_by_the_priorities_of_the_kind_of_game() {
         // "Indestructible" (160) and "10% Chance to cast level 3 Frost Nova on striking": 158
@@ -573,6 +578,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn unknown_stats_and_stats_without_description_have_no_line() {
         assert_eq!(
@@ -581,6 +587,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_enhanced_damages_make_one_line() {
         assert_eq!(
@@ -595,6 +602,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn different_enhanced_damages_stay_apart() {
         assert_eq!(
@@ -615,6 +623,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_minimum_and_maximum_damages_make_a_single_value() {
         assert_eq!(
@@ -623,6 +632,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn primary_damages_make_a_range_and_hide_the_secondary_ones() {
         assert_eq!(
@@ -636,6 +646,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_primary_damage_alone_hides_the_secondary_ones() {
         assert_eq!(
@@ -648,6 +659,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn secondary_damages_without_primary_ones_make_a_range() {
         assert_eq!(
@@ -660,6 +672,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn elemental_damages_make_ranges() {
         assert_eq!(
@@ -690,6 +703,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_elemental_damages_make_single_values() {
         assert_eq!(
@@ -720,6 +734,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_elemental_damage_alone_is_described_alone() {
         assert_eq!(
@@ -731,6 +746,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn poison_damages_are_spread_over_their_length() {
         // 51 * 125 / 256 = 24.9 rounds to 25, over 125 / 25 = 5 seconds
@@ -747,6 +763,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn poison_damages_make_a_range_rounded_half_up() {
         // 1 * 128 / 256 = 0.5 rounds to 1, 3 * 128 / 256 = 1.5 rounds to 2: half up
@@ -763,6 +780,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_poison_damage_alone_is_described_alone() {
         assert_eq!(
@@ -774,6 +792,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_members_of_a_group_make_one_line() {
         assert_eq!(
@@ -806,6 +825,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn different_members_of_a_group_stay_apart() {
         assert_eq!(
@@ -832,6 +852,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_group_takes_the_priority_of_its_first_member() {
         let resists = |first, second| {

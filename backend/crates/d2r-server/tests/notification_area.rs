@@ -49,6 +49,7 @@ impl Browser for NoBrowser {
     fn open(&self, _url: &str) {}
 }
 
+#[tag(integration)]
 #[test]
 fn the_icon_is_shown_in_the_notification_area_then_removed() {
     let runtime = tokio::runtime::Runtime::new().unwrap();

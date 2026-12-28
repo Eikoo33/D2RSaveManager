@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import BinIcon from './BinIcon.vue'

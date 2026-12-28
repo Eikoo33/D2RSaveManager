@@ -224,6 +224,7 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use super::JsonSettingsStore;
     use tempfile::TempDir;
@@ -277,6 +278,7 @@ mod tests {
         lines.join("\r\n")
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_are_written_one_key_per_line_in_a_fixed_order_with_escaped_non_ascii() {
         let dir = TempDir::new().expect("temporary folder");
@@ -317,6 +319,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reign_of_the_warlock_is_written_under_its_key() {
         let dir = TempDir::new().expect("temporary folder");
@@ -332,6 +335,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_strings_are_escaped_to_ascii_and_a_missing_daily_time_is_empty() {
         let dir = TempDir::new().expect("temporary folder");
@@ -357,6 +361,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn written_settings_are_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -397,6 +402,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_write_creates_the_folder_and_replaces_the_file_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");
@@ -425,6 +431,7 @@ mod tests {
         names
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write_and_changes_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -436,6 +443,7 @@ mod tests {
         assert_eq!(entries(dir.path()), ["file"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");
@@ -445,6 +453,7 @@ mod tests {
         assert!(dir.path().join("settings.json").is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn without_file_or_with_a_folder_in_its_place_there_are_no_settings() {
         let dir = TempDir::new().expect("temporary folder");
@@ -453,6 +462,7 @@ mod tests {
         assert_eq!(store(&dir).load(), Ok(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_json_object_is_unreadable() {
         let dir = TempDir::new().expect("temporary folder");
@@ -467,6 +477,7 @@ mod tests {
         assert!(store(&dir).load().is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_is_reported_by_its_path_then_the_reason() {
         let dir = TempDir::new().expect("temporary folder");
@@ -488,6 +499,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_leading_byte_order_mark_is_skipped() {
         let dir = TempDir::new().expect("temporary folder");
@@ -501,6 +513,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn values_of_the_wrong_type_and_unknown_keys_are_ignored() {
         let dir = TempDir::new().expect("temporary folder");
@@ -539,6 +552,7 @@ mod tests {
         assert_eq!(store.load(), Ok(Some(StoredSettings::default())));
     }
 
+    #[tag(unit)]
     #[test]
     fn numbers_are_truncated_to_32_bits_and_the_last_key_wins() {
         let dir = TempDir::new().expect("temporary folder");
@@ -563,6 +577,7 @@ mod tests {
         assert_eq!(read("-1e300"), Ok(Some(i32::MIN)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_file_stays_on_its_line_while_another_one_is_imposed() {
         let dir = TempDir::new().expect("temporary folder");
@@ -606,6 +621,7 @@ mod tests {
         stored.max_floating_cards
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_of_floating_cards_edited_between_two_saves_is_kept_by_the_next_one() {
         let dir = TempDir::new().expect("temporary folder");
@@ -641,6 +657,7 @@ mod tests {
         assert_eq!(floating_cards_of_the_file(&dir), Some(8));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_made_unreadable_between_two_saves_is_written_with_the_values_in_memory() {
         let dir = TempDir::new().expect("temporary folder");
@@ -663,6 +680,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_data_folder_is_that_of_the_file_or_the_current_one_for_a_root() {
         let dir = TempDir::new().expect("temporary folder");

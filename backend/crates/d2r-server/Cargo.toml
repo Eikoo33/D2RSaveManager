@@ -32,6 +32,8 @@ tray-icon = { version = "0.28", default-features = false }
 winit = { version = "0.30", default-features = false }
 
 [dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }
 # The channels of the events of the menu and of the icon (tray-icon), fed by the tests.
 crossbeam-channel = "0.5.17"
 # Replay of the API golden files against the assembled application (`tests/golden_replay.rs`).

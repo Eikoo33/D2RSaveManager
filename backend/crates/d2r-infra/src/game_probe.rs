@@ -63,9 +63,11 @@ mod tests {
     use std::{env, process};
 
     use d2r_app::game_process::GameProbe;
+    use d2r_test_tag::tag;
 
     use super::ProcessProbe;
 
+    #[tag(unit)]
     #[test]
     fn the_process_of_the_test_is_found_by_its_image_whatever_its_case() {
         let exe = env::current_exe().expect("test executable");
@@ -77,6 +79,7 @@ mod tests {
         assert!(ProcessProbe::named(&image).is_running(), "{image}");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_processes_that_have_the_image_are_found_among_those_given() {
         let exe = env::current_exe().expect("test executable");

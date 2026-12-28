@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { describe, expect, it } from 'vitest'
 import { questIcon } from './questIcons'
 import denOfEvil from './assets/quests/a1q1.png'

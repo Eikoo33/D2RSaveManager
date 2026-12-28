@@ -1,6 +1,7 @@
 //! The commands of the settings through the facade: each change applied, the scans it causes and its refusals.
 
 use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_test_tag::tag;
 
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{Application, SettingsCommands};
@@ -14,6 +15,7 @@ use crate::settings::{SettingsError, SettingsUpdate};
 
 use super::{Fixture, MINUTE, SECOND, T0, at, scan_settings, with_lydia};
 
+#[tag(unit)]
 #[test]
 fn the_level_of_the_logs_is_applied_once_the_settings_are_read_then_after_each_change() {
     let fixture = Fixture::new();
@@ -37,6 +39,7 @@ fn the_level_of_the_logs_is_applied_once_the_settings_are_read_then_after_each_c
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_new_scan_interval_reschedules_the_periodic_scan() {
     let fixture = Fixture::new();
@@ -55,6 +58,7 @@ fn a_new_scan_interval_reschedules_the_periodic_scan() {
     assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
 }
 
+#[tag(integration)]
 #[test]
 fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
     let facade = with_lydia("en").facade();
@@ -76,6 +80,7 @@ fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
     assert_eq!(listed.hidden_items["/Lydia"], []);
 }
 
+#[tag(integration)]
 #[test]
 fn the_settings_of_the_overlay_do_not_scan_again() {
     let facade = with_lydia("en").facade();
@@ -132,6 +137,7 @@ fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
     assert!(next.characters.is_empty());
 }
 
+#[tag(unit)]
 #[test]
 fn a_number_of_floating_cards_edited_in_the_file_is_served_after_the_next_change() {
     let fixture = Fixture::new();
@@ -149,6 +155,7 @@ fn a_number_of_floating_cards_edited_in_the_file_is_served_after_the_next_change
     assert_eq!(after.version, before.version + 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_refused_setting_changes_nothing() {
     let facade = Fixture::new().facade();
@@ -163,6 +170,7 @@ fn a_refused_setting_changes_nothing() {
     assert_eq!(facade.settings().scan_interval_minutes, 10);
 }
 
+#[tag(unit)]
 #[test]
 fn a_rescan_scans_with_the_manual_trigger() {
     let facade = Fixture::new().facade();

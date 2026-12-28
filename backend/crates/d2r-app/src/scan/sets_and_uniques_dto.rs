@@ -93,6 +93,7 @@ pub struct SetOwner {
 mod tests {
     use d2r_core::codec_tables::Category;
     use d2r_core::scan_labels::Location;
+    use d2r_test_tag::tag;
 
     use super::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
     use crate::scan::items_dto::OwnerKind;
@@ -113,6 +114,7 @@ mod tests {
 
     const STASH_OWNER: &str = r#"{"itemId":"/ModernSharedStashSoftCoreV2.d2i#1","ownerType":"stash","ownerId":"/ModernSharedStashSoftCoreV2.d2i","ownerName":"Shared stash SC","ownerClass":null,"folder":"","archived":false,"location":"stash-tab-1","locationLabel":"Tab 1"}"#;
 
+    #[tag(unit)]
     #[test]
     fn an_owned_copy_is_written_with_the_names_of_the_api() {
         // golden `api/en/unique-275.json`
@@ -137,6 +139,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_is_written_with_the_names_of_the_api() {
         // golden `api/en/unique-275.json`
@@ -154,6 +157,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_is_written_with_the_names_of_the_api() {
         // golden `api/en/runeword-Fortitude-tors.json`
@@ -185,6 +189,7 @@ mod tests {
 
     const MEMBER: &str = r#"{"id":91,"name":"M'avina's Embrace","baseName":"Kraken Shell","code":"uld","category":"tors","categoryLabel":"Body armor","owners":[STASH_OWNER]}"#;
 
+    #[tag(unit)]
     #[test]
     fn a_set_member_is_written_with_the_names_of_the_api() {
         // golden `api/en/set-Mavina.json`
@@ -194,6 +199,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_is_written_with_the_names_of_the_api() {
         // golden `api/en/set-Mavina.json`

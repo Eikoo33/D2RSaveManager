@@ -644,6 +644,7 @@ fn hands(weapon_set: WeaponSet) -> [u8; 2] {
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{BARBARIAN, Damage, DamageKind, DamagePart, character_damage, mercenary_damage};
     use crate::codec_tables::CodecTables;
@@ -698,6 +699,7 @@ mod tests {
     const POISON_SKILL_DAMAGE: i32 = 332;
 
     /// Identifiers of the stats of the tests, checked by their name.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -775,6 +777,7 @@ mod tests {
     }
 
     /// Checked in the game: this mercenary, naked, has 208–232.
+    #[tag(unit)]
     #[test]
     fn a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength() {
         // (67 + 1) × 306 % = 208.08, (74 + 2) × 306 % = 232.56
@@ -791,6 +794,7 @@ mod tests {
     }
 
     /// Checked in the game: a naked desert mercenary of level 86, with 192 strength, has 175–198.
+    #[tag(unit)]
     #[test]
     fn a_mercenary_without_a_weapon_follows_its_level() {
         let naked = Character {
@@ -808,6 +812,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_the_mercenary_cannot_use_gives_no_damage() {
         // a spear that requires the level 95, beyond the mercenary of level 94
@@ -815,6 +820,7 @@ mod tests {
         assert_eq!(damages(&hiring(vec![spear])), damages(&hiring(Vec::new())));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_adds_its_enhanced_damage_and_the_strength_bonus_of_its_type() {
         // Thresher: 12–141 in both hands, 1 % per point of strength; +200 % and +10 maximum
@@ -835,6 +841,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_one_handed_weapon_and_a_sword_of_both_hands_give_their_damage_in_one_hand() {
         let physical_with = |code: &str| physical(&hiring(vec![worn(code, 4, &[])]));
@@ -867,6 +874,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_weapon_has_half_more_base_damage_before_its_enhanced_damage() {
         let thresher = Item {
@@ -889,6 +897,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_items_add_their_damage_and_their_enhanced_damage_to_the_attribute_bonuses() {
         // Dagger: 1–4, 0.75 % per point of strength and of dexterity
@@ -921,6 +930,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_enhanced_damage_of_an_item_that_adds_damage_gives_nothing_on_the_same_bound() {
         // the dagger and the strength of the test above, and a cap of +49 % enhanced damage:
@@ -949,6 +959,7 @@ mod tests {
     }
 
     /// The damages of each sword are in `two_weapons`.
+    #[tag(unit)]
     #[test]
     fn a_mercenary_with_two_weapons_has_no_single_damage() {
         let swords = |left| hiring_a_barbarian(vec![left, worn("ssd", 4, &[])]);
@@ -964,6 +975,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_is_not_a_weapon() {
         // Buckler on the left hand, Berserker Axe on the right one: as in the test above
@@ -982,6 +994,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_maximum_damage_per_level_follows_the_level_of_the_mercenary() {
         // +4/8 maximum damage per level, at level 94: 47; 68 × 306 % and (76 + 47) × 306 %
@@ -1000,6 +1013,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_normal_damage_of_every_item_is_added_after_the_percents_of_the_mercenary() {
         // Berserker Axe: (67 + 24) × 306 % = 278.46, (74 + 71) × 306 % = 443.7, then 400 and 7
@@ -1032,6 +1046,7 @@ mod tests {
     }
 
     /// The magic damage of the items is left out: it does not count for a normal attack.
+    #[tag(unit)]
     #[test]
     fn the_elemental_damages_of_every_item_add_up_by_element_in_the_order_of_the_game() {
         let axe = worn(
@@ -1088,6 +1103,7 @@ mod tests {
 
     /// The numbers of Anjali, checked in the game with two weapons (`two_weapons`): a ring gives
     /// 15–45 cold damage and two small charms give 1–6 and 1–12 lightning damage.
+    #[tag(unit)]
     #[test]
     fn the_skill_damage_of_an_element_raises_the_damage_of_this_element_once() {
         let axe = worn(
@@ -1141,6 +1157,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_damage_of_a_maximum_alone_is_kept() {
         // +7 maximum fire damage, as a fire damage per level gives
@@ -1156,6 +1173,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_poison_damages_per_frame_add_up_over_the_average_of_their_lengths() {
         // 256–512 per frame in 256ths over 75 frames
@@ -1199,6 +1217,7 @@ mod tests {
     /// Checked in the game on Durga, the desert mercenary of Urdyl: 232–323 of fire and 23–333 of
     /// lightning from his weapon, with 10 % and 15 % on his armour, count without the percents.
     /// For the cold and the poison, deduced from them.
+    #[tag(unit)]
     #[test]
     fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary() {
         let weapon = worn(
@@ -1250,6 +1269,7 @@ mod tests {
 
     /// Checked in the game on Urdyl with bare hands: a charm of 175 poison damage over 6 seconds
     /// and the 25 % of Trang-Oul's Claws give 218.
+    #[tag(unit)]
     #[test]
     fn the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it() {
         let charm = [(POISON_MIN, 299), (POISON_MAX, 299), (POISON_LENGTH, 150)];
@@ -1274,6 +1294,7 @@ mod tests {
 
     /// Checked in the game on Eikrud: 22–68 of fire count for 23–73. The application lists +8 % to
     /// Fire Skill Damage on his helm, what is socketed in it included.
+    #[tag(unit)]
     #[test]
     fn the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it() {
         let ring = worn("rin", 6, &[(FIRE_MIN, 22), (FIRE_MAX, 68)]);
@@ -1300,6 +1321,7 @@ mod tests {
     }
 
     /// The damage of several poisons is raised before the rounding.
+    #[tag(unit)]
     #[test]
     fn the_poison_skill_damage_raises_the_poison_damage() {
         let ring = |slot, length| {
@@ -1344,6 +1366,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_set_bonuses_add_their_damage() {
         // Hsarus' Defense, whole: +5 maximum damage (`dmg-max`); the own bonus list 1 of the
@@ -1387,6 +1410,7 @@ mod tests {
     /// strength) of Insight (+233 % enhanced damage; Ral: 5–30 fire damage; Tal: 75 poison
     /// damage in 5 seconds; Sol: +9 minimum damage): 25 × 333 % + 9 = 92, 247 × 333 % = 822.
     /// Eikar's mercenary wears nothing.
+    #[tag(integration)]
     #[test]
     fn damages_of_the_reference_mercenaries() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
@@ -1424,6 +1448,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_known_mercenary_has_no_mercenary_damage() {
         assert_eq!(
@@ -1460,6 +1485,7 @@ mod tests {
         (damage.min, damage.max, damage.detail)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_with_bare_hands_hits_for_1_to_2_raised_by_its_strength() {
         // 1 × 300 % = 3, 2 × 300 % = 6
@@ -1473,6 +1499,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_replaces_the_damage_of_the_bare_hands() {
         // Hand Axe: 3–6, 1 % per point of strength; +100 % and +5 maximum: 6–17; × 300 %
@@ -1498,6 +1525,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other()
      {
@@ -1553,6 +1581,7 @@ mod tests {
 
     /// The game shows it with a shield (`with_skills`). Deduced from it for a weapon and for a
     /// grimoire.
+    #[tag(unit)]
     #[test]
     fn an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand() {
         // beyond the level 90 of the character; its maximum damage would show if it counted
@@ -1581,6 +1610,7 @@ mod tests {
 
     /// A choice of the application, that no capture of the game shows: the item can come from a
     /// later version of the game.
+    #[tag(unit)]
     #[test]
     fn an_item_of_unknown_base_keeps_the_two_handed_sword_of_a_barbarian_in_one_hand() {
         assert!(CodecTables::game(GameKind::Warlock).item("zzz").is_none());
@@ -1592,6 +1622,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty() {
         // the save can keep the number of a slot on a stored item
@@ -1603,6 +1634,7 @@ mod tests {
         assert_eq!((min, max), (24, 51));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_of_a_barbarian_follows_the_other_hand_of_its_weapon_set() {
         // the sword alone in the set II: 8–17 × 300 %; beside a shield in the set I: 2–9 × 300 %
@@ -1619,6 +1651,7 @@ mod tests {
         assert_eq!(bounds(WeaponSet::Second), Some((24, 51)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_of_a_barbarian_mercenary_keeps_its_damage_in_one_hand() {
         let with = |code| {
@@ -1636,6 +1669,7 @@ mod tests {
 
     /// The rule comes from the capture of a character with two weapons
     /// ([`two_weapons`](super::super::two_weapons)). To check in the game with one weapon.
+    #[tag(unit)]
     #[test]
     fn the_normal_damage_of_a_single_weapon_is_added_after_the_percents() {
         // Hand Axe: 3–6 × 300 %, then 400
@@ -1653,6 +1687,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_in_each_hand_gives_no_damage() {
         let axes = barbarian(vec![worn("hax", 4, &[]), worn("hax", 5, &[])]);
@@ -1662,6 +1697,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_weapon_set_has_its_own_weapon() {
         // Hand Axe in the set I: 3–6; Short Sword in the set II: 2–7; × 300 %
@@ -1680,6 +1716,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_the_character_cannot_use_leaves_the_other_hand_or_the_bare_hands() {
         let bare_hands = physical_of(&barbarian(Vec::new()));
@@ -1692,6 +1729,7 @@ mod tests {
         assert_eq!((min, max), (6, 21));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_leaves_the_weapon_of_the_other_hand_or_the_bare_hands() {
         let shield = || worn("buc", 5, &[]);
@@ -1706,6 +1744,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_weapon_of_a_warlock_keeps_its_damage_beside_a_grimoire() {
         let class = SkillsAndClasses::game(GameKind::Warlock)
@@ -1729,6 +1768,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bow_is_raised_by_the_dexterity_and_not_by_the_strength() {
         // Short Bow: 1–4 in both hands, 1 % per point of dexterity: × 160 %
@@ -1746,6 +1786,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_weapon_of_a_character_has_half_more_base_damage() {
         // Hand Axe: 3 × 3 / 2 = 4.5, rounded down, and 6 × 3 / 2 = 9; × 300 %
@@ -1757,6 +1798,7 @@ mod tests {
         assert_eq!((min, max), (12, 27));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_a_character_raise_the_damage_of_its_bare_hands() {
         // a cap of +50 % enhanced damage and +20 strength; a ring of +3 maximum damage and 8/8
@@ -1786,6 +1828,7 @@ mod tests {
     /// Cudgel alone (base `gsc`, 8–18). Its bonus `aprop1a`, +1 maximum damage per level,
     /// counts without any other piece of the set. The test puts it among the ordinary stats,
     /// where the application reads it on an owned Cudgel; no reference save holds one.
+    #[tag(unit)]
     #[test]
     fn civerbs_cudgel_alone_gives_its_maximum_damage_per_level() {
         let mut stats = enhanced(0, 21).to_vec();
@@ -1812,6 +1855,7 @@ mod tests {
     /// Eikar, a warlock of strength 47 + 7. The game shows "2-10" with the weapon set II, whose
     /// hands are empty: the physical and the fire damages together. In the set I, he cannot use
     /// his staff, and his grimoire is no weapon.
+    #[tag(integration)]
     #[test]
     fn damages_of_the_reference_warlock_as_the_game_shows_them() {
         let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
@@ -1850,6 +1894,7 @@ mod tests {
     /// bow Eternity (base `amc`), of 14–72 in both hands, 1 % per point of dexterity. The
     /// values are those of the cards of her items. The game shows 919-6302 (capture of the
     /// user): the sum of the four damages.
+    #[tag(integration)]
     #[test]
     fn damages_of_the_reference_amazon_with_her_bow() {
         let valhara = reference(include_bytes!("../../../../testdata/saves/Valhara.d2s"));

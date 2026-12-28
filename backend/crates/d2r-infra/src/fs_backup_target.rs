@@ -130,6 +130,7 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     use d2r_app::backup::{BackupTarget, CopyReport};
+    use d2r_test_tag::tag;
 
     use super::FsBackupTarget;
     use tempfile::TempDir;
@@ -193,6 +194,7 @@ mod tests {
             .expect("dated");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_a_directory_and_a_file_or_an_absent_path_is_not() {
         let copy = Copy::new();
@@ -202,6 +204,7 @@ mod tests {
         assert!(!FsBackupTarget.is_directory(&copy.day));
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_files_asked_that_are_new_or_modified_are_copied_and_nothing_is_deleted() {
         let copy = Copy::new();
@@ -235,6 +238,7 @@ mod tests {
         assert!(!copy.day.join("Azula.d2s.d2rtmp").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_dated_less_than_a_second_apart_is_up_to_date() {
         let copy = Copy::new();
@@ -249,6 +253,7 @@ mod tests {
         assert_eq!(modified(&copied), saved);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_missing_from_the_saves_is_a_failure_and_the_others_are_copied() {
         let copy = Copy::new();
@@ -261,6 +266,7 @@ mod tests {
         assert_eq!(failure.temporary_left, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_is_a_failure_without_temporary_file() {
         let copy = Copy::new();
@@ -280,6 +286,7 @@ mod tests {
         assert!(!copy.day.join("A.d2s.d2rtmp").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_temporary_file_that_cannot_be_deleted_is_reported() {
         let copy = Copy::new();
@@ -299,6 +306,7 @@ mod tests {
         assert!(temporary.is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_that_failed_or_that_a_stop_left_are_returned_and_no_other() {
         let copy = Copy::new();
@@ -318,6 +326,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_of_the_copy_is_deleted_and_an_absent_one_is_refused_with_its_reason() {
         let copy = Copy::new();
@@ -334,6 +343,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_is_deleted_with_all_it_holds_and_an_absent_one_is_refused_with_its_reason() {
         let copy = Copy::new();
@@ -353,6 +363,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_that_cannot_be_read_is_a_failure() {
         let copy = Copy::new();
@@ -373,6 +384,7 @@ mod tests {
         assert!(!copy.day.join("Azula.d2s.d2rtmp").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_of_the_copy_that_cannot_be_created_stops_the_copy() {
         let copy = Copy::new();

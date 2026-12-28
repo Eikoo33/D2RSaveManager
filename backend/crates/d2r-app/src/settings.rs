@@ -1191,6 +1191,7 @@ mod tests {
     use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -1267,6 +1268,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_defaults_are_those_of_the_configuration() {
         // the interface and the items in English
@@ -1277,6 +1279,7 @@ mod tests {
         assert_eq!(ConfiguredSettings::default(), english);
     }
 
+    #[tag(unit)]
     #[test]
     fn by_default_the_interface_and_the_items_are_in_english() {
         let settings = settings(&ConfiguredSettings::default(), &FakeSettingsStore::empty());
@@ -1284,6 +1287,7 @@ mod tests {
         assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_configured_language_is_read_regardless_of_case_surrounding_spaces_and_region() {
         let configured = ConfiguredSettings {
@@ -1302,6 +1306,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_configured_language_is_english_with_a_warning_naming_the_setting() {
         let configured = ConfiguredSettings {
@@ -1330,6 +1335,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_blank_configured_language_is_english_without_a_warning() {
         let configured = ConfiguredSettings {
@@ -1348,6 +1354,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_language_of_the_file_is_english_with_a_warning_naming_the_setting() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1381,6 +1388,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_language_of_the_file_is_read_regardless_of_case_surrounding_spaces_and_region() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1404,6 +1412,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_configured_values_are_the_settings_without_file_and_nothing_is_written() {
         let store = FakeSettingsStore::empty();
@@ -1432,6 +1441,7 @@ mod tests {
         assert_eq!(store.saved(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn invalid_configured_values_fall_back_to_the_defaults() {
         let configured = ConfiguredSettings {
@@ -1457,6 +1467,7 @@ mod tests {
         assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
     }
 
+    #[tag(unit)]
     #[test]
     fn valid_configured_values_are_kept_trimmed_and_the_daily_time_normalized() {
         let configured = ConfiguredSettings {
@@ -1508,6 +1519,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_configured_folder_loses_its_redundant_separators() {
         let settings = settings(&configured("dir//saves/"), &FakeSettingsStore::empty());
@@ -1517,6 +1529,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_blank_daily_time_disables_the_daily_copy_and_the_limits_are_accepted() {
         let configured = ConfiguredSettings {
@@ -1533,6 +1546,7 @@ mod tests {
         assert_eq!(settings.backup.daily_time, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_configured_or_saved_folder_the_detected_one_is_used() {
         let ((), logged) = captured(|| {
@@ -1542,6 +1556,7 @@ mod tests {
         assert_eq!(logged, [(Level::INFO, "Saves folder: detected".to_owned())]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_of_the_file_win_over_the_configured_ones_and_the_daily_time_is_normalized() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1607,6 +1622,7 @@ mod tests {
         assert_eq!(store.saved(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_message_the_default_one_is_that_of_the_language_of_the_file() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1617,6 +1633,7 @@ mod tests {
         assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_saved_default_message_of_another_language_becomes_that_of_the_language() {
         let saved = |language: &str, message: &str| {
@@ -1641,6 +1658,7 @@ mod tests {
         assert_eq!(saved("en", "Copie {date}").0, "Copie {date}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_language_replaces_the_default_message_but_never_a_custom_one() {
         let (settings, _) = app_settings();
@@ -1678,6 +1696,7 @@ mod tests {
         assert_eq!(message(&settings), ENGLISH_MESSAGE);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_configured_folder_wins_over_the_saved_one() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1690,6 +1709,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_saves_is_imposed_only_when_it_is_configured() {
         let saved = StoredSettings {
@@ -1724,6 +1744,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_up_logs_whether_the_folder_of_the_saves_is_imposed() {
         for (dir, line) in [
@@ -1751,6 +1772,7 @@ mod tests {
             .map(|written| written.saves_dir.clone())
     }
 
+    #[tag(unit)]
     #[test]
     fn another_folder_sent_while_one_is_imposed_is_ignored_and_the_other_settings_are_saved() {
         let store = holding_saves_dir("saved");
@@ -1777,6 +1799,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_imposed_folder_sent_back_with_the_other_settings_is_not_logged() {
         let settings = AppSettings::new(
@@ -1793,6 +1816,7 @@ mod tests {
         assert_eq!(logged, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_of_the_other_settings_keeps_the_folder_of_the_file_as_it_is_while_one_is_imposed() {
         // the text of the file is kept, even with redundant separators
@@ -1810,6 +1834,7 @@ mod tests {
         assert_eq!(settings.current().saves_dir, PathBuf::from("variable"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_of_the_copy_keeps_the_folder_of_the_file_while_one_is_imposed() {
         let store = holding_saves_dir("saved");
@@ -1824,6 +1849,7 @@ mod tests {
         assert_eq!(store.saved()[0].backup.kept_copies, 5);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_imposed_folder_is_written_when_the_file_gives_none() {
         for store in [
@@ -1838,6 +1864,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_after_an_import_keeps_the_imported_folder_in_the_file_while_one_is_imposed() {
         let store = holding_saves_dir("saved");
@@ -1853,6 +1880,7 @@ mod tests {
         assert_eq!(written_saves_dir(&store), Some(PathBuf::from("imported")));
     }
 
+    #[tag(unit)]
     #[test]
     fn without_an_imposed_folder_the_folder_in_use_is_written_whatever_the_file_holds() {
         let store = holding_saves_dir("saved");
@@ -1875,6 +1903,7 @@ mod tests {
         assert_eq!(written_saves_dir(&store), Some(PathBuf::from("other")));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_absent_from_the_file_are_the_configured_ones() {
         let store = FakeSettingsStore::holding(StoredSettings::default());
@@ -1882,6 +1911,7 @@ mod tests {
         assert_eq!(settings(&configured(""), &store), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn invalid_values_of_the_file_are_ignored_or_brought_within_the_limits() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -1935,6 +1965,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_highest_number_of_floating_cards_is_at_least_one() {
         for (stored, read) in [(-3, 1), (0, 1), (1, 1), (2, 2), (500, 500)] {
@@ -1944,6 +1975,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_opacity_of_the_overlay_of_the_file_is_brought_within_the_limits() {
         for (stored, read) in [
@@ -1992,6 +2024,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_keeps_the_configured_values_with_a_warning() {
         let store = FakeSettingsStore::unreadable("settings.json: expected value");
@@ -2013,6 +2046,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_commit_message_is_one_non_blank_line_of_at_most_200_units() {
         assert!(is_valid_git_message("Sauvegarde du {date}"));
@@ -2042,6 +2076,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn an_update_changes_the_given_values_writes_them_and_is_reloaded() {
         // no folder imposed: the one sent is used and written
@@ -2098,6 +2133,7 @@ mod tests {
         assert_eq!(reloaded, expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_language_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for language in Language::ALL {
@@ -2107,6 +2143,7 @@ mod tests {
         assert_eq!(language_update(" \t"), Ok(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_language_that_is_not_exactly_a_key_is_refused() {
         for value in ["FR", "fr-CA", "fr_FR", " fr", "en ", "de", "français"] {
@@ -2120,12 +2157,14 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn by_default_the_logs_are_written_from_info_up() {
         let settings = settings(&ConfiguredSettings::default(), &FakeSettingsStore::empty());
         assert_eq!(settings.log_level, LogLevel::Info);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_level_of_the_logs_of_the_file_is_ignored_with_a_warning() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -2143,6 +2182,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_place_or_shortcut_of_the_overlay_of_the_file_is_ignored_with_a_warning() {
         for unknown in ["ctrl+space", "Shift+A", "Alt+Tab"] {
@@ -2175,6 +2215,7 @@ mod tests {
         assert_eq!(log_level_update(" \t"), Ok(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_log_level_that_is_not_exactly_a_key_is_refused() {
         for value in ["DEBUG", " info", "warning", "trace"] {
@@ -2188,6 +2229,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_place_of_the_overlay_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for place in OverlayPlace::ALL {
@@ -2252,6 +2294,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_old_key_of_reign_of_the_warlock_in_the_file_is_read_as_its_kind() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -2273,6 +2316,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_game_kind_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for kind in GameKind::ALL {
@@ -2298,6 +2342,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_mode_is_logged_and_an_unchanged_mode_is_not() {
         let (settings, _) = app_settings();
@@ -2323,6 +2368,7 @@ mod tests {
         assert_eq!(settings.current().game_mode, GameMode::new(Expansion, true));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_locked_mode_refuses_a_change_of_it_before_anything_changes() {
         let (settings, store) = app_settings();
@@ -2376,6 +2422,7 @@ mod tests {
         assert!(!settings.current().game_mode_locked);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_lock_of_the_mode_is_logged_and_an_unchanged_lock_is_not() {
         let (settings, _) = app_settings();
@@ -2394,6 +2441,7 @@ mod tests {
         assert_eq!(update(Some(false)), info("Game mode unlocked"));
     }
 
+    #[tag(unit)]
     #[test]
     fn turning_the_dated_collections_off_or_on_is_logged_and_an_unchanged_value_is_not() {
         let (settings, _) = app_settings();
@@ -2420,6 +2468,7 @@ mod tests {
         assert!(settings.current().dated_collections);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_opacity_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
         let (settings, _) = app_settings();
@@ -2564,6 +2613,7 @@ mod tests {
         assert_eq!(levels.applied().len(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_read_again_after_a_write_replace_the_current_ones() {
         let store = FakeSettingsStore::holding(StoredSettings {
@@ -2614,6 +2664,7 @@ mod tests {
         assert_eq!(settings.versioned().version, after.version);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_saves_read_again_comes_after_a_configured_one() {
         let store = FakeSettingsStore::empty();
@@ -2634,6 +2685,7 @@ mod tests {
         assert_eq!(unconfigured.current().saves_dir, PathBuf::from("D:\\other"));
     }
 
+    #[tag(unit)]
     #[test]
     fn absent_or_blank_values_are_unchanged_but_the_settings_are_written() {
         let (settings, store) = app_settings();
@@ -2647,6 +2699,7 @@ mod tests {
         assert_eq!(store.saved(), [before]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_update_accepts_the_limits() {
         let (settings, _) = app_settings();
@@ -2666,6 +2719,7 @@ mod tests {
         assert_eq!(settings.current().live_scan_seconds, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_update_is_validated_before_anything_changes() {
         let (settings, store) = app_settings();
@@ -2715,6 +2769,7 @@ mod tests {
         settings(&configured("saves"), &FakeSettingsStore::empty())
     }
 
+    #[tag(unit)]
     #[test]
     fn the_continuous_scan_is_checked_first_then_the_pattern_then_the_interval() {
         let (settings, _) = app_settings();
@@ -2752,6 +2807,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_pattern_with_a_lookaround_or_a_back_reference_is_refused() {
         let (settings, _) = app_settings();
@@ -2770,6 +2826,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_does_not_prevent_a_change_from_being_written() {
         let store = FakeSettingsStore::unreadable("settings.json: expected value");
@@ -2793,6 +2850,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_keeps_the_changes_in_memory_with_a_warning() {
         let store = FakeSettingsStore::empty().read_only();
@@ -2813,6 +2871,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_of_the_copy_keeps_the_changes_in_memory_with_a_warning() {
         let store = FakeSettingsStore::empty().read_only();
@@ -2833,6 +2892,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn entered_values_are_trimmed_of_the_unicode_whitespace() {
         let settings = AppSettings::new(&configured(""), FakeSettingsStore::empty(), detected);
@@ -2865,6 +2925,7 @@ mod tests {
         assert_eq!(settings.current().backup.git_message, FRENCH_MESSAGE);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_control_character_at_an_end_of_an_entered_value_is_kept() {
         let (settings, _) = app_settings();
@@ -2886,6 +2947,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_typed_stays_as_it_is_trimmed() {
         assert_eq!(
@@ -2912,6 +2974,7 @@ mod tests {
         FakeStore::new(&[], &directories)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_windows_profile_is_looked_at_first() {
         let store = users(&["profile", "home"], &["profile", "home"]);
@@ -2922,6 +2985,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_home_folder_is_used_when_the_profile_has_no_saves_or_there_is_none() {
         let store = users(&["profile", "home"], &["home"]);
@@ -2934,6 +2998,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_home_folder_is_the_fallback_when_nothing_is_found() {
         let store = users(&["profile", "home"], &[]);
@@ -2944,6 +3009,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_intervals_are_bounded_by_one_day_and_one_hour() {
         let (settings, _) = app_settings();
@@ -2973,6 +3039,7 @@ mod tests {
         assert_eq!(loaded.backup.game_interval_minutes, 1440);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copy_is_active_when_enabled_with_a_folder_and_git_follows_it() {
         let backup = |enabled, dir: &str, git| Backup {
@@ -2989,6 +3056,7 @@ mod tests {
         assert!(!backup(false, "", true).git_active());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_time_of_day_is_read_from_its_text_and_written_as_hh_mm() {
         assert_eq!(TimeOfDay::parse(" 7:05 "), at(7, 5));
@@ -3009,6 +3077,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn an_update_of_the_copy_changes_the_given_values_and_writes_them() {
         let (settings, store) = windows_settings();
@@ -3041,6 +3110,7 @@ mod tests {
         assert_eq!(store.saved().last().map(|s| &s.backup), Some(&expected));
     }
 
+    #[tag(unit)]
     #[test]
     fn absent_values_of_the_copy_are_unchanged_and_blank_ones_reset() {
         let (settings, store) = windows_settings();
@@ -3065,6 +3135,7 @@ mod tests {
         assert!(!backup.active());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_update_of_the_copy_is_validated_field_by_field_in_a_fixed_order() {
         let (settings, store) = windows_settings();
@@ -3155,6 +3226,7 @@ mod tests {
         windows_settings().0.current()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_copies_is_refused_in_the_folder_of_the_saves_whatever_the_case() {
         let (settings, _) = windows_settings();
@@ -3185,6 +3257,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_survive_a_write_that_panics_and_keep_the_changes() {
         let settings = AppSettings::new(&configured("saves"), PanickingStore, detected);
@@ -3198,6 +3271,7 @@ mod tests {
         assert_eq!(settings.current().scan_interval_minutes, 25);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_are_at_version_1_at_start_up() {
         let (settings, _) = app_settings();
@@ -3211,6 +3285,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_change_of_the_settings_adds_1_to_their_version() {
         let (settings, _) = windows_settings();
@@ -3230,6 +3305,7 @@ mod tests {
         assert_eq!(versioned.settings, settings.current());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_without_any_new_value_keeps_the_version() {
         let (settings, store) = windows_settings();
@@ -3249,6 +3325,7 @@ mod tests {
         assert_eq!(store.saved().len(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_change_keeps_the_version() {
         let (settings, _) = windows_settings();
@@ -3265,6 +3342,7 @@ mod tests {
         assert_eq!(settings.versioned().version, 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_made_on_another_version_is_refused_first_logged_and_changes_nothing() {
         let (settings, store) = windows_settings();
@@ -3326,6 +3404,7 @@ mod tests {
         assert_eq!(store.saved().len(), saved);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_made_on_the_current_version_is_accepted() {
         let (settings, _) = windows_settings();
@@ -3344,6 +3423,7 @@ mod tests {
         assert_eq!(settings.versioned().version, 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn every_refusal_has_an_english_text_for_the_logs() {
         let texts = [

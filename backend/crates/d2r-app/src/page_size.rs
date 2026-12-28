@@ -36,11 +36,14 @@ impl<const LARGEST: u32, const USUAL: u32> Default for PageSize<LARGEST, USUAL> 
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::PageSize;
 
     /// From 1 to 5 entries, 3 by default.
     type Small = PageSize<5, 3>;
 
+    #[tag(unit)]
     #[test]
     fn a_page_size_is_from_1_to_its_largest_size() {
         assert_eq!(Small::new(0), None);
@@ -50,6 +53,7 @@ mod tests {
         assert_eq!((Small::MIN, Small::MAX), (1, 5));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_size_not_asked_for_is_the_usual_one() {
         assert_eq!(Small::DEFAULT.get(), 3);

@@ -88,6 +88,8 @@ graph TD
   overlay --> app
 ```
 
+The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests only.
+
 ### Crates
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
@@ -100,7 +102,8 @@ graph TD
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit`, `process-wrap` |
 | `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra`, `d2r-app` (the type of the shortcut) | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
-| `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
+| `d2r-test-tag` | tooling | attribute `#[tag(<type>)]`: gives a test its type. Every other crate, `xtask` included, has it as a dev-dependency | — | — |
+| `xtask` | tooling | development tasks: `verify` (gates), `test-types`, `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
 #### Content of d2r-app
 
@@ -232,6 +235,7 @@ backend/
       icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
     d2r-overlay/  overlay above the game: logic, windows, executable               → d2r-overlay modules
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
+    d2r-test-tag/ attribute that gives a test its type                             → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
@@ -3002,8 +3006,10 @@ These rules cover the commands. They do not prove what Windows does with them.
 |---|---|---|
 | `d2r-replay` | (crate) | test bench of the API golden files: replay against a `Router`, normalisations; also used by `cargo xtask compare` |
 | `d2r-replay` | `index` | the golden requests, in their order |
-| `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
+| `d2r-test-tag` | (crate) | attribute `tag`: adds the type of a test at the end of its compiled name. See [Types of the tests](../development/testing.md#types-of-the-tests) |
+| `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, types of the tests, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
 | `xtask` | `layers` | reads the layers file (`Layers`) and the `crate::` paths of the sources of `d2r-app`. `judge` finds the links that do not go to a strictly lower layer |
+| `xtask` | `tags` | reads the tags of the tests. `check` counts the tests of each type. It also finds the tests with no tag, several tags or an unknown type. The command `test-types` prints the counts |
 | `xtask` | `mutants` / `mutants-check` | the CI shards of the mutation run |
 | `xtask` | `measure` | start-up, scans, memory |
 | `xtask` | `compare` | two servers compared; `--writes`, `--exhaustive` |

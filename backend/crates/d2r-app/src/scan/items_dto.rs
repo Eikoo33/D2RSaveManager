@@ -120,9 +120,11 @@ pub(crate) mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{ContentHash, Facet, ItemGroup, ItemPage, ItemRecord, OwnerKind};
 
+    #[tag(unit)]
     #[test]
     fn an_owner_kind_is_written_with_the_names_of_the_api() {
         assert_eq!(
@@ -158,6 +160,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_record_is_written_with_the_names_of_the_api() {
         let record = rune();
@@ -170,6 +173,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_content_hash_is_written_as_sixteen_lower_case_hexadecimal_digits() {
         assert_eq!(
@@ -179,6 +183,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_facet_is_written_with_the_names_of_the_api() {
         // golden `api/en/items-q-shako.json`
@@ -193,6 +198,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_group_is_written_with_the_names_of_the_api() {
         let record = rune();
@@ -216,6 +222,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_page_is_written_with_the_names_of_the_api() {
         let page = ItemPage {

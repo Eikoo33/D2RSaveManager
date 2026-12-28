@@ -5,6 +5,7 @@
 //! serves both kinds of game. Only the description columns may differ.
 
 use d2r_save::txt_table::TxtTable;
+use d2r_test_tag::tag;
 
 /// One table, in the folder of each kind of game.
 struct Table {
@@ -142,6 +143,7 @@ fn differences(name: &str, key: &str, columns: &[&str]) -> Vec<String> {
     differences
 }
 
+#[tag(integration)]
 #[test]
 fn every_column_read_is_in_both_kinds_of_game_or_in_neither() {
     // A column missing from a table reads as empty: `ID` (the identifier is `*ID`), the damage
@@ -162,6 +164,7 @@ fn every_column_read_is_in_both_kinds_of_game_or_in_neither() {
     assert_eq!(one_kind, Vec::<String>::new());
 }
 
+#[tag(integration)]
 #[test]
 fn every_stat_of_the_expansion_is_saved_with_the_widths_of_reign_of_the_warlock() {
     // Compared row by row: two rows share the `*ID` 213, the reader keeps the last one.
@@ -183,6 +186,7 @@ fn every_stat_of_the_expansion_is_saved_with_the_widths_of_reign_of_the_warlock(
     assert_eq!(differences, []);
 }
 
+#[tag(integration)]
 #[test]
 fn every_base_of_the_expansion_is_read_like_in_reign_of_the_warlock() {
     // A base of Reign of the Warlock only keeps its code in the Expansion, with no type.
@@ -207,6 +211,7 @@ fn every_base_of_the_expansion_is_read_like_in_reign_of_the_warlock() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn every_item_type_of_the_expansion_has_the_parents_of_reign_of_the_warlock() {
     assert_eq!(
@@ -215,6 +220,7 @@ fn every_item_type_of_the_expansion_has_the_parents_of_reign_of_the_warlock() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn indestructible_comes_before_chance_to_cast_in_reign_of_the_warlock_only() {
     // The lines of a card are sorted by decreasing `descpriority`, the equal ones keeping the

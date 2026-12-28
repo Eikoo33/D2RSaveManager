@@ -53,6 +53,8 @@ mod tests {
     use std::net::TcpListener;
     use std::thread;
 
+    use d2r_test_tag::tag;
+
     use crate::fakes::ClosedPort;
 
     /// A local server answering `response` to one request, on an ephemeral port; the thread
@@ -74,6 +76,7 @@ mod tests {
         (port, handle)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_status_and_the_body_of_the_response_are_returned() {
         let (port, server) =
@@ -94,6 +97,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_closed_port_fails_within_the_connection_timeout() {
         let closed = ClosedPort::new();
@@ -106,6 +110,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_response_without_a_status_is_an_error() {
         for response in [

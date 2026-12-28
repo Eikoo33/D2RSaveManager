@@ -177,6 +177,7 @@ impl Wearer<'_> {
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{Defense, character_defense, mercenary_defense};
     use crate::codec_tables::CodecTables;
@@ -189,6 +190,7 @@ mod tests {
     const DEFENSE_PER_LEVEL: i32 = 214;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -253,6 +255,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_naked_mercenary_has_the_defense_of_its_type_and_level() {
         assert_eq!(
@@ -265,6 +268,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quarter_of_the_dexterity_rounded_down_adds_to_the_base_and_to_the_defense_with_items() {
         // 101 / 4 = 25.25 and 110 / 4 = 27.5, rounded down: 25 in the base, 2 more with items
@@ -283,6 +287,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dexterity_line_is_left_out_when_the_items_add_no_quarter_of_dexterity() {
         // 100 / 4 and 103 / 4 both give 25
@@ -296,11 +301,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_without_a_known_type_has_no_defense() {
         assert_eq!(defense(&Character::default()), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_armour_gives_its_defense_with_its_enhanced_defense_and_any_item_its_defense() {
         let merc_items = vec![
@@ -328,6 +335,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_defense_per_level_counts_eighths_of_the_level_of_the_mercenary_on_any_item() {
         let merc_items = vec![
@@ -363,6 +371,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonuses_enhance_their_piece_and_the_whole_sets_add_their_defense() {
         let merc_items = vec![
@@ -418,6 +427,7 @@ mod tests {
     /// ethereal Loricated Mail of Treachery (721, the ethereal bonus already in the save) and
     /// the quarter of its dexterity with them (166 / 4: 41, one more); Eikar's, naked, has its
     /// base defense alone (1559 and a quarter of its dexterity).
+    #[tag(integration)]
     #[test]
     fn defense_of_the_reference_mercenaries() {
         assert_eq!(
@@ -458,6 +468,7 @@ mod tests {
         character_defense(GameKind::Warlock, character, WeaponSet::First, dexterity)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_naked_character_has_a_quarter_of_its_dexterity_rounded_down() {
         // 41 / 4 = 10.25
@@ -471,6 +482,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dexterity_the_items_add_to_a_character_has_its_own_line() {
         // 41 / 4 = 10.25 and 49 / 4 = 12.25, rounded down: 2 more with items
@@ -496,6 +508,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_armours_and_any_counted_item_of_a_character_add_their_defense() {
         let items = vec![
@@ -527,6 +540,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_defense_per_level_of_a_character_counts_eighths_of_its_level() {
         // 3 × 50 / 8 = 18.75, rounded down
@@ -537,6 +551,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_adds_its_defense_with_the_weapon_set_that_holds_it() {
         let items = vec![
@@ -557,6 +572,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_armour_a_character_is_not_strong_enough_for_adds_no_defense() {
         // a chain mail requires a strength of 48
@@ -570,6 +586,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_set_bonuses_of_a_character_add_their_defense() {
         let items = vec![
@@ -627,6 +644,7 @@ mod tests {
     }
 
     /// Valhara, an Amazon, shows 2132 in the game with her weapon set I (capture of the user).
+    #[tag(integration)]
     #[test]
     fn defense_of_the_reference_amazon_as_the_game_shows_it() {
         let bytes = include_bytes!("../../../../testdata/saves/Valhara.d2s");
@@ -644,6 +662,7 @@ mod tests {
     /// Eikar, a warlock of dexterity 20 without its items and 27 with them, shows 259 in the
     /// game with its weapon set II: its helm, its belt (63 + 100 %) and its gloves
     /// (12 + 25 %, + 10). Its boots, whose requirements are not met, add nothing.
+    #[tag(integration)]
     #[test]
     fn defense_of_the_reference_warlock_as_the_game_shows_it() {
         let lines = [
@@ -659,6 +678,7 @@ mod tests {
 
     /// With the weapon set I, the grimoire in the left hand adds its defense, 49 + 154 % (not
     /// checked in the game); its staff, whose requirements are not met, adds nothing.
+    #[tag(integration)]
     #[test]
     fn defense_of_the_reference_warlock_with_its_grimoire() {
         let lines = [

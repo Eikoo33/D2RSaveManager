@@ -177,6 +177,7 @@ pub(crate) fn item_badges(code: &str, candidates: Vec<Badge>) -> Vec<Badge> {
 #[cfg(test)]
 mod tests {
     use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{Badge, BadgeStat};
     use crate::describe::item_describer::ItemDescriber;
@@ -286,6 +287,7 @@ mod tests {
         ids.iter().map(|&id| stat(id, value)).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn each_stat_of_a_charm_gives_its_badge_with_the_value_of_its_line_in_both_languages() {
         let resists = [FIRERESIST, LIGHTRESIST, COLDRESIST, POISONRESIST];
@@ -440,6 +442,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_badge_points_to_its_line_among_the_properties() {
         // priorities: strength 67, life 59, fire resist 36
@@ -461,6 +464,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_of_0_gives_a_badge_and_a_negative_value_none() {
         let charm = item(
@@ -471,12 +475,14 @@ mod tests {
         assert_eq!(badges(&charm), [single(BadgeStat::FireResist, 2, 0)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stat_per_level_gives_no_badge() {
         let charm = item("cm1", vec![stat(ITEM_HP_PERLEVEL, 8), stat(MAXMANA, 4)]);
         assert_eq!(badge_stats(&charm), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_enhanced_damages_give_a_badge_and_different_ones_none() {
         let equal = item(
@@ -507,6 +513,7 @@ mod tests {
         assert_eq!(badge_stats(&negative), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn minimum_and_maximum_damages_described_together_give_no_badge() {
         // "+5 damage" and "Adds 3-7 damage"
@@ -519,6 +526,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn poison_damage_gives_its_total_and_a_range_its_maximum() {
         // 51 * 125 / 256 rounds to 25, over 5 seconds
@@ -562,6 +570,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_poison_range_with_a_negative_number_gives_no_badge() {
         // 1 * 128 / 256 rounds to 1, -3 * 128 / 256 to -1: "Adds 1--1 poison damage …"
@@ -585,6 +594,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_poison_damage_alone_gives_no_badge() {
         let charm = item(
@@ -598,6 +608,7 @@ mod tests {
         assert_eq!(badge_stats(&charm), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_resistances_give_one_all_resistances_badge() {
         let resists = |poison| {
@@ -625,6 +636,7 @@ mod tests {
         assert_eq!(badge_stats(&negative), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_resistances_follow_the_order_of_the_properties() {
         // cold 40, lightning 38, fire 36, poison 34
@@ -648,6 +660,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_grand_charm_skill_tab_gives_its_class_and_its_line_without_the_class() {
         let charm = item("cm3", vec![skill_tab(BARBARIAN, 0, 2)]);
@@ -671,6 +684,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_first_skill_tab_gives_a_badge() {
         let charm = item(
@@ -695,6 +709,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_skill_tab_or_an_unknown_tab_gives_no_badge() {
         let charm = item(
@@ -708,12 +723,14 @@ mod tests {
         assert_eq!(badge_stats(&charm), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_grand_charm_gives_a_skill_tab_badge() {
         let charm = item("cm2", vec![skill_tab(BARBARIAN, 0, 1), stat(MAXMANA, 4)]);
         assert_eq!(badge_stats(&charm), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_charms_jewels_rings_and_amulets_give_badges() {
         let stats = || vec![stat(MAXHP, 10), stat(FIRERESIST, 10)];
@@ -737,6 +754,7 @@ mod tests {
         assert_eq!(badges(&axe), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_skill_tab_line_gives_a_skill_tab_badge() {
         // "+1 to Paladin Skill Levels" and "+1 to Blizzard (Sorceress Only)"
@@ -759,6 +777,7 @@ mod tests {
         assert_eq!(badge_stats(&charm), [BadgeStat::Mana]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skill_tab_comes_first_then_the_stats_then_the_resistances() {
         // in the order of the front end: skill tab, then minimum damage … magic find, then the
@@ -789,6 +808,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_badges_are_written_with_the_names_of_the_api_and_left_out_when_empty() {
         let charm = item(

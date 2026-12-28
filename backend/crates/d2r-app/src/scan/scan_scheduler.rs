@@ -245,6 +245,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use std::path::PathBuf;
@@ -360,6 +361,7 @@ mod tests {
         (Level::INFO, message.to_owned())
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_is_scheduled_before_the_start() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -380,6 +382,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_schedules_the_scans_then_scans_at_once() {
         let (scheduler, scans, _, _) = scheduler();
@@ -396,6 +399,7 @@ mod tests {
         assert_eq!(logged, [info("Automatic scan every 10 min")]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_periodic_scan_runs_when_due_and_the_next_one_an_interval_after_its_end() {
         let (scheduler, scans, _, clock) = scheduler();
@@ -416,6 +420,7 @@ mod tests {
         assert_eq!(scans.refreshed(), [ScanTrigger::Scheduled]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_interval_replaces_the_previous_schedule() {
         let (scheduler, scans, _, clock) = scheduler();
@@ -432,6 +437,7 @@ mod tests {
         assert_eq!(scans.refreshed(), [ScanTrigger::Scheduled]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_periodic_scan_is_disabled_at_zero() {
         let (scheduler, scans, _, clock) = scheduler();
@@ -444,6 +450,7 @@ mod tests {
         assert_eq!(scans.refreshed(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_periodic_scan_disabled_during_a_scan_is_not_scheduled_again() {
         let (scheduler, scans, _, clock) = scheduler();
@@ -456,6 +463,7 @@ mod tests {
         assert_eq!(scheduler.next_run().map(Timestamp::as_millis), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_live_check_does_nothing_while_the_game_does_not_run() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -467,6 +475,7 @@ mod tests {
         assert_eq!((scans.checked(), logged), (vec![], vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_live_check_scans_while_the_game_runs_and_logs_its_start_and_its_end() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -492,6 +501,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_live_check_runs_when_due_and_the_next_one_a_delay_after_its_end() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -513,6 +523,7 @@ mod tests {
         assert_eq!(game.asked(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_live_check_disabled_at_zero_is_no_longer_live() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -530,6 +541,7 @@ mod tests {
         assert_eq!((game.asked(), scans.checked().len()), (1, 1));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_delay_replaces_the_previous_live_schedule_without_log() {
         let (scheduler, _, game, clock) = scheduler();
@@ -546,6 +558,7 @@ mod tests {
         assert_eq!(game.asked(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_live_check_disabled_during_a_scan_is_not_scheduled_again() {
         let (scheduler, scans, game, clock) = scheduler();
@@ -573,6 +586,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_interval_or_delay_reschedules_only_what_changed() {
         let (scheduler, _, _, clock) = scheduler();
@@ -617,6 +631,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_update_reschedules_nothing() {
         let (scheduler, _, _, clock) = scheduler();
@@ -642,6 +657,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_library_is_scanned_with_the_current_settings_and_each_scan_recorded() {
         let library = Arc::new(SaveLibrary::new(

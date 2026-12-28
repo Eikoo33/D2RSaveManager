@@ -77,6 +77,7 @@ pub(crate) fn remove_old_copies(
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::remove_old_copies;
@@ -117,6 +118,7 @@ mod tests {
         (target.deleted_folders(), logs)
     }
 
+    #[tag(unit)]
     #[test]
     fn of_each_game_mode_only_the_newest_backups_are_kept() {
         let disk = copies(&[
@@ -147,6 +149,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_folders_without_mode_are_a_group_of_their_own() {
         let disk = copies(&[
@@ -160,6 +163,7 @@ mod tests {
         assert_eq!(deleted, paths(&["20251101"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_is_deleted_when_every_backup_is_kept() {
         let disk = copies(&["20261210-ROTW", "20261209-ROTW", "20261208-ROTW"]);
@@ -169,6 +173,7 @@ mod tests {
         assert_eq!((deleted, logs), (Vec::new(), Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backup_just_written_is_never_deleted() {
         // the clock went back: the backup just written is not among the newest
@@ -177,6 +182,7 @@ mod tests {
         assert_eq!(deleted, paths(&["20261211-ROTW"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_folders_named_exactly_after_a_date_are_touched() {
         let disk = copies(&[
@@ -194,6 +200,7 @@ mod tests {
         assert_eq!((deleted, logs), (Vec::new(), Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_that_cannot_be_deleted_is_logged_and_the_others_are_still_deleted() {
         let disk = copies(&[
@@ -228,6 +235,7 @@ mod tests {
         assert_eq!(logs.len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_folder_of_the_copies_nothing_is_deleted_nor_logged() {
         let disk = FakeDisk::default();
@@ -235,6 +243,7 @@ mod tests {
         assert_eq!((deleted, logs), (Vec::new(), Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_of_the_copies_that_cannot_be_listed_is_logged_and_nothing_is_deleted() {
         let disk = copies(&["20261212-ROTW", "20261211-ROTW"]).with_unlistable(COPIES);

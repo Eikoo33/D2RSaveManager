@@ -152,6 +152,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_source_is_read_from_its_exact_key() {
         assert_eq!(
@@ -192,6 +193,7 @@ mod tests {
         assert_eq!(logs.categories, categories());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_entries_asked_for_are_kept() {
         let files = FakeLogFiles(vec![
@@ -205,6 +207,7 @@ mod tests {
         assert_eq!(LogQuery::default().lines.get(), 200);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rolled_files_are_read_from_the_most_recent_when_the_current_one_is_not_enough() {
         let files = FakeLogFiles(vec![
@@ -230,6 +233,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rolled_files_are_read_up_to_the_first_missing_one_while_the_current_one_is_renamed() {
         struct Renamed;
@@ -257,6 +261,7 @@ mod tests {
         assert_eq!(recent_logs(&OneFile, &last(1)).entries.len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_log_files_there_is_no_entry() {
         assert_eq!(
@@ -267,6 +272,7 @@ mod tests {
         assert_eq!(messages(&empty, &last(1)), ["rolled"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_keeps_the_entries_of_that_level_and_the_less_detailed_ones() {
         let files = FakeLogFiles(vec![vec![
@@ -295,6 +301,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_category_keeps_the_entries_of_exactly_that_category() {
         let files = FakeLogFiles(vec![

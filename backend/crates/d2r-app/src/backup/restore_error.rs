@@ -129,10 +129,12 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
 
     use super::RestoreError;
     use crate::save_store::SaveStoreError;
 
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let unlistable = SaveStoreError::Unlistable {

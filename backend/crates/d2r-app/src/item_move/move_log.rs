@@ -188,9 +188,12 @@ fn tab(number: u32) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::code_name;
     use crate::error_messages::ErrorCode;
 
+    #[tag(unit)]
     #[test]
     fn a_code_is_written_as_the_api_writes_it() {
         let codes = [
