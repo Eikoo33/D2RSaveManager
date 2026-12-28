@@ -113,6 +113,27 @@ impl<'a> Caster<'a> {
         ])
     }
 
+    /// The damages that the aura `skill_id` deals by itself around its bearer at `level`: its own
+    /// ones, whose minimum and maximum the two formulas of the screen raise, each by its percent.
+    /// `None` when one of them is not calculated.
+    ///
+    /// The percents apply to the whole points: the game shows 604 for Holy Shock, twice 302.7.
+    pub(super) fn around(&self, skill_id: i32, level: FormulaLevel) -> Option<Vec<Damage>> {
+        let cast = self.cast(skill_id, level)?;
+        let formulas = &self.skills.skill_screen(skill_id)?.damage_formulas;
+        let percents = [
+            cast.evaluate(&formulas[0], &|_| None)?,
+            cast.evaluate(&formulas[1], &|_| None)?,
+        ];
+        let damages = self.own_damages(skill_id, level, false)?;
+        Some(
+            damages
+                .iter()
+                .map(|damage| raised_apart(damage, percents))
+                .collect(),
+        )
+    }
+
     /// The parameter `number` of the skill or of the missile `named`.
     fn param(&self, named: Named, number: usize) -> Option<i64> {
         let params = match named {
@@ -149,9 +170,44 @@ impl<'a> Caster<'a> {
         })
     }
 
+    /// The damage of `element` that the skill `source` adds to the physical damage `physical`:
+    /// `share` % of it, raised by the sum of the percents of the element, those of the items and of
+    /// the skills, rounded down once.
+    pub(super) fn part_of(
+        &self,
+        physical: &Damage,
+        element: SkillElement,
+        source: Source,
+        share: i64,
+    ) -> Damage {
+        let percents = self.percents(mastery(element));
+        let of = |percent: i64| {
+            [physical.min, physical.max]
+                .map(|bound| (bound * share * percent).div_euclid(100 * 100))
+        };
+        let total: i64 = percents.iter().map(|(_, percent)| percent).sum();
+        let [min, max] = of(100 + total);
+        let lines = std::iter::once((source, 100)).chain(percents);
+        let mut lines: Vec<(Source, i64, i64)> = lines
+            .map(|(source, percent)| {
+                let [min, max] = of(percent);
+                (source, min, max)
+            })
+            .collect();
+        let (lines_min, lines_max) = sums(&lines);
+        lines.push((Source::Rounding, min - lines_min, max - lines_max));
+        Damage {
+            kind: DamageKind::from(element),
+            min,
+            max,
+            seconds: None,
+            detail: parts(lines),
+        }
+    }
+
     /// The percents of the damage of an element, read in the statistic `stat`: the one of the
     /// items, then the one of each mastery.
-    pub(super) fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
+    fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
         let id = self.tables.stat_id(stat).expect("a stat of the game");
         let masteries = self.bonuses.iter();
         let masteries = masteries.map(|(source, totals)| (source.clone(), totals.get(id)));
@@ -178,6 +234,29 @@ pub(super) fn joined(weapon: Vec<Damage>, own: &[Damage]) -> Option<Vec<Damage>>
     }
     damages.sort_by_key(|damage| damage.kind);
     Some(damages)
+}
+
+/// The damage `damage` with its minimum and its maximum raised by the first and the second of
+/// `percents`, its lines too.
+fn raised_apart(damage: &Damage, [of_min, of_max]: [i64; 2]) -> Damage {
+    let raised = |min, max| (enhance(min, of_min), enhance(max, of_max));
+    let (min, max) = raised(damage.min, damage.max);
+    let detail = damage.detail.iter();
+    let mut lines: Vec<(Source, i64, i64)> = detail
+        .filter(|part| part.source != Source::Rounding)
+        .map(|part| {
+            let (min, max) = raised(part.min, part.max);
+            (part.source.clone(), min, max)
+        })
+        .collect();
+    let (lines_min, lines_max) = sums(&lines);
+    lines.push((Source::Rounding, min - lines_min, max - lines_max));
+    Damage {
+        min,
+        max,
+        detail: parts(lines),
+        ..damage.clone()
+    }
 }
 
 /// Adds `own` to `damage`: one line for each source, the rounding last.
@@ -217,6 +296,17 @@ impl From<SkillElement> for DamageKind {
             SkillElement::Poison => DamageKind::Poison,
             SkillElement::Magic => DamageKind::Magic,
         }
+    }
+}
+
+/// The statistic of the percent of the damage of `element` (`itemstatcost.txt`).
+fn mastery(element: SkillElement) -> &'static str {
+    match element {
+        SkillElement::Fire => "passive_fire_mastery",
+        SkillElement::Cold => "passive_cold_mastery",
+        SkillElement::Lightning => "passive_ltng_mastery",
+        SkillElement::Poison => "passive_pois_mastery",
+        SkillElement::Magic => "passive_mag_mastery",
     }
 }
 
@@ -325,13 +415,6 @@ impl Cast<'_> {
         count: Count,
         with_percents: bool,
     ) -> Option<Damage> {
-        let stat = match element {
-            SkillElement::Fire => "passive_fire_mastery",
-            SkillElement::Cold => "passive_cold_mastery",
-            SkillElement::Lightning => "passive_ltng_mastery",
-            SkillElement::Poison => "passive_pois_mastery",
-            SkillElement::Magic => "passive_mag_mastery",
-        };
         let table = TableDamage {
             kind: DamageKind::from(element),
             min: &damage.min,
@@ -340,7 +423,7 @@ impl Cast<'_> {
             synergy: &damage.synergy,
             count,
         };
-        let percents = with_percents.then(|| self.caster.percents(stat));
+        let percents = with_percents.then(|| self.caster.percents(mastery(element)));
         self.raised(&table, percents.unwrap_or_default())
     }
 
@@ -433,7 +516,7 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{Caster, joined};
+    use super::{Caster, joined, raised_apart};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::missiles::Missiles;
@@ -944,6 +1027,26 @@ mod tests {
         let damages = of_the_table(0, "").expect("a damage");
         let bounds: Vec<(i64, i64)> = damages.iter().map(|fire| (fire.min, fire.max)).collect();
         assert_eq!(bounds, [(0, 10)]);
+    }
+
+    /// 5 × 150 % = 7.5 and 11 × 200 %. The parts are 3 and 6, then 1 and 4. The old rounding is
+    /// replaced by the new one.
+    #[tag(unit)]
+    #[test]
+    fn the_minimum_the_maximum_and_each_line_of_the_damage_of_an_aura_are_raised_apart() {
+        let damage = |min, max, detail| Damage {
+            kind: DamageKind::Fire,
+            min,
+            max,
+            seconds: None,
+            detail,
+        };
+        let aura = |min, max| part(skill("Holy Fire", 3), min, max);
+        let points = |min, max| part(synergy("Resist Fire", 2), min, max);
+        let rounding = |min, max| part(Source::Rounding, min, max);
+        let own = damage(5, 11, vec![aura(3, 6), points(1, 4), rounding(1, 1)]);
+        let around = damage(7, 22, vec![aura(4, 12), points(1, 8), rounding(2, 2)]);
+        assert_eq!(raised_apart(&own, [50, 100]), around);
     }
 
     /// The weapon rounds its damage and so does the skill: one line closes the difference.

@@ -1075,6 +1075,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
 - `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
+- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit: Leap Attack, Charged Strike and Lightning Strike.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
@@ -1108,7 +1109,9 @@ The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-k
 **Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. `selected_skill` and `shield_and_boots` use it:
 
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
+- `Caster::around` gives the damage that an aura deals around its bearer.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
+- `Caster::part_of` turns a percent of a physical damage into the damage of an element: Vengeance and Dragon Tail.
 - `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
 
 **Submodule `statistics/lasting_damage.rs`.** It tells which calculations of `descdam` give a damage per second, and how each one counts:

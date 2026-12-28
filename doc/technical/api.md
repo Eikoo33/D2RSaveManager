@@ -766,17 +766,17 @@ Each element is a `SkillButtons { usable, left, right }`:
 | `kind` | What the skill is | Fields filled |
 |---|---|---|
 | `hits` | it hits with a weapon, with bare hands, with the shield or with a kick | `hits`, and sometimes `converted` and `ownDamage` |
-| `spell` | a spell | `damage`: one line per type |
+| `spell` | a spell, or an aura that deals damage around its bearer, such as Holy Fire | `damage`: one line per type |
 | `damagePerSecond` | a spell whose damage lasts | `perSecond`, and `damage` for what it deals at once |
 | `otherWeapon` | it asks for a weapon that the character does not hold | none |
 | `none` | it deals no damage, or its calculation is not known | none |
 
 - `hits` has one element per weapon that the skill uses. Smite, a kick and bare hands have one element.
 - `attackRating` of a hit is null when the game shows none, as for Smite.
-- `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage, as Multiple Shot. The attack rating can be shown alone.
+- `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage, as Multiple Shot, Blade Fury or Echoing Strike. The attack rating can be shown alone.
 - The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 7–19 of physical damage and 28–77 of fire. The game shows 35–96.
 - `converted` is the part of the physical damage that the skill deals as another type. The lines of `hits` are those before this change.
-- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type: its `kind` gives the type. Example: the physical damage of Leap Attack. It does not add up with `hits`.
+- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type: its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
 - Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has `points`, the points invested in the other skill, and no `level`.
 - The physical damage and the elemental damages have the types of `DamageLine`. A spell or a converted part can also have the type `magic`.
 
