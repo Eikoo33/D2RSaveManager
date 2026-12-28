@@ -344,6 +344,7 @@ What differs between the two sets on the columns read:
    - The tests of `skill_buttons.rs` show a skill that goes on another button.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
+   - The tests of `statistics/mercenary_skills.rs` and `statistics/attacker.rs` show another skill of a mercenary and a changed value. Run them too when `hireling.txt` changed.
 6. When `missiles.txt` or `skilldesc.txt` changed, run the tests of `missiles.rs`. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
 
 ```mermaid

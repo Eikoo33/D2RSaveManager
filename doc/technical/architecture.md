@@ -197,7 +197,7 @@ backend/
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
-                              button_choice, selected_skill, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
+                              button_choice, mercenary_skills, selected_skill, attacker, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -856,7 +856,7 @@ The kinds of mercenary, from `hireling.txt`, expansion rows only. The columns re
 
 | Function | What it gives |
 |---|---|
-| `Mercenaries::mercenary(mercenary_type)` | `MercenaryKind` and the equivalent class |
+| `Mercenaries::mercenary(mercenary_type)` | `MercenaryDef`: `MercenaryKind`, the equivalent class and the names of its skills |
 | `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
 | `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below); also its base life and resistances, see [statistics](#statistics) |
 | `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
@@ -867,7 +867,7 @@ Base values given by `Mercenaries::attributes`:
 | Value | Columns of `hireling.txt` |
 |---|---|
 | strength and dexterity | `Str` / `Dex` of the row of its level, raised by `Str/Lvl` / `Dex/Lvl` eighths per level |
-| level of its variant skill | `Level2`, raised by `LvlPerLvl2` thirty-seconds per level |
+| level of each of its skills (`skill_levels`) | `Level1` to `Level6`, each raised by its `LvlPerLvl` thirty-seconds per level |
 | defense | `Defense`, raised by `Def/Lvl` per level |
 | attack rating | `AR`, raised by `AR/Lvl` per level |
 | damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
@@ -942,7 +942,7 @@ Values of a wearer:
 - `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
-**Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
+**Variant skill of the mercenary.** `mercenary_variant_skill_level` calls `skills::mercenary_skill`. It gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
 **Submodule `statistics/skills.rs`.** It reads `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`.
 
@@ -1042,6 +1042,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon)` gives what the masteries of a weapon add to the attack rating and to the damage.
 - `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the skills and the auras of a character give. `without_weapon` gives the bonuses that depend on no weapon. `with(weapon)` adds the masteries of a weapon: it calls `weapon_mastery`. `with_skills`, `two_weapons` and `selected_skill` use it. It is internal to `statistics`.
+- `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. Only `attacker` calls it.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
@@ -1073,9 +1074,10 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 
-**Submodule `statistics/selected_skill.rs`.** It gives the values of a character with a skill selected:
+**Submodule `statistics/selected_skill.rs`.** It gives the values of a character, or of its mercenary, with a skill selected:
 
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
 - `selected_skill::SkillOptions` holds what the save does not tell: the shape of a Druid, and whether Holy Shield is active.
 - `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
@@ -1084,7 +1086,24 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
-It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `skill_buttons_dto` of `d2r-app` calls it. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
+It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `skill_buttons_dto` and `mercenary_skills_dto` of `d2r-app` call it. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
+
+**Submodule `statistics/attacker.rs`.** It is private to `statistics`. `Attacker` is who uses the skill: a character or its mercenary. `selected_skill` has one calculation for both. It asks `Attacker` for what differs:
+
+| What | For the character | For the mercenary |
+|---|---|---|
+| the levels, the passive skills and the auras (`bonuses`) | `SkillBonuses::of` | `SkillBonuses::of_the_mercenary` |
+| the items (`items`, `hit_totals`) | `attributes::character_totals`, `character_detailed_totals`, `character_hit_totals` | `attributes::mercenary_items_totals`, `mercenary_items_detailed_totals`, `mercenary_hit_totals` |
+| the weapons (`weapons`) | `damage::held_weapons` | `damage::mercenary_held_weapons` |
+| the attack rating (`rating`) | `attack::character_rating` | `attack::mercenary_rating` |
+| the damages (`damage`) | `damage::weapon_damage` | `damage::mercenary_weapon_damage` |
+
+**Submodule `statistics/mercenary_skills.rs`.** It gives the skills of a mercenary:
+
+- `mercenary_skills::mercenary_skills(kind, character)` gives its skills with their levels, as `CharacterSkill`.
+- `mercenary_skills::ShownMercenarySkills::of(kind, character, asked)` gives the attack skill whose values are shown, the default one and the aura.
+
+`mercenary_skills_dto` of `d2r-app` calls them. The details are in [Skills of the mercenary](rules-implementation.md#skills-of-the-mercenary).
 
 **Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
 
@@ -1482,8 +1501,9 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: what a user chooses on the sheet of a character, the auras, the skills of the buttons, the shape and Holy Shield. The default one is that of the scan |
+| `sheet_choice` | `SheetChoice`: what a user chooses on the sheet of a character, the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The default one is that of the scan |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
+| `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1542,6 +1562,12 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `HeldSkills::of_each_set` finds the skills that the buttons hold with each weapon set. `character_scan` then takes `HeldSkills::own_aura` for the `AuraChoice`, and calls `HeldSkills::with_values` for the DTO.
 - `SkillValues::new` makes the values of the API from a `SelectedSkill`.
 - Part of `CharacterStats`, so stored by the scan in the snapshot. With a `SheetChoice` other than the default one, `read_queries::character` calls `character_scan::statistics_with`. It computes the statistics again.
+
+`mercenary_skills_dto`:
+
+- `MercenarySkills::new` makes the skills of `MercenaryStats` from a `ShownMercenarySkills`. It calls `mercenary_selected_skill` once per weapon set of the character for the attack skill, and once for the aura.
+- It uses `SkillValues::new` of `skill_buttons_dto` for the values.
+- `character_scan::wearers` calls it, with the names of the items of the mercenary.
 
 `quests_dto`:
 

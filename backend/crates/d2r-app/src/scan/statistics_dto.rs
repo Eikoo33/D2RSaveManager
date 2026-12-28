@@ -15,6 +15,7 @@ use d2r_core::statistics::{
 use serde::Serialize;
 
 use crate::scan::auras_dto::origin_text;
+use crate::scan::mercenary_skills_dto::MercenarySkills;
 use crate::scan::skill_buttons_dto::SkillButtons;
 
 /// A value for each element of the resistances.
@@ -815,13 +816,16 @@ pub struct MercenaryStats {
     /// Absent without a weapon it can use in each hand.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub two_weapons: Option<[MercenaryWeaponStats; 2]>,
+    /// Its skills, the values of its attack skill and those of its aura.
+    pub skills: MercenarySkills,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
     /// items, `advanced` its advanced statistics, `defense` its defense, `attack_rating` its attack
     /// rating, `damage` its damages and `unusable_items` the ids of the items it wears that do
-    /// not count. No value is changed by the auras, and it does not hold two weapons.
+    /// not count. No value is changed by the auras, it does not hold two
+    /// weapons, and its skills are not given.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
@@ -843,6 +847,7 @@ impl MercenaryStats {
             unusable_items,
             with_skills: [None, None],
             two_weapons: None,
+            skills: MercenarySkills::default(),
         }
     }
 }
@@ -1353,6 +1358,9 @@ pub(crate) mod tests {
         );
     }
 
+    /// The JSON of the skills of a mercenary, before they are given.
+    const NO_SKILLS: &str = r#"{"usable":[],"attack":{"skillId":0,"defaultSkillId":0,"values":[{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null},{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null}]},"aura":null}"#;
+
     #[tag(unit)]
     #[test]
     fn mercenary_statistics_are_written_with_their_level_and_null_attributes() {
@@ -1402,7 +1410,7 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&stats).expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"],"withSkills":[null,null]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"],"withSkills":[null,null],"skills":{NO_SKILLS}}}"#,
                 json(206),
                 json(211),
                 sources_json(3),
@@ -1446,7 +1454,7 @@ pub(crate) mod tests {
             )
         };
         let end = format!(
-            r#""damage":null,"unusableItems":["/Azula#40"],"withSkills":[null,{}],"twoWeapons":[{},{}]}}"#,
+            r#""damage":null,"unusableItems":["/Azula#40"],"withSkills":[null,{}],"twoWeapons":[{},{}],"skills":{NO_SKILLS}}}"#,
             serde_json::to_string(&StatsWithSkills::default()).expect("serializable"),
             sword_json(2, &format!("[{},{}]", rating(20), rating(30))),
             sword_json(1, "[null,null]")

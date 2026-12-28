@@ -5327,6 +5327,112 @@ The [formulas](#elemental-damage-of-a-skill) of the application give `enms` and 
 
 The question to check in the game: does this damage count the percent of the element? A character that shows it has one of these auras and a percent of the same element. Example: Holy Fire with "+x% to Fire Skill Damage" on an item. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer: he has no percent of the fire.
 
+### Skills of the mercenary
+
+A mercenary has its own skills. The application gives the values of one attack skill, and those of its aura when it has one ([`RG-PERS-09`](functional-specification.md#rg-pers-09)).
+
+```mermaid
+flowchart TD
+    A["Skills of its row<br/>in hireling.txt"] --> B{"Is it an aura?"}
+    B -->|yes| C["Aura, always active:<br/>damage around the mercenary"]
+    B -->|no| D{"Does the user ask<br/>for one of them?"}
+    D -->|yes| E["The skill asked for"]
+    D -->|no| F{"Does one of them<br/>deal damage?"}
+    F -->|yes| G["The first one<br/>that deals damage"]
+    F -->|no| H["Its first skill"]
+```
+
+#### Skills of each type of mercenary
+
+The skills are the columns `Skill1` to `Skill6` of `hireling.txt`. The type of a mercenary (`Id`) has the same skills at every level.
+
+| Act | Skills, in the order of the table |
+|---|---|
+| 1, fire | Inner Sight, Fire Arrow, Exploding Arrow |
+| 1, cold | Inner Sight, Cold Arrow, Freezing Arrow |
+| 2 | Jab, then one aura: Prayer, Defiance, Blessed Aim, Thorns, Holy Freeze or Might |
+| 3, fire | Fire Bolt, Fire Ball, Enchant |
+| 3, cold | Glacial Spike, Chilling Armor, Ice Blast |
+| 3, lightning | Charged Bolt, Lightning, Static Field |
+| 5, `Class` 561 | Bash, Stun, Battle Cry |
+| 5, `Class` 560 | Frenzy, Iron Skin, Taunt |
+
+- **Level.** Each skill `N` has its own columns `LevelN` and `LvlPerLvlN`. The calculation is the one of the [variant skill](#level-of-the-variant-skill), items included.
+- **Skill without a value.** Inner Sight, Enchant, Static Field, Battle Cry, Iron Skin and Taunt have no value. Neither have the auras other than Holy Freeze. They are in the list all the same.
+- **Choice.** The save does not tell which skill the user looks at. So there is no choice to read.
+- **Default skill.** It is the first skill of the row that deals damage. A skill deals damage when `descdam` of `skilldesc.txt` is filled. This column is the number of the damage calculation. When no skill deals damage, it is the first one. No mercenary of the game is in this case.
+- **Weapon and items.** They do not change the default skill. A rogue without a bow shows Fire Arrow or Cold Arrow, and the application tells that it needs another weapon. A skill whose damage is not given because of a [percent of an element](#values-of-a-skill-of-the-mercenary) still deals damage.
+- **Classic characters.** The rows of `Version` 0 belong to a classic character. The fire mercenary of act 3 has Inferno and Fire Ball there. The application reads only the rows of `Version` 100, so Inferno is not in this table.
+
+#### Values of a skill of the mercenary
+
+The calculation is the one of a [selected skill of a character](#values-of-a-selected-skill). Only these parts differ:
+
+| Part | For a mercenary |
+|---|---|
+| attack rating before the skill | the one [of the mercenary](#attack-rating-of-the-mercenary) |
+| damage before the skill | the one [of the mercenary](#damage-of-the-mercenary): its type, its weapon, its strength or its dexterity, its items |
+| auras | those that [act on the mercenary](#auras-that-act-on-the-mercenary) and that count |
+| masteries | none. A mercenary has no mastery |
+| synergies | none. A mercenary has no point in a skill |
+| weapon | any weapon that the mercenary can use. See below |
+| percent of an element on its items | the own damage of the skill is not given. See below |
+
+**Weapon.**
+
+- The table asks for a spear for Jab (`itypea1`). A mercenary of act 2 also uses Jab with a polearm. So the types of `skills.txt` do not limit a mercenary.
+- An arrow still asks for a bow. Without a bow, the mercenary cannot use the skill.
+- Frenzy still asks for two swords. It has one value for each sword.
+- With bare hands, Jab, Bash and Stun have the values of the [bare hands](#bare-hands-of-the-mercenary).
+
+**Percent of an element.** An item can give "+x% to Fire Skill Damage". This percent [does not raise](#elements-of-a-mercenary) the elemental damages of the items of a mercenary. It is not known whether it raises the damage of its skills. So the application gives no damage for a skill of this element. An arrow keeps its attack rating.
+
+**Damage of the aura.** Holy Freeze hurts the enemies around the mercenary. The rule is the one of the [auras of a character](#damage-of-an-aura-around-its-bearer), at the level of the aura of the mercenary. This damage does not depend on the auras that count.
+
+| Rule | Source |
+|---|---|
+| the skills and their levels | `hireling.txt` |
+| no synergy between two skills of the same mercenary | deduced: the formulas read the points invested (`blvl`), and a mercenary invests none. To check. The pairs are Fire Arrow and Exploding Arrow, Cold Arrow and Freezing Arrow, Fire Bolt and Fire Ball, Charged Bolt and Lightning, Glacial Spike and Ice Blast, Bash and Stun, Frenzy and Taunt |
+| Jab with a polearm | knowledge of the game: the desert mercenary attacks with Jab whatever its weapon. No table says it |
+| the percent of the skill adds to the other percents | the same as for a character. To check |
+| the attack rating | deduced. The game does not show the attack rating of a mercenary |
+
+#### Examples of skills of the mercenary
+
+The panel of the mercenary in the game shows the damage of its normal attack. It is not known whether it shows a skill. So these values were not compared with the game. The damage is the sum of all the kinds.
+
+All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
+
+| Character | Level | Jab | Attack rating | Damage without any aura | Damage with the auras |
+|---|---|---|---|---|---|
+| Anjali | 97 | 23 | 8664 | 257–285 | 382–415, with 125–130 of cold |
+| Baltazar | 86 | 23 | 7182 | 214–243 | 339–373, with 125–130 of cold |
+| Clood | 91 | 23 | 7860 | 228–256 | 353–386, with 125–130 of cold |
+| Eikar | 94 | 23 | 8254 | 242–271 | 367–401, with 125–130 of cold |
+| Ilda | 90 | 30 | 13996 | 703–3690, with 5–30 of fire and 75 of poison | the same |
+| Lydia | 94 | 23 | 8254 | 242–271 | 392–438 |
+| Picsou | 75 | 23 | 6717 | 1005–4747 | 1130–4877, with 125–130 of cold |
+| Qarom | 82 | 23 | 6646 | 188–215 | 294–336 |
+| Valhara | 90 | 23 | 15211 | 480–1123, with 50–280 of lightning | 1163–2461, with 50–280 of lightning |
+
+The mercenaries of Anjali, Baltazar, Clood, Eikar and Picsou have Holy Freeze 16. It deals 25–52 around them: 2 + 7 × 1 + 8 × 2 = 25 for the minimum, 3 + 7 × 1 + 8 × 2 = 26 for the maximum, which is doubled.
+
+Calculation of Jab for Eikar, whose mercenary has bare hands:
+
+1. The type gives 67–74 and the bare hands 1–2. The sum is 68–76.
+2. The strength gives 206 %. Jab 23 gives −15 + 22 × 3 = 51 %.
+3. 68 × 3.57 = 242 and 76 × 3.57 = 271.
+4. The attack rating is 2680. Jab gives 10 + 22 × 9 = 208 %. The result is 2680 × 3.08 = 8254.
+
+The other acts have no reference save. These values come from mercenaries made up for the tests, with nothing else than the weapon named:
+
+| Mercenary | Skill and level | Attack rating | Damage |
+|---|---|---|---|
+| act 1 in Hell, level 67, Short Bow | Fire Arrow 22 | 5920 | 70–84 physical and 75–84 of fire |
+| act 3 in Normal, level 15 | Fire Bolt 6 | none | 10–13 of fire |
+| act 5 in Normal, level 28, Broad Sword | Bash 8 | 666 | 88–120 |
+| act 5 in Hell, level 80, Cryptic Sword and Colossus Blade | Frenzy 13 | 6049 with each sword | 297–639 and 387–585 |
+
 ### Passive skills in the statistics
 
 A passive skill changes some statistics of the character. This rule gives the value **with the skills** of each of them. What the application shows is in [`RG-PERS-03`](functional-specification.md#rg-pers-03).
@@ -5509,7 +5615,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 | the items of the mercenary | the [auras of its items](#item-auras-of-the-mercenary) | the level of the statistic | the mercenary |
 
 - Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
-- The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
+- The [other skills of a mercenary](#skills-of-the-mercenary) are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
 - The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
 - An aura that only an item gives as a skill counts too, without an invested point. Example: a scepter with +3 to Concentration gives Concentration at level 3 to a Paladin who has no point in it. This is a choice of the application.
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.

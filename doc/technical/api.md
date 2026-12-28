@@ -147,14 +147,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -416,6 +416,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `leftSkill1`, `rightSkill1`, `leftSkill2`, `rightSkill2` | [the skill of each button](#skills-of-the-buttons), with the weapon set I, then II |
 | `shape` | [the shape of a Druid](#skills-of-the-buttons) |
 | `holyShield` | [whether Holy Shield is active](#skills-of-the-buttons) |
+| `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
 
 The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
@@ -508,6 +509,42 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 | a usable weapon in each hand | it counts all the items, both weapons included | null | the values of each weapon |
 
 With two weapons, the interface shows the values of `twoWeapons` instead of `attackRating` and `damage`.
+
+**`skills`** gives the skills of the mercenary and their values ([`RG-PERS-09`](../functional/functional-specification.md#rg-pers-09)). It is a `MercenarySkills { usable, attack, aura }`:
+
+- `usable` is the list of its skills, in the order of `hireling.txt`. Each one has its name, its icon and its levels. `aura` tells which one is its aura.
+- `attack` is a `MercenaryAttack { skillId, defaultSkillId, values }`. `values` is an array of two [`SkillValues`](#skillbuttons-of-stats), one per weapon set of the character. The parameter `mercenarySkill` [chooses the skill](#skill-of-the-mercenary).
+- `aura` is a `MercenaryAuraSkill { skillId, values }`. It is null for a mercenary without an aura. Its `kind` is `spell` for Holy Freeze and `none` for the other auras.
+
+Example: the mercenary of the reference character Eikar, from the golden file `character-Eikar`. It has bare hands, Jab and Holy Freeze. The example leaves out `usable`, the values of the weapon set II and the sources.
+
+```json
+{
+  "attack": {
+    "skillId": 10, "defaultSkillId": 10,
+    "values": [{
+      "kind": "hits",
+      "hits": [{
+        "name": null, "itemId": null,
+        "attackRating": { "value": 8254 },
+        "damage": [
+          { "kind": "physical", "min": 242, "max": 271, "seconds": null },
+          { "kind": "cold", "min": 125, "max": 130, "seconds": null }
+        ]
+      }],
+      "converted": null, "ownDamage": null, "damage": [], "perSecond": null
+    }]
+  },
+  "aura": {
+    "skillId": 114,
+    "values": {
+      "kind": "spell", "hits": [], "converted": null, "ownDamage": null,
+      "damage": [{ "kind": "cold", "min": 25, "max": 52, "seconds": null }],
+      "perSecond": null
+    }
+  }
+}
+```
 
 Example: a made-up mercenary with two swords. The example leaves out the other fields, the elemental damages and the lines of the sources.
 
@@ -615,6 +652,15 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
   - `holyShield` for a skill other than Smite.
 - A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of shape: 'cat' (werewolf or werebear expected)`, `Invalid value of leftSkill1: 'smite' (integer expected)`, `Invalid value of holyShield: 'yes' (true or false expected)`.
 - An aura on the right button is the active aura of the character for this weapon set. So the button changes every `withSkills` of this set too, those of `mercenaryStats` included.
+
+#### Skill of the mercenary
+
+`mercenarySkill` is the identifier of the attack skill whose values `mercenaryStats.skills` gives ([rule](../functional/business-rules.md#skills-of-the-mercenary)).
+
+- Absent or empty: the skill of `defaultSkillId`. It is the first one that deals damage, even when its `kind` is `otherWeapon` or `none`.
+- A skill that the mercenary does not have is ignored, without an error. So is its aura, which is always active.
+- A value that is not an integer is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of mercenarySkill: 'Jab' (integer expected)`.
+- The save holds no choice for a mercenary. So there is no equivalent of `savedSkillId`.
 
 #### `defense`, `attackRating` and `damage` of `stats`
 

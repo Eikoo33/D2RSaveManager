@@ -6436,7 +6436,208 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Coup",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 98,
+              "name": "Puissance",
+              "icon": "might",
+              "element": null,
+              "base": 16,
+              "level": 16,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 6646,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2158
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4488
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 188,
+                        "max": 215,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 56,
+                            "max": 64
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 103,
+                            "max": 118
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 28,
+                            "max": 32
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 6646,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2158
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4488
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 272,
+                        "max": 311,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 56,
+                            "max": 64
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 103,
+                            "max": 118
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 12,
+                            "origin": "own",
+                            "min": 84,
+                            "max": 96
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 28,
+                            "max": 32
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 98,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Alhizir",

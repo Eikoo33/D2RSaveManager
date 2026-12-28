@@ -21,6 +21,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `backend/crates/d2r-app/src/scan/auras_dto.rs` | `AuraOption`, and the text of the origin of an aura. Made from the auras of `d2r_core::statistics::auras` for both weapon sets |
 | `backend/crates/d2r-app/src/scan/skill_buttons_dto.rs` | `SkillButtons`, `UsableSkill`, `TreePlace`, `Buttons`, `SkillButton`, `SkillValues`, `SkillValuesKind`, `SkillHit`, `ConvertedPart`. Made from `usable_skills`, `button_choice`, `selected_skill` and `shapes` of `d2r_core::statistics` |
+| `backend/crates/d2r-app/src/scan/mercenary_skills_dto.rs` | `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill`. Made from `mercenary_skills` and `selected_skill` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
@@ -476,7 +477,7 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
                   advanced: AdvancedStatLine[], defense: DetailedValue, attackRating: DetailedValue,
                   damage: DamageLine[] | null, unusableItems: string[],
                   withSkills: (StatsWithSkills | null)[],
-                  twoWeapons?: MercenaryWeaponStats[] }
+                  twoWeapons?: MercenaryWeaponStats[], skills: MercenarySkills }
 MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: DamageLine[],
                   withSkills: (WeaponStatsWithSkills | null)[] }
 ```
@@ -494,6 +495,7 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 | `withSkills` | the values that the auras change. See below |
 | `twoWeapons` | the `MercenaryWeaponStats` of each of its two weapons. Absent without a usable weapon in each hand |
+| `skills` | its skills and their values. See [Skills of the mercenary](#skills-of-the-mercenary) |
 
 The field `withSkills` of `MercenaryStats`:
 
@@ -768,6 +770,30 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
 | `ConvertedPart` | `percent` | the part of the physical damage of the hits that becomes the type `kind` |
+
+#### Skills of the mercenary
+
+```ts
+MercenarySkills { usable: MercenarySkill[], attack: MercenaryAttack, aura: MercenaryAuraSkill | null }
+MercenarySkill  { id, name, icon, element, base, level, aura: boolean }
+MercenaryAttack { skillId, defaultSkillId, values: SkillValues[] }
+MercenaryAuraSkill { skillId, values: SkillValues }
+```
+
+The field `skills` of `MercenaryStats`. `SkillValues` is the type of the [skills of the buttons](#skills-of-the-buttons). Rules: [Skills of the mercenary](../functional/business-rules.md#skills-of-the-mercenary).
+
+| Type | Field | Meaning |
+|---|---|---|
+| `MercenarySkills` | `usable` | every skill of its type, in the order of `hireling.txt`. A skill without a value is there |
+| `MercenarySkills` | `aura` | its aura. Null for a mercenary of another act than 2 |
+| `MercenarySkill` | `id`, `name`, `icon`, `element` | as in `UsableSkill` |
+| `MercenarySkill` | `base` | its level at the level of the mercenary, without the items. It is not a number of points |
+| `MercenarySkill` | `level` | its level with the items that the mercenary wears |
+| `MercenarySkill` | `aura` | whether it is the aura of the mercenary. It is then never in `attack` |
+| `MercenaryAttack` | `skillId` | the skill of the values. The parameter `mercenarySkill` [chooses it](api.md#skill-of-the-mercenary) |
+| `MercenaryAttack` | `defaultSkillId` | the skill without a choice: the first one that deals damage, whatever the weapon and the items |
+| `MercenaryAttack` | `values` | one element per weapon set of the character (I, then II), like `withSkills` |
+| `MercenaryAuraSkill` | `values` | `spell` for Holy Freeze, `none` for the other auras |
 
 ### Mercenary
 

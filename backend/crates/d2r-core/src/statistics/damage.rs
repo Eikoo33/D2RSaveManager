@@ -352,7 +352,7 @@ pub(super) fn mercenary_weapons(
 
 /// The weapon that the mercenary of `character`, of type and level `mercenary`, can use in its
 /// right hand and the one in its left hand.
-fn mercenary_held_weapons(
+pub(super) fn mercenary_held_weapons(
     kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),

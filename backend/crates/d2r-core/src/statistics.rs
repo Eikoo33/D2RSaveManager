@@ -15,18 +15,19 @@ use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
     mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
-    mercenary_skill_bonuses,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
 
 pub mod advanced;
 pub mod attack;
+mod attacker;
 pub mod auras;
 pub mod button_choice;
 pub mod damage;
 pub mod defense;
 pub mod lasting_damage;
+pub mod mercenary_skills;
 mod passives;
 pub mod selected_skill;
 pub mod shapes;
@@ -807,29 +808,7 @@ pub fn mercenary_variant_skill_level(
     skills: &SkillsAndClasses,
     character: &Character,
 ) -> Option<SkillLevel> {
-    let (mercenary_type, level) = mercenary_level(kind, character)?;
-    let mercenaries = Mercenaries::game(kind);
-    let skill = mercenaries
-        .mercenary(mercenary_type)
-        .and_then(|mercenary| skills.skill_named(&mercenary.variant_skill))?;
-    let base = i64::from(
-        mercenaries
-            .attributes(mercenary_type, level)
-            .expect("a type with a level has attributes")
-            .variant_skill_level,
-    );
-    let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, base))
-        .chain(
-            mercenary_skill_bonuses(kind, character, (mercenary_type, level), skill.id)
-                .into_iter()
-                .map(|(source, value)| (Source::from(source), value)),
-        )
-        .collect();
-    Some(SkillLevel {
-        base,
-        with_items: lines.iter().map(|(_, value)| value).sum(),
-        detail: detail(lines),
-    })
+    skills::mercenary_skill(kind, skills, character).map(|skill| skill.level)
 }
 
 #[cfg(test)]

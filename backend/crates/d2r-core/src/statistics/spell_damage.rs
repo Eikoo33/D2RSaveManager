@@ -24,7 +24,7 @@ const CONCENTRATION: &str = "Concentration";
 /// "Damage % from Concentration (in 8ths)" in `skills.txt`.
 const CONCENTRATION_SHARE: &str = "clc1";
 
-/// A character that uses a skill.
+/// A character or a mercenary that uses a skill.
 pub(super) struct Caster<'a> {
     skills: &'a SkillsAndClasses,
     missiles: &'a Missiles,
@@ -35,6 +35,9 @@ pub(super) struct Caster<'a> {
     items: &'a StatTotals,
     /// What its passive skills and the auras switched on give.
     bonuses: Vec<(Source, StatTotals)>,
+    /// Whether it is a mercenary. The percents of the elements on its items do not raise the
+    /// damage of its items. Whether they raise that of its skills is not known.
+    is_mercenary: bool,
 }
 
 impl<'a> Caster<'a> {
@@ -47,6 +50,7 @@ impl<'a> Caster<'a> {
             levels: &bonuses.levels,
             items,
             bonuses: bonuses.without_weapon(),
+            is_mercenary: bonuses.of_a_mercenary,
         }
     }
 
@@ -407,7 +411,8 @@ impl Cast<'_> {
     }
 
     /// The damage `damage` of the element `element`, at 0 without one, that counts `count` times.
-    /// The percents of the element raise it if `with_percents`.
+    /// The percents of the element raise it if `with_percents`. `None` for a mercenary whose items
+    /// give such a percent.
     fn elemental(
         &self,
         element: SkillElement,
@@ -424,7 +429,11 @@ impl Cast<'_> {
             count,
         };
         let percents = with_percents.then(|| self.caster.percents(mastery(element)));
-        self.raised(&table, percents.unwrap_or_default())
+        let percents = percents.unwrap_or_default();
+        if self.caster.is_mercenary && percents.iter().any(|&(_, percent)| percent != 0) {
+            return None;
+        }
+        self.raised(&table, percents)
     }
 
     /// The damage `table` raised by its synergies, then by the sum of `percents`, then by the
@@ -948,6 +957,7 @@ mod tests {
             levels: &levels,
             items: &StatTotals::default(),
             bonuses: Vec::new(),
+            is_mercenary: false,
         };
         let level = FormulaLevel {
             base: 2,

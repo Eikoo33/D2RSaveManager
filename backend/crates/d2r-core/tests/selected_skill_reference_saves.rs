@@ -5,10 +5,10 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::statistics::auras::{AuraChoice, available_auras};
+use d2r_core::statistics::auras::{AuraChoice, available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::DamageKind;
 use d2r_core::statistics::selected_skill::{
-    SelectedSkill, SkillHits, SkillOptions, character_selected_skill,
+    SelectedSkill, SkillHits, SkillOptions, character_selected_skill, mercenary_selected_skill,
 };
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, ItemStat, Mode};
@@ -17,6 +17,7 @@ use d2r_test_tag::tag;
 /// Identifiers of skills (`skills.txt`).
 const ATTACK: i32 = 0;
 const MAGIC_ARROW: i32 = 6;
+const JAB: i32 = 10;
 const COLD_ARROW: i32 = 11;
 const STRAFE: i32 = 26;
 const SMITE: i32 = 97;
@@ -414,4 +415,62 @@ fn the_kicks_with_the_boots_of_the_reference_paladin() {
         [(Some(4177), 274, 578)]
     );
     assert_eq!(alone(&qarom, First, DRAGON_TAIL), [(Some(2766), 372, 782)]);
+}
+
+/// Jab of the mercenaries, all of act 2, without any aura, then with their auras and those of the
+/// items that act on them, the weapon set I of the character. Valhara's has a polearm, which the
+/// table does not name for Jab. To check in the game.
+#[tag(integration)]
+#[test]
+fn jab_of_the_reference_mercenaries() {
+    let kind = GameKind::Warlock;
+    let jab = |character: &Character, choice: &AuraChoice| {
+        screen(&of_hits(mercenary_selected_skill(
+            kind, character, First, choice, JAB,
+        )))
+    };
+    for (character, rating, alone, with_auras) in [
+        (reference!("Anjali"), 8664, (257, 285), (382, 415)),
+        (reference!("Baltazar"), 7182, (214, 243), (339, 373)),
+        (reference!("Clood"), 7860, (228, 256), (353, 386)),
+        (reference!("Eikar"), 8254, (242, 271), (367, 401)),
+        (reference!("Ilda"), 13996, (703, 3690), (703, 3690)),
+        (reference!("Lydia"), 8254, (242, 271), (392, 438)),
+        (reference!("Picsou"), 6717, (1005, 4747), (1130, 4877)),
+        (reference!("Qarom"), 6646, (188, 215), (294, 336)),
+        (reference!("Valhara"), 15211, (480, 1123), (1163, 2461)),
+    ] {
+        let auras = available_mercenary_auras(kind, &character, First);
+        for (choice, (min, max)) in [
+            (AuraChoice::default(), alone),
+            (AuraChoice::by_default(&auras), with_auras),
+        ] {
+            let shown = [(Some(rating), min, max)];
+            assert_eq!(jab(&character, &choice), shown, "{}", character.name);
+        }
+    }
+}
+
+/// Holy Freeze 16 around a mercenary: 25 and 26, the maximum doubled. Clood's, whose type is of
+/// Nightmare, has the same level.
+#[tag(integration)]
+#[test]
+fn holy_freeze_around_the_reference_mercenaries() {
+    for character in [
+        reference!("Anjali"),
+        reference!("Baltazar"),
+        reference!("Clood"),
+        reference!("Eikar"),
+        reference!("Picsou"),
+    ] {
+        let choice = AuraChoice::default();
+        let kind = GameKind::Warlock;
+        let aura = mercenary_selected_skill(kind, &character, First, &choice, HOLY_FREEZE);
+        let Some(SelectedSkill::Spell(damages)) = aura else {
+            panic!("{aura:?}");
+        };
+        let damages = damages.iter();
+        let bounds: Vec<_> = damages.map(|d| (d.kind, d.min, d.max)).collect();
+        assert_eq!(bounds, [(DamageKind::Cold, 25, 52)], "{}", character.name);
+    }
 }

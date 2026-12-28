@@ -448,6 +448,7 @@ fn sheet_choice(request: &Request) -> SheetChoice {
             holy_shield: request.param("holyShield").as_deref() == Some("true"),
             ..SkillOptions::default()
         },
+        mercenary_skill: skill("mercenarySkill"),
     }
 }
 
