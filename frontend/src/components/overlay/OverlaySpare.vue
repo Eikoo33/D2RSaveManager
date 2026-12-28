@@ -2,7 +2,7 @@
 import { t, tCount } from '../../i18n'
 import { changeBuffer, moveBuffer, readBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
-import { spareSending, spareToBuffer } from '../../spareCopies'
+import { spareSending, spareTitle, spareToBuffer } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
 import SpareValues from '../common/item-list/SpareValues.vue'
@@ -22,7 +22,7 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
     <SpareOutcome class="outcome" />
     <template v-if="lists.spare.length">
       <div class="head">
-        <h2 class="section-title">{{ tCount('spare.title', lists.cells, { n: lists.cells }) }}</h2>
+        <h2 class="section-title">{{ spareTitle() }}</h2>
         <button type="button" class="put-all" :disabled="spareSending.running" @click="spareToBuffer">
           {{ t(spareSending.running ? 'spare.sending' : 'spare.toBuffer') }}
         </button>
@@ -35,7 +35,7 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
           :copies="[copy]"
         >
           <template #end>
-            <span class="cells">{{ tCount('spare.cells', cells, { n: cells }) }}</span>
+            <span class="cells">{{ cells ? tCount('spare.cells', cells, { n: cells }) : '' }}</span>
             <BufferToggle class="buffer" :item="copy" :toggle="(item) => act(() => changeBuffer(item))" />
           </template>
           <SpareValues class="why" :copy="copy" :other="kept" against="kept" plain />
@@ -67,7 +67,8 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
   flex: none;
   white-space: nowrap;
 }
-/* one width for "1 cell" and "12 cells": the places stay aligned from row to row */
+/* one width for "1 cell", "12 cells" and the empty place of a copy worn by a mule: the owners and the buttons stay
+   aligned from row to row */
 .cells {
   min-width: 56px;
   text-align: right;

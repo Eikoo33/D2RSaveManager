@@ -680,6 +680,7 @@ paths:
       description: |
         Built from the last scan, for the game mode shown, in every folder. The copies of a same unique item, set item
         or runeword are compared by their rolls and their defense. An item in a socket of another one is not a copy.
+        What a mule or its mercenary wears is stored, not worn.
         Both lists follow the names in the language of the items, then the order of the scan. Records nothing; served
         while the game runs.
       responses:
@@ -3381,7 +3382,7 @@ components:
       properties:
         better: { type: array, items: { $ref: '#/components/schemas/BetterCopy' }, description: 'the stored copies better than a worn one; a worn copy has several rows when none of them is the best on every value' }
         spare: { type: array, items: { $ref: '#/components/schemas/SpareItem' }, description: 'the copies that can be given away; none of them is the stored copy of a row of `better`' }
-        cells: { type: integer, format: int32, minimum: 0, description: 'number of cells that all the spare copies take' }
+        cells: { type: integer, format: int32, minimum: 0, description: 'number of cells that all the spare copies take in the grids: the sum of their `cells`' }
     BetterCopy:
       description: A stored copy better than a worn one on at least one value, and worse on none
       type: object
@@ -3398,7 +3399,7 @@ components:
       properties:
         copy: { $ref: '#/components/schemas/ItemRecord' }
         kept: { $ref: '#/components/schemas/ItemRecord', description: 'the copy that makes it spare: alike, at least as good, and kept' }
-        cells: { type: integer, format: int32, minimum: 1, description: 'width × height of `copy` in the inventory' }
+        cells: { type: integer, format: int32, minimum: 0, description: 'cells that `copy` takes in a grid, width × height; 0 when a mule or its mercenary wears it' }
     SetInfo:
       type: object
       additionalProperties: false

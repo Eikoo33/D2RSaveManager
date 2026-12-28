@@ -1571,11 +1571,12 @@ How `spare_items` sorts the copies:
 
 | Function | What it does |
 |---|---|
-| `place` | reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out |
+| `place` | reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A copy of a mule is never `Worn` nor `ActingCharm`: it is `Stored`. `MulePattern::is_mule` reads `ItemRecord.ownerName`, which names the character for its mercenary too |
 | `copies_of_each_item` | groups the copies of each item. It leaves out the quest items, known by `ItemBase.quest_item` |
 | `identity` | gives what makes two records one item: the game identifier and `ItemRecord.contentHash`. `ItemKeys::identifier` finds the game identifier from `ItemRecord.id`. A record without a game identifier has no identity: it is never the same item as another one |
 | `better_than_worn` | gives the stored copies better than a worn one |
 | `spare_rows` | gives the spare copies |
+| `cells` | gives `SpareItem.cells`: 0 for the locations `Equipped` and `Mercenary`, else `invWidth` × `invHeight` |
 
 - `place` leaves out a new `Location` until the function has an arm for it.
 - `copies_of_each_item` keeps the first record of each identity, before any comparison. The active records come first, then those in use, then the order of the scan. A record whose place is left out counts there too.

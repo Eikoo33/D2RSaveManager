@@ -916,12 +916,12 @@ SpareItem       { copy: ItemRecord, kept: ItemRecord, cells: number }
 |---|---|---|
 | `SpareItems` | `better` | the stored copies better than a worn one. A worn copy has one row for each better copy that no other one beats. Of several equal copies, only the first one has a row |
 | `SpareItems` | `spare` | the copies that can be given away ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)) |
-| `SpareItems` | `cells` | the number of cells that all the spare copies take. It is the sum of the `cells` of `spare` |
-| `BetterCopy` | `worn` | the copy worn by a character or its mercenary |
-| `BetterCopy` | `stored` | the stored copy, better than `worn` |
+| `SpareItems` | `cells` | the number of cells that all the spare copies take in the grids. It is the sum of the `cells` of `spare` |
+| `BetterCopy` | `worn` | the copy worn by a character that is not a mule, or by its mercenary |
+| `BetterCopy` | `stored` | the stored copy, better than `worn`. A mule or its mercenary can wear it |
 | `SpareItem` | `copy` | the spare copy |
 | `SpareItem` | `kept` | the kept copy that makes `copy` spare. The same kept copy can be in several rows |
-| `SpareItem` | `cells` | `invWidth` × `invHeight` of `copy.item` |
+| `SpareItem` | `cells` | the number of cells that `copy` takes in a grid: `invWidth` × `invHeight` of `copy.item`. It is 0 when a mule or its mercenary wears `copy` |
 
 A `stored` copy of `better` is never the `copy` of a row of `spare`. It can be the `kept` copy of such a row. The order of the two lists is in the description of [`GET /api/spare`](api.md#spare-copies).
 

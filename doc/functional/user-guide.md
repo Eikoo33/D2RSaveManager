@@ -707,7 +707,7 @@ The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks a
 
 | Copy | Why |
 |---|---|
-| an item worn by a character or its mercenary, on either weapon set | it is in use |
+| an item worn by a character that is not a mule, or by its mercenary, on either weapon set | it is in use |
 | a charm in the inventory of a character that is not a mule | it is in use |
 | a copy that is better than the other one on at least one value | you would lose that value |
 | a copy shown in the other list, **Better than what is worn** | you may want to wear it |
@@ -718,18 +718,20 @@ The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks a
 
 The runes of a runeword do not count as runes in a socket.
 
+What a mule or its mercenary wears counts as stored. So it can be spare. It takes no cell.
+
 An old copy of a character in an archive folder holds the same items as the character itself. These items are not doubles. They count once.
 
 **The two windows.**
 
-- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
+- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. What a mule wears does not count as worn here. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
 - **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells they take in all.
 
 **A row.**
 
 - It gives the name of the copy, its owner and its place. A click on an owner opens the owner on the item.
 - Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The better copy is in green. Two equal copies have one line, with **same values**.
-- A spare copy also gives the cells it takes.
+- A spare copy also gives the cells it takes in a grid.
 - The buffer button puts the copy in the buffer, or takes it out.
 - Hover the row to open the card of the copy. The card floats, as in the **Move** sub-tab.
 

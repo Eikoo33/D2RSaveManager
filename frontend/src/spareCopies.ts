@@ -11,6 +11,7 @@ import { store } from './store'
  * (tab Mules) and by the Transfer tab:
  * - `followSpareCopies()`, in the `setup` of the view: reads them while it shows;
  * - `spareCopies`: what is read;
+ * - `spareTitle()`: the title of the spare copies, with the cells to free;
  * - `differentValues(one, other)`: the values to show when two copies are compared;
  * - `spareToBuffer()`: puts every spare copy in the buffer; `spareSending` follows it, `outcomeLines` writes its result.
  */
@@ -60,6 +61,12 @@ export function followSpareCopies(): void {
   onDeactivated(hide)
   // a new status is the next try after a failure
   watch([() => store.revision, () => store.status], readWhenNeeded)
+}
+
+/** title of the spare copies: a number only when there are cells to free, a copy worn by a mule takes none */
+export function spareTitle(): string {
+  const cells = spareCopies.lists?.cells
+  return cells ? tCount('spare.title', cells, { n: cells }) : t('transfer.tab.spare')
 }
 
 /**

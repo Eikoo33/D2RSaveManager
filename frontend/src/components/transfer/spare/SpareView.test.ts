@@ -5,7 +5,7 @@ import { defineComponent } from 'vue'
 import { api, type BufferedItem, type BufferView, type GameMode, type SpareItems, type Status } from '../../../api'
 import { moveBuffer } from '../../../moveBuffer'
 import { stubResizeObserver } from '../../../resizeObserver.fixture'
-import { copy, LOW_RING, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
+import { copy, LOW_RING, MULE_CREST, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
 import { spareCopies, spareSending } from '../../../spareCopies'
 import { store } from '../../../store'
 import SpareView from './SpareView.vue'
@@ -89,6 +89,42 @@ describe('SpareView, the two lists', () => {
       'Kept',
       '+75 to Attack Rating Lydia · Personal stash',
     ])
+  })
+
+  it('gives no number of cells for a copy worn by a mule, whose owner opens on it', async () => {
+    const spare = [{ copy: MULE_CREST, kept: STORED, cells: 0 }, SPARE.spare[1]]
+    vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 1 })
+    const w = await open()
+    expect(texts(w, '.window-title')[1]).toBe('Spare copies: 1 cell to free')
+    const [crest, ring] = rows(w, 'spare')
+    expect(texts(crest, '.place, .cells')).toEqual(['MuleTwo · Equipped — Head'])
+    expect(texts(ring, '.cells')).toEqual(['1 cell'])
+    expect(crest.find('.buffer-toggle').exists()).toBe(true)
+    await crest.get('.place [role="link"]').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: '/MuleTwo', itemId: 'crest-mule' })
+  })
+
+  it('shows a better copy that a mule wears like a stored one', async () => {
+    vi.mocked(api.spare).mockResolvedValue({ ...EMPTY, better: [{ worn: WORN, stored: MULE_CREST }] })
+    const [better] = rows(await open(), 'better')
+    expect(better.get('.place').text()).toBe('MuleTwo · Equipped — Head')
+    expect(texts(better, '.spare-values > *')[1]).toBe('Defense: 102 Eikar · Equipped — Head')
+    expect(better.find('.buffer-toggle').exists()).toBe(true)
+  })
+
+  it('has a title without a number when the spare copies take no cell, and still puts them in the buffer', async () => {
+    const spare = [{ copy: MULE_CREST, kept: STORED, cells: 0 }]
+    vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 0 })
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('crest-mule'))
+    const w = await open()
+    expect(texts(w, '.window-title')[1]).toBe('Spare copies')
+    await putAll(w).trigger('click')
+    await flushPromises()
+    expect(add.mock.calls).toEqual([['crest-mule']])
+    expect(texts(w, '.spare-outcome p')).toEqual(['1 item put in the buffer.'])
+    store.status = { ...store.status!, language: 'fr' }
+    await flushPromises()
+    expect(texts(w, '.window-title')[1]).toBe('Exemplaires en trop')
   })
 
   it('opens the owner of each copy of a row, on the copy', async () => {

@@ -1597,6 +1597,16 @@ describe('sheet of the character', () => {
       drawer.remove()
     })
 
+    // a spare copy can be worn by a mule, whose equipment is folded by default
+    it('unfolds the equipment of a mule to show the item that it wears', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await overview({ ...CHARACTER, name: 'MuleA' })
+      await w.setProps({ focus: { itemId: 'Shako', seq: 1 } })
+      await flushPromises()
+      expect(currentTab(w)).toBe('Items')
+      expect(w.get('.list .item.sel').text()).toContain('Shako')
+    })
+
     it('goes to the Items tab to show it in the list', async () => {
       const w = await overview()
       await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })

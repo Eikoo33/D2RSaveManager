@@ -4600,14 +4600,17 @@ The others are ignored. They are never spare, kept, worn nor better than a worn 
 
 | Where the copy lies | What it is |
 |---|---|
-| worn by a character, both weapon sets included | in use |
-| worn by the mercenary of a character | in use |
-| a charm in the inventory of a character that is not a [mule](#mules) | in use |
+| worn by a character that is not a [mule](#mules), both weapon sets included | in use |
+| worn by the mercenary of a character that is not a mule | in use |
+| a charm in the inventory of a character that is not a mule | in use |
+| worn by a mule, both weapon sets included | stored |
+| worn by the mercenary of a mule | stored |
 | a charm in the inventory of a mule | stored |
 | any other item in an inventory | stored |
 | the Horadric Cube, the personal stash, a tab of a shared stash | stored |
 | the belt, the cursor, a corpse, the iron golem, an unknown place | left out |
 
+- A mule only stores items. Nothing it holds is in use.
 - A copy in use is never spare. It counts as a kept copy.
 - A copy left out is never spare. It makes no other copy spare.
 
@@ -4690,6 +4693,17 @@ In each of these groups, the copies follow the order of the scan.
 
 One kept copy is named beside each spare copy. It is the first one of this order that is at least as good.
 
+#### Cells of the spare copies
+
+The cells of a spare copy are the cells of a grid that it frees when it leaves.
+
+| Where the spare copy lies | Its cells |
+|---|---|
+| in a grid: an inventory, the Horadric Cube, a personal stash, a tab of a shared stash | its width × its height |
+| worn by a mule or by its mercenary | 0. It lies in no grid |
+
+The total is the sum of the cells of all the spare copies.
+
 #### Better than what is worn
 
 A stored copy is better than a worn one when it is better on at least one value and worse on none.
@@ -4697,6 +4711,7 @@ A stored copy is better than a worn one when it is better on at least one value 
 - Only the copies of the same item are compared. The base, the ethereal state and what lies outside the rolls must be the same.
 - The number of sockets and their content do not count. A roll of the number of sockets does not count either. A worn item nearly always has its socket filled.
 - A charm in use is not worn. No stored copy is shown as better than it.
+- A copy worn by a mule or by its mercenary is stored. No copy is shown as better than it. It can itself be better than a worn one.
 - Several stored copies can be better than a worn one. Only those that no other one beats are given. Among equal copies, the first one of the order above is given.
 - A stored copy given as better is never spare, even when another wearer has a better one.
 - The other stored copies can still be spare behind it.
@@ -4705,8 +4720,8 @@ Example with four Harlequin Crests:
 
 | Defense | Where the copy lies | Result |
 |---|---|---|
-| 102 | worn | in use |
-| 141 | worn by another wearer | in use |
+| 102 | worn by a character that is not a mule | in use |
+| 141 | worn by another character that is not a mule | in use |
 | 130 | stored | kept: it is better than the one of 102 |
 | 120 | stored | spare |
 
