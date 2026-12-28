@@ -1,0 +1,61 @@
+---
+id: TASK-236
+title: 'Characters tab: a nicer card for each character'
+status: To Do
+assignee: []
+created_date: '2026-12-28T23:22:36Z'
+labels:
+  - frontend
+  - docs
+milestone: m-15
+dependencies: []
+type: enhancement
+ordinal: 244000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User request (2026-12-29), with a screenshot of the card of Azula (Sorceress, level 91, badges "RotW" and "33 objets", date): make the card of a character of the Characters tab prettier.
+
+Today (`CharacterCard.vue`): a flat rectangle, a portrait of 44 px outlined in the colour of the class, the name in that colour, the class and the level, a row of badges, the date of the save. The card stayed plain while the windows and the blocks of the sheet got their textures (TASK-151, TASK-231).
+
+What the new design must keep:
+
+- the states: hover, ticked, dragged, hardcore banner, dead, mule and its free room, partial read, homonym folders, ladder;
+- the checkbox on hover, the click that opens the sheet, the drag to a folder;
+- the contrast of the names of the seven darkest cases listed in ui-design.md;
+- a readable list with many characters: the number of cards visible without scrolling is compared before and after.
+
+Open points, to ask the user through the question dialog when the task starts, with mockups (two or three designs side by side, on the reference saves):
+
+| Point | Proposal |
+| --- | --- |
+| Look of the card | the gold strip and the veil of the blocks of the sheet (TASK-231), or a frame of its own around the portrait |
+| Portrait | larger, on the whole height of the card |
+| Level | more visible than today, for example on the portrait |
+| Badges | keep all, or lighten: "RotW" says nothing when every character of the mode shown has it |
+| Date of the save | keep, or show it in a shorter form |
+| Same look elsewhere | the rows of the narrow list (`CharacterRow`), or the cards alone |
+
+No code before the user has chosen a design.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The open points are asked to the user with mockups, before development
+- [ ] #2 The card of a character has the design chosen by the user
+- [ ] #3 Every state of the card stays visible: hover, ticked, dragged, hardcore, dead, mule and its free room, partial read, homonyms, ladder
+- [ ] #4 The ticking, the opening and the drag to a folder work as before
+- [ ] #5 The texts of the card keep a contrast of at least 4.5, or the user accepts the exception
+- [ ] #6 ui-design.md and frontend.md describe the new card
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
