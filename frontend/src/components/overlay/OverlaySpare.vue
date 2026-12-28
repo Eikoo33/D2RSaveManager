@@ -1,54 +1,35 @@
 <script setup lang="ts">
-import { noSaveInMode } from '../../gameMode'
 import { t, tCount } from '../../i18n'
 import { changeBuffer, moveBuffer, readBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
-import { followSpareCopies, spareCopies, spareSending, spareToBuffer } from '../../spareCopies'
+import { spareSending, spareToBuffer } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
 import SpareValues from '../common/item-list/SpareValues.vue'
 import OverlayListRow from './OverlayListRow.vue'
+import OverlaySpareList from './OverlaySpareList.vue'
 
 /**
- * Spare copies in the overlay: what they are, the stored copies better than a worn one, then the copies that can be
- * given away, with the button that puts them all in the buffer. The page has no toast: a refusal is above the rows.
+ * Part "Spare copies" of the view Mules: the copies that can be given away, under their title and the button that puts
+ * them all in the buffer. The page has no toast: a refusal is above the rows.
  */
-followSpareCopies()
 // a card or the application can change the buffer, which the buttons of the rows show
-const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError, spareCopies.error])
+const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
 </script>
 
 <template>
-  <p class="note">{{ t('spare.help') }}</p>
-  <p v-for="message in errors" :key="message" class="error-text">{{ message }}</p>
-  <SpareOutcome class="outcome" />
-  <p v-if="!spareCopies.lists && !spareCopies.error" class="empty">{{ t('loading') }}</p>
-  <p v-else-if="spareCopies.lists && noSaveInMode" class="empty">{{ noSaveInMode }}</p>
-  <div v-else-if="spareCopies.lists" class="rows">
-    <h2 class="section-title">{{ t('spare.better') }}</h2>
-    <ul v-if="spareCopies.lists.better.length" class="better-rows">
-      <OverlayListRow
-        v-for="{ worn, stored } in spareCopies.lists.better"
-        :key="`${worn.id} ${stored.id}`"
-        :item="stored.item"
-        :copies="[stored]"
-      >
-        <SpareValues class="why" :copy="stored" :other="worn" against="worn" plain />
-      </OverlayListRow>
-    </ul>
-    <p v-else class="empty">{{ t('spare.noBetter') }}</p>
-    <template v-if="spareCopies.lists.spare.length">
+  <OverlaySpareList v-slot="{ lists }" :help="t('spare.help')" :errors="errors">
+    <SpareOutcome class="outcome" />
+    <template v-if="lists.spare.length">
       <div class="head">
-        <h2 class="section-title">
-          {{ tCount('spare.title', spareCopies.lists.cells, { n: spareCopies.lists.cells }) }}
-        </h2>
+        <h2 class="section-title">{{ tCount('spare.title', lists.cells, { n: lists.cells }) }}</h2>
         <button type="button" class="put-all" :disabled="spareSending.running" @click="spareToBuffer">
           {{ t(spareSending.running ? 'spare.sending' : 'spare.toBuffer') }}
         </button>
       </div>
-      <ul class="spare-rows">
+      <ul class="rows spare-rows">
         <OverlayListRow
-          v-for="{ copy, kept, cells } in spareCopies.lists.spare"
+          v-for="{ copy, kept, cells } in lists.spare"
           :key="copy.id"
           :item="copy.item"
           :copies="[copy]"
@@ -61,11 +42,8 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError, 
         </OverlayListRow>
       </ul>
     </template>
-    <template v-else>
-      <h2 class="section-title">{{ t('transfer.tab.spare') }}</h2>
-      <p class="empty">{{ t('spare.none') }}</p>
-    </template>
-  </div>
+    <p v-else class="empty">{{ t('spare.none') }}</p>
+  </OverlaySpareList>
 </template>
 
 <style scoped src="./overlayListPart.css"></style>
@@ -73,31 +51,21 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError, 
 .outcome {
   margin-bottom: 8px;
 }
-.section-title,
-.rows > .empty {
-  margin: 0;
-  padding: 0 6px;
-}
-.rows > .empty {
-  padding-block: 6px 14px;
-}
 .head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 6px 4px 0;
+  padding-bottom: 4px;
 }
-.head .section-title {
+.section-title {
   flex: 1;
+  margin: 0;
 }
 .put-all {
   flex: none;
   white-space: nowrap;
-}
-/* under the name and the place, up to the end of the row */
-.why {
-  grid-column: 2 / -1;
 }
 /* one width for "1 cell" and "12 cells": the places stay aligned from row to row */
 .cells {

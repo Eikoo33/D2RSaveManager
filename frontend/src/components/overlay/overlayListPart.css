@@ -22,3 +22,7 @@
 .rows ul {
   margin: 0;
 }
+/* a comparison: under the name and the place, up to the end of the row */
+.why {
+  grid-column: 2 / -1;
+}

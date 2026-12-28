@@ -1175,6 +1175,8 @@ const messages = {
     'No character is a mule. The setting “Mule pattern” of the application chooses them by their name.',
   'overlay.unknownSize': 'Unknown size: {size}. Choose among {sizes}.',
   'overlay.part.room': 'Free room',
+  'overlay.part.better': 'Better than worn',
+  'overlay.betterHelp': 'Stored copies that are better than the one worn by a character or a mercenary.',
   'overlay.part.buffer': 'Move buffer',
   'overlay.bufferNote':
     'Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application.',
