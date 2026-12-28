@@ -17,8 +17,8 @@ use crate::placement::attributes::{
     character_detailed_totals, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
 
-/// The kind of a damage.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The kind of a damage, in the order of the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DamageKind {
     /// Physical damage.
     Physical,
@@ -30,6 +30,8 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
+    /// Magic damage, of a skill only ([`selected_skill`](super::selected_skill)).
+    Magic,
 }
 
 /// A part of a damage: what `source` gives to its minimum and its maximum.
@@ -350,7 +352,7 @@ pub(super) fn mercenary_weapons(
 
 /// The weapon that the mercenary of `character`, of type and level `mercenary`, can use in its
 /// right hand and the one in its left hand.
-fn mercenary_held_weapons(
+pub(super) fn mercenary_held_weapons(
     kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
@@ -362,7 +364,7 @@ fn mercenary_held_weapons(
 }
 
 /// A weapon in a hand of a wearer: its index in the items of the wearer, its base and what the
-/// other hand holds.
+/// other hand holds. Also a shield or boots that hit in the place of a weapon.
 pub(super) struct Weapon {
     pub(super) index: usize,
     pub(super) base: &'static ItemBase,
@@ -370,16 +372,32 @@ pub(super) struct Weapon {
     /// The other hand holds nothing: neither a weapon nor a shield, a grimoire or a quiver, even
     /// one the wearer cannot use.
     alone: bool,
+    /// The weapon is thrown, not used in the hand.
+    pub(super) thrown: bool,
 }
 
 impl Weapon {
-    /// The base damage of the weapon as its wearer holds it: in both hands for a weapon of
-    /// both hands (`2handed`) but a `1or2handed` sword its wearer holds in one hand
-    /// (`sword_in_one_hand`), otherwise in one hand; half more for an ethereal weapon, rounded
-    /// down.
+    /// The shield or the boots of base `base`, at `index` in the items of the wearer, that are not
+    /// ethereal, as what hits.
+    pub(super) fn shield_or_boots(index: usize, base: &'static ItemBase) -> Weapon {
+        Weapon {
+            index,
+            base,
+            ethereal: false,
+            alone: false,
+            thrown: false,
+        }
+    }
+
+    /// The base damage of the weapon as its wearer uses it: its damage when it is thrown for a
+    /// thrown weapon; in both hands for a weapon of both hands (`2handed`) but a `1or2handed`
+    /// sword its wearer holds in one hand (`sword_in_one_hand`); otherwise in one hand. Half more
+    /// for an ethereal weapon, rounded down.
     fn damage(&self, sword_in_one_hand: bool) -> (i64, i64) {
         let in_one_hand = sword_in_one_hand && self.base.one_or_two_handed;
-        let (min, max) = if self.base.two_handed && !in_one_hand {
+        let (min, max) = if self.thrown {
+            self.base.throw_damage
+        } else if self.base.two_handed && !in_one_hand {
             self.base.two_hand_damage
         } else {
             self.base.one_hand_damage
@@ -429,16 +447,28 @@ fn in_hands(
                         base,
                         ethereal: item.flags.is_ethereal(),
                         alone,
+                        thrown: false,
                     })
             })
     })
+}
+
+/// What raises the sum of the flat physical damages.
+struct Raise {
+    source: Source,
+    /// The percent of this sum that it adds, for the minimum and for the maximum.
+    percent: (i64, i64),
+    /// The flat damage that a skill gives with its percent: it is in the sum, raised like that of
+    /// the items. In the tables, no passive skill and no aura gives one: only a selected skill does.
+    flat: (i64, i64),
 }
 
 /// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
 /// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
 /// level resolved; the weapon with its base damage raised by its own enhanced damage), all
 /// raised by the strength and dexterity bonuses, by the enhanced damage of the sources other
-/// than the weapon that add no damage of their own and by its skills, rounded down once. The
+/// than the weapon that add no damage of their own and by its skills, rounded down once. The flat
+/// damage of a selected skill is in the sum too, in the line of its percent (to check). The
 /// normal damage of the sources (`item_normaldamage`) is then added: seen in the game on a
 /// character with two weapons, to check with one weapon and for a mercenary.
 fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
@@ -492,30 +522,38 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
     let (strength_bonus, dexterity_bonus) = wearer.attribute_bonuses;
     let strength = percent_of(strength_bonus, wearer.strength, "strength");
     let dexterity = percent_of(dexterity_bonus, wearer.dexterity, "dexterity");
-    let (sum_min, sum_max) = sums(&lines);
-    let share = |(min, max): (i64, i64)| {
-        (
-            (sum_min * min).div_euclid(100),
-            (sum_max * max).div_euclid(100),
-        )
-    };
     let skill_percent = id(SKILL_PERCENT);
-    let skills = wearer.skills.iter();
-    let skills = skills.map(|(source, totals)| (source.clone(), totals.get(skill_percent)));
-    let percents: Vec<(Source, (i64, i64))> = [
-        (Source::Strength, (strength, strength)),
-        (Source::Dexterity, (dexterity, dexterity)),
-        (Source::Percent, percent),
+    let skills = wearer.skills.iter().map(|(source, totals)| {
+        let percent = totals.get(skill_percent);
+        Raise {
+            source: source.clone(),
+            percent: (percent, percent),
+            flat: (totals.get(min_id), totals.get(max_id)),
+        }
+    });
+    let without_flat = |source, percent| Raise {
+        source,
+        percent,
+        flat: (0, 0),
+    };
+    let raises: Vec<Raise> = [
+        without_flat(Source::Strength, (strength, strength)),
+        without_flat(Source::Dexterity, (dexterity, dexterity)),
+        without_flat(Source::Percent, percent),
     ]
     .into_iter()
-    .chain(skills.map(|(source, percent)| (source, (percent, percent))))
+    .chain(skills)
     .collect();
-    let (percent_min, percent_max) = percents.iter().fold((0, 0), |(min, max), (_, percent)| {
-        (min + percent.0, max + percent.1)
-    });
-    for (source, percent) in percents {
-        let (min, max) = share(percent);
-        lines.push((source, min, max));
+    let (mut sum_min, mut sum_max) = sums(&lines);
+    let (mut percent_min, mut percent_max) = (0, 0);
+    for Raise { percent, flat, .. } in &raises {
+        (sum_min, sum_max) = (sum_min + flat.0, sum_max + flat.1);
+        (percent_min, percent_max) = (percent_min + percent.0, percent_max + percent.1);
+    }
+    for raise in raises {
+        let min = raise.flat.0 + (sum_min * raise.percent.0).div_euclid(100);
+        let max = raise.flat.1 + (sum_max * raise.percent.1).div_euclid(100);
+        lines.push((raise.source, min, max));
     }
     for (line, normal) in lines.iter_mut().zip(&normal) {
         line.1 += normal;
@@ -551,12 +589,12 @@ fn enhanced_of_the_wearer(percent: i64, flat: i64) -> i64 {
 }
 
 /// `value` raised by `percent` %, rounded down.
-fn enhance(value: i64, percent: i64) -> i64 {
+pub(super) fn enhance(value: i64, percent: i64) -> i64 {
     (value * (100 + percent)).div_euclid(100)
 }
 
 /// The sums of the minimum and of the maximum parts of `lines`.
-fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
+pub(super) fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
     lines
         .iter()
         .fold((0, 0), |(min, max), (_, part_min, part_max)| {
@@ -565,7 +603,7 @@ fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
 }
 
 /// The parts `lines`, those at 0 on both bounds left out.
-fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
+pub(super) fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
     lines
         .into_iter()
         .filter(|&(_, min, max)| min != 0 || max != 0)
@@ -631,10 +669,10 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
 }
 
 /// Frames of the game in a second.
-const FRAMES_PER_SECOND: i64 = 25;
+pub(super) const FRAMES_PER_SECOND: i64 = 25;
 
 /// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
-fn hands(weapon_set: WeaponSet) -> [u8; 2] {
+pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
     match weapon_set {
         WeaponSet::First => [4, 5],
         WeaponSet::Second => [11, 12],

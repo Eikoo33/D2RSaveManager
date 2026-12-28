@@ -136,7 +136,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--muted` | `#bcb09a` | secondary text, `ghost` buttons, tabs at rest |
 | `--faint` | `#b4ac9e` | faint text: placeholders, hints under a field, dates, counts of a chip, the "base · quality" line of a row, the place after an owner name, the titles of the filter blocks of the Items tab |
 | `--veil` | `rgba(0, 0, 0, 0.6)` | veil over the page, behind a window that opens |
-| `--mark-bg` | `rgba(8, 7, 6, 0.8)` | background of a mark in the corner of an item |
+| `--mark-bg` | `rgba(8, 7, 6, 0.8)` | background of a mark in the corner of an item, and of the level in the corner of a skill of the menu |
 
 ### Colours with a meaning
 
@@ -207,7 +207,7 @@ Where each one is used:
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
 - **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a character (section 4). The hovered size of the free-space strip takes `--spot-line` too.
-- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items.
+- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
   - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
@@ -1110,14 +1110,14 @@ A bar changes the look of its tabs with variables only:
 | label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall. On the character sheet: the weapon set, in the bar under the tabs, and the choice between the quests and the waypoints |
 | wide | the buttons share the full width of their column | the Saves choice of the Items tab |
 | stacked | the buttons one under the other | the period of the pace of the finds |
-| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set in the Transfer tab. It is at the right of the title of the equipment |
+| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set in the Transfer tab. It is at the right of the title of the equipment. The shape of a Druid, on the card of a skill (wide too) |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
 
 ### Home-made lists and menus
 
 - **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **Menus** are `ExportMenu` (export of the inventory) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
+- **Menus** are `ExportMenu` (export of the inventory), *(favourite lists)* `FavouriteListMenu` (the favourite lists) and `SkillMenu` (the skills of a button, on the character sheet). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
 - An open list and a menu float: they have the rounded look of section 3. Section 7.9 gives their lines.
 
 **Examples.**
@@ -1204,6 +1204,8 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FreeSpacePanel` | the free-space strip of a character |
 | `CarryConflicts` | the carry-limit warnings of a character |
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
+| `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character and Mercenary tabs, and its card of a skill |
+| `SkillMenu`, `SkillPicture` | the menu of a card of the Skills block, the picture of a skill |
 | `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |

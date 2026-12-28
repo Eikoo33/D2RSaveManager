@@ -15,19 +15,28 @@ use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
     mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
-    mercenary_skill_bonuses,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
 
 pub mod advanced;
 pub mod attack;
+mod attacker;
 pub mod auras;
+pub mod button_choice;
 pub mod damage;
 pub mod defense;
+pub mod lasting_damage;
+pub mod mercenary_skills;
 mod passives;
+pub mod selected_skill;
+pub mod shapes;
+mod shield_and_boots;
+mod skill_bonuses;
 pub mod skills;
+mod spell_damage;
 pub mod two_weapons;
+pub mod usable_skills;
 pub mod with_skills;
 
 /// A value for each element of the resistances.
@@ -160,7 +169,8 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
-    /// A passive skill of the character ([`with_skills`]).
+    /// A passive skill of the character ([`with_skills`]), or the skill selected and the shape it
+    /// asks for ([`selected_skill`]).
     Skill {
         /// Identifier of the skill (`*Id` of `skills.txt`).
         skill_id: i32,
@@ -175,6 +185,14 @@ pub enum Source {
         /// Its level with the items.
         level: i64,
         /// The points invested in it, the only ones that the bonus depends on.
+        points: i64,
+    },
+    /// What the points invested in another skill add to the damage of a selected skill
+    /// ([`spell_damage`]).
+    Synergy {
+        /// Identifier of the other skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// The points invested in it, the only ones that count.
         points: i64,
     },
     /// An aura that acts on the character ([`auras`]).
@@ -790,29 +808,7 @@ pub fn mercenary_variant_skill_level(
     skills: &SkillsAndClasses,
     character: &Character,
 ) -> Option<SkillLevel> {
-    let (mercenary_type, level) = mercenary_level(kind, character)?;
-    let mercenaries = Mercenaries::game(kind);
-    let skill = mercenaries
-        .mercenary(mercenary_type)
-        .and_then(|mercenary| skills.skill_named(&mercenary.variant_skill))?;
-    let base = i64::from(
-        mercenaries
-            .attributes(mercenary_type, level)
-            .expect("a type with a level has attributes")
-            .variant_skill_level,
-    );
-    let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, base))
-        .chain(
-            mercenary_skill_bonuses(kind, character, (mercenary_type, level), skill.id)
-                .into_iter()
-                .map(|(source, value)| (Source::from(source), value)),
-        )
-        .collect();
-    Some(SkillLevel {
-        base,
-        with_items: lines.iter().map(|(_, value)| value).sum(),
-        detail: detail(lines),
-    })
+    skills::mercenary_skill(kind, skills, character).map(|skill| skill.level)
 }
 
 #[cfg(test)]

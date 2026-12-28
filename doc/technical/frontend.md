@@ -172,6 +172,7 @@ The code that uses the key can mark the event in two ways:
 | a floating card of another page | `useFloatingCards` | stops the event |
 | nothing: the key empties a search field, on a page with floating cards | `useFloatingCards`, with `emptiesSearch` | prevents the default action and stops the event |
 | a menu of the favourite lists that has the focus | `FavouriteListMenu` | stops the event |
+| the menu of a skill of the character sheet that has the focus | `SkillMenu` | stops the event |
 | a menu that does not have the focus | `useDropdown` | prevents the default action and stops the event |
 | the menu of the export that has the focus | `ExportMenu` | none: `floatingAround` finds the menu |
 | a window | `PopWindow` | prevents the default action |
@@ -337,7 +338,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
-- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar` and `CollectionProgressChart` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
+- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar`, `CollectionProgressChart` and `SelectedSkillCard` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
 - Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It also prevents the default action. So a search field that has the focus keeps its text. It leaves the key alone in these cases:
 
   | Case | What closes |

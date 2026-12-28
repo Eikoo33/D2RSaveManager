@@ -1,0 +1,655 @@
+//! The skills of the two buttons of a character with a weapon set, as the API answers them: those
+//! that it can put on them, those that they hold, and the values of these.
+
+use d2r_core::game_mode::GameKind;
+use d2r_core::placement::attributes::WeaponSet;
+use d2r_core::skills_and_classes::SkillElement;
+use d2r_core::statistics::auras::AuraChoice;
+use d2r_core::statistics::button_choice::{AskedButtons, ChosenButtons};
+use d2r_core::statistics::lasting_damage::LastingSpell;
+use d2r_core::statistics::selected_skill::{
+    SelectedSkill, SkillHit as CoreHit, SkillHits, SkillOptions, character_selected_skill,
+    holy_shield_can_count,
+};
+use d2r_core::statistics::shapes::{Shape, possible_shapes};
+use d2r_core::statistics::usable_skills::{UsableSkill as CoreUsable, usable_skills};
+use d2r_save::character::Character;
+use serde::Serialize;
+
+use crate::scan::skills_dto::SkillNames;
+use crate::scan::statistics_dto::{DamageKind, DamageLine, SourceNames, ValueWithSkills};
+
+/// The skills of the two buttons of a character with the items of a weapon set.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct SkillButtons {
+    /// The skills that it can put on a button: Attack, the skills that throw its weapon, the skills
+    /// of its class in the order of the save, then the other skills that its items give.
+    pub usable: Vec<UsableSkill>,
+    /// The skill of the left button.
+    pub left: SkillButton,
+    /// The skill of the right button.
+    pub right: SkillButton,
+}
+
+/// A skill that a character can put on a button.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct UsableSkill {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub id: i32,
+    /// Its name, in the item language.
+    pub name: String,
+    /// Key of its icon (`frontend/src/assets/skills/`).
+    pub icon: String,
+    /// Its damage element (`EType` of `skills.txt`), null without one.
+    pub element: Option<SkillElement>,
+    /// Points invested in it.
+    pub base: i64,
+    /// Its level with the items; null for Attack and for the skills that throw the weapon, which
+    /// have none.
+    pub level: Option<i64>,
+    /// Its place in the trees of the class, null for another skill.
+    pub cell: Option<TreePlace>,
+    /// Whether it is an aura: the active one of the character while the right button holds it.
+    pub aura: bool,
+    /// The buttons that accept it.
+    pub buttons: Buttons,
+}
+
+/// The place of a skill in the skill trees of its class.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TreePlace {
+    /// Its tree, 1 to 3.
+    pub tree: u8,
+    /// Its row in the tree, 1 to 6.
+    pub row: u8,
+    /// Its column in the tree, 1 to 3.
+    pub column: u8,
+}
+
+/// The buttons that accept a skill, at least one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Buttons {
+    /// Whether the left button accepts it.
+    pub left: bool,
+    /// Whether the right button accepts it.
+    pub right: bool,
+}
+
+/// The skill that a button holds, and its values.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkillButton {
+    /// Identifier of the skill, one of [`SkillButtons::usable`].
+    pub skill_id: i32,
+    /// Identifier of the skill that the button holds without a choice of the user: the one of the
+    /// save, or Attack when the character cannot use that one any more.
+    pub saved_skill_id: i32,
+    /// The shapes of a Druid in which the character can use the skill, the default one first; empty
+    /// for a skill that asks for no shape.
+    pub shapes: Vec<Shape>,
+    /// The shape of the values, one of `shapes`; null without one.
+    pub shape: Option<Shape>,
+    /// Whether the damage of Holy Shield is counted; null for a skill that it does not change, and
+    /// for a character that does not have it.
+    pub holy_shield: Option<bool>,
+    /// The values of the skill.
+    pub values: SkillValues,
+}
+
+/// What the values of a selected skill are.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SkillValuesKind {
+    /// The skill hits: its values are in [`SkillValues::hits`].
+    Hits,
+    /// The skill is a spell, or an aura that deals damage around its bearer: its damages are in
+    /// [`SkillValues::damage`].
+    Spell,
+    /// The skill is a spell whose damage lasts ([`SkillValues::per_second`]).
+    DamagePerSecond,
+    /// The wearer does not hold the weapon that the skill asks for.
+    OtherWeapon,
+    /// No value: the skill deals no damage, or its calculation is not known.
+    #[default]
+    None,
+}
+
+/// The values of a selected skill. Those that its kind does not have are empty or null.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkillValues {
+    /// What the values are.
+    pub kind: SkillValuesKind,
+    /// The values with each weapon that the skill uses, the one of the right hand first; one with
+    /// bare hands, with the shield or with a kick (`hits` only).
+    pub hits: Vec<SkillHit>,
+    /// The part of the physical damage of the hits that the skill deals as another damage. The
+    /// damages are those before this change (`hits` only).
+    pub converted: Option<ConvertedPart>,
+    /// The damage of the skill itself, shown apart from that of the hits, of any type: its kind
+    /// gives the type (`hits` only).
+    pub own_damage: Option<DamageLine>,
+    /// The damages of the spell, a line per kind (`spell`), or those that a spell whose damage lasts
+    /// also deals at once (`damagePerSecond`).
+    pub damage: Vec<DamageLine>,
+    /// The average damage per second (`damagePerSecond` only).
+    pub per_second: Option<DamageLine>,
+}
+
+/// The values of a skill with a weapon, with bare hands, with the shield or with a kick.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkillHit {
+    /// The name of the weapon, of the shield or of the boots, in the item language; null with bare
+    /// hands, and for a kick without boots.
+    pub name: Option<String>,
+    /// The id (`ItemRecord.id`) of this item; null without one.
+    pub item_id: Option<String>,
+    /// The attack rating, null when the game shows none.
+    pub attack_rating: Option<ValueWithSkills>,
+    /// The damages, a line per kind that is not 0; null when a part of them is not known: a skill can
+    /// have an attack rating alone.
+    pub damage: Option<Vec<DamageLine>>,
+}
+
+/// The part of the physical damage that a skill deals as another damage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ConvertedPart {
+    /// The kind of damage that it becomes.
+    pub kind: DamageKind,
+    /// The part of the physical damage, in percent.
+    pub percent: i64,
+}
+
+/// The skills that a character can use with a weapon set and those that its two buttons hold,
+/// without their values: the aura that the right button holds changes these.
+pub(crate) struct HeldSkills<'a> {
+    kind: GameKind,
+    character: &'a Character,
+    weapon_set: WeaponSet,
+    usable: Vec<CoreUsable>,
+    /// Without a choice of the user.
+    saved: ChosenButtons,
+    chosen: ChosenButtons,
+}
+
+impl<'a> HeldSkills<'a> {
+    /// The skills of the buttons of `character` with each weapon set, those `asked` by a user among
+    /// them.
+    pub(crate) fn of_each_set(
+        kind: GameKind,
+        character: &'a Character,
+        asked: [AskedButtons; 2],
+    ) -> [HeldSkills<'a>; 2] {
+        let [first, second] = character.skill_buttons;
+        let [asked_first, asked_second] = asked;
+        [
+            (WeaponSet::First, first, asked_first),
+            (WeaponSet::Second, second, asked_second),
+        ]
+        .map(|(weapon_set, of_the_save, asked)| {
+            let usable = usable_skills(kind, character, weapon_set);
+            HeldSkills {
+                kind,
+                character,
+                weapon_set,
+                saved: ChosenButtons::of(&usable, of_the_save, AskedButtons::default()),
+                chosen: ChosenButtons::of(&usable, of_the_save, asked),
+                usable,
+            }
+        })
+    }
+
+    /// The active aura of the character itself, that of its right button.
+    pub(crate) fn own_aura(&self) -> Option<i32> {
+        self.chosen.own_aura(&self.usable)
+    }
+
+    /// The skills of the API, with the values of those of the buttons: the auras of `auras` count,
+    /// and `options` tells what the user chose for the skills. `names` names the skills and the
+    /// sources.
+    pub(crate) fn with_values(
+        &self,
+        auras: &AuraChoice,
+        options: SkillOptions,
+        names: &SkillNames<'_>,
+    ) -> SkillButtons {
+        let button = |skill_id, saved_skill_id| {
+            let HeldSkills {
+                kind,
+                character,
+                weapon_set,
+                ..
+            } = *self;
+            let shapes = possible_shapes(kind, character, weapon_set, skill_id);
+            let asked = options.shape.filter(|shape| shapes.contains(shape));
+            let values =
+                character_selected_skill(kind, character, weapon_set, auras, skill_id, options);
+            SkillButton {
+                skill_id,
+                saved_skill_id,
+                shape: asked.or_else(|| shapes.first().copied()),
+                shapes,
+                holy_shield: holy_shield_can_count(kind, character, weapon_set, skill_id)
+                    .then_some(options.holy_shield),
+                values: SkillValues::new(values, names.sources),
+            }
+        };
+        let usable = self.usable.iter();
+        SkillButtons {
+            usable: usable.map(|skill| UsableSkill::new(skill, names)).collect(),
+            left: button(self.chosen.left, self.saved.left),
+            right: button(self.chosen.right, self.saved.right),
+        }
+    }
+}
+
+impl UsableSkill {
+    /// The skill of the API, named by `names`.
+    fn new(skill: &CoreUsable, names: &SkillNames<'_>) -> Self {
+        let id = skill.skill_id;
+        UsableSkill {
+            id,
+            name: names.skill(id),
+            icon: names.skills.skill_icon(id),
+            element: names.skills.skill_element(id),
+            base: skill.level.map_or(0, |level| level.base),
+            level: skill.level.map(|level| level.with_items),
+            cell: skill.place.as_ref().map(|place| TreePlace {
+                tree: place.page,
+                row: place.row,
+                column: place.column,
+            }),
+            aura: skill.aura,
+            buttons: Buttons {
+                left: skill.buttons.left,
+                right: skill.buttons.right,
+            },
+        }
+    }
+}
+
+impl SkillValues {
+    /// The values of the API, their sources named by `names`.
+    pub(crate) fn new(selected: Option<SelectedSkill>, names: &SourceNames<'_>) -> Self {
+        let of_kind = |kind| SkillValues {
+            kind,
+            ..SkillValues::default()
+        };
+        match selected {
+            None => SkillValues::default(),
+            Some(SelectedSkill::OtherWeaponNeeded) => of_kind(SkillValuesKind::OtherWeapon),
+            Some(SelectedSkill::Spell(damages)) => SkillValues {
+                damage: names.damages(damages),
+                ..of_kind(SkillValuesKind::Spell)
+            },
+            Some(SelectedSkill::Lasting(LastingSpell { per_second, hit })) => SkillValues {
+                damage: names.damages(hit.into_iter().collect()),
+                per_second: Some(DamageLine::new(per_second, names)),
+                ..of_kind(SkillValuesKind::DamagePerSecond)
+            },
+            Some(SelectedSkill::Hits(SkillHits {
+                weapons,
+                converted,
+                own_damage,
+            })) => SkillValues {
+                hits: weapons
+                    .into_iter()
+                    .map(|hit| SkillHit::new(hit, names))
+                    .collect(),
+                converted: converted.map(|part| ConvertedPart {
+                    kind: part.kind.into(),
+                    percent: part.percent,
+                }),
+                own_damage: own_damage.map(|damage| DamageLine::new(damage, names)),
+                ..of_kind(SkillValuesKind::Hits)
+            },
+        }
+    }
+}
+
+impl SkillHit {
+    /// The values of the API, their sources and what hits named by `names`.
+    fn new(hit: CoreHit, names: &SourceNames<'_>) -> Self {
+        SkillHit {
+            name: hit.index.map(names.item),
+            item_id: hit.index.map(names.item_id),
+            attack_rating: hit
+                .attack_rating
+                .map(|rating| ValueWithSkills::new(rating, names)),
+            damage: hit.damage.map(|damages| names.damages(damages)),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
+    use d2r_core::language::Language;
+    use d2r_core::skills_and_classes::SkillsAndClasses;
+    use d2r_core::statistics::auras::AuraChoice;
+    use d2r_core::statistics::button_choice::AskedButtons;
+    use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
+    use d2r_core::statistics::lasting_damage::LastingSpell;
+    use d2r_core::statistics::selected_skill::{
+        ConvertedPart, SelectedSkill, SkillHit, SkillHits, SkillOptions,
+    };
+    use d2r_core::statistics::shapes::Shape;
+    use d2r_core::statistics::with_skills::ValueWithSkills;
+    use d2r_core::statistics::{Contribution, Source};
+    use d2r_save::character::{Character, SkillButtons as SavedButtons};
+    use d2r_test_tag::tag;
+    use serde_json::{Value, json};
+
+    use super::{HeldSkills, SkillButton, SkillValues};
+    use crate::scan::skills_dto::SkillNames;
+    use crate::scan::statistics_dto::tests::NAMES;
+
+    const PALADIN: u8 = 3;
+    const DRUID: u8 = 5;
+
+    /// A damage of `kind` that a skill gives.
+    fn damage(kind: DamageKind, min: i64, max: i64) -> Damage {
+        let source = Source::Skill {
+            skill_id: 97,
+            level: 5,
+        };
+        Damage {
+            kind,
+            min,
+            max,
+            seconds: None,
+            detail: vec![DamagePart { source, min, max }],
+        }
+    }
+
+    /// The JSON of the damage [`damage`] of the kind `kind`.
+    fn damage_line(kind: &str, min: i64, max: i64) -> Value {
+        json!({
+            "kind": kind, "min": min, "max": max, "seconds": null,
+            "sources": [{
+                "kind": "skill", "name": "Skill 97", "itemId": null, "pieces": null, "level": 5,
+                "min": min, "max": max,
+            }],
+        })
+    }
+
+    /// The JSON of the values of `selected`.
+    fn json_of(selected: Option<SelectedSkill>) -> Value {
+        serde_json::to_value(SkillValues::new(selected, &NAMES)).expect("serializable")
+    }
+
+    /// The JSON of values of `kind`, but for its fields `changed`.
+    fn values(kind: &str, changed: Value) -> Value {
+        let mut values = json!({
+            "kind": kind, "hits": [], "converted": null, "ownDamage": null, "damage": [],
+            "perSecond": null,
+        });
+        for (name, value) in changed.as_object().expect("an object") {
+            values[name] = value.clone();
+        }
+        values
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_hits_has_its_values_with_each_weapon() {
+        let hits = SkillHits {
+            weapons: vec![
+                SkillHit {
+                    index: Some(4),
+                    attack_rating: Some(ValueWithSkills {
+                        value: 150,
+                        detail: vec![Contribution {
+                            source: Source::Base,
+                            value: 150,
+                        }],
+                    }),
+                    damage: Some(vec![damage(DamageKind::Physical, 3, 6)]),
+                },
+                SkillHit {
+                    index: None,
+                    attack_rating: None,
+                    damage: None,
+                },
+            ],
+            converted: Some(ConvertedPart {
+                kind: DamageKind::Magic,
+                percent: 46,
+            }),
+            own_damage: Some(damage(DamageKind::Lightning, 47, 95)),
+        };
+        let expected = json!({
+            "hits": [
+                {
+                    "name": "Item 4", "itemId": "/Owner#4",
+                    "attackRating": { "value": 150, "sources": [{
+                        "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 150,
+                    }] },
+                    "damage": [damage_line("physical", 3, 6)],
+                },
+                { "name": null, "itemId": null, "attackRating": null, "damage": null },
+            ],
+            "converted": { "kind": "magic", "percent": 46 },
+            "ownDamage": damage_line("lightning", 47, 95),
+        });
+        assert_eq!(
+            json_of(Some(SelectedSkill::Hits(hits))),
+            values("hits", expected)
+        );
+    }
+
+    /// As Multiple Shot, whose damage is not known.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_can_have_an_attack_rating_alone() {
+        let rating = ValueWithSkills {
+            value: 150,
+            detail: Vec::new(),
+        };
+        let hits = SkillHits {
+            weapons: vec![SkillHit {
+                index: Some(4),
+                attack_rating: Some(rating),
+                damage: None,
+            }],
+            converted: None,
+            own_damage: None,
+        };
+        let expected = json!({
+            "hits": [{
+                "name": "Item 4", "itemId": "/Owner#4",
+                "attackRating": { "value": 150, "sources": [] },
+                "damage": null,
+            }],
+        });
+        assert_eq!(
+            json_of(Some(SelectedSkill::Hits(hits))),
+            values("hits", expected)
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_spell_has_a_line_per_kind_of_damage_or_a_damage_per_second() {
+        let spell = [
+            damage(DamageKind::Fire, 10, 20),
+            damage(DamageKind::Magic, 1, 2),
+        ];
+        let lines = json!([damage_line("fire", 10, 20), damage_line("magic", 1, 2)]);
+        assert_eq!(
+            json_of(Some(SelectedSkill::Spell(spell.into()))),
+            values("spell", json!({ "damage": lines }))
+        );
+        let lasting = |hit| {
+            json_of(Some(SelectedSkill::Lasting(LastingSpell {
+                per_second: damage(DamageKind::Fire, 30, 40),
+                hit,
+            })))
+        };
+        let per_second = damage_line("fire", 30, 40);
+        assert_eq!(
+            lasting(None),
+            values("damagePerSecond", json!({ "perSecond": per_second }))
+        );
+        let at_once = json!([damage_line("fire", 5, 6)]);
+        assert_eq!(
+            lasting(Some(damage(DamageKind::Fire, 5, 6))),
+            values(
+                "damagePerSecond",
+                json!({ "perSecond": per_second, "damage": at_once })
+            )
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_without_a_value_tells_when_it_asks_for_another_weapon() {
+        assert_eq!(json_of(None), values("none", json!({})));
+        assert_eq!(
+            json_of(Some(SelectedSkill::OtherWeaponNeeded)),
+            values("otherWeapon", json!({}))
+        );
+    }
+
+    /// The identifier of the skill `name`.
+    fn id(name: &str) -> i32 {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        skills.skill_named(name).expect(name).id
+    }
+
+    /// A character of class `class_id` with the points `points` in its skills, the left button of
+    /// its weapon set I holding the first one.
+    fn character(class_id: u8, points: &[(&str, u8)]) -> Character {
+        let ids = SkillsAndClasses::game(GameKind::Warlock).class_skill_ids(class_id);
+        let points: Vec<(i32, u8)> = points.iter().map(|&(name, n)| (id(name), n)).collect();
+        let points_of = |skill: i32| points.iter().find(|&&(id, _)| id == skill);
+        let held = SavedButtons {
+            left: u32::try_from(points[0].0).expect("an identifier"),
+            right: 0,
+        };
+        Character {
+            class_id,
+            level: 90,
+            strength: 100,
+            dexterity: 100,
+            skills: std::array::from_fn(|index| points_of(ids[index]).map_or(0, |&(_, n)| n)),
+            skill_buttons: [held, SavedButtons::default()],
+            ..Character::default()
+        }
+    }
+
+    /// The buttons of the weapon set I of `character`, `left` asked for on the left one, with
+    /// `options`.
+    fn buttons(
+        character: &Character,
+        left: Option<&str>,
+        options: SkillOptions,
+    ) -> super::SkillButtons {
+        let kind = GameKind::Warlock;
+        let asked = AskedButtons {
+            left: left.map(id),
+            right: None,
+        };
+        let describer = ItemDescriber::game(kind);
+        let names = SkillNames {
+            skills: describer.skills_and_classes,
+            strings: describer.strings,
+            language: Language::Fr,
+            sources: &NAMES,
+        };
+        let [held, _] = HeldSkills::of_each_set(kind, character, [asked, AskedButtons::default()]);
+        held.with_values(&AuraChoice::default(), options, &names)
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_usable_skills_have_their_name_their_icon_their_place_and_their_buttons() {
+        let paladin = character(PALADIN, &[("Holy Bolt", 3), ("Concentration", 2)]);
+        let buttons = buttons(&paladin, None, SkillOptions::default());
+        assert_eq!(
+            serde_json::to_value(&buttons.usable).expect("serializable"),
+            json!([
+                {
+                    "id": 0, "name": "Attaque", "icon": "attack", "element": null, "base": 0,
+                    "level": null, "cell": null, "aura": false,
+                    "buttons": { "left": true, "right": true },
+                },
+                {
+                    "id": 101, "name": "Trait sacré", "icon": "holybolt", "element": "magic",
+                    "base": 3, "level": 3, "cell": { "tree": 1, "row": 2, "column": 2 },
+                    "aura": false, "buttons": { "left": true, "right": true },
+                },
+                {
+                    "id": 113, "name": "Concentration", "icon": "concentration", "element": null,
+                    "base": 2, "level": 2, "cell": { "tree": 2, "row": 4, "column": 1 },
+                    "aura": true, "buttons": { "left": false, "right": true },
+                },
+            ])
+        );
+    }
+
+    /// What the button tells of the choices of the user: the skill, that of the save, the shapes,
+    /// the one of the values, and Holy Shield.
+    fn choices(button: &SkillButton) -> (i32, i32, &[Shape], Option<Shape>, Option<bool>) {
+        (
+            button.skill_id,
+            button.saved_skill_id,
+            &button.shapes,
+            button.shape,
+            button.holy_shield,
+        )
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_button_tells_the_skill_of_the_save_and_whether_holy_shield_counts() {
+        let points = [("Holy Bolt", 1), ("Smite", 1), ("Holy Shield", 1)];
+        let paladin = character(PALADIN, &points);
+        let [holy_bolt, smite] = ["Holy Bolt", "Smite"].map(id);
+        for holy_shield in [false, true] {
+            let options = SkillOptions {
+                holy_shield,
+                ..SkillOptions::default()
+            };
+            let left = |asked| buttons(&paladin, asked, options).left;
+            assert_eq!(
+                choices(&left(None)),
+                (holy_bolt, holy_bolt, &[][..], None, None)
+            );
+            assert_eq!(
+                choices(&left(Some("Smite"))),
+                (smite, holy_bolt, &[][..], None, Some(holy_shield))
+            );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_button_tells_the_shapes_of_a_druid_and_the_one_of_the_values() {
+        let points = [
+            ("Fire Claws", 1),
+            ("Wearwolf", 1),
+            ("Wearbear", 1),
+            ("Maul", 1),
+        ];
+        let druid = character(DRUID, &points);
+        let shape_of = |asked, shape| {
+            let options = SkillOptions {
+                shape,
+                ..SkillOptions::default()
+            };
+            let left = buttons(&druid, asked, options).left;
+            (left.shapes, left.shape)
+        };
+        let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];
+        let both = vec![wolf, bear];
+        assert_eq!(shape_of(None, None), (both.clone(), Some(wolf)));
+        assert_eq!(shape_of(None, Some(bear)), (both, Some(bear)));
+        // the only shape of the skill, whatever the choice
+        assert_eq!(shape_of(Some("Maul"), Some(wolf)), (vec![bear], Some(bear)));
+        assert_eq!(shape_of(Some("Attack"), Some(wolf)), (vec![], None));
+        assert_eq!(json!([wolf, bear]), json!(["werewolf", "werebear"]));
+    }
+}

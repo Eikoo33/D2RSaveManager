@@ -7,13 +7,12 @@ use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::{character_rating, mercenary_rating};
-use super::auras::{
-    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
-};
+use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
 use super::damage::{Damage, held_weapons, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
-use super::passives::{passive_bonuses, weapon_mastery};
-use super::skills::{CharacterSkills, character_skills, mercenary_skill};
+use super::passives::passive_bonuses;
+use super::skill_bonuses::SkillBonuses;
+use super::skills::{CharacterSkills, mercenary_skill};
 use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, closed, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -70,13 +69,9 @@ pub fn character_with_skills(
     choice: &AuraChoice,
     language: Language,
 ) -> Option<WithSkills> {
-    let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
-    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
-    let mut passives = passive_bonuses(tables, skills, &levels);
-    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
-    let skills_and_auras = [&passives[..], &auras].concat();
+    let skills = SkillBonuses::of(kind, character, weapon_set, choice);
+    let skills_and_auras = skills.without_weapon();
     let totals = character_detailed_totals(kind, character, weapon_set);
     let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
     // with a weapon in each hand, each weapon has its own mastery and damages (`two_weapons`)
@@ -84,17 +79,12 @@ pub fn character_with_skills(
         [Some(_), Some(_)] => (None, false),
         [right, left] => (right.or(left), true),
     };
-    let mastery = weapon
-        .as_ref()
-        .map(|weapon| weapon_mastery(tables, skills, &levels, &weapon.base.type_code))
-        .unwrap_or_default();
-    let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
-    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
+    let on_hits = skills.with(weapon.as_ref());
+    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&on_hits.attack_rating);
     let rating = character_rating(kind, character, &rating_bonuses);
-    let hits = [passives, mastery.damage, auras].concat();
     let damage_with = |skills| weapon_damage(kind, character, weapon.as_ref(), &totals, skills);
     let damage = has_one_damage
-        .then(|| damage_with(&hits))
+        .then(|| damage_with(&on_hits.damage))
         .filter(|damage| *damage != damage_with(&[]));
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
@@ -154,7 +144,7 @@ pub fn mercenary_with_skills(
     let tables = CodecTables::game(kind);
     let (mercenary, base) = mercenary_base(kind, character)?;
     let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice);
+    let auras = aura_bonuses(&available, choice, weapon_set);
     let skills = SkillsAndClasses::game(kind);
     let levels = CharacterSkills {
         class: mercenary_skill(kind, skills, character)
@@ -216,7 +206,7 @@ impl ValueWithSkills {
     }
 
     /// The value of parts `detail`.
-    fn of(detail: Detail) -> ValueWithSkills {
+    pub(super) fn of(detail: Detail) -> ValueWithSkills {
         ValueWithSkills {
             value: detail.iter().map(|part| part.value).sum(),
             detail,

@@ -7,6 +7,8 @@
 //! - [`quests_dto`]: the quests and waypoints of a character;
 //! - [`saves_dto`]: the characters, the shared stashes and the folders;
 //! - [`sets_and_uniques_dto`]: the sets, the unique items and the runewords, with their copies;
+//! - [`skill_buttons_dto`]: the skills of the two buttons of a character, and their values;
+//! - [`mercenary_skills_dto`]: the skills of its mercenary, and their values;
 //! - [`skills_dto`]: the skill trees of a character;
 //! - [`statistics_dto`]: the statistics of a character and of its mercenary.
 
@@ -22,6 +24,7 @@ pub mod item_keys;
 pub mod item_search;
 pub mod items_dto;
 pub mod library;
+pub mod mercenary_skills_dto;
 pub mod mode_entries;
 pub(crate) mod numbered_items;
 pub mod parse_cache;
@@ -34,6 +37,8 @@ pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;
 pub mod sets_and_uniques_dto;
+pub mod sheet_choice;
+pub mod skill_buttons_dto;
 pub mod skills_dto;
 pub mod snapshot;
 pub mod stash_scan;

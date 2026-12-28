@@ -446,6 +446,54 @@ async fn a_character_without_name_is_refused_naming_the_parameter_before_any_sca
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
+#[tokio::test]
+async fn a_choice_of_a_sheet_that_cannot_be_read_is_refused_before_any_scan() {
+    for (parameter, message) in [
+        (
+            "leftSkill1=Smite",
+            "Invalid value of leftSkill1: 'Smite' (integer expected)",
+        ),
+        (
+            "rightSkill2=1.5",
+            "Invalid value of rightSkill2: '1.5' (integer expected)",
+        ),
+        (
+            "mercenarySkill=Jab",
+            "Invalid value of mercenarySkill: 'Jab' (integer expected)",
+        ),
+        (
+            "shape=cat",
+            "Invalid value of shape: 'cat' (werewolf or werebear expected)",
+        ),
+        (
+            "holyShield=yes",
+            "Invalid value of holyShield: 'yes' (true or false expected)",
+        ),
+    ] {
+        let app = Arc::new(FakeApp::new());
+        let answer = get(&app, &format!("/api/character?name=Lydia&{parameter}")).await;
+        assert_eq!(answer.status, 400, "{parameter}");
+        assert_eq!(answer.body["code"], "BAD_REQUEST");
+        assert_eq!(answer.body["message"], message);
+        assert!(app.scanned_with.lock().unwrap().is_empty());
+    }
+}
+
+/// An empty value chooses nothing.
+#[tag(unit)]
+#[tokio::test]
+async fn an_empty_choice_of_a_sheet_is_no_choice() {
+    let app = app_with(Language::En, characters_snapshot(Language::En));
+    for choice in [
+        "leftSkill1=&shape=&holyShield=&mercenarySkill=",
+        "shape=werewolf&holyShield=false",
+    ] {
+        let answer = get(&app, &format!("/api/character?name=bad&{choice}")).await;
+        assert_eq!(answer.status, 200, "{choice}");
+    }
+}
+
 /// A shared stash of the root, `error` as its error.
 fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
     StashInfo {

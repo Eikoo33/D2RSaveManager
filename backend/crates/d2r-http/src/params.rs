@@ -8,7 +8,8 @@
 //!   parameter and its value, in the interface language;
 //! - a default value is applied by the handler (`unwrap_or`), so that an empty number takes it;
 //! - a number allowed only within a range is checked by the handler with [`in_range`], which
-//!   refuses it with an [`InvalidParameter`] naming the range ([`IntegerRange`]).
+//!   refuses it with an [`InvalidParameter`] naming the range ([`IntegerRange`]);
+//! - a text that must be one of a few words is read by the handler with [`one_of`], none if empty.
 //!
 //! ```text
 //! #[derive(Deserialize)]
@@ -108,6 +109,8 @@ pub(crate) enum ParameterType {
     CollectionShown,
     /// A choice of the dated collection: `keep` or `replace`.
     DatedChoice,
+    /// A shape of a Druid: `werewolf` or `werebear`.
+    Shape,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -154,6 +157,7 @@ impl ToErrorReport for InvalidParameter {
             ParameterType::DatedChoice => {
                 text(language, "error.parameter.datedChoiceExpected").to_owned()
             }
+            ParameterType::Shape => text(language, "error.parameter.shapeExpected").to_owned(),
         };
         ErrorReport {
             code: ErrorCode::BadRequest,
@@ -363,6 +367,27 @@ pub(crate) fn in_range<T>(
         .ok_or_else(refused)
 }
 
+/// The value that the word `value` of the parameter `name` gives in `words`, none when absent or
+/// empty: another word is an [`InvalidParameter`] naming the type `expected`.
+pub(crate) fn one_of<T: Copy>(
+    name: &'static str,
+    value: Option<String>,
+    words: &[(&str, T)],
+    expected: ParameterType,
+) -> Result<Option<T>, InvalidParameter> {
+    let Some(value) = value.filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    match words.iter().find(|(word, _)| *word == value) {
+        Some(&(_, given)) => Ok(Some(given)),
+        None => Err(InvalidParameter {
+            name,
+            value,
+            expected,
+        }),
+    }
+}
+
 /// A required number parameter (`#[serde(deserialize_with = "required_number")]`): missing if
 /// its first value is empty.
 pub(crate) fn required_number<'de, D: Deserializer<'de>>(values: D) -> Result<i32, D::Error> {
@@ -447,7 +472,7 @@ mod tests {
 
     use super::{
         IntegerRange, InvalidParameter, OptionalBoolean, OptionalInteger, ParamError,
-        ParameterType, RequiredInteger, boolean, in_range, number, read_query, refusal,
+        ParameterType, RequiredInteger, boolean, in_range, number, one_of, read_query, refusal,
         required_number,
     };
     use crate::fakes::{FakeApp, error_now};
@@ -698,6 +723,28 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn a_word_gives_its_value_and_an_unknown_one_is_refused() {
+        let words = [("one", 1), ("two", 2)];
+        let read = |value: Option<&str>| {
+            let value = value.map(str::to_owned);
+            one_of("shape", value, &words, ParameterType::Shape)
+        };
+        for (value, expected) in [
+            (None, None),
+            (Some(""), None),
+            (Some("one"), Some(1)),
+            (Some("two"), Some(2)),
+        ] {
+            assert_eq!(read(value), Ok(expected), "{value:?}");
+        }
+        for value in ["three", "One", " one"] {
+            let refused = invalid_parameter("shape", value, ParameterType::Shape);
+            assert_eq!(read(Some(value)), Err(refused));
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
     fn the_visitors_only_take_their_type() {
         let unreadable = |expected: &str| {
             ParamError::Unreadable(format!("invalid type: string \"x\", expected {expected}"))
@@ -743,6 +790,11 @@ mod tests {
                 invalid_parameter("dated", "both", ParameterType::DatedChoice),
                 "Invalid value of dated: 'both' (keep or replace expected)",
                 "Valeur invalide pour dated : « both » (keep ou replace attendu)",
+            ),
+            (
+                invalid_parameter("shape", "cat", ParameterType::Shape),
+                "Invalid value of shape: 'cat' (werewolf or werebear expected)",
+                "Valeur invalide pour shape : « cat » (werewolf ou werebear attendu)",
             ),
         ];
         for (error, english, french) in cases {

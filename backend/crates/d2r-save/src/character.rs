@@ -96,6 +96,16 @@ const STAT_STASH_GOLD: u32 = 15;
 /// A point of life, mana or stamina as the save keeps it: in 256ths (8 bits of fraction).
 pub const FIXED_POINT: u32 = 1 << 8;
 
+/// Skills of the two skill buttons of the game, for one weapon set: `*Id` of `skills.txt`, as
+/// the save keeps them (0 is Attack).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SkillButtons {
+    /// Skill of the left button.
+    pub left: u32,
+    /// Skill of the right button.
+    pub right: u32,
+}
+
 /// Character read from a `.d2s` file.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Character {
@@ -119,6 +129,8 @@ pub struct Character {
     pub game_version: u8,
     /// Date of the last save, in seconds since 1970.
     pub last_save_time: u32,
+    /// Skill buttons of weapon set I, then of weapon set II.
+    pub skill_buttons: [SkillButtons; 2],
     /// Base strength: the points the character has, without the bonuses of its items.
     pub strength: u32,
     /// Base dexterity: the points the character has, without the bonuses of its items.
@@ -202,6 +214,7 @@ impl Default for Character {
             ladder: Default::default(),
             game_version: Default::default(),
             last_save_time: Default::default(),
+            skill_buttons: Default::default(),
             strength: Default::default(),
             dexterity: Default::default(),
             energy: Default::default(),
@@ -354,8 +367,14 @@ fn read_character_section(
     character.last_save_time = reader.read_u32()?;
     // play time
     reader.read_u32()?;
-    // hotkeys and active skills, appearance, town per difficulty, map seed
-    reader.skip_bytes(16 * 4 + 4 * 4 + 16 + 16 + 3 + 4);
+    // hotkeys
+    reader.skip_bytes(16 * 4);
+    for buttons in &mut character.skill_buttons {
+        buttons.left = reader.read_u32()?;
+        buttons.right = reader.read_u32()?;
+    }
+    // appearance, town per difficulty, map seed
+    reader.skip_bytes(16 + 16 + 3 + 4);
     // mercenary: dead flag, seed, name, type, experience
     let merc_flags = reader.read_u32()?;
     let merc_seed = reader.read_u32()?;
@@ -500,7 +519,8 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s, read_d2s_without_items,
+        CLASS_SKILL_COUNT, Character, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
+        read_d2s_without_items,
     };
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
@@ -538,6 +558,8 @@ mod tests {
         skills: Vec<u8>,
         level: u64,
         last_save_time: u64,
+        /// Words of the skill buttons: left and right of weapon set I, then of weapon set II.
+        skill_buttons: [u64; 4],
         merc_flags: u64,
         merc_seed: u64,
         merc_name: u64,
@@ -573,6 +595,7 @@ mod tests {
                 skills: vec![0; 2],
                 level: 12,
                 last_save_time: 1_700_000_000,
+                skill_buttons: [0; 4],
                 merc_flags: 0,
                 merc_seed: 0,
                 merc_name: 0,
@@ -616,7 +639,14 @@ mod tests {
                 .write(0, 32)
                 .write(self.last_save_time, 32)
                 .write(0, 32)
-                .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4])
+                // hotkeys, none assigned
+                .write_bytes(&[0xFF; 16 * 4]);
+            for skill in self.skill_buttons {
+                writer = writer.write(skill, 32);
+            }
+            writer = writer
+                // appearance, town per difficulty, map seed
+                .write_bytes(&[0xFF; 32 + 3 + 4])
                 .write(self.merc_flags, 32)
                 .write(self.merc_seed, 32)
                 .write(self.merc_name, 16)
@@ -712,6 +742,7 @@ mod tests {
             ladder: false,
             game_version: 3,
             last_save_time: 1_700_000_000,
+            skill_buttons: [SkillButtons { left: 0, right: 0 }; 2],
             strength: 0,
             dexterity: 0,
             energy: 0,
@@ -747,6 +778,34 @@ mod tests {
     #[test]
     fn reads_the_character_of_a_version_105_file() {
         assert_eq!(read_d2s(&D2s::default().bytes()), Ok(expected()));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn reads_the_skill_buttons_of_each_weapon_set_in_both_header_layouts() {
+        // the header of the versions before 104 holds a name of 16 bytes before the buttons;
+        // the last word uses its high bits: the whole word is kept
+        for version in [97, 103, 104, 105] {
+            let d2s = D2s {
+                version,
+                skill_buttons: [152, 155, 398, 0x8001_0002],
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()).unwrap().skill_buttons,
+                [
+                    SkillButtons {
+                        left: 152,
+                        right: 155
+                    },
+                    SkillButtons {
+                        left: 398,
+                        right: 0x8001_0002
+                    },
+                ],
+                "version {version}"
+            );
+        }
     }
 
     #[tag(unit)]

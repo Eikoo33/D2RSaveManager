@@ -106,6 +106,7 @@ Details of these cases:
 |---|---|---|
 | number | a decimal integer; surrounding whitespace is ignored | hexadecimal, inner spaces, decimals, values outside 32 bits |
 | boolean | exactly `true` or `false` | anything else |
+| shape of a Druid (`shape`) | exactly `werewolf` or `werebear` | anything else |
 
 A wrongly typed query parameter (`unique=abc`, `ethereal=maybe`) gives `{ code: "BAD_REQUEST", message }`. The message, in the interface language, names the parameter and the value received: `Invalid value of minSockets: 'abc' (integer expected)`, `Valeur invalide pour ethereal : « maybe » (true ou false attendu)`.
 
@@ -146,14 +147,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -407,7 +408,17 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 ### Character detail
 
-`GET /character?folder=&name=&auras=` answers `CharacterDetail`. The optional parameter `auras` [chooses the auras that count](#auras-that-count). The fields are detailed in [data-model.md](data-model.md). What each one gives:
+`GET /character?folder=&name=` answers `CharacterDetail`. The other parameters are optional. They carry the choices of the user on the sheet:
+
+| Parameter | What it chooses |
+|---|---|
+| `auras` | [the auras that count](#auras-that-count) |
+| `leftSkill1`, `rightSkill1`, `leftSkill2`, `rightSkill2` | [the skill of each button](#skills-of-the-buttons), with the weapon set I, then II |
+| `shape` | [the shape of a Druid](#skills-of-the-buttons) |
+| `holyShield` | [whether Holy Shield is active](#skills-of-the-buttons) |
+| `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
+
+The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
 | Field | What it gives | Requirement |
 |---|---|---|
@@ -499,6 +510,42 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 
 With two weapons, the interface shows the values of `twoWeapons` instead of `attackRating` and `damage`.
 
+**`skills`** gives the skills of the mercenary and their values ([`RG-PERS-09`](../functional/functional-specification.md#rg-pers-09)). It is a `MercenarySkills { usable, attack, aura }`:
+
+- `usable` is the list of its skills, in the order of `hireling.txt`. Each one has its name, its icon and its levels. `aura` tells which one is its aura.
+- `attack` is a `MercenaryAttack { skillId, defaultSkillId, values }`. `values` is an array of two [`SkillValues`](#skillbuttons-of-stats), one per weapon set of the character. The parameter `mercenarySkill` [chooses the skill](#skill-of-the-mercenary).
+- `aura` is a `MercenaryAuraSkill { skillId, values }`. It is null for a mercenary without an aura. The `kind` of its `values` is `spell` for Holy Freeze and `none` for the other auras.
+
+Example: the mercenary of the reference character Eikar. The values come from the golden file `character-Eikar`. This mercenary has bare hands. Its skills are Jab and Holy Freeze. The example leaves out `usable`, the values of the weapon set II and the sources.
+
+```json
+{
+  "attack": {
+    "skillId": 10, "defaultSkillId": 10,
+    "values": [{
+      "kind": "hits",
+      "hits": [{
+        "name": null, "itemId": null,
+        "attackRating": { "value": 8254 },
+        "damage": [
+          { "kind": "physical", "min": 242, "max": 271, "seconds": null },
+          { "kind": "cold", "min": 125, "max": 130, "seconds": null }
+        ]
+      }],
+      "converted": null, "ownDamage": null, "damage": [], "perSecond": null
+    }]
+  },
+  "aura": {
+    "skillId": 114,
+    "values": {
+      "kind": "spell", "hits": [], "converted": null, "ownDamage": null,
+      "damage": [{ "kind": "cold", "min": 25, "max": 52, "seconds": null }],
+      "perSecond": null
+    }
+  }
+}
+```
+
 Example: a made-up mercenary with two swords. The example leaves out the other fields, the elemental damages and the lines of the sources.
 
 ```json
@@ -541,13 +588,14 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 
 The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
-- `origin` is `own` (a skill of the character), `item` (its items), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
+- `origin` is `item` (the items of the character), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
-- `sources` holds the items that give the aura. It is empty for `own` and `mercenary`.
+- `sources` holds the items that give the aura. It is empty for `mercenary`.
 - `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
 - An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
-- The list does not depend on the parameter `auras`.
+- The aura of the character itself is not in the list. It is [the skill of its right button](#skills-of-the-buttons).
+- The list does not depend on the parameters of the request.
 
 Example: the reference character Valhara.
 
@@ -564,27 +612,62 @@ Example: the reference character Valhara.
 
 #### Auras that count
 
-The parameter `auras` tells which auras count in every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`. The rest of the answer does not depend on it.
+The parameter `auras` tells which auras count in every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`. They also count in the values of [`skillButtons`](#skillbuttons-of-stats). The rest of the answer does not depend on it.
 
 Its value is a list of keys of `AuraOption`, separated by commas.
 
 | `auras` | Auras that count |
 |---|---|
-| absent | the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): those of every origin but `own` |
+| absent | the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): the whole list `auras` of the answer |
 | empty (`auras=`) | none |
 | `auras=item:122,mercenaryItem:113` | those of the list |
 
 - A key that is not in the list `auras` of the answer is ignored, without an error. A text that is not a key is ignored too.
-- Only one aura of origin `own` counts. With several keys of this origin, the one with the smallest `skillId` counts.
-- The server computes the values again from the characters that its snapshot keeps. This computation reads no file. The request itself goes through the snapshot, with or without `auras`. When the snapshot is out of date, the server scans first: the saves for `/character`, the backup for `/backup/copies/{day}/character`.
-- The parameter changes nothing for a save that could not be read.
+- The active aura of the character itself counts in every case. It is the one of its right button. A key `own:<skillId>` is ignored like any other unknown key.
+- The server computes the values again from the characters that its snapshot keeps. This computation reads no file. The request itself goes through the snapshot, with or without a choice. When the snapshot is out of date, the server scans first: the saves for `/character`, the backup for `/backup/copies/{day}/character`.
+- No choice changes anything for a save that could not be read.
 
-Example: the reference character Baltazar with `auras=own:113`, its own aura Concentration. The Holy Freeze of its mercenary is not in the list, so it does not count.
+Example: the reference character Baltazar. Its right button holds Concentration with the weapon set I. Its mercenary has Holy Freeze.
 
-| Physical damage, weapon set I | Without `auras` | `auras=own:113` | `auras=` |
+| Physical damage, weapon set I | Without `auras` | `auras=` | `auras=&rightSkill1=0` |
 |---|---|---|---|
-| the character | `damage` is null | 4–9 | `damage` is null |
-| its mercenary | 184–208, plus cold damage 125–130 | 391–443, without cold damage | `withSkills` is null |
+| the character | 4–9 | 4–9 | `damage` is null |
+| its mercenary | 391–443, plus cold damage 125–130 | 391–443, without cold damage | `withSkills` is null |
+
+#### Skills of the buttons
+
+Each weapon set has a left button and a right button ([rule](../functional/business-rules.md#skills-of-the-two-buttons)). These parameters choose what the buttons hold:
+
+| Parameter | Value | Absent or empty |
+|---|---|---|
+| `leftSkill1`, `rightSkill1` | the identifier of a skill (`*Id` of `skills.txt`), for the weapon set I. 0 is Attack | the skill of the save |
+| `leftSkill2`, `rightSkill2` | the same, for the weapon set II | the skill of the save |
+| `shape` | `werewolf` or `werebear`: the [shape](../functional/business-rules.md#skills-of-a-shape) of a Druid | the first possible shape of each skill |
+| `holyShield` | `true` or `false`: whether [Holy Shield](../functional/business-rules.md#smite-and-the-kicks) is active | `false` |
+
+- `shape` and `holyShield` hold for the two buttons and for the two weapon sets.
+- A choice that makes no sense is ignored, without an error:
+  - a skill that is not in `usable` of its weapon set;
+  - a skill that its button does not accept;
+  - a shape that is not possible for the skill;
+  - `holyShield` for a skill other than Smite;
+  - `holyShield` for a character that cannot use Holy Shield.
+- When a skill is ignored, the button holds the skill of the save, or Attack.
+- A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request). Examples of messages:
+  - `Invalid value of shape: 'cat' (werewolf or werebear expected)`
+  - `Invalid value of leftSkill1: 'smite' (integer expected)`
+  - `Invalid value of holyShield: 'yes' (true or false expected)`
+- An aura on the right button is the active aura of the character for this weapon set. So the button also changes every `withSkills` of this set. Those of `mercenaryStats` change too.
+
+#### Skill of the mercenary
+
+`mercenarySkill` is the identifier of an attack skill of the mercenary. `mercenaryStats.skills` then gives the values of this skill ([rule](../functional/business-rules.md#skills-of-the-mercenary)).
+
+- Absent or empty: the skill of `defaultSkillId`. It is the first one that deals damage, even when its `kind` is `otherWeapon` or `none`. When no skill deals damage, it is the first one.
+- A skill that the mercenary does not have is ignored, without an error.
+- The aura of the mercenary is ignored too. It is always active.
+- A value that is not an integer is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of mercenarySkill: 'Jab' (integer expected)`.
+- The save holds no choice for a mercenary. So there is no equivalent of `savedSkillId`.
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
@@ -717,6 +800,63 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
     "advanced": []
   }
 ]
+```
+
+#### `skillButtons` of `stats`
+
+This field gives the skills of the two buttons and their values ([`RG-PERS-08`](../functional/functional-specification.md#rg-pers-08)). It is an array of two elements, one per weapon set, parallel to `equipped`. Both are null when the save could not be read.
+
+Each element is a `SkillButtons { usable, left, right }`:
+
+- `usable` is the list of the skills that the character can put on a button. Each one has its name, its icon, its level, its place in the skill trees and the buttons that accept it.
+- `left` and `right` are each a `SkillButton { skillId, savedSkillId, shapes, shape, holyShield, values }`.
+  - `skillId` is the skill that the button holds. `savedSkillId` is the one that it holds without a choice of the user. They differ when the user chose another skill.
+  - `shapes` holds the possible shapes of the skill. A client offers the choice when it has two elements. `shape` is the one of the values.
+  - `holyShield` tells whether Holy Shield counts. It is null when the choice makes no sense. A client shows its box when it is not null.
+
+`values` is a `SkillValues`. Its `kind` tells which fields are filled. The others are empty or null:
+
+| `kind` | What the skill is | Fields filled |
+|---|---|---|
+| `hits` | it hits with a weapon, with bare hands, with the shield or with a kick | `hits`, and sometimes `converted` and `ownDamage` |
+| `spell` | a spell, or an aura that deals damage around its bearer, such as Holy Fire | `damage`: one line per type |
+| `damagePerSecond` | a spell whose damage lasts | `perSecond`, and `damage` for what it deals at once |
+| `otherWeapon` | it asks for a weapon that the character does not hold | none |
+| `none` | it deals no damage, or its calculation is not known | none |
+
+- `hits` has one element per weapon that the skill uses. Smite, a kick and bare hands have one element.
+- `attackRating` of a hit is null when the game shows none, as for Smite.
+- `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage. Examples: Multiple Shot, Blade Fury, Echoing Strike. The attack rating can be shown alone.
+- The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 7–19 of physical damage and 28–77 of fire. The game shows 35–96.
+- `converted` is the part of the physical damage that the skill deals as another type. The lines of `hits` are those before this change.
+- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type. Its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
+- Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has no `level`. Its `points` are the points invested in the other skill.
+- The physical damage and the elemental damages have the types of `DamageLine`. A spell or a converted part can also have the type `magic`.
+
+Example: Smite of the reference character Qarom, with the weapon set II. The values come from the golden file `character-Qarom-skills`. The parameters are `auras=&leftSkill2=97&rightSkill2=98&holyShield=true`. The right button holds Might. The example leaves out some sources.
+
+```json
+"left": {
+  "skillId": 97, "savedSkillId": 0, "shapes": [], "shape": null, "holyShield": true,
+  "values": {
+    "kind": "hits",
+    "hits": [
+      {
+        "name": "Spirit", "itemId": "ab4205e8", "attackRating": null,
+        "damage": [
+          {
+            "kind": "physical", "min": 179, "max": 563, "seconds": null,
+            "sources": [
+              { "kind": "skill", "name": "Might", "itemId": null, "pieces": null, "level": 12, "origin": "own", "min": 54, "max": 169 },
+              { "kind": "skill", "name": "Holy Shield", "itemId": null, "pieces": null, "level": 11, "min": 26, "max": 29 }
+            ]
+          }
+        ]
+      }
+    ],
+    "converted": null, "ownDamage": null, "damage": [], "perSecond": null
+  }
+}
 ```
 
 #### `unusableItems` and `equippedSources`
@@ -1670,7 +1810,7 @@ No golden file holds a trophy. The reference saves cannot complete a dated colle
 
 The golden files record 5 exchanges of the global collection, between `collection-dated-delete` and `logs`:
 
-- the collection taken over by the first scan of the reference saves (559 found of 676);
+- the collection taken over by the first scan of the reference saves (560 found of 676);
 - its novelties cleared;
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.

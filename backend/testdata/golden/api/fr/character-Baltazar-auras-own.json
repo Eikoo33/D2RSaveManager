@@ -2925,59 +2925,712 @@
                 }
               ]
             },
-            "damage": [
+            "damage": null,
+            "advanced": []
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
               {
-                "kind": "physical",
-                "min": 4,
-                "max": 9,
-                "seconds": null,
-                "sources": [
-                  {
-                    "kind": "base",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 2
-                  },
-                  {
-                    "kind": "skill",
-                    "name": "Concentration",
-                    "itemId": null,
-                    "pieces": null,
-                    "level": 20,
-                    "origin": "own",
-                    "min": 3,
-                    "max": 6
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 0,
-                    "max": 1
-                  }
-                ]
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
               },
               {
-                "kind": "cold",
-                "min": 2,
-                "max": 4,
-                "seconds": null,
-                "sources": [
-                  {
-                    "kind": "item",
-                    "name": "Charme mineur arctique de subsistance",
-                    "itemId": "1d1a0897",
-                    "pieces": null,
-                    "min": 2,
-                    "max": 4
-                  }
-                ]
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prière",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Défiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 108,
+                "name": "Tir béni",
+                "icon": "blessedaim",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Purification",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigueur",
+                "icon": "vigor",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "element": null,
+                "base": 10,
+                "level": 15,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
               }
             ],
-            "advanced": []
+            "left": {
+              "skillId": 112,
+              "savedSkillId": 112,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "magic",
+                    "min": 4658,
+                    "max": 4730,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Marteau béni",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 25,
+                        "min": 259,
+                        "max": 263
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Tir béni",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 725,
+                        "max": 736
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Vigueur",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 725,
+                        "max": 736
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Concentration",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 20,
+                        "origin": "own",
+                        "min": 2948,
+                        "max": 2994
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 1,
+                        "max": 1
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 113,
+              "savedSkillId": 113,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prière",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Défiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 108,
+                "name": "Tir béni",
+                "icon": "blessedaim",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Purification",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigueur",
+                "icon": "vigor",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "element": null,
+                "base": 10,
+                "level": 15,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1050,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 525
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Tir béni",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 20,
+                          "passiveAuraPoints": 20,
+                          "value": 525
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 2,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur arctique de subsistance",
+                            "itemId": "1d1a0897",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1050,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 525
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Tir béni",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 20,
+                          "passiveAuraPoints": 20,
+                          "value": 525
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 2,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur arctique de subsistance",
+                            "itemId": "1d1a0897",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
           }
         ]
       },
@@ -3596,69 +4249,227 @@
             ],
             "advanced": []
           },
-          {
-            "stamina": null,
-            "resistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
+          null
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Coup",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
             },
-            "maxResistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
-            },
-            "defense": null,
-            "attackRating": null,
-            "damage": [
+            {
+              "id": 114,
+              "name": "Immobilisation sacrée",
+              "icon": "holyfreeze",
+              "element": "cold",
+              "base": 16,
+              "level": 16,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
               {
-                "kind": "physical",
-                "min": 391,
-                "max": 443,
-                "seconds": null,
-                "sources": [
+                "kind": "hits",
+                "hits": [
                   {
-                    "kind": "base",
                     "name": null,
                     "itemId": null,
-                    "pieces": null,
-                    "min": 60,
-                    "max": 68
-                  },
-                  {
-                    "kind": "strength",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 124,
-                    "max": 140
-                  },
-                  {
-                    "kind": "skill",
-                    "name": "Concentration",
-                    "itemId": null,
-                    "pieces": null,
-                    "level": 20,
-                    "origin": "own",
-                    "min": 207,
-                    "max": 234
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 0,
-                    "max": 1
+                    "attackRating": {
+                      "value": 7182,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2332
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4850
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 421,
+                        "max": 478,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 60,
+                            "max": 68
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 124,
+                            "max": 140
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "own",
+                            "min": 207,
+                            "max": 234
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 30,
+                            "max": 34
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
                   }
-                ]
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 7182,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2332
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4850
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 214,
+                        "max": 243,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 60,
+                            "max": 68
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 124,
+                            "max": 140
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 30,
+                            "max": 34
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
               }
-            ],
-            "advanced": []
+            ]
+          },
+          "aura": {
+            "skillId": 114,
+            "values": {
+              "kind": "spell",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [
+                {
+                  "kind": "cold",
+                  "min": 25,
+                  "max": 52,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Immobilisation sacrée",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 16,
+                      "min": 25,
+                      "max": 52
+                    }
+                  ]
+                }
+              ],
+              "perSecond": null
+            }
           }
-        ]
+        }
       },
       "mercenary": {
         "name": "Ilzan",
@@ -5791,66 +6602,6 @@
         ]
       },
       "auras": [
-        {
-          "key": "own:98",
-          "skillId": 98,
-          "name": "Puissance",
-          "origin": "own",
-          "levels": [
-            1,
-            1
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:104",
-          "skillId": 104,
-          "name": "Défiance",
-          "origin": "own",
-          "levels": [
-            1,
-            1
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:108",
-          "skillId": 108,
-          "name": "Tir béni",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:113",
-          "skillId": 113,
-          "name": "Concentration",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:115",
-          "skillId": 115,
-          "name": "Vigueur",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
         {
           "key": "mercenary:114",
           "skillId": 114,

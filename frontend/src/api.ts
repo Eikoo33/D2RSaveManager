@@ -477,7 +477,10 @@ export interface CharacterDetail {
   quests: QuestAct[]
   /** skill trees of the class and skills given by the items: Skills tab of the sheet */
   skills: SkillTrees
-  /** auras that act on the character or on its mercenary, sorted by origin; [] when there is none */
+  /**
+   * auras of the items and of the mercenary that act on the character or on its mercenary, sorted by origin; [] when
+   * there is none. The aura of the character itself is the one of its right button (`CharacterStats.skillButtons`)
+   */
   auras: AuraOption[]
 }
 
@@ -491,10 +494,10 @@ export interface AuraOption {
   skillId: number
   /** name of the skill, in the language of the items */
   name: string
-  origin: AuraOrigin
+  origin: Exclude<AuraOrigin, 'own'>
   /** level with each weapon set of the character (I, II), null for a set without the aura; at least one is known */
   levels: (number | null)[]
-  /** items that give the aura, each one once; [] for `own` and `mercenary` */
+  /** items that give the aura, each one once; [] for `mercenary` */
   sources: AuraSource[]
   /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
   levelSources: AuraSource[]
@@ -738,6 +741,103 @@ export interface CharacterStats {
    * weapons, absent when neither weapon set has them
    */
   twoWeapons?: (WeaponStats[] | null)[]
+  /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
+  skillButtons: (SkillButtons | null)[]
+}
+
+/** skills of the two buttons of a character with a weapon set */
+export interface SkillButtons {
+  /** skills that the character can put on a button; the passive skills are not there */
+  usable: UsableSkill[]
+  left: SkillButton
+  /** when its skill is an aura, it is the active aura of the character itself with this weapon set */
+  right: SkillButton
+}
+
+/** skill that a character can put on a button */
+export interface UsableSkill {
+  /** `*Id` of skills.txt; 0: Attack */
+  id: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  element: SkillElement | null
+  /** points invested in it */
+  base: number
+  /** with the items of the weapon set; null for Attack and the throws, which have none */
+  level: number | null
+  /** null for a skill that is not of the class */
+  cell: TreePlace | null
+  aura: boolean
+  /** buttons that accept it, at least one */
+  buttons: { left: boolean; right: boolean }
+}
+
+/** place of a skill in the skill trees of its class */
+export interface TreePlace {
+  /** 1 to 3: index in `SkillTrees.trees` plus 1 */
+  tree: number
+  /** 1 to 6 */
+  row: number
+  /** 1 to 3 */
+  column: number
+}
+
+/** shape of a Druid */
+export type Shape = 'werewolf' | 'werebear'
+
+/** skill that a button holds, and its values */
+export interface SkillButton {
+  /** among those of `SkillButtons.usable` */
+  skillId: number
+  /** skill that the button holds without a choice of the user */
+  savedSkillId: number
+  /** shapes in which the character can use the skill, the default one first; [] for a skill that asks for none */
+  shapes: Shape[]
+  /** shape of the values; null when `shapes` is empty */
+  shape: Shape | null
+  /** whether the damage of Holy Shield counts; null when the choice makes no sense (not Smite, no Holy Shield) */
+  holyShield: boolean | null
+  values: SkillValues
+}
+
+/** values of a skill, the passive skills and the auras that count included; a field without a value is [] or null */
+export interface SkillValues {
+  /**
+   * hits: with a weapon, bare hands, the shield or a kick; spell; damagePerSecond: a spell whose damage lasts;
+   * otherWeapon: the weapon that it asks for is not held; none: no damage, or a calculation that is not known
+   */
+  kind: 'hits' | 'spell' | 'damagePerSecond' | 'otherWeapon' | 'none'
+  /** hits only: one element per weapon used, the right hand first */
+  hits: SkillHit[]
+  /** hits only: part of the physical damage dealt as another type; `hits` holds the damage before this change */
+  converted: ConvertedPart | null
+  /** hits only: damage of the skill itself, of any type; not added up with `hits` */
+  ownDamage: DamageLine | null
+  /** spell: its damage, one line per type; damagePerSecond: what it also deals at once */
+  damage: DamageLine[]
+  /** damagePerSecond only: average damage per second */
+  perSecond: DamageLine | null
+}
+
+/** values of a skill with a weapon, bare hands, the shield or a kick */
+export interface SkillHit {
+  /** weapon, shield or boots, in the language of the items; null with bare hands, and for a kick without boots */
+  name: string | null
+  /** its `ItemRecord.id` */
+  itemId: string | null
+  /** null when the game shows none (Smite) */
+  attackRating: ValueWithSkills | null
+  /** null when a part of it is not known: the attack rating is then alone */
+  damage: DamageLine[] | null
+}
+
+/** part of the physical damage that a skill deals as another type */
+export interface ConvertedPart {
+  kind: Exclude<DamageKind, 'physical'>
+  /** 1 to 100 */
+  percent: number
 }
 
 /** value with the items, the passive skills and the auras; `sources` add up to `value` */
@@ -803,10 +903,51 @@ export interface MercenaryStats {
   withSkills: (StatsWithSkills | null)[]
   /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
   twoWeapons?: MercenaryWeaponStats[]
+  /** its skills, the values of its attack skill and those of its aura */
+  skills: MercenarySkills
 }
 
-/** damage type, in the order of the screen of the game; the magic damage of the items does not count */
-export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison'
+/** skills of a mercenary, and the values of those that are shown */
+export interface MercenarySkills {
+  /** every skill of its type, those without a value included */
+  usable: MercenarySkill[]
+  attack: MercenaryAttack
+  /** its aura, always active; null for a mercenary without one */
+  aura: MercenaryAuraSkill | null
+}
+
+/** skill of a mercenary; its fields are those of `UsableSkill`, except these */
+export interface MercenarySkill extends Pick<UsableSkill, 'id' | 'name' | 'icon' | 'element'> {
+  /** at the level of the mercenary, without its items: not a number of points */
+  base: number
+  /** with its items */
+  level: number
+  /** its aura: never the skill of `MercenaryAttack` */
+  aura: boolean
+}
+
+/** attack skill of a mercenary; the save holds no choice for it */
+export interface MercenaryAttack {
+  /** among those of `MercenarySkills.usable` that are not an aura */
+  skillId: number
+  /** skill without a choice of the user */
+  defaultSkillId: number
+  /** one element per weapon set of the character (I, II), whose auras depend on it */
+  values: SkillValues[]
+}
+
+export interface MercenaryAuraSkill {
+  /** among those of `MercenarySkills.usable` */
+  skillId: number
+  /** what it deals around the mercenary, whether it counts in the statistics or not */
+  values: SkillValues
+}
+
+/**
+ * damage type, in the order of the screen of the game; magic: of a skill of the buttons only, the magic damage of the
+ * items does not count
+ */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
 /** damage of a type: minimum, maximum and their detail by source */
 export type DamageLine = {
@@ -833,20 +974,23 @@ export type DamageSourceKind =
   | 'strength'
   | 'dexterity'
   | 'skill'
+  | 'synergy'
   | 'rounding'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
   kind: DamageSourceKind
   /**
-   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
-   * null otherwise
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill, synergy), in the language of
+   * the items; null otherwise
    */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
   /** skill only: level of the skill with the items */
   level?: number
+  /** synergy only: points invested in the skill, without the items */
+  points?: number
   /** aura only: where it comes from */
   origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
@@ -1624,12 +1768,29 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 const enc = encodeURIComponent
 
-/**
- * character of a sheet, in the address. `auras`: the auras that count (`aurasParameter`), '' for none; absent: every
- * one but the own auras of the character
- */
-const sheetQuery = (folder: string, name: string, auras?: string) =>
-  `folder=${enc(folder)}&name=${enc(name)}${auras === undefined ? '' : `&auras=${enc(auras)}`}`
+/** what the user chooses on the sheet of a character; a field left out: the default choice */
+export interface SheetChoice {
+  /** auras of the items and of the mercenary that count (`aurasParameter`), '' for none; default: all of them */
+  auras?: string
+  /** skill of each button with the weapon set I then II (`UsableSkill.id`, 0: Attack); default: the one of the save */
+  leftSkill1?: number
+  rightSkill1?: number
+  leftSkill2?: number
+  rightSkill2?: number
+  /** shape of a Druid for the skills possible in both; default: the first one of `SkillButton.shapes` */
+  shape?: Shape
+  /** whether Holy Shield counts for Smite; default: no */
+  holyShield?: boolean
+  /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
+  mercenarySkill?: number
+}
+
+/** character of a sheet and what is chosen on it, in the address */
+const sheetQuery = (folder: string, name: string, choice: SheetChoice = {}) =>
+  Object.entries({ folder, name, ...choice })
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${enc(value)}`)
+    .join('&')
 
 /** parameters of `GET /api/collection`: none for the global collection */
 function collectionQuery(choice: CollectionChoice): string {
@@ -1662,9 +1823,9 @@ export const api = {
   backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
   /** characters of a copy; `folder` / `archived` give their place in the copy */
   backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
-  /** sheet of a character of a copy, read-only; `auras` as for `character` */
-  backupCharacter: (day: string, folder: string, name: string, auras?: string) =>
-    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, auras)}`),
+  /** sheet of a character of a copy, read-only; `choice` as for `character` */
+  backupCharacter: (day: string, folder: string, name: string, choice?: SheetChoice) =>
+    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, choice)}`),
   /**
    * restores a character of a copy at its place; the one it replaces is set aside in the `set-aside` folder of the data
    * folder of the application
@@ -1685,9 +1846,9 @@ export const api = {
   deleteFolder: (name: string) => request<FolderInfo[]>('DELETE', `/api/folders/${enc(name)}`),
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
-  /** sheet of a character of the saves; `auras`: the auras that count (`sheetQuery`) */
-  character: (folder: string, name: string, auras?: string) =>
-    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, auras)}`),
+  /** sheet of a character of the saves, with what the user chose on it */
+  character: (folder: string, name: string, choice?: SheetChoice) =>
+    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, choice)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 

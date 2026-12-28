@@ -12,11 +12,166 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 5,
       "entries": [
+        {
+          "key": "unique:82",
+          "items": [
+            {
+              "id": "35f5907b",
+              "item": {
+                "name": "Affres de la douleur",
+                "baseName": "Armure en cuir clouté",
+                "code": "stu",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 75,
+                "levelReq": 16,
+                "strengthReq": 27,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 33,
+                "durability": 17,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "25% de chances suppl. de bloquer",
+                  "+25 à la défense",
+                  "+10 à la Force",
+                  "+10 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 82,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Torse",
+              "x": 3,
+              "y": 0,
+              "contentHash": "b53e5c4342ecc37f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:73cc39c4",
+          "items": [
+            {
+              "id": "73cc39c4",
+              "item": {
+                "name": "Aile de la tempête",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 63,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 en arts martiaux (Assassin uniquement)",
+                  "+25 à la Force",
+                  "+40 aux points de vie",
+                  "Résistance au Froid : +17%",
+                  "Résistance à la Foudre : +24%",
+                  "Résistance au Feu : +17%",
+                  "Résistance au Poison : +17%",
+                  "Niveau 4 Trait sacré (28/30 charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 40
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 17
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 5,
+                    "value": 17
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 6,
+                    "value": 17
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 3,
+              "contentHash": "f4fd8d7f26920074",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "item:39b77677",
           "items": [
@@ -244,114 +399,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#171",
-              "item": {
-                "name": "Améthyste",
-                "baseName": "Améthyste",
-                "code": "gsv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 12,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 99,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "5f54eca13173a950",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#167",
-              "item": {
-                "name": "Améthyste abîmée",
-                "baseName": "Améthyste abîmée",
-                "code": "gcv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 83,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "51226c48578cb83f",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -373,27 +420,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -403,59 +450,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -465,7 +512,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -478,6 +525,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

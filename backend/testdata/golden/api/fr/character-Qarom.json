@@ -5092,6 +5092,1037 @@
             ],
             "advanced": []
           }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "element": null,
+                "base": 3,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 4,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 10,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 100,
+                "name": "Résistance au Feu",
+                "icon": "resistfire",
+                "element": null,
+                "base": 20,
+                "level": 23,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 4,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 102,
+                "name": "Feu sacré",
+                "icon": "holyfire",
+                "element": "fire",
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 106,
+                "name": "Zèle",
+                "icon": "zeal",
+                "element": null,
+                "base": 20,
+                "level": 23,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 4,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 1,
+                "level": 4,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "element": null,
+                "base": 6,
+                "level": 9,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 125,
+                "name": "Salut",
+                "icon": "salvation",
+                "element": null,
+                "base": 20,
+                "level": 23,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 106,
+              "savedSkillId": 106,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 3580,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 590
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bague du chaos",
+                          "itemId": "b08bb3a6",
+                          "pieces": null,
+                          "value": 93
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "1897bff8",
+                          "pieces": null,
+                          "value": 237
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 165
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Zèle",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 2495
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 5,
+                        "max": 23,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur du capitaine de qualité",
+                            "itemId": "e578ae1a",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 1,
+                            "max": 7
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Zèle",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "1897bff8",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 10,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur pourpre de choc",
+                            "itemId": "043070d2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur safran de choc",
+                            "itemId": "b5a1df4d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1085,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 590
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bague du chaos",
+                          "itemId": "b08bb3a6",
+                          "pieces": null,
+                          "value": 93
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "1897bff8",
+                          "pieces": null,
+                          "value": 237
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 165
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 4,
+                        "max": 17,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur du capitaine de qualité",
+                            "itemId": "e578ae1a",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 1,
+                            "max": 7
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "1897bff8",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 10,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur pourpre de choc",
+                            "itemId": "043070d2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur safran de choc",
+                            "itemId": "b5a1df4d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "element": null,
+                "base": 3,
+                "level": 8,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 12,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 100,
+                "name": "Résistance au Feu",
+                "icon": "resistfire",
+                "element": null,
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 102,
+                "name": "Feu sacré",
+                "icon": "holyfire",
+                "element": "fire",
+                "base": 20,
+                "level": 31,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 106,
+                "name": "Zèle",
+                "icon": "zeal",
+                "element": null,
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "element": null,
+                "base": 6,
+                "level": 11,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 125,
+                "name": "Salut",
+                "icon": "salvation",
+                "element": null,
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1085,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 590
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bague du chaos",
+                          "itemId": "b08bb3a6",
+                          "pieces": null,
+                          "value": 93
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "1897bff8",
+                          "pieces": null,
+                          "value": 237
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 165
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 4,
+                        "max": 17,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur du capitaine de qualité",
+                            "itemId": "e578ae1a",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 1,
+                            "max": 7
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "1897bff8",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 10,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur pourpre de choc",
+                            "itemId": "043070d2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur safran de choc",
+                            "itemId": "b5a1df4d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1085,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 590
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bague du chaos",
+                          "itemId": "b08bb3a6",
+                          "pieces": null,
+                          "value": 93
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "1897bff8",
+                          "pieces": null,
+                          "value": 237
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 165
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 4,
+                        "max": 17,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur du capitaine de qualité",
+                            "itemId": "e578ae1a",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 1,
+                            "max": 7
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "1897bff8",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 10,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur pourpre de choc",
+                            "itemId": "043070d2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur safran de choc",
+                            "itemId": "b5a1df4d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {
@@ -5773,7 +6804,218 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Coup",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 98,
+              "name": "Puissance",
+              "icon": "might",
+              "element": null,
+              "base": 16,
+              "level": 16,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 6646,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2158
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4488
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 294,
+                        "max": 336,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 56,
+                            "max": 64
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 103,
+                            "max": 118
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 106,
+                            "max": 121
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 28,
+                            "max": 32
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 6646,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2158
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 4488
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 294,
+                        "max": 336,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 56,
+                            "max": 64
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 103,
+                            "max": 118
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 106,
+                            "max": 121
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 28,
+                            "max": 32
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 98,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Alhizir",
@@ -7984,158 +9226,6 @@
         ]
       },
       "auras": [
-        {
-          "key": "own:98",
-          "skillId": 98,
-          "name": "Puissance",
-          "origin": "own",
-          "levels": [
-            10,
-            12
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "73acc8b5",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "2861e61d",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "bc051227",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine d’inertie",
-              "itemId": "f91d9d79",
-              "slot": null
-            },
-            {
-              "name": "Torche des flammes infernales",
-              "itemId": "52967a42",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine de qualité",
-              "itemId": "e578ae1a",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine de force",
-              "itemId": "3a7ef23e",
-              "slot": null
-            },
-            {
-              "name": "Esprit",
-              "itemId": "ab4205e8",
-              "slot": 12
-            }
-          ]
-        },
-        {
-          "key": "own:100",
-          "skillId": 100,
-          "name": "Résistance au Feu",
-          "origin": "own",
-          "levels": [
-            23,
-            25
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Torche des flammes infernales",
-              "itemId": "52967a42",
-              "slot": null
-            },
-            {
-              "name": "Esprit",
-              "itemId": "ab4205e8",
-              "slot": 12
-            }
-          ]
-        },
-        {
-          "key": "own:102",
-          "skillId": 102,
-          "name": "Feu sacré",
-          "origin": "own",
-          "levels": [
-            29,
-            31
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "73acc8b5",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "2861e61d",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine",
-              "itemId": "bc051227",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine d’inertie",
-              "itemId": "f91d9d79",
-              "slot": null
-            },
-            {
-              "name": "Torche des flammes infernales",
-              "itemId": "52967a42",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine de qualité",
-              "itemId": "e578ae1a",
-              "slot": null
-            },
-            {
-              "name": "Charme majeur du capitaine de force",
-              "itemId": "3a7ef23e",
-              "slot": null
-            },
-            {
-              "name": "Esprit",
-              "itemId": "ab4205e8",
-              "slot": 12
-            }
-          ]
-        },
-        {
-          "key": "own:125",
-          "skillId": 125,
-          "name": "Salut",
-          "origin": "own",
-          "levels": [
-            23,
-            25
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Torche des flammes infernales",
-              "itemId": "52967a42",
-              "slot": null
-            },
-            {
-              "name": "Esprit",
-              "itemId": "ab4205e8",
-              "slot": 12
-            }
-          ]
-        },
         {
           "key": "mercenary:98",
           "skillId": 98,

@@ -24,6 +24,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Mercenary card](#mercenary-card)
   - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
   - [Statistics](#statistics)
+  - [Skills of the buttons](#skills-of-the-buttons)
   - [Choice of the auras](#choice-of-the-auras)
   - [Detail of a value](#detail-of-a-value)
   - [Auras of the mercenary](#auras-of-the-mercenary)
@@ -276,7 +277,7 @@ This bar is a line between the tab bar and the body. It takes the whole width of
 |---|---|---|
 | Overview | "Archive to…" or "Move to…" (`MoveMenu`), then the filter: 220 px, 160 px at least | the choice of the weapon set |
 | Character | the level and the experience | the choice of the weapon set |
-| Mercenary | nothing | the choice of the weapon set, when there is an aura to choose |
+| Mercenary | nothing | the choice of the weapon set, when an aura can act on the mercenary |
 | Skills | the help sentence, on two lines when it is too long | the choice of the weapon set |
 
 The other tabs have no bar. The bar is also absent when it has nothing to show.
@@ -377,8 +378,8 @@ Which panels appear:
 - Larger cells (64 px) would be too big: they push the item list out of reach.
 - In the Transfer tab, the cells go from **24 to 34 px** with the width of the owner window. The columns have a width of `cols` cells, and wrap without shrinking.
 - The Overview takes the whole width of the sheet. So its columns reach their 34 px width by themselves.
-- The doll of the Character tab has a set width of 272 px. It only shrinks when the tab is narrower (see "Character tab").
-- The doll of the Mercenary tab forces its ideal width. The width of the screen (`--screen-width`) is the width of the window divided by the zoom of the page. Its `.column` gets this width, capped by its maximum width. So its `max-content` is the 34 px width.
+- The doll of the Character tab and the Skills block under it have a set width of 272 px. They only shrink when the tab is narrower (see "Character tab").
+- On the Mercenary tab, the doll and the Skills block share one column (`.equipment-column`). It is 272 px wide at most and shrinks to 204 px, the width of a doll with cells of 34 px. So the statistics stay beside it as long as this doll fits.
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
@@ -529,7 +530,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 | Block | Width |
 |---|---|
-| the doll | 272 px (cells of 34 px) |
+| the doll, with the Skills block under it | 272 px (cells of 34 px) |
 | Statistics | 340 px |
 | Resistances | 440 px |
 | Advanced statistics | 340 px |
@@ -546,7 +547,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
   | under 628 px, as in a window of 1100 px | one block per row |
 
 - When the rows are higher than the window, the whole sheet scrolls. There is never a horizontal scroll.
-- A mule has no doll.
+- A mule has neither the doll nor the Skills block.
 - The values stay close to their labels, since no block passes its width.
 
 **Framed statistics**. Each statistics column of the Character and Mercenary tabs is a thin box (`.panel`, see "Frames of the character sheet").
@@ -558,7 +559,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 *(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
 
-- **First row**: the doll, then the main statistics. They wrap. The doll keeps its ideal width (cells of 34 px). It shrinks down to cells of 18 px before the statistics go under it.
+- **First row**: the doll with the Skills block under it, then the main statistics. The Skills block is 272 px wide. It shrinks to 204 px, the width of the doll, before the statistics go under it.
 - **Second row**, 12 px below: Resistances and Advanced statistics side by side.
 
 Widths of the statistics columns of the Mercenary tab, with 16 px between columns:
@@ -577,9 +578,9 @@ They are left-aligned and never stretched. A column only shrinks when the tab it
 |---|---|
 | 796 px or more | Resistances and Advanced statistics side by side (440 + 16 + 340) |
 | under 796 px | Advanced statistics go under Resistances |
-| under 560 px | Statistics go under the doll too (doll of 6 columns, 204 px, + 16 + 340) |
+| under 560 px | Statistics go under the doll and the Skills block too (doll of 6 columns, 204 px, + 16 + 340) |
 
-- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its first row then needs 628 px.
+- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px.
 - The CSS rules of these blocks: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
 
 ### Mercenary card
@@ -714,24 +715,78 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - A resistance at its maximum is gold, even when it is raised or lowered.
 - A damage is never blue nor red for being raised or lowered. It has the colour of one of its elements.
 
+### Skills of the buttons
+
+`SelectedSkills`, on the Character and Mercenary tabs. The block is a thin box (`.panel`), 12 px under the doll. It is 272 px wide, less in a narrow tab. It holds one card per skill. The cards are 10 px apart.
+
+| Wearer | Cards |
+|---|---|
+| a character | "Left", "Right" |
+| a mercenary | "Attack", "Aura" |
+
+The [mockup](../design/selected-skills-mockup/README.md) is its model.
+
+**Card** (`SelectedSkillCard`). A thin box too, with a padding of 7 × 8 px. From top to bottom:
+
+1. the head;
+2. the shape of a Druid or the checkbox of Holy Shield, when the skill has this choice;
+3. the values, 12.5 px, one row per value. The name is at the left, the value at the right;
+4. a sentence in `--muted`, for an aura or for a skill without a value.
+
+**Head of the card.** It holds, in this order:
+
+- the icon, 44 px;
+- the name of the card, in `--muted`;
+- the name of the skill, in semi-bold;
+- the level;
+- a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number;
+- a ▾ at the right. It tells that the head opens a menu.
+
+The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary has no menu. Its head has no ▾ and does not react.
+
+**Values and colours of the card.**
+
+- The level is `--blue` when the items raise it, as in the skill trees.
+- An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics.
+- With two weapons, the name of each weapon is a link. Its rows are set back by 14 px, as in the statistics.
+- The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
+- The card keeps its former values until the new ones are there. So the sheet does not flicker.
+
+**Way back.** A gold link under the cards. It is there only when a skill was changed. For a character, a change in either weapon set counts. The link changes neither the shape nor Holy Shield.
+
+| Wearer | Link |
+|---|---|
+| a character | "Back to the skills of the game" |
+| a mercenary | "Back to the default skill" |
+
+**Menu** (`SkillMenu`). It floats under the head of the card, 330 px wide at most, with the look of a menu. It is never higher than the sheet. Its icons scroll, and its last line stays in view.
+
+- The icons are 40 px, 6 px apart. Their level is in the bottom right corner. It is `--blue` when the items raise it.
+- The skill of the card has a gold outline.
+- The last line names the icon under the pointer or with the focus: "Concentration · lvl 20 · aura". Without one, it names the skill of the card.
+- Attack and the throws have no image. Each has a gold pictogram drawn by the project.
+
+The icons of a character are in groups, in this order:
+
+1. Attack and the throws;
+2. each tree, under its name in `--gold`;
+3. the skills of the items, under the title "Skills from items" in `--gold`.
+
+The icons of a mercenary are in one group without a title.
+
 ### Choice of the auras
 
 `AuraChoice`. A compact block for the box of the main statistics. It is under the tables, on the Character and Mercenary tabs. The user chooses there the auras that count in the values with the skills. When the choice changes, the former values stay until the new ones are there. So the sheet does not flicker.
 
-The block is 10 px under the tables. It has **two parts**, 8 px apart, in this order:
+The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button.
 
-| Part | Its choices | Why |
-|---|---|---|
-| "Active aura of the character" / « Aura active du personnage » | radio buttons, "None" / « Aucune » first | a character has one active aura at a time |
-| "Other auras" / « Autres auras » | checkboxes | these auras act together |
-
-- The parts have no frame, because the block goes inside a box that has one.
-- The title of a part is 11 px, in `--muted`, like the headers of the tables of statistics.
-- A part without an aura is absent. Without any aura, the whole block is absent.
+- The block has no frame, because it goes inside a box that has one.
+- Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
+- Without any of these auras, the block is absent.
 
 **One line per aura**, 12.5 px, like the statistics:
 
-- the radio button or the checkbox, 14 px, gold `accent-color`;
+- the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
 - its level, in `--blue` when an item gives the aura, otherwise in `--muted`;
 - its origin, in `--muted`. It names what gives the aura. The parentheses then give who carries it and the place of the item.
@@ -741,7 +796,7 @@ The parts are separated by " · ", in `--muted`.
 Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
-- A long line wraps under the name, not under the radio button or the checkbox.
+- A long line wraps under the name, not under the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 

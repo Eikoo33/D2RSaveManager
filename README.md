@@ -91,6 +91,10 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/aura-choice.png"><img src="doc/functional/images/user-guide/aura-choice.png" alt="The choice of the auras"></a><br><sub>The choice of the auras</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/selected-skills.png"><img src="doc/functional/images/user-guide/selected-skills.png" alt="The menu of the skills"></a><br><sub>The menu of the skills</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/mercenary-sheet.png"><img src="doc/functional/images/user-guide/mercenary-sheet.png" alt="The mercenary of a character"></a><br><sub>The mercenary of a character</sub></td>
   </tr>
 </table>
 
@@ -283,7 +287,7 @@ The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core
   - the RotW strings, mercenary names, quest titles, area names and the names of monsters, characters and objects included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions.
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables, used as a check only (it has no licence: nothing embedded comes from it).
-- The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`.
+- The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`; `missiles.txt` (the missiles of the skills), in the folder of each kind of game.
 - [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), at commit `85b25c06` (2026-11-14), licence `LICENSE-d2data.txt`:
   - its values (patch 3.4) applied on the tables of Reign of the Warlock, and its `base/` values on `charstats.txt` of the Expansion;
   - three tables converted into `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`:

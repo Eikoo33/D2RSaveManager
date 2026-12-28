@@ -15,7 +15,7 @@
       },
       "state": "started",
       "startedAt": 1796083200000,
-      "found": 559,
+      "found": 560,
       "total": 676,
       "novelties": 0,
       "originLabels": {
@@ -4851,14 +4851,39 @@
                           "uniqueId": 286,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771791720000,
                             "origin": "chronicle",
                             "source": "Andarielle",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "486a92d9",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "33aac017",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     },
@@ -5878,14 +5903,27 @@
                           "uniqueId": 82,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771272840000,
                             "origin": "chronicle",
                             "source": "Membre du conseil",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "35f5907b",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Équipé — Torse",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:83",
@@ -7471,6 +7509,18 @@
                           },
                           "copies": [
                             {
+                              "itemId": "3dd954c2",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            },
+                            {
                               "itemId": "46186a40",
                               "ownerType": "character",
                               "ownerId": "/Qarom",
@@ -7594,6 +7644,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "8371fe33",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "/Lydia#55a15f36",
                               "ownerType": "character",
@@ -7856,6 +7918,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "9fec3209",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "817adb91",
                               "ownerType": "character",
@@ -8217,14 +8291,27 @@
                           "uniqueId": 246,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1794218640000,
                             "origin": "chronicle",
                             "source": "Cache",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "af5ed5fa",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Coffre personnel",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     },
@@ -8251,6 +8338,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "3de589c4",
+                              "ownerType": "character",
+                              "ownerId": "/Anjali",
+                              "ownerName": "Anjali",
+                              "ownerClass": "Assassin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Équipé — Ceinture",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "2410c6f1",
                               "ownerType": "character",
@@ -9087,6 +9186,18 @@
                       },
                       "copies": [
                         {
+                          "itemId": "8a9c82d0",
+                          "ownerType": "character",
+                          "ownerId": "/Anjali",
+                          "ownerName": "Anjali",
+                          "ownerClass": "Assassin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Équipé — Cou",
+                          "socketedIn": null
+                        },
+                        {
                           "itemId": "4be3f206",
                           "ownerType": "character",
                           "ownerId": "/Eikar",
@@ -9311,6 +9422,30 @@
                       },
                       "copies": [
                         {
+                          "itemId": "272c64b5",
+                          "ownerType": "character",
+                          "ownerId": "/Anjali",
+                          "ownerName": "Anjali",
+                          "ownerClass": "Assassin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "stash",
+                          "locationLabel": "Coffre personnel",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "0c4c3ead",
+                          "ownerType": "character",
+                          "ownerId": "/Anjali",
+                          "ownerName": "Anjali",
+                          "ownerClass": "Assassin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "stash",
+                          "locationLabel": "Coffre personnel",
+                          "socketedIn": null
+                        },
+                        {
                           "itemId": "a234c43e",
                           "ownerType": "stash",
                           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -9525,6 +9660,18 @@
                         "novelty": false
                       },
                       "copies": [
+                        {
+                          "itemId": "deca34c4",
+                          "ownerType": "character",
+                          "ownerId": "/Anjali",
+                          "ownerName": "Anjali",
+                          "ownerClass": "Assassin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Équipé — Anneau gauche",
+                          "socketedIn": null
+                        },
                         {
                           "itemId": "3cb77848",
                           "ownerType": "stash",
@@ -9966,6 +10113,18 @@
                         "novelty": false
                       },
                       "copies": [
+                        {
+                          "itemId": "0457875f",
+                          "ownerType": "character",
+                          "ownerId": "/Anjali",
+                          "ownerName": "Anjali",
+                          "ownerClass": "Assassin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventaire",
+                          "socketedIn": null
+                        },
                         {
                           "itemId": "85d734cb",
                           "ownerType": "stash",
@@ -13246,6 +13405,18 @@
                   },
                   "copies": [
                     {
+                      "itemId": "4644ac65",
+                      "ownerType": "character",
+                      "ownerId": "/Anjali",
+                      "ownerName": "Anjali",
+                      "ownerClass": "Assassin",
+                      "folder": "",
+                      "archived": false,
+                      "location": "stash",
+                      "locationLabel": "Coffre personnel",
+                      "socketedIn": null
+                    },
+                    {
                       "itemId": "d8a65f2f",
                       "ownerType": "character",
                       "ownerId": "/Clood",
@@ -13709,6 +13880,18 @@
                     "novelty": false
                   },
                   "copies": [
+                    {
+                      "itemId": "7f60db98",
+                      "ownerType": "character",
+                      "ownerId": "/Anjali",
+                      "ownerName": "Anjali",
+                      "ownerClass": "Assassin",
+                      "folder": "",
+                      "archived": false,
+                      "location": "equipped",
+                      "locationLabel": "Équipé — Pieds",
+                      "socketedIn": null
+                    },
                     {
                       "itemId": "9811c4df",
                       "ownerType": "character",
@@ -14595,6 +14778,18 @@
               },
               "copies": [
                 {
+                  "itemId": "7b1a4c16",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "socketedIn": "Traîtrise"
+                },
+                {
                   "itemId": "64e8cf73",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -14696,6 +14891,30 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "fa83c733",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main droite",
+                  "socketedIn": "Mosaïque"
+                },
+                {
+                  "itemId": "4f2fa067",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main gauche",
+                  "socketedIn": "Mosaïque"
+                },
                 {
                   "itemId": "64e8cf73",
                   "ownerType": "stash",
@@ -14936,6 +15155,18 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "7b1a4c16",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "socketedIn": "Traîtrise"
+                },
                 {
                   "itemId": "1460e9ff",
                   "ownerType": "stash",
@@ -15351,6 +15582,18 @@
               },
               "copies": [
                 {
+                  "itemId": "7b1a4c16",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "socketedIn": "Traîtrise"
+                },
+                {
                   "itemId": "1460e9ff",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -15579,6 +15822,18 @@
               },
               "copies": [
                 {
+                  "itemId": "4644ac65",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "socketedIn": "Visage de Guillaume"
+                },
+                {
                   "itemId": "d1221645",
                   "ownerType": "character",
                   "ownerId": "/Clood",
@@ -15644,6 +15899,30 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "fa83c733",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main droite",
+                  "socketedIn": "Mosaïque"
+                },
+                {
+                  "itemId": "4f2fa067",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main gauche",
+                  "socketedIn": "Mosaïque"
+                },
                 {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#110",
                   "ownerType": "stash",
@@ -15752,6 +16031,30 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "fa83c733",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main droite",
+                  "socketedIn": "Mosaïque"
+                },
+                {
+                  "itemId": "4f2fa067",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main gauche",
+                  "socketedIn": "Mosaïque"
+                },
                 {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#123",
                   "ownerType": "stash",
@@ -16131,7 +16434,7 @@
         {
           "key": "runewords",
           "label": "Mots runiques",
-          "found": 27,
+          "found": 28,
           "total": 99,
           "groups": [],
           "entries": [
@@ -17767,6 +18070,18 @@
               },
               "copies": [
                 {
+                  "itemId": "7b1a4c16",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "socketedIn": null
+                },
+                {
                   "itemId": "1460e9ff",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -18022,9 +18337,39 @@
                 "r25",
                 "r11"
               ],
-              "state": "missing",
-              "find": null,
-              "copies": []
+              "state": "owned",
+              "find": {
+                "foundAt": 1796083200000,
+                "origin": "foundBefore",
+                "source": null,
+                "novelty": false
+              },
+              "copies": [
+                {
+                  "itemId": "fa83c733",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main droite",
+                  "socketedIn": null
+                },
+                {
+                  "itemId": "4f2fa067",
+                  "ownerType": "character",
+                  "ownerId": "/Anjali",
+                  "ownerName": "Anjali",
+                  "ownerClass": "Assassin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Équipé — Main gauche",
+                  "socketedIn": null
+                }
+              ]
             },
             {
               "key": "runeword:metamorphosis",
@@ -18621,7 +18966,7 @@
         },
         {
           "date": "2026-12-01",
-          "found": 559
+          "found": 560
         }
       ]
     }

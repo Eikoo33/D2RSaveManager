@@ -38,7 +38,7 @@ describe('Character tab', () => {
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
     const doll = layoutPart(w, 'equipment')
-    expect(wearer(w, 'character').element.firstElementChild).toBe(doll.element)
+    expect(wearer(w, 'character').element.firstElementChild!.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items, weaponSet: 0 })
     expect(layoutPart(w, 'mercenary')).toBeUndefined()
     expect(rows(w)).toEqual([['doll'], ['Statistics'], ['Resistances', 'Advanced statistics']])

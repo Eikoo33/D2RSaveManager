@@ -234,6 +234,7 @@ mod tests {
     use d2r_app::save_store::{SaveError, SaveStoreError};
     use d2r_app::scan::auras_dto::AuraOption;
     use d2r_app::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use d2r_app::scan::mercenary_skills_dto::MercenarySkills;
     use d2r_app::scan::quests_dto::QuestAct;
     use d2r_app::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
@@ -371,6 +372,7 @@ mod tests {
                 unusable_items: Vec::new(),
                 with_skills: [None, None],
                 two_weapons: None,
+                skills: MercenarySkills::default(),
             }),
             mercenary: Some(MercenaryInfo {
                 name: "Alhizeer".to_owned(),

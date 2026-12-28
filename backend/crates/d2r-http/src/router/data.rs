@@ -10,7 +10,7 @@ use d2r_app::data::data_dto::{DataImportInspection, DataImportResult};
 use serde::Deserialize;
 
 use super::{Failure, app_error};
-use crate::params::{InvalidParameter, ParameterType, Query};
+use crate::params::{ParameterType, Query, one_of};
 use crate::ports::ApiState;
 
 /// Parameters of `POST /api/data/import`.
@@ -46,23 +46,14 @@ pub(super) fn import(
     zip: &[u8],
 ) -> Result<DataImportResult, Failure> {
     let settings = || state.app.settings();
-    let dated = dated_choice(params.dated).map_err(|error| app_error(&error, &settings()))?;
+    let choices = [
+        ("keep", DatedChoice::Keep),
+        ("replace", DatedChoice::Replace),
+    ];
+    let dated = one_of("dated", params.dated, &choices, ParameterType::DatedChoice)
+        .map_err(|error| app_error(&error, &settings()))?;
     let imported = state.app.import_data(zip, dated);
     imported.map_err(|error| app_error(&error, &settings()))
-}
-
-/// The choice that `dated` names, none when absent or empty, or its refusal.
-fn dated_choice(dated: Option<String>) -> Result<Option<DatedChoice>, InvalidParameter> {
-    match dated.as_deref() {
-        None | Some("") => Ok(None),
-        Some("keep") => Ok(Some(DatedChoice::Keep)),
-        Some("replace") => Ok(Some(DatedChoice::Replace)),
-        Some(value) => Err(InvalidParameter {
-            name: "dated",
-            value: value.to_owned(),
-            expected: ParameterType::DatedChoice,
-        }),
-    }
 }
 
 /// `GET /api/data/export`: the zip of the data of the data folder, sent as an attachment

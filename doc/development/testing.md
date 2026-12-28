@@ -231,17 +231,17 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4304, in 167 files | 100% | empty |
-| Rust backend | 3720 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 4407, in 173 files | 100% | empty |
+| Rust backend | 3913 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 619 | 2959 |
-| `component` | 2687 | — |
-| `integration` | 998 | 710 |
-| `golden` | — | 51 |
+| `unit` | 644 | 3122 |
+| `component` | 2749 | — |
+| `integration` | 1014 | 738 |
+| `golden` | — | 53 |
 | `measure` | — | 2 |
 
 These tables give the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -470,6 +470,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | Qarom | 105 | added with the user's approval: Paladin of level 83, points in the auras Might, Holy Fire, Resist Fire and Salvation, an act 2 mercenary with Might |
 | Baltazar | 105 | added with the user's approval: Paladin of level 86, points in the auras Blessed Aim, Concentration, Vigor and Defiance, Harlequin Crest and Magefist worn without the strength they need |
 | Clood | 105 | added with the user's approval: Paladin of level 91, points in 14 auras, Resist Fire, Resist Lightning, Holy Shock and Conviction among them, 9 skill points and 10 stat points not spent |
+| Anjali | 105 | added with the user's approval: Assassin of level 97, points in Dragon Talon and Dragon Tail, two claws with Mosaic, an act 2 mercenary with Holy Freeze |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |
@@ -525,6 +526,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 - `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
+- `src/selectedSkills.fixture.ts` serves the tests of the Skills block: skills, damages, hits, buttons and skills of a mercenary.
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.

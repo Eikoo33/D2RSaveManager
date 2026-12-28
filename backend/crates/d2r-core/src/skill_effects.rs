@@ -7,6 +7,8 @@ use crate::skill_formulas::{DamageByLevel, ElementalDamage, FormulaLevel, SkillN
 
 /// Number of the parameters of a skill (`Param1`, `Param2`…).
 const PARAM_COUNT: usize = 20;
+/// Number of the formulas that the other formulas of a skill can use (`calc1`, `calc2`…).
+const CALC_COUNT: usize = 10;
 /// Number of the passive statistics of a skill (`passivestat1`, `passivestat2`…).
 const PASSIVE_STAT_COUNT: usize = 14;
 /// Number of the statistics of an aura (`aurastat1`, `aurastat2`…).
@@ -16,7 +18,8 @@ const AURA_STAT_COUNT: usize = 6;
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillEffects {
     /// The numbers its formulas use, 0 for an empty cell: its parameters (`Param1` to
-    /// `Param20`), its attack rating and its elemental damage.
+    /// `Param20`), its attack rating, its elemental damage and its numbered formulas (`calc1` to
+    /// `calc10`).
     pub numbers: SkillNumbers,
     /// Whether it is a passive skill (`passive`).
     pub passive: bool,
@@ -38,6 +41,8 @@ pub struct SkillEffects {
     pub aura_filter: u32,
     /// The statistics its aura gives (`aurastat1` to `aurastat6`), in the order of the columns.
     pub aura_stats: Vec<StatFormula>,
+    /// The length of its elemental damage (`ELen`, `ELevLen1` to `ELevLen3`), in frames.
+    pub element_length: DamageByLevel,
 }
 
 /// A statistic that a skill gives, with the formula of its value.
@@ -65,11 +70,14 @@ impl SkillEffects {
                     )
                 }),
                 damage: ElementalDamage {
-                    min: damage(table, row, "EMin"),
-                    max: damage(table, row, "EMax"),
+                    min: damage(table, row, "EMin", "EMinLev"),
+                    max: damage(table, row, "EMax", "EMaxLev"),
                     hit_shift: table.get_number(row, "HitShift"),
                     synergy: formula(table, row, "EDmgSymPerCalc"),
                 },
+                calcs: (1..=CALC_COUNT)
+                    .map(|number| formula(table, row, &format!("calc{number}")))
+                    .collect(),
             },
             passive: table.get(row, "passive") == "1",
             passive_state: table.get(row, "passivestate").to_owned(),
@@ -80,6 +88,8 @@ impl SkillEffects {
             aura_state: table.get(row, "aurastate").to_owned(),
             aura_filter: table.get_number(row, "aurafilter"),
             aura_stats: stats(table, row, "aurastat", "aurastatcalc", AURA_STAT_COUNT),
+            // the third column counts from level 17 on, like the last three of a damage
+            element_length: by_level(table, row, "ELen", "ELevLen", [1, 2, 3, 3, 3]),
         }
     }
 }
@@ -97,18 +107,28 @@ impl StatFormula {
     }
 }
 
-/// The damage of the column `column` and of the columns of its levels, `<column>Lev1` to
-/// `<column>Lev5`.
-fn damage(table: &TxtTable, row: usize, column: &str) -> DamageByLevel {
+/// The damage of the column `first` and of the columns of its levels, `<step>1` to `<step>5`.
+pub(crate) fn damage(table: &TxtTable, row: usize, first: &str, step: &str) -> DamageByLevel {
+    by_level(table, row, first, step, [1, 2, 3, 4, 5])
+}
+
+/// The value of the column `first`, and what each level adds in each bracket of levels: the
+/// column `step` of the numbers `columns`.
+pub(crate) fn by_level(
+    table: &TxtTable,
+    row: usize,
+    first: &str,
+    step: &str,
+    columns: [u8; 5],
+) -> DamageByLevel {
     DamageByLevel {
-        first: table.get_number(row, column),
-        steps: [1, 2, 3, 4, 5]
-            .map(|bracket| table.get_number(row, &format!("{column}Lev{bracket}"))),
+        first: table.get_number(row, first),
+        steps: columns.map(|number| table.get_number(row, &format!("{step}{number}"))),
     }
 }
 
 /// The formula of the column `column`, without the double quotes the table may put around it.
-fn formula(table: &TxtTable, row: usize, column: &str) -> String {
+pub(crate) fn formula(table: &TxtTable, row: usize, column: &str) -> String {
     table.get(row, column).trim_matches('"').to_owned()
 }
 
@@ -129,7 +149,9 @@ mod tests {
     use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
-    use super::{AURA_STAT_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula};
+    use super::{
+        AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
+    };
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
     use crate::skill_formulas::{
@@ -195,6 +217,19 @@ mod tests {
                 "skill('Blessed Aim'.blvl) * par8"
             )]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_length_of_the_elemental_damage_of_a_skill_is_read() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            // the third length of the table counts from level 17 on
+            let length = DamageByLevel {
+                first: 100,
+                steps: [0, 25, 50, 50, 50],
+            };
+            assert_eq!(effects(kind, "Shiver Armor").element_length, length);
+        }
     }
 
     #[tag(unit)]
@@ -420,12 +455,16 @@ mod tests {
                 columns(table).iter().copied().filter(is_numbered).count()
             };
             assert_eq!(count("Param"), PARAM_COUNT);
+            assert_eq!(count("calc"), CALC_COUNT);
             assert_eq!(count("passivestat"), PASSIVE_STAT_COUNT);
             assert_eq!(count("passivecalc"), PASSIVE_STAT_COUNT);
             assert_eq!(count("aurastat"), AURA_STAT_COUNT);
             assert_eq!(count("aurastatcalc"), AURA_STAT_COUNT);
             assert_eq!(count("EMinLev"), DamageByLevel::default().steps.len());
             assert_eq!(count("EMaxLev"), DamageByLevel::default().steps.len());
+            assert_eq!(count("MinLevDam"), DamageByLevel::default().steps.len());
+            assert_eq!(count("MaxLevDam"), DamageByLevel::default().steps.len());
+            assert_eq!(count("ELevLen"), 3);
         }
     }
 
@@ -535,6 +574,8 @@ mod tests {
                     hit_shift: u32::MAX,
                     synergy: "par1".to_owned(),
                 },
+                // each one uses itself
+                calcs: vec!["clc1+clc2+clc0".to_owned(); CALC_COUNT],
             };
             // each formula, with the numbers of its row
             let formulas: Vec<(&str, SkillNumbers)> = (0..table.size())

@@ -305,7 +305,7 @@ mod tests {
             }),
             "/api/items?scope=active&page=0&size=1000" => json!({ "entryTotal": 1000 }),
             "/api/character?folder=Archive&name=Lydia" => {
-                json!({ "auras": [{ "key": "own:98" }, { "key": "item:122" }] })
+                json!({ "auras": [{ "key": "item:122" }, { "key": "mercenary:98" }] })
             }
             _ => json!({ "target": target }),
         };
@@ -357,7 +357,7 @@ mod tests {
                 "/api/characters?folder=Archive",
                 "/api/character?folder=&name=Eikar",
                 "/api/character?folder=Archive&name=Lydia",
-                "/api/character?folder=Archive&name=Lydia&auras=own%3A98",
+                "/api/character?folder=Archive&name=Lydia&auras=item%3A122",
                 "/api/stashes",
                 "/api/stash?id=%2FShared.d2i",
                 "/api/items?scope=all&page=0&size=1000",

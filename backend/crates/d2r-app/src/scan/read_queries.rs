@@ -9,11 +9,11 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::search::{normalize, sort_text, spell_ligatures};
 
 use crate::save_files::eq_ignore_case;
-use crate::scan::auras_dto::choice_of;
-use crate::scan::character_scan::statistics_with_auras;
+use crate::scan::character_scan::statistics_with;
 use crate::scan::items_dto::ItemRecord;
 use crate::scan::saves_dto::{CharacterDetail, CharacterInfo, StashDetail};
 use crate::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
+use crate::scan::sheet_choice::SheetChoice;
 use crate::scan::snapshot::Snapshot;
 
 /// What a read query did not find.
@@ -56,15 +56,15 @@ pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a C
 /// The character `name` of `folder` (the root if empty), the identifier compared regardless
 /// of case, with its items, its hidden items and the cells they take, and its carry conflicts.
 ///
-/// Its values with the skills count the auras whose keys (`AuraOption::key`) `auras` holds,
-/// separated by commas, or those of the default choice without `auras`. They are computed again
-/// from the character the snapshot keeps: no file is read. A key of no aura of the character is
-/// ignored, and `auras` changes nothing for a save that could not be read.
+/// Its values are those of the auras and of the skills of `choice`. Another choice than the default
+/// one computes them again from the character the snapshot keeps: no file is read. What the
+/// character does not have is ignored, and `choice` changes nothing for a save that could not be
+/// read.
 pub fn character(
     snapshot: &Snapshot,
     folder: &str,
     name: &str,
-    auras: Option<&str>,
+    choice: &SheetChoice,
 ) -> Result<CharacterDetail, NotFound> {
     let id = format!("{folder}/{name}");
     let info = snapshot
@@ -74,18 +74,18 @@ pub fn character(
         .ok_or_else(|| NotFound::Character {
             name: name.to_owned(),
         })?;
-    let options = snapshot.auras.get(&info.id).cloned().unwrap_or_default();
     let read = snapshot.read_characters.get(&info.id);
-    let (stats, mercenary_stats) = match auras.zip(read) {
-        Some((keys, read)) => {
+    let read = read.filter(|_| *choice != SheetChoice::default());
+    let (stats, mercenary_stats) = match read {
+        Some(read) => {
             let character = read.analysis.as_ref();
-            statistics_with_auras(
+            statistics_with(
                 info,
                 character.expect("only the characters that could be read are kept"),
                 &read.bytes,
                 &snapshot.item_keys,
                 snapshot.languages,
-                &choice_of(&options, keys),
+                choice,
             )
         }
         None => (
@@ -120,7 +120,7 @@ pub fn character(
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
         skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
-        auras: options,
+        auras: snapshot.auras.get(&info.id).cloned().unwrap_or_default(),
     })
 }
 
@@ -319,6 +319,7 @@ mod tests {
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::library::ScanSettings;
+    use crate::scan::mercenary_skills_dto::MercenarySkills;
     use crate::scan::parse_cache::SaveCache;
     use crate::scan::quests_dto::QuestAct;
     use crate::scan::saves_dto::{
@@ -327,11 +328,13 @@ mod tests {
     };
     use crate::scan::search_index::IndexedItem;
     use crate::scan::sets_and_uniques_dto::SetOwner;
+    use crate::scan::sheet_choice::SheetChoice;
+    use crate::scan::skill_buttons_dto::{SkillButton, SkillValuesKind};
     use crate::scan::skills_dto::{SkillTree, SkillTrees};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::statistics_dto::{
-        CharacterStats, DetailedValue, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
-        StatValues,
+        CharacterStats, DamageKind, DetailedValue, MercenaryStats, SourceKind, SourceLine,
+        StatBreakdown, StatValues,
     };
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
@@ -451,6 +454,7 @@ mod tests {
             unusable_items: Vec::new(),
             with_skills: [None, None],
             two_weapons: None,
+            skills: MercenarySkills::default(),
         }
     }
 
@@ -689,7 +693,7 @@ mod tests {
     #[test]
     fn a_character_is_found_regardless_of_case_with_its_items_cells_conflicts_and_statistics() {
         let library = library();
-        let azula = character(&library, "", "AZULA", None).expect("found");
+        let azula = character(&library, "", "AZULA", &SheetChoice::default()).expect("found");
         assert_eq!(
             azula,
             CharacterDetail {
@@ -707,7 +711,7 @@ mod tests {
                 auras: vec![aura()],
             }
         );
-        let lydia = character(&library, "mULES", "lydia", None).expect("found");
+        let lydia = character(&library, "mULES", "lydia", &SheetChoice::default()).expect("found");
         assert_eq!(lydia.character.id, "Mules/Lydia");
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
@@ -726,29 +730,28 @@ mod tests {
         assert_eq!(lydia.skills, SkillTrees::default());
         assert_eq!(lydia.auras, []);
         assert_eq!(
-            character(&library, "Old", "Zed", Some(""))
+            character(&library, "Old", "Zed", &auras(""))
                 .expect("found")
                 .items,
             []
         );
     }
 
-    /// Valhara (Fanaticism of her weapon set II) and her mercenary (Might, Concentration of its
-    /// Pride), then Baltazar, a Paladin whose mercenary has Holy Freeze.
-    #[tag(integration)]
-    #[test]
-    fn the_values_with_the_skills_count_the_auras_chosen() {
-        let store = FakeStore::new(&[], &[""])
-            .with_file(
-                "Valhara.d2s",
-                Ok(include_bytes!("../../../../testdata/saves/Valhara.d2s").to_vec()),
-                0,
-            )
-            .with_file(
-                "Baltazar.d2s",
-                Ok(include_bytes!("../../../../testdata/saves/Baltazar.d2s").to_vec()),
-                0,
-            );
+    /// The choice of the auras `keys`.
+    fn auras(keys: &str) -> SheetChoice {
+        SheetChoice {
+            auras: Some(keys.to_owned()),
+            ..SheetChoice::default()
+        }
+    }
+
+    /// The snapshot of the reference saves `files`, read from the content of each one.
+    fn reference_snapshot(files: &[(&str, &[u8])]) -> Snapshot {
+        let store = files
+            .iter()
+            .fold(FakeStore::new(&[], &[""]), |store, (file, content)| {
+                store.with_file(file, Ok(content.to_vec()), 0)
+            });
         let settings = ScanSettings {
             saves_dir: saves(""),
             languages: Languages {
@@ -759,8 +762,29 @@ mod tests {
             game_mode: GameMode::default(),
         };
         let clock = FakeClock::new(0, 0);
-        let snapshot = scan_saves(&store, &clock, &settings, &mut SaveCache::default());
-        let detail = |name, auras| character(&snapshot, "", name, auras).expect("found");
+        scan_saves(&store, &clock, &settings, &mut SaveCache::default())
+    }
+
+    /// Valhara (Fanaticism of her weapon set II) and her mercenary (Might, Concentration of its
+    /// Pride), then Baltazar, a Paladin whose mercenary has Holy Freeze. His right button holds
+    /// Concentration with his weapon set I, and Attack with the other one.
+    #[tag(integration)]
+    #[test]
+    fn the_values_with_the_skills_count_the_auras_chosen() {
+        let snapshot = reference_snapshot(&[
+            (
+                "Valhara.d2s",
+                include_bytes!("../../../../testdata/saves/Valhara.d2s"),
+            ),
+            (
+                "Baltazar.d2s",
+                include_bytes!("../../../../testdata/saves/Baltazar.d2s"),
+            ),
+        ]);
+        let detail = |name, keys: Option<&str>| {
+            let choice = keys.map(auras).unwrap_or_default();
+            character(&snapshot, "", name, &choice).expect("found")
+        };
         // the physical damage with the weapon set `set`, of the character then of its mercenary
         let physical = |detail: &CharacterDetail, set: usize| {
             let mercenary = detail.mercenary_stats.as_ref().expect("a known mercenary");
@@ -793,6 +817,7 @@ mod tests {
             CharacterDetail {
                 stats: CharacterStats {
                     with_skills: default.stats.with_skills.clone(),
+                    skill_buttons: default.stats.skill_buttons.clone(),
                     ..chosen.stats
                 },
                 mercenary_stats: default.mercenary_stats.clone(),
@@ -805,10 +830,110 @@ mod tests {
         let mercenary = none.mercenary_stats.expect("a known mercenary");
         assert_eq!(mercenary.with_skills, [None, None]);
         assert_eq!(none.auras, default.auras);
-        // Concentration 20 of Baltazar: 1–2 × 470 %, the damage of an ally for its mercenary
-        assert_eq!(physical(&detail("Baltazar", None), 0)[0], None);
-        let concentration = detail("Baltazar", Some("own:113"));
-        assert_eq!(physical(&concentration, 0)[0], Some((4, 9)));
+        // Concentration 20 of Baltazar: 1–2 × 470 %. The keys do not hold his own aura: the one that
+        // an older page still sends is ignored
+        for keys in [None, Some(""), Some("own:98")] {
+            let baltazar = detail("Baltazar", keys);
+            let own = [0, 1].map(|set| physical(&baltazar, set)[0]);
+            assert_eq!(own, [Some((4, 9)), None], "{keys:?}");
+        }
+    }
+
+    /// Qarom: his buttons hold other skills than Smite, that he has with his weapon set II only.
+    #[tag(integration)]
+    #[test]
+    fn the_buttons_hold_the_skills_chosen_with_their_values() {
+        const MIGHT: i32 = 98;
+        const SMITE: i32 = 97;
+        let snapshot = reference_snapshot(&[
+            (
+                "Qarom.d2s",
+                include_bytes!("../../../../testdata/saves/Qarom.d2s"),
+            ),
+            (
+                "Baltazar.d2s",
+                include_bytes!("../../../../testdata/saves/Baltazar.d2s"),
+            ),
+        ]);
+        let buttons = |name, choice: &SheetChoice| {
+            let detail = character(&snapshot, "", name, choice).expect("found");
+            detail.stats.skill_buttons.map(|set| set.expect("readable"))
+        };
+        let of_the_save = buttons("Qarom", &SheetChoice::default());
+        // without the Might of his mercenary
+        let mut choice = auras("");
+        choice.buttons[0].left = Some(SMITE);
+        choice.buttons[1].left = Some(SMITE);
+        choice.buttons[1].right = Some(MIGHT);
+        let smite = |holy_shield| {
+            let mut choice = choice.clone();
+            choice.skills.holy_shield = holy_shield;
+            buttons("Qarom", &choice)
+        };
+        let damage = |button: &SkillButton| {
+            let damages = button.values.hits[0].damage.as_ref().expect("known");
+            (damages[0].min, damages[0].max)
+        };
+        let [first, second] = smite(false);
+        assert_eq!(first.left.values.kind, SkillValuesKind::OtherWeapon);
+        assert_eq!(
+            (second.left.skill_id, second.right.skill_id),
+            (SMITE, MIGHT)
+        );
+        assert_eq!(second.left.saved_skill_id, of_the_save[1].left.skill_id);
+        assert_eq!(second.left.holy_shield, Some(false));
+        // the damage of the other tests, raised by Might at level 12: 84 × (349 + 150) %
+        assert_eq!(damage(&second.left), (49, 419));
+        let [_, active] = smite(true);
+        assert_eq!(active.left.holy_shield, Some(true));
+        assert_eq!(damage(&active.left), (179, 563));
+
+        // what he does not have is ignored
+        choice = SheetChoice::default();
+        choice.buttons[0].left = Some(MIGHT);
+        choice.buttons[1].right = Some(-1);
+        assert_eq!(buttons("Qarom", &choice), of_the_save);
+
+        // the hammer of Baltazar without the Concentration of his other button
+        let hammer = |choice| buttons("Baltazar", &choice)[0].left.values.damage[0].max;
+        let mut attack = SheetChoice::default();
+        attack.buttons[0].right = Some(0);
+        assert_eq!(hammer(SheetChoice::default()), 4730);
+        assert_eq!(hammer(attack.clone()), 1735);
+
+        // without any aura, the values of the sheet have no change of the damage
+        attack.auras = Some(String::new());
+        let detail = character(&snapshot, "", "Baltazar", &attack).expect("found");
+        let [first, _] = detail.stats.with_skills;
+        assert_eq!(first.and_then(|values| values.damage), None);
+        let mercenary = detail.mercenary_stats.expect("a mercenary");
+        assert_eq!(mercenary.with_skills[0], None);
+    }
+
+    /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the
+    /// fire that the kick adds.
+    #[tag(integration)]
+    #[test]
+    fn dragon_tail_holds_its_kick_and_its_fire_apart() {
+        const DRAGON_TAIL: i32 = 270;
+        let anjali = include_bytes!("../../../../testdata/saves/Anjali.d2s");
+        let snapshot = reference_snapshot(&[("Anjali.d2s", anjali)]);
+        let mut choice = SheetChoice::default();
+        choice.buttons[0].left = Some(DRAGON_TAIL);
+        let detail = character(&snapshot, "", "Anjali", &choice).expect("found");
+        let [first, _] = detail.stats.skill_buttons;
+        let values = first.expect("readable").left.values;
+        assert_eq!(values.kind, SkillValuesKind::Hits);
+        assert_eq!(values.hits.len(), 1);
+        let kick = &values.hits[0];
+        assert_eq!(kick.name.as_deref(), Some("Matrice de Sander"));
+        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2527));
+        let damages = kick.damage.as_deref().expect("known");
+        let shown: Vec<_> = damages.iter().map(|it| (it.kind, it.min, it.max)).collect();
+        assert_eq!(
+            shown,
+            [(DamageKind::Physical, 7, 19), (DamageKind::Fire, 28, 77)]
+        );
     }
 
     #[tag(unit)]
@@ -816,13 +941,13 @@ mod tests {
     fn an_unknown_character_is_not_found_by_its_name() {
         let library = library();
         assert_eq!(
-            character(&library, "Mules", "Azula", None),
+            character(&library, "Mules", "Azula", &SheetChoice::default()),
             Err(NotFound::Character {
                 name: "Azula".to_owned()
             })
         );
         assert_eq!(
-            character(&library, "", "Azul", None),
+            character(&library, "", "Azul", &SheetChoice::default()),
             Err(NotFound::Character {
                 name: "Azul".to_owned()
             })

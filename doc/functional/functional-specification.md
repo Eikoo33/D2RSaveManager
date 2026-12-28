@@ -242,8 +242,8 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Content | Requirement |
     |---|---|---|
     | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
-    | **Character** | its level and its experience, its equipment doll and its statistics | [`EF-PERS-08`](#ef-pers-08) |
-    | **Mercenary** | its card, its doll, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
+    | **Character** | its level and its experience, its equipment doll, the skills of its two buttons and its statistics | [`EF-PERS-08`](#ef-pers-08) |
+    | **Mercenary** | its card, its doll, its skills, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
     | **Quests and Waypoints** | the quests or the waypoints, per difficulty | [`RG-QUE-01`](#rg-que-01) |
     | **Items** | the filter and the list of the items | below |
@@ -424,17 +424,21 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
-    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the words of the choice of the auras | interface language |
+    | in the Skills block: the names of the values, of the shapes and of Holy Shield | item language |
+    | in the Skills block: the title, "Left" and "Right", the levels and the sentences | interface language |
     | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Skills of the two buttons**: a block under the equipment doll ([`RG-PERS-08`](#rg-pers-08)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
     - the values "with its items";
     - the values "with the skills";
     - the damage;
+    - the skills of the two buttons;
     - the advanced statistics.
-  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
+  - **Save that cannot be read**: the tab shows no skills, no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
   - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value with its items or with the skills gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -469,6 +473,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **With the skills**: with its items, its passive skill and the auras that count ([`RG-PERS-03`](#rg-pers-03)). The values have the same places as those of the character. The column, the rows and the lines show only when its passive skill or an aura changes a value.
+  - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
   - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
@@ -503,7 +508,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
-    2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
+    2. a first row: its equipment doll with its skills under it, then a **Statistics** panel, with its defense, its attack rating and its damage;
     3. a second row: **Resistances** and **Advanced statistics** side by side, one under the other on a narrow window.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
@@ -686,7 +691,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Where the aura comes from | Before any choice |
     |---|---|
-    | the character: a skill with at least one point | it does not count |
+    | the character: a skill of level 1 or more, by its points or by its items | it counts with a weapon set when the right skill button of this set holds it ([`RG-PERS-08`](#rg-pers-08)) |
     | an item of the character | it counts |
     | the mercenary, dead or alive | it counts |
     | an item of the mercenary | it counts |
@@ -696,19 +701,12 @@ The interface is a web application, served on the user's machine by the backend,
     - An aura can help only the character, or only its mercenary. Example: the Holy Freeze of a mercenary changes nothing for the character.
     - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
 
-  - **Choice of the auras**: the user chooses the auras that count, under the main statistics of the Character and Mercenary tabs.
-
-    | Part (en / fr) | Choice |
-    |---|---|
-    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura |
-    | "Other auras" / « Autres auras » | each aura is ticked or not |
-
-    - A character has one active aura at a time.
+  - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
+    - A character has one active aura of its own at a time. This list does not show it. It follows the skill buttons.
     - Each line gives the name of the aura, its level and where it comes from. The name in parentheses is the one who carries the aura. For an item, the parentheses also give its place on the equipment.
 
       | Where the aura comes from | Example (en / fr) |
       |---|---|
-      | a skill of the character | "Holy Fire · lvl 29 · skill (Qarom)" / « Feu sacré · niv. 29 · compétence (Qarom) » |
       | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu d'armes II) » |
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
@@ -717,13 +715,13 @@ The interface is a web application, served on the user's machine by the backend,
     - When several items give the same aura, the line names each one with its place.
     - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
-    - The level can be different with each weapon set. The line then gives both: "lvl 29 (weapon set I) · lvl 31 (weapon set II)" / « niv. 29 (jeu d'armes I) · niv. 31 (jeu d'armes II) ».
+    - The level can be different with each weapon set. The line then gives both: "lvl 1 (weapon set I) · lvl 2 (weapon set II)" / « niv. 1 (jeu d'armes I) · niv. 2 (jeu d'armes II) ».
     - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
       - No value shown counts this aura.
       - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.
       - Another item can give the same aura with the set shown. The line then stays normal.
       - The mercenary has a single set. So its own aura and those of its items are never greyed.
-    - A part without an aura is not shown. Without any aura, there is no choice.
+    - Without any aura, there is no choice.
     - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
 
       | Values in town | Auras to untick |
@@ -739,7 +737,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
   - **Left out** (limits of the application, see § 7):
-    - Throwing Mastery. The sheet does not give the values of a thrown weapon.
+    - Throwing Mastery. The statistics do not give the values of a thrown weapon. This mastery counts only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
     - Weapon Block. The sheet does not show the chance to block of a weapon.
     - The lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
@@ -858,7 +856,7 @@ The interface is a web application, served on the user's machine by the backend,
       A rounding line can come after the auras.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
     - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
-  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
@@ -915,6 +913,59 @@ The interface is a web application, served on the user's machine by the backend,
     | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
+
+- <a id="rg-pers-08"></a>**RG-PERS-08** Skills of the two buttons of the character. The application gives the values of the two skills that a character has selected, as the Character screen of the game does.
+  - **Weapon set**: each weapon set has its own left skill and its own right skill.
+  - **By default**: they are the skills of the save. The character may no longer be able to use one of them. Attack then replaces it.
+  - **Choice**: the user can ask for another skill on each button, among those that the button accepts. The application ignores a skill that the character cannot use there.
+  - **Aura**: the aura of the right button is the active aura of the character. It changes every value with the skills of this weapon set. The values of the mercenary change too ([`RG-PERS-03`](#rg-pers-03)).
+  - **Values of a skill**:
+
+    | Skill | What is given |
+    |---|---|
+    | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
+    | Smite | the damage of the shield. The game shows no attack rating |
+    | a kick | its attack rating and its damage. The fire of Dragon Tail is apart from its physical damage |
+    | a skill whose damage is not known | its attack rating when the game shows one, as for Multiple Shot. Otherwise nothing, as for Lightning Bolt |
+    | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |
+    | Leap Attack, Charged Strike, Lightning Strike | the values of the hits, and the own damage of the skill apart |
+    | a spell | its damage, one line per type |
+    | Holy Fire, Holy Freeze, Holy Shock, Sanctuary | the damage of the aura around the character, one line per type |
+    | a spell whose damage lasts | its average damage per second. Some of these spells also deal a damage at once, such as Flame Wave. It is then given too |
+    | a skill without the weapon it needs | no value. The application says that another weapon is needed |
+    | any other skill | no value |
+
+    The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
+
+  - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
+  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the user can choose the shape. Without a choice, it is the werewolf.
+  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
+  - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
+    - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items.
+    - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It shows only when a skill was changed. The shape and Holy Shield do not change.
+    - **Memory**: the browser remembers the choices for each character.
+    - **Mule**: its sheet has no such block.
+    - **Sheet of a backup**: the block is there too, with the same choices.
+  - **Rules**: [Skills of the two buttons](business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](business-rules.md#values-of-a-selected-skill).
+- <a id="rg-pers-09"></a>**RG-PERS-09** Skills of the mercenary. The application gives the values of the skills of a mercenary. The type and the experience of the mercenary must be known.
+  - **List**: all the skills of its type, with their levels. The items that it wears raise these levels.
+  - **Attack skill**: one skill at a time has its values. Without a choice, it is the first one that deals damage. The weapon and the items do not change this default skill. Example: a rogue without a bow shows its first arrow skill. The application then says that this skill needs another weapon. When no skill deals damage, the default skill is the first one of the list.
+  - **Choice**: the user can ask for another skill of the mercenary. The application ignores a skill that the mercenary does not have. The save holds no choice for a mercenary.
+  - **Aura**: it is always active, so there is nothing to choose. The application gives the damage that Holy Freeze deals around the mercenary. The other auras have no damage. The user can [count this aura or not](#rg-pers-03) in the statistics. This choice does not change the damage around the mercenary.
+  - **Values**: they are those of a skill of a character ([`RG-PERS-08`](#rg-pers-08)). They start from the attack rating and from the damage of the mercenary. The auras that act on it count.
+  - **Weapon sets**: the mercenary has one set of weapons. Its values can still differ with the weapon set of the character, because the auras of the character differ.
+  - **Limit**: an item of the mercenary can raise the damage of an element, such as "+x% to Fire Skill Damage". A skill of this element then has no damage. An arrow keeps its attack rating.
+  - **Interface**: the block "Skills" / « Compétences » of the Mercenary tab, under the equipment doll. It looks like the one of the character ([`RG-PERS-08`](#rg-pers-08)). Its values follow the weapon set of the character shown.
+    - **Card "Attack" / « Attaque »**: the attack skill. A click on it opens the attack skills of the mercenary.
+    - **Card "Aura"**: the aura, without a menu. A sentence says that it is always active. A mercenary without an aura has no such card.
+    - **Level**: the level with its items, then the level without them in parentheses.
+    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It does not change the skills of the character.
+    - **Memory**: the browser remembers the choice with those of the character. Another mercenary may not have the chosen skill. The card then shows the default skill.
+    - **Mule**: its sheet has no such block.
+  - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
+  - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:

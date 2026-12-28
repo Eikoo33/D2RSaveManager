@@ -1577,8 +1577,9 @@ Where the tables come from:
 |---|---|
 | most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
 | `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
+| `missiles.txt` of both kinds of game | extracted from a copy of the archives of D2R 3.4.95032 |
 | `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
-| the tables of the Expansion | the game files of D2ItemToolkit `base/` |
+| the other tables of the Expansion | the game files of D2ItemToolkit `base/` |
 | the six tables of the Expansion that D2ItemToolkit does not have | the file of Reign of the Warlock, with the values of d2data `base/` applied |
 
 The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
@@ -2762,6 +2763,8 @@ For the cold and the poison, the rule is deduced from this capture. The applicat
 
 The magic damage of an item (`magicmindam`, `magicmaxdam`) counts only when the skill used deals magic damage. The application shows the damage of a normal attack. So this magic damage is neither in the total nor in the detail. The rule is the same for a mercenary and for a character.
 
+Berserk, Concentrate and Frenzy deal a [magic damage](#part-of-the-physical-damage-turned-into-another-damage). The magic damage of the items may count for them. The application does not add it. This is a limit, to check in the game.
+
 Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
@@ -2891,7 +2894,7 @@ The damages of the character with its active items, for each [weapon set](#weapo
 - The skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
 - The damage with the items counts no aura. The [auras](#auras-that-act-on-a-character) give a second value.
 - The damage with the items counts no mastery. The damage with the skills counts the [mastery of the weapon](#mastery-of-a-weapon).
-- The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
+- The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted here. It counts for the [skills that throw a weapon](#thrown-weapons).
 
 ##### Weapon in hand
 
@@ -3127,7 +3130,7 @@ A mastery is a passive skill (`passive` = 1 in `skills.txt`) that meets two cond
 - it asks for a type of weapon (`passiveitype`);
 - it gives an attack rating (`passive_mastery_melee_th`) or a damage (`passive_mastery_melee_dmg`) to the hits of this weapon.
 
-Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries here.
+Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries of a weapon in the hand. Throwing Mastery counts for the [skills that throw a weapon](#thrown-weapons).
 
 A mastery counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
 
@@ -3185,7 +3188,7 @@ The application does not lower these requirements. So it can say that a Warlock 
 |---|---|---|
 | bare hands | none | no mastery of `skills.txt` is for the bare hands |
 | a weapon the character cannot use | none: the character has the values of its bare hands | the values are checked in the game on [Eikar](#weapon-in-hand). The absence of the mastery is to check |
-| a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
+| a weapon at the moment it is thrown | Throwing Mastery only, and only for a [skill that throws](#thrown-weapons) | deduced from the names of the statistics, to check |
 
 Eikar has no level in a mastery. So his values do not show that a mastery is absent.
 
@@ -3197,9 +3200,11 @@ Eikar has no level in a mastery. So his values do not show that a mastery is abs
 | a throwing axe | Axe Mastery |
 | a javelin | Spear Mastery |
 
-**Throwing Mastery** (`passiveitype` `thro`) does not count. No value of the sheet shows what it gives:
+**Throwing Mastery** (`passiveitype` `thro`) does not count for a weapon in the hand. It gives statistics of its own.
 
-- the attack rating, the damage and the critical chance of a thrown weapon (`passive_mastery_throw_th`, `passive_mastery_throw_dmg`, `passive_mastery_throw_crit`);
+Two of them count for a [skill that throws a weapon](#thrown-weapons): the attack rating (`passive_mastery_throw_th`) and the damage (`passive_mastery_throw_dmg`). No value of the sheet shows the others:
+
+- the critical chance of a thrown weapon (`passive_mastery_throw_crit`);
 - the chance to pierce (`skill_pierce`);
 - two statistics about the number of weapons left (`passive_mastery_noconsume`, `passive_mastery_replenish_oncrit`).
 
@@ -3349,7 +3354,7 @@ Why the number is counted from 0:
 
 - it follows d2s-rs, where the number 0 is valid;
 - it is the only reading that reaches the last name of a list;
-- the reference saves (act 2, numbers 1, 9, 14, 16, 17 and 18) cannot tell it apart from counting from 1;
+- the reference saves (act 2, numbers 1, 9, 14, 16, 17, 18 and 19) cannot tell it apart from counting from 1;
 - checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
 
 #### Kind
@@ -4212,6 +4217,8 @@ Source: `skills.txt`. Each kind of game has its own table. The kinds are the Exp
 | `EMax`, `EMaxLev1` to `EMaxLev5` | the maximum elemental damage, in the same way |
 | `HitShift` | the unit of the damage. 8 stands for whole points, 7 for half points |
 | `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage. It is the synergy of the skill |
+| `MinDam`…, `MaxDam`…, `DmgSymPerCalc`, `ELen`…, `SrcDam` | the physical damage, the length of the elemental damage and the share of the weapon ([columns of a spell](#columns-of-the-damage-of-a-spell)) |
+| `calc1` to `calc10` | numbered formulas. The other formulas of the skill can use them |
 
 - The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
 - Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
@@ -4237,14 +4244,21 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
 | `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+| `skill('Name'.par8)` | a parameter of the skill named. Example: `skill('Abyss'.par8)` | the formulas of `skills.txt` and `missiles.txt` |
+| `miss('name'.par1)` | a parameter of the missile named (`Param1` to `Param5` of `missiles.txt`). Example: `miss('abysscenter'.par1)` of Abyss | `misscalc.txt` of the game, which describes each symbol of a missile |
 | `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
 | `enms`, `exms` | the minimum and the maximum [elemental damage of the skill](#elemental-damage-of-a-skill), in 256ths of a point | `skills.txt`. The calculation is deduced from the game, to check |
 | `edmn` | the minimum elemental damage of the skill, in whole points: `enms` / 256 | `skills.txt`. The calculation is deduced from the game, to check |
+| `a < b`, `a > b` | 1 when the comparison is true, else 0. It comes after the additions | the formulas of `skills.txt` and `skilldesc.txt`. The value is deduced from the game, to check |
+| `a ? b : c` | `b` when `a` is not 0, else `c`. Example: `(lvl < 5) ? 0 : ((lvl-4) * par4)` of Zeal | the formulas of `skills.txt` and `skilldesc.txt`. The meaning is deduced from the game, to check |
+| `clc1` to `clc9`, `clc0` | the value of the formula `calc1` to `calc9`, or `calc10` for `clc0` | `skillcalc.txt` of the game, which describes each symbol |
 
 Two texts of `skills.txt` agree with these readings:
 
 - for `lnXY`, the descriptions of the parameters: a value at level 1, then a value per level;
 - for `dmXY`, the formula `calc2` of Berserk. It writes the same percentage and the same divisions in full.
+
+**A parenthesis left open.** The formula of the synergy of Fire Wall misses its last parenthesis: `(skill('Warmth'.blvl)*par8+skill('Inferno'.blvl)*par7`. The end of a formula closes what is left open. This is deduced, to check: the description of Fire Wall shows both synergies.
 
 The two digits after `ln` or `dm` name two parameters that follow each other:
 
@@ -4267,6 +4281,32 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 | Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
 
 **The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The dropped remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76. It gives 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
+
+#### What the character screen shows for a skill
+
+The character screen of the game shows the attack rating and the damage of the selected skill. `skilldesc.txt` tells how.
+
+| Column of `skilldesc.txt` | What it holds |
+|---|---|
+| `descatt` | the number of the calculation of the attack rating. It is empty when the screen shows none |
+| `descdam` | the number of the calculation of the damage. It is empty when the screen shows none |
+| `ddam calc1`, `ddam calc2` | two formulas that the calculation of the damage uses. They have the [symbols](#symbols-of-a-formula) of the other formulas |
+| `descmissile1` | the missile whose [damage per second](#spell-that-leaves-a-missile) counts, for four skills of the Warlock |
+| `desccalca1` to `desccalca6` | the formulas of the description. `m1nm` in one of them tells that the damage of this missile has the percent of its element |
+
+- The meaning of these columns is deduced from their names and their values. A [third-party guide](#values-of-a-selected-skill) describes them too. It is to check in the game.
+- The application uses these columns for the [values of a selected skill](#values-of-a-selected-skill). It does not calculate every number.
+- One formula reads a missile: `miss('abysscenter'.par1)` of Abyss. It serves the [damage per second](#spell-that-leaves-a-missile) of this skill.
+
+Examples of `ddam calc1`, from the tables:
+
+| Skill | Level | Points in other skills | Calculation | Value |
+|---|---|---|---|---|
+| Berserk | 20 | 20 in Howl, 5 in Battle Orders | 150 + 19 × 15 + 25 × 10 | 685 |
+| Zeal | 4 | none | 0 up to level 4 | 0 |
+| Zeal | 20 | 20 in Sacrifice | 16 × 6 + 20 × 12 | 336 |
+| Strafe | 20 | 20 in Guided Arrow, 10 in Multiple Shot | 5 + 19 × 5 + 20 × 10 + 10 × 5 | 350 |
+| Jab | 20 | none | −15 + 19 × 3 | 42 |
 
 #### Elemental damage of a skill
 
@@ -4304,7 +4344,7 @@ Two points are to check in the game.
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.
 
-So the two symbols may differ by this percent.
+So the two symbols may differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
 
 #### Examples
 
@@ -4350,18 +4390,19 @@ Qarom has Holy Fire at level 29 with his weapon set I. He has 20 points in Resis
 - 127 and 159 are the damages of the table at level 29.
 - 720 % is 100 % plus the synergy: 20 × 21 + 20 × 10 = 620 %.
 - The synergy counts the points invested alone. The levels from the items do not count for it.
-- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. The sheet does not show this damage.
+- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. This damage is the one of the [selected aura](#damage-of-an-aura-around-its-bearer).
 
 #### Formulas left out
 
 A formula has no value in these cases:
 
 - it has a symbol other than those above;
-- its parentheses do not match;
+- it closes a parenthesis that it does not open;
 - it divides by zero;
 - it asks for the level of a skill that does not exist;
 - it uses the elemental damage, and the synergy of the skill asks for the level of a skill that does not exist;
-- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie.
+- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie;
+- it uses a numbered formula (`clc1`) that is empty, or that uses itself.
 
 The passive skills of the classes have no such formula. The auras have three. This count includes the auras of the Paladin and those of no class. The three formulas are the same in both kinds of game:
 
@@ -4371,6 +4412,1087 @@ The passive skills of the classes have no such formula. The auras have three. Th
 | Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
 
 For Prayer, `edns` is the life that each pulse of the aura gives back ([unit of `edns`](#elemental-damage-of-a-skill)). This meaning is deduced from the game, to check. This life is not a number of the character sheet. So the application does not calculate `edns`.
+
+### Damage of a missile
+
+A skill can launch a missile, or leave one on the ground. The fire that Meteor leaves on the ground is a missile. `missiles.txt` gives the damage of each missile. Each kind of game has its own table, with the same columns.
+
+The description of a skill names up to three missiles: the columns `descmissile1` to `descmissile3` of `skilldesc.txt`. Upper and lower case do not matter in the name of a missile.
+
+#### Columns of a missile
+
+Source: `missiles.txt`.
+
+| Columns | What they hold |
+|---|---|
+| `Missile` | the name of the missile |
+| `MinDamage`, `MinLevDam1` to `MinLevDam5` | the minimum physical damage: at level 1, then what each level adds |
+| `MaxDamage`, `MaxLevDam1` to `MaxLevDam5` | the maximum physical damage, in the same way |
+| `EType` | the element: `fire`, `cold`, `ltng` (lightning), `pois` (poison), `mag` (magic). `frze` (freeze) and `burn` also exist |
+| `EMin`, `MinELev1` to `MinELev5` | the minimum elemental damage: at level 1, then what each level adds |
+| `EMax`, `MaxELev1` to `MaxELev5` | the maximum elemental damage, in the same way |
+| `HitShift` | the unit of both damages |
+| `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage |
+| `ELen`, `ELevLen1` to `ELevLen3` | the length of the elemental damage: at level 1, then what each level adds |
+| `Range` | the range of the missile, as a formula. Example: `7 +  (lvl *  2)` of `firewallmaker` |
+| `SrcDamage` | the share of the damage of the weapon that the missile adds. 128 stands for the whole damage. This unit is deduced from the game, to check |
+| `Skill` | the skill that gives the damage of the missile |
+| `Param1` to `Param5` | the parameters of the missile |
+
+- `DmgSymPerCalc` is the synergy of the physical damage. This meaning is deduced from its name. The column is empty for every missile. The application does not read it.
+- `EDmgSymPerCalc` can use a parameter of the skill: `skill('Abyss'.par8)`. Some formulas of `Range` and of the radius use more than the [symbols of a formula](#symbols-of-a-formula), such as `>=`. The application does not calculate them.
+- The parameters `par1` to `par5` of a `Range` are those of the missile. The game's table `misscalc.txt` says so.
+- Four missiles have a `SrcDamage` of −1. Its meaning is unknown.
+
+#### Damage of a missile at a level
+
+The damage follows the rule of the [elemental damage of a skill](#elemental-damage-of-a-skill). The physical damage follows it too.
+
+1. Take the damage of the table at the level of the missile. The brackets of levels are the same: 2 to 8, 9 to 16, 17 to 22, 23 to 28, 29 and above.
+2. Multiply it by 2 to the power of `HitShift`. The result is in 256ths of a point.
+3. Divide it by 256 to get whole points. The division drops its remainder.
+
+This rule is deduced from the rule of the skills, to check in the game.
+
+- An empty `HitShift` counts as 0. The table would then hold 256ths of a point. This is a hypothesis, to check. `andarielspray` agrees with it: its physical damage is 1792 to 2560, which is 7 to 10 points.
+- The [synergy](#elemental-damage-of-a-skill) applies between the steps 2 and 3. The values below do not count it.
+- A missile without a damage in the table gives 0.
+
+Examples, computed from the table without a synergy:
+
+| Missile | Skill | Unit | Level 1 | Level 16 | Level 28 |
+|---|---|---|---|---|---|
+| `abysscenter`, Reign of the Warlock | Abyss | `HitShift` 8, whole points | 20–40 | 89–132 | 215–300 |
+| `meteorfire`, both kinds of game | Meteor | 256ths of a point, `HitShift` 3 | 120–200 | 664–744 | 1240–1320 |
+| `meteorfire`, both kinds of game | Meteor | whole points | 0–0 | 2–2 | 4–5 |
+
+#### Length of the elemental damage of a missile
+
+The table gives three amounts per level:
+
+| Column | Levels that add this amount |
+|---|---|
+| `ELevLen1` | 2 to 8 |
+| `ELevLen2` | 9 to 16 |
+| `ELevLen3` | 17 and above |
+
+No column gives these levels. They are deduced from the brackets of the damage, to check in the game. The unit is the frame, 25 per second. This is deduced from the game, to check too.
+
+Example: `royalstrikechaosice` has the lengths 100, then 10, 15 and 20 per level. It lasts 170 at level 8, 290 at level 16 and 310 at level 17.
+
+#### A missile that takes its damage from a skill
+
+The column `Skill` names a skill for some missiles. The damage then comes from that skill, not from the missile. This is deduced from the table, to check: most of these missiles have no damage of their own. Example: `fireball` names Fire Ball and has no damage.
+
+A few missiles have both a skill and a damage of their own. Example: `abyssexplode` names Abyss and has 10 to 15 at level 1. Which one the game uses is to check.
+
+### Skills of the two buttons
+
+The game has two skill buttons, the left one and the right one. Each weapon set has its own two skills. The save holds these four skills. They are the skills selected by default. The user can ask for another skill on a button.
+
+#### Skills that a character can use
+
+These skills can go on a button with a weapon set:
+
+| Skill | Condition | Level |
+|---|---|---|
+| Attack | none. Every character has it | none |
+| Throw | a weapon to throw in the right hand, or as the only weapon | none |
+| Left Hand Throw | a weapon to throw in the left hand | none |
+| a skill of the class | its [level with the items](#level-of-a-skill-of-the-class) is 1 or more | points and level with the items |
+| a [skill from an item](#skills-from-items-outside-the-class) | its level is 1 or more | level with the items, no point |
+
+- **Order.** The list follows the order of this table. The skills of the class keep the order of the save. The skills from items are sorted by identifier.
+- **Passive skills.** They are not in the list. No button accepts them.
+- **Item auras.** The [aura of an item](#item-auras) is not in the list. It acts without a button.
+- **Skill that needs another weapon.** It stays in the list. It then [cannot be used](#weapon-of-a-selected-skill). Example: Strafe without a bow. The game keeps such a skill on its button. This is to check.
+- **Left out.** The skills with charges, Unsummon, and the scrolls and tomes are not in the list. This is a choice of the application.
+- **Skill of no class.** A skill that an item gives can belong to no class. It is in the list too. Example: the town portal that an item gives as a skill (`Townportal O Skill`), on the right button only.
+
+The conditions of Throw and of Left Hand Throw are deduced from the [weapon that they ask for](#weapon-of-a-selected-skill). They are to check in the game.
+
+#### Buttons that accept a skill
+
+Two columns of `skills.txt` tell which buttons accept a skill. `leftskill` is 1 when the left button accepts it. `rightskill` is 1 when the right button accepts it. The meaning is deduced from the names and the values of the columns. It is to check in the game.
+
+| Skills | Left button | Right button |
+|---|---|---|
+| Attack, Throw, Left Hand Throw, most attacks and missiles. Examples: Zeal, Blessed Hammer, Fire Ball | yes | yes |
+| auras, curses, war cries, most summons, some spells. Examples: Concentration, Teleport, Holy Shield | no | yes |
+| passive skills | no | no |
+
+- The two kinds of game give the same buttons to the same skills.
+- Every active skill of a class goes on the right button.
+- An aura never goes on the left button. So a character has at most one aura on its buttons with a weapon set.
+
+#### Skill that a button holds
+
+The application chooses the skill of each button by itself, for each weapon set:
+
+```mermaid
+flowchart TD
+    A["A button of a weapon set"] --> B{"Did the user ask for a skill?"}
+    B -->|yes| C{"Can the character use it<br/>on this button?"}
+    C -->|yes| D["The skill asked"]
+    C -->|no| E{"Can the character use the skill<br/>of the save on this button?"}
+    B -->|no| E
+    E -->|yes| F["The skill of the save"]
+    E -->|no| G["Attack"]
+```
+
+- An unknown skill counts as a skill that the character cannot use.
+- The save can hold a skill that the character does not have any more. Example: the Teleport of an item that it has put away. The button then holds Attack.
+- An aura asked for on the left button is refused. The button keeps the skill of the save.
+- These rules are a choice of the application.
+
+#### Aura of the buttons
+
+The aura that the right button holds is the active aura of the character itself. It acts with this weapon set only. It changes every value with the skills of this weapon set:
+
+- the statistics;
+- the values of each weapon;
+- the values of a selected skill;
+- the values of the mercenary.
+
+The other auras do not depend on the buttons. The user [switches them on and off](#auras-counted-by-default).
+
+An aura without an invested point can go on the button too, when an item gives it. It then [counts like any other](#where-the-auras-come-from), at the level that the items give. Example: a scepter gives Concentration to a Paladin who has no point in it. What the game does is to check.
+
+#### Examples of the buttons
+
+| Character | Weapon set I: left, right | Weapon set II: left, right | Active aura |
+|---|---|---|---|
+| Baltazar | Blessed Hammer, Concentration | Attack, Attack | Concentration with the weapon set I only |
+| Clood | Fist of the Heavens, Holy Shield | the same | none |
+| Picsou | Berserk, Battle Command | the same | none |
+| Ilda | Chain Lightning, Telekinesis | the same | none |
+
+Baltazar has two values of Blessed Hammer: 4658–4730 with the weapon set I, and 1709–1735 with the weapon set II. They are to check in the game.
+
+### Values of a selected skill
+
+The application calculates what the character screen shows for a selected skill. There are three families of skills:
+
+- **A skill that hits with a weapon.** It has an attack rating and a damage. They start from the values with the skills. These values count the items, the passive skills, the mastery of the weapon and the active auras. The selected skill adds its own percents, then its own damage.
+- **A skill that hits with the shield or with a kick.** The shield or the boots take the place of the weapon. The rules are in [Smite and the kicks](#smite-and-the-kicks).
+- **A spell.** It has a damage only. It takes nothing from the weapon.
+
+```mermaid
+flowchart TD
+    A["Selected skill"] --> B{"Calculation of descdam known?"}
+    B -->|no| N["No value"]
+    B -->|yes| H{"Does it ask for a shape<br/>that the character does not have?"}
+    H -->|yes| N
+    H -->|no| K{"Calculation 10, 15 or 16?"}
+    K -->|yes| M["Smite or a kick:<br/>see its own diagram"]
+    K -->|no| L{"Calculation 8, 9 or 27?"}
+    L -->|yes| P["Spell that lasts:<br/>its damage per second"]
+    L -->|no| C{"Calculation 5, 6, 12, 23 or 25,<br/>SrcDam and descatt empty?"}
+    C -->|yes| Q{"Does the spell ask for<br/>a weapon it does not have?"}
+    Q -->|yes| U
+    Q -->|no| V{"Do the tables give<br/>its own damage?"}
+    V -->|"no: Thorns, Enhanced Entropy"| N
+    V -->|yes| S["Spell: its own damage alone"]
+    C -->|no| W{"Weapon of an accepted type?"}
+    W -->|no| U["The skill cannot be used"]
+    W -->|yes| E{"Is descatt filled?"}
+    E -->|yes| R["Attack rating"]
+    E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury"| O["No attack rating"]
+    R --> D{"Is every part of the damage known?"}
+    O --> D
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone"]
+    D -->|no| X["No damage. The attack rating<br/>stays when there is one"]
+```
+
+**A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
+
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+
+| `descdam` | Calculation of the damage | Skills |
+|---|---|---|
+| 1 | the damage of the weapon, with the percent of `ddam calc1` | Attack, Whirlwind, Maul |
+| 3 | the damage of the thrown weapon | Throw |
+| 4 | the damage of the weapon thrown with the left hand | Left Hand Throw |
+| 5 | the damage of the weapon, then the physical and the elemental damage of the skill. A [spell](#damage-of-a-selected-spell) takes nothing from the weapon | most spells, Magic Arrow, Fire Arrow, Cold Arrow, Ice Arrow, Power Strike, Poison Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike, Blade Sentinel, Blade Shield |
+| 6 | the same as 5. The own damage is the one of the explosion of the missile. [Blade Warp](#blade-warp) is a spell | [Exploding Arrow, Immolation Arrow, Freezing Arrow](#arrows-that-explode), Blade Warp |
+| 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
+| 8 | the [damage per second](#damage-per-second-of-a-spell) of a flame that the character channels | Inferno, Arctic Blast, Inferno Sentry |
+| 9 | the [damage per second](#damage-per-second-of-a-spell) of a fire on the ground | Blaze, Fire Wall, Firestorm |
+| 10 | the [damage of the shield](#smite-and-the-kicks), with the one of Holy Shield and the percent of the skill | Smite |
+| 11 | the damage of the weapon, then [three parts of the physical damage](#vengeance) as fire, cold and lightning | Vengeance |
+| 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
+| 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
+| 15 | the [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
+| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire | Dragon Tail |
+| 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
+| 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
+| 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
+| 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
+| 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
+| 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
+| 24, 28 | a part of the damage of the weapon, then the physical damage of the skill | Blade Fury, Echoing Strike |
+| 25 | the [damage around the bearer](#damage-of-an-aura-around-its-bearer). The weapon adds nothing | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
+| 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
+| 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
+
+- The damage of the calculations 24 and 28 [is not calculated](#skills-without-a-value).
+- Enhanced Entropy has the calculation 5 and Thorns the calculation 6. They [have no value](#skills-without-a-value).
+- The guide does not describe the numbers 27 and 28. The meaning of the number 27 is deduced from the tables.
+
+| `descatt` | Attack rating shown |
+|---|---|
+| empty | none: Impale, Guided Arrow, Charged Strike, Lightning Strike, Lightning Fury, Smite, and the spells |
+| 1 | the attack rating of the first weapon only |
+| 2 | the attack rating of each weapon |
+| 3 | the attack rating of the thrown weapon |
+| 4 | the attack rating of the weapon thrown with the left hand |
+| 5 | the attack rating of a finishing move. It is one value, whatever the weapons. Examples: the kicks |
+
+#### Attack rating of a selected skill
+
+A skill with an empty `descatt` has no attack rating. For the others:
+
+1. Take the percent of the skill. It is `ToHitCalc` when this column is filled. Otherwise it is `ToHit` + (level − 1) × `LevToHit`.
+2. Add it to the other percents of the attack rating.
+3. Apply the sum once, as in the [attack rating of the character](#attack-rating-of-the-character).
+
+#### Damage of a selected skill
+
+The items can add two different damages:
+
+| Name | Example | When it is added |
+|---|---|---|
+| flat damage (`mindamage`, `maxdamage`, and the maximum damage per level) | "+10 to Maximum Damage" | before the percents, which raise it |
+| normal damage (`item_normaldamage`) | "+400 Damage" of Grief | after the percents, which [do not raise it](#computation) |
+
+1. Take the damage of the weapon with the flat damage of the items.
+2. Add the flat damage of the skill. Only Bash has one.
+3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
+4. Apply the sum of the percents once. Drop the remainder.
+5. Add the normal damage of the items.
+6. Add the elemental damages of the items and of the auras. The skill does not change them.
+7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 22.
+
+- **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
+- **Skill of an item.** A skill that an item gives counts too.
+- **Unknown skill.** A skill that the character does not have has no value.
+- **Detail.** The skill has its own line in the detail of the attack rating and of the damage.
+
+| Rule | Source |
+|---|---|
+| the percent of the skill adds to the other percents | deduced from the auras and the masteries, which add up this way. To check |
+| the percents raise the flat damage of Bash | deduced from the flat damage of the items. To check. The game may add it after the percents |
+| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. To check |
+| the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. To check |
+| Whirlwind has the percent of its `ddam calc1` | `skilldesc.txt`. To check |
+
+#### Weapon of a selected skill
+
+These columns of `skills.txt` tell which weapon a skill uses. Their meaning comes from the same guide.
+
+| Column | What it holds |
+|---|---|
+| `itypea1` to `itypea3` | the types of weapon that the skill accepts. Empty accepts every weapon |
+| `etypea1`, `etypea2` | the types that the skill refuses |
+| `itypeb1` to `itypeb3`, `etypeb1`, `etypeb2` | the same for the weapon of the left hand, for a skill that uses both |
+| `weapsel` | the hand. 1 is the left hand. 3 is both hands. The other values accept either hand |
+| `range` | `h2h` for a melee skill, `rng` for a ranged skill, `both` or `none` |
+| `requiresweapon` | 1 when the skill never works with bare hands |
+
+| Case | Result |
+|---|---|
+| one weapon of an accepted type | one value |
+| two weapons, a skill of either hand | one value for each weapon of an accepted type |
+| a skill of both hands and an accepted weapon in each hand | one value for each weapon |
+| a skill of both hands with one weapon missing or refused | the skill cannot be used |
+| a skill of both hands with an empty `itypeb1` (Fists of Fire, Claws of Thunder, Blades of Ice) | one value for each weapon of an accepted type. A single claw is enough. Bare hands are not |
+| no weapon of an accepted type | the skill cannot be used |
+| bare hands, a melee skill | the values of the bare hands |
+| bare hands, a ranged skill or a skill with `requiresweapon` (Cleave, Mirrored Blades) | the skill cannot be used |
+
+- A skill that cannot be used has no attack rating and no damage.
+- A weapon the character cannot use counts as [bare hands](#weapon-in-hand).
+- `itypea1` of Attack is `weap`, any weapon. The game still shows Attack with bare hands. So the application accepts bare hands for the melee skills. This is confirmed for Attack only. It is to check for the others, such as Zeal.
+- Throw looks at the right hand, or at the only weapon. This is to check.
+- Blade Fury accepts every weapon and is ranged. So the application refuses bare hands for it. This is to check.
+- With an empty `itypeb1`, the table names no type for the other hand. The single claw is deduced from it. Dragon Claw fills this column and asks for two claws. This is to check.
+
+#### Own damage of a skill that uses the weapon
+
+Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives the share of the damage of the weapon that the skill deals. 128 stands for the whole damage, 96 for three quarters. The unit comes from the guide, to check.
+
+| Skills | Share of the weapon | Own damage |
+|---|---|---|
+| Fire Arrow, Exploding Arrow, Immolation Arrow, Fire Claws | whole | fire |
+| Cold Arrow, Ice Arrow, Freezing Arrow | whole | cold |
+| Power Strike, Lightning Fury | whole | lightning |
+| Poison Dagger, Poison Javelin, Plague Javelin | whole | poison |
+| Magic Arrow | whole | physical, 1 point per level |
+| Conversion, Tiger Strike, Cobra Strike | whole | none |
+| Blade Sentinel, Blade Shield | three quarters | physical. The damage is not calculated |
+
+The own damage follows the [steps of a spell](#steps-of-the-calculation): synergies, then percent of the element. Then it joins the damage of the weapon:
+
+1. Calculate the damage of the weapon, as for the other skills.
+2. Add the own damage to the damage of the same kind. A kind that the weapon does not have gets a damage of its own.
+
+| Rule | Source |
+|---|---|
+| the own damage adds to the damage of the weapon | the guide, for the calculation 5. To check |
+| the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. To check. The flat damage of Bash is raised |
+| the percent of the element of the items raises the damage of the items and the own damage | deduced from the damage of the items and from the damage of the spells. To check |
+| Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
+
+- **Rounding.** The two damages are whole points before their sum. The game may round once. The sum can then be 1 below the value of the game.
+- **Poison Dagger, Poison Javelin and Plague Javelin.** Their damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
+
+##### Arrows that explode
+
+Exploding Arrow, Immolation Arrow and Freezing Arrow have the calculation 6. The guide says that it is similar to the calculation 5. It adds that the elemental damage of the missile goes on into its explosion.
+
+- The arrow has the whole damage of the weapon, then the damage of its explosion. This is one value.
+- The explosion has the damage of the skill: `EMin` and `EMax` of `skills.txt`.
+- The fire that Immolation Arrow leaves on the ground is not counted. It is another damage, per second. Its description shows it on its own line.
+
+The sum is deduced from `SrcDam`, which is 128, and from the calculation 5. It is to check for the three arrows.
+
+##### Javelins of the Amazon
+
+Poison Javelin, Plague Javelin and Lightning Fury have the calculation 22.
+
+- The weapon is thrown. Its damage follows the rules of the [thrown weapons](#thrown-weapons).
+- The own damage of the skill joins it, as for the calculation 5.
+- The value of Lightning Fury is the one of the javelin. The bolts that it releases are not counted.
+
+| Rule | Source |
+|---|---|
+| the weapon is thrown | the guide, for the calculation 22. The skills ask for a javelin (`itypea1`) and are ranged (`range`) |
+| the whole damage of the weapon counts | `SrcDam` of `skills.txt`, 128 |
+| the own damage joins the one of the weapon | deduced from `SrcDam` and from `EType`, as for the calculation 5 |
+
+The guide describes another screen for this number. This screen shows two thrown weapons, as two values. An Amazon throws one javelin, so the application does not follow it. The game may also show the damage of the skill apart. All this is to check for the three skills.
+
+#### Vengeance
+
+Vengeance has the calculation 11. It adds three damages to the damage of the weapon. Each one is a percent of the physical damage.
+
+| Damage | Percent | Skill that adds 10 % per point |
+|---|---|---|
+| fire | `calc1` of `skills.txt` | Resist Fire |
+| cold | `calc2` | Resist Cold |
+| lightning | `calc3` | Resist Lightning |
+
+Each percent is 70 % at level 1, then 6 % per level. Salvation adds 2 % per point to the three.
+
+1. Calculate the damage of the weapon, as for the other skills.
+2. Take the percent of the physical damage of step 1. The elemental damages of the items do not count in this base.
+3. Raise the result by the percent of the element. Drop the remainder once.
+4. Add it to the damage of the same kind.
+
+| Rule | Source |
+|---|---|
+| the three percents apply to the current damage of the weapon | the guide, for the calculation 11 |
+| the base is the physical damage alone, after its percents | deduced, as for [Dragon Tail](#smite-and-the-kicks) |
+| the percent of the element raises the three damages | deduced from the own damage of the other skills |
+
+These rules are to check in the game:
+
+- **Base.** The three percents may instead apply to the damage of the weapon before the other percents. The three damages are then lower.
+- **Rounding.** The physical damage is in whole points before step 2. The game may round once. Each damage can then be lower than the value of the game.
+
+#### Charged Strike and Lightning Strike
+
+These two skills have the calculation 17. The game shows no attack rating for them. They have two values:
+
+- **The hit of the spear.** It is the damage of the weapon, with the elemental damages of the items.
+- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation). It is the damage of one bolt. It is not added to the hit.
+
+| Rule | Source |
+|---|---|
+| the two values are apart | the guide, for the calculation 17: the physical and the elemental damages are displayed separately |
+| the weapon counts in the first value | deduced. The guide gives this calculation a percent and a flat bonus (`ddam calc1`, `ddam calc2`), as for the calculation 7. The two formulas are empty for these skills |
+| the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty |
+| the elemental damages of the items are in the first value | deduced from the plain attack. The game may show them with the lightning |
+
+These rules are to check in the game. The empty `SrcDam` can have another meaning. The screen may show the lightning alone, as for [Rabies](#rabies).
+
+#### Charges of the Assassin
+
+Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike build up charges. A finishing move releases them. The application gives the value of the hit without a charge, as for Tiger Strike.
+
+| Skill | Value |
+|---|---|
+| Royal Strike | the damage of the weapon, elemental damages included |
+| Fists of Fire, Claws of Thunder, Blades of Ice | the physical damage of each claw |
+
+| Rule | Source |
+|---|---|
+| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128 |
+| the three others have the calculation of the two weapons, without the elemental damages | the guide, for the calculation 20 |
+| the elemental damages of the items do not count for them | deduced from the same sentence of the guide |
+| the damages of the charges are not counted | choice of the application. `p1dmmin` to `p3dmmax` of `skilldesc.txt` give them |
+
+These rules are to check in the game for the four skills. The sentence of the guide may only speak of the damage of the skill. The screen would then show the elemental damages of the items.
+
+#### Part of the physical damage turned into another damage
+
+| Skill | Damage that it becomes | Part of the physical damage | Source |
+|---|---|---|---|
+| Berserk | magic | 100 % | `calc4` of `skills.txt` |
+| Concentrate, Frenzy | magic | 1 % per point invested in Berserk | `calc4` of `skills.txt` |
+| Magic Arrow | magic | 5 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
+| Fire Arrow | fire | 3 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
+| Cold Arrow | cold | 3 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
+
+- The total does not change. The application gives the percent and the kind beside the damage. This is to check.
+- The percent stops at 100. This is deduced: a part cannot pass the whole.
+- The missiles of the three arrows give the same percents and the kind of the damage (`dParam1`, `dParam2` and `EType` of `missiles.txt`). `dParam1` is the percent of the damage dealt as elemental damage at level 1. `dParam2` is what each level adds to it. The application does not read these two columns: it uses the descriptions.
+- The magic damage of the items may count for the three skills of the Barbarian. The application [does not add it](#magic-damage-of-the-items).
+- The meaning of `calc4` is deduced from its values. It is to check.
+
+#### Thrown weapons
+
+- The base damage is `minmisdam` and `maxmisdam` of `weapons.txt`. The attributes and the flat damage of the items count as in the hand.
+- Throwing Mastery counts. The masteries of a weapon in the hand do not count.
+- A throwing potion has an attack rating. Its damage is not calculated.
+
+These rules are deduced from the names of the columns and of the statistics. They are to check.
+
+#### Own damage of Leap Attack
+
+It is `MinDam` and `MaxDam` of `skills.txt` at the level of the skill, with the [brackets of levels](#elemental-damage-of-a-skill). The formula `DmgSymPerCalc` raises it by a percent. The result is a second value. It is not added to the damage of the weapon. This is to check.
+
+#### Rabies
+
+Rabies has the calculation 23. It has an attack rating and a poison.
+
+- **Attack rating.** It is the one of a [selected skill](#attack-rating-of-a-selected-skill), with the percent of the [werewolf](#skills-of-a-shape).
+- **Damage.** It is the poison of the skill alone. It is a total over its length, as for a [poison spell](#steps-of-the-calculation). Its description shows this total: `enms*edln/256`. `enms` is the minimum [elemental damage](#symbols-of-a-formula), in 256ths of a point. `edln` is the length.
+- **Weapon.** The damage of the weapon does not count. The poison of the items does not count either.
+
+This last rule is deduced. The sources do not all agree:
+
+| Source | What it says |
+|---|---|
+| `SrcDam` of `skills.txt`, the share of the weapon | it is empty for Rabies. It is 128 for the other skills of the werewolf, Feral Rage and Fury |
+| the description of Rabies | it shows the poison and the attack rating, and no damage of the weapon |
+| the guide | the skill also attacks the target, and its `calc1` raises the physical damage. `calc1` is 0 |
+
+It is to check in the game. The screen may show the damage of the weapon beside the poison.
+
+#### Smite and the kicks
+
+Smite hits with the shield. Dragon Talon, Dragon Flight and Dragon Tail are kicks. They hit with the boots. The weapon in hand does not hit.
+
+- **Smite asks for a shield.** Without a shield that the character can use, Smite cannot be used. It has no value.
+- **A kick asks for nothing.** Without boots, it keeps its attack rating. Its damage [is not known](#skills-without-a-value).
+
+```mermaid
+flowchart TD
+    A{"Smite or a kick?"} -->|Smite| B{"Shield that counts?"}
+    B -->|no| U["The skill cannot be used"]
+    B -->|yes| C{"Ethereal shield, or weapon with<br/>a flat or a normal damage?"}
+    C -->|yes| X["No value"]
+    C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if the user says that it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
+    A -->|kick| R["Attack rating"]
+    R --> D{"Boots that count,<br/>not ethereal?"}
+    D -->|no| Y["Attack rating alone"]
+    D -->|yes| K["Damage of the boots + flat damage,<br/>then the percents, then the normal damage"]
+    K --> F{"Dragon Tail?"}
+    F -->|yes| T["+ a part of the kick as fire"]
+    F -->|no| Z["Physical damage"]
+```
+
+**Columns.** They are in `armor.txt`, for the shields and the boots:
+
+| Column | What it holds |
+|---|---|
+| `mindam`, `maxdam` | the damage of the shield or of the boots |
+| `StrBonus` | the percent that 100 points of strength give. It is 100 for the shields and 120 for the boots |
+| `DexBonus` | the same for the dexterity. It is empty for all of them, so the dexterity gives nothing |
+
+**Steps of the damage:**
+
+1. Take the damage of the shield or of the boots.
+2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
+3. For Smite, add the damage of Holy Shield when the user says that it is active. Take its level with the items.
+4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
+5. Apply the sum of the percents once. Drop the remainder.
+6. Add the normal damage of the items other than the weapons in hand.
+7. For Dragon Tail, add the fire. It is the percent of the skill, applied to the damage of the kick. The percent of fire skill damage of the items raises the fire. Drop the remainder once.
+
+| Skill | Percent of the skill | At level 1, then per level |
+|---|---|---|
+| Smite | parameters 3 and 4 of `skills.txt` | 15 %, then 15 % |
+| Dragon Talon | parameters 1 and 2 | 5 %, then 7 % |
+| Dragon Flight | parameters 1 and 2 | 100 %, then 35 % |
+| Dragon Tail | `calc1`. It only gives the fire. It does not raise the kick | 50 %, then 20 % |
+
+**Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. It has its own line in the detail.
+
+In the game, this damage counts only while Holy Shield lasts. The save does not tell whether it is active. So the user tells it:
+
+- Without a choice, it does not count.
+- The choice makes sense when the selected skill is Smite and the character can use Holy Shield.
+- Otherwise the choice changes nothing.
+
+Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
+
+**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill).
+
+**Weapons in hand.** They do not hit. A kick has one value, even with two weapons. Some of their statistics still count for a kick:
+
+| Statistic of a weapon in hand | Does it count for a kick? |
+|---|---|
+| the statistics that act on the hits of the weapon (`damagerelated` of `itemstatcost.txt`): attack rating, enhanced damage, flat damage, normal damage, elemental damages | no |
+| the strength | yes. It raises the damage of the kick |
+| the dexterity | yes. It raises the attack rating of the kick |
+| the levels of skills | yes. They raise the level of the kick |
+| the percent of fire skill damage | yes, for the fire of Dragon Tail |
+
+The [masteries of the weapons](#mastery-of-a-weapon) do not count.
+
+All the rules of this section are to check in the game:
+
+| Rule | Source |
+|---|---|
+| the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
+| the boots and the percent of the skill give the damage of a kick | the guide, for the calculations 15 and 16 |
+| the flat damage and the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the percents raise the damage of Holy Shield | deduced from the flat damage of the items |
+| the elemental damages of the items and of the auras do not count | deduced. The guide names no elemental damage for these calculations. The `SrcDam` of these skills is empty |
+| the statistics of the weapons that act on their hits do not count | deduced from the column `damagerelated`, as for [two weapons](#two-weapons-in-hand) |
+| the enhanced damage of the shield or of the boots raises their base damage alone | deduced from the enhanced damage of a weapon |
+| the dexterity gives nothing | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite and for the kicks |
+| a kick has no damage besides the one of the boots | deduced from `armor.txt`. The guide says that strength and dexterity give a base damage. No table gives it |
+| Holy Shield counts only when the user says that it is active | choice of the application |
+| a kick has one value, whatever the weapons | `weapsel` of `skills.txt`, 4 for these skills, and `descatt` 5 |
+| the percent of Dragon Tail applies to the whole kick, after the other percents, and gives fire | deduced from its description, "Fire Damage: +x%", and from its `EType`, `fire` |
+| the percent of fire skill damage raises the fire of Dragon Tail | deduced from the [own damage of the other skills](#own-damage-of-a-skill-that-uses-the-weapon) |
+
+- **Fire of Dragon Tail.** The guide says that `calc1` raises the damage dealt. For the two other kicks, it says physical damage. The percent may instead apply to the damage of the boots alone. The fire is then lower.
+- **Charges.** The kicks are finishing moves. They release the charges of the other skills. The application gives the value without a charge.
+- **Number of kicks.** Dragon Talon gives several kicks. The value is the one of a single kick.
+- **Unusable item.** A shield or boots that the character cannot use do not count.
+
+#### Skills of a shape
+
+Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul and Shock Wave ask for the shape of the werebear. Fire Claws and Hunger work in both shapes. Hunger [has no value](#skills-without-a-value).
+
+`State1` and `State2` of `skills.txt` name the states in which the skill works. The application reads two of them: `wolf` for the werewolf and `bear` for the werebear. The skill that gives a shape has the same name in its `aurastate`.
+
+| Shape | What it adds |
+|---|---|
+| Werewolf (`Wearwolf`) | its percent of attack rating |
+| Werebear (`Wearbear`) | its percent of damage |
+
+- The shape has its own line in the detail.
+- A character without the skill of the shape has no value for these skills.
+- Shock Wave is a spell. It asks for its shape like the others. The percent of damage of the werebear does not raise its damage. The [other percents of damage](#percent-of-the-element-of-a-spell), such as the one of Might, do not raise a physical spell either.
+- A shape is possible for a skill when the skill accepts it and the character has the skill of this shape.
+- Fire Claws asks for Feral Rage and Maul. These two skills ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes.
+- The values depend on the shape. The save does not tell which one is used. So the user chooses the shape.
+- Without a choice, the shape is the werewolf when both are possible. This is a choice of the application.
+- When a single shape is possible, the skill has the values of this shape. The choice of the user does not count.
+- Maul has the value without a charge. Each charge adds damage in the game. The application does not count it.
+- These rules are to check.
+
+#### Skills without a value
+
+The first rows are about the skill itself. The rows with a condition depend on the items of the character.
+
+| `descdam` | Skill | What is missing | Reason |
+|---|---|---|---|
+| empty | Left Hand Swing, and every skill without a damage on the screen, such as Might | everything | the tables give no calculation |
+| 5 | Enhanced Entropy | everything | it is a passive skill. The table gives it no damage |
+| 5 | Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`). It is not known whether this part applies to the total, to the percents or to the elemental damages |
+| 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
+| 7 | Multiple Shot | the damage. The attack rating is given | the same as Blade Sentinel |
+| 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
+| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon too. The game shows no attack rating for it |
+| 24 | Blade Fury | the damage. The attack rating is given | the same as Blade Sentinel |
+| 28 | Echoing Strike | the damage. The attack rating is given | the same as Blade Sentinel, with 116/128 |
+| 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
+| 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
+| 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
+| 15, 16 | a kick without boots that count | the damage. The attack rating is given | the guide says that strength and dexterity give a kick a base damage. No table gives it |
+| any | a skill used with a throwing potion | the damage | the damage of a potion is the one of its explosion |
+
+- Every other class skill with a number in `descdam` has a value, when the character has the skill, the [weapon](#weapon-of-a-selected-skill) and the [shape](#skills-of-a-shape) that it asks for.
+- The application does not know the calculations 14 and 21. A new number would give no value either.
+
+#### Examples of a selected skill
+
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+
+| Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
+|---|---|---|---|---|---|
+| Picsou, I | Attack | none | 1742, each weapon | 541–632 and 136–202 | yes |
+| Picsou, I | Berserk 25 | 460 %, 860 % | 6195, each weapon | 807–933 and 402–503 | not checked |
+| Picsou, II | Attack | none | 968, each weapon | 85–158, each weapon | yes |
+| Picsou, II | Berserk 27 | 490 %, 890 % | 5711, each weapon | 157–318, each weapon | not checked |
+| Valhara, I | Attack | none | 5446 | 919–6302 | yes |
+| Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | not checked |
+| Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | not checked |
+| Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | not checked |
+| Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |
+| Valhara, II | Cold Arrow 7 | 64 %, none | 7281 | 311–1249. 15 % of the physical damage is cold | not checked |
+| Valhara, I, with Might 18 and Concentration 20 of her mercenary | Strafe 29 | 282 %, 445 % | 12939 | 1999–13742 | not checked |
+| Valhara, II | Strafe 26 | 255 %, 430 % | 12452 | 438–1818 | not checked |
+| Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
+| Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
+| Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
+| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
+| Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
+| Anjali, I | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
+| Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
+| Anjali, II | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
+| Anjali, II | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
+| Anjali, I | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
+| Anjali, II, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+
+Anjali has no claw in her weapon set II. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
+
+Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. This case cannot be checked in the game with her save:
+
+| Skill | Attack rating | Damage |
+|---|---|---|
+| Fire Arrow 25 | 3888 | 396–578, of which 377–428 of fire |
+| Exploding Arrow 25 | 3992 | 1064–1328, of which 1045–1178 of fire |
+| Freezing Arrow 25 | 4202 | 1433–1598, of which 1429–1493 of cold |
+
+No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 22, 24 and 28.
+
+No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
+
+| Skill | Percents of the skill: attack rating, damage | Attack rating | Damage |
+|---|---|---|---|
+| Dragon Talon 10 | 335 %, 68 % | 4719 | 139–293 |
+| Dragon Flight 10 | 285 %, 415 % | 4177 | 274–578 |
+| Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 372–782, of which 259–545 of fire |
+
+Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
+
+1. His Ancient Shield has 10–82. His items add 0–2.
+2. Holy Shield 11 adds 26–29. The sum is 36–113.
+3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
+4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
+
+Calculation of Dragon Tail of Anjali, weapon set I:
+
+1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
+2. The kick has 4–10 × (100 + 98) / 100 = 7–19.
+3. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire. Her two claws give 10 % and 14 % of fire skill damage.
+4. The fire is 7–19 × 330 / 100 × (100 + 24) / 100 = 28–77.
+5. The sum is 35–96.
+
+Calculation of Berserk of Picsou with Grief, weapon set I:
+
+1. Percent of the damage: 150 + 24 × 15 + (15 + 20) × 10 = 860. The 15 and the 20 are his points in Howl and in Battle Orders.
+2. The base and the other percents give 201. They are the 100 % of the weapon, the strength, the dexterity and Blade Mastery.
+3. Physical damage: 31–35 × (201 + 860) / 100 = 328–371. The normal damage of Grief adds 400, after the percents.
+4. The elemental damages add 79–162. The total is 807–933.
+5. Attack rating: 968 × (180 + 460) / 100 = 6195.
+
+#### Damage of a selected spell
+
+A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and its `descatt` are empty.
+
+| `descdam` | Spells |
+|---|---|
+| 5 | most spells. Enhanced Entropy has this calculation too, but [no value](#skills-without-a-value) |
+| 6 | [Blade Warp](#blade-warp). Thorns has this calculation too, but [no value](#skills-without-a-value) |
+| 12 | Blessed Hammer only |
+| 23 | Blood Boil only |
+| 25 | [four auras](#damage-of-an-aura-around-its-bearer) |
+
+The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
+
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer). The percent of the element is not in these captures. The values of the other spells are to check in the game.
+
+##### Blade Warp
+
+Blade Warp deals its own magic damage. The points in Echoing Strike and in Mirrored Blades raise it.
+
+- It asks for a melee weapon (`requiresweapon` and `itypea1` of `skills.txt`). Without one, it cannot be used.
+- The damage of the weapon does not count. This is deduced from its empty `SrcDam` and from its description. The description only shows the magic damage. This is to check in the game.
+
+##### Columns of the damage of a spell
+
+Source: `skills.txt`. The [columns of a skill](#columns-of-a-skill) describe the elemental damage. These ones complete them:
+
+| Columns | What they hold |
+|---|---|
+| `MinDam`, `MinLevDam1` to `MinLevDam5` | the minimum physical damage of the skill: at level 1, then what each level adds ([brackets](#elemental-damage-of-a-skill)) |
+| `MaxDam`, `MaxLevDam1` to `MaxLevDam5` | the maximum physical damage, in the same way |
+| `DmgSymPerCalc` | the formula of the percentage that other skills add to the physical damage |
+| `ELen`, `ELevLen1` to `ELevLen3` | the length of the elemental damage, in frames. The brackets are those of a [missile](#length-of-the-elemental-damage-of-a-missile) |
+| `SrcDam` | the [share of the damage of the weapon](#own-damage-of-a-skill-that-uses-the-weapon). It is empty for a spell |
+| `EType` | the [element of the skill](#damage-element-of-a-skill) |
+
+`HitShift` is the unit of both damages.
+
+##### Steps of the calculation
+
+A skill can have a physical damage, a damage of its element, or both. Each one is calculated on its own:
+
+```mermaid
+flowchart TD
+    T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies"]
+    S --> E{"Damage of an element?"}
+    E -->|yes| P["+ percent of the element:<br/>items and masteries added up"]
+    E -->|no, physical| H{"Blessed Hammer, with<br/>Concentration active?"}
+    P --> H
+    H -->|yes| C["+ half the percent of Concentration"]
+    H -->|no| O{"Poison?"}
+    C --> O
+    O -->|yes| L["× length in frames, / 256"]
+    O -->|no| W["/ 256"]
+```
+
+- Each step drops its remainder. The whole points come last.
+- The points of the synergies are the points invested alone.
+- The level 0 has no value. A skill that an item gives has a value from level 1.
+
+| Rule | Source |
+|---|---|
+| the synergies come before the percent of the element | the description of Meteor in `skilldesc.txt`: `m1eo*25*3*(mael+100)/100/256`. `m1eo` is the minimum elemental damage, in 256ths of a point, of the missile that `descmissile1` names. `mael` is the elemental mastery. Both come from `skillcalc.txt`. The mastery multiplies the 256ths before the last division. The synergies are already in them: this is deduced, to check |
+| the percent of the element counts | the descriptions of the spells show `enma` and `exma`. `skillcalc.txt` describes them as the damage "with Elemental Mastery" |
+| the poison is a total over its length | the descriptions of the three poison skills: `enms*edln/256`. `edln` is the length |
+
+##### Percent of the element of a spell
+
+| Element | Statistic of the percent | From the items | From a passive skill |
+|---|---|---|---|
+| fire | `passive_fire_mastery` | "+x% to Fire Skill Damage" | Fire Mastery |
+| lightning | `passive_ltng_mastery` | "+x% to Lightning Skill Damage" | Lightning Mastery |
+| cold | `passive_cold_mastery` | "+x% to Cold Skill Damage" | none |
+| poison | `passive_pois_mastery` | "+x% to Poison Skill Damage" | none |
+| magic | `passive_mag_mastery` | "+x% to Magic Skill Damage" | none |
+
+- Cold Mastery gives `passive_cold_pierce` (`skills.txt`). It lowers the cold resistance of the enemy. It raises no damage.
+- The percents of the items and of a mastery are added up, as for the [damage of the items](#percent-of-an-element). This sum is to check in the game.
+- A physical damage has no such percent. `skillcalc.txt` describes the physical damage that the descriptions show (`pnma`, `pxma`) as "Skill Only".
+- The auras that raise the physical damage, such as Might, do not count for a physical spell. This is to check in the game.
+
+##### Blessed Hammer and Concentration
+
+Blessed Hammer takes a part of the percent of damage of Concentration. Its formula `calc1` gives this part in eighths. It is 4, so a half. The table describes it as "Damage % from Concentration (in 8ths)".
+
+- Concentration counts when it is active on the character. Any [origin](#where-the-auras-come-from) of the aura counts. This last point is to check in the game.
+- No other aura counts.
+- The guide links the calculation 12 to this bonus and to `calc1`. This is to check in the game.
+- The bonus multiplies the damage after the synergies and after the percent of the magic. The place of this step is to check.
+
+##### What the damage of a spell does not count
+
+| Left out | Skills | Why |
+|---|---|---|
+| the damage of a missile that the skill leaves or launches | the fire on the ground of Meteor, Molten Boulder and Armageddon, the holy bolts of Fist of the Heavens | the description of the skill shows it on another line. It is not in the columns of the skill |
+| the number of hits or of missiles | Charged Bolt, Teeth, Hydra, Blizzard | the description gives the damage of one |
+| the damage of the items, magic damage included | every spell | a spell takes nothing from the weapon |
+| the resistance of the enemy | all | the character screen does not know the enemy |
+
+- A skill whose synergy cannot be calculated has no value.
+- Shock Field shows an "average per second" in its description. It uses `edmn`, which `skillcalc.txt` describes without the mastery. The value here counts the "+x% to Lightning Skill Damage". This is to check in the game.
+
+##### Lines of the detail of a spell
+
+| Order | Line |
+|---|---|
+| 1 | the skill at its level with the items |
+| 2 | each synergy, with the points invested in it |
+| 3 | the percent of the items |
+| 4 | each mastery, at its level |
+| 5 | Concentration, for Blessed Hammer |
+| 6 | the rounding, which closes the difference |
+
+##### Examples of spells
+
+These values come from the tables. They are to check in the game.
+
+| Character | Skill and level | What raises it | Damage |
+|---|---|---|---|
+| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 15–6314 |
+| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 13–4050 |
+| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 |
+| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 |
+| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 |
+
+Calculation of the maximum of Chain Lightning 28 of Ilda:
+
+1. The table gives 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401.
+2. Charged Bolt 20, Lightning 20 and Nova 16 give 56 × 4 = 224 %: 401 × 3.24 = 1299.24.
+3. Lightning Mastery gives 386 %: 1299.24 × 4.86 = 6314.3.
+
+#### Damage of an aura around its bearer
+
+Holy Fire, Holy Freeze, Holy Shock and Sanctuary hurt the enemies around their bearer. When the aura is the selected skill, the application gives this damage. It is the calculation 25.
+
+The aura counts as a spell. Its `SrcDam` is empty, so it takes nothing from the weapon. Its `descatt` is empty, so it has no attack rating.
+
+The first three auras also [add a damage to the attacks](#elemental-damage-of-a-skill) of their bearer. That is another damage. It is in the damage of the attack when the aura is active. It is never in the damage around the bearer.
+
+Steps:
+
+1. Calculate the damage of the element, with the synergies and the percent of the element. The [steps](#steps-of-the-calculation) are those of a spell.
+2. Keep the whole points.
+3. Raise the minimum by the percent of `ddam calc1`. It is 0 for the four auras.
+4. Raise the maximum by the percent of `ddam calc2`. It is 100 for the four auras. So the maximum is doubled.
+
+- The game doubles the damage for the closest enemies. So the minimum is the damage to the farthest enemies. The maximum is the damage to the closest ones.
+- The damage of Sanctuary is magic. The points in Cleansing raise it.
+- An item can give one of these auras to a character of another class, as a skill. The rule is the same. The synergies count the points that this character has invested. A character of another class has none.
+- An aura that an item gives when equipped is not a skill that the character can select. It has no value here.
+
+| Rule | Source |
+|---|---|
+| the percents of the minimum and of the maximum | `ddam calc1` and `ddam calc2` of `skilldesc.txt`: `0` and `par6`, or `par7` for Sanctuary. The parameter is 100 |
+| the damage depends on the distance of the enemy | the description of `Param6`, or `Param7` for Sanctuary, in `skills.txt`: from 100 % to 200 %, by how close the enemy is |
+| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
+| the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
+| the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+
+##### Captures of the damage around the bearer
+
+Clood has bare hands. The two lines of the screen are read with the aura active. The line of the attack is in [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
+
+| Character | Aura and level | Synergy | Shown by the game | Application |
+|---|---|---|---|---|
+| Clood | Holy Freeze 3 | none | 4–10 | 4–10 |
+| Clood | Holy Shock 22 | 72 %: 6 points in Resist Lightning | 1–604 | 1–604 |
+| Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
+| Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
+
+**Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. Clood had 7 points when these values were read in the game. His save of that moment holds them. The reference save is an older copy. With 7 points, the application gives the four values of the game.
+
+Calculation of the maximum of Holy Shock 22:
+
+1. The table and the synergy give 176 × 172 / 100 = 302.72.
+2. The whole points are 302.
+3. 302 × 2 = 604. Without the step 2, the value would be 605.
+
+These values come from the application alone. They are to check in the game:
+
+| Character | Aura and level | Damage |
+|---|---|---|
+| Clood | Sanctuary 3 | 17–50 |
+| Qarom, weapon set II | Holy Fire 31 | 514–1274 |
+
+#### Damage per second of a spell
+
+Some spells hit again and again. Their description shows an "average" damage "per second". The application gives this damage, and says that it is per second. It is not a total.
+
+The meaning of the calculations is deduced from the tables. No capture of the game confirms these values. They are to check in the game.
+
+| `descdam` | Skills | Damage that counts | Times per second | Formula of the description (`skilldesc.txt`) |
+|---|---|---|---|---|
+| 8 | Inferno, Arctic Blast, Inferno Sentry | the one of the skill | × 12 | `enms*12/256` |
+| 9 | Blaze, Fire Wall, Firestorm | the one of the skill | × 75 | `enms*25*3/256` |
+| 27 | Miasma Bolt, Flame Wave, Miasma Chains | the one of the missile | × 1 | `m1nm`, or `m1en` for Flame Wave |
+| 27 | Abyss | the one of the missile | × 25 / 12 | `(m1nm*25)/miss('abysscenter'.par1)` |
+
+`skillcalc.txt` describes these symbols:
+
+| Symbols | What they are |
+|---|---|
+| `enms`, `exms` | the elemental damage of the skill "with Elemental Mastery", in 256ths of a point |
+| `m1en`, `m1ex` | the elemental damage of the missile `descmissile1` |
+| `m1nm`, `m1xm` | the same "with Elemental Mastery" |
+
+##### Spell that hits with its own damage
+
+This is the case of the calculations 8 and 9.
+
+1. Calculate the damage of the element in 256ths of a point, with the synergies and the percent of the element. The [steps](#steps-of-the-calculation) are those of a spell.
+2. Multiply it by the times per second.
+3. Divide it by 256. The division drops its remainder.
+
+- `descmissile1` of Blaze and of Fire Wall names a missile without a damage. The damage comes from the skill.
+- The length of the cold of Arctic Blast does not count.
+- **Calculation 9.** The guide gives the same calculation as the descriptions: 25 frames, then × 3.
+- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty. So the value of the guide would be 25 / 12 of the one here. The application follows the descriptions. This is to check in the game first.
+
+##### Spell that leaves a missile
+
+This is the case of the calculation 27. The skill has two damages. They do not add up:
+
+- **The damage per second.** It is the damage of the missile `descmissile1`.
+- **The damage at once.** It is the damage of the skill itself. Its [steps](#steps-of-the-calculation) are those of a spell.
+
+The damage per second has these steps:
+
+1. Take the [damage of the missile](#damage-of-a-missile-at-a-level) at the level of the skill.
+2. Add the synergies of the missile (`EDmgSymPerCalc` of `missiles.txt`). They can differ from those of the skill.
+3. Add the percent of the element, except for Flame Wave.
+4. Divide by 256 and drop the remainder.
+5. Multiply by `ddam calc1`, then divide by `ddam calc2` and drop the remainder. An empty formula counts as 1.
+
+| Rule | Source |
+|---|---|
+| the missile has the level of the skill | deduced from the game, to check |
+| the screen shows the missile, not the damage at once | deduced from Abyss alone: its `ddam calc1` and `ddam calc2` are the 25 and the 12 of its damage per second. These two cells are empty for the three others. To check |
+| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. To check |
+| the missile of Flame Wave does not have the percent of the fire | its description uses `m1en`, and the three others `m1nm`. To check with "+x% to Fire Skill Damage" on an item |
+| the whole points come before × 25 / 12 for Abyss | its description, where `m1nm` is in whole points. To check |
+
+##### Examples of damages per second
+
+These values come from the tables. They are to check in the game.
+
+| Character | Skill and level | What raises it | Damage per second | Damage at once |
+|---|---|---|---|---|
+| Eikar, weapon set I | Flame Wave 29 | synergies 400 % for the missile, 600 % for the skill | 1085–1450 | 2772–3101 |
+| Eikar, weapon set II | Flame Wave 26 | the same | 890–1190 | 2373–2660 |
+| any | Inferno 20 | nothing | 217–238 | none |
+| any | Blaze 20 | nothing | 435–510 | none |
+| any | Fire Wall 20 | nothing | 1284–1307 | none |
+| any | Fire Wall 20 | Warmth 10 and Inferno 5: 45 % | 1862–1896 | none |
+| any | Abyss 20 | nothing | 260–375 | 125–180 |
+
+Calculation of the minimum of Flame Wave 29 of Eikar, per second:
+
+1. The missile gives 7 + 7 × 3 + 8 × 6 + 6 × 9 + 6 × 12 + 15 = 217.
+2. Ring of Fire 20 and Apocalypse 20 give 10 % per point, so 400 %: 217 × 5 = 1085.
+
+#### Symbols that may hold the mastery
+
+`skillcalc.txt` of the game describes two families of symbols:
+
+| Symbols | Description |
+|---|---|
+| `edmn`, `edmx`, `edns`, `edxs` | the elemental damage |
+| `enma`, `exma`, `enms`, `exms` | the elemental damage "with Elemental Mastery" |
+
+The [formulas](#elemental-damage-of-a-skill) of the application give `enms` and `exms` without the mastery. The auras Holy Fire, Holy Freeze and Holy Shock use these two symbols for the damage they add to the attacks. The sheet does not raise this damage by the percent of the element.
+
+One question is to check in the game. Does this damage count the percent of the element? To answer it, a character needs one of these auras and a percent of the same element. Example: Holy Fire with "+x% to Fire Skill Damage" on an item. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer it, because he has no percent of the fire.
+
+### Skills of the mercenary
+
+A mercenary has its own skills. The application gives the values of one attack skill, and those of its aura when it has one ([`RG-PERS-09`](functional-specification.md#rg-pers-09)).
+
+```mermaid
+flowchart TD
+    A["Skills of its row<br/>in hireling.txt"] --> B{"Is it an aura?"}
+    B -->|yes| I{"Is it Holy Freeze?"}
+    I -->|yes| C["Damage around the mercenary"]
+    I -->|no| J["Aura without a value"]
+    B -->|no| D{"Does the user ask<br/>for one of them?"}
+    D -->|yes| E["The skill asked for"]
+    D -->|no| F{"Does one of them<br/>deal damage?"}
+    F -->|yes| G["The first one<br/>that deals damage"]
+    F -->|no| H["Its first skill"]
+```
+
+#### Skills of each type of mercenary
+
+The skills are the columns `Skill1` to `Skill6` of `hireling.txt`. The type of a mercenary (`Id`) has the same skills at every level.
+
+| Act | Skills, in the order of the table |
+|---|---|
+| 1, fire | Inner Sight, Fire Arrow, Exploding Arrow |
+| 1, cold | Inner Sight, Cold Arrow, Freezing Arrow |
+| 2 | Jab, then one aura: Prayer, Defiance, Blessed Aim, Thorns, Holy Freeze or Might |
+| 3, fire | Fire Bolt, Fire Ball, Enchant |
+| 3, cold | Glacial Spike, Chilling Armor, Ice Blast |
+| 3, lightning | Charged Bolt, Lightning, Static Field |
+| 5, `Class` 561 | Bash, Stun, Battle Cry |
+| 5, `Class` 560 | Frenzy, Iron Skin, Taunt |
+
+- **Class.** `Class` is the number of the monster that the mercenary is (`*hcIdx` of `monstats.txt`). The numbers 560 and 561 are both Barbarians. They tell apart the two lists of skills of act 5.
+- **Level.** Each skill `N` has its own columns `LevelN` and `LvlPerLvlN`. The calculation is the one of the [variant skill](#level-of-the-variant-skill), items included.
+- **Skill without a value.** Inner Sight, Enchant, Static Field, Battle Cry, Iron Skin and Taunt have no value. Neither have the auras other than Holy Freeze. They are in the list all the same.
+- **Choice.** The user can choose the attack skill among the skills of the row, except the aura. Any other choice is ignored. The mercenary then has its default skill. The save holds no choice.
+- **Default skill.** It is the first skill of the row that deals damage. A skill deals damage when `descdam` of `skilldesc.txt` is filled. This column is the number of the damage calculation. When no skill deals damage, the default skill is the first skill of the row. No mercenary of the game is in this case.
+- **Weapon and items.** They do not change the default skill. A mercenary of act 1 without a bow shows Fire Arrow or Cold Arrow. The application then tells that the skill needs another weapon. A skill whose damage is not given because of a [percent of an element](#values-of-a-skill-of-the-mercenary) still deals damage.
+- **Classic characters.** The rows of `Version` 0 belong to a classic character. The fire mercenary of act 3 has Inferno and Fire Ball there. The application reads only the rows of `Version` 100, so Inferno is not in this table.
+
+#### Values of a skill of the mercenary
+
+The calculation is the one of a [selected skill of a character](#values-of-a-selected-skill). Only these parts differ:
+
+| Part | For a mercenary |
+|---|---|
+| attack rating before the skill | the one [of the mercenary](#attack-rating-of-the-mercenary) |
+| damage before the skill | the one [of the mercenary](#damage-of-the-mercenary): its type, its weapon, its strength or its dexterity, its items |
+| auras | those that [act on the mercenary](#auras-that-act-on-the-mercenary) and that count |
+| masteries | none. A mercenary has no mastery |
+| synergies | none. A mercenary has no point in a skill |
+| weapon | any weapon that the mercenary can use. See below |
+| percent of an element on its items | the own damage of the skill is not given. See below |
+
+**Weapon.**
+
+- The table asks for a spear for Jab (`itypea1`). A mercenary of act 2 also uses Jab with a polearm. So the types of `skills.txt` do not limit a mercenary.
+- An arrow still asks for a bow. Without a bow, the mercenary cannot use the skill.
+- Frenzy still asks for two swords. It has one value for each sword.
+- With bare hands, Jab, Bash and Stun have the values of the [bare hands](#bare-hands-of-the-mercenary).
+
+**Percent of an element.** An item can give "+x% to Fire Skill Damage". This percent [does not raise](#elements-of-a-mercenary) the elemental damages of the items of a mercenary. It is not known whether it raises the damage of its skills. So the application gives no damage for a skill of this element. An arrow keeps its attack rating.
+
+**Damage of the aura.** Holy Freeze hurts the enemies around the mercenary. The rule is the one of the [auras of a character](#damage-of-an-aura-around-its-bearer), at the level of the aura of the mercenary. This damage does not depend on the auras that count.
+
+| Rule | Source |
+|---|---|
+| the skills and their levels | `hireling.txt` |
+| no synergy between two skills of the same mercenary | deduced. The formulas read the points invested (`blvl`). A mercenary invests none. To check |
+| Jab with a polearm | knowledge of the game: the desert mercenary attacks with Jab whatever its weapon. No table says it |
+| the percent of the skill adds to the other percents | the same as for a character. To check |
+| the attack rating | deduced. The game does not show the attack rating of a mercenary |
+
+The rule about the synergies concerns these pairs of skills:
+
+- Fire Arrow and Exploding Arrow;
+- Cold Arrow and Freezing Arrow;
+- Fire Bolt and Fire Ball;
+- Charged Bolt and Lightning;
+- Glacial Spike and Ice Blast;
+- Bash and Stun;
+- Frenzy and Taunt.
+
+#### Examples of skills of the mercenary
+
+The panel of the mercenary in the game shows the damage of its normal attack. It is not known whether it shows a skill. So these values were not compared with the game. The damage is the sum of all the kinds.
+
+All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
+
+| Character | Level | Jab | Attack rating | Damage without any aura | Damage with the auras |
+|---|---|---|---|---|---|
+| Anjali | 97 | 23 | 8664 | 257–285 | 382–415, with 125–130 of cold |
+| Baltazar | 86 | 23 | 7182 | 214–243 | 339–373, with 125–130 of cold |
+| Clood | 91 | 23 | 7860 | 228–256 | 353–386, with 125–130 of cold |
+| Eikar | 94 | 23 | 8254 | 242–271 | 367–401, with 125–130 of cold |
+| Ilda | 90 | 30 | 13996 | 703–3690, with 5–30 of fire and 75 of poison | the same |
+| Lydia | 94 | 23 | 8254 | 242–271 | 392–438 |
+| Picsou | 75 | 23 | 6717 | 1005–4747 | 1130–4877, with 125–130 of cold |
+| Qarom | 82 | 23 | 6646 | 188–215 | 294–336 |
+| Valhara | 90 | 23 | 15211 | 480–1123, with 50–280 of lightning | 1163–2461, with 50–280 of lightning |
+
+The mercenaries of Anjali, Baltazar, Clood, Eikar and Picsou have Holy Freeze 16. It deals 25–52 around them:
+
+- the minimum is 2 + 7 × 1 + 8 × 2 = 25;
+- the maximum is 3 + 7 × 1 + 8 × 2 = 26, then doubled.
+
+Calculation of Jab for Eikar, whose mercenary has bare hands:
+
+1. The type gives 67–74 and the bare hands 1–2. The sum is 68–76.
+2. The strength gives 206 %. Jab 23 gives −15 + 22 × 3 = 51 %.
+3. 68 × 3.57 = 242 and 76 × 3.57 = 271.
+4. The attack rating is 2680. Jab gives 10 + 22 × 9 = 208 %. The result is 2680 × 3.08 = 8254.
+
+The other acts have no reference save. These values come from mercenaries made up for the tests. They have no item other than the weapon named:
+
+| Mercenary | Skill and level | Attack rating | Damage |
+|---|---|---|---|
+| act 1 in Hell, level 67, Short Bow | Fire Arrow 22 | 5920 | 70–84 physical and 75–84 of fire |
+| act 3 in Normal, level 15 | Fire Bolt 6 | none | 10–13 of fire |
+| act 5 in Normal, level 28, Broad Sword | Bash 8 | 666 | 88–120 |
+| act 5 in Hell, level 80, Cryptic Sword and Colossus Blade | Frenzy 13 | 6049 with each sword | 297–639 and 387–585 |
 
 ### Passive skills in the statistics
 
@@ -4474,7 +5596,7 @@ A resistance to an element has its values with the skills for the three difficul
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Weapon Block (Assassin) | it asks for a type of weapon. It gives a chance to block. No value of the sheet shows this chance |
-| Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon) |
+| Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon). They only count for a [skill that throws a weapon](#thrown-weapons) |
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
 | the skills that are cast | they are not passive skills |
 
@@ -4548,14 +5670,15 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 
 | Origin | Which auras | Level | Bearer |
 |---|---|---|---|
-| the character | a skill of its class with at least one point | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
+| the character | a skill that it has at level 1 or more: a skill of its class, or a [skill from an item](#skills-from-items-outside-the-class) | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
 | the items of the character | the [auras of its items](#item-auras) | the level of the statistic | the character |
 | the mercenary | the skill of its type (`Skill2` of `hireling.txt`), when it is an aura | the level of its type at its level (`Level2`, `LvlPerLvl2`), raised by its items | the mercenary |
 | the items of the mercenary | the [auras of its items](#item-auras-of-the-mercenary) | the level of the statistic | the mercenary |
 
 - Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
-- The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
-- An aura without an invested point is not an aura of the character. This holds even when an item raises it, or gives it as a skill. Only the points and the [auras of the items](#item-auras) count. This is a choice of the application.
+- The [other skills of a mercenary](#skills-of-the-mercenary) are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
+- The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
+- An aura that only an item gives as a skill counts too, without an invested point. Example: a scepter with +3 to Concentration gives Concentration at level 3 to a Paladin who has no point in it. This is a choice of the application.
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
 #### Auras that help
@@ -4719,7 +5842,7 @@ So his maximum is 85, as in the computation: 75 + 10.
 
 #### Several auras
 
-- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
+- A character has one aura of its own active at a time. It can be another one with each weapon set. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
 - An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
@@ -4733,16 +5856,17 @@ A choice of auras tells which auras are switched on. The application starts from
 
 | Origin | Counted by default | Why |
 |---|---|---|
-| the character | no | it has one aura active at a time. The user tells which one |
+| the character | the one of its right button | it has one aura active at a time, [the one that this button holds](#aura-of-the-buttons) |
 | the items of the character | yes | an item gives its aura as long as it is worn |
 | the mercenary | yes | the mercenary keeps its aura active. A dead mercenary counts too: this is a choice of the application |
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
-- The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
+- The auras of the items and of the mercenary have the same choice for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
+- The aura of the character itself follows the button. It can be another one with each weapon set. To change it, the user asks for another skill on the button.
 - This default choice is a choice of the application.
 - The default choice gives the values outside town. [In town](#auras-in-town), the game counts fewer auras.
-- Another choice replaces the default one. Only the auras of this choice then count.
+- Another choice of the user replaces the default one for the auras of the three other origins. Only those of this choice then count. The aura of the button counts all the same.
 
 #### Auras in town
 
@@ -4860,7 +5984,8 @@ The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Val
 | Holy Fire 3 | 31–82 | 31–82 |
 
 - The attack rating is 570 in the four cases.
-- The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. The application does not show this damage.
+- The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. These are the values of the [selected aura](#captures-of-the-damage-around-the-bearer).
+- The reference save alone does not give the values of Holy Fire. The reason is in [the captures of the damage around the bearer](#captures-of-the-damage-around-the-bearer).
 
 #### Examples of auras
 
