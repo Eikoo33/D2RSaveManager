@@ -365,7 +365,7 @@ fn selected_skill(
         "" if element == Some(SkillElement::Magic) => value("clc4"),
         formula => value(formula),
     };
-    // that of Leap Attack is only physical
+    // physical for Leap Attack, lightning for Charged Strike and Lightning Strike
     let apart = own.iter().flatten().find(|_| is_apart).cloned();
     Some(SelectedSkill::Hits(SkillHits {
         weapons: used.into_iter().enumerate().map(hit).collect(),
