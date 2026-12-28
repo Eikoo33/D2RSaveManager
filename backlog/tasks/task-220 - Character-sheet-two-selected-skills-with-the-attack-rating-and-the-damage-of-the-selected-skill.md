@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T16:15:21Z'
+updated_date: '2026-12-28T16:30:02Z'
 labels:
   - backend
   - frontend
@@ -60,12 +60,12 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / `f8e373e9` | checked with 4b | done |
 | 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | `7b7e5712` / `f8e373e9` | verify without mutants green, 3799 tests | done |
 | 2 | 5a | rust-developer | `d2r-core`: skills each button can take, own aura for each weapon set, shape of the druid | `8564da46`, `0c8c96d8` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
-| 2 | 5b | rust-developer | API: usable skills, selected pair, shape of the druid, Holy Shield as a choice, values of each; `openapi.yaml`, golden files |  |  | in progress |
+| 2 | 5b | rust-developer | API: usable skills, selected pair, shape of the druid, Holy Shield as a choice, values of each; `openapi.yaml`, golden files | `b43e827b`, `def0fa46` / `be7c6167` | verify without mutants green, 3869 tests | done |
 | 2 | 5c | rust-developer | Save of Anjali (assassin) added to the reference saves, golden files, test of the kicks | `c5d4c404` / `608c4bb7` | verify without mutants green, 3856 tests | done |
-| 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
+| 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed. In two steps: 6a data and choices, 6b block and menu |  |  | 6a in progress |
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
 | 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` | verify without mutants green, 3862 tests | done, merged with 9 |
-| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) |  |  | in progress |
+| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38` | with the join of the API: to run | developed, being joined with the API |
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
 | 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
@@ -178,4 +178,16 @@ Correction (2026-12-28), Dragon Tail of Anjali: 35-96 (set I) and 24-66 (set II)
 | Anjali, set I, Blades of Ice | 4557 for each claw | 178-377 and 181-386 |
 | Anjali, set I, Royal Strike | 4327 | 198-454 and 201-463 |
 | Anjali, set II, Royal Strike | 3178 | 18-66 |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-28 | The three captures of the auras of Clood are reproduced: Holy Freeze 3 4-10, Holy Shock 22 1-604, Holy Fire 3 4-24. For Holy Fire, the real save has 7 points in Resist Fire, the reference copy 6 (4-22) | orchestrator |
+| 2026-12-28 | Sanctuary: same rule, no capture. Clood level 3: 17-50, to check in the game | developer, accepted by the orchestrator |
+| 2026-12-28 | One shape and one Holy Shield for both buttons and both weapon sets. Holy Shield is unticked at first | developer, accepted by the orchestrator |
+| 2026-12-28 | A skill of the save that can no longer be used gives Attack | developer, accepted by the orchestrator |
+
+| Changed behaviour | Before | After |
+| --- | --- | --- |
+| Own aura of Baltazar, set I | none by default, chosen with a radio button | Concentration, from the right button |
+| Damage of the mercenary of Baltazar, set I | 184-208 without the own aura | 391-443 |
 <!-- SECTION:NOTES:END -->
