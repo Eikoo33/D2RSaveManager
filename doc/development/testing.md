@@ -235,7 +235,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5653, in 202 files | 100% | empty |
+| Front end | 5667, in 202 files | 100% | empty |
 | Rust backend | 4414 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
@@ -243,8 +243,8 @@ Number of tests of each type:
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
 | `unit` | 904 | 3615 |
-| `component` | 3336 | — |
-| `integration` | 1413 | 748 |
+| `component` | 3348 | — |
+| `integration` | 1415 | 748 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -545,7 +545,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/intersectionObserver.fixture.ts` serves the tests of the long lists. happy-dom has no `IntersectionObserver`. `stubIntersectionObserver()` gives one until `vi.unstubAllGlobals()`:
   - `seen()` tells that the watched elements have come into view, and `seen(false)` that they have left it. An observer never says the same thing twice, like in a browser;
   - `count()` gives the number of elements still watched.
-- `LONG_SPARE` of `src/spare.fixture.ts` has 50 rows in each list. A list draws 20 of them at first.
+- `LONG_SPARE` of `src/spare.fixture.ts` has 50 rows in each list. A list draws 20 of them at first. `OverlayLists.test.ts` makes its own lists of 50 rows.
 - `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
@@ -564,6 +564,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
   - So, as soon as `openapi.yaml` changed, the cached test was refused with `Denied ID …openapi.yaml?raw`.
   - `server.fs.allow: ['../doc/technical']`, in `vitest.config.ts`, allows this folder. A test that reads another folder outside `frontend/` adds it to this list.
+
+- **A change of a style sheet that components share** (`<style scoped src="./overlayListPart.css">`). The cache of Vitest can then break the tests of these components.
+  - The message is `Cannot read properties of undefined (reading 'scoped')`, from the plugin `vite:vue`.
+  - The code is right. Delete `frontend/node_modules/.vitest-cache`, then run the tests again.
 
 #### Clock of the tests
 
@@ -584,7 +588,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
+| `src/style.test.ts` | `style.css`, `overlayListPart.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
 | `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something. In every style sheet: no size in a rule for the hover |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
@@ -592,7 +596,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are six of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. In the same folder, `OverlaySearch`, `OverlayLists` and `OverlayFavourites` share `overlayChip.css`. `OverlayFavourites` and `OverlayBuffer` share `overlayListPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are six of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. In the same folder, `OverlaySearch`, `OverlayLists` and `OverlayFavourites` share `overlayChip.css`. The parts of the views Lists and Mules share `overlayListPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They import the text of a sheet with `?raw`, such as `import css from './style.css?raw'`.
 - The tests that read the components find them with `import.meta.glob`, at any depth of `components/`. They cover a new component without any declaration.
 - `PopWindow.test.ts` reads the components in the same way. It checks that no component styles the veil of `PopWindow`.
 - Each of these test files checks its own list of files. The list must hold every component of `src/`, whatever its folder. A pattern that misses a folder makes this test fail.

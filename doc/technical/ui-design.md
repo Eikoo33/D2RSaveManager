@@ -1014,7 +1014,7 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the not as good or the same…". Its look does not change. The ✕ empties it.
+**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter these copies…". Its look does not change. The ✕ empties it.
 
 **Mules.** The three parts, "Free room", "Not as good or the same" and "Upgrades", are flat buttons with the look of the quick filters.
 
@@ -1582,7 +1582,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `SpareRow` | a row of the Sort out sub-tab |
 | `SpareValues` | the comparison of two copies. The overlay uses it too |
 | `SpareOutcome` | the result of "Put all in the buffer". The overlay uses it too |
-| `GrowingRows` | the rows of a long list, drawn as the user goes down. It has no look of its own. The scroll bar gets shorter as the rows come |
+| `GrowingRows` | the rows of a long list, drawn as the user goes down. The Sort out sub-tab and the views Mules and Lists of the overlay use it. It has no look of its own. The scroll bar gets shorter as the rows come |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionView` | the Collection tab: its three windows |
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |

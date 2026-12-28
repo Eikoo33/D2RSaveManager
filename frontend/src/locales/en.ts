@@ -1182,7 +1182,7 @@ const messages = {
   'overlay.tabs': 'Views',
   'overlay.tab.lists': 'Lists',
   'overlay.filterBy.room': 'Filter the mules by name…',
-  'overlay.filterBy.spare': 'Filter the not as good or the same…',
+  'overlay.filterBy.spare': 'Filter these copies…',
   'overlay.filterBy.better': 'Filter the upgrades…',
   'overlay.filterBy.favourites': 'Filter the favourites…',
   'overlay.filterBy.buffer': 'Filter the move buffer…',

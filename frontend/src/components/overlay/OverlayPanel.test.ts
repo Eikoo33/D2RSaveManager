@@ -2004,7 +2004,7 @@ describe('tabs of the panel', () => {
     const both = (...all: string[]) => all.map((text) => [text, text])
     expect(texts()).toEqual(['Search an item, a property…', 'Search'])
     expect(await partsOf(1)).toEqual(
-      both('Filter the mules by name…', 'Filter the not as good or the same…', 'Filter the upgrades…'),
+      both('Filter the mules by name…', 'Filter these copies…', 'Filter the upgrades…'),
     )
     expect(await partsOf(2)).toEqual(both('Filter the favourites…', 'Filter the move buffer…'))
     store.status = { ...store.status!, language: 'fr' }

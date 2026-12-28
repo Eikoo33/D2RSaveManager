@@ -5585,6 +5585,8 @@ A reading can start before a removal and end after it. `readFavourites` and `rea
 - The slot `lost` takes the place of the copies when the item has none. `OverlayFavourites` writes there where the item was last seen.
 - The slot `end` is before the ✕. The default slot is under the row. The [spare copies](#spare-copies-of-the-overlay) use both.
 
+**The rows of both lists.** [`GrowingRows`](frontend-item-move.md#rows-drawn-little-by-little-growingrows) draws them little by little. The computed `found` holds all the items that the text finds. The message of an empty list reads `found`, not the rows drawn. The rows start again from the top when the text or the favourite list changes.
+
 **Favourites.** `overlayPanelView.list` holds the name of the chosen list. When no list has this name, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
 
 **Buffer.**
