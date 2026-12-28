@@ -43,6 +43,8 @@ wry = { version = "0.58.2", default-features = false, features = ["os-webview"] 
 
 [dev-dependencies]
 d2r-app = { path = "../d2r-app", features = ["testing"] }
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }
 tempfile = "3.27.0"
 
 [build-dependencies]

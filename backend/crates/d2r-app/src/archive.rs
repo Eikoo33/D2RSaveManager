@@ -410,6 +410,7 @@ mod tests {
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
 
     use super::{ArchiveError, ArchiveService, CharacterRef};
     use crate::archive::archive_dto::MoveResult;
@@ -534,6 +535,7 @@ mod tests {
         "Azula.map",
     ];
 
+    #[tag(unit)]
     #[test]
     fn all_the_files_of_a_character_move_into_a_new_folder() {
         let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Azulax")
@@ -568,6 +570,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_moves_back_to_the_active_characters() {
         // other active characters, or a file of Ella that is not a save, are not homonyms
@@ -586,6 +589,7 @@ mod tests {
         assert_eq!(fixture.disk.names("saves/Mules"), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn no_folder_is_the_active_characters_and_the_moves_are_logged() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
@@ -612,6 +616,7 @@ mod tests {
         fixture.move_characters(&[(Some(""), "Azula")], "Mules", true, false)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_saves_folder_is_refused() {
         let fixture = Fixture::new(FakeDisk::default());
@@ -624,6 +629,7 @@ mod tests {
         assert_eq!(fixture.disk.names(""), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_target_that_cannot_be_created_is_reported_and_nothing_moves() {
         // a file already has the name of the target folder
@@ -641,6 +647,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_target_is_refused_unless_it_may_be_created() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
@@ -653,6 +660,7 @@ mod tests {
         assert!(!fixture.disk.names(SAVES).contains(&"Absent".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_target_or_source_folder_name_is_refused() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
@@ -672,6 +680,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_source_folder_is_the_store_error() {
         let fixture = Fixture::new(saves().with_folder("saves/Mules"));
@@ -684,6 +693,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_its_save_file_or_unknown_is_not_found() {
         // a key without a `.d2s` is not a character
@@ -700,6 +710,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_file_whose_extension_differs_by_case_is_a_character() {
         let fixture = Fixture::new(saves().with_file("saves/Azula.D2S", "save"));
@@ -707,6 +718,7 @@ mod tests {
         assert_eq!(fixture.disk.names("saves/Mules"), ["Azula.D2S"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_conflict_moves_nothing_at_all() {
         // the target already holds a file of Ella: neither Azula nor Ella moves
@@ -733,6 +745,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_active_homonym_is_refused() {
         let disk = character(saves(), SAVES, "Ella")
@@ -749,6 +762,7 @@ mod tests {
         assert_eq!(fixture.disk.names("saves/Mules"), ["ella.d2s"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_of_the_name_in_another_case_in_an_archive_folder_is_refused() {
         // Windows sees `eikar.d2s` as the file of Eikar: the move would make a second copy
@@ -769,6 +783,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn another_file_of_the_name_in_another_case_is_refused_with_its_name() {
         let disk = character(saves(), SAVES, "Azula")
@@ -787,6 +802,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_move_changes_the_number_of_saves_of_a_name_nor_puts_two_in_a_folder() {
         // Eikar active, a copy `eikar` in Mules: every move between the three folders, in turn
@@ -823,6 +839,7 @@ mod tests {
         assert!(moved > 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unlistable_saves_folder_is_reported_when_moving_back() {
         let disk = character(saves(), "saves/Mules", "Ella").with_unlistable(SAVES);
@@ -837,6 +854,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Mules/Ella.d2s"), "Ellad2s");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_already_in_the_target_folder_is_refused() {
         let fixture = Fixture::new(character(saves(), "saves/Mules", "Azula"));
@@ -852,6 +870,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_move_is_refused_while_the_game_runs_unless_forced() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
@@ -864,6 +883,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Mules/Azula.d2s"), "Azulad2s");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_interrupted_move_puts_the_files_of_the_character_back() {
         // the checks pass (Mules is empty), but the first character puts Azula.d2s there: the
@@ -897,6 +917,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_put_back_leaves_the_file_where_it_is_and_is_logged() {
         // a disk that accepts the first move, then refuses everything
@@ -931,6 +952,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn every_file_already_moved_is_put_back() {
         let disk =
@@ -968,6 +990,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn folders_are_created_renamed_and_deleted() {
         let fixture = Fixture::new(saves());
@@ -982,6 +1005,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_operation_without_the_saves_folder_is_refused() {
         let fixture = Fixture::new(FakeDisk::default());
@@ -993,6 +1017,7 @@ mod tests {
         assert_eq!(fixture.delete_folder("Mules"), refused);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_existing_or_invalid_folder_is_not_created() {
         let fixture = Fixture::new(
@@ -1015,6 +1040,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_refuses_an_existing_target_a_missing_folder_and_the_running_game() {
         let fixture = Fixture::new(saves().with_folder("saves/A").with_folder("saves/B"));
@@ -1053,6 +1079,7 @@ mod tests {
         assert_eq!(fixture.disk.names(SAVES), ["B", "C"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_to_the_same_name_or_another_case_keeps_the_content() {
         // the disk, like Windows, refuses a direct move to the same name in another case:
@@ -1069,6 +1096,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_case_rename_stopped_at_the_temporary_name_is_reported() {
         let fixture = Fixture::new(
@@ -1093,6 +1121,7 @@ mod tests {
         character(saves(), "saves/Backup", "Ella")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_named_backup_is_created_and_deleted_like_any_other() {
         let fixture = Fixture::new(saves());
@@ -1104,6 +1133,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_renamed_to_and_from_backup_like_any_other() {
         let fixture = Fixture::new(backup_archive_folder());
@@ -1128,6 +1158,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_moves_into_and_out_of_a_backup_folder_like_any_other() {
         let fixture = Fixture::new(character(saves(), SAVES, "Azula").with_folder("saves/backup"));
@@ -1158,6 +1189,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Backup/Azula.d2s"), "Azulad2s");
     }
 
+    #[tag(unit)]
     #[test]
     fn only_an_existing_empty_folder_is_deleted() {
         let fixture = Fixture::new(
@@ -1187,6 +1219,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_holding_only_saves_of_other_modes_is_refused_as_such() {
         let fixture = Fixture::new(
@@ -1212,6 +1245,7 @@ mod tests {
         assert_eq!(fixture.disk.names(SAVES), ["Hardcore"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn folder_operations_refused_by_the_disk_are_reported() {
         let fixture = Fixture::new(
@@ -1247,6 +1281,7 @@ mod tests {
         assert_eq!(fixture.disk.names(SAVES), ["Empty", "Unlistable"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_operation_runs_during_a_move() {
         // the first move blocks until the test releases it; meanwhile, another move, a
@@ -1316,6 +1351,7 @@ mod tests {
         assert_eq!(fixture.disk.names(SAVES), ["B", "Mules", "Runes"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_operation_runs_during_another_write_of_the_saves() {
         // another write (a move of items) holds the shared lock; meanwhile, a move, a
@@ -1370,6 +1406,7 @@ mod tests {
         assert_eq!(fixture.disk.names(SAVES), ["B", "Mules", "Runes"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn after_a_move_the_library_scans_again_and_sees_the_character_in_its_new_folder() {
         let disk = saves().with_file("saves/Azula.d2s", "not a save");
@@ -1409,6 +1446,7 @@ mod tests {
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Change));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shared_library_is_invalidated_through_the_share() {
         let game = FakeGame::default();
@@ -1434,6 +1472,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let name = || "Azula".to_owned();
@@ -1514,6 +1553,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_error_that_wraps_another_gives_it_as_its_source() {
         let source =
@@ -1541,6 +1581,7 @@ mod tests {
         Ok(())
     }
 
+    #[tag(unit)]
     #[test]
     fn a_question_mark_turns_a_folder_name_error_into_an_archive_error() {
         assert_eq!(
@@ -1549,6 +1590,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_question_mark_turns_a_store_error_into_a_store_failure() {
         assert_eq!(

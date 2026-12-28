@@ -184,6 +184,8 @@ pub fn matches(text: &str, query: &[Vec<Term>]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         Term, matches, normalize, parse_query, socket_text, sort_text, spell_ligatures, words,
     };
@@ -203,6 +205,7 @@ mod tests {
 
     // --- normalize ---
 
+    #[tag(unit)]
     #[test]
     fn normalize_removes_the_accents_and_lowers_the_case() {
         assert_eq!(
@@ -211,6 +214,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn normalize_removes_every_kind_of_mark() {
         // Mn (alphabetic: U+0345), Mc (U+0903) and Me (U+20DD): every mark (`M`)
@@ -221,12 +225,14 @@ mod tests {
         assert_eq!(normalize("ᾼ"), "α");
     }
 
+    #[tag(unit)]
     #[test]
     fn normalize_decomposes_before_lowering_the_case() {
         // « İ » lowers to « i » + U+0307; decomposed first, the dot is a mark
         assert_eq!(normalize("İstanbul"), "istanbul");
     }
 
+    #[tag(unit)]
     #[test]
     fn normalize_lowers_the_final_sigma() {
         assert_eq!(normalize("ΟΔΟΣ ΣΑΣ"), "οδος σας");
@@ -234,11 +240,13 @@ mod tests {
         assert_eq!(normalize("Σ"), "σ");
     }
 
+    #[tag(unit)]
     #[test]
     fn normalize_lowers_the_titlecase_and_the_capital_sharp_s() {
         assert_eq!(normalize("ǅ ẞ"), "ǆ ß");
     }
 
+    #[tag(unit)]
     #[test]
     fn normalize_replaces_the_typographic_apostrophe_and_the_no_break_space() {
         assert_eq!(normalize("L’arc\u{A0}X"), "l'arc x");
@@ -246,6 +254,7 @@ mod tests {
 
     // --- ligatures ---
 
+    #[tag(unit)]
     #[test]
     fn a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged() {
         assert_eq!(
@@ -254,6 +263,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_is_sorted_normalized_its_ligatures_as_two_letters() {
         let mut names = [
@@ -270,6 +280,7 @@ mod tests {
 
     // --- words ---
 
+    #[tag(unit)]
     #[test]
     fn words_keeps_the_letters_and_numbers_separated_by_one_space() {
         assert_eq!(
@@ -280,34 +291,40 @@ mod tests {
         assert_eq!(words("  -Ber-  "), " ber ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_writes_the_ligature_of_oe_as_two_letters() {
         assert_eq!(words("L’Œil, cœur"), " l oeil coeur ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_writes_the_ligature_of_ae_as_two_letters() {
         assert_eq!(words("Æther, præfix"), " aether praefix ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_of_a_text_without_letters_is_two_spaces() {
         assert_eq!(words(""), "  ");
         assert_eq!(words(" !! — "), "  ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_keeps_every_kind_of_number() {
         // Nl (Roman numeral), No (fraction), Nd (Arabic-Indic digit)
         assert_eq!(words("Ⅻ ½ ٣"), " ⅻ ½ ٣ ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_drops_the_circled_and_squared_letters_which_are_symbols() {
         // alphabetic for Rust, but of category So: not letters
         assert_eq!(words("Ⓐbc ⓩ 🄰x 🅐y 🅰z"), " bc x y z ");
     }
 
+    #[tag(unit)]
     #[test]
     fn words_keeps_the_letters_outside_the_basic_plane() {
         assert_eq!(words("𐐀-𝔘"), " 𐐨 𝔘 ");
@@ -315,6 +332,7 @@ mod tests {
 
     // --- parse_query ---
 
+    #[tag(unit)]
     #[test]
     fn a_missing_or_blank_query_has_no_group() {
         assert_eq!(parse_query(None), Vec::<Vec<Term>>::new());
@@ -322,6 +340,7 @@ mod tests {
         assert_eq!(parse_query(Some(" \t\n\u{A0}")), Vec::<Vec<Term>>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn each_word_of_the_query_is_a_group_searched_at_a_word_start() {
         assert_eq!(
@@ -331,11 +350,13 @@ mod tests {
         assert_eq!(parse_query(Some("Béryl")), vec![vec![include(" beryl")]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_word_with_punctuation_is_a_phrase() {
         assert_eq!(parse_query(Some("l’arc")), vec![vec![include(" l arc")]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_alternatives_and_the_exclusions_share_a_group() {
         assert_eq!(
@@ -349,6 +370,7 @@ mod tests {
         assert_eq!(parse_query(Some("--ber")), vec![vec![exclude(" ber")]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn empty_terms_are_dropped() {
         // a lone dash, punctuation only, empty alternatives and an empty phrase
@@ -359,6 +381,7 @@ mod tests {
         assert_eq!(parse_query(Some("-!!")), Vec::<Vec<Term>>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quoted_phrase_is_a_single_term() {
         assert_eq!(
@@ -372,6 +395,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_opening_quote_does_not_end_the_current_word() {
         assert_eq!(
@@ -380,6 +404,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_alternatives_are_trimmed_before_the_dash_is_read() {
         assert_eq!(
@@ -388,6 +413,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_alternatives_are_trimmed_of_the_unicode_whitespace() {
         // the ideographic space is trimmed, a control character is not
@@ -401,6 +427,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_words_are_separated_by_the_unicode_whitespace() {
         // the breaking spaces, U+0085 and the no-break spaces U+2007 and U+202F separate…
@@ -421,6 +448,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_and_a_word_of_the_sockets_are_one_phrase() {
         assert_eq!(
@@ -434,6 +462,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_is_apart_from_a_word_of_the_sockets_that_does_not_follow_it() {
         for (query, first, second) in [
@@ -456,6 +485,7 @@ mod tests {
 
     // --- socket_text ---
 
+    #[tag(unit)]
     #[test]
     fn the_text_of_the_sockets_holds_the_count_before_each_word() {
         assert_eq!(
@@ -466,6 +496,7 @@ mod tests {
 
     // --- matches ---
 
+    #[tag(unit)]
     #[test]
     fn the_words_are_found_at_a_word_start() {
         let text = words("Rune Ber · Charme mineur béryl — +20% à la vitesse");
@@ -479,6 +510,7 @@ mod tests {
         assert!(matches_query(&text, "VITESSE 20%"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_ligature_and_its_two_letters_find_each_other() {
         for text in ["Œil d’Æther", "Oeil d’Aether"].map(words) {
@@ -500,6 +532,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn special_queries_match() {
         let text = words("Rune Ber · Charme mineur");
@@ -513,6 +546,7 @@ mod tests {
         assert!(!matches_query(&text, "jah|-ber"));
     }
 
+    #[tag(unit)]
     #[test]
     fn every_group_must_match() {
         let text = words("Rune Ber");
@@ -532,6 +566,7 @@ mod tests {
         assert!(!matches(&text, &[vec![]]));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_exclusion_matches_when_its_word_is_absent() {
         let text = words("Rune Ber");
@@ -540,6 +575,7 @@ mod tests {
         assert!(matches(&text, &[vec![exclude(" ber"), include(" rune")]]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_phrase_must_be_found_in_order() {
         let text = words("Ber Rune");

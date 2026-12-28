@@ -86,6 +86,8 @@ pub struct DatedCollectionDeleted {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         DatedCollectionDeleted, DatedCollectionStarted, DatedCollectionState,
         DatedCollectionSummary, DatedCollections, TrophyEntry,
@@ -96,6 +98,7 @@ mod tests {
         serde_json::to_string(value).expect("serializable")
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_collections_are_written_in_camel_case() {
         let overview = DatedCollections {
@@ -131,6 +134,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_start_and_a_deletion_are_written_in_camel_case() {
         assert_eq!(

@@ -84,6 +84,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
 
     use super::{character_files, exists, is_archive_folder, resolve_folder};
     use crate::save_store::SaveStoreError;
@@ -93,6 +94,7 @@ mod tests {
         relatives.iter().map(|r| saves(r)).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_of_a_character_are_its_regular_files_with_a_character_extension() {
         let store = FakeStore::new(
@@ -123,6 +125,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_a_character_is_compared_by_simple_case_folding() {
         let store = FakeStore::new(
@@ -150,6 +153,7 @@ mod tests {
         assert_eq!(files("Stra\u{DF}e"), Ok(Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_of_a_character_are_sorted_by_path() {
         // unsigned comparison of the encoded names: upper case before lower case
@@ -175,6 +179,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_of_a_character_in_an_unlistable_folder_are_the_store_error() {
         let store = FakeStore::new(&["Azula.d2s"], &[]);
@@ -187,24 +192,28 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_regular_file_exists() {
         let store = FakeStore::new(&["Azula.d2s"], &[]);
         assert!(exists(&store, &saves("Azula.d2s")));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_exists() {
         let store = FakeStore::new(&[], &["Mules"]);
         assert!(exists(&store, &saves("Mules")));
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_at_a_path_does_not_exist() {
         let store = FakeStore::new(&["Azula.d2s"], &["Mules"]);
         assert!(!exists(&store, &saves("Absent")));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_with_a_plain_name_is_an_archive_folder() {
         let store = FakeStore::new(&[], &["Mules", "Mules 2", "a.b"]);
@@ -214,6 +223,7 @@ mod tests {
         assert_eq!(store.queries(), all_saves(&["Mules", "Mules 2", "a.b"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_that_is_not_a_folder_is_not_an_archive_folder() {
         let store = FakeStore::new(&["Notes.txt"], &[]);
@@ -222,6 +232,7 @@ mod tests {
         assert_eq!(store.queries(), all_saves(&["Notes.txt", "Absent"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_folder_is_an_archive_folder_with_or_without_a_save_at_its_top() {
         let store = FakeStore::new(
@@ -233,6 +244,7 @@ mod tests {
         assert_eq!(store.queries(), all_saves(&["Backup"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hidden_entry_or_a_save_file_is_not_an_archive_folder_without_asking_the_store() {
         let names = [
@@ -249,6 +261,7 @@ mod tests {
         assert_eq!(store.queries(), Vec::<PathBuf>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn no_folder_or_a_blank_one_is_the_root() {
         let root = Path::new(SAVES);
@@ -269,6 +282,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_resolved_trimmed_under_the_root() {
         assert_eq!(
@@ -277,6 +291,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn control_characters_are_not_blank_and_make_an_invalid_name() {
         let folder = "\u{1C}\u{1F}";
@@ -288,6 +303,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_or_reserved_folder_name_is_refused() {
         let root = Path::new(SAVES);
@@ -308,6 +324,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_named_backup_is_resolved_like_any_other() {
         assert_eq!(

@@ -107,6 +107,7 @@ fn label(folder: &str) -> &str {
 mod tests {
     use std::path::{Path, PathBuf};
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::remove_older_copies;
@@ -168,6 +169,7 @@ mod tests {
         files.iter().map(PathBuf::from).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_files_of_the_character_in_the_other_folders_of_the_day_are_deleted() {
         let target = FakeBackupTarget::default();
@@ -192,6 +194,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_older_copies_of_each_character_are_deleted_from_every_other_folder() {
         let disk = day()
@@ -240,6 +243,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_whose_copy_is_not_up_to_date_keeps_its_older_copies() {
         let target = FakeBackupTarget::default();
@@ -252,6 +256,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_deleted_is_logged_and_the_others_are_deleted() {
         let target = FakeBackupTarget::default().with_undeletable("copies/20261210-ROTW/LYDIA.ma0");
@@ -285,6 +290,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_of_the_day_that_cannot_be_listed_is_left_as_it_is() {
         let disk = day()

@@ -101,6 +101,8 @@ fn bonuses(
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::passive_bonuses;
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
@@ -160,6 +162,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_gives_its_statistic_at_its_level_with_the_items() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -171,6 +174,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_of_level_zero_gives_nothing() {
         let levels = vec![skill(PENETRATE, 0, 0), skill(CRITICAL_STRIKE, 0, 1)];
@@ -181,18 +185,21 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_that_asks_for_a_weapon_gives_nothing() {
         let levels = WEAPON_SKILLS.map(|id| skill(id, 20, 20)).to_vec();
         assert_eq!(bonuses(GameKind::Warlock, levels), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_that_is_not_passive_gives_nothing_even_with_passive_statistics() {
         let levels = vec![skill(RESIST_FIRE, 20, 20)];
         assert_eq!(bonuses(GameKind::Warlock, levels), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_of_another_class_that_the_items_give_counts_after_those_of_the_class() {
         let levels = CharacterSkills {
@@ -213,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_whose_formula_is_not_evaluated_is_left_out() {
         let skills = SkillsAndClasses::parse(
@@ -235,6 +243,7 @@ mod tests {
 
     /// The passive skills of the classes that ask for no weapon, with their statistics: a new
     /// one of the game shows here, and what it gives is to check on the sheet.
+    #[tag(unit)]
     #[test]
     fn the_passive_skills_of_the_classes_that_count_are_these() {
         let expected = [

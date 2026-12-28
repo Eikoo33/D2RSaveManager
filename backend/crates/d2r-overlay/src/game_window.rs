@@ -184,6 +184,7 @@ mod tests {
     use std::process;
 
     use d2r_infra::game_probe::ProcessProbe;
+    use d2r_test_tag::tag;
 
     use super::{AllWindows, Area, Chosen, Monitor, UserWindows, area_of_game, chosen, is_of_game};
     use crate::placement::Screen;
@@ -231,6 +232,7 @@ mod tests {
         chosen(game, &ALL, MAIN.screen)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_screen_is_the_one_that_holds_the_largest_part_of_the_window_of_the_game() {
         for (game, monitor) in [
@@ -254,6 +256,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_screen_is_the_main_one_without_a_window_of_the_game_in_view() {
         for game in [
@@ -273,6 +276,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_logs_name_the_screen_by_its_size_and_its_place() {
         assert_eq!(
@@ -335,6 +339,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_window_of_the_game_is_the_front_one_that_its_process_shows() {
         let windows = [
@@ -349,6 +354,7 @@ mod tests {
         assert_eq!(windows.looked_at.take(), [[7, GAME, GAME]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_window_of_the_game_is_found_when_it_does_not_run_or_when_it_is_minimised() {
         for windows in [&[][..], &[(1, true, 7)], &[(1, true, 7), (2, false, GAME)]] {
@@ -357,6 +363,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_is_of_the_game_by_the_process_that_owns_it() {
         let windows = FakeWindows::new(&[(1, true, 7), (2, true, GAME)]);
@@ -365,6 +372,7 @@ mod tests {
     }
 
     /// The test program takes the place of the game.
+    #[tag(unit)]
     #[test]
     fn the_process_of_the_game_is_recognised_by_its_image() {
         let test = env::current_exe().unwrap();
@@ -378,6 +386,7 @@ mod tests {
 
     /// The desktop itself is a window, always shown, that covers the main screen at least. It is
     /// only read.
+    #[tag(unit)]
     #[test]
     fn the_real_windows_are_listed_with_their_place() {
         let windows = UserWindows::new();

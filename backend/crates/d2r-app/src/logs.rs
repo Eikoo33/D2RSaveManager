@@ -33,8 +33,11 @@ pub fn logs_folder(data_dir: &Path) -> PathBuf {
 mod tests {
     use std::path::Path;
 
+    use d2r_test_tag::tag;
+
     use super::{log_file_name, logs_folder};
 
+    #[tag(unit)]
     #[test]
     fn the_logs_are_in_the_logs_folder_of_the_data_folder() {
         assert_eq!(
@@ -43,6 +46,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rolled_files_of_a_log_are_numbered() {
         assert_eq!(log_file_name("app", 0), "app.log");

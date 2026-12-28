@@ -22,6 +22,7 @@ use d2r_replay::{API_REQUESTS, Replay, replay};
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services_at;
+use d2r_test_tag::tag;
 use tempfile::TempDir;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
@@ -225,6 +226,7 @@ async fn replay_language(language: &str) {
     );
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn the_api_answers_like_its_golden_files_in_every_language() {
     for language in Language::ALL {

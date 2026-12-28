@@ -513,7 +513,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
       - `the_item_lists_of_the_reference_characters_are_located`;
       - `every_reference_item_moves_by_its_position_bits_alone`.
 2. Golden tests:
-   - `backend/crates/d2r-save/tests/golden_parse.rs`: one `#[test]` per new save (`check_character("<file>")`, or the stash function);
+   - `backend/crates/d2r-save/tests/golden_parse.rs`: one `#[test]` per new save, with `#[tag(golden)]` above it (`check_character("<file>")`, or the stash function);
    - `backend/crates/d2r-core/tests/golden_describe.rs`: one `check(<file>, Language::En)` and one `Fr` per new save;
    - the other tests that name the reference saves may need the new saves only when they test a version-dependent behaviour. Find them with:
 

@@ -60,6 +60,7 @@ fn file_name(at: DateTime) -> String {
 mod tests {
     use d2r_core::game_mode::GameKind::Expansion;
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{DataExportFile, export_data};
@@ -71,6 +72,7 @@ mod tests {
     /// 2026-12-20T09:05:07Z.
     const EXPORTED_AT: i64 = 1_797_757_507_000;
 
+    #[tag(unit)]
     #[test]
     fn the_files_of_the_data_folder_are_zipped_with_a_manifest_and_the_export_is_logged() {
         let folder = FakeDataFolder::default()
@@ -102,6 +104,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_export_is_named_after_the_local_time_of_its_date() {
         // two hours ahead of UTC: the next day
@@ -110,6 +113,7 @@ mod tests {
         assert_eq!(exported.name, "d2r-save-manager-data-20261221-020507.zip");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_logs_of_the_overlay_that_cannot_be_read_are_left_out_with_a_warning_each() {
         let folder = FakeDataFolder::default()
@@ -149,6 +153,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_read_fails_the_export_with_an_error_in_the_logs() {
         let folder = FakeDataFolder::default()

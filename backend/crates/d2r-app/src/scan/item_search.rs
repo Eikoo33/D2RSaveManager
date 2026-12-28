@@ -306,6 +306,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
+    use d2r_test_tag::tag;
 
     use crate::scan::items_dto::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
     use crate::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Sort};
@@ -364,6 +365,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_are_sorted_by_normalized_name_then_paged() {
         // the order of `str`, by code point: a character beyond U+FFFF comes after U+FF5E
@@ -406,6 +408,7 @@ mod tests {
         assert!(entries(&page(3, 2)).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_holds_from_1_to_1000_entries_and_a_far_page_is_empty_without_overflow() {
         let items: Vec<IndexedItem> = (0..1002).map(|n| named(n, "Zod")).collect();
@@ -537,6 +540,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_count_the_items_found_in_their_order() {
         let page = filtered(&assorted(), [None, Some(" "), Some("")]);
@@ -572,6 +576,7 @@ mod tests {
         assert!(page.codes.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_category_keeps_its_items_and_gives_its_base_types() {
         let page = filtered(&assorted(), [Some("char"), None, None]);
@@ -594,6 +599,7 @@ mod tests {
         assert_eq!(page.owners, [facet("/Azula", "Azula", 4)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_of_a_filter_ignore_it_but_follow_the_others() {
         let page = filtered(&assorted(), [Some("char"), Some("unique"), Some("cs2")]);
@@ -612,12 +618,14 @@ mod tests {
         assert_eq!(entries(&runewords), [["/Azula#2"]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn several_qualities_keep_the_items_of_any_of_them() {
         let page = filtered(&assorted(), [None, Some("runeword,magic"), None]);
         assert_eq!(entries(&page), [["/Azula#3"], ["/Azula#6"], ["/Azula#2"]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn several_categories_keep_the_items_of_any_of_them_and_give_their_base_types() {
         let page = filtered(&assorted(), [Some("weap,helm"), None, None]);
@@ -628,6 +636,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_of_a_list_ignore_it_but_follow_the_others() {
         let lists = [Some("char,weap"), Some("runeword,unique"), None];
@@ -659,6 +668,7 @@ mod tests {
         assert_eq!(page.owners, [facet("/Azula", "Azula", 3)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_filter_is_split_on_commas_without_the_empty_values() {
         // two values `a` and `b` of each filter: `a` alone keeps 1 item, both keep 2
@@ -704,6 +714,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_unique_a_set_item_or_a_runeword_are_one_entry_where_the_first_is() {
         let unique = |mut indexed: IndexedItem| {
@@ -769,6 +780,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_runeword_are_one_entry_per_category_of_their_base() {
         let runeword = |n: usize, category: Category| {
@@ -828,6 +840,7 @@ mod tests {
 
     const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_has_the_key_of_its_catalogue_entry_in_every_language_and_on_every_base() {
         let spirit = |code: &str| Item {
@@ -850,6 +863,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_a_set_item_and_a_rune_have_the_key_of_their_catalogue_entry() {
         for (item, key, catalogue_key) in [
@@ -872,6 +886,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_the_catalogue_does_not_hold_has_no_catalogue_key() {
         let magic = QualityData::Magic {
@@ -890,6 +905,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_of_the_other_kind_of_game_has_no_catalogue_key() {
         // a sunder charm of the Expansion, which Reign of the Warlock leaves out
@@ -941,6 +957,7 @@ mod tests {
         items
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_keeps_every_copy_of_its_group_in_their_usual_order() {
         for (key, copies) in [
@@ -957,6 +974,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_count_the_copies_of_the_key_only() {
         let page = of_key(&keyed(), "runeword:spirit:shld", None);
@@ -965,6 +983,7 @@ mod tests {
         assert_eq!(page.owners, [facet("/Azula", "Azula", 1)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_is_compared_exactly_and_an_unknown_one_gives_an_empty_page() {
         for key in ["unique:1", "unique:11", " unique:10", "UNIQUE:10", "nope"] {
@@ -974,6 +993,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_blank_key_keeps_every_item() {
         let all = search_items(&keyed(), &ItemQuery::default());
@@ -982,6 +1002,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_and_a_text_keep_the_copies_that_match_both() {
         let found = of_key(&keyed(), "unique:10", Some("lydia"));
@@ -990,6 +1011,7 @@ mod tests {
         assert_eq!(none.total, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_with_a_ligature_is_sorted_as_its_two_letters() {
         let items = [
@@ -1007,6 +1029,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_owner_with_a_ligature_is_sorted_as_its_two_letters() {
         let items = [
@@ -1028,6 +1051,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_an_entry_are_sorted_by_owner_a_ligature_as_its_two_letters() {
         let items = [(0, "Zed"), (1, "Ofir"), (2, "Œuf"), (3, "Odin")].map(|(n, owner)| {
@@ -1041,6 +1065,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_are_sorted_by_owner_quality_or_level_then_by_name() {
         let with = |indexed: IndexedItem, quality: &'static str, level_req: Option<i32>| {

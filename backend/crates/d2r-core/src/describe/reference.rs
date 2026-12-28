@@ -259,6 +259,8 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{ReferenceItem, ReferenceSetBonus};
     use crate::describe::item_describer::ItemDescriber;
     use crate::describe::reference_base::{BaseRange, ReferenceBaseError};
@@ -278,6 +280,7 @@ mod tests {
         properties.into_iter().map(|line| line.text).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_line_has_its_range_when_its_value_varies() {
         // The Gnasher
@@ -289,6 +292,7 @@ mod tests {
         assert_eq!(properties.len(), 4);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_charges_and_the_indestructible_line_are_at_the_place_of_the_game() {
         // Hellrack: its charges between its other lines
@@ -309,6 +313,7 @@ mod tests {
         assert!(lines("unique:298", En).contains(&"10% Reanimate as: Returned".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn what_the_game_picks_at_random_is_at_the_place_of_its_stat() {
         // Hellfire Torch, whose class has the priority of the skills of a class
@@ -342,6 +347,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_sockets_are_a_range_the_same_number_twice_when_it_is_fixed() {
         let sockets = |key| described(Warlock, key, En).sockets;
@@ -351,6 +357,7 @@ mod tests {
         assert_eq!(sockets("unique:0"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_always_ethereal_requires_10_less_and_has_half_its_durability_plus_1() {
         let state = |key| {
@@ -369,6 +376,7 @@ mod tests {
         assert!(!state("unique:0").0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_always_ethereal_has_half_more_damage_than_its_base() {
         let damages = |key| {
@@ -391,6 +399,7 @@ mod tests {
         assert_eq!(damages("unique:386"), thrown);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_indestructible_item_has_no_durability_and_keeps_its_line() {
         // Immortal King's Stone Crusher, then Crown of Ages
@@ -407,6 +416,7 @@ mod tests {
         assert!(gnasher.max_durability.is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_properties_that_the_tables_do_not_explain_are_counted() {
         let undescribed = |kind, key| described(kind, key, En).undescribed;
@@ -419,6 +429,7 @@ mod tests {
         assert_eq!(undescribed(Warlock, "unique:7"), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_of_another_entry_is_an_error() {
         for key in ["rune:r15", "runeword:Enigma", "unique:9999"] {
@@ -437,6 +448,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_has_its_own_bonuses_then_those_of_its_set_by_number_of_pieces() {
         // Civerb's Icon
@@ -461,6 +473,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_bonuses_that_need_a_given_piece_name_it() {
         let own = |language| {
@@ -481,6 +494,7 @@ mod tests {
         assert_eq!(own(Fr).expect("own bonuses").lines.len(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_bonus_that_the_tables_do_not_explain_is_counted_and_its_empty_list_left_out() {
         let uniques_and_sets = UniquesAndSets::parse(
@@ -500,6 +514,7 @@ mod tests {
         assert_eq!(ring.set_bonuses, [bonus(None, false, &["+5 to Strength"])]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reference_item_is_written_in_one_object_after_the_fields_of_its_base() {
         // Civerb's Ward
@@ -510,6 +525,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_has_no_set_bonus() {
         assert_eq!(described(Warlock, "unique:0", En).set_bonuses, []);

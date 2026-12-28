@@ -17,6 +17,7 @@ use d2r_app::scan::item_key::ItemKey;
 use d2r_app::scan::items_dto::OwnerKind;
 use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -120,6 +121,7 @@ fn received(app: &FakeApp) -> Vec<FavouritesCommand> {
 /// A command answered with every list: its method, path and body, then the command received.
 type ListsCase<'a> = (&'a str, &'a str, Option<&'a str>, u16, FavouritesCommand);
 
+#[tag(unit)]
 #[tokio::test]
 async fn each_command_of_the_lists_answers_every_list() {
     let cases: [ListsCase<'_>; 6] = [
@@ -187,6 +189,7 @@ async fn each_command_of_the_lists_answers_every_list() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_item_is_added_at_the_position_of_the_body() {
     let cases = [("0", Some(0)), ("3", Some(3)), ("null", None)];
@@ -209,6 +212,7 @@ async fn an_item_is_added_at_the_position_of_the_body() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_position_that_is_not_a_natural_number_is_a_malformed_body_before_any_command() {
     for sent in ["-1", "1.5", r#""1""#] {
@@ -224,6 +228,7 @@ async fn a_position_that_is_not_a_natural_number_is_a_malformed_body_before_any_
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_list_put_in_the_buffer_answers_the_lists_the_buffer_and_the_names_by_outcome() {
     let app = app_with(None, Language::En);
@@ -248,6 +253,7 @@ async fn a_list_put_in_the_buffer_answers_the_lists_the_buffer_and_the_names_by_
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_missing_field_is_named_before_any_command() {
     let cases = [
@@ -270,6 +276,7 @@ async fn a_missing_field_is_named_before_any_command() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_invalid_item_identifier_is_a_bad_request_before_any_command() {
     let app = app_with(None, Language::En);
@@ -307,6 +314,7 @@ type RefusedCase<'a> = (
     &'a str,
 );
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let create = Some(r#"{"name":"Runes"}"#);
@@ -432,6 +440,7 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_is_not() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -484,6 +493,7 @@ type ContractCase<'a> = (
     u16,
 );
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_lists_respect_the_contract() {
     let exists = || FavouritesError::ListExists {

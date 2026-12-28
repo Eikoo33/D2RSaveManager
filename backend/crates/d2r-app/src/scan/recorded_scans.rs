@@ -124,6 +124,7 @@ mod tests {
 
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::RecordedScans;
@@ -198,6 +199,7 @@ mod tests {
         store.scans().map_or(0, |data| data.runs.len())
     }
 
+    #[tag(unit)]
     #[test]
     fn each_scan_is_in_the_history_when_the_call_that_took_it_returns() {
         let library = library();
@@ -229,6 +231,7 @@ mod tests {
         assert_eq!(written(&store), 4);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_scan_is_followed_by_the_step_after_the_scans_once_recorded() {
         let library = library();
@@ -262,6 +265,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_that_cannot_be_written_does_not_fail_the_scan() {
         let library = library();
@@ -286,6 +290,7 @@ mod tests {
         assert_eq!(recorded_runs(&scans), [(ScanTrigger::Startup, 1000, 1, 0)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn scans_started_from_several_threads_are_recorded_in_the_order_they_took_place() {
         let library = library();
@@ -308,6 +313,7 @@ mod tests {
         assert_eq!(starts, in_scan_order);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_replaced_waits_for_the_scan_in_progress_then_is_read_again() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
@@ -350,6 +356,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_read_of_a_fresh_snapshot_does_not_wait_for_a_scan_in_progress() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
@@ -383,6 +390,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_read_without_snapshot_shares_the_scan_in_progress_recorded_once() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));

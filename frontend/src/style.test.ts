@@ -63,14 +63,14 @@ const TITLES = [
   "button[role='tab']",
 ]
 
-describe('files read by these tests', () => {
+describe('files read by these tests', { tags: ['integration'] }, () => {
   it('are App, every component and every shared style sheet, whatever their folder', () => {
     const all = Object.keys(import.meta.glob(['./**/*.{vue,css}', '!./*.css']))
     expect(Object.keys(components).sort()).toEqual(all.sort())
   })
 })
 
-describe('palette of the graphic base', () => {
+describe('palette of the graphic base', { tags: ['integration'] }, () => {
   it.each([
     ['--bg', '#0b0a09'],
     ['--panel', '#141210'],
@@ -115,7 +115,7 @@ const contrast = (text: string, background: string) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
-describe('contrast of the texts', () => {
+describe('contrast of the texts', { tags: ['integration'] }, () => {
   const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
 
   it('measures the contrast of two colours', () => {
@@ -144,7 +144,7 @@ describe('contrast of the texts', () => {
   })
 })
 
-describe('fonts', () => {
+describe('fonts', { tags: ['integration'] }, () => {
   const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => ({
     family: /font-family:\s*'([^']+)'/.exec(body)?.[1],
     src: /src:\s*url\('([^']+)'\)/.exec(body)?.[1],
@@ -289,7 +289,7 @@ describe('fonts', () => {
   })
 })
 
-describe('frame of the windows of the page and of the dialogs', () => {
+describe('frame of the windows of the page and of the dialogs', { tags: ['integration'] }, () => {
   /** components whose template matches `pattern` */
   const using = (pattern: RegExp) =>
     Object.keys(byName)
@@ -658,7 +658,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 })
 
-describe('buttons', () => {
+describe('buttons', { tags: ['integration'] }, () => {
   // :where() adds no specificity: the scoped rules of the components still win over the plate
   const text = "button:where(:not([role='tab']))"
 
@@ -706,7 +706,7 @@ describe('buttons', () => {
   })
 })
 
-describe('scroll bars', () => {
+describe('scroll bars', { tags: ['integration'] }, () => {
   it('shows a thin gold bar on every part that scrolls', () => {
     const all = rule(css, '*')
     expect(all).toContain('scrollbar-width: thin;')
@@ -722,7 +722,7 @@ describe('scroll bars', () => {
   })
 })
 
-describe('tabs of the header and sub-tabs', () => {
+describe('tabs of the header and sub-tabs', { tags: ['integration'] }, () => {
   const open = "button[role='tab'][aria-selected='true']"
   const styleOf = (path: string) => components[path].split('<style scoped>')[1]
   const tabBars = Object.keys(components).filter((path) => components[path].includes('role="tablist"')).sort()
@@ -804,7 +804,7 @@ describe('tabs of the header and sub-tabs', () => {
   })
 })
 
-describe('sheet in a narrow window', () => {
+describe('sheet in a narrow window', { tags: ['integration'] }, () => {
   /** content of the container query of a sheet narrower than `width` */
   const narrower = (component: string, query: string) =>
     scoped(component).split(`@container ${query} {`)[1]?.split('\n}')[0] ?? ''
@@ -869,7 +869,7 @@ describe('sheet in a narrow window', () => {
 
 })
 
-describe('sheet of the shared stash', () => {
+describe('sheet of the shared stash', { tags: ['integration'] }, () => {
   it('fills the height of its window; a tab with a list takes what the header leaves, and scrolls apart', () => {
     const sheet = scoped('StashDetail')
     expect(rule(sheet, '.detail')).toMatch(/height: 100%;\s*min-height: 0;/)
@@ -890,7 +890,7 @@ describe('sheet of the shared stash', () => {
   })
 })
 
-describe('Items tab of the character sheet', () => {
+describe('Items tab of the character sheet', { tags: ['integration'] }, () => {
   const list = scoped('SheetItems')
   const pixels = (text: string, name: string) => Number(new RegExp(`${name}: (\\d+)px;`).exec(text)?.[1])
   /** content of the container query of a list that has no room for whole rows */
@@ -944,7 +944,7 @@ describe('Items tab of the character sheet', () => {
   })
 })
 
-describe('quests and waypoints of the sheet', () => {
+describe('quests and waypoints of the sheet', { tags: ['integration'] }, () => {
   it('dims what is done in the quests and the waypoints, and leaves what is left in the main text colour', () => {
     const style = scoped('QuestsPanel')
     expect(rule(style, '.state')).toContain('color: var(--text);')
@@ -953,7 +953,7 @@ describe('quests and waypoints of the sheet', () => {
   })
 })
 
-describe('narrow list of the characters beside an open sheet', () => {
+describe('narrow list of the characters beside an open sheet', { tags: ['integration'] }, () => {
   const view = scoped('CharactersView')
 
   it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
@@ -1005,7 +1005,7 @@ describe('narrow list of the characters beside an open sheet', () => {
   })
 })
 
-describe('recessed grids', () => {
+describe('recessed grids', { tags: ['integration'] }, () => {
   it('sinks the grid of the items into the page, without a rounded corner', () => {
     const well = rule(scoped('ItemGrid'), '.cells')
     expect(well).toContain('border: 1px solid var(--black);')
@@ -1047,7 +1047,7 @@ describe('recessed grids', () => {
   })
 })
 
-describe('page of the collection', () => {
+describe('page of the collection', { tags: ['integration'] }, () => {
   const page = rule(scoped('CollectionView'), '.layout')
 
   it('gives the wall the width left by its two side windows, the right one narrower in a narrow page', () => {
@@ -1066,7 +1066,7 @@ describe('page of the collection', () => {
   })
 })
 
-describe('cards of the entries over the collection wall', () => {
+describe('cards of the entries over the collection wall', { tags: ['integration'] }, () => {
   it('float over the tiles, and scroll with them: the wall never moves', () => {
     const wall = scoped('CollectionWall')
     expect(rule(wall, '.body')).toContain('position: relative;')
@@ -1079,7 +1079,7 @@ describe('cards of the entries over the collection wall', () => {
   })
 })
 
-describe('titles of the collection wall', () => {
+describe('titles of the collection wall', { tags: ['integration'] }, () => {
   const style = scoped('CollectionWall')
 
   it('writes the count of a complete group in green', () => {
@@ -1101,7 +1101,7 @@ describe('titles of the collection wall', () => {
   })
 })
 
-describe('name of an owner', () => {
+describe('name of an owner', { tags: ['integration'] }, () => {
   const style = scoped('OwnerLink')
 
   it('has a permanent thin underline, in the dark gold of the lines', () => {
@@ -1121,7 +1121,7 @@ describe('name of an owner', () => {
   })
 })
 
-describe('words of the status marks', () => {
+describe('words of the status marks', { tags: ['integration'] }, () => {
   const style = scoped('ItemBadges')
   /** content of the query of the container `badge-words` from `width` */
   const from = (width: number) =>
@@ -1147,7 +1147,7 @@ const TILE = ':is(.tile-grid > li, .item-frame)'
 /** the image of a tile, and the one of a row of the Favourites sub-tab */
 const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
 
-describe('tiles of the buffer and of the favourites panel', () => {
+describe('tiles of the buffer and of the favourites panel', { tags: ['integration'] }, () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
@@ -1176,7 +1176,7 @@ describe('tiles of the buffer and of the favourites panel', () => {
   })
 })
 
-describe('tiles of "Move to…"', () => {
+describe('tiles of "Move to…"', { tags: ['integration'] }, () => {
   const style = scoped('ItemMoveDialog')
 
   it('take the frame, the backgrounds and the image of the shared tiles', () => {
@@ -1204,7 +1204,7 @@ describe('tiles of "Move to…"', () => {
   })
 })
 
-describe('rows of the Favourites sub-tab', () => {
+describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
   const entries = scoped('FavouriteEntries')
   const results = scoped('ItemSearchPicker')
   const declared = (source: string, selector: string, name: string) =>
@@ -1243,7 +1243,7 @@ describe('rows of the Favourites sub-tab', () => {
   })
 })
 
-describe('card of the overlay', () => {
+describe('card of the overlay', { tags: ['integration'] }, () => {
   it('is never higher than its window: its head, buttons and tabs stay, its open tab gives its height, then its text', () => {
     const surface = scoped('OverlaySurface')
     const height = rule(surface, '.overlay-surface.floats')
@@ -1340,11 +1340,11 @@ describe('vertical gold bar of a selection', () => {
       return width ? [[selector.trim().replace(/\s+/g, ' '), width]] : []
     })
 
-  it('has one width, written once', () => {
+  it('has one width, written once', { tags: ['integration'] }, () => {
     expect(root('--selection-bar')).toBe('2px')
   })
 
-  it('has this width wherever it is drawn', () => {
+  it('has this width wherever it is drawn', { tags: ['integration'] }, () => {
     const sources = { 'style.css': css, 'textures.css': textures, ...components }
     const found = Object.entries(sources).flatMap(([path, source]) =>
       bars(source).map(([selector, width]) => [path.split('/').pop(), selector, width]),
@@ -1383,7 +1383,7 @@ describe('vertical gold bar of a selection', () => {
     ],
     ['a strip without a size', 'background-image: linear-gradient(var(--gold), var(--gold));', 'not given'],
     ['the colour of a border', 'border-left-color: var(--gold);', 'not given'],
-  ])('finds another width written as %s', (_, body, width) => {
+  ])('finds another width written as %s', { tags: ['unit'] }, (_, body, width) => {
     expect(bars(`.row { ${body} }`)).toEqual([['.row', width]])
   })
 
@@ -1392,12 +1392,12 @@ describe('vertical gold bar of a selection', () => {
     ['a line under a tab', 'box-shadow: inset 0 -2px 0 var(--gold);'],
     ['the rule of a nested list', 'border-left: 2px solid var(--gold-deep);'],
     ['the red bar of an error', 'box-shadow: inset 2px 0 0 var(--game-red);'],
-  ])('is not %s', (_, body) => {
+  ])('is not %s', { tags: ['unit'] }, (_, body) => {
     expect(bars(`.row { ${body} }`)).toEqual([])
   })
 })
 
-describe('marks of the item shown and of the item picked', () => {
+describe('marks of the item shown and of the item picked', { tags: ['integration'] }, () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
   const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)'
@@ -1474,7 +1474,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 })
 
-describe('line between the rows of a list of items', () => {
+describe('line between the rows of a list of items', { tags: ['integration'] }, () => {
   // the lists of the Items tab and of the two sheets
   const rows = ['ItemsView', 'ItemResultRow', 'SheetItems']
   const LINE = '#app .item-line'
@@ -1491,7 +1491,7 @@ describe('line between the rows of a list of items', () => {
   })
 })
 
-describe('square corners of the items', () => {
+describe('square corners of the items', { tags: ['integration'] }, () => {
   it.each([
     'CharacterDetail',
     'CharacterLayout',
@@ -1509,7 +1509,7 @@ describe('square corners of the items', () => {
   })
 })
 
-describe('page of the backups', () => {
+describe('page of the backups', { tags: ['integration'] }, () => {
   /** rules of a component in a narrow page */
   const narrow = (component: string) =>
     scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
@@ -1580,7 +1580,7 @@ describe('page of the backups', () => {
   })
 })
 
-describe('page of the scans', () => {
+describe('page of the scans', { tags: ['integration'] }, () => {
   /** rules of a component in a narrow page */
   const narrow = (component: string) =>
     scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
@@ -1641,7 +1641,7 @@ describe('page of the scans', () => {
   })
 })
 
-describe('page with a settings column', () => {
+describe('page with a settings column', { tags: ['integration'] }, () => {
   it('gives the settings a column of their own width on the right, at the full height of the tab', () => {
     const grid = rule(css, '.settings-grid')
     expect(grid).toContain('grid-template-columns: minmax(0, 1fr) var(--side-width);')

@@ -88,8 +88,10 @@ mod tests {
     use std::thread;
 
     use super::{held, interface_url, lock};
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
 
+    #[tag(unit)]
     #[test]
     fn the_lock_of_a_data_folder_is_refused_while_held_and_given_once_released() {
         let dir = TempDir::new().expect("temporary folder");
@@ -102,6 +104,7 @@ mod tests {
         assert!(lock(dir.path()).unwrap().is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_data_folder_is_created_to_be_locked() {
         let dir = TempDir::new().expect("temporary folder");
@@ -110,6 +113,7 @@ mod tests {
         assert!(lock(&data_dir).unwrap().is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lock_is_seen_held_only_while_a_backend_holds_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -129,6 +133,7 @@ mod tests {
         assert!(lock(&data_dir).unwrap().is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn looking_at_the_lock_never_refuses_it_to_the_process_that_takes_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -149,6 +154,7 @@ mod tests {
         assert_eq!(refused, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_lock_file_that_cannot_be_opened_is_an_error() {
         let dir = TempDir::new().expect("temporary folder");
@@ -157,6 +163,7 @@ mod tests {
         assert!(held(dir.path()).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_interface_is_at_the_address_and_port_listened_on() {
         assert_eq!(interface_url("127.0.0.1", 8080), "http://127.0.0.1:8080/");
@@ -165,6 +172,7 @@ mod tests {
         assert_eq!(interface_url("::1", 18191), "http://[::1]:18191/");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_listening_on_every_address_is_opened_on_the_loopback() {
         assert_eq!(interface_url("0.0.0.0", 8080), "http://127.0.0.1:8080/");

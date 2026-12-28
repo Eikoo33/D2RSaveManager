@@ -177,6 +177,8 @@ impl<'a> Search<'a> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{pack, pack_within};
     use crate::placement::{Cell, Grid, Rect, Size};
 
@@ -197,6 +199,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_smaller_item_first_that_takes_the_larger_room_moves_to_the_smaller_one() {
         // the inventory is full but for a room of two columns by four rows (columns 0 and 1)
@@ -231,6 +234,7 @@ mod tests {
         },
     ];
 
+    #[tag(unit)]
     #[test]
     fn when_the_first_free_cells_leave_an_item_out_the_search_finds_cells_for_all() {
         assert_eq!(
@@ -239,6 +243,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_room_for_all_the_placement_that_fits_the_most_items_wins() {
         // only the cells (0, 0) and (0, 1) of the cube are free: the two small items rather
@@ -250,6 +255,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn between_placements_that_fit_as_many_items_the_first_free_cells_win() {
         // a third item that never fits: two items placed either way
@@ -263,6 +269,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_search_stops_after_a_fixed_number_of_tried_places() {
         // the search tries the two-row item on (0, 0), then on (0, 1), then the two-column
@@ -278,11 +285,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_item_needs_no_place() {
         assert_eq!(pack(Grid::CUBE, &[], &[]), Vec::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_larger_than_the_grid_never_fits() {
         assert_eq!(
@@ -295,6 +304,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn taken_rectangles_that_overflow_the_grid_take_only_its_cells() {
         // a damaged save: the first rectangle overflows the cube, the second lies outside it

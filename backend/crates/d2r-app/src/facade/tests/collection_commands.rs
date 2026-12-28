@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use crate::backup::BackupTrigger;
@@ -30,6 +31,7 @@ use super::{
     with_collection_copies, with_lydia,
 };
 
+#[tag(integration)]
 #[test]
 fn each_scan_records_the_new_finds_in_the_collection_of_each_mode() {
     let mut fixture = with_lydia("en");
@@ -90,6 +92,7 @@ fn each_scan_records_the_new_finds_in_the_collection_of_each_mode() {
     assert_eq!(fixture.collections.writes(), 2);
 }
 
+#[tag(integration)]
 #[test]
 fn each_scan_records_the_finds_of_a_mode_not_shown_as_when_it_is_shown() {
     let mut fixture = with_lydia("en");
@@ -147,6 +150,7 @@ fn each_scan_records_the_finds_of_a_mode_not_shown_as_when_it_is_shown() {
     assert_eq!(facade.collection_novelties(warlock), 549);
 }
 
+#[tag(integration)]
 #[test]
 fn the_catalogue_of_the_mode_shown_is_searched_with_its_copies_and_its_collection() {
     let fixture = with_lydia("fr");
@@ -164,6 +168,7 @@ fn the_catalogue_of_the_mode_shown_is_searched_with_its_copies_and_its_collectio
     assert_eq!(gheed(), (name, None, 0));
 }
 
+#[tag(integration)]
 #[test]
 fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode_shown() {
     let fixture = with_lydia("en");
@@ -199,6 +204,7 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     assert_eq!(fixture.collections.writes(), 3);
 }
 
+#[tag(integration)]
 #[test]
 fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
     let facade = with_collection_copies().facade();
@@ -244,6 +250,7 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
     ));
 }
 
+#[tag(integration)]
 #[test]
 fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_on_with_it() {
     let fixture = with_collection_copies();
@@ -288,6 +295,7 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
     assert!(facade.collection().found > 3);
 }
 
+#[tag(integration)]
 #[test]
 fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
     let fixture = with_collection_copies();
@@ -326,6 +334,7 @@ fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
     assert_eq!(fixture.collections.set_aside_files(), []);
 }
 
+#[tag(integration)]
 #[test]
 fn a_collection_is_not_restored_while_a_copy_runs() {
     let fixture = with_collection_copies();
@@ -349,6 +358,7 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
     assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_restored() {
     let fixture = with_collection_copies();

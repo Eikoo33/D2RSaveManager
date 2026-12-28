@@ -45,8 +45,11 @@ impl OverlayPlace {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::OverlayPlace::{self, Centre, Left, Right};
 
+    #[tag(unit)]
     #[test]
     fn the_key_of_a_place_is_its_lower_case_name() {
         assert_eq!(OverlayPlace::ALL, [Left, Centre, Right]);
@@ -56,6 +59,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_place_is_found_by_its_exact_key_only() {
         for place in [Left, Centre, Right] {
@@ -66,11 +70,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_accepted_keys_are_those_of_every_place_in_order() {
         assert_eq!(OverlayPlace::accepted_keys(), "left, centre, right");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_default_place_is_the_centre() {
         assert_eq!(OverlayPlace::default(), Centre);

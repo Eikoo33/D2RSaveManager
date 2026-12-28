@@ -412,6 +412,7 @@ fn class_id(code: &str) -> Option<u8> {
 #[cfg(test)]
 mod tests {
     use d2r_save::character::Character;
+    use d2r_test_tag::tag;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryIdentity, MercenaryKind};
     use crate::game_mode::GameKind;
@@ -477,6 +478,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_identity_of_a_mercenary_in_the_language() {
         let identity = |character: &Character, language| {
@@ -518,6 +520,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_kinds_of_mercenaries_in_both_languages() {
         let kind = |mercenary_type, language| {
@@ -546,6 +549,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_variant_is_its_skill_named_and_identified_and_empty_without_one() {
         let variant = |mercenary_type| {
@@ -564,6 +568,7 @@ mod tests {
         assert_eq!(variant(24), both("", ""));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_past_the_names_of_the_type_is_a_question_mark() {
         let name = identities()
@@ -577,6 +582,7 @@ mod tests {
         assert_eq!(name.as_deref(), Some("?"));
     }
 
+    #[tag(unit)]
     #[test]
     fn at_the_highest_level_there_is_no_next_level() {
         let identity = identities()
@@ -598,6 +604,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_identity_without_a_mercenary_or_of_an_unknown_type() {
         let identity = |character: &Character| {
@@ -625,6 +632,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_act_the_difficulty_the_names_and_the_variant_come_from_the_first_row() {
         let mercenaries = Mercenaries::parse(
@@ -657,6 +665,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_kind_comes_from_the_monster_class_and_the_class_from_its_code() {
         let mercenaries = parse(
@@ -698,6 +707,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_number_counts_from_the_first_name_up_to_the_last() {
         let desert = named("merca201", "merca221");
@@ -718,6 +728,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn names_without_a_number_give_no_key() {
         assert_eq!(named("", "").name_key(0), None);
@@ -725,6 +736,7 @@ mod tests {
         assert_eq!(named("merca201", "mercz").name_key(0), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_expansion_row_of_an_id_wins() {
         let mercenaries = parse(
@@ -737,6 +749,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn classic_rows_are_ignored() {
         let mercenaries = parse(
@@ -751,6 +764,7 @@ mod tests {
         assert_eq!(mercenaries.mercenary(7), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_row_of_an_unknown_monster_class_is_ignored() {
         let mercenaries = parse(
@@ -765,6 +779,7 @@ mod tests {
         assert_eq!(mercenaries.mercenary(8), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_class_code_gives_no_class() {
         let mercenaries = parse("Rogue Scout\t100\t2\t271\txyz\n");
@@ -788,11 +803,13 @@ mod tests {
         ))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_without_experience_is_level_one() {
         assert_eq!(rogue().level(0, 0), Some(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_is_reached_exactly_at_its_experience() {
         // below the first row (level 3), the first row gives Exp/Lvl: 100 × 2² × 3
@@ -804,6 +821,7 @@ mod tests {
         assert_eq!(rogue.level(0, 15_000), Some(5));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_row_of_the_current_level_gives_the_experience_of_the_next() {
         let rogue = rogue();
@@ -823,6 +841,7 @@ mod tests {
         assert_eq!(rogue.level(0, 43_554_240), Some(71));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_of_a_mercenary_stops_at_98() {
         let rogue = rogue();
@@ -834,6 +853,7 @@ mod tests {
         assert_eq!(rogue.level(0, u32::MAX), Some(98));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_experience_of_a_level_is_the_one_that_reaches_it() {
         let rogue = rogue();
@@ -850,6 +870,7 @@ mod tests {
         assert_eq!(rogue.level_experience(1, 2), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_expansion_rows_of_a_known_type_give_a_level() {
         let mercenaries = Mercenaries::parse(&format!(
@@ -919,6 +940,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_life_grows_by_points_and_the_resistances_by_quarters_from_the_row() {
         // the level of the row gives its values
@@ -957,6 +979,7 @@ mod tests {
         .map(|base| base.defense)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_defense_grows_by_points_from_its_row() {
         // the level of the row gives its value
@@ -981,6 +1004,7 @@ mod tests {
         .map(|base| base.attack_rating)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_attack_rating_grows_by_points_from_its_row() {
         // the level of the row gives its value
@@ -993,6 +1017,7 @@ mod tests {
         assert_eq!(attack_rating(1), Some(10));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_attributes_of_a_mercenary_grow_by_eighths_from_its_row() {
         let rogue = rogue_attributes();
@@ -1018,6 +1043,7 @@ mod tests {
         .map(|base| base.damage)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_damage_grows_by_eighths_from_the_row() {
         // the level of the row gives its values
@@ -1036,6 +1062,7 @@ mod tests {
             .map(|base| base.variant_skill_level)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_variant_skill_level_grows_by_thirty_seconds_from_its_row() {
         // Might (type 11): 7 + 8/32 per level from level 43, 15 + 8/32 from level 75
@@ -1052,11 +1079,13 @@ mod tests {
         assert_eq!(variant_skill_level(0, 66), Some(21));
     }
 
+    #[tag(unit)]
     #[test]
     fn below_its_first_row_a_mercenary_has_the_values_of_that_row() {
         assert_eq!(rogue_attributes().attributes(0, 1), attributes(35, 45));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_mercenary_has_no_attributes() {
         assert_eq!(rogue_attributes().attributes(1, 10), None);
@@ -1067,6 +1096,7 @@ mod tests {
     /// dexterity 139 + 12 × 19 / 8, life 1430 + 40 × 19, resistances 142 + 4 × 19 / 4) and
     /// Lydia's (11, Nightmare: same row); their variant skills, Holy Freeze 16 and Might
     /// 15 + 19 × 8 / 32; their defense 1027 + 28 × 19; their attack rating 1196 + 36 × 19.
+    #[tag(unit)]
     #[test]
     fn attributes_of_the_mercenaries_of_the_game() {
         let game = Mercenaries::game(GameKind::Warlock);
@@ -1089,6 +1119,7 @@ mod tests {
     /// Levels of the act 2 mercenaries of the reference characters, from their type and
     /// experience (`backend/testdata/saves/`): Eikar's (34, Exp/Lvl 130 from level 75) and
     /// Lydia's (11, Exp/Lvl 120 from level 43, 120 from level 75).
+    #[tag(unit)]
     #[test]
     fn levels_of_the_mercenaries_of_the_game() {
         let game = Mercenaries::game(GameKind::Warlock);
@@ -1102,6 +1133,7 @@ mod tests {
 
     /// Mercenary types of the game (3.4.95032): Eikar (34) is a desert mercenary of act 2 in
     /// Hell, Lydia (11) one of act 2 in Nightmare.
+    #[tag(unit)]
     #[test]
     fn mercenaries_of_the_game() {
         use MercenaryKind::{Barbarian, Desert, IronWolf, Rogue};
@@ -1134,6 +1166,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_mercenaries() {
         let attributes = |kind| Mercenaries::game(kind).attributes(1, 50);

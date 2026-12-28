@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
 
 use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{
@@ -59,6 +60,7 @@ fn trophy(millis: i64) -> Trophy {
     )
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_copies_the_collection_the_dated_collection_and_the_trophies_of_the_mode() {
     let mut fixture = with_backups();
@@ -115,6 +117,7 @@ fn importing_dated(mut fixture: Fixture, imported: i64) -> Fixture {
     fixture
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_imported_is_the_one_held_at_once_and_the_scans_keep_it() {
     let fixture = importing_dated(with_lydia("en"), T0 - 5);
@@ -147,6 +150,7 @@ fn held_since(facade: &Facade) -> Option<Timestamp> {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user() {
     let fixture = importing_dated(with_lydia("en"), T0 - 5);
@@ -181,6 +185,7 @@ fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0 - 5)));
 }
 
+#[tag(integration)]
 #[test]
 fn an_import_reads_again_only_the_dated_collections_it_wrote() {
     let fixture = importing_dated(with_lydia("en"), T0 - 5);
@@ -212,6 +217,7 @@ fn an_import_reads_again_only_the_dated_collections_it_wrote() {
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_that_an_import_failed_to_write_is_not_read_again() {
     let mut fixture = importing_dated(with_lydia("en"), T0 - 5);
@@ -239,6 +245,7 @@ fn a_dated_collection_that_an_import_failed_to_write_is_not_read_again() {
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_can_start() {
     let mut fixture = with_lydia("en");
@@ -292,6 +299,7 @@ fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_c
     assert!(facade.start_dated_collection().is_ok());
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_an_import_wrote_before_a_later_file_failed_is_read_again() {
     let mut fixture = importing_dated(with_lydia("en"), T0 - 5);
@@ -318,6 +326,7 @@ fn a_dated_collection_an_import_wrote_before_a_later_file_failed_is_read_again()
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0 - 5)));
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_an_import_ended_is_forgotten_even_when_the_next_deletion_fails() {
     let expansion = GameMode::new(GameKind::Expansion, false);
@@ -358,6 +367,7 @@ fn a_dated_collection_an_import_ended_is_forgotten_even_when_the_next_deletion_f
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_that_a_restored_trophy_ended_is_forgotten_and_a_new_one_can_start() {
     let mut fixture = with_collection_copies();
@@ -436,6 +446,7 @@ fn refused_while(running: Option<ExclusiveWork>, why: &str) -> Answers {
     )
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_runs() {
     let fixture = with_collection_copies();
@@ -499,6 +510,7 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
     assert!(facade.delete_dated_collection().is_ok());
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_restored_is_the_one_held_at_once_and_the_scans_keep_it() {
     let mut fixture = with_collection_copies();
@@ -536,6 +548,7 @@ fn a_dated_collection_restored_is_the_one_held_at_once_and_the_scans_keep_it() {
     assert_eq!(kept.started_at(), Timestamp::from_millis(T0 - 5));
 }
 
+#[tag(integration)]
 #[test]
 fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_following_the_setting() {
     let fixture = with_lydia("en");
@@ -646,6 +659,7 @@ fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_followin
     assert_eq!(dated.load_dated(mode), LoadedDatedCollection::Absent);
 }
 
+#[tag(integration)]
 #[test]
 fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
     let mut fixture = with_lydia("en");

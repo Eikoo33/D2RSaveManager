@@ -64,6 +64,7 @@ mod tests {
     use std::cell::RefCell;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use global_hotkey::{GlobalHotKeyEvent, HotKeyState};
     use tao::event::{ElementState, MouseButton, WindowEvent};
     use tracing::Level;
@@ -73,6 +74,7 @@ mod tests {
     use crate::page_message::PageMessage;
     use crate::win32::samples::mouse;
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_acts_when_pressed_not_when_released() {
         for (state, expected) in [
@@ -85,6 +87,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_message_of_a_page_keeps_the_window_that_sent_it() {
         for window in [
@@ -99,6 +102,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_that_is_not_a_message_is_logged_and_ignored() {
         for (window, name) in [
@@ -121,6 +125,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_left_click_on_the_button_is_a_click_on_the_band() {
         let press = mouse(ElementState::Pressed, MouseButton::Left);
@@ -141,6 +146,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn closing_any_window_stops_the_overlay_and_that_of_the_panel_is_told_apart() {
         for (about, event) in [

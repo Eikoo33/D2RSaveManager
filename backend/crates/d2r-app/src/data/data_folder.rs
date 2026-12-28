@@ -299,9 +299,11 @@ pub trait DataFolder {
 mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
 
     use super::DataFile;
 
+    #[tag(unit)]
     #[test]
     fn each_file_has_the_path_it_has_in_the_data_folder() {
         let paths = [
@@ -342,6 +344,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_paths_of_an_export_are_parsed_back_into_their_files() {
         for file in [
@@ -370,6 +373,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn any_other_path_is_no_file_of_the_data_folder() {
         for path in [

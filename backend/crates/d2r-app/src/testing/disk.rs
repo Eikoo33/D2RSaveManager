@@ -376,9 +376,12 @@ impl SaveRewriter for FakeDisk {
 mod tests {
     use std::path::{Path, PathBuf};
 
+    use d2r_test_tag::tag;
+
     use super::FakeDisk;
     use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
 
+    #[tag(unit)]
     #[test]
     fn a_rewritten_file_is_copied_written_replaced_and_deleted_in_memory() {
         let disk = FakeDisk::default()
@@ -401,6 +404,7 @@ mod tests {
         assert_eq!(disk.names("Saves"), ["Hero.d2s"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_copied_whole_to_a_new_file() {
         let disk = FakeDisk::default()
@@ -413,6 +417,7 @@ mod tests {
         assert_eq!(disk.content("Backup/Hero.d2s"), "save");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_onto_an_existing_or_a_refused_file_changes_nothing() {
         let disk = FakeDisk::default()
@@ -441,6 +446,7 @@ mod tests {
         assert_eq!(disk.content("Saves/Hero.d2s"), "old");
     }
 
+    #[tag(unit)]
     #[test]
     fn after_the_copies_left_every_copy_is_refused() {
         let disk = FakeDisk::default()
@@ -460,6 +466,7 @@ mod tests {
         assert_eq!(disk.names("Saves"), ["Copy.d2s", "Hero.d2s"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn like_windows_a_name_in_another_case_is_the_entry_itself() {
         let disk = FakeDisk::default().with_folder("Runes");

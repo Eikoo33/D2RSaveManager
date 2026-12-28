@@ -117,6 +117,8 @@ pub(crate) fn number_of(id: &str, identifiers: &[Option<u32>]) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::ItemKeys;
     use crate::scan::item_id::{ItemId, OwnerId};
     use crate::scan::item_key::ItemKey;
@@ -145,6 +147,7 @@ mod tests {
         ])
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_named_by_its_identifier_by_its_owner_when_duplicated_or_by_its_number() {
         let keys = keys();
@@ -167,6 +170,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_identifier_held_several_times_is_a_duplicate() {
         let keys = keys();
@@ -174,6 +178,7 @@ mod tests {
         assert_eq!(duplicates, [false, false, true, true, false]);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_key_names_its_item() {
         let keys = keys();
@@ -201,6 +206,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_key_of_an_item_with_a_game_identifier_gives_it() {
         let keys = keys();
@@ -224,6 +230,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_that_names_no_item_names_none() {
         let keys = keys();

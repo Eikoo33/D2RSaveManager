@@ -134,6 +134,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::bounded_wait::received;
+    use d2r_test_tag::tag;
     use tokio::net::windows::named_pipe::ServerOptions;
 
     use super::fakes::{listening, on_runtime, written};
@@ -142,6 +143,7 @@ mod tests {
     use crate::{quit, single_instance};
     use tempfile::TempDir;
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_of_a_folder_runs_while_it_holds_its_lock_whatever_the_backend() {
         let dir = TempDir::new().expect("temporary folder");
@@ -158,6 +160,7 @@ mod tests {
         assert!(!running(dir.path()).unwrap());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_pipe_of_the_overlay_has_the_hash_of_the_pipe_of_quit_under_its_own_prefix() {
         let dir = TempDir::new().expect("temporary folder");
@@ -171,6 +174,7 @@ mod tests {
         assert!(pipe_name(&dir.path().join("missing")).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_message_is_exactly_that_of_an_order_of_the_closed_list() {
         for (message, order) in [
@@ -192,6 +196,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_order_without_an_overlay_is_not_delivered_and_creates_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -204,6 +209,7 @@ mod tests {
         assert!(!data_dir.exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_order_is_written_whole_in_the_pipe_of_the_overlay() {
         let dir = TempDir::new().expect("temporary folder");
@@ -228,6 +234,7 @@ mod tests {
         received(&answers, "the answer")
     }
 
+    #[tag(unit)]
     #[test]
     fn an_order_waits_for_an_overlay_that_starts() {
         let dir = TempDir::new().expect("temporary folder");
@@ -247,6 +254,7 @@ mod tests {
         assert_eq!(message, b"stop");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_that_never_listens_or_stays_busy_is_a_failure_after_the_limit() {
         let dir = TempDir::new().expect("temporary folder");
@@ -272,6 +280,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn a_pipe_that_refuses_to_be_written_is_a_failure_at_once() {
         let dir = TempDir::new().expect("temporary folder");
@@ -288,6 +297,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_that_stops_while_an_order_waits_no_longer_runs() {
         let dir = TempDir::new().expect("temporary folder");

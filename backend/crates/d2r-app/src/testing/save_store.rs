@@ -248,9 +248,12 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::thread;
 
+    use d2r_test_tag::tag;
+
     use super::{FakeStore, GatedStore, SAVES, WAIT, saves};
     use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
 
+    #[tag(unit)]
     #[test]
     fn the_fake_store_lists_each_entry_with_its_kind_without_asking_it() {
         let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_broken("Gone.d2s");
@@ -278,6 +281,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_listing_with_kinds_is_stopped_by_the_gate_too() {
         let gated = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));

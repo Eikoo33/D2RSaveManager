@@ -26,7 +26,7 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('requests', () => {
+describe('requests', { tags: ['unit'] }, () => {
   it('returns the JSON of the answer', async () => {
     stubFetch({ savesDir: '/saves', characterCount: 4 })
     await expect(api.status()).resolves.toEqual({ savesDir: '/saves', characterCount: 4 })
@@ -54,7 +54,7 @@ describe('requests', () => {
   })
 })
 
-describe('errors', () => {
+describe('errors', { tags: ['unit'] }, () => {
   it('reports an unreachable backend, in the language of the interface', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
     const err = await api.status().catch((e) => e)
@@ -101,7 +101,7 @@ describe('errors', () => {
   })
 })
 
-describe('routes', () => {
+describe('routes', { tags: ['unit'] }, () => {
   it.each([
     ['status', () => api.status(), 'GET', '/api/status', undefined],
     ['rescan', () => api.rescan(), 'POST', '/api/rescan', undefined],
@@ -409,7 +409,7 @@ describe('routes', () => {
   })
 })
 
-describe('export of the inventory', () => {
+describe('export of the inventory', { tags: ['unit'] }, () => {
   it('offers CSV, JSON and Excel', () => {
     expectTypeOf<ExportFormat>().toEqualTypeOf<'csv' | 'json' | 'xlsx'>()
     expect(EXPORT_FORMATS).toEqual(['csv', 'json', 'xlsx'])
@@ -426,7 +426,7 @@ describe('export of the inventory', () => {
   })
 })
 
-describe('export and import of the data', () => {
+describe('export and import of the data', { tags: ['unit'] }, () => {
   it('gives the download URL of the export, without calling the backend', () => {
     const spy = stubFetch()
     expect(api.dataExportUrl()).toBe('/api/data/export')
@@ -460,7 +460,7 @@ describe('export and import of the data', () => {
   })
 })
 
-describe('dates of the backend', () => {
+describe('dates of the backend', { tags: ['unit'] }, () => {
   it('reads an RFC 3339 UTC instant with milliseconds', () => {
     expectTypeOf<ApiInstant>().toEqualTypeOf<string>()
     expect(instantMs('2025-12-07T15:04:00.120Z')).toBe(1765119840120)
@@ -481,7 +481,7 @@ function contractErrorCodes(): string[] {
   return codes
 }
 
-describe('error codes', () => {
+describe('error codes', { tags: ['integration'] }, () => {
   it('the front end knows exactly the codes of the contract openapi.yaml', () => {
     expect([...API_ERROR_CODES].sort()).toEqual(contractErrorCodes().sort())
   })

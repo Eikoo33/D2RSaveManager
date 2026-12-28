@@ -17,6 +17,7 @@ use d2r_core::uniques_and_sets::UniquesAndSets;
 use d2r_save::character::read_d2s;
 use d2r_save::item::{Item, ItemStat, QualityData};
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 
 /// The kind of game of the save `file` and the items in it, those of a character, of its
 /// mercenary, of its corpse and of its golem, or those of every tab of a shared stash.
@@ -130,6 +131,7 @@ fn compare(describer: ItemDescriber, item: &Item, properties: &[Property]) -> Co
     comparison
 }
 
+#[tag(integration)]
 #[test]
 fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
@@ -269,6 +271,7 @@ fn compare_reference(kind: GameKind, item: &Item) -> Comparison {
     comparison
 }
 
+#[tag(integration)]
 #[test]
 fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
@@ -313,6 +316,7 @@ fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description(
     assert_eq!(comparisons.len(), 3);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_always_ethereal_has_the_requirements_of_its_copy() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
@@ -357,6 +361,7 @@ fn an_item_always_ethereal_has_the_requirements_of_its_copy() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");

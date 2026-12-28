@@ -18,6 +18,7 @@ impl ToErrorReport for BackupError {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use serde_json::Value;
 
     use crate::backup::BackupError;
@@ -65,6 +66,7 @@ mod tests {
         }
     }
 
+    #[tag(golden)]
     #[test]
     fn a_backup_without_folder_is_a_bad_request() {
         assert_golden(

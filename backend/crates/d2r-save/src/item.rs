@@ -885,6 +885,8 @@ fn read_stack_size(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         CharmAffix, FLAG_0X80000, FLAG_CHRONICLE, FLAG_COMPACT, FLAG_COMPACT_CHRONICLE, FLAG_EAR,
         FLAG_ETHEREAL, FLAG_LOW_QUALITY, FLAG_PERSONALIZED, FLAG_RUNEWORD, FLAG_SOCKETED, Item,
@@ -1012,6 +1014,7 @@ pub(crate) mod tests {
         read
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_compact_rune_with_the_default_values() {
         assert_eq!(read(105, &rune(105, 7)), Ok(expected_rune(7, 0)));
@@ -1021,6 +1024,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn removes_low_quality_and_0x80000_from_the_flags() {
         let flags = COMPACT | FLAG_LOW_QUALITY | FLAG_0X80000 | 0x8000_0000;
@@ -1033,6 +1037,7 @@ pub(crate) mod tests {
         assert!(item.is_compact());
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_position_of_a_stored_item() {
         let bytes = stored(COMPACT, 5, 9, 3, 4)
@@ -1050,6 +1055,7 @@ pub(crate) mod tests {
         assert_eq!(read(105, &bytes).unwrap().page, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_an_item_on_the_ground() {
         let bytes = BitWriter::default()
@@ -1066,6 +1072,7 @@ pub(crate) mod tests {
         assert_eq!((item.body_location, item.page), (0, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_compact_ear_with_an_8bit_name() {
         let bytes = stored(COMPACT | FLAG_EAR, 0, 4, 1, 0)
@@ -1088,6 +1095,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn names_are_7bit_characters_up_to_version_97() {
         let ear = |string: fn(BitWriter, &str) -> BitWriter| {
@@ -1109,6 +1117,7 @@ pub(crate) mod tests {
         assert_eq!(ear.ear_name.as_deref(), Some("Kain"));
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_gold_amount_of_a_compact_item() {
         // small amount: 12 bits, then one bit; then realm (no) and stack (yes, 77)
@@ -1138,6 +1147,7 @@ pub(crate) mod tests {
         assert_eq!(items[2], expected_rune(3, small.len() + large.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_realm_data() {
         for version in [97, 105] {
@@ -1153,6 +1163,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_difficulty_of_quest_items() {
         // Book of Skill (bks): 2-bit difficulty
@@ -1176,6 +1187,7 @@ pub(crate) mod tests {
         assert_eq!(cube.stack_size, Some(5));
     }
 
+    #[tag(unit)]
     #[test]
     fn subtracts_save_add_from_the_quest_difficulty() {
         let tables = CodecTables::parse(&CodecSources {
@@ -1194,6 +1206,7 @@ pub(crate) mod tests {
         assert_eq!(item.quest_difficulty, Some(2));
     }
 
+    #[tag(unit)]
     #[test]
     fn stack_size_depends_on_the_version() {
         // up to 99: never
@@ -1234,6 +1247,7 @@ pub(crate) mod tests {
         assert_eq!(read(102, &announced).unwrap().stack_size, Some(12));
     }
 
+    #[tag(unit)]
     #[test]
     fn wraps_an_error_with_the_code_and_the_position() {
         let unknown = stored(COMPACT, 0, 0, 0, 0)
@@ -1297,6 +1311,7 @@ pub(crate) mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_bought_from_the_player_stops_after_its_code() {
         let flags = FLAG_LOW_QUALITY | FLAG_0X80000 | IDENTIFIED;
@@ -1317,6 +1332,7 @@ pub(crate) mod tests {
         assert_eq!(items[1], expected_rune(4, bought.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_common_fields_of_a_complete_item() {
         // equipped (mode 1, body location 6); graphic variant (3 bits), automatic affix (11)
@@ -1375,6 +1391,7 @@ pub(crate) mod tests {
         assert_eq!((zero.level, zero.graphic, zero.auto_affix), (1, None, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_data_of_inferior_and_superior_qualities() {
         let cases = [
@@ -1398,6 +1415,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_affixes_of_a_magic_item() {
         let amulet = complete_item(IDENTIFIED, "amu", 4)
@@ -1417,6 +1435,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_item_keeps_its_identifier_and_a_compact_one_has_none() {
         // `complete_item` writes the identifier 0xCAFE
@@ -1431,6 +1450,7 @@ pub(crate) mod tests {
         assert_eq!(read(105, &rune(105, 7)).unwrap().identifier, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_12bit_index_of_a_unique() {
         let shako = complete_item(IDENTIFIED, "uap", 7)
@@ -1453,6 +1473,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_names_and_affixes_of_rare_and_crafted_qualities() {
         for quality in [6, 8] {
@@ -1492,6 +1513,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_name_of_a_tempered_item() {
         let amulet = complete_item(IDENTIFIED, "amu", 9)
@@ -1511,6 +1533,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_quality_has_no_data() {
         // indestructible weapon: max durability 0, no current durability; quantity 4
@@ -1528,6 +1551,7 @@ pub(crate) mod tests {
         assert_eq!(axe.quantity, Some(4));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_quality_of_an_item() {
         // ring: no durability, no data for a normal ring; the bits of the data of each quality
@@ -1560,6 +1584,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn quality_belong_to_their_quality() {
         let rare = RareAffixes {
@@ -1593,6 +1618,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quality_gives_back_its_saved_value() {
         for value in 0..16 {
@@ -1600,6 +1626,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn mode_of_the_saved_value() {
         let modes: Vec<Mode> = (0..8).map(Mode::from).collect();
@@ -1618,6 +1645,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_gives_back_its_saved_value() {
         for value in 0..8 {
@@ -1625,6 +1653,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_affix_of_a_normal_charm() {
         let prefix = complete_item(IDENTIFIED, "cm1", 2)
@@ -1657,6 +1686,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_bits_specific_to_body_parts_scrolls_and_books() {
         // heart (hrt): 10 bits; scroll (tsc) and tome (tbk): 5 bits; amulet: nothing;
@@ -1689,6 +1719,7 @@ pub(crate) mod tests {
         assert_eq!(part.unwrap().quantity, Some(6));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_complete_ear_rather_than_a_personalized_name() {
         let flags = IDENTIFIED | FLAG_EAR | FLAG_PERSONALIZED;
@@ -1706,6 +1737,7 @@ pub(crate) mod tests {
         assert_eq!(ear.personalized_name, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_7bit_personalized_name_up_to_version_97() {
         let flags = IDENTIFIED | FLAG_PERSONALIZED;
@@ -1730,6 +1762,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_realm_data_of_a_complete_item() {
         let amulet = complete_item(IDENTIFIED, "amu", 2)
@@ -1746,6 +1779,7 @@ pub(crate) mod tests {
         assert_eq!(read(105, &amulet).unwrap().quantity, Some(5));
     }
 
+    #[tag(unit)]
     #[test]
     fn subtracts_save_add_from_defense_and_durability() {
         // test armor: defense 60 - 10, max durability 12 - 2, current 8 - 3
@@ -1767,6 +1801,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_gold_amount_of_a_complete_item() {
         // small amount, final bit; quantity 7; no stats
@@ -1785,6 +1820,7 @@ pub(crate) mod tests {
         assert_eq!(gold.stats, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn quantity_has_a_presence_bit_since_version_105() {
         // tome: 5 book-specific bits, realm, then 9 bits (stackable) up to 104
@@ -1823,6 +1859,7 @@ pub(crate) mod tests {
         assert_eq!(read(105, &tome).unwrap().quantity, Some(20));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_number_of_sockets() {
         let amulet = complete_item(IDENTIFIED | FLAG_SOCKETED, "amu", 2)
@@ -1836,6 +1873,7 @@ pub(crate) mod tests {
         assert_eq!(amulet.filled_sockets, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_stat_list() {
         // strength: Save Add of 32; single skill (107): 9-bit layer, 3-bit value
@@ -1868,6 +1906,7 @@ pub(crate) mod tests {
         assert_eq!(items[1], expected_rune(1, amulet.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_stack_size_of_a_complete_item() {
         let amulet = complete_item(IDENTIFIED, "amu", 2)
@@ -1879,6 +1918,7 @@ pub(crate) mod tests {
         assert_eq!(read(105, &amulet).unwrap().stack_size, Some(9));
     }
 
+    #[tag(unit)]
     #[test]
     fn wraps_an_error_of_a_complete_item() {
         // unknown code: looked up after the level, the quality and the two optional bits
@@ -1915,6 +1955,7 @@ pub(crate) mod tests {
         ItemStat { id, layer, value }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_paired_stats() {
         let amulet = complete_item(IDENTIFIED, "amu", 2)
@@ -1969,6 +2010,7 @@ pub(crate) mod tests {
         assert_eq!(items[1], expected_rune(1, amulet.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn subtracts_save_add_from_the_paired_stat() {
         // test armor: defense, max durability 0; 17 (Save Add 0) and its counterpart 18 (5)
@@ -1987,6 +2029,7 @@ pub(crate) mod tests {
         assert_eq!(armor.unwrap().stats, [stat(17, 0, 40), stat(18, 0, 40)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_one_bonus_list_per_mask_bit_of_a_set_item() {
         // 12-bit index; sockets (4 bits); mask 0b10101: lists of bits 0, 2 and 4, from least
@@ -2046,6 +2089,7 @@ pub(crate) mod tests {
             .bytes
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_runeword_and_its_socketed_items() {
         // the sequence holds two items: the sword (followed by its two socketed items) and a rune
@@ -2086,6 +2130,7 @@ pub(crate) mod tests {
             .bytes
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_nested_socketed_items() {
         // a complete socketed item that has a socketed item itself
@@ -2102,6 +2147,7 @@ pub(crate) mod tests {
         assert_eq!(items[1], expected_rune(6, sword.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn each_item_records_its_byte_range_socketed_items_included() {
         // three bytes before the items: the ranges are positions in the whole data
@@ -2133,6 +2179,7 @@ pub(crate) mod tests {
         assert_eq!(second.byte_range, second_start..bytes.len());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_error_of_a_socketed_item_is_wrapped_only_once() {
         let sword = runeword_sword(1);
@@ -2154,6 +2201,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn skips_the_chronicles() {
         // compact: 16 bits then one 64-bit entry; then the stack size (9)
@@ -2215,56 +2263,67 @@ pub(crate) mod tests {
         assert!(!is_set(ItemFlags::new(!flag)), "{flag:#x}");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_flags_keep_their_saved_bits() {
         assert_eq!(ItemFlags::new(0x8421_0010).bits(), 0x8421_0010);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_identified_flag() {
         assert_flag(IDENTIFIED, ItemFlags::is_identified);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ethereal_flag() {
         assert_flag(FLAG_ETHEREAL, ItemFlags::is_ethereal);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_compact_flag() {
         assert_flag(FLAG_COMPACT, ItemFlags::is_compact);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ear_flag() {
         assert_flag(FLAG_EAR, ItemFlags::is_ear);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_socketed_flag() {
         assert_flag(FLAG_SOCKETED, ItemFlags::is_socketed);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_personalized_flag() {
         assert_flag(FLAG_PERSONALIZED, ItemFlags::is_personalized);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runeword_flag() {
         assert_flag(FLAG_RUNEWORD, ItemFlags::is_runeword);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_flag() {
         assert_flag(FLAG_CHRONICLE, ItemFlags::has_chronicle);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_compact_chronicle_flag() {
         assert_flag(FLAG_COMPACT_CHRONICLE, ItemFlags::has_compact_chronicle);
     }
 
+    #[tag(unit)]
     #[test]
     fn no_chronicle_up_to_version_99() {
         let amulet = complete_item(IDENTIFIED | FLAG_CHRONICLE, "amu", 2)
@@ -2275,6 +2334,7 @@ pub(crate) mod tests {
         assert_eq!(items[1], expected_rune(3, amulet.len()));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_an_item_list_after_its_marker_and_count() {
         let bytes = [
@@ -2297,6 +2357,7 @@ pub(crate) mod tests {
         assert_eq!(reader.bits_remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_item_list_without_its_marker() {
         let bytes = BitWriter::default().write(0x4E4A, 16).write(0, 16).bytes;

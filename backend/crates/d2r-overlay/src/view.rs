@@ -67,6 +67,8 @@ fn encoded(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{CardItem, View};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
@@ -83,6 +85,7 @@ mod tests {
         View::Card { item, pinned }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_view_has_its_address_on_the_overlay_page() {
         for (view, address) in [
@@ -110,6 +113,7 @@ mod tests {
     }
 
     /// The page splits the address at each `/`, then decodes each part.
+    #[tag(unit)]
     #[test]
     fn the_card_of_a_copy_adds_its_identifier_to_the_address_of_the_row() {
         for (copy, pinned, end) in [
@@ -124,6 +128,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_interface_address_without_its_last_slash_gives_the_same_address() {
         assert_eq!(
@@ -132,6 +137,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_key_of_a_row_is_encoded_in_the_address_of_its_card() {
         for (id, encoded) in [

@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, describe, expect, it } from 'vitest'
 import type { GameMode, Status } from './api'
 import { modeName, noSaveInMode } from './gameMode'

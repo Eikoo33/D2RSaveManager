@@ -150,6 +150,7 @@ mod tests {
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::bounded_wait::received as awaited;
     use d2r_app::testing::log_capture::{Logged, captured};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{Pace, ReadNow, answer, until_lost, watch};
@@ -229,6 +230,7 @@ mod tests {
         awaited(&logs, "the loss of the backend")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_that_leaves_three_requests_without_an_answer_is_lost() {
         let (address, requests) = fake(&[]);
@@ -250,6 +252,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_answer_forgets_the_failures_before_it_even_when_it_is_an_error() {
         const BUSY: Reply = Reply::Answer("HTTP/1.1 503 Service Unavailable\r\n\r\n");
@@ -260,6 +263,7 @@ mod tests {
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_answer_that_comes_after_the_patience_is_a_failure() {
         let (address, requests) = fake(&[Reply::Late; 4]);
@@ -272,6 +276,7 @@ mod tests {
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn each_request_after_the_first_waits_for_the_pause() {
         let (address, _) = fake(&[]);
@@ -285,6 +290,7 @@ mod tests {
     }
 
     /// The overlay needs its shortcut at its start.
+    #[tag(unit)]
     #[test]
     fn the_first_request_does_not_wait_for_the_pause() {
         let (address, _) = fake(&[CTRL_SPACE]);
@@ -307,6 +313,7 @@ mod tests {
         ..QUICK
     };
 
+    #[tag(unit)]
     #[test]
     fn a_reading_asked_does_not_wait_for_the_pause() {
         let (address, _) = fake(&[CTRL_SPACE, ALT_F5, CTRL_SPACE]);
@@ -328,6 +335,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_readings_asked_before_one_starts_are_one_and_the_watch_ends_with_who_asks() {
         let (address, requests) = fake(&[CTRL_SPACE]);
@@ -359,6 +367,7 @@ mod tests {
         ..QUICK
     };
 
+    #[tag(unit)]
     #[test]
     fn a_reading_asked_that_fails_does_not_count_among_the_failures() {
         let (address, requests) = fake(&[]);
@@ -371,6 +380,7 @@ mod tests {
         drop(read_now);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reading_asked_that_succeeds_forgets_the_failures_before_it() {
         const NOTHING: Reply = Reply::Nothing;
@@ -385,6 +395,7 @@ mod tests {
     }
 
     /// A page that asks without end does not hide the loss of the backend.
+    #[tag(unit)]
     #[test]
     fn the_readings_asked_do_not_put_off_the_others() {
         let (read_now, asked) = ReadNow::new();
@@ -395,6 +406,7 @@ mod tests {
         assert!(start.elapsed() >= 3 * SHORT.pause, "{:?}", start.elapsed());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_port_where_nothing_listens_gives_no_answer() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -405,6 +417,7 @@ mod tests {
         assert_eq!(refused.kind(), ErrorKind::ConnectionRefused, "{refused}");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_of_each_answer_then_the_loss_of_the_backend_are_said_to_the_overlay() {
         let (address, requests) = fake(&[CTRL_SPACE, OK, ALT_F5, ALT_F5]);
@@ -438,6 +451,7 @@ mod tests {
         };
     }
 
+    #[tag(unit)]
     #[test]
     fn the_place_of_each_answer_is_said_to_the_overlay_unless_it_is_not_one() {
         let (address, _) = fake(&[
@@ -462,6 +476,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_limit_of_the_cards_is_said_when_it_changes_and_never_after_an_unreadable_answer() {
         let (address, requests) = fake(&[

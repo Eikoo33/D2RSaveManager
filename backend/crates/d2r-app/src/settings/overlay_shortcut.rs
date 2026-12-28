@@ -84,6 +84,8 @@ impl fmt::Display for OverlayShortcut {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{KEYS, OverlayShortcut};
 
     /// The shortcut `text` read, then written.
@@ -91,6 +93,7 @@ mod tests {
         OverlayShortcut::parse(text).map(|shortcut| shortcut.to_string())
     }
 
+    #[tag(unit)]
     #[test]
     fn the_default_shortcut_is_ctrl_and_space() {
         assert_eq!(OverlayShortcut::default().to_string(), "Ctrl+Space");
@@ -100,6 +103,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_set_of_modifiers_with_ctrl_or_alt_is_accepted_in_the_fixed_order() {
         for text in [
@@ -114,6 +118,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_keys_are_space_tab_the_letters_the_digits_and_the_function_keys() {
         let keys = ["Space", "Tab"].map(str::to_owned).into_iter();
@@ -127,6 +132,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn shift_as_the_only_modifier_is_refused() {
         for key in KEYS {
@@ -135,6 +141,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn alt_with_tab_or_f4_is_refused_whatever_the_other_modifiers() {
         for key in KEYS {
@@ -151,6 +158,7 @@ mod tests {
         assert_eq!(written("Ctrl+Shift+F4").as_deref(), Some("Ctrl+Shift+F4"));
     }
 
+    #[tag(unit)]
     #[test]
     fn another_key_is_refused() {
         for key in [
@@ -162,6 +170,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_that_is_not_the_canonical_one_is_refused() {
         for text in [

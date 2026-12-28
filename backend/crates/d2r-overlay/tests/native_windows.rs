@@ -12,6 +12,7 @@ use d2r_app::testing::log_capture::captured;
 use d2r_overlay::native::{Desktop, run};
 use d2r_overlay::startup::Launch;
 use d2r_overlay::{CardItem, Event, Failure, PageMessage, TrayOrder, Window as PageOf};
+use d2r_test_tag::tag;
 use global_hotkey::hotkey::HotKey;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
@@ -126,6 +127,7 @@ impl Drop for StopAtTheEnd {
     }
 }
 
+#[tag(integration)]
 #[test]
 #[ignore = "creates real windows and starts WebView2 on the desktop of the user, all hidden: \
             only with the agreement of whoever uses the machine"]

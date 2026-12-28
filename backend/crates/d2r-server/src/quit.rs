@@ -156,12 +156,14 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{LockedFolder, RunningBackend, connect, name_of, pipe_name, quit, until_asked};
     use crate::single_instance::lock;
     use tempfile::TempDir;
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_the_pipe_is_a_hash_of_the_canonical_path_of_the_folder() {
         // FNV-1a (64 bits) of the bytes of the path: stable from one build to the next
@@ -171,6 +173,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_has_one_pipe_whatever_its_spelling_and_two_folders_have_two() {
         let dir = TempDir::new().expect("temporary folder");
@@ -182,6 +185,7 @@ mod tests {
         assert_ne!(pipe_name(&dir.path().join("two")).unwrap(), one);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_has_no_pipe() {
         let dir = TempDir::new().expect("temporary folder");
@@ -239,6 +243,7 @@ mod tests {
     const LIMIT: Duration = Duration::from_secs(10);
     const PAUSE: Duration = Duration::from_millis(1);
 
+    #[tag(unit)]
     #[test]
     fn no_backend_running_is_a_success_without_asking() {
         let backend = FakeBackend {
@@ -257,6 +262,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backend_is_asked_once_its_pipe_exists_then_awaited_until_it_stops() {
         let backend = FakeBackend {
@@ -278,6 +284,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_still_running_after_the_limit_is_a_failure() {
         let backend = FakeBackend::default();
@@ -296,6 +303,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_whose_pipe_never_exists_is_a_failure_after_the_limit() {
         let backend = FakeBackend {
@@ -311,6 +319,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_that_cannot_be_seen_is_a_failure() {
         let backend = FakeBackend {
@@ -328,6 +337,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backend_that_cannot_be_asked_is_a_failure() {
         let backend = FakeBackend {
@@ -354,6 +364,7 @@ mod tests {
         captured(|| runtime.block_on(future))
     }
 
+    #[tag(unit)]
     #[test]
     fn quit_connecting_to_the_pipe_of_the_folder_completes_the_wait_of_its_backend() {
         let dir = TempDir::new().expect("temporary folder");
@@ -375,6 +386,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_wait_never_completes_if_the_pipe_cannot_be_created() {
         let dir = TempDir::new().expect("temporary folder");
@@ -397,6 +409,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backend_of_a_folder_runs_while_it_holds_the_lock() {
         let dir = TempDir::new().expect("temporary folder");
@@ -410,6 +423,7 @@ mod tests {
         assert!(!folder.running().unwrap());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_pipe_that_cannot_be_opened_is_an_error() {
         // a name the system refuses
@@ -417,6 +431,7 @@ mod tests {
         assert_eq!(error.kind(), io::ErrorKind::InvalidInput, "{error}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_second_quit_waits_for_the_stop_already_asked_by_the_first() {
         let dir = TempDir::new().expect("temporary folder");
@@ -446,6 +461,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_cannot_be_asked() {
         let dir = TempDir::new().expect("temporary folder");

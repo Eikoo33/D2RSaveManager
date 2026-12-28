@@ -25,4 +25,6 @@ thiserror = "2.0.21"
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }
 serde_json = "1.0.157"

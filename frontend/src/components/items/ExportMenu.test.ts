@@ -24,7 +24,9 @@ beforeEach(() => {
 })
 
 describe('export of the inventory', () => {
-  it('shows a framed text button, closed, whose tooltip says that the search is ignored', () => {
+  it('shows a framed text button, closed, whose tooltip says that the search is ignored', {
+    tags: ['component'],
+  }, () => {
     const button = trigger(menu())
     expect(button.text()).toBe('Full export')
     expect(button.classes()).toEqual(['export'])
@@ -34,7 +36,7 @@ describe('export of the inventory', () => {
     expect(button.attributes('disabled')).toBeUndefined()
   })
 
-  it('offers one download link per format, named by the backend', async () => {
+  it('offers one download link per format, named by the backend', { tags: ['component'] }, async () => {
     const w = menu()
     expect(list(w).exists()).toBe(false)
     await trigger(w).trigger('click')
@@ -46,7 +48,7 @@ describe('export of the inventory', () => {
     ])
   })
 
-  it('opens upward, over the whole width of its button', () => {
+  it('opens upward, over the whole width of its button', { tags: ['integration'] }, () => {
     const list = source.split('\n.options {')[1].split('}')[0]
     expect(list).toContain('bottom: calc(100% + 4px);')
     expect(list).toContain('inset-inline: 0;')
@@ -54,7 +56,9 @@ describe('export of the inventory', () => {
     expect(source.split('\n.export {')[1].split('}')[0]).toContain('flex: 1;')
   })
 
-  it('closes once the format is chosen, without preventing the navigation that downloads the file', async () => {
+  it('closes once the format is chosen, without preventing the navigation that downloads the file', {
+    tags: ['component'],
+  }, async () => {
     const w = menu()
     await trigger(w).trigger('click')
     const click = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -65,7 +69,9 @@ describe('export of the inventory', () => {
     expect(trigger(w).attributes('aria-expanded')).toBe('false')
   })
 
-  it('closes on a second click on the button, on Escape or on a click elsewhere in the page', async () => {
+  it('closes on a second click on the button, on Escape or on a click elsewhere in the page', {
+    tags: ['component'],
+  }, async () => {
     const w = menu()
     await trigger(w).trigger('click')
     await trigger(w).trigger('click')
@@ -91,7 +97,7 @@ describe('export of the inventory', () => {
     outside.remove()
   })
 
-  it('stops listening to the clicks of the page when the menu disappears, open', async () => {
+  it('stops listening to the clicks of the page when the menu disappears, open', { tags: ['component'] }, async () => {
     const add = vi.spyOn(document, 'addEventListener')
     const remove = vi.spyOn(document, 'removeEventListener')
     const w = menu()
@@ -101,7 +107,7 @@ describe('export of the inventory', () => {
     expect(remove).toHaveBeenCalledWith('mousedown', listener)
   })
 
-  it('speaks the language of the interface', async () => {
+  it('speaks the language of the interface', { tags: ['component'] }, async () => {
     store.status = { language: 'fr' } as Status
     const w = menu()
     expect(trigger(w).text()).toBe('Export complet')

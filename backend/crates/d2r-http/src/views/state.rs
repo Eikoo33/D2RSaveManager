@@ -150,9 +150,11 @@ mod tests {
     use d2r_app::scan::library::ScanTrigger;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
 
     use super::{BackupOverview, SettingsView, Status};
 
+    #[tag(unit)]
     #[test]
     fn the_status_is_written_with_the_names_of_the_api() {
         // golden `api/en/status.json`, markers replaced
@@ -187,6 +189,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_are_written_with_the_names_of_the_api() {
         // golden `api/en/settings.json`
@@ -217,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backup_overview_is_written_with_the_names_of_the_api() {
         // golden `api/en/backup.json`

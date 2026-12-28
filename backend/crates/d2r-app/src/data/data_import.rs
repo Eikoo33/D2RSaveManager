@@ -673,6 +673,7 @@ mod tests {
 
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -757,6 +758,7 @@ mod tests {
         FakeDataFolder::zip_of(&all)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_is_compared_with_the_data_folder_and_nothing_is_written() {
         let folder = FakeDataFolder::default()
@@ -861,6 +863,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_without_settings_says_so() {
         let folder = FakeDataFolder::default();
@@ -886,6 +889,7 @@ mod tests {
         (checked.expect_err("refused"), logs)
     }
 
+    #[tag(unit)]
     #[test]
     fn what_is_not_an_export_is_refused_with_the_reason_and_logged() {
         let folder = FakeDataFolder::default();
@@ -940,6 +944,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_its_reader_refuses_refuses_the_whole_zip_with_its_path() {
         let folder = FakeDataFolder::default()
@@ -967,6 +972,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inspection_of_a_refused_zip_is_refused() {
         let folder = FakeDataFolder::default();
@@ -980,6 +986,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_logs_of_the_overlay_are_left_out_of_the_import_without_being_read() {
         // a check of the logs would refuse the zip
@@ -1000,6 +1007,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_checked_zip_holds_its_files_in_order() {
         let folder = FakeDataFolder::default();
@@ -1054,6 +1062,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_counts_only_in_the_collection_file_of_its_game_mode() {
         let held = || CheckedContent::Collection(collection(1_000, &[]));
@@ -1071,6 +1080,7 @@ mod tests {
         assert_eq!(checked.collection_modes().collect::<Vec<_>>(), [EXPANSION]);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_file_is_written_in_the_order_of_the_zip_and_the_import_is_logged() {
         let folder = FakeDataFolder::default();
@@ -1151,6 +1161,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_import_without_settings_counts_none() {
         let folder = FakeDataFolder::default();
@@ -1184,6 +1195,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_write_that_fails_stops_the_import_and_says_which_files_were_written() {
         let folder = FakeDataFolder::default().failing_write("history/scans.json", "disk full");
@@ -1231,6 +1243,7 @@ mod tests {
         Trophy::restore(at(start), at(start + 1), finds)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_trophies_of_a_zip_are_added_to_those_in_place_and_none_is_lost() {
         let store = FakeDatedCollectionStore::default()
@@ -1331,6 +1344,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_in_place_that_cannot_be_read_stop_the_import_before_any_write() {
         let dated = FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json");
@@ -1370,6 +1384,7 @@ mod tests {
         assert_eq!(dated.trophies(WARLOCK), Err("bad json".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_that_cannot_be_written_stop_the_import() {
         let dated = FakeDatedCollectionStore::default().unwritable();
@@ -1461,6 +1476,7 @@ mod tests {
         }]
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_of_the_zip_is_put_back_when_none_is_in_progress() {
         let store = FakeDatedCollectionStore::default();
@@ -1479,6 +1495,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn another_dated_collection_in_progress_refuses_the_import_without_a_choice() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1502,6 +1519,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_collection_in_progress_is_replaced_or_kept_as_the_user_chose() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1535,6 +1553,7 @@ mod tests {
         assert_eq!(store.set_aside_files(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_set_aside_in_the_same_second_as_another_takes_a_numbered_name() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1562,6 +1581,7 @@ mod tests {
         )));
     }
 
+    #[tag(unit)]
     #[test]
     fn one_choice_covers_the_zip_and_each_mode_follows_its_own_outcome() {
         // Expansion has another dated collection in progress, Reign of the Warlock none
@@ -1599,6 +1619,7 @@ mod tests {
         assert_eq!(written, ["collection/rotw-dated.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_of_the_zip_whose_start_date_is_that_of_a_trophy_is_not_put_back() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1616,6 +1637,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_in_place_that_cannot_be_read_stop_an_import_of_a_dated_collection() {
         let store = FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json");
@@ -1632,6 +1654,7 @@ mod tests {
         assert_eq!(written, Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_in_progress_that_cannot_be_set_aside_stops_the_import_before_any_write() {
         let store = FakeDatedCollectionStore::default()
@@ -1697,6 +1720,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_trophy_of_the_zip_ends_the_dated_collection_in_progress_it_already_won() {
         // the zip holds no dated collection, or the same one: none is put back
@@ -1727,6 +1751,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_of_the_zip_takes_the_place_of_the_one_in_progress_it_ended() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1752,6 +1777,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_of_the_zip_that_end_no_dated_collection_say_nothing_of_it() {
         // the one in progress started at 30: no trophy of the zip has its start date
@@ -1765,6 +1791,7 @@ mod tests {
         assert_eq!(store.set_aside_files(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_already_won_that_cannot_be_set_aside_stops_the_import_before_any_write() {
         let store = FakeDatedCollectionStore::default()
@@ -1787,6 +1814,7 @@ mod tests {
         assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_already_won_that_cannot_be_deleted_stops_the_import_at_the_end() {
         let store = FakeDatedCollectionStore::default()
@@ -1819,6 +1847,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inspection_says_when_a_trophy_of_the_zip_ends_the_dated_collection_in_progress() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
@@ -1851,6 +1880,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inspection_says_when_trophies_alone_end_the_dated_collection_in_progress() {
         let store = FakeDatedCollectionStore::default()
@@ -1888,6 +1918,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_collections_of_a_zip_are_compared_with_those_in_progress() {
         let store = FakeDatedCollectionStore::default()
@@ -1940,6 +1971,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inspection_counts_the_trophies_of_each_mode_and_those_the_import_adds() {
         let store = FakeDatedCollectionStore::default()
@@ -1992,6 +2024,7 @@ mod tests {
         assert_eq!(folder.written(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_without_trophies_counts_none() {
         let folder = FakeDataFolder::default();
@@ -2003,6 +2036,7 @@ mod tests {
         assert_eq!(inspection.trophies, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inspection_counts_trophies_in_place_that_cannot_be_read_as_none() {
         let store = FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json");
@@ -2027,6 +2061,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refusal_by_a_rule_is_logged_and_returned() {
         let (error, logs) = captured(|| refused(DataImportError::BackupRunning));
@@ -2044,6 +2079,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_import_asked_while_a_backup_or_a_work_runs_is_refused_with_what_runs_and_logged() {
         let cases = [

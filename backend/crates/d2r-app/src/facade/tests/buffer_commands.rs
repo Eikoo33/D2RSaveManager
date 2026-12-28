@@ -2,6 +2,7 @@
 
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::scan_labels::Location;
+use d2r_test_tag::tag;
 
 use crate::inbound::{Application, BufferCommands};
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
@@ -13,6 +14,7 @@ use super::{
     with_lydia,
 };
 
+#[tag(integration)]
 #[test]
 fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs() {
     let fixture = with_lydia("fr");
@@ -38,6 +40,7 @@ fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_whose_save_changed_since_the_scan_is_not_added_to_the_buffer() {
     let fixture = with_lydia("en");
@@ -56,6 +59,7 @@ fn an_item_whose_save_changed_since_the_scan_is_not_added_to_the_buffer() {
     assert_eq!(fixture.buffer.references(), None);
 }
 
+#[tag(integration)]
 #[test]
 fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
     let fixture = with_lydia("fr");
@@ -102,6 +106,7 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
     assert_eq!(listing.entries[0].reference.name, "Étreinte venimeuse");
 }
 
+#[tag(integration)]
 #[test]
 fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
     let fixture = with_lydia("en");
@@ -123,6 +128,7 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
     assert_eq!(facade.list_buffer().entries, []);
 }
 
+#[tag(integration)]
 #[test]
 fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() {
     let mut fixture = with_lydia("en");

@@ -136,6 +136,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
+    use d2r_test_tag::tag;
 
     use super::{Origin, character_items, stash_items};
 
@@ -143,6 +144,7 @@ mod tests {
     const STASH: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_a_character_are_numbered_and_listed_as_the_scan_does() {
         // Lydia's first item, Venom Grip, also given in memory to her mercenary, a corpse and
@@ -188,6 +190,7 @@ mod tests {
         assert_eq!(items.len(), 55);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_a_shared_stash_are_numbered_and_listed_as_the_scan_does() {
         let tabs = read_d2i(STASH);

@@ -536,6 +536,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
+    use d2r_test_tag::tag;
     use serde_json::{Value, json};
     use tempfile::TempDir;
 
@@ -574,6 +575,7 @@ mod tests {
         dir
     }
 
+    #[tag(unit)]
     #[test]
     fn a_server_is_given_by_its_base_url_with_a_port() {
         for (url, authority) in [
@@ -591,6 +593,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_url_without_host_or_port_is_refused() {
         for url in [
@@ -610,6 +613,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_port_of_the_installed_application_is_refused() {
         assert_eq!(
@@ -622,6 +626,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn servers_answering_alike_have_no_gap_and_only_the_reads_are_sent() {
         let dir = goldens(&[
@@ -654,6 +659,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_of_the_time_and_the_saves_folders_are_normalised() {
         fn reference(_: &str) -> Vec<u8> {
@@ -685,6 +691,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_time_of_the_next_scan_is_normalised_unless_no_scan_is_planned() {
         fn reference(target: &str) -> Vec<u8> {
@@ -743,6 +750,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_of_a_collection_and_its_finds_dated_then_are_normalised() {
         let dir = goldens(&[
@@ -781,6 +789,7 @@ mod tests {
         json_response(200, &json!({ "enabled": true, "dated": dated }))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_of_a_dated_collection_in_progress_is_normalised() {
         let dir = goldens(&[("dated", "GET", "/api/collection/dated", json!({}))]);
@@ -827,6 +836,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backup_folder_of_each_server_is_normalised() {
         let dir = goldens(&[
@@ -847,6 +857,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backup_folder_marker_of_a_written_body_is_the_backup_folder_of_each_server() {
         let dir = golden_writes(&[(
@@ -873,6 +884,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_folder_not_set_replaces_nothing() {
         let dir = goldens(&[("runs", "GET", "/api/backup/runs", json!({}))]);
@@ -890,6 +902,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_request_answered_differently_is_reported_with_its_first_gap() {
         fn candidate(target: &str) -> Vec<u8> {
@@ -935,6 +948,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_request_that_a_server_does_not_answer_is_reported() {
         fn reference(target: &str) -> Vec<u8> {
@@ -982,6 +996,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_the_saves_folder_of_a_server_nothing_is_compared() {
         let closed = ClosedPort::new();
@@ -1005,6 +1020,7 @@ mod tests {
         assert_eq!(without_folder.requests().len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_golden_file_without_request_is_reported_and_the_others_compared() {
         let dir = goldens(&[("a", "GET", "/api/a", json!({}))]);
@@ -1029,6 +1045,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_reads_of_the_golden_files_of_the_api_are_all_compared() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");
@@ -1063,6 +1080,7 @@ mod tests {
         dir
     }
 
+    #[tag(unit)]
     #[test]
     fn with_the_writes_every_request_is_sent_in_order_then_the_reads_again() {
         let dir = golden_writes(&[
@@ -1108,6 +1126,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_gaps_of_the_writes_and_of_the_reads_after_them_are_reported() {
         let written = Arc::new(AtomicBool::new(false));
@@ -1149,6 +1168,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_writes_are_refused_on_the_saves_of_the_game() {
         let reference = server(r"C:\Users\me\Saved Games\Diablo II Resurrected", echo);
@@ -1179,6 +1199,7 @@ mod tests {
         assert_eq!(candidate.requests().len(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_writes_are_refused_when_both_servers_share_their_saves_folder() {
         let reference = server(r"C:\Copies\Saves\", echo);
@@ -1203,6 +1224,7 @@ mod tests {
         assert_eq!(candidate.requests().len(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_reads_alone_are_allowed_on_the_saves_of_the_game() {
         let saves = r"C:\Users\me\Saved Games\Diablo II Resurrected";
@@ -1220,6 +1242,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_golden_files_of_the_api_are_all_compared_with_the_writes() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");
@@ -1288,6 +1311,7 @@ mod tests {
         format!("http://{}", fake.authority)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_says_when_the_responses_are_alike() {
         let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
@@ -1303,6 +1327,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_sends_the_writes_then_the_reads_again_when_asked() {
         let (reference, candidate) = (server(r"C:\reference", echo), server(r"C:\candidate", echo));
@@ -1326,6 +1351,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_help_of_the_command_warns_that_the_writes_need_copies() {
         let (code, text) = xtask(&["compare", "--help"]);
@@ -1340,6 +1366,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_prints_each_gap_then_their_count() {
         fn candidate(target: &str) -> Vec<u8> {
@@ -1367,6 +1394,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_refuses_the_port_of_the_installed_application() {
         let (code, text) = xtask(&[
@@ -1386,6 +1414,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_needs_both_servers() {
         let (code, text) = xtask(&["compare", "--reference", "http://127.0.0.1:18191"]);
@@ -1399,6 +1428,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_refuses_the_removed_server_options() {
         for (refused, args) in [
@@ -1444,6 +1474,7 @@ mod tests {
         echo(target)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_compares_every_datum_in_the_four_combinations_of_languages_when_asked() {
         let reference = multilingual(r"C:\reference", ("en", "en"), targets_echo);
@@ -1475,6 +1506,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_command_sends_the_writes_before_the_exhaustive_pass_and_shows_200_gaps_at_most() {
         // the reads of the characters, of a set, of the runewords, of the dated collections, of the
@@ -1532,6 +1564,7 @@ mod tests {
         assert_eq!(lines[219..], ["203 more gaps not shown", "403 gap(s)"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_cap_of_the_searches_needs_the_exhaustive_pass() {
         let (code, text) = xtask(&[
@@ -1552,6 +1585,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_help_of_the_command_describes_the_exhaustive_pass() {
         let (code, text) = xtask(&["compare", "--help"]);

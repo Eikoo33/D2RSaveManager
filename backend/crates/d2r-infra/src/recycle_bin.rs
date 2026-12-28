@@ -27,6 +27,7 @@ mod tests {
     use std::path::Path;
 
     use d2r_app::backup::trash::Trash;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
 
     use super::RecycleBin;
@@ -44,6 +45,7 @@ mod tests {
         trash::os_limited::purge_all(sent).expect("purged");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_goes_to_the_recycle_bin_with_everything_it_holds() {
         let dir = TempDir::new().expect("temporary folder");
@@ -60,6 +62,7 @@ mod tests {
         assert!(other.is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_folder_is_refused_with_its_reason() {
         let dir = TempDir::new().expect("temporary folder");

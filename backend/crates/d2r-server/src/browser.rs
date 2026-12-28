@@ -54,12 +54,14 @@ mod tests {
 
     use d2r_app::folder_opener::FolderOpener;
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
     use super::{Browser, InExplorer, Program};
     use crate::tray::fakes::FakeBrowser;
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_created_if_missing_then_opened_by_the_browser() {
         let dir = TempDir::new().expect("temporary folder");
@@ -74,6 +76,7 @@ mod tests {
         assert_eq!(logged, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_is_logged_and_not_opened() {
         let dir = TempDir::new().expect("temporary folder");
@@ -88,6 +91,7 @@ mod tests {
         assert!(logged[0].1.starts_with(&refusal), "{logged:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_program_that_cannot_be_launched_is_logged() {
         let ((), logged) = captured(|| Program("d2r-missing-browser.exe").open("http://h:1/"));
@@ -101,6 +105,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_launched_logs_nothing() {
         // a harmless program of Windows in place of a browser

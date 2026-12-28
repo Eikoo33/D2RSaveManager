@@ -13,8 +13,11 @@ pub fn not_blank<T: AsRef<str>>(text: Option<T>) -> Option<T> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{not_blank, utf16_len};
 
+    #[tag(unit)]
     #[test]
     fn a_character_beyond_the_bmp_counts_twice_an_accented_one_once() {
         assert_eq!(utf16_len(""), 0);
@@ -23,6 +26,7 @@ mod tests {
         assert_eq!(utf16_len("\u{1F600}x"), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_or_blank_text_is_none() {
         assert_eq!(not_blank(None::<&str>), None);
@@ -30,6 +34,7 @@ mod tests {
         assert_eq!(not_blank(Some(" \t\u{A0}")), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_is_kept_as_it_is_with_the_spaces_around_it() {
         assert_eq!(not_blank(Some("Mules")), Some("Mules"));

@@ -38,6 +38,7 @@ impl Runner for SystemCommand {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use d2r_test_tag::tag;
     use std::fs;
     use tempfile::TempDir;
 
@@ -45,6 +46,7 @@ mod tests {
         values.iter().map(|v| v.to_string()).collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn cargo_version_succeeds_and_its_output_is_captured() {
         let dir = TempDir::new().unwrap();
@@ -55,6 +57,7 @@ mod tests {
         assert!(output.stdout.contains("cargo"), "stdout: {}", output.stdout);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_program_is_launched_in_the_root() {
         let dir = TempDir::new().unwrap();
@@ -79,6 +82,7 @@ mod tests {
         assert!(output.stdout.contains(&name), "stdout: {}", output.stdout);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_program_is_an_error_naming_it() {
         let dir = TempDir::new().unwrap();
@@ -91,6 +95,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_exiting_with_an_error_returns_a_failure() {
         let dir = TempDir::new().unwrap();

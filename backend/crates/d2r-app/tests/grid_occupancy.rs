@@ -16,6 +16,7 @@ use d2r_core::placement::Rect;
 use d2r_core::placement::occupancy::character_occupancy;
 use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
+use d2r_test_tag::tag;
 
 /// Reference characters of `backend/testdata/saves/`.
 const CHARACTERS: [&str; 11] = [
@@ -44,6 +45,7 @@ fn sorted(rects: impl Iterator<Item = (u16, u16, u32, u32)>) -> Vec<(u16, u16, u
     rects
 }
 
+#[tag(integration)]
 #[test]
 fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_application_shows() {
     let languages = Languages {

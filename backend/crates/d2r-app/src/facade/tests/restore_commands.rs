@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, OnceLock, mpsc};
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use crate::backup::BackupTrigger;
@@ -38,6 +39,7 @@ fn backup_copy(day: &str, date: &str, character_count: usize) -> BackupCopy {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings() {
     let facade = with_backups().facade();
@@ -50,6 +52,7 @@ fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_folder_of_the_copies_is_opened_in_the_explorer() {
     let fixture = with_backups();
@@ -66,6 +69,7 @@ fn the_folder_of_the_copies_is_opened_in_the_explorer() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_folder_of_the_copies_unset_or_missing_is_neither_opened_nor_created() {
     let mut unset = with_backups();
@@ -106,6 +110,7 @@ fn a_folder_of_the_copies_unset_or_missing_is_neither_opened_nor_created() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_of_the_mode_shown_is_opened_in_the_explorer() {
     let fixture = with_backups();
@@ -127,6 +132,7 @@ fn a_backup_of_the_mode_shown_is_opened_in_the_explorer() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn only_a_backup_listed_for_the_mode_shown_is_opened() {
     let fixture = with_backups();
@@ -171,6 +177,7 @@ fn only_a_backup_listed_for_the_mode_shown_is_opened() {
     assert_eq!(unset.folders.opened(), Vec::<PathBuf>::new());
 }
 
+#[tag(integration)]
 #[test]
 fn without_a_folder_of_the_copies_the_backups_are_refused() {
     let mut fixture = with_backups();
@@ -195,6 +202,7 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_of_the_mode_shown_is_sent_to_the_recycle_bin() {
     let fixture = with_backups();
@@ -215,6 +223,7 @@ fn a_backup_of_the_mode_shown_is_sent_to_the_recycle_bin() {
     assert_eq!(fixture.trash.trashed().len(), 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_is_not_deleted_while_a_copy_runs() {
     let fixture = with_backups();
@@ -243,6 +252,7 @@ fn a_backup_is_not_deleted_while_a_copy_runs() {
     assert_eq!(facade.delete_backup("20261215-ROTW"), Ok(()));
 }
 
+#[tag(integration)]
 #[test]
 fn a_deletion_of_a_backup_is_named_by_the_refusals_it_causes_and_a_restore_of_a_character_runs() {
     let fixture = with_collection_copies();
@@ -291,6 +301,7 @@ fn a_deletion_of_a_backup_is_named_by_the_refusals_it_causes_and_a_restore_of_a_
     assert_eq!(fixture.collections.set_aside_files(), []);
 }
 
+#[tag(integration)]
 #[test]
 fn the_characters_of_a_backup_are_read_with_their_folders() {
     let facade = with_backups().facade();
@@ -313,6 +324,7 @@ fn the_characters_of_a_backup_are_read_with_their_folders() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_backups_are_those_of_the_mode_chosen_even_without_saves_of_it() {
     // the saves hold Lydia only, of Reign of the Warlock, softcore
@@ -341,6 +353,7 @@ fn the_backups_are_those_of_the_mode_chosen_even_without_saves_of_it() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_settings() {
     let mut fixture = with_backups();
@@ -370,6 +383,7 @@ fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_setti
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     let facade = with_backups().facade();
@@ -420,6 +434,7 @@ fn characters_of(snapshot: &Snapshot) -> Vec<(String, String)> {
         .collect()
 }
 
+#[tag(integration)]
 #[test]
 fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
     let fixture = with_backups();
@@ -466,6 +481,7 @@ fn lydia_of_the_15th() -> RestoreRequest<'static> {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
     // the state of the lock, seen when the current Lydia is copied aside
@@ -503,6 +519,7 @@ fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_restore_is_refused_while_the_game_runs_or_without_the_folder_of_the_saves() {
     let fixture = with_backups();

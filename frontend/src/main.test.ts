@@ -1,3 +1,4 @@
+/** @module-tag integration */
 import { expect, it, vi } from 'vitest'
 
 // time limit of its own for this test (90 s): it imports the whole application dynamically, which is slow on /mnt/c

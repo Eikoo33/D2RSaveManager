@@ -15,6 +15,7 @@ use d2r_core::scan_labels::Location;
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::CollectionService;
@@ -285,6 +286,7 @@ pub(super) fn pair(key: &str, find: Find) -> (String, Find) {
     (key.to_owned(), find)
 }
 
+#[tag(unit)]
 #[test]
 fn the_take_over_records_the_chronicle_with_its_dates_and_sources_then_what_the_scan_sees() {
     let store = FakeCollectionStore::default();
@@ -310,6 +312,7 @@ fn the_take_over_records_the_chronicle_with_its_dates_and_sources_then_what_the_
     assert_eq!(collection.novelties(Catalogue::game(Warlock)), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn every_item_of_the_scan_counts_wherever_it_lies_socketed_ones_included() {
     let store = FakeCollectionStore::default();
@@ -367,6 +370,7 @@ fn every_item_of_the_scan_counts_wherever_it_lies_socketed_ones_included() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn what_the_catalogue_of_the_mode_does_not_hold_is_ignored() {
     let store = FakeCollectionStore::default();
@@ -387,6 +391,7 @@ fn what_the_catalogue_of_the_mode_does_not_hold_is_ignored() {
     assert_eq!(keys, ["rune:r01"]);
 }
 
+#[tag(unit)]
 #[test]
 fn a_find_of_the_chronicle_outside_the_catalogue_is_ignored_and_counted_in_the_logs() {
     let store = FakeCollectionStore::default();
@@ -420,6 +425,7 @@ fn a_find_of_the_chronicle_outside_the_catalogue_is_ignored_and_counted_in_the_l
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_chronicle_found_twice_counts_each_entry_once() {
     let store = FakeCollectionStore::default();
@@ -434,6 +440,7 @@ fn a_chronicle_found_twice_counts_each_entry_once() {
     assert_eq!(take_over(&store, &snapshot), [started_with(WARLOCK, 3, 0)]);
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_chronicle_is_logged_and_the_take_over_goes_on_with_the_scan() {
     let store = FakeCollectionStore::default();
@@ -458,6 +465,7 @@ fn an_unreadable_chronicle_is_logged_and_the_take_over_goes_on_with_the_scan() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_collection_is_never_taken_over_nor_overwritten() {
     let store = FakeCollectionStore::default().unreadable(WARLOCK, "bad json");
@@ -466,6 +474,7 @@ fn an_unreadable_collection_is_never_taken_over_nor_overwritten() {
     assert_eq!(store.writes(), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn each_mode_takes_over_its_own_collection_only() {
     let hardcore = Collection::start(Timestamp::from_millis(5));
@@ -502,6 +511,7 @@ impl CollectionStore for GatedStore {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn two_scans_never_take_over_the_same_collection_twice() {
     let (inside, saving) = mpsc::channel();
@@ -606,6 +616,7 @@ fn reference_take_over(
     (logged, collections)
 }
 
+#[tag(integration)]
 #[test]
 fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_characters_hold() {
     let (logged, collections) = reference_take_over(WARLOCK, MiscItems::Hidden);
@@ -650,6 +661,7 @@ fn store_of(collections: &[Option<Collection>], mode: GameMode) -> &Collection {
     collections[index].as_ref().expect("started")
 }
 
+#[tag(integration)]
 #[test]
 fn the_other_reference_modes_have_neither_a_chronicle_find_nor_an_entry_held() {
     // the hardcore stash of Reign of the Warlock has an empty Chronicle, the stashes of the

@@ -333,6 +333,7 @@ pub(super) fn mercenary_skill(
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{
         CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills,
@@ -474,6 +475,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn without_items_the_levels_are_the_points_invested_in_the_order_of_the_save() {
         let mut points = [0; 30];
@@ -508,6 +510,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn all_skills_and_the_class_skills_of_its_class_raise_the_learned_skills_by_source() {
         let items = vec![
@@ -545,6 +548,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_bonus_raises_the_learned_skills_of_the_tree_of_its_tab_in_its_class() {
         let items = vec![
@@ -600,6 +604,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bonus_to_a_skill_raises_that_skill_alone() {
         let items = vec![
@@ -626,6 +631,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_without_points_and_no_bonus_naming_it_stays_at_0() {
         let items = vec![worn(
@@ -644,6 +650,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_without_points_named_by_a_bonus_gets_every_bonus_of_its_class() {
         let items = vec![
@@ -677,6 +684,7 @@ mod tests {
         assert_eq!(level_of(&skills, FIRE_ARROW), skill(FIRE_ARROW, 0, 0, &[]));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_of_the_items_outside_the_class_are_listed_by_identifier_with_their_sources() {
         let items = vec![
@@ -736,6 +744,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_the_character_cannot_use_gives_nothing() {
         // a Barbarian helm on an Amazon: +2 to all skills, +1 to Teleport
@@ -757,6 +766,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skill_bonuses_that_count_for_the_class_are_listed_by_source_then_kind_summed() {
         let items = vec![
@@ -834,6 +844,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonuses_and_the_whole_sets_raise_the_skills() {
         let items = vec![
@@ -892,6 +903,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_element_bonus_raises_the_raised_skills_of_its_element_of_any_class() {
         let items = vec![
@@ -933,6 +945,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_element_bonus_counts_only_with_a_skill_of_its_element() {
         // a Barbarian, no fire skill of his own: +1 to Fire Skills is not listed
@@ -1009,6 +1022,7 @@ mod tests {
         (7, 2, "+1 to Chaos Skills", "Chaos", 393),
     ];
 
+    #[tag(unit)]
     #[test]
     fn the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class() {
         let describer = ItemDescriber::game(GameKind::Warlock);
@@ -1062,6 +1076,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_partial_and_full_set_bonuses_raise_the_skills_they_name() {
         // Trang-Oul's Avatar on a Necromancer: +18 to Fire Ball with 2 pieces, +13 to Fire
@@ -1128,6 +1143,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_weapon_set_counts_its_own_hands() {
         let character = amazon(
@@ -1159,6 +1175,7 @@ mod tests {
     const MEDITATION: i32 = 120;
     const FANATICISM: i32 = 122;
 
+    #[tag(unit)]
     #[test]
     fn the_levels_of_a_same_item_aura_add_up_each_item_a_line_of_its_detail() {
         let items = vec![
@@ -1214,6 +1231,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_item_auras_of_the_mercenary_add_up_over_the_items_it_can_use() {
         let merc_items = vec![
@@ -1233,12 +1251,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_mercenary_there_is_no_mercenary_aura() {
         let character = amazon(&[], vec![worn("hax", 4, &[(AURA, MIGHT, 2)])]);
         assert_eq!(mercenary_item_auras(GameKind::Warlock, &character), vec![]);
     }
 
+    #[tag(unit)]
     #[test]
     fn every_aura_of_an_active_item_is_a_bonus_of_its_source() {
         let items = vec![
@@ -1258,6 +1278,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_aura_of_a_skill_of_its_class_is_apart_from_that_skill() {
         // a Paladin, 5 points in Fanaticism (index 26 in the order of the save), +1 to all

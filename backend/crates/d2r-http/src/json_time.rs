@@ -23,6 +23,7 @@ fn date_time(millis: i64) -> String {
 #[cfg(test)]
 mod tests {
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_test_tag::tag;
 
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -31,6 +32,7 @@ mod tests {
         super::rfc3339_millis(Timestamp::from_millis(millis))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_date_is_written_in_utc_with_its_milliseconds_on_three_digits() {
         assert_eq!(rfc3339_millis(NEW_YEAR), "2026-01-01T00:00:00.000Z");

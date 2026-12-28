@@ -101,6 +101,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{DatedCollectionStore, LoadedDatedCollection, keep_as_trophy};
@@ -154,6 +155,7 @@ mod tests {
         Trophy::of(dated).expect("complete")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_dated_collection_becomes_a_trophy_and_is_deleted() {
         let store = FakeDatedCollectionStore::default()
@@ -169,6 +171,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_in_progress_is_left_as_it_is() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(0, 3));
@@ -180,6 +183,7 @@ mod tests {
         assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_that_cannot_be_read_keep_the_dated_collection() {
         let store = FakeDatedCollectionStore::default()
@@ -202,6 +206,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_that_lasts_is_logged_for_debugging_only() {
         let store = FakeDatedCollectionStore::default()
@@ -220,6 +225,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stop_before_the_deletion_loses_nothing_and_adds_no_second_trophy() {
         let store = FakeDatedCollectionStore::default()

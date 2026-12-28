@@ -70,6 +70,7 @@ mod tests {
     use d2r_app::export::sheet::Sheet;
     use d2r_app::testing::clock::FakeClock;
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use std::io::{Cursor, Read};
 
     /// A sheet named `name`, with `headers` and `rows`.
@@ -96,6 +97,7 @@ mod tests {
         text
     }
 
+    #[tag(unit)]
     #[test]
     fn writes_one_tab_per_sheet_in_order_named_after_the_sheet() {
         let tables = [
@@ -112,6 +114,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn writes_the_headers_in_bold_then_one_row_per_item_as_text() {
         let tables = [table(
@@ -146,6 +149,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn writes_a_cell_holding_an_unsigned_integer_as_a_number_and_any_other_as_text() {
         let tables = [table(
@@ -194,6 +198,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn does_not_write_an_empty_cell() {
         let tables = [table(
@@ -211,6 +216,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn dates_the_workbook_with_the_instant_of_the_clock_in_utc_to_the_second() {
         // 2026-12-11T14:30:45.999Z, then one millisecond before 1970
@@ -228,6 +234,7 @@ mod tests {
         assert_eq!(dates(&before_1970), "1969-12-31T23:59:59Z");
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_instant_out_of_the_years_of_excel_with_the_reason_given_by_the_crate() {
         // one millisecond before 1899-12-31, and 10000-01-01
@@ -250,6 +257,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_tab_name_that_excel_forbids_with_the_reason_given_by_the_crate() {
         let error = writer()
@@ -263,6 +271,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_two_tabs_of_the_same_name_whatever_their_case() {
         let error = writer()
@@ -275,6 +284,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn writes_without_any_sheet_a_workbook_holding_the_default_empty_tab_of_the_crate() {
         let bytes = writer().write(&[]).expect("a workbook");
@@ -283,6 +293,7 @@ mod tests {
         assert!(part(&bytes, "xl/worksheets/sheet1.xml").contains("<sheetData/>"));
     }
 
+    #[tag(unit)]
     #[test]
     fn accepts_the_labels_of_the_sheets_as_tab_names_in_every_language() {
         for language in [Language::En, Language::Fr] {

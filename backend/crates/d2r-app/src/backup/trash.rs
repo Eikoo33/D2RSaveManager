@@ -23,9 +23,12 @@ mod tests {
     use std::path::Path;
     use std::sync::Arc;
 
+    use d2r_test_tag::tag;
+
     use super::Trash;
     use crate::testing::trash::FakeTrash;
 
+    #[tag(unit)]
     #[test]
     fn a_shared_recycle_bin_takes_what_the_recycle_bin_takes() {
         let trash = Arc::new(FakeTrash::default().refusing(r"C:\copies\20261209-ROTW"));

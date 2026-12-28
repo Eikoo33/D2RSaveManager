@@ -122,6 +122,7 @@ mod tests {
     use d2r_save::character::read_d2s;
     use d2r_save::item::{FLAG_RUNEWORD, Item, QualityData, RareAffixes, RareName};
     use d2r_save::stash::read_d2i;
+    use d2r_test_tag::tag;
 
     use super::Sheet;
 
@@ -203,6 +204,7 @@ mod tests {
         sheets(&read_d2s(bytes).expect("reference save").items)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_sheets_have_a_stable_key_in_the_order_of_the_export() {
         assert_eq!(
@@ -222,6 +224,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sheet_is_labelled_in_the_language_asked_for() {
         assert_eq!(
@@ -256,6 +259,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_miscellaneous_items_that_are_normal_misc_items_are_materials() {
         // Scroll of Town Portal, Scroll of Identify, Scroll of Knowledge, Tome of Town Portal,
@@ -273,6 +277,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn potions_and_throwing_potions_are_never_exported() {
         // Super Healing Potion, Full Rejuvenation Potion, Stamina Potion, Antidote Potion,
@@ -284,6 +289,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quest_potions_and_the_elixirs_are_materials() {
         // Potion of Life, Malah's Potion, Elixir
@@ -296,6 +302,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn magic_and_rare_quivers_are_in_the_sheet_of_their_quality() {
         for code in ["aqv", "cqv"] {
@@ -304,6 +311,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_is_in_the_runewords_whatever_the_quality_of_its_base() {
         for quality in [NORMAL, SUPERIOR] {
@@ -315,6 +323,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn runes_gems_and_normal_misc_items_are_materials() {
         // El rune, Perfect Topaz, Twisted Essence of Suffering, Token of Absolution,
@@ -328,6 +337,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_keys_of_the_pandemonium_are_materials() {
         // Key of Terror, Key of Hate, Key of Destruction
@@ -340,6 +350,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_misc_item_of_another_quality_is_in_the_sheet_of_its_quality() {
         // built: the game makes no magic nor rare essence
@@ -347,6 +358,7 @@ mod tests {
         assert_eq!(sheet("tes", RARE), Some(Sheet::Rares));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_charm_is_in_the_charms_whatever_its_quality() {
         // Small, Large and Grand Charms
@@ -361,6 +373,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_items_are_in_the_sheet_of_their_quality() {
         // Hand Axe
@@ -383,6 +396,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_the_reference_saves_are_sorted_by_their_kind() {
         let eikar = character(EIKAR);

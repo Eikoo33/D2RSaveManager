@@ -41,8 +41,11 @@ impl Add<Duration> for Timestamp {
 mod tests {
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
+
     use super::Timestamp;
 
+    #[tag(unit)]
     #[test]
     fn an_instant_is_a_number_of_milliseconds_since_1970() {
         let instants = [0, 1_767_225_600_123, -1501].map(Timestamp::from_millis);
@@ -53,6 +56,7 @@ mod tests {
         assert!(Timestamp::from_millis(-1) < Timestamp::from_millis(0));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_duration_later_is_counted_in_milliseconds() {
         let at = Timestamp::from_millis(-1000);
@@ -63,6 +67,7 @@ mod tests {
         assert_eq!(at + Duration::from_secs(60), Timestamp::from_millis(59_000));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_duration_beyond_the_last_instant_stops_there() {
         let late = Timestamp::from_millis(i64::MAX - 1);
@@ -76,6 +81,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_time_since_an_earlier_instant_is_their_difference() {
         let (start, end) = (Timestamp::from_millis(-100), Timestamp::from_millis(150));
@@ -86,6 +92,7 @@ mod tests {
         assert_eq!(end.saturating_duration_since(end), Duration::ZERO);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_time_since_a_later_instant_is_zero() {
         let (start, end) = (Timestamp::from_millis(150), Timestamp::from_millis(100));
@@ -100,6 +107,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_instant_is_written_in_json_as_its_milliseconds_and_read_back() {
         let at = Timestamp::from_millis(-1501);

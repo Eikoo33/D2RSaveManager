@@ -446,6 +446,8 @@ fn progress(finds: &[(&CatalogueEntry, &Find)], clock: &dyn Clock) -> Vec<Progre
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     /// A base of `category` whose item type has the interface category `ui_category`.
@@ -486,6 +488,7 @@ mod tests {
             .key_and_label(Language::En)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base() {
         assert_eq!(
@@ -502,6 +505,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_body_armour_is_labelled_by_the_body_armour_category_of_the_application() {
         let body_armour = Place::of(

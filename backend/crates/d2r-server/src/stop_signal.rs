@@ -127,6 +127,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -151,6 +152,7 @@ mod tests {
         captured(|| pin!(future).poll(&mut Context::from_waker(Waker::noop())))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_session_closing_stops_the_backend_and_says_why() {
         let (polled, logged) = poll_once(until_stopped(&Arrived(ConsoleEvent::Logoff)));
@@ -161,6 +163,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_event_stops_the_backend_with_its_reason() {
         let reasons = [
@@ -186,6 +189,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_backend_runs_while_no_event_comes() {
         let (polled, logged) = poll_once(until_stopped(&Quiet));
@@ -206,6 +210,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_event_that_cannot_be_listened_to_stops_the_backend_and_says_why() {
         // like the error of `tokio::signal::ctrl_c`, which completed the shutdown
@@ -220,6 +225,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_console_of_the_process_is_listened_to_for_every_event() {
         for event in ConsoleEvent::ALL {
@@ -229,6 +235,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_shutdown_waits_for_an_event_of_the_console() {
         let waiting = tokio::time::timeout(

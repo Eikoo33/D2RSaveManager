@@ -212,6 +212,7 @@ mod tests {
 
     use d2r_app::time::clock::Clock;
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_test_tag::tag;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
@@ -276,6 +277,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_events_from_info_up_are_written_to_the_console_and_the_log_file_of_the_data_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -296,6 +298,7 @@ mod tests {
         assert_eq!(untimed(&console), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_data_folder_the_events_are_written_to_the_console_only() {
         let dir = TempDir::new().expect("temporary folder");
@@ -308,6 +311,7 @@ mod tests {
         assert!(!dir.path().join("logs").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_log_file_that_cannot_be_opened_is_reported_on_the_console() {
         let dir = TempDir::new().expect("temporary folder");
@@ -328,6 +332,7 @@ mod tests {
         assert_eq!(lines[1], "INFO  [server]     Listening");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_log_file_rolls_beyond_its_size_and_keeps_the_rolled_files_asked() {
         let dir = TempDir::new().expect("temporary folder");
@@ -358,6 +363,7 @@ mod tests {
         assert!(!logs.join("d2r-save-manager.2.log").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn each_process_writes_in_the_file_of_its_name() {
         let dir = TempDir::new().expect("temporary folder");
@@ -378,6 +384,7 @@ mod tests {
         assert!(!logs.join("d2r-save-manager.log").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lines_are_timed_in_local_time_with_milliseconds_and_without_the_offset() {
         for (offset, time) in [
@@ -396,6 +403,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_message_starts_at_the_same_column_whatever_the_level_and_the_category() {
         let dir = TempDir::new().expect("temporary folder");
@@ -418,6 +426,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_further_line_of_a_message_is_indented_by_four_spaces() {
         let dir = TempDir::new().expect("temporary folder");
@@ -439,6 +448,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_of_the_logs_changes_at_once_with_its_switch() {
         let dir = TempDir::new().expect("temporary folder");
@@ -477,6 +487,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_user_is_masked_in_the_file_and_on_the_console_whatever_its_case() {
         let dir = TempDir::new().expect("temporary folder");
@@ -496,6 +507,7 @@ mod tests {
         assert_eq!(untimed(&console), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_folder_of_the_user_nothing_is_masked() {
         for profile in [None, Some("")] {
@@ -515,6 +527,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_occurrence_of_the_folder_of_the_user_is_masked() {
         let profile = r"C:\Users\Me";
@@ -534,6 +547,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_the_user_is_masked_only_where_a_path_name_ends() {
         let profile = r"C:\Users\Me";
@@ -564,6 +578,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_of_the_log_file_is_read_back_as_its_event() {
         let dir = TempDir::new().expect("temporary folder");

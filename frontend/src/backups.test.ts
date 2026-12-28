@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type BackupOverview, type BackupRun, type Status } from './api'
 import {

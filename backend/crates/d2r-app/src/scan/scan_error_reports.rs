@@ -27,6 +27,7 @@ impl ToErrorReport for NotFound {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use serde_json::Value;
 
     use crate::error_messages::ToErrorReport;
@@ -74,6 +75,7 @@ mod tests {
         }
     }
 
+    #[tag(golden)]
     #[test]
     fn an_unknown_character_is_not_found() {
         let character = |name: &str| NotFound::Character {
@@ -86,11 +88,13 @@ mod tests {
         );
     }
 
+    #[tag(golden)]
     #[test]
     fn an_unknown_unique_item_is_not_found() {
         assert_golden(&NotFound::Unique { id: 1 }, golden!("error-unique-unknown"));
     }
 
+    #[tag(golden)]
     #[test]
     fn an_unknown_runeword_is_not_found() {
         let error = NotFound::Runeword {
@@ -100,6 +104,7 @@ mod tests {
         assert_golden(&error, golden!("error-runeword-unknown"));
     }
 
+    #[tag(golden)]
     #[test]
     fn an_unknown_set_is_not_found() {
         let error = NotFound::Set {

@@ -14,6 +14,8 @@ export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"
 cd frontend
 ```
 
+**Toujours sur le disque Linux, jamais sous `/mnt/c`** (règle de l'utilisateur, 2026-12-28). `frontend` est celui du dossier Linux donné par l'orchestrateur. S'il ne t'en donne pas, copie le commit à vérifier avec `git archive` dans un dossier temporaire Linux, puis `npm ci` (`doc/development/development.md`, « Front-end tests from WSL »). Dis dans ton rapport quel commit et quel dossier tu as testés.
+
 Ne lance jamais `npm run dev` ni un serveur Vite.
 
 ## Ce qu'on te demande, et la commande

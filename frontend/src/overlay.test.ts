@@ -1,3 +1,4 @@
+/** @module-tag integration */
 import { expect, it, vi } from 'vitest'
 
 // time limit of its own for this test (90 s), as in main.test.ts: it imports the whole overlay page dynamically, which

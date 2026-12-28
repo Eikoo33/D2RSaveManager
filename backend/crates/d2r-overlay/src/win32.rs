@@ -174,6 +174,7 @@ pub(crate) mod samples {
 /// keyboard. One test needs a window of the desktop: it stays hidden too. [`take_foreground`] has no test: calling it could take the keyboard of the user.
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -281,6 +282,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_disabled_window_no_longer_receives_the_mouse_until_it_is_enabled() {
         let window = Hidden::new();
@@ -293,6 +295,7 @@ mod tests {
 
     /// Windows skips a window that has these two styles, with its children, when it looks for the
     /// one under the mouse.
+    #[tag(unit)]
     #[test]
     fn the_clicks_go_through_a_window_until_they_reach_it_again() {
         let window = Hidden::of_the_desktop();
@@ -311,6 +314,7 @@ mod tests {
     }
 
     /// The other tests also create windows: only the order of these two counts.
+    #[tag(unit)]
     #[test]
     fn a_raised_window_goes_above_the_others() {
         let [one, other] = [Hidden::new(), Hidden::new()];
@@ -323,6 +327,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_click_no_longer_activates_the_window_and_its_other_messages_go_on() {
         let window = Hidden::new();
@@ -339,6 +344,7 @@ mod tests {
     }
 
     /// The foreground is only read: nothing changes on the desktop of the user.
+    #[tag(unit)]
     #[test]
     fn the_window_in_the_foreground_is_the_one_windows_gives() {
         let given = || {
@@ -352,6 +358,7 @@ mod tests {
 
     /// The windows of the desktop are only listed. Windows puts hidden ones, those of its text
     /// input, at the end of the list.
+    #[tag(unit)]
     #[test]
     fn the_windows_of_every_program_are_listed_the_shown_ones_from_the_front_to_the_back() {
         let next = |window: HWND, which| {
@@ -377,12 +384,14 @@ mod tests {
         assert!((0..100).any(|_| listed()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_is_owned_by_the_process_that_created_it() {
         assert_eq!(owner(Hidden::new().0.0 as isize), std::process::id());
         assert_eq!(owner(0), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_is_shown_unless_it_is_hidden_or_minimised() {
         assert!(is_shown(desktop()));
@@ -394,6 +403,7 @@ mod tests {
     }
 
     /// The desktop covers the main screen, whose corner is at 0, 0, and the other ones.
+    #[tag(unit)]
     #[test]
     fn the_place_of_a_window_is_in_pixels_of_the_desktop() {
         let place = area(desktop()).expect("the place of the desktop");
@@ -402,6 +412,7 @@ mod tests {
         assert_eq!(area(0), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_that_does_not_exist_is_not_changed() {
         assert!(!never_activate(HWND::default()));

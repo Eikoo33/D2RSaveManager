@@ -115,6 +115,8 @@ impl Runewords {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{RunewordDef, Runewords};
     use crate::game_mode::GameKind;
     use crate::properties::Property;
@@ -138,6 +140,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_by_the_identifier_of_its_name() {
         assert_eq!(
@@ -152,6 +155,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_runeword_in_the_order_of_the_table_and_whether_the_game_makes_it() {
         let runewords = runewords();
@@ -172,6 +176,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_of_a_runeword_in_their_order() {
         let runewords = runewords();
@@ -193,6 +198,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_properties_of_a_runeword_in_the_order_of_the_columns() {
         let strings =
@@ -215,6 +221,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn else_a_runeword_by_its_row_in_the_table() {
         let runewords = runewords();
@@ -228,12 +235,14 @@ mod tests {
         assert_eq!(name_key(2), None);
     }
 
+    #[tag(unit)]
     #[test]
     #[should_panic(expected = "runeword name in the strings")]
     fn a_runeword_name_missing_from_the_strings_is_a_bug_of_the_tables() {
         Runewords::parse("Name\nRuneword1\n", &StringTable::parse(&["[]"]), skills());
     }
 
+    #[tag(unit)]
     #[test]
     fn runewords_of_the_game() {
         let name_key = |saved_id| {
@@ -252,6 +261,7 @@ mod tests {
         assert_eq!(name_key(181), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_of_runewords_of_the_game() {
         let runes = |saved_id| {
@@ -265,6 +275,7 @@ mod tests {
         assert_eq!(runes(27650).as_deref(), Some("r24 r08 r16"));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_properties_of_runewords_of_the_game() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -282,6 +293,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_runewords() {
         // Coven: a runeword of Reign of the Warlock only, that the Expansion does not make

@@ -36,9 +36,12 @@ fn label<S: Serializer>(level: &LogLevel, serializer: S) -> Result<S::Ok, S::Err
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{LogEntry, RecentLogs};
     use crate::settings::log_level::LogLevel;
 
+    #[tag(unit)]
     #[test]
     fn the_last_entries_are_written_with_the_names_of_the_api_the_level_as_its_label() {
         let logs = RecentLogs {

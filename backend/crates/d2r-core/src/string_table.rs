@@ -129,6 +129,8 @@ fn text_of(value: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Entry, StringTable};
     use crate::language::Language;
 
@@ -141,6 +143,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn text_in_the_asked_language() {
         let translated = entry("Translated", "Traduit FR");
@@ -148,11 +151,13 @@ mod tests {
         assert_eq!(translated.text(Language::En), "Translated");
     }
 
+    #[tag(unit)]
     #[test]
     fn english_text_when_the_translation_is_empty() {
         assert_eq!(entry("English only", "").text(Language::Fr), "English only");
     }
 
+    #[tag(unit)]
     #[test]
     fn texts_of_a_json_table() {
         let table = StringTable::parse(&[
@@ -162,6 +167,7 @@ mod tests {
         assert_eq!(table.get("Translated", Language::En), "Translated");
     }
 
+    #[tag(unit)]
     #[test]
     fn absent_or_null_text_is_empty() {
         let table = StringTable::parse(&[r#"[{"id":1,"Key":"Absent","enUS":"English only"},
@@ -171,6 +177,7 @@ mod tests {
         assert_eq!(table.get("Null", Language::Fr), "Français seul");
     }
 
+    #[tag(unit)]
     #[test]
     fn first_occurrence_of_a_key_wins_in_the_order_of_the_texts() {
         let table = StringTable::parse(&[
@@ -181,6 +188,7 @@ mod tests {
         assert_eq!(table.get("Twice", Language::En), "First");
     }
 
+    #[tag(unit)]
     #[test]
     fn exact_key_first_then_key_without_case_where_the_first_occurrence_wins() {
         let table = StringTable::parse(&[
@@ -192,6 +200,7 @@ mod tests {
         assert_eq!(table.get("RAVEN", Language::Fr), "du Corbeau");
     }
 
+    #[tag(unit)]
     #[test]
     fn entry_of_a_key() {
         let table =
@@ -208,6 +217,7 @@ mod tests {
         assert_eq!(table.find("Shako", Language::Fr), Some("Shako FR"));
     }
 
+    #[tag(unit)]
     #[test]
     fn entry_of_an_identifier_where_the_first_occurrence_wins() {
         let table = StringTable::parse(&[
@@ -221,6 +231,7 @@ mod tests {
         assert_eq!(table.entry_by_id(8), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn unknown_key() {
         let table = StringTable::parse(&[r#"[{"id":7,"Key":"Shako","enUS":"Shako","frFR":""}]"#]);
@@ -229,6 +240,7 @@ mod tests {
         assert_eq!(table.get("Unknown", Language::Fr), "Unknown");
     }
 
+    #[tag(unit)]
     #[test]
     fn empty_key_is_never_found() {
         let table = StringTable::parse(&[r#"[{"id":7,"Key":"","enUS":"Empty","frFR":"Vide"}]"#]);
@@ -237,6 +249,7 @@ mod tests {
         assert_eq!(table.get("", Language::Fr), "");
     }
 
+    #[tag(unit)]
     #[test]
     fn texts_of_the_game() {
         let strings = StringTable::game();
@@ -265,6 +278,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn names_of_the_mercenaries_of_the_game() {
         // mercenaries.json: the first and last names of the rogues, of the act 2 and act 3
@@ -290,6 +304,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn texts_of_the_game_without_case() {
         let strings = StringTable::game();
@@ -304,6 +319,7 @@ mod tests {
         assert_eq!(strings.get("RAVEN", Language::Fr), "du Corbeau");
     }
 
+    #[tag(unit)]
     #[test]
     fn first_occurrence_wins_in_the_texts_of_the_game() {
         assert_eq!(

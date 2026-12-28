@@ -122,6 +122,7 @@ mod tests {
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use tower::ServiceExt;
 
     use serde_json::{Value, json};
@@ -178,6 +179,7 @@ mod tests {
         send(app, "PUT", "/api/settings", Some("application/json"), body).await
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_settings_are_changed_by_the_fields_of_the_body_and_served_after_the_change() {
         let mut app = FakeApp::new();
@@ -231,6 +233,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_blank_log_level_is_unchanged_and_an_unknown_one_refused_without_any_change() {
         let app = Arc::new(FakeApp::new());
@@ -265,6 +268,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_blank_place_or_shortcut_of_the_overlay_is_unchanged_and_a_wrong_one_refused_without_any_change()
      {
@@ -299,6 +303,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_number_of_floating_cards_of_the_body_is_ignored_and_the_one_in_use_served() {
         let mut app = FakeApp::new();
@@ -319,6 +324,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_imposed_folder_flag_of_the_body_is_ignored_and_the_one_of_the_start_up_served() {
         for imposed in [true, false] {
@@ -341,6 +347,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_blank_game_kind_is_unchanged_and_an_unknown_one_refused_without_any_change() {
         let app = Arc::new(FakeApp::new());
@@ -378,6 +385,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_languages_of_the_body_are_parsed_and_a_blank_one_is_unchanged() {
         let app = Arc::new(FakeApp::new());
@@ -393,6 +401,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn an_unknown_language_is_refused_with_the_accepted_codes_without_any_change() {
         // in the language of the interface; only the exact keys are accepted
@@ -425,6 +434,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_rescan_scans_the_saves_of_the_settings_then_serves_the_status() {
         let mut app = FakeApp::new();
@@ -458,6 +468,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_refused_setting_is_answered_in_the_interface_language() {
         // golden `api/fr/error-settings-live-out-of-range.json`
@@ -481,6 +492,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn an_opacity_of_the_overlay_out_of_its_range_reaches_the_application_which_refuses_it() {
         for opacity in [-5, 9, 101] {
@@ -503,6 +515,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_made_on_another_version_is_refused_before_its_values_and_logged() {
         // golden `api/<language>/error-settings-changed.json`
@@ -542,6 +555,7 @@ mod tests {
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_change_made_on_the_current_version_reaches_the_application() {
         let mut app = FakeApp::new();
@@ -559,6 +573,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_malformed_or_missing_body_is_refused_with_the_reason_without_any_change() {
         // golden `api/en/error-settings-malformed-json.json`
@@ -586,6 +601,7 @@ mod tests {
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_refusal_of_a_body_is_in_the_language_of_the_interface() {
         // golden `api/fr/error-settings-malformed-json.json`; the text of serde_json stays in
@@ -609,6 +625,7 @@ mod tests {
         assert_eq!(not_json.body, expected);
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_body_that_is_not_json_is_unsupported_with_the_types_accepted() {
         // `PUT /api/settings` without Content-Type or in `text/plain`
@@ -634,6 +651,7 @@ mod tests {
         format!(r#"{{"muleRegex":"{}"}}"#, "a".repeat(size - frame.len()))
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_body_larger_than_2_mb_is_too_large_without_any_change() {
         // the limit is 2 MiB, 2,097,152 bytes
@@ -662,6 +680,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_body_that_cannot_be_read_is_malformed_with_the_reason() {
         // a connection cut during the body: its stream fails (a stream of axum, each of its
@@ -686,6 +705,7 @@ mod tests {
         assert!(app.settings_commands.received.lock().unwrap().is_empty());
     }
 
+    #[tag(integration)]
     #[tokio::test]
     async fn the_answers_respect_the_contract() {
         let mut refusing = FakeApp::new();

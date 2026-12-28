@@ -217,6 +217,8 @@ fn find_item(tab: &GraftTab, range: &Range<usize>) -> Result<(), StashGraftError
 mod tests {
     use std::path::Path;
 
+    use d2r_test_tag::tag;
+
     use super::{StashGraftError, insert_item, move_item, remove_item};
     use crate::bit_reader::BitReader;
     use crate::codec_tables::CodecTables;
@@ -238,6 +240,7 @@ mod tests {
         read_d2i(d2i)[tab].items[0].byte_range.clone()
     }
 
+    #[tag(integration)]
     #[test]
     fn removing_then_inserting_the_last_item_of_a_tab_gives_back_the_file() {
         let d2i = reference();
@@ -247,6 +250,7 @@ mod tests {
         assert_eq!(insert_item(&removed, 1, &d2i[last], 105), Ok(d2i));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_tab_the_file_does_not_have() {
         let d2i = reference();
@@ -262,6 +266,7 @@ mod tests {
         assert_eq!(move_item(&d2i, 0, first, 7, 0, 0), Err(error));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_the_materials_and_chronicle_tabs() {
         let d2i = reference();
@@ -280,6 +285,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_tab_of_an_unknown_type() {
         let mut d2i = reference();
@@ -293,6 +299,7 @@ mod tests {
         assert_eq!(insert_item(&d2i, 3, &rune(105, 0), 105), Err(error));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_tab_whose_item_list_cannot_be_read() {
         let mut d2i = reference();
@@ -307,6 +314,7 @@ mod tests {
         assert_eq!(move_item(&d2i, 1, other, 0, 0, 0), Err(error));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_tab_whose_declared_size_is_not_its_length() {
         // the tabs before the materials one; the last declares 10 more bytes than it has
@@ -328,6 +336,7 @@ mod tests {
         assert_eq!(move_item(&d2i, 0, first_item(&d2i, 0), 4, 0, 0), Err(error));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_tab_whose_item_list_runs_past_its_end() {
         // tab 0 declares 1,000 bytes: its range stops there (no tab follows, the reading
@@ -346,6 +355,7 @@ mod tests {
         assert_eq!(move_item(&d2i, 0, item, 0, 0, 0), Err(error));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_list_that_ends_with_its_tab_is_accepted() {
         // the boundary of the overflow: the list of tab 0 fills it exactly
@@ -355,6 +365,7 @@ mod tests {
         assert!(remove_item(&d2i, 0, first_item(&d2i, 0)).is_ok());
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_bytes_that_are_not_an_item_of_the_first_level_of_the_tab() {
         let d2i = reference();
@@ -399,6 +410,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_an_item_of_another_version() {
         let d2i = reference();
@@ -411,6 +423,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_to_move_an_item_into_a_tab_of_another_version() {
         let mut d2i = reference();
@@ -426,6 +439,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_to_insert_bytes_that_are_not_one_item() {
         let d2i = reference();
@@ -463,6 +477,7 @@ mod tests {
         tab
     }
 
+    #[tag(integration)]
     #[test]
     fn a_tab_grows_up_to_the_largest_size_its_header_holds() {
         // 64 bytes of header, 4 of list header, 6,545 runes: 65,518 bytes, then the padding
@@ -491,6 +506,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_position_out_of_range() {
         let d2i = reference();

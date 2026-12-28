@@ -176,6 +176,7 @@ mod tests {
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     use super::{BufferView, RemovalKind, RemovedItem};
@@ -254,6 +255,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_found_again_is_answered_where_it_lies_now_with_the_key_of_its_reference() {
         // kept at the root, found in Archive since; its game identifier is held by another item
@@ -282,6 +284,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_location_is_labelled_in_the_interface_language() {
         let stash = file("", "Shared.d2i");
@@ -313,6 +316,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_removed_reference_gives_the_name_of_its_item_and_its_reason() {
         let removed = |name: &str, reason| RemovedReference {
@@ -374,6 +378,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unverified_reference_gives_its_key_and_the_file_that_cannot_be_read() {
         let listing = BufferListing {

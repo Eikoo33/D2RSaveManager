@@ -10,6 +10,7 @@ use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
+use d2r_test_tag::tag;
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
 fn bytes(name: &str) -> Vec<u8> {
@@ -24,6 +25,7 @@ fn read(name: &str) -> Character {
     read_d2s(&bytes(name)).unwrap()
 }
 
+#[tag(integration)]
 #[test]
 fn reads_a_recent_character() {
     let character = read("Eikar.d2s");
@@ -50,6 +52,7 @@ fn reads_a_recent_character() {
     assert_eq!(first.quality, QualityData::Unique { row: 402 });
 }
 
+#[tag(integration)]
 #[test]
 fn reads_a_mule_without_mercenary() {
     let character = read("Mule-OneHand.d2s");
@@ -63,6 +66,7 @@ fn reads_a_mule_without_mercenary() {
     assert_eq!(character.item_error, None);
 }
 
+#[tag(integration)]
 #[test]
 fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_type) in [
@@ -83,6 +87,7 @@ fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_experience) in [
@@ -107,6 +112,7 @@ fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn reads_anya_s_scrolls_of_the_reference_characters() {
     // Ilda: the game shows her resistances with the three scrolls read
@@ -128,6 +134,7 @@ fn reads_anya_s_scrolls_of_the_reference_characters() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn reads_the_quests_and_waypoints_of_the_reference_characters() {
     let eikar = read("Eikar.d2s");
@@ -154,6 +161,7 @@ fn reads_the_quests_and_waypoints_of_the_reference_characters() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn reads_the_older_formats() {
     for (file, version, name, items, last_save_time) in [
@@ -181,6 +189,7 @@ const BARBARIAN_START: (u32, u32) = (30, 20);
 /// Starting strength and dexterity of the warlock (`charstats.txt`).
 const WARLOCK_START: (u32, u32) = (15, 20);
 
+#[tag(integration)]
 #[test]
 fn reads_the_base_strength_and_dexterity() {
     let base = |character: &Character| (character.strength, character.dexterity);
@@ -209,6 +218,7 @@ fn other_base_stats(character: &Character) -> (u32, u32, u32, u32, u32, u32, u32
     )
 }
 
+#[tag(integration)]
 #[test]
 fn reads_the_other_base_statistics() {
     // level 1 (`charstats.txt`): vitality `vit`, energy `int`, life `vit` + `hpadd` (30),
@@ -253,6 +263,7 @@ fn find(id: u32, source: u16, minutes: u32) -> ChronicleFind {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn reads_the_chronicle_of_the_reference_shared_stashes() {
     let tabs = read_d2i(&bytes("ModernSharedStashSoftCoreV2.d2i"));
@@ -306,6 +317,7 @@ fn reads_the_chronicle_of_the_reference_shared_stashes() {
     assert!(tabs.iter().all(|tab| tab.chronicle.is_none()));
 }
 
+#[tag(integration)]
 #[test]
 fn reads_every_tab_of_the_shared_stash() {
     let tabs = read_d2i(&bytes("ModernSharedStashSoftCoreV2.d2i"));
@@ -403,6 +415,7 @@ const CHARACTERS: [&str; 11] = [
     "TotoI.d2s",
 ];
 
+#[tag(integration)]
 #[test]
 fn every_item_of_the_reference_characters_occupies_whole_bytes() {
     for file in CHARACTERS {
@@ -420,6 +433,7 @@ fn every_item_of_the_reference_characters_occupies_whole_bytes() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_complete_items_of_the_reference_saves_have_an_identifier_and_the_compact_ones_none() {
     let mut identifiers = 0;
@@ -438,6 +452,7 @@ fn the_complete_items_of_the_reference_saves_have_an_identifier_and_the_compact_
     assert!(identifiers > 0);
 }
 
+#[tag(integration)]
 #[test]
 fn every_item_of_the_reference_shared_stash_occupies_whole_bytes() {
     let file = "ModernSharedStashSoftCoreV2.d2i";
@@ -462,6 +477,7 @@ fn check_list_span(file: &str, bytes: &[u8], span: &ItemListSpan, items: &[Item]
     assert_eq!(span.items, expected, "{file}");
 }
 
+#[tag(integration)]
 #[test]
 fn the_item_lists_of_the_reference_characters_are_located() {
     for file in CHARACTERS {
@@ -478,6 +494,7 @@ fn the_item_lists_of_the_reference_characters_are_located() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_tabs_and_item_lists_of_the_reference_shared_stash_are_located() {
     let file = "ModernSharedStashSoftCoreV2.d2i";
@@ -577,6 +594,7 @@ fn check_moves(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn every_reference_item_moves_by_its_position_bits_alone() {
     for file in CHARACTERS {
@@ -598,6 +616,7 @@ fn every_reference_item_moves_by_its_position_bits_alone() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_characters() {
     for (file, name, dead) in [
@@ -623,6 +642,7 @@ fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_charact
     }
 }
 
+#[tag(integration)]
 #[test]
 fn reads_the_points_invested_in_the_skills_of_the_class() {
     // in the order of the class skills of `skills.txt`: for Eikar (Warlock, 373 to 402),
@@ -706,6 +726,7 @@ fn reads_the_points_invested_in_the_skills_of_the_class() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_level_1_character_has_no_point_invested() {
     // version 105 and the older versions 97 to 99

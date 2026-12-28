@@ -137,6 +137,8 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{HEADER_SIZE, StashTab, TabKind, read_d2i};
     use crate::bit_writer::BitWriter;
     use crate::chronicle::Chronicle;
@@ -175,6 +177,7 @@ mod tests {
         tab_of_size(SIGNATURE, gold, kind, content, 64 + content.len())
     }
 
+    #[tag(unit)]
     #[test]
     fn the_type_of_a_tab_comes_from_its_header_byte() {
         assert_eq!(TabKind::from_byte(0), TabKind::Normal);
@@ -184,6 +187,7 @@ mod tests {
         assert_eq!(TabKind::from_byte(255), TabKind::Unknown(255));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_type_gives_back_its_header_byte() {
         for byte in [0, 1, 2, 3, 255] {
@@ -191,6 +195,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_items_of_a_normal_tab() {
         let stash = tab(TabKind::Normal, 1234, &list(&[rune(105, 3)]));
@@ -210,6 +215,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_finds_of_a_chronicle_tab() {
         // a chronicle tab has no `JM` item list; its 64-byte trailer is ignored
@@ -241,6 +247,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_error_of_an_unreadable_chronicle_and_goes_on() {
         // the first chronicle announces a find that its tab does not hold, even though the
@@ -270,6 +277,7 @@ mod tests {
         assert_eq!(read_d2i(&normal)[0].chronicle, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_tabs_in_order_using_their_declared_size() {
         // the first tab declares 10 more bytes than its item list: they are skipped
@@ -313,6 +321,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_error_of_an_unreadable_tab_and_goes_on() {
         // the whole item list of the tab is lost, even the rune read before the error
@@ -390,6 +399,7 @@ mod tests {
         }]
     }
 
+    #[tag(unit)]
     #[test]
     fn stops_at_data_that_is_not_a_tab() {
         let content = list(&[]);
@@ -407,6 +417,7 @@ mod tests {
         assert_eq!(read_d2i(&stash), only(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn stops_at_a_tab_of_size_zero() {
         let content = list(&[]);
@@ -419,6 +430,7 @@ mod tests {
         assert_eq!(read_d2i(&stash), only(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_needs_more_than_its_header() {
         assert_eq!(read_d2i(&[]), Vec::new());
@@ -446,6 +458,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_larger_than_the_file_is_the_last_one() {
         // its range stops at the end of the file
@@ -453,6 +466,7 @@ mod tests {
         assert_eq!(read_d2i(&stash), only(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn each_tab_keeps_the_version_of_its_header() {
         let mut stash = [empty_tab(1), empty_tab(2)].concat();

@@ -5,6 +5,8 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use d2r_test_tag::tag;
+
 use crate::archive::{ArchiveError, CharacterRef};
 use crate::backup::BackupTrigger;
 use crate::inbound::{Application, ArchiveCommands, BackupCommands};
@@ -13,6 +15,7 @@ use crate::testing::bounded_wait::received;
 
 use super::{FakeGit, Fixture, LYDIA, SAVES, scan_settings, with_lydia};
 
+#[tag(unit)]
 #[test]
 fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
     let fixture = Fixture::new();
@@ -38,6 +41,7 @@ fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
     assert_eq!(snapshot.folders.len(), 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_says_so() {
     let mut fixture = with_lydia("en");
@@ -81,6 +85,7 @@ fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_say
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
     let mut fixture = Fixture::new();
@@ -110,6 +115,7 @@ fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
     assert_eq!(fixture.disk.names("C:\\D2R\\saves\\Old"), ["Hero.d2s"]);
 }
 
+#[tag(integration)]
 #[test]
 fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
     // the copy, then `git add`, read the saves; meanwhile, a folder created by the archiving

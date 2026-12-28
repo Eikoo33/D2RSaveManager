@@ -12,6 +12,7 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{FLAG_IDENTIFIED, Item, Mode};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{StashTab, read_d2i};
+use d2r_test_tag::tag;
 
 /// Reference characters of `backend/testdata/saves/`.
 const CHARACTERS: [&str; 11] = [
@@ -91,6 +92,7 @@ fn assert_all_found(candidate: Candidate<'_>, lists: &[(ItemList, &[Item])]) -> 
     count
 }
 
+#[tag(integration)]
 #[test]
 fn every_item_of_the_reference_saves_is_found_at_its_place_in_its_unchanged_file() {
     let mut count = 0;
@@ -144,6 +146,7 @@ fn moved(bytes: &[u8], range: Range<usize>, version: u32, placement: Placement) 
     after
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_with_an_identifier_the_game_moved_in_its_file_is_found_at_its_bytes() {
     let (name, before, index) = stored_item();
@@ -182,6 +185,7 @@ fn an_item_with_an_identifier_the_game_moved_in_its_file_is_found_at_its_bytes()
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_without_identifier_the_game_moved_in_its_tab_is_found_at_its_bytes() {
     let before = bytes(STASH);
@@ -222,6 +226,7 @@ fn an_item_without_identifier_the_game_moved_in_its_tab_is_found_at_its_bytes() 
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_whose_bytes_changed_in_its_file_is_modified() {
     let (name, before, index) = stored_item();
@@ -245,6 +250,7 @@ fn an_item_whose_bytes_changed_in_its_file_is_modified() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_an_archived_character_is_found_in_the_file_of_the_same_name() {
     let name = "Lydia.d2s";
@@ -274,6 +280,7 @@ fn an_item_of_an_archived_character_is_found_in_the_file_of_the_same_name() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_with_an_identifier_that_left_its_file_is_missing() {
     let (name, before, index) = stored_item();

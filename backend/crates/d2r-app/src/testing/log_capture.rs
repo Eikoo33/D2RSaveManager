@@ -89,10 +89,12 @@ pub fn captured_with_targets<T>(action: impl FnOnce() -> T) -> (T, Vec<Targeted>
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{captured, captured_with_targets};
 
+    #[tag(unit)]
     #[test]
     fn the_events_are_captured_in_order_and_the_spans_ignored() {
         let ((), events) = captured(|| {
@@ -111,6 +113,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_event_is_captured_with_its_target() {
         let ((), events) = captured_with_targets(|| tracing::info!("found"));

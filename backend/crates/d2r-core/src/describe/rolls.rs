@@ -205,6 +205,7 @@ mod tests {
     use d2r_save::codec_tables::{SOURCES_105, SOURCES_105_EXPANSION};
     use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
     use d2r_save::txt_table::TxtTable;
+    use d2r_test_tag::tag;
 
     use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
@@ -284,6 +285,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_roll_of_a_unique_gives_its_line_its_value_and_its_range() {
         // War Traveler: 30 to 50 % of magic find, 150 to 190 % of defense, 5 to 10 damage to the
@@ -326,6 +328,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_roll_of_a_runeword_gives_the_value_of_the_runeword_alone() {
         let mut insight = runeword(
@@ -379,6 +382,7 @@ mod tests {
         assert_eq!(superior.rolls, rolls);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_per_level_whose_bounds_differ_is_not_served_as_a_roll() {
         // Fortitude: 8 to 12 eighths of a point of life per level, and 25 to 30 of resistances
@@ -408,6 +412,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_outside_its_range_is_served_and_marked() {
         // The Atlantean of a reference save, made with older tables: 207 % of damage, where the
@@ -442,6 +447,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_the_item_does_not_hold_is_served_with_its_text_at_its_lowest_value() {
         // Seraph's Hymn: a skill tree, whose layer in the table is not that of the save; the
@@ -463,6 +469,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_a_stat_the_game_does_not_describe_is_left_out() {
         // Umbral Disk: 40 to 50 % of defense, and 10 to 15 durability, which has no text
@@ -474,6 +481,7 @@ mod tests {
         assert_eq!(umbral_disk(&[]), [missing("+40% Enhanced Defense", 40, 50)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_sockets_is_the_number_of_sockets_of_the_item() {
         // Crown of Ages: 1 or 2 sockets, its last property
@@ -496,6 +504,7 @@ mod tests {
         assert_eq!(sockets(0), expected(0, false));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_range_of_the_sockets_stops_at_what_the_base_takes() {
         let of_sockets = |item: Item| {
@@ -526,6 +535,7 @@ mod tests {
         assert_eq!(of_sockets(heavens_light), sockets(1, 1, 2, true));
     }
 
+    #[tag(unit)]
     #[test]
     fn every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -576,6 +586,7 @@ mod tests {
         types.get_int(row, limit)
     }
 
+    #[tag(integration)]
     #[test]
     fn the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown() {
         let expansion = (
@@ -629,6 +640,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_has_rolls_too() {
         // Tal Rasha's Lidless Eye: 1 or 2 levels of three masteries
@@ -670,6 +682,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_roll_of_a_set_bonus_is_read_in_its_list_and_shown_on_a_line_of_the_set_bonuses() {
         let on_bonus = |expected: RolledValue| RolledValue {
@@ -693,6 +706,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_is_written_with_the_names_of_the_api() {
         assert_eq!(
@@ -710,6 +724,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_of_the_sockets_is_no_part_of_a_roll() {
         // Mara's Kaleidoscope with a jewel of 10 % of fire resistance, for the rule: the card
@@ -745,6 +760,7 @@ mod tests {
         assert_eq!(socketed.socketed[0].rolls, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_two_ends_of_a_damage_are_two_rolls_on_one_line() {
         // Cliffkiller, a bow: its damages are those of a weapon held in both hands
@@ -772,6 +788,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_range_keeps_the_order_of_the_table() {
         // the sunder charm Flame Rift
@@ -784,12 +801,14 @@ mod tests {
         assert_eq!(charm(-69), [out]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_unknown_to_the_table_has_no_roll() {
         let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
         assert_eq!(describe(&runeword("utp", 9999, &magic_find)).rolls, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_a_known_row_or_of_another_quality_has_no_roll() {
         let magic_find = [(ITEM_MAGICBONUS, 0, 38)];
@@ -806,6 +825,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unidentified_item_shows_its_rolls_as_it_shows_its_properties() {
         let mut nagelring = unique("rin", 120, &[(ITEM_MAGICBONUS, 0, 28)]);
@@ -819,6 +839,7 @@ mod tests {
         assert!(nagelring.rolls.contains(&roll(0, 28, 15, 30)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_unknown_to_the_tables_has_no_roll() {
         // Crow Caw: `*charged`, from 3 to 5, is not in `properties.txt`
@@ -828,6 +849,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
         for (kind, expected) in [(GameKind::Expansion, 813), (GameKind::Warlock, 948)] {
@@ -904,6 +926,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_whose_line_is_hidden_is_served_with_its_own_text() {
         // Cliffkiller with a jewel of 3 minimum damage: the card then shows the damages of a

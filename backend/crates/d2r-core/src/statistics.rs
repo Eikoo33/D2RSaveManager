@@ -819,6 +819,7 @@ pub fn mercenary_variant_skill_level(
 mod tests {
     use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{
         Breakdown, CharacterStatistics, Contribution, Detail, Elements, SkillLevel, Source,
@@ -873,6 +874,7 @@ mod tests {
     const MIGHT: i32 = 98;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -997,6 +999,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_naked_character_has_the_values_of_its_save() {
         assert_eq!(
@@ -1010,6 +1013,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_add_their_attributes_speeds_find_and_reductions() {
         let items = vec![
@@ -1067,6 +1071,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn vitality_energy_flat_and_percent_bonuses_raise_life_mana_and_stamina() {
         let items = vec![
@@ -1089,6 +1094,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quarters_and_the_percents_are_summed_before_rounding_down() {
         // an Assassin: 5 / 4 stamina per vitality, 7 / 4 mana per energy
@@ -1110,6 +1116,7 @@ mod tests {
         assert_eq!(first.life, 509);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy() {
         let unknown = Character {
@@ -1123,6 +1130,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_resistances_get_the_penalty_of_each_difficulty_within_their_bounds() {
         let items = vec![
@@ -1171,6 +1179,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_weapon_set_counts_its_own_hands() {
         let items = vec![
@@ -1215,6 +1224,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_has_the_values_of_its_type_and_level_then_those_of_its_items() {
         let merc_items = vec![worn(
@@ -1283,6 +1293,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn each_anya_scroll_read_raises_the_resistances_by_10_in_every_difficulty() {
         let character = Character {
@@ -1323,6 +1334,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_anya_scrolls_of_the_character_give_nothing_to_its_mercenary() {
         let character = Character {
@@ -1342,6 +1354,7 @@ mod tests {
 
     /// Ilda, Sorceress of level 91 with the three scrolls of Anya's quest read: the
     /// resistances the game shows in Hell.
+    #[tag(integration)]
     #[test]
     fn resistances_of_the_reference_sorceress() {
         let ilda = reference(include_bytes!("../../../testdata/saves/Ilda.d2s"));
@@ -1362,6 +1375,7 @@ mod tests {
     /// Checked in the game, in the three difficulties: Baltazar, who read the three scrolls of
     /// resistance, with 15 to the fire and to the lightning from his items. Clood read them too.
     /// No item gives him cold nor poison resistance.
+    #[tag(integration)]
     #[test]
     fn the_resistances_of_the_reference_paladins_are_those_of_the_game() {
         let baltazar = reference(include_bytes!("../../../testdata/saves/Baltazar.d2s"));
@@ -1380,6 +1394,7 @@ mod tests {
     /// Checked in the game: Picsou has 142 of mana with the weapon set I. Each Suicide Branch of the
     /// set II gives 10 % of his base mana and of the 40 points of his Raven Frost, not of what the
     /// energy of his items gives: 154 with one, 166 with two.
+    #[tag(integration)]
     #[test]
     fn the_percent_of_the_mana_counts_the_points_of_the_items() {
         let mut picsou = reference(include_bytes!("../../../testdata/saves/Picsou.d2s"));
@@ -1399,6 +1414,7 @@ mod tests {
     /// Checked in the game: Eikrud, Warlock of level 96 (3 life per vitality), of life 1649 in his
     /// save. His 5 % raise the 47 points of a ring and of a charm too, not what the vitality nor
     /// the level gives: 2188 with the weapon set I and 2110 with the weapon set II.
+    #[tag(unit)]
     #[test]
     fn the_percent_of_the_life_counts_the_points_of_the_items() {
         let items = vec![
@@ -1425,6 +1441,7 @@ mod tests {
     }
 
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
+    #[tag(integration)]
     #[test]
     fn statistics_of_the_reference_warlock() {
         let eikar = reference(include_bytes!("../../../testdata/saves/Eikar.d2s"));
@@ -1493,6 +1510,7 @@ mod tests {
     }
 
     /// Lydia, Amazon of level 94 (`charstats.txt`: 3 life, 1 stamina and 1.5 mana per point).
+    #[tag(integration)]
     #[test]
     fn statistics_of_the_reference_amazon() {
         let lydia = reference(include_bytes!("../../../testdata/saves/Lydia.d2s"));
@@ -1544,6 +1562,7 @@ mod tests {
     /// (`charstats.txt`: 2 life, 1 stamina and 2 mana per point). Her Sandstorm Trek gives
     /// "+91 Maximum Stamina (Based on Character Level)" (`item_stamina_perlevel`), which the
     /// game does not add: 515 is her 483 of the save and her 32 points of vitality of items.
+    #[tag(integration)]
     #[test]
     fn statistics_of_the_reference_sorceress_as_the_game_shows_them() {
         let ilda = reference(include_bytes!("../../../testdata/saves/Ilda.d2s"));
@@ -1574,6 +1593,7 @@ mod tests {
 
     /// The mercenaries of Eikar and Lydia: desert mercenaries of act 2 of level 94 (types 34
     /// and 11), who wear nothing in the reference saves.
+    #[tag(integration)]
     #[test]
     fn statistics_of_the_reference_mercenaries() {
         for bytes in [
@@ -1587,6 +1607,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_mercenary_has_no_mercenary_statistics() {
         assert_eq!(
@@ -1612,6 +1633,7 @@ mod tests {
         first
     }
 
+    #[tag(unit)]
     #[test]
     fn an_attribute_or_a_bonus_is_its_base_then_each_item_then_the_rounding() {
         // at level 50: 3/8 strength per level, 18.75 by item, 37.5 for the two
@@ -1638,6 +1660,7 @@ mod tests {
         assert_eq!(breakdown.attack_speed, detail(&[]));
     }
 
+    #[tag(unit)]
     #[test]
     fn life_mana_and_stamina_are_the_base_then_each_item_with_its_attribute_then_the_percent() {
         // an Amazon: 12 / 4 life and 4 / 4 stamina per vitality, 6 / 4 mana per energy
@@ -1672,6 +1695,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_stamina_per_level_raises_neither_the_stamina_nor_its_parts() {
         // at level 50, 8/8 stamina per level would be 50
@@ -1691,6 +1715,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quarters_and_the_percent_rounded_down_on_their_own_leave_a_rounding_line() {
         // an Assassin: 7 / 4 mana per energy, 5 / 4 stamina per vitality
@@ -1724,6 +1749,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_resistance_is_each_item_then_the_penalty_then_the_cap() {
         let items = vec![
@@ -1809,6 +1835,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rounding_of_a_resistance_comes_before_its_penalty() {
         // at level 50: 3/8 fire resistance per level, 18.75 by item, 37.5 for the two
@@ -1832,6 +1859,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_anya_scrolls_are_a_quest_part_after_the_base_and_before_the_items() {
         let character = Character {
@@ -1872,6 +1900,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_scroll_read_there_is_no_quest_part() {
         assert_eq!(
@@ -1880,6 +1909,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_parts_of_a_mercenary_are_its_base_then_its_items() {
         let merc_items = vec![worn(
@@ -1942,6 +1972,7 @@ mod tests {
         assert_eq!(breakdown.magic_find, detail(&[(cap, 25)]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_mercenary_has_no_mercenary_parts() {
         assert_eq!(
@@ -1962,6 +1993,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game() {
         // Isenhart's Armory: 20% faster run and walk in the Expansion; 30% and 25% faster hit
@@ -1990,6 +2022,7 @@ mod tests {
         assert_eq!(all_skills(GameKind::Warlock), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonuses_and_the_whole_sets_have_their_parts() {
         let items = vec![
@@ -2016,6 +2049,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_weapon_set_has_its_own_parts() {
         let items = vec![
@@ -2117,6 +2151,7 @@ mod tests {
         pairs
     }
 
+    #[tag(integration)]
     #[test]
     fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
         let saves: [&[u8]; 12] = [
@@ -2180,6 +2215,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_of_the_game_are_those_of_the_tests() {
         let skills = SkillsAndClasses::game(GameKind::Warlock);
@@ -2188,6 +2224,7 @@ mod tests {
         assert_eq!(id("Might"), Some(MIGHT));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_naked_mercenary_has_the_base_level_of_its_variant_skill() {
         assert_eq!(
@@ -2200,6 +2237,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn all_skills_and_its_own_skill_raise_the_variant_skill_level_by_source() {
         let merc_items = vec![
@@ -2237,6 +2275,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_set_bonuses_raise_the_variant_skill_level() {
         let merc_items = vec![
@@ -2268,6 +2307,7 @@ mod tests {
         assert_eq!(sum(&level.detail), level.with_items);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_mercenary_or_a_variant_skill_there_is_no_variant_skill_level() {
         assert_eq!(variant_skill_level(&amazon(vec![])), None);
@@ -2282,6 +2322,7 @@ mod tests {
     /// Eikar's mercenary (Holy Freeze in Hell, level 94: 16) and Lydia's (Might, level 94:
     /// 15 + 19 × 8 / 32) wear nothing that raises it; Ilda's (Prayer in Hell, level 90: 18)
     /// wears a helm with +2 to all skills.
+    #[tag(integration)]
     #[test]
     fn variant_skill_levels_of_the_reference_mercenaries() {
         let level = |bytes: &[u8]| {
@@ -2308,6 +2349,7 @@ mod tests {
 
     /// Valhara, an Amazon of level 90: 148.5 of mana in her save, 221 points of her items and
     /// 25 of energy at 6 / 4. The game shows 407 (capture of the user).
+    #[tag(integration)]
     #[test]
     fn the_mana_of_the_reference_amazon_keeps_the_fraction_of_her_save() {
         let valhara = reference(include_bytes!("../../../testdata/saves/Valhara.d2s"));

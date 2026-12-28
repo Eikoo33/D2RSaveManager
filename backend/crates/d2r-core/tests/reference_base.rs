@@ -14,6 +14,7 @@ use d2r_core::properties::Property;
 use d2r_save::character::read_d2s;
 use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 
 // itemstatcost.txt
 const ITEM_ARMOR_PERCENT: i32 = 16;
@@ -40,6 +41,7 @@ fn count(bases: &[ReferenceBase], condition: impl Fn(&ReferenceBase) -> bool) ->
     bases.iter().filter(|base| condition(base)).count()
 }
 
+#[tag(unit)]
 #[test]
 fn every_unique_and_set_item_of_the_catalogue_has_a_base_part() {
     for (kind, language, counts) in [
@@ -86,6 +88,7 @@ fn every_unique_and_set_item_of_the_catalogue_has_a_base_part() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn no_unique_nor_set_item_has_a_requirement_percent_in_a_range_nor_a_required_level_property() {
     for kind in GameKind::ALL {
@@ -163,6 +166,7 @@ fn items_of(file: &Path) -> (GameKind, Vec<Item>) {
     (kind, [items, socketed].concat())
 }
 
+#[tag(integration)]
 #[test]
 fn the_base_part_of_an_owned_item_agrees_with_its_description() {
     let mut compared = (0, 0);
@@ -261,6 +265,7 @@ fn the_base_part_of_an_owned_item_agrees_with_its_description() {
     assert_eq!(compared, (198, 60), "uniques and set items compared");
 }
 
+#[tag(integration)]
 #[test]
 fn the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base() {
     let mut exact = Vec::new();

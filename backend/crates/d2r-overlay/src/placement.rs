@@ -373,6 +373,7 @@ impl Places {
 #[cfg(test)]
 mod tests {
     use d2r_app::settings::overlay_place::OverlayPlace;
+    use d2r_test_tag::tag;
 
     use super::{Place, Places, Screen};
 
@@ -398,6 +399,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_is_right_under_the_band_and_the_card_beside_the_panel() {
         assert_eq!(
@@ -413,6 +415,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_windows_keep_their_logical_size_on_a_scaled_screen() {
         assert_eq!(
@@ -428,6 +431,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_panel_too_centred_for_the_card_moves_to_the_left_under_the_band() {
         // the last width where the panel stays centred
@@ -438,6 +442,7 @@ mod tests {
         assert_eq!(places.card, place(720.0, 60.0, 304.0, 728.0));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_and_the_card_share_a_screen_too_narrow_for_both() {
         let places = places(480, 800, 1.0);
@@ -445,6 +450,7 @@ mod tests {
         assert_eq!(places.card, place(328.0, 60.0, 152.0, 728.0));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_card_moves_up_then_shrinks_on_a_low_screen_and_the_panel_only_shrinks() {
         for (height, panel, card) in [
@@ -458,6 +464,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_band_takes_the_size_of_a_smaller_screen() {
         let places = places(200, 40, 2.0);
@@ -465,6 +472,7 @@ mod tests {
         assert_eq!(places.button, place(30.0, 0.0, 40.0, 20.0));
     }
 
+    #[tag(unit)]
     #[test]
     fn at_the_left_or_at_the_right_the_windows_keep_a_margin_and_the_card_opens_beside_the_panel() {
         let left = places_at(OverlayPlace::Left, 1920, 1080, 1.0);
@@ -480,6 +488,7 @@ mod tests {
         assert_eq!(right.card, place(944.0, 60.0, 304.0, 728.0));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_margin_of_the_panel_gives_its_room_to_the_card_on_a_narrow_screen() {
         for (width, left, right) in [
@@ -508,6 +517,7 @@ mod tests {
             && shared(one.top, one.height, other.top, other.height)
     }
 
+    #[tag(unit)]
     #[test]
     fn no_window_leaves_the_screen_nor_covers_another() {
         for (width, height) in [
@@ -571,6 +581,7 @@ mod tests {
         open.iter().map(|card| (card.left, card.top)).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_next_cards_open_at_the_right_then_at_the_left_of_the_panel() {
         let places = places(1920, 1080, 1.0);
@@ -581,6 +592,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_next_cards_open_on_the_only_side_that_the_panel_leaves_free() {
         for (place, columns) in [
@@ -595,6 +607,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn once_there_is_no_free_column_the_cards_step_towards_the_panel() {
         for (place, lefts) in [
@@ -608,6 +621,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn once_there_is_no_free_column_the_cards_open_lower_then_further_left() {
         // one column: 10 pixels are missing at the left of the panel. And room for two steps down
@@ -624,6 +638,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_card_takes_the_place_left_by_a_closed_or_a_moved_one() {
         let places = places(1920, 1080, 1.0);
@@ -643,6 +658,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_that_only_touches_a_column_leaves_it_free() {
         let places = places(1920, 1080, 1.0);
@@ -674,6 +690,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_never_opens_so_close_to_another_that_it_hides_its_head() {
         let places = places(1270, 852, 1.0);
@@ -689,6 +706,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn ten_cards_open_inside_any_screen_and_never_one_exactly_over_another() {
         for (width, height, scale_factor) in [
@@ -721,6 +739,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn without_any_place_left_a_card_opens_at_the_place_of_the_first_one() {
         // the first card is at 87.5: two steps to the left, none down
@@ -747,6 +766,7 @@ mod tests {
         lists
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_takes_the_free_column_nearest_to_the_panel() {
         // the cards open at 1296, 1616, 320 then 0
@@ -778,6 +798,7 @@ mod tests {
         (roomy.panel.left, list.left)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_leaves_its_place_by_what_the_list_and_the_cards_need() {
         let wide = places(1920, 1080, 1.0);
@@ -816,6 +837,7 @@ mod tests {
     }
 
     /// The panel has made room for the list and the pinned card only.
+    #[tag(unit)]
     #[test]
     fn once_the_panel_has_moved_a_card_without_a_column_opens_over_the_list() {
         for (place, panel, list, pinned) in [
@@ -835,6 +857,7 @@ mod tests {
     }
 
     /// The last column ends exactly at the side of the screen: no rounding may lose it.
+    #[tag(unit)]
     #[test]
     fn the_panel_makes_room_at_any_scale() {
         for scale_factor in [1.1, 1.25, 1.3, 1.5, 1.6, 1.7, 1.75, 1.9] {
@@ -849,6 +872,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_free_column_the_list_of_the_copies_covers_the_first_card_not_the_panel() {
         for (place, left) in [(OverlayPlace::Left, 672.0), (OverlayPlace::Right, 48.0)] {
@@ -857,6 +881,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_never_covers_the_panel_nor_the_band_nor_leaves_the_screen() {
         for (width, height, scale_factor) in [
@@ -884,6 +909,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_moved_card_stays_inside_the_screen() {
         let places = places(1920, 1080, 1.0);
@@ -902,6 +928,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_takes_the_height_of_its_content_and_goes_up_to_stay_inside_the_screen() {
         let places = places(1920, 1080, 1.0);

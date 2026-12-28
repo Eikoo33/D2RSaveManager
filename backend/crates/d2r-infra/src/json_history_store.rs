@@ -70,6 +70,7 @@ mod tests {
     use d2r_app::scan::scan_history::{ScanBase, ScanHistoryData};
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
 
     use super::JsonHistoryStore;
     use tempfile::TempDir;
@@ -115,6 +116,7 @@ mod tests {
         dir.path().join("history").join(name)
     }
 
+    #[tag(unit)]
     #[test]
     fn absent_files_are_no_history() {
         let dir = TempDir::new().expect("temporary folder");
@@ -123,6 +125,7 @@ mod tests {
         assert_eq!(HistoryStore::<BackupHistoryData>::load(&store), Ok(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn each_history_is_written_in_its_own_file_with_its_version_first_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -155,6 +158,7 @@ mod tests {
         assert_eq!(names, ["backups.json", "scans.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_write_replaces_the_history() {
         let dir = TempDir::new().expect("temporary folder");
@@ -180,6 +184,7 @@ mod tests {
         reason[prefix.len()..].to_owned()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_history_of_version_1_cannot_be_read() {
         assert!(unreadable(b"{\"version\":1,").contains("EOF"));
@@ -193,6 +198,7 @@ mod tests {
         assert!(unreadable(b"{\"version\":1,\"runs\":7}").contains("invalid type"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_of_the_copies_is_reported_with_its_path() {
         let dir = TempDir::new().expect("temporary folder");
@@ -209,6 +215,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_of_the_copies_with_a_single_folder_per_run_is_rewritten_with_a_list() {
         let dir = TempDir::new().expect("temporary folder");
@@ -238,6 +245,7 @@ mod tests {
         assert!(!rewritten.contains(r#""targetDir":"#), "{rewritten}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write() {
         let dir = TempDir::new().expect("temporary folder");
@@ -247,6 +255,7 @@ mod tests {
         assert!(HistoryStore::<BackupHistoryData>::save(&store, &backups()).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");

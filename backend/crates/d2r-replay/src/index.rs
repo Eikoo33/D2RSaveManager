@@ -264,9 +264,11 @@ mod tests {
     use std::path::Path;
 
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
 
     use super::API_REQUESTS;
 
+    #[tag(golden)]
     #[test]
     fn the_index_names_each_golden_file_of_each_language_once() {
         let index: BTreeSet<&str> = API_REQUESTS.into_iter().collect();

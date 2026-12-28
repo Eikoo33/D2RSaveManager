@@ -68,6 +68,8 @@ pub fn trim(text: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::TxtTable;
 
     /// The particularities of the game's tables: BOM, CRLF line endings,
@@ -78,6 +80,7 @@ mod tests {
                          Shako\tuap \t\t\ttrue\r\n\
                          Court\tx\tabc";
 
+    #[tag(unit)]
     #[test]
     fn ignores_blank_lines() {
         let table = TxtTable::parse(TABLE);
@@ -85,6 +88,7 @@ mod tests {
         assert_eq!(TxtTable::parse("Nom\n  \t \n\nA\n").size(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_columns_case_insensitively() {
         let table = TxtTable::parse(TABLE);
@@ -97,6 +101,7 @@ mod tests {
         assert_eq!(TxtTable::parse("A\t\tB\n1\tx\t2\n").get(0, ""), "");
     }
 
+    #[tag(unit)]
     #[test]
     fn strips_the_bom_and_carriage_returns() {
         let table = TxtTable::parse(TABLE);
@@ -106,12 +111,14 @@ mod tests {
         assert_eq!(table.get(1, "spawnable"), "true");
     }
 
+    #[tag(unit)]
     #[test]
     fn trims_column_names() {
         let table = TxtTable::parse(" Nom \tValeur\nA\t1\n");
         assert_eq!(table.get(0, "nom"), "A");
     }
 
+    #[tag(unit)]
     #[test]
     fn trims_characters_up_to_space() {
         // the characters <= U+0020 are stripped (control characters included), but not the
@@ -124,6 +131,7 @@ mod tests {
         assert_eq!(table.get(0, "\u{A0}nom"), "A");
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_first_duplicate_column_and_trims_values() {
         let table = TxtTable::parse(TABLE);
@@ -131,6 +139,7 @@ mod tests {
         assert_eq!(table.get(1, "code"), "uap");
     }
 
+    #[tag(unit)]
     #[test]
     fn returns_an_empty_string_for_a_missing_cell() {
         let table = TxtTable::parse(TABLE);
@@ -141,6 +150,7 @@ mod tests {
         assert_eq!(table.get(0, "absent"), "");
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_an_integer_defaulting_to_zero() {
         let table = TxtTable::parse(TABLE);
@@ -149,6 +159,7 @@ mod tests {
         assert_eq!(table.get_int(2, "level"), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_number_of_the_type_asked_defaulting_to_zero() {
         let table = TxtTable::parse("A\tB\tC\tD\n12\t-3\t1.5\t256\n");
@@ -161,6 +172,7 @@ mod tests {
         assert_eq!(table.get_number::<u32>(0, "absent"), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_an_integer_with_a_chosen_default() {
         let table = TxtTable::parse("A\tB\tC\tD\n12\t-3\t1.5\t99999999999\n");

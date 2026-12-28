@@ -140,6 +140,7 @@ mod tests {
     use std::thread::{self, JoinHandle};
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::RecordedBackups;
@@ -233,6 +234,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_in_the_history_and_written_when_its_call_returns() {
         let store = FakeHistoryStore::default();
@@ -259,6 +261,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_follow_those_of_the_history_read() {
         let older = BackupHistoryData {
@@ -279,6 +282,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_that_cannot_be_written_does_not_fail_the_copy() {
         let recorded = RecordedBackups::new(
@@ -302,6 +306,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_copy_is_refused_and_not_recorded() {
         let store = FakeHistoryStore::default();
@@ -320,6 +325,7 @@ mod tests {
         assert!(!recorded.is_running());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_running_until_it_is_recorded_then_it_is_the_last_one() {
         let store = FakeHistoryStore::default();
@@ -350,6 +356,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_runs_while_no_copy_runs_and_a_copy_asked_meanwhile_waits_for_it() {
         let backups = FakeBackups::default();
@@ -377,6 +384,7 @@ mod tests {
         7
     }
 
+    #[tag(unit)]
     #[test]
     fn the_history_read_again_replaces_the_one_in_memory() {
         let store = FakeHistoryStore::default();
@@ -392,6 +400,7 @@ mod tests {
         assert_eq!(recorded.last().map(|record| record.id), Some(41));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_asked_during_a_copy_is_not_done() {
         let backups = FakeBackups::default();
@@ -414,6 +423,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_asked_during_another_work_is_not_done_and_names_it() {
         let recorded = RecordedBackups::new(FakeBackups::default(), FakeHistoryStore::default());
@@ -436,6 +446,7 @@ mod tests {
         received(&answer_rx, "the answer asked during the copy of the backup")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_ended_no_longer_holds_the_copies() {
         let backups = FakeBackups::default();
@@ -450,6 +461,7 @@ mod tests {
         assert_eq!(asked_during_a_copy(&recorded, &backups), Err(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_that_panicked_no_longer_holds_the_copies() {
         let backups = FakeBackups::default();
@@ -469,6 +481,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_still_runs_after_a_copy_that_panicked() {
         let backups = FakeBackups::default();
@@ -487,6 +500,7 @@ mod tests {
         assert_eq!(recorded.idle(), Ok(()));
     }
 
+    #[tag(unit)]
     #[test]
     fn idle_names_the_copy_or_the_work_that_runs() {
         let backups = FakeBackups::default();
@@ -510,6 +524,7 @@ mod tests {
         assert_eq!(recorded.idle(), Ok(()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_are_recorded_in_their_order() {
         let store = FakeHistoryStore::default();

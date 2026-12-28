@@ -282,6 +282,7 @@ mod tests {
         FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData,
         RareAffixes, RareName,
     };
+    use d2r_test_tag::tag;
 
     use super::{DescribedItem, RequiredClass, SetMemberDef};
     use crate::codec_tables::{Category, Tier};
@@ -366,6 +367,7 @@ mod tests {
         texts.iter().map(|&text| text.to_owned()).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_described_item_is_written_with_the_names_and_values_of_the_api() {
         // like the Perfect Topaz socketed in the Harlequin Crest of the golden
@@ -377,6 +379,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_normal_item_takes_the_fields_of_its_base_and_of_the_save() {
         let gauntlets = Item {
@@ -431,6 +434,7 @@ mod tests {
         assert_eq!(both(&gauntlets), (english, french));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quality_has_a_key_and_a_label_and_is_unknown_outside_the_game_values() {
         let name = RareName {
@@ -485,6 +489,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_keeps_its_quality_key_and_takes_the_runeword_label() {
         let bow = Item {
@@ -498,6 +503,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_flags_give_ethereal_and_identified() {
         let unidentified = english(&Item {
@@ -515,6 +521,7 @@ mod tests {
         assert_eq!((ethereal.ethereal, ethereal.identified), (true, false));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_level_is_the_highest_of_the_base_and_of_the_known_row() {
         let cases = [
@@ -552,6 +559,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game() {
         // the patches 3.3 and 3.4 lowered it in Reign of the Warlock only
@@ -568,6 +576,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion() {
         // PreCrafted Rotting Fissure (unique 430, base cm3, level 75), a rupture charm of Reign
@@ -615,6 +624,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_item_requires_the_level_of_its_prefix_and_suffix() {
         let cases = [
@@ -638,6 +648,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_item_requires_the_highest_level_of_its_affixes() {
         // Stone Grip (Eikar): Triumphant 2, Iron 3, Crimson 3, of the Apprentice 3,
@@ -652,6 +663,7 @@ mod tests {
         assert_eq!(english(&stone_grip).level_req, Some(65));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_crafted_item_adds_10_and_3_per_affix_to_the_highest_level_of_its_affixes() {
         // Raven Noose (Eikar): Bronze 1, Arch-Devil's 67, Russet 9, of Regrowth 12:
@@ -666,6 +678,7 @@ mod tests {
         assert_eq!(english(&raven_noose).level_req, Some(89));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_of_a_crafted_item_stops_one_below_the_highest_character_level() {
         // of Vita 97: 97 + 10 + 3 would exceed 98
@@ -676,6 +689,7 @@ mod tests {
         assert_eq!(english(&crafted).level_req, Some(98));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unidentified_or_ethereal_item_still_requires_the_level_of_its_affixes() {
         for flags in [0, FLAG_ETHEREAL | FLAG_IDENTIFIED] {
@@ -687,6 +701,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_rune_or_gem_raises_the_required_level_of_its_holder() {
         // Crystal Sword 0 with a Ber Rune 63
@@ -697,6 +712,7 @@ mod tests {
         assert_eq!(english(&gauntlets).level_req, Some(25));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_jewel_raises_the_required_level_of_its_holder_by_its_affixes() {
         // Cap 0 with Plague Eye: Realgar 37, Diamond 19, Zircon 2
@@ -708,6 +724,7 @@ mod tests {
         assert_eq!(english(&cap).level_req, Some(37));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_requires_the_level_of_its_highest_rune() {
         // Crescent Moon (Mule-OneHand): Shael 29, Um 47, Tir 13 in a Crystal Sword 0
@@ -725,6 +742,7 @@ mod tests {
         assert_eq!(english(&crescent_moon).level_req, Some(47));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_or_rare_item_requires_the_level_of_its_automatic_affix() {
         // Stag Bow 14; automatic affix 3 is Archer's (45), saved from 1 (row 2 of
@@ -761,6 +779,7 @@ mod tests {
         ItemStat { id, layer, value }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_carried_by_the_item_requires_its_level() {
         // Superior Dark Tome (Eikar): base 29, +3 Engorge (24) and +2 Abyss (30)
@@ -774,6 +793,7 @@ mod tests {
         assert_eq!(english(&tome).level_req, Some(30));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_of_any_class_requires_its_level_plus_6() {
         // ring 0, +1 Teleport (18) of any class: 18 + 6
@@ -790,6 +810,7 @@ mod tests {
         assert_eq!(english(&runeword).level_req, Some(24));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_level_stat_is_added_and_the_level_stays_positive() {
         // Battle Gauntlets 25
@@ -809,6 +830,7 @@ mod tests {
         (described.strength_req, described.dexterity_req)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_strength_and_dexterity_are_those_of_the_base() {
         // am1 (Stag Bow): reqstr 30, reqdex 45; uap (Shako): reqstr 50; ob1 (Eagle Orb): none
@@ -817,6 +839,7 @@ mod tests {
         assert_eq!(attributes(&item("ob1", NORMAL)), (None, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_item_requires_10_less_strength_and_dexterity_but_never_below_0() {
         let ethereal = |code| Item {
@@ -838,6 +861,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_requirement_percent_lowers_or_raises_the_strength_and_dexterity_truncated() {
         // the Reaper's Toll: -25 %, 152 - 38 and 118 - 29.5 shown 89 in the game
@@ -852,6 +876,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_item_loses_its_10_points_after_the_requirement_percent() {
         // 114 - 10 and 89 - 10
@@ -861,6 +886,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_requirement_percent_of_100_or_more_removes_the_requirement() {
         assert_eq!(
@@ -873,6 +899,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_strength_and_dexterity_are_the_highest_with_the_socketed_items() {
         // whatever the game puts in a socket has no requirement: bases chosen for the rule
@@ -884,6 +911,7 @@ mod tests {
         assert_eq!(attributes(&shako_with_bow), (Some(50), Some(45)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_requirement_percent_of_a_socketed_jewel_lowers_its_holder() {
         // Shako (uap, reqstr 50) holding two jewels of -15 % and -5 %: 50 - 10
@@ -895,6 +923,7 @@ mod tests {
         assert_eq!(attributes(&shako), (Some(40), None));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_requirement_percent_of_the_hel_rune_of_a_runeword_lowers_its_holder() {
         // Breath of the Dying (Vex, Hel, El, Eld, Zod, Eth) in an ethereal War Pike (7p7,
@@ -910,6 +939,7 @@ mod tests {
         assert_eq!(attributes(&breath_of_the_dying), (Some(122), Some(75)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hel_rune_lowers_its_holder_without_a_runeword_by_the_kind_of_the_holder() {
         // gems.txt: -20 % in a weapon, -15 % in an armour or a shield, summed with the others
@@ -929,6 +959,7 @@ mod tests {
         assert_eq!(attributes(&pike), (Some(91), Some(59)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_required_class_is_that_of_the_type_of_the_base_named_in_the_language() {
         let class = |code, language| {
@@ -953,6 +984,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_known_set_item_gives_its_set_and_its_identifier() {
         let (en, fr) = both(&set_item("xtg", MAVINAS_ICY_CLUTCH));
@@ -965,6 +997,7 @@ mod tests {
         assert_eq!((fr.set_key, fr.set_item_id, fr.unique_id), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_known_row_of_its_quality_gives_an_identifier() {
         let none = (None, None, None);
@@ -999,6 +1032,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quantity_is_the_size_of_a_non_empty_stack_else_the_saved_quantity() {
         let cases = [
@@ -1022,6 +1056,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_equipment_slots_are_those_that_accept_the_type_of_the_base() {
         let hands = vec![4, 5, 11, 12];
@@ -1042,6 +1077,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_picture_variant_is_kept() {
         for graphic in [None, Some(0), Some(2)] {
@@ -1053,6 +1089,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_properties_describe_the_item_and_runeword_stats_together_at_the_character_level() {
         let bow = Item {
@@ -1075,6 +1112,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_set_bonuses_follow_one_another_list_after_list() {
         let gauntlets = Item {
@@ -1091,6 +1129,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_socketed_items_are_described_in_the_order_of_the_sockets() {
         let rune = |code: &str, x: u16| Item {
@@ -1119,6 +1158,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_gem_adds_its_properties_to_those_of_its_holder() {
         // the Harlequin Crest of the golden `character-Eikar.json`: 50% + the 24% of a
@@ -1141,6 +1181,7 @@ mod tests {
         assert_eq!(en.socketed.len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_rune_adds_its_properties_by_the_kind_of_its_holder() {
         // Ral: 5-30 fire damage in a weapon, 30% fire resistance in a shield or an armour
@@ -1156,6 +1197,7 @@ mod tests {
     }
 
     /// Checked in the game for a Trident with Tal and a Perfect Emerald, its first case.
+    #[tag(unit)]
     #[test]
     fn the_poisons_of_one_item_add_up_over_the_mean_of_their_lengths() {
         // Tal: 154 per frame in 256ths over 125 frames; Perfect Emerald: 143 over 179
@@ -1191,6 +1233,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_adds_the_properties_of_its_runes() {
         let sword = Item {
@@ -1204,6 +1247,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_jewel_adds_its_stats_to_its_holder_and_keeps_its_own() {
         let jewel = Item {
@@ -1225,6 +1269,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_is_named_in_the_language_and_an_unknown_set_by_its_key() {
         let describer = ItemDescriber::game(GameKind::Warlock);
@@ -1258,6 +1303,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_members_of_a_set_are_listed_in_the_order_of_the_game_and_an_unknown_set_has_none() {
         let describer = ItemDescriber::game(GameKind::Warlock);

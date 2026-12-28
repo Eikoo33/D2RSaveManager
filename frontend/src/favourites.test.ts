@@ -61,7 +61,7 @@ beforeEach(() => {
   favourites.lists = []
 })
 
-describe('reading of the favourites by the views that show them', () => {
+describe('reading of the favourites by the views that show them', { tags: ['component'] }, () => {
   it('reads the lists when a view opens: their names, and the lists of each copy of an item', async () => {
     const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     const view = mount(Follower)
@@ -123,7 +123,7 @@ describe('reading of the favourites by the views that show them', () => {
   })
 })
 
-describe('adding and removing an item of a list', () => {
+describe('adding and removing an item of a list', { tags: ['unit'] }, () => {
   /** a copy of the ring, on the row of the mule */
   const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Ring' } } as ItemRecord
 
@@ -149,7 +149,7 @@ describe('adding and removing an item of a list', () => {
   })
 })
 
-describe('creation of a list', () => {
+describe('creation of a list', { tags: ['unit'] }, () => {
   const record = { id: '/Mule.d2s#1a2b3c4d', item: { name: 'Ring' } } as ItemRecord
 
   it('creates the list, then adds the item of the row to it', async () => {
@@ -179,7 +179,7 @@ describe('creation of a list', () => {
   })
 })
 
-describe('adding the selected items to a list', () => {
+describe('adding the selected items to a list', { tags: ['unit'] }, () => {
   const record = (id: string, name: string, compact = false) => ({ id, item: { name }, compact }) as ItemRecord
   const SHAKO = record('/Bob.d2s#0000beef', 'Shako')
   const RING_MULE = record('/Mule.d2s#1a2b3c4d', 'Ring')
@@ -236,7 +236,7 @@ describe('adding the selected items to a list', () => {
   })
 })
 
-describe('changes of the lists that throw their refusal (Favourites sub-tab)', () => {
+describe('changes of the lists that throw their refusal (Favourites sub-tab)', { tags: ['unit'] }, () => {
   const refused = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'List already there')
   const AFTER: FavouritesView = { lists: [{ name: 'Gear', entries: [RING] }] }
 
@@ -270,7 +270,7 @@ describe('changes of the lists that throw their refusal (Favourites sub-tab)', (
   })
 })
 
-describe('putting a list in the buffer', () => {
+describe('putting a list in the buffer', { tags: ['unit'] }, () => {
   const buffered = { reference: 'ref|ring', name: 'Ring', itemId: '/Mule.d2s#1a2b3c4d' } as BufferedItem
   const result = (over: Partial<FavouritesBufferResult>): FavouritesBufferResult => ({
     favourites: { lists: [{ name: 'Runes', entries: [RING] }] },

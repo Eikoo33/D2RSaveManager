@@ -5,6 +5,7 @@
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{Fixture, LYDIA, MINUTE, SAVES, T0, zip};
@@ -112,6 +113,7 @@ fn every_file() -> Vec<u8> {
     ])
 }
 
+#[tag(unit)]
 #[test]
 fn an_import_is_inspected_against_the_data_folder_without_writing() {
     let fixture = importing(Fixture::new());
@@ -128,6 +130,7 @@ fn an_import_is_inspected_against_the_data_folder_without_writing() {
     assert_eq!(fixture.data.written(), []);
 }
 
+#[tag(unit)]
 #[test]
 fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collections_are_read_again()
 {
@@ -179,6 +182,7 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
     );
 }
 
+#[tag(unit)]
 #[test]
 fn an_import_without_settings_leaves_them_and_their_version() {
     let fixture = importing(Fixture::new());
@@ -189,6 +193,7 @@ fn an_import_without_settings_leaves_them_and_their_version() {
     assert_eq!(facade.versioned_settings().version, version);
 }
 
+#[tag(unit)]
 #[test]
 fn every_import_scans_the_saves_once_the_files_are_read_again() {
     let fixture = importing(Fixture::new());
@@ -204,6 +209,7 @@ fn every_import_scans_the_saves_once_the_files_are_read_again() {
     assert_eq!(scans.items[0].trigger, ScanTrigger::Change);
 }
 
+#[tag(unit)]
 #[test]
 fn a_write_that_fails_midway_reloads_what_was_written() {
     let mut fixture = importing(Fixture::new());
@@ -245,6 +251,7 @@ fn a_write_that_fails_midway_reloads_what_was_written() {
     assert_eq!(facade.collection().state, CollectionState::Started);
 }
 
+#[tag(integration)]
 #[test]
 fn an_import_is_refused_while_a_backup_runs() {
     let fixture = importing(Fixture::new().with_copies(false));
@@ -277,6 +284,7 @@ fn an_import_is_refused_while_a_backup_runs() {
     assert_eq!(fixture.data.written(), []);
 }
 
+#[tag(unit)]
 #[test]
 fn an_import_is_refused_while_another_one_runs() {
     let fixture = importing(Fixture::new());
@@ -314,6 +322,7 @@ fn an_import_is_refused_while_another_one_runs() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_refused_zip_is_refused_before_any_lock() {
     let fixture = importing(Fixture::new());
@@ -332,6 +341,7 @@ fn a_refused_zip_is_refused_before_any_lock() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
     // the import and the restore both run while no backup runs, under the same lock: neither
@@ -373,6 +383,7 @@ fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
     let fixture = importing(super::with_collection_copies());
@@ -400,6 +411,7 @@ fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
     assert_eq!(fixture.data.written(), []);
 }
 
+#[tag(integration)]
 #[test]
 fn an_import_is_refused_while_a_backup_is_deleted() {
     let fixture = importing(super::with_backups());
@@ -425,6 +437,7 @@ fn an_import_is_refused_while_a_backup_is_deleted() {
     assert_eq!(fixture.data.written(), []);
 }
 
+#[tag(integration)]
 #[test]
 fn a_backup_is_not_deleted_while_an_import_writes() {
     let fixture = importing(super::with_backups());
@@ -462,6 +475,7 @@ fn a_backup_is_not_deleted_while_an_import_writes() {
     assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
 }
 
+#[tag(unit)]
 #[test]
 fn the_data_are_exported_from_the_data_folder_dated_by_the_clock() {
     let mut fixture = Fixture::new();

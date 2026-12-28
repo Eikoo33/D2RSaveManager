@@ -242,6 +242,7 @@ mod tests {
     use d2r_core::placement::equipment::{EquipWarning, Slot, Wearer};
     use d2r_core::scan_labels::Location;
     use d2r_save::item_position::{Placement, StoragePage};
+    use d2r_test_tag::tag;
 
     use super::{MoveAnswer, MoveWarning, SeriesItemAnswer, WarningKind};
     use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
@@ -292,6 +293,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_move_to_a_grid_answers_its_location_and_cell_as_an_item_record() {
         let inventory = to_grid(StoragePage::Inventory, 2, 1, En);
@@ -309,6 +311,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_move_to_a_tab_of_a_shared_stash_answers_the_tab_and_its_cell() {
         let page = StoragePage::Stash;
@@ -324,6 +327,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_equipment_answers_its_slot_as_the_column_and_row_0() {
         let equip = |wearer, slot: Slot, language| {
@@ -345,6 +349,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_free_slot_answers_the_slot_chosen_for_the_item() {
         let free_slot = |wearer, slot: Slot, language| {
@@ -388,6 +393,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_warnings_are_kept_in_their_order_their_texts_in_the_interface_language() {
         let all = || {
@@ -479,6 +485,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_warning_is_written_with_its_kind_in_lower_case_and_null_values_for_the_class() {
         let written = serde_json::to_string(&warnings(
@@ -494,6 +501,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_warning_is_written_with_the_kind_level() {
         let written = serde_json::to_string(&warnings(
@@ -510,6 +518,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_warning_of_the_mercenary_names_the_mercenary() {
         let to_the_mercenary = |language| {
@@ -545,6 +554,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_strength_and_dexterity_warnings_of_the_mercenary_name_the_mercenary() {
         let to_the_mercenary = |language| {
@@ -606,6 +616,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_strength_warning_is_written_with_its_base_value() {
         let written = serde_json::to_string(&warnings(
@@ -623,12 +634,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_of_the_item_is_answered_for_the_execution() {
         let answer = to_grid(StoragePage::Inventory, 0, 0, En);
         assert_eq!(answer.content_hash, ContentHash(0xab));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_accepted_item_of_a_series_answers_its_preview_and_no_error() {
         let page = StoragePage::Inventory;
@@ -651,6 +664,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_item_of_a_series_answers_the_code_and_the_message_of_its_refusal() {
         let destination = Destination {

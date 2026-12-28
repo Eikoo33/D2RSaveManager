@@ -127,6 +127,7 @@ fn stats(table: &TxtTable, row: usize, stat: &str, calc: &str, count: usize) -> 
 #[cfg(test)]
 mod tests {
     use d2r_save::txt_table::TxtTable;
+    use d2r_test_tag::tag;
 
     use super::{AURA_STAT_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula};
     use crate::game_mode::GameKind;
@@ -150,6 +151,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_parameters_of_a_skill_are_read_in_order_an_empty_one_being_zero() {
         let levitate = effects(GameKind::Warlock, "Levitate");
@@ -162,6 +164,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_gives_statistics_under_the_weapons_it_asks_for() {
         let levitate = effects(GameKind::Warlock, "Levitate");
@@ -194,6 +197,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_aura_gives_statistics_to_those_it_reaches() {
         let concentration = effects(GameKind::Expansion, "Concentration");
@@ -243,6 +247,7 @@ mod tests {
         values
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_of_skills_of_the_game_at_some_levels() {
         let both = [GameKind::Expansion, GameKind::Warlock];
@@ -307,6 +312,7 @@ mod tests {
         values
     }
 
+    #[tag(unit)]
     #[test]
     fn fanaticism_gives_a_percentage_of_attack_rating() {
         // ToHit 40, LevToHit 5: 40 + 19 × 5, 40 + 30 × 5
@@ -316,6 +322,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn thorns_returns_a_damage_in_whole_points() {
         // EMin 4, then 4, 8, 12, 16 and 20 per level, HitShift 8:
@@ -326,6 +333,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn holy_fire_adds_fire_damage_to_the_attacks() {
         let damage = |synergies: &[(&str, i64)]| {
@@ -345,6 +353,7 @@ mod tests {
         assert_eq!(damage(&[("Salvation", 1)])[1][0], 19);
     }
 
+    #[tag(unit)]
     #[test]
     fn holy_freeze_adds_cold_damage_to_the_attacks() {
         let damage = |synergies: &[(&str, i64)]| {
@@ -360,6 +369,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn holy_shock_adds_lightning_damage_to_the_attacks() {
         let damage = |synergies: &[(&str, i64)]| {
@@ -376,6 +386,7 @@ mod tests {
     }
 
     /// Valkyrie has a `ToHitCalc` and no `ToHit`: its attack rating is unknown, not 0.
+    #[tag(unit)]
     #[test]
     fn an_attack_rating_that_the_table_gives_by_a_formula_is_unknown() {
         let valkyrie = effects(GameKind::Expansion, "Valkyrie");
@@ -397,6 +408,7 @@ mod tests {
     }
 
     /// A column that a new version of the game adds must be read too.
+    #[tag(unit)]
     #[test]
     fn every_numbered_column_of_the_tables_is_read() {
         for table in TABLES {
@@ -420,6 +432,7 @@ mod tests {
     /// Every passive statistic of the passive skills of the classes, and every statistic of the
     /// Paladin's auras: the formulas left out, and the number of the others. A new formula of
     /// the game shows here.
+    #[tag(unit)]
     #[test]
     fn every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these() {
         let expected = [
@@ -464,6 +477,7 @@ mod tests {
 
     /// Every statistic of every row marked as an aura, those of no class included (monsters,
     /// items): the formulas left out, and the number of the others.
+    #[tag(unit)]
     #[test]
     fn every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these() {
         let expected = [
@@ -499,6 +513,7 @@ mod tests {
 
     /// Every formula of the game, the unbalanced ones included, at low, high and absurd levels:
     /// it has a value or it is left out, it never stops the program.
+    #[tag(unit)]
     #[test]
     fn no_formula_of_the_game_stops_the_evaluation() {
         for text in TABLES {

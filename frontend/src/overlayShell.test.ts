@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeShell, showView } from './overlayFakeShell'
 import { openCopiesList, type ShellOrder } from './overlayOrders'

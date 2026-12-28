@@ -350,6 +350,7 @@ mod tests {
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
     use d2r_core::string_table::StringTable;
     use d2r_save::error::ReadError;
+    use d2r_test_tag::tag;
 
     use super::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo,
@@ -392,6 +393,7 @@ mod tests {
 
     const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
 
+    #[tag(unit)]
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {
         assert_eq!(
@@ -400,6 +402,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_error_of_a_character_is_written_as_its_variant_without_text() {
         let json =
@@ -417,6 +420,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_detail_is_written_with_the_names_of_the_api() {
         let record = rune();
@@ -450,6 +454,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_is_written_with_the_names_of_the_api() {
         let mercenary = MercenaryInfo {
@@ -530,6 +535,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn an_aura_of_the_mercenary_is_named_in_the_item_language_with_its_items() {
         assert_eq!(
@@ -553,12 +559,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_aura_of_the_mercenary_without_an_element_has_none() {
         // Conviction
         assert_eq!(aura_in_french(123).element, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_aura_of_the_mercenary_has_no_identifier() {
         let aura = aura_in_french(-1);
@@ -568,6 +576,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn occupied_cells_are_written_with_the_names_of_the_api() {
         let cells = OccupiedCells {
@@ -607,6 +616,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn stash_information_is_written_with_the_names_of_the_api() {
         // golden `api/en/stashes.json`
@@ -616,6 +626,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_error_of_a_stash_is_written_as_its_variant_without_text() {
         let error = SaveError::Format(ReadError::InvalidHuffmanCode);
@@ -625,6 +636,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_written_with_the_names_of_the_api() {
         // golden `api/en/folders.json`

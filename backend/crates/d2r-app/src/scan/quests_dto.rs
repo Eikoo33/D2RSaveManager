@@ -78,6 +78,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::quest_names::{QUEST_COUNT, WAYPOINT_COUNT};
     use d2r_core::quest_status::{QuestReward, QuestState, QuestStatus};
+    use d2r_test_tag::tag;
 
     use super::{QuestAct, QuestLine, WaypointLine};
 
@@ -86,6 +87,7 @@ mod tests {
         reward: None,
     };
 
+    #[tag(unit)]
     #[test]
     fn a_quest_act_is_written_with_the_names_of_the_api() {
         let act = QuestAct {
@@ -121,6 +123,7 @@ mod tests {
         ([[0; QUEST_COUNT]; 3], [[false; WAYPOINT_COUNT]; 3])
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quests_and_waypoints_are_split_into_the_five_acts_in_save_order() {
         let (quests, waypoints) = nothing();
@@ -214,6 +217,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_quest_has_its_name_and_its_status_in_each_difficulty() {
         let (mut quests, waypoints) = nothing();
@@ -241,6 +245,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_waypoint_is_active_or_not_in_each_difficulty() {
         let (quests, mut waypoints) = nothing();
@@ -257,6 +262,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_names_are_in_the_given_language() {
         let (quests, waypoints) = nothing();

@@ -9,6 +9,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
+use d2r_test_tag::tag;
 
 use super::CollectionService;
 use super::tests::{
@@ -52,6 +53,7 @@ fn found(keys: &[&str]) -> FakeCollectionStore {
         .with_collection(WARLOCK, Collection::restore(found_at, finds, None))
 }
 
+#[tag(unit)]
 #[test]
 fn a_unique_is_found_with_what_shows_it_its_copies_and_its_state() {
     let items = vec![
@@ -84,6 +86,7 @@ fn a_unique_is_found_with_what_shows_it_its_copies_and_its_state() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_set_item_is_found_by_the_identifier_of_its_own_picture() {
     let items = vec![held("/Azula", 0, Location::Inventory, set_item(0, "lrg"))];
@@ -112,6 +115,7 @@ fn a_set_item_is_found_by_the_identifier_of_its_own_picture() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_runeword_counts_its_copies_in_every_base_by_its_name_in_the_language_of_the_items() {
     // Spirit in a Crystal Sword, twice, and in a shield: two groups of the item search
@@ -149,6 +153,7 @@ fn a_runeword_counts_its_copies_in_every_base_by_its_name_in_the_language_of_the
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_counts_each_rune_of_a_stack_and_those_in_a_socket() {
     let stack = DescribedItem {
@@ -180,6 +185,7 @@ fn a_rune_counts_each_rune_of_a_stack_and_those_in_a_socket() {
     assert_eq!(shown, [("rune:r30", CatalogueKind::Rune, (7, 1))]);
 }
 
+#[tag(unit)]
 #[test]
 fn an_entry_never_found_is_missing_and_one_no_scan_sees_any_more_is_not_owned() {
     let shown = |keys: &[&str], items| {
@@ -200,6 +206,7 @@ fn an_entry_never_found_is_missing_and_one_no_scan_sees_any_more_is_not_owned() 
     assert_eq!(shown(&[], items), (Some(EntryState::Missing), 1));
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_in_a_socket_is_counted_and_said_to_be_in_a_socket() {
     let alone = || held("/Azula", 0, Location::Inventory, unique(311, "uar"));
@@ -217,6 +224,7 @@ fn a_copy_in_a_socket_is_counted_and_said_to_be_in_a_socket() {
     assert_eq!(shown(vec![alone(), in_a_socket()]), (owned, 2, 1));
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_not_started_or_unreadable_gives_no_state_and_the_copies_all_the_same() {
     let items = || vec![held("/Azula", 0, Location::Inventory, unique(311, "uar"))];
@@ -239,6 +247,7 @@ fn every_group(snapshot: &Snapshot) -> Vec<ItemGroup> {
     search_items(snapshot, &everything).entries
 }
 
+#[tag(integration)]
 #[test]
 fn the_catalogue_key_of_the_reference_items_is_the_same_in_every_language_of_the_items() {
     // the interface stays in English: the names of the runewords are those of the items
@@ -263,6 +272,7 @@ fn the_catalogue_key_of_the_reference_items_is_the_same_in_every_language_of_the
     assert!(runewords.filter(|key| key.starts_with("runeword:")).count() > 0);
 }
 
+#[tag(integration)]
 #[test]
 fn the_copies_of_the_reference_saves_are_those_the_item_search_groups() {
     let snapshot = reference_snapshot(&reference_saves(), WARLOCK, MiscItems::Hidden);
@@ -300,6 +310,7 @@ fn the_copies_of_the_reference_saves_are_those_the_item_search_groups() {
     assert_eq!(counted, grouped);
 }
 
+#[tag(unit)]
 #[test]
 fn no_entry_of_the_catalogue_is_a_miscellaneous_item_so_the_setting_hides_no_copy() {
     for kind in [GameKind::Expansion, GameKind::Warlock] {

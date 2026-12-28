@@ -360,6 +360,7 @@ mod tests {
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item;
     use d2r_save::txt_table::TxtTable;
+    use d2r_test_tag::tag;
 
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
     use super::{
@@ -457,6 +458,7 @@ mod tests {
     }
 
     /// A new aura of the game shows here.
+    #[tag(integration)]
     #[test]
     fn the_auras_that_help_the_allies_are_these() {
         // the Paladin's, without Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction and
@@ -497,6 +499,7 @@ mod tests {
     }
 
     /// The statistics of the auras that no value of the sheet counts. A new one shows here.
+    #[tag(unit)]
     #[test]
     fn the_statistics_of_the_auras_that_are_left_out_are_these() {
         for (kind, more) in [
@@ -535,6 +538,7 @@ mod tests {
 
     /// The code reads one skill of a mercenary, `Skill2`: no other one is an aura nor a passive
     /// skill. Iron Skin is the only passive skill.
+    #[tag(integration)]
     #[test]
     fn the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill() {
         for (kind, table) in [
@@ -574,6 +578,7 @@ mod tests {
 
     /// Baltazar, a Paladin. His Prayer and his Cleansing of level 1 give nothing that the sheet
     /// shows, nor does the Holy Freeze of his mercenary.
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_reference_paladin_baltazar() {
         for weapon_set in [WeaponSet::First, WeaponSet::Second] {
@@ -600,6 +605,7 @@ mod tests {
 
     /// Qarom, a Paladin with 20 points in Resist Fire and in Salvation: the synergies of Holy
     /// Fire, 20 × 21 + 20 × 10 = 620 %. His weapon set II raises his skills more than the set I.
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_reference_paladin_qarom_with_his_weapon_set() {
         assert_eq!(
@@ -652,6 +658,7 @@ mod tests {
 
     /// Clood, a Paladin with a point in most auras: Prayer, Cleansing, Sanctuary, Conviction
     /// and Redemption are not among them.
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_reference_paladin_clood() {
         let auras = available(&reference!("Clood"), WeaponSet::First);
@@ -687,6 +694,7 @@ mod tests {
 
     /// Valhara, an Amazon: Fanaticism 1 on the weapon of her set II, the Might of her
     /// mercenary and the Concentration of its Pride.
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_items_and_of_the_mercenary_of_the_reference_amazon_valhara() {
         let of_the_mercenary = [
@@ -712,6 +720,7 @@ mod tests {
     /// The Prayer of the mercenary of Ilda is not offered, the Meditation of its Insight is.
     /// Lydia has the Might of her mercenary. Picsou, a Barbarian, has Blade Mastery, marked as
     /// an aura, and a mercenary with Holy Freeze.
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_reference_characters_without_auras_of_their_own() {
         // 300 + 11 × 25
@@ -732,6 +741,7 @@ mod tests {
         assert_eq!(available(&Character::default(), WeaponSet::First), []);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_level_of_an_aura_names_the_items_that_give_it() {
         let auras = available_auras(GameKind::Warlock, &reference!("Valhara"), WeaponSet::Second);
@@ -754,6 +764,7 @@ mod tests {
 
     /// A bearer gets the damage of its Holy aura and the full damage of its Fanaticism. An ally
     /// gets nothing of the first and half of the second.
+    #[tag(unit)]
     #[test]
     fn an_aura_gives_more_to_its_bearer_than_to_its_allies() {
         let skills = SkillsAndClasses::game(GameKind::Warlock);
@@ -789,6 +800,7 @@ mod tests {
 
     /// Qarom has 20 points in Resist Fire: they raise the maximum resistance of his own aura, not
     /// that of an aura on an item of his mercenary.
+    #[tag(integration)]
     #[test]
     fn the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary() {
         let mut qarom = reference!("Qarom");
@@ -817,6 +829,7 @@ mod tests {
 
     /// Baltazar has 20 points in Blessed Aim, Qarom 20 in Resist Fire, Clood 6 in Resist
     /// Fire and in Resist Lightning. Valhara has none.
+    #[tag(integration)]
     #[test]
     fn some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character() {
         let given = |character: &Character| {
@@ -874,6 +887,7 @@ mod tests {
     /// Read in the game, on the tooltips of the skills of Baltazar, Qarom and Clood: what an aura
     /// gives when it is active, then all the time, at a level reached with these points. The
     /// sheet of the game rounds a half point down.
+    #[tag(unit)]
     #[test]
     fn the_auras_give_what_the_tooltips_of_the_game_show() {
         for (skill_id, points, level, active, passive) in [
@@ -987,6 +1001,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_auras_of_the_choice_are_active() {
         let auras = [
@@ -1018,6 +1033,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn by_default_every_aura_is_active_but_those_of_the_character_itself() {
         let auras = [
@@ -1039,6 +1055,7 @@ mod tests {
         assert_eq!(AuraChoice::by_default(&auras[..1]), AuraChoice::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_same_aura_acts_once_at_its_highest_level() {
         let kept = |levels: [i64; 3]| {

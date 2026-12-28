@@ -108,6 +108,7 @@ fn shown(value: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     use super::*;
@@ -120,12 +121,14 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn equal_values_have_no_difference() {
         let value = json!({ "a": [1, { "b": null }], "c": "text", "d": {} });
         assert_eq!(first_difference(&value, &value.clone()), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_different_value_is_pointed_at_in_depth() {
         assert_eq!(
@@ -137,6 +140,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn values_of_different_types_differ_where_they_are() {
         assert_eq!(
@@ -149,6 +153,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn members_in_another_order_or_named_otherwise_differ_at_their_object() {
         assert_eq!(
@@ -160,6 +165,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_member_or_element_on_one_side_only_is_absent_on_the_other() {
         assert_eq!(
@@ -172,6 +178,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_names_of_the_pointer_are_escaped() {
         assert_eq!(
@@ -180,6 +187,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_long_value_is_cut() {
         let long = "é".repeat(200);
@@ -190,6 +198,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_of_the_shown_length_is_not_cut() {
         let text = "é".repeat(118);

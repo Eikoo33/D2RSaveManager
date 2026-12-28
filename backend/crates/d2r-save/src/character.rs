@@ -497,6 +497,8 @@ fn read_stats(
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{
         CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s, read_d2s_without_items,
     };
@@ -741,11 +743,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_character_of_a_version_105_file() {
         assert_eq!(read_d2s(&D2s::default().bytes()), Ok(expected()));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_points_invested_in_each_skill_of_the_class() {
         let d2s = D2s {
@@ -762,6 +766,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_skills_of_the_class_and_skips_the_bytes_beyond_them() {
         // the header gives the number of bytes of the section; the class has 30 skills
@@ -779,6 +784,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_gold_from_the_stats() {
         // strength (10 bits), gold and stash gold (25 bits each), level (7 bits): 76 bits,
@@ -803,6 +809,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_base_strength_and_dexterity_from_the_stats() {
         // dexterity before strength: each stat carries its identifier, the order is free
@@ -820,6 +827,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_other_base_statistics_and_keeps_the_fractions_of_the_maxima() {
         // each stat on its `CSvBits`; life, mana and stamina hold 8 bits of fraction; the
@@ -857,6 +865,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_strength_or_dexterity_is_zero() {
         // the game does not write a stat whose value is zero
@@ -873,6 +882,7 @@ mod tests {
         96 * difficulty + 74
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_whether_anya_s_scroll_was_read_in_each_difficulty() {
         // bit 7 of the "Prison of Ice" word; the other bits of the quest (completed,
@@ -907,6 +917,7 @@ mod tests {
         u16::try_from(difficulty * QUEST_COUNT + quest + 1).unwrap() * 0x0101
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_27_quest_words_of_each_difficulty() {
         let quest_words = (0..3)
@@ -927,6 +938,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_words_between_the_quests_do_not_count() {
         // every word of the quest data set, but those of the quests
@@ -955,6 +967,7 @@ mod tests {
         std::array::from_fn(|i| field >> i & 1 != 0)
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_39_waypoints_of_each_difficulty() {
         let fields = [0x00_0000_0001, 0x40_0000_0000, 0x2A_D5AA_55A5];
@@ -968,6 +981,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_bytes_around_the_waypoint_fields_do_not_count() {
         // every bit of the waypoint data set, but those of the three 39-bit fields
@@ -982,6 +996,7 @@ mod tests {
         assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_each_character_flag() {
         for (flags, hardcore, dead, ladder) in [
@@ -1032,6 +1047,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn recent_formats_take_the_expansion_from_the_game_version() {
         assert_game(105, 0, 1, 1, false);
@@ -1040,6 +1056,7 @@ mod tests {
         assert_game(104, 0, 3, 3, true);
     }
 
+    #[tag(unit)]
     #[test]
     fn takes_the_name_from_the_preview_after_version_97() {
         for (version, name) in [(98, "Preview"), (103, "Preview"), (97, "Legacy")] {
@@ -1062,6 +1079,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn older_formats_take_the_expansion_from_the_flags() {
         assert_game(103, 0, 1, 1, false);
@@ -1080,6 +1098,7 @@ mod tests {
         d2s.tail_start() + LIST_HEADER_SIZE + CORPSE_SIZE + LIST_HEADER_SIZE
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_items_of_each_corpse() {
         let corpses = corpses(&[list(&[rune(105, 1)]), list(&[rune(105, 2), rune(105, 3)])]);
@@ -1102,6 +1121,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn any_mercenary_field_means_a_mercenary() {
         // after the empty corpse section and the mercenary marker
@@ -1145,6 +1165,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_experience_of_the_mercenary_only_when_there_is_one() {
         // without a mercenary, the stored type is ignored and no experience is kept
@@ -1171,6 +1192,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_name_number_of_the_mercenary_only_when_there_is_one() {
         // name number 0 is the first name of the list; without a mercenary, it is ignored
@@ -1194,6 +1216,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mercenary_is_dead_when_bit_16_of_its_flags_is_set() {
         // without a mercenary, the flags are ignored
@@ -1218,6 +1241,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_type_of_the_mercenary_only_when_there_is_one() {
         // type 0 is a real mercenary type; without a mercenary, the stored type is ignored
@@ -1242,6 +1266,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn records_where_an_empty_item_list_lies() {
         let d2s = D2s {
@@ -1260,6 +1285,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn records_where_an_empty_mercenary_list_lies() {
         let d2s = D2s {
@@ -1283,6 +1309,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_golem_item_after_its_marker_and_flag() {
         let d2s = D2s {
@@ -1299,6 +1326,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_golem_without_its_marker_and_its_flag_is_then_not_read() {
         // flag 0 (default file), wrong marker with a flag, wrong marker at the end of file
@@ -1311,6 +1339,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_item_list_goes_into_the_item_error() {
         let d2s = D2s {
@@ -1328,6 +1357,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_items_read_before_a_missing_corpse_section() {
         let d2s = D2s {
@@ -1345,6 +1375,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn keeps_the_items_read_before_a_missing_mercenary_section() {
         let d2s = D2s {
@@ -1363,6 +1394,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_file_without_the_signature() {
         let d2s = D2s {
@@ -1375,6 +1407,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_the_versions_before_97() {
         let d2s = D2s {
@@ -1388,6 +1421,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_missing_section_before_the_items() {
         let cases = [
@@ -1436,6 +1470,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reading_without_items_stops_before_them_and_refuses_what_the_full_reading_refuses() {
         let without_items = |character: Character| Character {
@@ -1487,6 +1522,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn classic_characters_have_no_mercenary_or_golem_section() {
         let d2s = D2s {
@@ -1510,6 +1546,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_unknown_stat() {
         // 511 is the terminator; 510 has no definition
@@ -1523,6 +1560,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_cut_in_a_quest_word_or_a_waypoint_field_is_refused() {
         let bytes = D2s::default().bytes();
@@ -1551,6 +1589,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_end_of_file_is_fatal_only_before_the_items() {
         let bytes = D2s::default().bytes();
@@ -1581,6 +1620,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_an_unreadable_item_is_lost_and_the_reading_stops() {
         // the second item of the mercenary list is cut after 2 bytes
