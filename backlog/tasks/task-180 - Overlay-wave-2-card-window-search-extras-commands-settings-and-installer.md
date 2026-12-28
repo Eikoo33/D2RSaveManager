@@ -4,7 +4,7 @@ title: 'Overlay wave 2: card window, search extras, commands, settings and insta
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
-updated_date: '2026-12-26T14:39:08Z'
+updated_date: '2026-12-28T23:18:54Z'
 labels:
   - frontend
   - backend
@@ -68,6 +68,14 @@ Second wave: what moved out of the first wave (TASK-179) to keep it small: movin
 | C | 18 | frontend-developer, doc-reviewer | Settings taken at once in the page; the fold arrow only on the band, down when folded and up when open; dot of the band green or red with the game; every button of a card hidden while the panel is folded; card that does not scroll (the copies, then the description); row of a closed card unselected; twelve facts of the documents fixed | 17 | `74a08c0e` … `26f45dee` / `cf52ab6a` | 4609 tests in 177 files, 100%, build green (at `23c9eea9`, documents only after) | done |
 | C | 11 | user | Trial in game from a local build, with what TASK-179 added after its own trial (automatic fold, place under the band, forced end) | 10 | | | to do |
 | D | 14 | developers | User guide, its screenshots and its PDF, at the end of the feature | 11 | | | to do |
+
+Trial of increment 11 and what follows it:
+
+| Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|---|
+| C | 11 | user | Trial in game of the waves 1 to 4, build of `2b5548b3`, folder `C:\dev\d2r-overlay-trial` | 10 | no code | every point of the checklist ticked by the user on 2026-12-29, with two remarks | done |
+| D | 12 | rust-developer | Remarks of the trial: a card and a pair take the whole height of the screen under the band; the opacity chosen in the panel is passed on at once to the band, the cards and the list of the copies | 11 | | | in progress |
+| D | 13 | frontend-developer | Remarks of the trial: the settings view sends the opacity at each change, the other pages apply it; the list of a tab of a card has no height limit of its own | 11 | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -148,4 +156,13 @@ Not checked by a test nor by hand: everything in real windows (cards, pin, move,
 | 2026-12-26 | The choice of a copy (side window, clickable list in the card, or both) is kept as a question for later; nothing is started. | user |
 | 2026-12-26 | Groma (scan, lint, curation) is done at the very end of the overlay. | user |
 | 2026-12-26 | Hidden buttons of a card keep their place; the red of the dot is `--error`; the tips of the band do not show in the real overlay (the mouse goes through it). | developer, to show to the user |
+
+Remarks of the user after the trial in game (2026-12-29):
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | The opacity must change at once on the other open cards. Cause: each page only read the settings again with the status, every 2 to 10 s | user |
+| 2026-12-29 | A card has no scroll bar and shows whole, except when the screen is too small. Cause: windows limited to 728, list of a tab limited to 240 px | user |
+| 2026-12-29 | The process passes the opacity on, rather than a channel between the pages (`BroadcastChannel`), which nobody has measured between two WebView2 windows | orchestrator |
+| 2026-12-29 | The list of the copies and the panel keep their largest heights: the remark is about the cards | orchestrator |
 <!-- SECTION:NOTES:END -->
