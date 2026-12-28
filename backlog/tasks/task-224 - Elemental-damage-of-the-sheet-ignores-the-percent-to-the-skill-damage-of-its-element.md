@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-27T23:02:00Z'
-updated_date: '2026-12-27T23:40:06Z'
+updated_date: '2026-12-28T07:21:47Z'
 labels:
   - backend
   - game-data
@@ -55,10 +55,13 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 | 1 | 1 | rust-developer | percent to the skill damage of an element of the items, one or two weapons | 8621c702 | GATES OK, 3688 passed | done |
 | 1 | 2 | rust-developer | elemental masteries in the values with skills, percent of the poison, documents | 9ded4d3a, 517f847a, e733d63a | GATES OK, 3688 passed | done |
 | 2 | 3 | rust-developer | mercenary left out of the percent, tests of the poison and of the fire from the game, documents | b723063c, 0898f848 | GATES OK, 3691 passed, 2 ignored | done |
-| 2 | 4 | frontend-developer | label of the percent line of an elemental or poison section of the detail | a2df6b52 | front runner stopped before its report: to run again | to validate |
+| 2 | 4 | frontend-developer | label of the percent line of an elemental or poison section of the detail | a2df6b52 | front runner green: 4298 tests in 166 files, coverage gate without gap, build without warning | done |
 | 3 | 5 | doc-reviewer | wording of the seven documents changed | 9c9a93cb | - | done |
-| 3 | 6 | rust-developer | twelve facts found by the reviewers, documents only | stopped before any change: to give again | - | to do |
-| 4 | 7 | orchestrator | merge into main, groma lint and scan | - | - | to do |
+| 3 | 6 | rust-developer | twelve facts found by the reviewers, documents only | 875c6772 | doc_links: 0 problems | done |
+| 3 | 7 | doc-reviewer | wording of the six documents corrected | 22732f47 | - | done |
+| 3 | 8 | rust-developer | seven precisions of the reviewers, documents only | 962f699b | doc_links: 0 problems | done |
+| 4 | 9 | orchestrator | merge into main, groma scan and lint | e462477a | the two greens cover the merge: no code change after them, main had no code change; groma: 30 findings, all accepted, 0 new | done |
+| 5 | 10 | rust-developer | user guide: lines of the percent and of the mastery in the detail of a damage (with the pass of TASK-197), then its PDF | - | - | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -85,4 +88,7 @@ Decisions:
 | 2026-12-28 | The mercenary is left out of the percent, for the four elements | user (capture of Durga) for fire and lightning; developer for cold and poison, deduced from the same capture, accepted by the orchestrator |
 | 2026-12-28 | The poison is rounded down once, after the percent | developer, then proved by the capture of Urdyl |
 | 2026-12-28 | withSkills.damage exists only when the damage differs from the damage without skills | developer, accepted by the orchestrator |
+
+| 2026-12-28 | "Elemental mastery" names the skills Fire Mastery and Lightning Mastery only; the percent of the character is "the percent of the element" | developer, accepted by the orchestrator |
+| 2026-12-28 | The damage of an aura raised by no percent stays marked to check, with a percent of the items and with a mastery | reviewers, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

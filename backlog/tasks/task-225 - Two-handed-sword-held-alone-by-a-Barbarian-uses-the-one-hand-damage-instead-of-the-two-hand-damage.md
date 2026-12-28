@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-28T07:04:27Z'
+updated_date: '2026-12-28T07:21:47Z'
 labels:
   - backend
   - game-data
@@ -70,4 +70,8 @@ Decisions:
 |---|---|---|
 | 2026-12-28 | The task starts in parallel with the end of TASK-224, on a branch created from wt/t224 | user (start), orchestrator (branch) |
 | 2026-12-28 | The mercenary of act 5 keeps the one-hand damage; the rule stays marked to check, no capture of the game | orchestrator |
+
+| 2026-12-28 | An item the character cannot use in the other hand leaves it empty: two-hand damage. Kept, marked "deduced from the game, to check" | developer for the rule, user for the mark |
+
+Check to make in the game: Picsou, Shadowfang, and in the other hand a shield he cannot use.
 <!-- SECTION:NOTES:END -->
