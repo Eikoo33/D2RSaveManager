@@ -120,7 +120,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   |---|---|
   | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage |
   | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
-  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out |
+  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
   - **Values with the skills:** they count the items, the passive skills of the character and the auras you choose (see **Choice of the auras** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. The skills you cast are not counted. A block shows these values only when a passive skill or an aura changes one of them. The words **With skills** mark them:
@@ -150,7 +150,7 @@ The full, numbered list of requirements is in the [functional specification](fun
       - The Paladin needs at least one point in the aura.
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
-      - In the detail of a value, its line gives the level alone. For example: "Blessed Aim (level 20)".
+      - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |
@@ -180,8 +180,11 @@ The full, numbered list of requirements is in the [functional specification](fun
     | yellow | Annihilus |
 
 - **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
-  - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. The right hand comes first. A click on the name opens the card of the weapon.
-- **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed there. Their effect counts only in the values with the skills.
+  - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. So the block shows two lines of attack rating and two lines of damage. The right hand comes first. A click on the name opens the card of the weapon.
+- **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it.
+  - **Lines without a number:** some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items.
+  - **Lines left out:** a statistic whose total is 0 has no line. The lines that change with the time of day in the game are left out too.
+  - **Lines added:** the application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not show them on its Advanced Stats screen. The effect of these auras counts only in the values with the skills.
 - **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. For a Barbarian with two swords, they also count Iron Skin.
   - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
 - **Damage:** the total of every type, for the character and for the mercenary. It has the same colour as in the game. The first line that applies gives the colour, whatever the size of each element:
@@ -195,7 +198,20 @@ The full, numbered list of requirements is in the [functional specification](fun
   | physical damage only | the usual colour of the text |
 
   - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
-  - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. Under each type come the items that give it. In a value with the skills, the auras you choose come next. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)". The item names of this detail are not links.
+  - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. The item names of this detail are not links. Under each type come, in this order:
+    1. The items that give it.
+    2. For a character, the line "% to Fire Skill Damage". It shows when items raise the damage of the element, with a bonus such as "+10% to Fire Skill Damage". The other elements and the poison have the same kind of line.
+    3. In a value with the skills, Fire Mastery or Lightning Mastery, under its element.
+    4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)".
+
+    The physical damage has more lines. They come in this order:
+    1. **Base**: the damage of the bare hands, or the mercenary's own damage.
+    2. The items. The line of a weapon holds its base damage and its enhanced damage.
+    3. **Strength**, then **Dexterity**.
+    4. **Enhanced damage**: that of the items other than the weapon.
+    5. In a value with the skills, the mastery of the weapon, then the auras you choose.
+
+    A **Rounding** line can end each type.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.
@@ -576,7 +592,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
 - **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕, drop another item, or choose another owner on that side. When the game is running, the reason comes in an alert window instead.
-- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 2 seconds after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
+- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 1 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
 - **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
 **Buffer.** It keeps items aside to drop them later.

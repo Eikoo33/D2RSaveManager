@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DamageLine, DamageSourceLine, SourceLine } from '../../../api'
-import { formatNumber, t, tItem } from '../../../i18n'
+import type { DamageKind, DamageLine, DamageSourceLine, SourceLine } from '../../../api'
+import { formatNumber, t, tCount, tItem } from '../../../i18n'
 import { useSourceTone } from '../../../charmTones'
 
 /**
  * Tooltip of the detail of a value with items: one line per source, in the order received (label, then signed share;
  * the base without a sign), then the total, equal to the value. The line of a skill gives its name and its level, the
- * one of an aura also where it comes from. The names of items, sets and skills come in the language of the items. For
- * damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section per type:
- * its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour of the
- * type), its sources (class `sub`: indented label, muted), then the total of all. Its labels are in the language of the
- * interface, or in the one of the items with `itemTexts` (Skills tab). With `pickable` (right column of the Skills tab,
- * pinned detail of a value), the name of an item is a link button that emits `pick` with its identifier; a line without
- * an item (base, complete set) stays text. The whole line of a charm takes its colour (`useSourceTone`: charm, Hellfire
- * Torch, Annihilus), from the items provided by the sheet.
+ * one of an active aura also where it comes from, the one of an aura that is not active its points. The names of items,
+ * sets and skills come in the language of the items. For damage, two columns of shares, the minimum and the maximum,
+ * under their header; with `damage`, one section per type: its title (name, with the duration of the poison, then
+ * minimum and maximum in their columns, in the colour of the type), its sources (class `sub`: indented label, muted),
+ * then the total of all. Its labels are in the language of the interface, or in the one of the items with `itemTexts`
+ * (Skills tab); the strength, the dexterity and the types of damage are always named in the language of the items. With
+ * `pickable` (right column of the Skills tab, pinned detail of a value), the name of an item is a link button that
+ * emits `pick` with its identifier; a line without an item (base, complete set) stays text. The whole line of a charm
+ * takes its colour (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
  */
 const props = withDefaults(
   defineProps<{
@@ -24,7 +25,7 @@ const props = withDefaults(
     /** value, or minimum and maximum of damage; null for a text without a number: neither share nor total is shown */
     total: number | { min: number; max: number } | null
     /** the `percent` line is the enhanced defense or damage, or the bonus of the attack rating, not a percentage of the
-     *  maximum */
+     *  maximum; under an element, it is always the percent of this element */
     enhanced?: 'defense' | 'attackRating' | 'damage'
     /** labels in the language of the items (`tItem`) instead of the one of the interface */
     itemTexts?: boolean
@@ -43,16 +44,26 @@ const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 const section = (d: DamageLine) => ({ head: d, lines: d.sources })
 /** sections of the detail: one per damage type; otherwise a single one, without a title */
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
-/** title of a damage type: its name, with the duration of the poison */
+/** title of a damage type: its name, in the language of the items, with the duration of the poison */
 const heading = (d: DamageLine) =>
   d.kind === 'poison'
-    ? tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
-    : tr(`stats.damage.${d.kind}`)
+    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    : tItem(`stats.damage.${d.kind}`)
 
 /** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => totals.value.length > 1)
-const label = (l: SourceLine | DamageSourceLine) => {
-  if (l.kind === 'percent' && props.enhanced) return tr(`stats.source.enhanced.${props.enhanced}`)
+/** what the `percent` line raises: the element of its section, otherwise what the caller says */
+const raised = (type?: DamageKind) => (type && type !== 'physical' ? type : props.enhanced)
+/** text of a source; `type`: damage type of its section, if any */
+const label = (l: SourceLine | DamageSourceLine, type?: DamageKind) => {
+  const percentOf = raised(type)
+  if (l.kind === 'percent' && percentOf) return tr(`stats.source.enhanced.${percentOf}`)
+  if ('passiveAuraPoints' in l) {
+    const points = l.passiveAuraPoints!
+    return tCount('stats.source.passiveAura', points, { name: l.name, points })
+  }
+  // named like the row of the same statistic (`StatsPanel`)
+  if (l.kind === 'strength' || l.kind === 'dexterity') return tItem(`stats.source.${l.kind}`)
   return tr(`stats.source.${l.origin ? (`aura.${l.origin}` as const) : l.kind}`, {
     name: l.name,
     pieces: l.pieces,
@@ -104,9 +115,9 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone(l.itemId)
           <tr v-for="(l, i) in s.lines" :key="i" :class="[set(l), tone(l), { sub: s.head }]">
             <th>
               <button v-if="pickId(l)" type="button" class="link" @click="emit('pick', pickId(l)!)">
-                {{ label(l) }}
+                {{ label(l, s.head?.kind) }}
               </button>
-              <template v-else>{{ label(l) }}</template>
+              <template v-else>{{ label(l, s.head?.kind) }}</template>
             </th>
             <td v-for="(n, j) in parts(l)" :key="j">{{ signed(l, n) }}</td>
           </tr>

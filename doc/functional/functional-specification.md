@@ -409,10 +409,24 @@ The interface is a web application, served on the user's machine by the backend,
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions, auras, chances to cast… ([`RG-PERS-06`](#rg-pers-06)) |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
+
+    | Text | Language |
+    |---|---|
+    | the names of the statistics and of the resistances | item language |
+    | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
+    | the maximum of a resistance | item language |
+    | the lines of the advanced statistics | item language |
+    | the names of the skills, of the auras and of the items | item language |
+    | the titles of the blocks and the headings of the columns | interface language |
+    | the legend | interface language |
+    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the other words of a detail | interface language |
+
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
@@ -460,7 +474,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game shows this for the fire and the lightning. The same rule is deduced for the cold and the poison ([rule](business-rules.md#elements-of-a-mercenary)).
     - It has the same colour as in the game. The first case that applies gives the colour:
 
       | Damage that counts | Colour |
@@ -474,9 +488,10 @@ The interface is a web application, served on the user's machine by the backend,
       The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
-      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
+      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
-      - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from. The poison can have a rounding line;
+      - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
+      - a rounding line at the end of a type. Each line of the type is rounded down on its own. The rounding line appears when these lines do not add up to the damage of the type. The physical damage and the poison can have it. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
       - the total.
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
@@ -485,7 +500,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The sword of the right hand comes first.
     - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
     - No skill counts, except the auras. A sword has values with the skills only when an aura changes them.
-    - The game confirms the damage of each sword and the order of the two swords. Two points are to check ([rules](business-rules.md#two-weapons-of-a-mercenary)): the attack rating of each sword, and the bonus "+400 Damage" of a sword such as Grief.
+    - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
@@ -663,6 +678,8 @@ The interface is a web application, served on the user's machine by the backend,
     | defense | Iron Skin |
     | attack rating | Penetrate, and the mastery of the weapon |
     | damage | the mastery of the weapon |
+    | fire damage of the items | Fire Mastery |
+    | lightning damage of the items | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
   - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
@@ -736,7 +753,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
-  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura, with its level. For an active aura, it also tells where the aura comes from. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
+  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -744,7 +761,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **With the items**:
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
-    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina));
+    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](business-rules.md#percent-of-the-life-and-of-the-mana)).
   - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
@@ -769,18 +787,20 @@ The interface is a web application, served on the user's machine by the backend,
     3. each active item, by its name in the item language: its own stats, those of its runeword and of what is in its sockets;
     4. right after the item, its own set bonuses: "<item> (set bonus)", in set green;
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
-    6. for the defense and the attack rating, what the dexterity of the items adds;
+    6. for the defense and the attack rating, what the dexterity of the items adds. The word "Dexterity" is in the item language, like the row of this statistic;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
     8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, then each bonus of an aura that is not active, then each active aura. For the defense, they come after the dexterity. The name is in the item language, the other words in the interface language:
 
        | Line | Example (en / fr) |
        |---|---|
        | a passive skill | "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) » |
-       | the bonus of an aura that is not active | "Blessed Aim (level 20)" / « Tir béni (niveau 20) » |
+       | the bonus of an aura that is not active | "Blessed Aim, passive bonus (20 base points)" / « Tir béni, bonus passif (20 points de base) » |
        | an aura of the character | "Concentration (level 20, character)" / « Concentration (niveau 20, personnage) » |
        | an aura of an item | "Fanaticism (level 1, item)" / « Fanatisme (niveau 1, objet) » |
        | the aura of the mercenary | "Might (level 18, mercenary)" / « Puissance (niveau 18, mercenaire) » |
        | an aura of an item of the mercenary | "Concentration (level 20, item of the mercenary)" / « Concentration (niveau 20, objet du mercenaire) » |
+
+       The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
@@ -798,8 +818,11 @@ The interface is a web application, served on the user's machine by the backend,
   - **Level of the mercenary's variant skill** ([`EF-PERS-10`](#ef-pers-10)): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
   - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
-- <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics: the lines of the Advanced Stats screen of the game, for the character and for its mercenary.
-  - **List**: the same statistics as the game, except those that vary with the time of the game. The application leaves them out. This is a choice of the application. The strength, the life and the resistances are not on this screen of the game.
+- <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
+  - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
+  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application.
+  - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
+  - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
@@ -818,15 +841,40 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, these lines with their levels:
-       - each passive skill;
-       - then each bonus of an aura that is not active;
-       - then each active aura;
+    6. in a value with the skills, these lines:
+       - each passive skill, with its level;
+       - then each bonus of an aura that is not active, with the points invested in the aura;
+       - then each active aura, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
-  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
-  - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). For a character, the fire, cold and lightning damage can have a rounding line too. In a value with the skills, the detail has more lines:
+    - one line for the mastery of the weapon;
+    - one line for each aura that raises the physical damage;
+    - one line for Fire Mastery and one for Lightning Mastery, each under its element;
+    - one line for each aura that adds elemental damage, such as the fire damage of Holy Fire. This line is under the type of this damage. It comes after these lines:
+      1. the items and the set bonuses;
+      2. the skill damage bonus of the items;
+      3. Fire Mastery or Lightning Mastery.
+
+      A rounding line can come after the auras.
+  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
+    - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
+  - **Weapon that the character cannot use**: it does not count.
+    - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
+    - If the character holds no weapon that it can use, it has bare hands.
+  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](business-rules.md#two-handed-sword-of-a-barbarian)).
+    - If the other hand is empty, the sword has its two-hand damage.
+    - If the other hand holds an item, the sword has its one-hand damage. This item can be a shield or a second weapon.
+    - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
+  - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The table gives what the game confirms.
+
+    | Mastery | Value with the skills |
+    |---|---|
+    | Blade Mastery | confirmed by the game, with one weapon and with two |
+    | Claw Mastery | confirmed by the game, with two claws |
+    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery, Levitation Mastery | to check |
+
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
@@ -837,20 +885,34 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Value | What is to check |
     |---|---|
-    | defense | the base of the classes other than the Warlock and the Barbarian |
-    | attack rating | the bonus of the classes other than the Warlock, the Amazon and the Barbarian |
-    | attack rating | each term of the base. The game only confirms them together |
-    | attack rating | the percent bonus of the items |
-    | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
-    | damage with one weapon | the weapons other than a bow |
-    | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
-    | damage with one weapon | the bonus "+400 Damage" of Grief. The game confirms with two weapons that it counts for Grief alone |
+    | defense | the base of the Paladin |
+    | defense | the enhanced defense of an own set bonus |
+    | defense with the skills | the percent of an aura such as Defiance, and its sum with Iron Skin |
+    | attack rating | the percent bonus per level of the items |
+    | attack rating | that the bonuses against demons do not count |
+    | attack rating | that the bonuses per level against demons or undead do not count |
+    | attack rating with the skills | the percent of the items together with that of Penetrate |
+    | attack rating and damage with an unusable weapon and an empty other hand | the values. The game confirms them only with an item in the other hand |
+    | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
+    | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
+    | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon: how the poison of several items adds up. The game confirms the rule with two weapons and with bare hands |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with an elemental aura |
+    | damage of an element | Fire Mastery or Lightning Mastery together with an elemental aura |
     | magic damage of the items | that it does not count for a normal attack |
-    | attack rating and damage | the masteries other than Blade Mastery |
+    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery |
+    | attack rating and damage | that Levitation Mastery counts for a bow or a crossbow |
+    | attack rating and damage | that Blade Mastery, Axe Mastery and Spear Mastery count for a weapon that can be thrown |
+    | weapon that the character cannot use | that Levitation Mastery lowers the requirements of the items. The application does not lower them |
+    | damage with the skills | the percent of an aura together with that of a mastery |
+    | damage with the skills | the fire or the cold damage of an aura together with that of the items |
+    | poison damage | a poison with two different damages |
+    | poison damage | an item with a poison of its own and one in a socket |
+    | poison damage | an item with several poisons, worn with another poison |
+    | damage and attack rating with two weapons | the other bonuses of a weapon, such as the strength. They count for both weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
-    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage and the bonus "+400 Damage" |
+    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 
@@ -1815,7 +1877,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, and searched text.
+  - the **item language** (English by default, like the game):
+    - names, types, properties and set bonuses;
+    - labels of an item's sheet;
+    - words and tooltips of the status icons;
+    - on the sheet of a character, names of the statistics, of the resistances and of the types of damage ([`EF-PERS-08`](#ef-pers-08));
+    - searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 
@@ -2060,15 +2127,15 @@ Moving items between saves, and inside one save.
       | a card behind another one closes by itself | its item gets no mark |
       | ✕ or Escape closes a card | its item keeps no mark |
 
-    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
-      - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
+    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 1 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
+      - The mouse can come back on the item or on the card within this second. The card then stays. The count starts again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - When the card closes, a keyboard focus outside it does not move. A focus left inside it by a click is lost.
-      - Escape can empty a search field. This does not change the 2 seconds.
-      - The 2 seconds do not run while another tab or sub-tab is shown. They start again when the user comes back.
+      - Escape can empty a search field. This does not change the count.
+      - The count does not run while another tab or sub-tab is shown. It starts again when the user comes back.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time. It closes the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. A tall card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)). Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
@@ -2094,7 +2161,7 @@ Moving items between saves, and inside one save.
 
     | Event | Result |
     |---|---|
-    | the mouse leaves the item and its card | the card closes 2 seconds later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
+    | the mouse leaves the item and its card | the card closes 1 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
     | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
     | the item is no longer there after a move or a scan | its card closes |
     | the side of the item shows another owner | its card closes |
@@ -2706,7 +2773,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself once the mouse has been off the row and off the card for 2 seconds, as in Move. The row keeps its gold background when its card was in front.
+    - It closes by itself once the mouse has been off the row and off the card for 1 second, as in Move. The row keeps its gold background when its card was in front.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.

@@ -919,6 +919,8 @@ export interface SourceLine {
   level?: number
   /** aura only: where it comes from */
   origin?: AuraOrigin
+  /** bonus of an aura that is not active only: points invested in the aura, without the items */
+  passiveAuraPoints?: number
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
@@ -931,7 +933,10 @@ export interface DetailedValue {
   sources: SourceLine[]
 }
 
-/** line of the Advanced Stats screen of the game; `stat` and `layer` together identify it in its list */
+/**
+ * Line of the advanced statistics; `stat` and `layer` together identify it in its list. The Advanced Stats screen of
+ * the game does not list the auras, the chances to cast nor the reanimations: the application adds these lines.
+ */
 export interface AdvancedStatLine {
   /** name of the statistic in `itemstatcost.txt`, the same in every language */
   stat: string

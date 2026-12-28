@@ -10,9 +10,7 @@ use super::attack::{character_rating, mercenary_rating};
 use super::auras::{
     AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
 };
-use super::damage::{
-    Damage, change_the_damage, held_weapons, mercenary_damage_with, weapon_damage,
-};
+use super::damage::{Damage, held_weapons, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::{CharacterSkills, character_skills, mercenary_skill};
@@ -93,9 +91,11 @@ pub fn character_with_skills(
     let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
     let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
     let rating = character_rating(kind, character, &rating_bonuses);
-    let hits = [mastery.damage, auras].concat();
-    let damage = (has_one_damage && change_the_damage(kind, &hits))
-        .then(|| weapon_damage(kind, character, weapon.as_ref(), &totals, &hits));
+    let hits = [passives, mastery.damage, auras].concat();
+    let damage_with = |skills| weapon_damage(kind, character, weapon.as_ref(), &totals, skills);
+    let damage = has_one_damage
+        .then(|| damage_with(&hits))
+        .filter(|damage| *damage != damage_with(&[]));
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = character_defense(kind, character, weapon_set, dexterity);
@@ -168,9 +168,8 @@ pub fn mercenary_with_skills(
     let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
-    let damage = change_the_damage(kind, &auras)
-        .then(|| mercenary_damage_with(kind, character, mercenary, &auras))
-        .flatten();
+    let damage_with = |auras| mercenary_damage_with(kind, character, mercenary, auras);
+    let damage = damage_with(&auras).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
     let mut advanced = advanced_lines(kind, &bonuses, language);
     advanced.retain(|line| !NOT_FOR_A_MERCENARY.contains(&line.stat));
     changed_values(
@@ -256,6 +255,7 @@ mod tests {
     const LEVITATE: i32 = 383;
 
     /// Classes (`Character.class_id`).
+    const SORCERESS: u8 = 1;
     const BARBARIAN: u8 = 4;
     const WARLOCK: u8 = 7;
 
@@ -265,17 +265,26 @@ mod tests {
     const COLD_MASTERY: i32 = 65;
 
     /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
-    /// `item_armor_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
-    /// `item_levelreq` and `item_tohit_percent`.
+    /// `item_armor_percent`, `item_maxdamage_percent`, `item_mindamage_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
+    /// `lightmindam`, `lightmaxdam`, `coldmindam`, `coldmaxdam`, `item_levelreq`, `item_tohit_percent`, `passive_fire_mastery`
+    /// and `passive_ltng_mastery`.
     const VITALITY: i32 = 3;
     const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
+    const ENHANCED_MAX_DAMAGE: i32 = 17;
+    const ENHANCED_MIN_DAMAGE: i32 = 18;
     const DEFENSE: i32 = 31;
     const FIRE_RESISTANCE: i32 = 39;
     const FIRE_MIN: i32 = 48;
     const FIRE_MAX: i32 = 49;
+    const LIGHTNING_MIN: i32 = 50;
+    const LIGHTNING_MAX: i32 = 51;
+    const COLD_MIN: i32 = 54;
+    const COLD_MAX: i32 = 55;
     const LEVEL_REQUIREMENT: i32 = 92;
     const ATTACK_RATING_PERCENT: i32 = 119;
+    const FIRE_SKILL_DAMAGE: i32 = 329;
+    const LIGHTNING_SKILL_DAMAGE: i32 = 330;
 
     /// A value and its lines.
     type Shown = (i64, Vec<(String, i64)>);
@@ -428,7 +437,7 @@ mod tests {
         );
     }
 
-    /// A weapon of base `code` in the hand `slot`.
+    /// A weapon or a shield of base `code` in the hand `slot`.
     fn weapon(code: &str, slot: u8) -> Item {
         Item {
             code: code.to_owned(),
@@ -499,6 +508,88 @@ mod tests {
         assert_eq!(damage, Some(expected.to_vec()));
     }
 
+    /// Checked in the game: Ilda, of 48–112 physical, 1–6 fire and 5–67 lightning damage with her
+    /// items of the weapon set I, has 74–449 with Fire Mastery at 100 % and Lightning Mastery at
+    /// 386 %.
+    #[test]
+    fn the_masteries_of_the_reference_sorceress_raise_the_elemental_damage_of_her_items() {
+        let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
+        let damages = with_skills(&ilda, WeaponSet::First)
+            .and_then(|values| values.damage)
+            .expect("a damage with the masteries");
+        let shown: Vec<_> = damages
+            .iter()
+            .map(|damage| {
+                let last = damage.detail.last().expect("a part").clone();
+                (damage.kind, (damage.min, damage.max), last)
+            })
+            .collect();
+        let mastery = |skill_id, level| Source::Skill { skill_id, level };
+        // 1–6 × 200 %; 5–67 × 486 % = 24.3–325.62
+        assert_eq!(
+            shown[1..],
+            [
+                (
+                    DamageKind::Fire,
+                    (2, 12),
+                    part(mastery(FIRE_MASTERY, 11), 1, 6)
+                ),
+                (
+                    DamageKind::Lightning,
+                    (24, 325),
+                    part(mastery(LIGHTNING_MASTERY, 29), 19, 258)
+                ),
+            ]
+        );
+        let total = damages.iter().fold((0, 0), |(min, max), damage| {
+            (min + damage.min, max + damage.max)
+        });
+        assert_eq!(total, (74, 449));
+    }
+
+    /// The sum of the two percents is deduced from the values with one of them, to check in the
+    /// game.
+    #[test]
+    fn the_percent_of_an_elemental_mastery_is_added_to_the_percent_of_the_items() {
+        let ring = ring(&[
+            (LIGHTNING_MIN, 5),
+            (LIGHTNING_MAX, 9),
+            (LIGHTNING_SKILL_DAMAGE, 15),
+        ]);
+        let sorceress = character(SORCERESS, LIGHTNING_MASTERY, 1, vec![ring]);
+        let damages = with_skills(&sorceress, WeaponSet::First)
+            .and_then(|values| values.damage)
+            .expect("a damage with the mastery");
+        let mastery = Source::Skill {
+            skill_id: LIGHTNING_MASTERY,
+            level: 1,
+        };
+        // 5–9 × (100 + 15 + 50) % = 8.25–14.85; 0.75–1.35 and 2.5–4.5
+        assert_eq!(
+            damages[1..],
+            [Damage {
+                kind: DamageKind::Lightning,
+                min: 8,
+                max: 14,
+                seconds: None,
+                detail: vec![
+                    part(Source::Item { index: 0 }, 5, 9),
+                    part(Source::Percent, 0, 1),
+                    part(mastery, 2, 4),
+                    part(Source::Rounding, 1, 0),
+                ],
+            }]
+        );
+    }
+
+    #[test]
+    fn an_elemental_mastery_without_a_damage_of_its_element_gives_no_damage_with_the_skills() {
+        let ring = ring(&[(FIRE_MIN, 1), (FIRE_MAX, 5), (FIRE_SKILL_DAMAGE, 10)]);
+        let sorceress = character(SORCERESS, LIGHTNING_MASTERY, 1, vec![ring]);
+        let values = with_skills(&sorceress, WeaponSet::First).expect("an advanced statistic");
+        assert_eq!(values.damage, None);
+    }
+
     /// The attack rating and the physical damage of `character` that its skills change with
     /// `weapon_set`.
     fn hits(character: &Character, weapon_set: WeaponSet) -> Option<(i64, (i64, i64))> {
@@ -556,6 +647,50 @@ mod tests {
         });
         let rating = values.attack_rating.map(|rating| rating.value);
         assert_eq!((rating, total), (Some(1742), (541, 632)));
+    }
+
+    /// Picsou with Shadowfang, a two-handed sword: 4–18 in one hand and 16–34 in both with its
+    /// +100 %. The game shows 116–230 when his other hand is empty, 93–204 with the shield
+    /// Stormguild, which adds 1–6 lightning damage, and 92–198 with a Monarch, which asks for
+    /// more strength than he has (captures of the user).
+    #[test]
+    fn the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows() {
+        let shadowfang = Item {
+            stats: ring(&[
+                (ENHANCED_MAX_DAMAGE, 100),
+                (ENHANCED_MIN_DAMAGE, 100),
+                (COLD_MIN, 10),
+                (COLD_MAX, 30),
+            ])
+            .stats,
+            ..weapon("2hs", 4)
+        };
+        let stormguild = Item {
+            stats: ring(&[(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 6)]).stats,
+            ..weapon("lrg", 5)
+        };
+        // × 201 %, 48 % for the strength and 53 % for Blade Mastery
+        for (items, physical, total) in [
+            (vec![shadowfang.clone()], (32, 68), (116, 230)),
+            (vec![shadowfang.clone(), stormguild], (8, 36), (93, 204)),
+            (vec![shadowfang, weapon("uit", 5)], (8, 36), (92, 198)),
+        ] {
+            let mut picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
+            picsou.items.retain(|item| {
+                item.mode != Mode::Equipped || ![4, 5].contains(&item.body_location)
+            });
+            picsou.items.extend(items);
+            let values = with_skills(&picsou, WeaponSet::First).expect("a mastery");
+            let damages = values.damage.expect("a damage with the mastery");
+            let shown = damages.iter().fold((0, 0), |(min, max), damage| {
+                (min + damage.min, max + damage.max)
+            });
+            let rating = values.attack_rating.map(|rating| rating.value);
+            assert_eq!(
+                (rating, (damages[0].min, damages[0].max), shown),
+                (Some(1742), physical, total)
+            );
+        }
     }
 
     /// Levitate asks for one weapon of any type and gives the statistics of a mastery. Not

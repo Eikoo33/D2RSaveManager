@@ -66,7 +66,7 @@ pub struct DescribedItem {
     pub sockets: u32,
     /// Properties: its own, those of its runeword, the stats of the items in its sockets and
     /// the properties of the runes and gems there (`gems.txt`, by the kind of the item),
-    /// identical stats summed.
+    /// identical stats summed, the lengths of its poisons averaged.
     pub properties: Vec<String>,
     /// Status badges: the stats shown as icons in the item lists, each tied to its line of
     /// `properties`; left out of the JSON when empty.
@@ -292,6 +292,9 @@ mod tests {
     // itemstatcost.txt
     const STRENGTH: i32 = 0;
     const DEXTERITY: i32 = 2;
+    const POISONMINDAM: i32 = 57;
+    const POISONMAXDAM: i32 = 58;
+    const POISONLENGTH: i32 = 59;
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
     const ITEM_LEVELREQ: i32 = 92;
     const ITEM_MAGICBONUS: i32 = 80;
@@ -1150,6 +1153,42 @@ mod tests {
                 texts(&["Fire Resist +35%"])
             )
         );
+    }
+
+    /// Checked in the game for a Trident with Tal and a Perfect Emerald, its first case.
+    #[test]
+    fn the_poisons_of_one_item_add_up_over_the_mean_of_their_lengths() {
+        // Tal: 154 per frame in 256ths over 125 frames; Perfect Emerald: 143 over 179
+        let (tal, emerald) = (|| item("r07", NORMAL), || item("gpg", NORMAL));
+        // of Blight (`magicsuffix.txt`): 24 over 75
+        let of_blight = |code| Item {
+            stats: vec![
+                stat(POISONMINDAM, 24),
+                stat(POISONMAXDAM, 24),
+                stat(POISONLENGTH, 75),
+            ],
+            ..item(code, MAGIC)
+        };
+        let cases = [
+            // 297 × 152 / 256 = 176.3
+            (
+                socketed(item("tri", NORMAL), vec![tal(), emerald()]),
+                "+176 poison damage over 6 seconds",
+            ),
+            // 178 × 100 / 256 = 69.5
+            (
+                socketed(of_blight("tri"), vec![tal()]),
+                "+70 poison damage over 4 seconds",
+            ),
+            // the mean is 126.3, 126 in whole frames: 321 × 126 / 256 = 157.99
+            (
+                socketed(of_blight("tri"), vec![tal(), emerald()]),
+                "+158 poison damage over 5 seconds",
+            ),
+        ];
+        for (trident, line) in cases {
+            assert_eq!(english(&trident).properties, texts(&[line]));
+        }
     }
 
     #[test]

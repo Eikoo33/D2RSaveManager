@@ -492,12 +492,13 @@ The lines of the detail, in `sources` of `ValueWithSkills`:
 - They add up to the value.
 - Each passive skill that counts has its own `skill` line.
 - Each active aura has one too. The same aura from two origins has one line.
-- These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`.
+- These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`. Its `passiveAuraPoints` holds the points invested in the aura.
 
 The field `damage` of `StatsWithSkills`:
 
 - It counts the auras.
 - It counts the mastery of the only weapon that the character can use.
+- It counts Fire Mastery and Lightning Mastery. They raise the damage of their element.
 - It is null when no mastery and no aura changes the damages.
 - It is null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons`.
 
@@ -622,7 +623,7 @@ An `AuraSource` is an item or the bonuses of a whole set:
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
 ```
 
-A line of the Advanced Stats screen of the game. It gives the sum of one statistic over the active items. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
+A line of the advanced statistics. It gives the sum of one statistic over the active items. Most lines are those of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them. The application gives no line to the statistics that vary with the time of day in the game. It is not checked whether the game shows them. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
 
 | Field | Meaning |
 |---|---|
@@ -639,7 +640,7 @@ A line of the Advanced Stats screen of the game. It gives the sum of one statist
 | a chance to cast | the skill × 64 + the level |
 | a reanimation | the monster |
 
-- **Order.** The lines are in the order of the screen of the game.
+- **Order.** The lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
 - **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text. Each one is the number of the save × 100 / 128, rounded toward 0.
@@ -704,7 +705,7 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
 ```ts
 SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"skill"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
                   name: string | null, itemId: string | null, pieces: number | null, level?: number,
-                  origin?: AuraOrigin, value }
+                  origin?: AuraOrigin, passiveAuraPoints?: number, value }
 ```
 
 One part of a value.
@@ -728,6 +729,7 @@ One part of a value.
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
 | `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill does not have it. Neither does the line of an aura that is not active |
+| `passiveAuraPoints` | the points invested in the aura, without the items. Only the `skill` line of an aura that is not active has this field. The bonus of the aura depends on these points, not on `level` ([rule](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active)) |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 
@@ -768,9 +770,9 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
-| `percent` | physical only: the damage the enhanced damage of the other items gives |
-| `skill` | only in a `withSkills`: the physical damage that a mastery or an aura gives, or the elemental damage that an aura gives |
-| `rounding` | the rounding of the physical damage and of the poison damage |
+| `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
+| `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
+| `rounding` | the rounding of the damage |
 
 - `name`: a name in the item language, by `kind`:
   - `item`, `ownSetBonus`: the name of the item;
@@ -781,6 +783,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 - `pieces`: `setBonus` only.
 - `level`: `skill` only. It is the level of the skill. The other lines have no `level`.
 - `origin`: as in `SourceLine`.
+- There is no `passiveAuraPoints`. The bonus of an aura that is not active never changes a damage.
 
 ### Mercenary
 

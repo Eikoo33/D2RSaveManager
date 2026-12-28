@@ -257,7 +257,7 @@ describe('choice of the auras that count', () => {
   })
 
   it('writes its words in the language of the interface, and the names as received', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = block(ALL)
     expect(w.findAll('legend').map((l) => l.text())).toEqual(['Aura active du personnage', 'Autres auras'])
     expect(choices(w, 'radio')[0]).toBe('[x] Aucune')
@@ -269,6 +269,29 @@ describe('choice of the auras that count', () => {
         "Hand of Justice (Valhara, main droite, jeu d'armes II)",
       '[x] Might · niv. 22 · mercenaire (Ilzan)',
       '[x] Concentration · niv. 17 · Pride (Ilzan, main droite)',
+    ])
+  })
+
+  it('keeps the names as received, in the language of the items, and "None" in the language of the interface', () => {
+    const texts = () => {
+      const w = block([{ ...CONCENTRATION, name: 'As received' }, MIGHT])
+      return [...w.findAll('legend').map((l) => l.text()), ...choices(w, 'radio'), ...choices(w, 'checkbox')]
+    }
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(texts()).toEqual([
+      'Aura active du personnage',
+      'Autres auras',
+      '[x] Aucune',
+      '[ ] As received · niv. 20 · compétence (Valhara)',
+      '[x] Might · niv. 22 · mercenaire (Ilzan)',
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(texts()).toEqual([
+      'Active aura of the character',
+      'Other auras',
+      '[x] None',
+      '[ ] As received · lvl 20 · skill (Valhara)',
+      '[x] Might · lvl 22 · mercenary (Ilzan)',
     ])
   })
 })

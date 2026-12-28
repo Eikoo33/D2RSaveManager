@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: D2R Save Manager
-  version: 1.9.0-beta
+  version: 1.10.0-beta
   description: |
     Contract of the backend's REST API (routes of the axum router of `d2r-http`), written by hand and not generated: it describes
     what the front end expects and what the backend serves. Detail of the routes: api.md; of the objects: data-model.md.
@@ -2476,7 +2476,7 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
         advanced:
-          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/AdvancedStatLines' }
@@ -2575,7 +2575,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, every kind that is not 0; a mastery or the percent of an aura changes the physical damage alone, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind'
+          description: 'the damages, every kind that is not 0; the mastery of a weapon or the percent of an aura changes the physical damage alone, by a skill line; an elemental mastery (Fire Mastery, Lightning Mastery) raises the damage of its kind, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }
@@ -2622,12 +2622,12 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, every kind that is not 0, when the mastery of the only weapon that the character can use, or an aura, changes them; a mastery or the percent of an aura changes the physical damage alone, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind; null otherwise, and with a weapon in each hand, whose damages are in twoWeapons'
+          description: 'the damages, every kind that is not 0, when the mastery of the only weapon that the character can use, an elemental mastery or an aura changes them; the mastery of a weapon or the percent of an aura changes the physical damage alone, by a skill line; an elemental mastery (Fire Mastery, Lightning Mastery) raises the damage of its kind, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind; null otherwise, and with a weapon in each hand, whose damages are in twoWeapons'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }
             - type: 'null'
-        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
     ResistancesWithSkills:
       description: 'a resistance with the items and the skills, three values: Normal, Nightmare and Hell; null when no skill changes it, by itself or by its maximum'
       oneOf:
@@ -2729,7 +2729,7 @@ components:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }
     AdvancedStatLine:
-      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0; stat and layer together identify the line in its list'
+      description: 'a line of the advanced statistics: the sum of a statistic over the active items of the wearer, never 0; the lines are those of the Advanced Stats screen of the game, plus those that the application adds and the game does not list (item_aura, the chances to cast, item_reanimate); stat and layer together identify the line in its list'
       type: object
       additionalProperties: false
       required: [stat, layer, text, value, numbered, sources]
@@ -2772,7 +2772,7 @@ components:
           type: [integer, 'null']
           format: int64
         sources:
-          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent, the passive skills and the auras (withSkills only) and rounding; the poison damage can have a rounding too; a part at 0 on both bounds is left out'
+          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength and dexterity, then percent, the passive skills and the auras (withSkills only) and rounding; a part at 0 on both bounds is left out'
           type: array
           items: { $ref: '#/components/schemas/DamageSourceLine' }
     DamageSourceLine:
@@ -2782,7 +2782,7 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; skill: the damage a mastery or an aura gives (withSkills only); rounding: the difference the rounding makes'
+          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: for the physical damage, what the enhanced damage of the items other than the weapon gives; for an element of a character, what the percents of the items give (+x% to Cold Skill Damage), which do not count for a mercenary; skill: the damage a mastery or an aura gives (withSkills only); rounding: the difference the rounding makes'
           type: string
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, rounding]
         name:
@@ -2917,6 +2917,7 @@ components:
           minimum: 1
         level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent for every other kind' }
         origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill, for the bonus of an aura that is not active and for every other kind' }
+        passiveAuraPoints: { type: integer, format: int64, minimum: 1, description: 'the bonus of an aura that is not active only: the points invested in the aura, without the items; the bonus depends on these points alone; absent for a passive skill, for an active aura and for every other kind' }
         value: { type: integer, format: int64, description: 'the part, never 0' }
     SkillTrees:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'

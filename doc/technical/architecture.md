@@ -377,7 +377,7 @@ frontend/src/
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView and FavouritesView
-  cardAutoClose.ts  useCardAutoClose(): closes a card 2 seconds after the pointer and the keyboard focus have left
+  cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
@@ -712,7 +712,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 | `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts. See [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
-| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes. The saved items and the rows of the tables share this code |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes. The saved items and the rows of the tables share this code. It also gives the lengths of the poisons (`poison_lengths`) and their mean (`mean_length`) to `placement::attributes` and to `statistics::damage` |
 | `span` | `Span`: the values a stat can take, from the lowest to the highest. A stat of a saved item has a single value |
 | `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Lines of an item described from its row](rules-implementation.md#lines-of-an-item-described-from-its-row) |
 | `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
@@ -813,7 +813,7 @@ Two values decide which own set bonus lists the active pieces unlock:
   |---|---|
   | 1 | by the other items of the set worn |
   | 2 | by their number |
-  | 0 | never |
+  | 0 | never: the item has no list, its `aprop` bonuses are saved in `Item.stats` |
 
 - `Item.set_bonus_mask`: one bit per bonus list of the set item.
 
@@ -847,7 +847,7 @@ Arguments that several of these functions take:
 `DetailedTotals`:
 
 - `total`: the raw stats of every source summed, then the per level stats resolved once;
-- `sources`: a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values.
+- `sources`: a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values. `poison_lengths` holds the length of each poison of the source.
 
 The order of the sources (`ItemSource`):
 
@@ -983,7 +983,7 @@ Values of a wearer:
   - the base value: the one of the save for a character, the one of its type at its level for a mercenary;
   - plus the flat bonus of the items;
   - plus the vitality (life, stamina) or the energy (mana) of the items, times the rate of the class. `charstats.txt` gives this rate in quarters of a point (`LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`). A mercenary has no rate: this part is 0;
-  - plus the percent bonus of the items. For the life, it is taken of the base value alone. For the mana, it is taken of the base value and of the flat bonus, without the mana per character level;
+  - plus the percent bonus of the items. It is taken of the base value and of the flat bonus, without the bonus per character level;
   - the sum is rounded down once, at the end;
 - the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
 - the speeds, the magic and gold find, the damage reductions.
@@ -1082,7 +1082,7 @@ It is computed from:
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
 - the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
-**Submodule `statistics/advanced.rs`.** It gives the lines of the Advanced Stats screen of the game:
+**Submodule `statistics/advanced.rs`.** It gives the lines of the advanced statistics. They are the lines of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. Its functions are:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
 - `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
@@ -1096,7 +1096,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
 
-`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
@@ -1121,7 +1121,6 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
 | the masteries of the weapon | `passives::weapon_mastery` | none |
 | the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
-| whether there are damages with the skills | `damage::change_the_damage` | `damage::change_the_damage` |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
@@ -3076,7 +3075,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `DuplicateMark` | `common/item-list/` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | `common/item-move/` | carry-limit warnings, CharacterDetail and OwnerPanel |
 | Statistics and skills of the wearer tabs | `StatsPanel` | `character-sheet/statistics/` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer, one text per line. They are the lines of the Advanced Stats screen of the game and those that the application adds. The lines that the skills change or add come last |
 | Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |

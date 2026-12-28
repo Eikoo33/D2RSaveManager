@@ -266,6 +266,7 @@ impl SkillNames<'_> {
                     pieces,
                     level: _,
                     origin: _,
+                    passive_aura_points: _,
                 } = self.sources.name(bonus.source.clone());
                 SkillBonus {
                     kind,
@@ -336,6 +337,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         }
     }
@@ -607,6 +609,7 @@ mod tests {
                 pieces: Some(2),
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value: 2,
             })
         );

@@ -1,10 +1,11 @@
-# D2R Save Manager — v1.8.1
+# D2R Save Manager — v1.9
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
+- see what the passive skills and the auras you choose add to these statistics, with the defense, the attack rating and the damage;
 - follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is;
 - start a dated collection. It counts only what you find after its start. Once complete, it becomes a trophy;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
@@ -135,6 +136,52 @@ Never run the development application on your real saves: use a copy of them.
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.9
+
+**New features**
+
+- **The statistics count the passive skills and the auras.** On the sheet of a character, the Character and Mercenary tabs give a value **With skills** beside the value with the items.
+  - It counts the passive skills of the character, such as Natural Resistance, Iron Skin or the mastery of the weapon. It does not count the skills you cast.
+  - It counts the auras you choose.
+  - It shows only when a passive skill or an aura changes a value.
+  - The detail of a value names each skill that counts, with its level. For an aura, it also tells where the aura comes from.
+- **Choice of the auras.** Under the statistics, you choose the auras that count.
+  - You choose the active aura of the character, or **None**.
+  - You tick the auras of the items, of the mercenary and of the items of the mercenary. They are all ticked at the start.
+  - Each line gives the level of the aura, where it comes from and who carries it.
+  - Your browser remembers the choice for each character.
+  - An aura is greyed when it comes from a weapon of the set that is not displayed.
+- **Advanced statistics.** The block **Advanced statistics** replaces the block **Other**, for the character and for its mercenary.
+  - It shows the lines of the Advanced Stats screen of the game. The words are those of the game.
+  - Hover a line to see which items give it.
+  - The application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not list them on that screen.
+- **Defense, attack rating and damage of a character.** They are at the end of the **Statistics** block. They follow the weapon set displayed. The mercenary gets its attack rating too.
+  - With a weapon in each hand, each weapon has its own attack rating and its own damage. They stand under the name of the weapon. The same goes for a mercenary with two swords.
+  - The damage has the same colour as in the game. Its detail gives each type of damage and where it comes from.
+  - The elemental damage of a character counts the bonuses such as "+10% to Fire Skill Damage". It also counts the skills Fire Mastery and Lightning Mastery.
+  - A two-handed sword held by a Barbarian takes its two-hand damage when his other hand is empty.
+- **Weapon sets I and II.** The choice **I** / **II** is shown even when set **II** is empty. An empty set **II** gives the values of the character with bare hands. Each character opens on set **I**.
+- **Search by number of sockets.** In the Items tab, `2 sockets` finds the items with exactly 2 sockets, filled or empty. The French words work too, such as `2 châsses`.
+- **Easier typing in the searches.** `oeil` and `œil` find the same names. So do `ae` and `æ`. The apostrophe of your keyboard finds the curly apostrophe of the French names. This works in every search and filter. A name that starts with "Œ" is sorted among the names in "O".
+- **Escape key.** Each press closes the next thing.
+  - It first empties a search field that holds a text.
+  - In a sheet, all the item cards close at once. The next press closes the sheet.
+  - In the Items tab, Escape closes the card of the selected item.
+  - In the Transfer and Collection tabs, it closes one card at a time.
+- **Transfer tab: the item cards close by themselves.** A card closes 1 second after the mouse leaves its item and the card. A pinned card stays open.
+- **Tabs loaded when you open them.** Each tab and the sheet of a character are loaded the first time you open them. If one cannot be loaded, a message says so. It has a button **Reload the page**.
+
+**Bug fixes**
+
+- **Requirements of an item with runes or gems.** A "Requirements -20%" given by a rune or a gem in the sockets now lowers the required strength and dexterity. This is the case of a runeword with a Hel rune. Such an item may become usable by its wearer.
+- **Resistances in Normal and Nightmare.** Every Scroll of Resistance that the character has read now counts in every difficulty, as in the game. Before, the resistances could be too low in Normal and in Nightmare.
+- **Life and mana with a percent bonus.** An "Increase Maximum Life" or "Increase Maximum Mana" percent now also raises the life or the mana that the items give directly. The values are those of the game. Before, the mana could also be 1 point lower than in the game.
+- **Poison of an item with two sources of poison in its sockets.** The card of the item no longer adds the lengths of the poison. It takes their mean, as the game does. The damage of the wearer is corrected too.
+- **Names of rare and magic items.** Some names showed a raw key of the game, such as "GhoulRI Eye". They now show the right word, in English and in French.
+- **Language of the character sheet.** The names of the statistics and of the resistances follow the language of the items, not the language of the interface.
+- **Damage of the mercenary.** The magic damage of the items is no longer counted. In the game, it only counts for a skill that deals magic damage.
+- **Save that cannot be read.** The sheet of such a save no longer shows statistics. It still shows the message of the partial read.
+
 ### 1.8.1
 
 **Bug fixes**
@@ -223,39 +270,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 - The hint under the git settings of the Backups tab now says that you install Git for Windows yourself.
 - In the window that restores a backup of the collection, the keyboard now reaches a long list, even when the window is low.
 - In the Items tab of a sheet, the arrows go on from the place whose title you clicked. They no longer start again at the top of the list.
-
-### 1.7
-
-**New features**
-
-- **Collection (the "Holy Grail").** A new **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game.
-  - Each game mode has its own collection. It starts by itself and takes over what the game's Chronicle and your saves already hold.
-  - Each scan records the new finds of every game mode. An item found stays found, even once sold or lost.
-  - A wall shows every entry by its picture, sorted by category, type and tier. A click on a found entry says where its copies are.
-  - The tab gives the percentage found, the last finds and the progress over time. A badge on the tab counts the new finds.
-- **Dated collections.** A dated collection counts only what you find after its start. Start one with **New dated collection**.
-  - Once complete, it becomes a trophy, kept with its start, its end and its duration.
-  - You can delete it, after a confirmation. Its file is kept aside in the data folder.
-  - A setting turns the dated collections off.
-- **The collection in the backups.** Each backup of the saves also keeps the collection, the dated collection and the trophies of each game mode. The Collection tab restores one of these backups. When the backup holds another dated collection than the one in progress, you choose which one to keep.
-- **Export and import of your data.** The new **Data** tab of the Settings window saves your settings, collections, favourite lists and histories in one zip file, and reads such a file back. A window lists what an import replaces before anything is written.
-- **Runewords.** The card of a runeword lists its other copies made in the same family of base: weapon, body armour, helm or shield. The Items tab groups them the same way.
-- **Game tables of each kind of game.** An Expansion save is now described with the tables of the Expansion, and a Reign of the Warlock save with those of patch 3.4. Required levels, set bonuses and skills follow the kind of game.
-- **Archived characters.** On the sheet of an archived character, the button that returns it to the game is in the header, on every sub-tab.
-- **Favourite lists.** The lists of Reign of the Warlock softcore now have their own folder, like those of the other game modes. Your existing lists are moved there by themselves.
-- **Game mode at the installation.** The installer has a new page for the game mode. It is used only when no game mode is set yet.
-- **Icon.** The application icon has a simpler drawing at small sizes, in the browser tab, the taskbar and the notification area.
-- **Wording.** The French interface says "backup" instead of "copie".
-
-**Bug fixes**
-
-- The switch to a game mode without saves, such as hardcore, now applies. The tabs then say that the mode has no save.
-- The original sunder charms count in the Expansion only, and their latent and renewed versions in Reign of the Warlock only.
-- The Settings window no longer moves when you change tab.
-- A backup deletion in progress now refuses another deletion with a message that names it.
-- On the wall of the collection, a name wider than its tile is written smaller and stays inside the tile.
-- The dotted outline of the free spots of a mule is thicker and easier to see.
-- When git stops answering during a backup, it is stopped with every program it started, one whose parent already ended included.
 
 ## Sources and licences
 

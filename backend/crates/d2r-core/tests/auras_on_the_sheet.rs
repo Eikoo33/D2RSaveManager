@@ -28,6 +28,7 @@ const POISON_RESISTANCE: i32 = 45;
 const FIRE_RESISTANCE: i32 = 39;
 const LIGHTNING_MIN: i32 = 50;
 const LIGHTNING_MAX: i32 = 51;
+const LIGHTNING_SKILL_DAMAGE: i32 = 330;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
@@ -101,7 +102,12 @@ fn raised(value: Option<ValueWithSkills>) -> Option<(i64, Vec<(Source, i64)>)> {
     assert_eq!(detail.iter().map(|part| part.value).sum::<i64>(), value);
     let skills = detail
         .into_iter()
-        .filter(|part| matches!(part.source, Source::Skill { .. } | Source::Aura { .. }))
+        .filter(|part| {
+            matches!(
+                part.source,
+                Source::Skill { .. } | Source::PassiveAura { .. } | Source::Aura { .. }
+            )
+        })
         .map(|part| (part.source, part.value))
         .collect();
     Some((value, skills))
@@ -194,9 +200,13 @@ fn blessed_aim_raises_the_attack_rating_alone() {
     assert_eq!(changed, rating_alone);
 }
 
-/// `skill_id` as a passive skill, with its level.
-fn passive(skill_id: i32, level: i64) -> Source {
-    Source::Skill { skill_id, level }
+/// The passive bonus of the aura `skill_id`, with its level and the points invested.
+fn passive(skill_id: i32, level: i64, points: i64) -> Source {
+    Source::PassiveAura {
+        skill_id,
+        level,
+        points,
+    }
 }
 
 /// Checked in the game: Baltazar, with 20 points in Blessed Aim and an attack rating of 525, has
@@ -205,7 +215,7 @@ fn passive(skill_id: i32, level: i64) -> Source {
 fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
     let baltazar = reference!("Baltazar");
     // 525 + 20 × 5 %
-    let without = Some((1050, vec![(passive(BLESSED_AIM, 20), 525)]));
+    let without = Some((1050, vec![(passive(BLESSED_AIM, 20, 20), 525)]));
     for own in [None, Some(CONCENTRATION)] {
         for weapon_set in [WeaponSet::First, WeaponSet::Second] {
             let changed = values(&baltazar, weapon_set, &choice(own, &[]));
@@ -243,7 +253,7 @@ fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active
     for own in [None, Some(SALVATION)] {
         assert_eq!(
             maximums(&qarom, &choice(own, &[])),
-            fire(Some((85, vec![(passive(RESIST_FIRE, 23), 10)])))
+            fire(Some((85, vec![(passive(RESIST_FIRE, 23, 20), 10)])))
         );
     }
     assert_eq!(
@@ -253,8 +263,8 @@ fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active
     assert_eq!(
         maximums(&reference!("Clood"), &AuraChoice::default()),
         Elements {
-            fire: Some((78, vec![(passive(RESIST_FIRE, 8), 3)])),
-            lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8), 3)])),
+            fire: Some((78, vec![(passive(RESIST_FIRE, 8, 6), 3)])),
+            lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8, 6), 3)])),
             ..Elements::default()
         }
     );
@@ -489,6 +499,19 @@ fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
     );
 }
 
+/// The game confirms the damage of Holy Shock on Clood, without such a charm. To check with one.
+#[test]
+fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_an_aura() {
+    let mut clood = reference!("Clood");
+    add_a_charm(&mut clood, &[(LIGHTNING_SKILL_DAMAGE, 50)]);
+    let changed = values(&clood, WeaponSet::First, &choice(Some(HOLY_SHOCK), &[]));
+    let lightning = hits(changed.damage).swap_remove(1);
+    // 1–6 of his items × 150 %, then the damage of the aura
+    let of_the_aura = (aura(HOLY_SHOCK, 22, Own), 1, 1816);
+    let expected = (DamageKind::Lightning, 2, 1825, vec![of_the_aura]);
+    assert_eq!(lightning, expected);
+}
+
 /// The resistances of Qarom in Hell with his weapon set I: -40, -37 and -41, and 0, 38 and 34
 /// with the set II.
 #[test]
@@ -519,7 +542,7 @@ fn salvation_raises_three_resistances_and_no_maximum() {
     let shown = |weapon_set, level| {
         let changed = values(&qarom, weapon_set, &salvation);
         // the points of Resist Fire, not Salvation
-        let own = Some((85, vec![(passive(RESIST_FIRE, level), 10)]));
+        let own = Some((85, vec![(passive(RESIST_FIRE, level, 20), 10)]));
         assert_eq!(
             changed.max_resistances.map(raised),
             Elements {
@@ -1266,6 +1289,60 @@ fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
     assert_eq!(shown(&eikar), (82, 82, Some(6)));
     add_a_charm(&mut eikar, &poison(86, 150));
     assert_eq!(shown(&eikar), (133, 133, Some(6)));
+}
+
+/// A Trident with `stats` of its own and the runes and gems `sockets`, in the hand of a mercenary.
+fn trident(stats: &[(i32, i32)], sockets: &[&str]) -> SavedItem {
+    let socketed = sockets.iter().map(|&code| SavedItem {
+        code: code.to_owned(),
+        ..SavedItem::new(0)
+    });
+    SavedItem {
+        socketed: socketed.collect(),
+        ..worn("tri", 4, None, stats)
+    }
+}
+
+/// The damages of the desert mercenary of level 90 and strength 199 of Valhara, with `items` alone.
+fn of_a_desert_mercenary(items: Vec<SavedItem>) -> Option<Vec<Damage>> {
+    let valhara = Character {
+        merc_items: items,
+        ..reference!("Valhara")
+    };
+    mercenary_damage(GameKind::Warlock, &valhara)
+}
+
+/// The poison damage among `damages`, and its length in seconds.
+fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
+    let damages = damages.expect("a damage");
+    let poison = damages.last().expect("a poison damage");
+    assert_eq!(poison.kind, DamageKind::Poison);
+    (poison.min, poison.max, poison.seconds)
+}
+
+/// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:
+/// 154 per frame over 125 frames) and a Perfect Emerald (143 over 179).
+#[test]
+fn the_poisons_in_the_sockets_of_a_weapon_add_up_over_the_mean_of_their_lengths() {
+    let naked = of_a_desert_mercenary(Vec::new());
+    assert_eq!(shown_by_the_game(naked), (191, 215));
+    let damages = of_a_desert_mercenary(vec![trident(&[], &["r07", "gpg"])]);
+    // 297 × 152 / 256
+    assert_eq!(poison_of(damages.clone()), (176, 176, Some(6)));
+    assert_eq!(shown_by_the_game(damages), (391, 430));
+}
+
+/// Deduced from the rule of the sockets, to check in the game: the poison of the item itself is one
+/// more source, and each source of an item has its own length in the mean of the wearer.
+#[test]
+fn every_poison_of_every_item_has_its_length_in_the_mean() {
+    // of Blight: 24 per frame over 75 frames. 178 × 100 / 256 = 69.5
+    let of_blight = trident(&poison(24, 75), &["r07"]);
+    let damages = of_a_desert_mercenary(vec![of_blight]);
+    assert_eq!(poison_of(damages), (69, 69, Some(4)));
+    // 399 × (125 + 179 + 200) / 3 / 256 = 261.8
+    let damages = of_a_desert_mercenary(vec![trident(&[], &["r07", "gpg"]), wormskull()]);
+    assert_eq!(poison_of(damages), (261, 261, Some(6)));
 }
 
 /// The game shows 263–314 for the War Sword and 273–449 for the Dimensional Blade: the poison

@@ -5,7 +5,7 @@
 //! bonus, the percent, the rounding, the penalty and the cap, adding up to the value. The
 //! defense, the attack rating and the damages of a character and of a mercenary are in
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
-//! lines of the Advanced Stats screen in [`advanced`].
+//! lines of the advanced statistics in [`advanced`].
 
 use d2r_save::character::{Character, FIXED_POINT};
 
@@ -167,6 +167,16 @@ pub enum Source {
         /// Its level with the items.
         level: i64,
     },
+    /// The passive bonus of an aura of the character that is not active
+    /// ([`auras::permanent_bonuses`]).
+    PassiveAura {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+        /// The points invested in it, the only ones that the bonus depends on.
+        points: i64,
+    },
     /// An aura that acts on the character ([`auras`]).
     Aura {
         /// Identifier of the skill (`*Id` of `skills.txt`).
@@ -177,7 +187,8 @@ pub enum Source {
         origin: AuraOrigin,
     },
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
-    /// enhanced damage of the items other than the weapon.
+    /// enhanced damage of the items other than the weapon, or their percents of the damage of an
+    /// element.
     Percent,
     /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`), or with
     /// the bare hands.
@@ -194,9 +205,12 @@ pub enum Source {
 }
 
 impl Source {
-    /// Whether it is a skill: a passive one or an aura.
+    /// Whether it is a skill: a passive one, or an aura, active or not.
     fn is_skill(&self) -> bool {
-        matches!(self, Source::Skill { .. } | Source::Aura { .. })
+        matches!(
+            self,
+            Source::Skill { .. } | Source::PassiveAura { .. } | Source::Aura { .. }
+        )
     }
 }
 
@@ -437,7 +451,7 @@ impl Base {
             flat: "maxhp",
             attribute: "vitality",
             rate: self.rates.life_per_vitality,
-            percent: MaximumPercent::Base("item_maxhp_percent"),
+            percent: MaximumPercent::BaseAndPoints("item_maxhp_percent"),
         }
     }
 
@@ -647,12 +661,11 @@ struct Maximum {
 
 /// The stat of the percent of a maximum, and what it is a percent of: its `op`.
 enum MaximumPercent {
-    /// `op` 11: a percent of the base value of the wearer alone. The life: not checked in the game.
-    Base(&'static str),
-    /// `op` 11 too: a percent of the base value and of the points of the items. Neither what the
-    /// attribute gives nor the points per character level count. The mana, verified in the game:
+    /// `op` 11: a percent of the base value and of the points of the items. Neither what the
+    /// attribute gives nor the points per character level count. Verified in the game for the mana:
     /// Picsou, of mana 84 in his save, with 40 points and 18 of energy, has 154 with 10 % and 166 with
-    /// 20 %. Eikar, with 142 points per level, has 325 with 5 % of the 161 of his save.
+    /// 20 %. Eikar, with 142 points per level, has 325 with 5 % of the 161 of his save. Verified for
+    /// the life: Eikrud, of life 1649 in his save, with 47 points, has 84 more with 5 %.
     BaseAndPoints(&'static str),
     /// `op` 1: percents, added up, of the base value and of the points of the sources, not of
     /// what the attribute gives. The passive skills have a stat of their own, and the auras
@@ -683,7 +696,7 @@ impl Maximum {
     /// totals `total` of all the sources.
     fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
         let percent = match self.percent {
-            MaximumPercent::Base(_) | MaximumPercent::BaseAndPoints(_) => 0,
+            MaximumPercent::BaseAndPoints(_) => 0,
             MaximumPercent::Whole(names) => (base + total(self.flat) * POINT) * sum(names, given),
         };
         given(self.flat)
@@ -701,7 +714,6 @@ impl Maximum {
         points: &dyn Fn(&str) -> i64,
     ) -> i64 {
         match self.percent {
-            MaximumPercent::Base(name) => base * total(name),
             MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * total(name),
             MaximumPercent::Whole(_) => 0,
         }
@@ -848,6 +860,7 @@ mod tests {
     const STRENGTH_PER_LEVEL: i32 = 220;
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const STAMINA_PER_LEVEL: i32 = 242;
+    const LIFE_PER_LEVEL: i32 = 216;
     const CLASS_SKILLS: i32 = 83;
     const SKILL: i32 = 97;
     const SINGLE_SKILL: i32 = 107;
@@ -894,6 +907,7 @@ mod tests {
             (STRENGTH_PER_LEVEL, "item_strength_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
             (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
+            (LIFE_PER_LEVEL, "item_hp_perlevel"),
             (CLASS_SKILLS, "item_addclassskills"),
             (SKILL, "item_nonclassskill"),
             (SINGLE_SKILL, "item_singleskill"),
@@ -1064,8 +1078,8 @@ mod tests {
             first,
             StatValues {
                 vitality: Some(70),
-                // 500 + 25 + 10 vitality × 12 / 4 + 10 % of the base 500
-                life: 605,
+                // 500 + 25 + 10 vitality × 12 / 4 + 10 % of these 500 + 25: 607.5
+                life: 607,
                 // 120 + 20 + 10 % of these 140
                 mana: Some(154),
                 // 300 + 15 + 10 vitality × 4 / 4
@@ -1226,8 +1240,8 @@ mod tests {
             statistics.equipped,
             StatValues {
                 strength: 211,
-                // 2190 + 20 + 10 % of 2190; the vitality gives no life to a mercenary
-                life: 2429,
+                // 2190 + 20 + 10 % of these 2210; the vitality gives no life to a mercenary
+                life: 2431,
                 resistances: Elements {
                     fire: [75, 75, 71],
                     ..naked_mercenary().resistances
@@ -1380,6 +1394,34 @@ mod tests {
         assert_eq!(percent, [24]);
         picsou.items.retain(|item| item.body_location != 12);
         assert_eq!(mana(&picsou), [Some(142), Some(154)]);
+    }
+
+    /// Checked in the game: Eikrud, Warlock of level 96 (3 life per vitality), of life 1649 in his
+    /// save. His 5 % raise the 47 points of a ring and of a charm too, not what the vitality nor
+    /// the level gives: 2188 with the weapon set I and 2110 with the weapon set II.
+    #[test]
+    fn the_percent_of_the_life_counts_the_points_of_the_items() {
+        let items = vec![
+            worn("cap", 1, &[(VITALITY, 2), (LIFE_PER_LEVEL, 12)]),
+            worn("amu", 2, &[(VITALITY, 5 + 18 + 15)]),
+            worn("qui", 3, &[(LIFE_PERCENT, 5)]),
+            worn("rin", 7, &[(LIFE, 5 + 42)]),
+            worn("buc", 5, &[(LIFE_PER_LEVEL, 12)]),
+            worn("buc", 12, &[(VITALITY, 22)]),
+        ];
+        let eikrud = Character {
+            class_id: 7,
+            level: 96,
+            max_life: 1649 * FIXED_POINT,
+            ..amazon(items)
+        };
+        assert_eq!(of(&eikrud).equipped.map(|values| values.life), [2188, 2110]);
+        let percents = character_breakdown(GameKind::Warlock, &eikrud).map(|breakdown| {
+            let lines = breakdown.life.into_iter();
+            let percent = lines.filter(|part| part.source == Source::Percent);
+            percent.map(|part| part.value).collect::<Vec<_>>()
+        });
+        assert_eq!(percents, [[84], [84]]);
     }
 
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
@@ -1609,7 +1651,7 @@ mod tests {
             detail(&[
                 (Source::Base, 500),
                 (Source::Item { index: 0 }, 55),
-                (Source::Percent, 50),
+                (Source::Percent, 52),
             ])
         );
         assert_eq!(
@@ -1877,7 +1919,7 @@ mod tests {
             detail(&[
                 (Source::Base, 2190),
                 (cap.clone(), 20),
-                (Source::Percent, 219)
+                (Source::Percent, 221)
             ])
         );
         assert_eq!(

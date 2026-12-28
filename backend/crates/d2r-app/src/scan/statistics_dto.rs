@@ -128,7 +128,8 @@ pub enum SourceKind {
     /// A passive skill or an aura, at its level with the items.
     Skill,
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
-    /// enhanced damage of the items other than the weapon.
+    /// enhanced damage of the items other than the weapon, or their percents of the damage of an
+    /// element.
     Percent,
     /// The damage the strength gives with the weapon, or with the bare hands.
     Strength,
@@ -163,12 +164,17 @@ pub struct SourceLine {
     /// `mercenaryItem`; absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<&'static str>,
+    /// The points invested in the aura (`skill` of the passive bonus of an aura that is not active
+    /// only); absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub passive_aura_points: Option<i64>,
     /// The part, the lines of a statistic adding up to its value.
     pub value: i64,
 }
 
 /// A source named: its kind, the name of its item, of its set or of its skill, the id of its
-/// item, the number of active pieces of its set, the level of its skill and the origin of its aura.
+/// item, the number of active pieces of its set, the level of its skill, the origin of its aura and
+/// the points invested in an aura that is not active.
 pub(crate) struct NamedSource {
     /// The kind of the source.
     pub(crate) kind: SourceKind,
@@ -183,6 +189,8 @@ pub(crate) struct NamedSource {
     pub(crate) level: Option<i64>,
     /// The origin of its aura ([`origin_text`]), none for a skill that is not one.
     pub(crate) origin: Option<&'static str>,
+    /// The points invested in its aura, for the passive bonus of an aura that is not active.
+    pub(crate) passive_aura_points: Option<i64>,
 }
 
 /// The names of the sources of a breakdown, in the item language.
@@ -287,6 +295,7 @@ impl SourceNames<'_> {
                     pieces,
                     level,
                     origin,
+                    passive_aura_points,
                 } = self.name(source);
                 SourceLine {
                     kind,
@@ -295,6 +304,7 @@ impl SourceNames<'_> {
                     pieces,
                     level,
                     origin,
+                    passive_aura_points,
                     value,
                 }
             })
@@ -320,6 +330,7 @@ impl SourceNames<'_> {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
         };
         let unnamed = |kind| NamedSource {
             kind,
@@ -328,6 +339,7 @@ impl SourceNames<'_> {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
         };
         let skill = |skill_id, level| NamedSource {
             name: Some((self.skill)(skill_id)),
@@ -346,8 +358,17 @@ impl SourceNames<'_> {
                 pieces: Some(pieces),
                 level: None,
                 origin: None,
+                passive_aura_points: None,
             },
             Source::Skill { skill_id, level } => skill(skill_id, level),
+            Source::PassiveAura {
+                skill_id,
+                level,
+                points,
+            } => NamedSource {
+                passive_aura_points: Some(points),
+                ..skill(skill_id, level)
+            },
             Source::Aura {
                 skill_id,
                 level,
@@ -448,6 +469,8 @@ impl DamageLine {
                         pieces,
                         level,
                         origin,
+                        // the passive bonus of an aura never changes a damage
+                        passive_aura_points: _,
                     } = names.name(source);
                     DamageSourceLine {
                         kind,
@@ -465,8 +488,9 @@ impl DamageLine {
     }
 }
 
-/// A line of the advanced statistics of a wearer, as the Advanced Stats screen of the game
-/// shows it.
+/// A line of the advanced statistics of a wearer. The Advanced Stats screen of the game shows
+/// these lines, except those of the auras, the chances to cast and the reanimations, which the
+/// application adds.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AdvancedStatLine {
@@ -516,8 +540,8 @@ pub struct StatsWithSkills {
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages, every kind that is not 0, that the mastery of the only weapon of the wearer
-    /// or an aura changes; null with a weapon it can use in each hand, whose damages are in
+    /// The damages, every kind that is not 0, that the mastery of the only weapon of the wearer,
+    /// an elemental mastery or an aura changes; null with a weapon it can use in each hand, whose damages are in
     /// `two_weapons`.
     pub damage: Option<Vec<DamageLine>>,
     /// The advanced statistics that the skills change or add, in the order of the game; the
@@ -1029,6 +1053,7 @@ pub(crate) mod tests {
                 pieces: None,
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value: strength,
             }],
             ..StatBreakdown::default()
@@ -1401,6 +1426,22 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&NAMES.lines(vec![penetrate])).expect("serializable"),
             r#"[{"kind":"skill","name":"Skill 23","itemId":null,"pieces":null,"level":2,"value":471}]"#
+        );
+    }
+
+    #[test]
+    fn the_passive_bonus_of_an_aura_is_written_like_a_skill_with_the_points_invested() {
+        let resist_fire = Contribution {
+            source: Source::PassiveAura {
+                skill_id: 100,
+                level: 23,
+                points: 20,
+            },
+            value: 10,
+        };
+        assert_eq!(
+            serde_json::to_string(&NAMES.lines(vec![resist_fire])).expect("serializable"),
+            r#"[{"kind":"skill","name":"Skill 100","itemId":null,"pieces":null,"level":23,"passiveAuraPoints":20,"value":10}]"#
         );
     }
 

@@ -478,7 +478,7 @@ What the columns are:
 | `descstr2` | `itemstatcost.txt` | second string key, added after the value by some functions |
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
-| `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows |
+| `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows. Two exceptions are under this table |
 | `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. When a character or a mercenary holds two weapons, such a stat of a weapon counts for this weapon alone |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
@@ -492,13 +492,18 @@ What the columns are:
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
 | `gemsockets` | item tables | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
-| `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
+| `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed sword a barbarian can hold in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `minmisdam`, `maxmisdam` | `weapons.txt` | damage when thrown. Only the javelins, the throwing knives and the throwing axes have it |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
 | `minac`, `maxac` | `armor.txt` | lowest and highest defense of the base |
 | `durability` | `weapons.txt`, `armor.txt` | maximum durability of the base |
 | `invwidth`, `invheight` | item tables | size in the inventory |
+
+Two groups of stats have a value in `advdisplay` and are exceptions:
+
+- The auras, the chances to cast and the reanimations. Only the application shows them.
+- The four `item_absorb_…_bytime` stats. They vary with the time of day in the game. The application leaves them out.
 
 The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `durability` is filled all the same:
 
@@ -564,7 +569,7 @@ What the columns are:
 | `lvl req` | `uniqueitems.txt`, `setitems.txt` | required level |
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
 | `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
-| `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
+| `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 always: they are saved with the ordinary statistics of the item |
 | `prop1` … `prop12` | `uniqueitems.txt` | codes of the properties of a unique. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
 | `prop1` … `prop9` | `setitems.txt` | codes of the properties of a set item, read in the same way |
 | `aprop1a` … `aprop5b` | `setitems.txt` | codes of the item's own set bonuses: five lists of two properties. The figure is the number of the list |

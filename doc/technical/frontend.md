@@ -3162,7 +3162,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
 | `sheetCards.ts` | the cards and the chosen item of a sheet (character or shared stash). See [Several floating cards](#several-floating-cards-usefloatingcards) |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
-| `cardAutoClose.ts` | the closing of a card 2 seconds after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
+| `cardAutoClose.ts` | the closing of a card 1 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
@@ -3824,7 +3824,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 2 seconds after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -3855,7 +3855,7 @@ flowchart TD
   held -- yes --> stop["its timer stops"]
   held -- no --> running{"is its timer already running?"}
   running -- yes --> go["the timer goes on"]
-  running -- no --> start["its timer starts, for 2 seconds"]
+  running -- no --> start["its timer starts, for 1 second"]
   start --> close["at the end, the card closes"]
   close --> front{"was it the front card?"}
   front -- yes --> mark["its item keeps the mark"]
@@ -3995,7 +3995,7 @@ A card keeps its place in two cases:
 | Escape, while no window is open over the page | `front`. In a sheet, all of them (`onEscape`) | back to the tile of the item of `front` |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
-- In `MoveView` and `FavouritesView`, a card also closes 2 seconds after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
+- In `MoveView` and `FavouritesView`, a card also closes 1 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
 - A card is known by its drawn element, whatever its component.
 - These callers also use `closeUnpinned`:
 
@@ -4768,7 +4768,7 @@ Every error of the backend, application and HTTP layer alike, has the body `ApiE
 |---|---|---|
 | `t(key, params)` | interface | site texts |
 | `tCount(key, n, params)` | interface | site texts with a count |
-| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the words and tooltips of the status icons (`itemBadges.ts`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)) |
+| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the words and tooltips of the status icons (`itemBadges.ts`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)); the names of the statistics, of the resistances and of the types of damage of a sheet (see [Formats and labels](frontend-character-sheet.md#formats-and-labels)) |
 | `tItemCount(key, n, params)` | item | the texts with a count that describe an item: the sockets of the status icons |
 
 Every key must exist in every language.

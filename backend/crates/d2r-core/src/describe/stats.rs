@@ -173,6 +173,7 @@ impl ItemDescriber<'_> {
         per_level: PerLevel,
         language: Language,
     ) -> Vec<Line> {
+        let poison_length = mean_poison_length(&stats);
         let merged = merge(stats);
         // stats without parameter, each identifier once after the merge
         let simple: Vec<&SpanStat> = merged.iter().filter(|stat| stat.layer == 0).collect();
@@ -201,14 +202,13 @@ impl ItemDescriber<'_> {
             self.pair(&mut lines, &find, damage, language);
         }
         if let (Some(min), Some(max)) = (find(POISON_MIN), find(POISON_MAX)) {
-            let length = find(POISON_LENGTH).map_or(Span::fixed(0), |stat| stat.value);
             let over_length = |stat: &SpanStat| Span {
-                min: poison(stat.value.min, length.min),
-                max: poison(stat.value.max, length.max),
+                min: poison(stat.value.min, poison_length.min),
+                max: poison(stat.value.max, poison_length.max),
             };
             let same_rolls = min.rolls == max.rolls;
             let (min, max) = (over_length(min), over_length(max));
-            let seconds = length.map(|frames| frames / 25).arg();
+            let seconds = poison_length.map(|frames| frames / 25).arg();
             let badge = Badge::new(BadgeStat::PoisonDamage, min.min);
             let (text, shown, badge) = if min == max && same_rolls {
                 let text = format(
@@ -354,8 +354,44 @@ fn only_range(shown: &[Span]) -> Option<Span> {
     }
 }
 
+/// The lengths, in frames, of the poisons of `stats`, one by source: the item itself, its runeword
+/// and each item in its sockets have their own. A length of 0 is left out.
+pub(crate) fn poison_lengths(stats: &[ItemStat]) -> Vec<i64> {
+    stats
+        .iter()
+        .filter(|stat| stat.id == POISON_LENGTH && stat.value > 0)
+        .map(|stat| i64::from(stat.value))
+        .collect()
+}
+
+/// The mean of the poison `lengths`, in whole frames, rounded down; `None` without a length.
+///
+/// Checked in the game between the items of a wearer and between the sockets of one item.
+pub(crate) fn mean_length(lengths: &[i64]) -> Option<i64> {
+    let count = i64::try_from(lengths.len()).expect("a few sources");
+    lengths.iter().sum::<i64>().checked_div(count)
+}
+
+/// The mean length, in frames, of the poisons of `stats`, one by source: the mean of their lowest
+/// lengths and that of their highest ones, 0 without a length. A length always 0 is left out.
+fn mean_poison_length(stats: &[SpanStat]) -> Span {
+    let lengths: Vec<Span> = stats
+        .iter()
+        .filter(|stat| stat.id == POISON_LENGTH && stat.value.max > 0)
+        .map(|stat| stat.value)
+        .collect();
+    let mean = |end: fn(&Span) -> i64| {
+        let ends: Vec<i64> = lengths.iter().map(end).collect();
+        mean_length(&ends).unwrap_or(0)
+    };
+    Span {
+        min: mean(|length| length.min),
+        max: mean(|length| length.max),
+    }
+}
+
 /// Stats of identical identifier and layer summed, with their rolls, in order of first
-/// appearance.
+/// appearance. The sum of the lengths of a poison means nothing: see [`mean_length`].
 fn merge(stats: Vec<SpanStat>) -> Vec<SpanStat> {
     let mut merged: Vec<SpanStat> = Vec::new();
     for stat in stats {
@@ -383,7 +419,7 @@ fn poison(value: i64, length: i64) -> i64 {
 mod tests {
     use d2r_save::item::ItemStat;
 
-    use super::{PerLevel, SpanStat};
+    use super::{PerLevel, Span, SpanStat};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
@@ -839,5 +875,52 @@ mod tests {
                 "+5 to Strength"
             ]
         );
+    }
+
+    #[test]
+    fn ranges_of_poison_add_up_over_the_mean_of_the_lengths_of_their_sources() {
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let rolled = |id, (min, max), row| SpanStat {
+            id,
+            layer: 0,
+            value: Span { min, max },
+            rolls: vec![row],
+        };
+        let fixed = |id, value| {
+            SpanStat::fixed(ItemStat {
+                id,
+                layer: 0,
+                value,
+            })
+        };
+        let poisons = |length| {
+            vec![
+                rolled(POISONMINDAM, (128, 256), 0),
+                rolled(POISONMAXDAM, (128, 256), 0),
+                length,
+                fixed(POISONMINDAM, 128),
+                fixed(POISONMAXDAM, 128),
+                fixed(POISONLENGTH, 151),
+                // a source without a length does not count in the mean
+                fixed(POISONLENGTH, 0),
+            ]
+        };
+        let cases = [
+            // the mean is 100.5, 100 in whole frames: 256 * 100 / 256 and 384 * 100 / 256
+            (
+                fixed(POISONLENGTH, 50),
+                "+(100-150) poison damage over 4 seconds",
+            ),
+            // the means are 100 and 125 frames: 384 * 125 / 256 = 187.5
+            (
+                rolled(POISONLENGTH, (50, 100), 1),
+                "+(100-188) poison damage over (4-5) seconds",
+            ),
+        ];
+        for (length, text) in cases {
+            let lines = describer.described_lines(poisons(length), PerLevel::Rule, En);
+            let texts: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+            assert_eq!(texts, [text]);
+        }
     }
 }

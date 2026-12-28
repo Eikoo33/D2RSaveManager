@@ -655,7 +655,7 @@ This field gives the attack rating and the damages of each weapon of a character
 - `attackRating` is a `DetailedValue`. `damage` is a list of `DamageLine`. Neither counts the skills.
 - `withSkills` is `WeaponStatsWithSkills { attackRating, damage }`, or null when no skill changes a value.
   - `attackRating` is a `ValueWithSkills`, or null.
-  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage.
+  - `damage` is the full list of the `DamageLine`s, or null. The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage.
 - The line of a mastery or of an aura has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
 - The game shows the values with the skills. When `withSkills` is null, it shows the values with the items.
 - The `attackRating` of this `withSkills` counts every passive skill, Penetrate included, and the auras. For this weapon, it replaces the `attackRating` of the [`withSkills` of `stats`](#withskills-of-stats).
@@ -710,14 +710,15 @@ This field gives the values that the passive skills of the character and the aur
 
 - `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
-- `damage` is the full list of the `DamageLine`s when the mastery of this weapon or an aura changes them. Otherwise it is null.
-- The mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage. Their lines have the kind `skill`.
-- With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon, Fire Mastery, Lightning Mastery or an aura changes them. Otherwise it is null.
+- The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. The lines of the masteries and of the auras have the kind `skill`.
+- With a usable weapon in each hand, this field counts no mastery of a weapon. `damage` is null. The masteries of the weapons and the damages with the skills are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
-- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`.
+- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
+- Some auras give a bonus when they are not active. The line of this bonus has the field `passiveAuraPoints`. This field holds the points invested in the aura, without the items. The other lines do not have it.
 - [`mercenaryStats`](#mercenarystats) has the same field, for the mercenary.
 
 Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It leaves out the line of the rounding too. It also leaves out the damages. Two auras change them with the weapon set I, three with the weapon set II.
@@ -779,7 +780,14 @@ See [data-model.md](data-model.md).
 
 #### `advanced`
 
-The advanced statistics are the lines of the Advanced Stats screen of the game ([Advanced statistics](../functional/business-rules.md#advanced-statistics)). `advanced` is in `stats` and in `mercenaryStats`:
+The advanced statistics are the lines of the Advanced Stats screen of the game, with these choices of the application:
+
+- The application gives no line to the statistics that vary with the time of day in the game. It is not checked whether the game shows them.
+- The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them.
+
+Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+
+`advanced` is in `stats` and in `mercenaryStats`:
 
 - In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
 - In `mercenaryStats`, there is one list.
