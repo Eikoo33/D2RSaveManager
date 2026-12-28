@@ -88,6 +88,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 
 | Document | When to follow it |
 |---|---|
+| [Extracting the data of the game](procedures/game-data-extraction.md) | a new version of the game is installed: take out its tables and texts, and see what changed |
 | [Updating the game data after a D2R patch](procedures/game-data-update.md) | after every game patch; the entry point of the other procedures |
 | [Keeping the lists of what only exists in one kind of game](procedures/collection-kind-only-lists.md) | a patch adds uniques, set items or runewords: which ones the collections of the Expansion leave out, and which ones those of Reign of the Warlock leave out |
 | [Adding a new item type or category](procedures/new-item-type.md) | the game adds a type or a category of items |

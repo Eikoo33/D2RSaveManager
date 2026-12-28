@@ -420,7 +420,7 @@ What is taken from D2ItemToolkit:
   - written as compact UTF-8 JSON without BOM;
   - current commit of `data/d2r/strings/`: `925dfbd5` (2026-10-05).
 
-The game's own archives are only read: never touch the game installation. Running a home-built extractor needs the user's agreement.
+The game's own archives are only read: never touch the game installation. The scripts of [Extracting the data of the game](game-data-extraction.md) copy them, read the copy, then delete it.
 
 ## Where each table is read
 
@@ -734,10 +734,10 @@ flowchart LR
 2. **Work on a copy**, never on the real saves (see [Running without touching the real saves](../development/development.md#running-without-touching-the-real-saves) and `CLAUDE.md`).
    1. Copy the saves that fail, and a save made with the new version, to a temporary folder.
    2. A save that should become a reference save (`backend/testdata/saves/`) is committed only with the user's approval.
-3. **Get the new tables** from the [sources](#sources-of-the-game-tables): D2ItemToolkit, d2data, or the game's archives read with CascLib, read-only.
+3. **Get the new tables** from the installed game, with [Extracting the data of the game](game-data-extraction.md). The other [sources](#sources-of-the-game-tables), D2ItemToolkit and d2data, serve when the game is not installed.
    1. Take them for the game version of the patch, into a temporary folder outside the repository.
    2. Note the commit of each source.
-4. **Compare** the new tables with the embedded ones ([how](#comparing-a-new-table-with-the-embedded-one)), on the columns the application reads ([Where each table is read](#where-each-table-is-read)).
+4. **Compare** the new tables with the embedded ones, on the columns the application reads ([Where each table is read](#where-each-table-is-read)). The extraction writes this comparison for every file ([how to read it](game-data-extraction.md#reading-the-comparison)). For a table of another source, see [below](#comparing-a-new-table-with-the-embedded-one).
    1. For d2data, the script that applies it on a game file prints every cell it changes. Its output is the comparison ([Applying d2data on a game file](#applying-d2data-on-a-game-file)).
    2. Compare each kind of game with its own source ([Tables of each kind of game](#tables-of-each-kind-of-game)).
    3. Report every difference to the user before replacing anything: rows added, changed, removed or moved, widths changed.
@@ -972,6 +972,8 @@ The script stops in two cases:
 6. For the Expansion tables that D2ItemToolkit `base/` does not have, run the same script with `json/base/<table>.json` on a copy of the file of Reign of the Warlock.
 
 ### Comparing a new table with the embedded one
+
+For the files taken from the installed game, `tools/game-data/compare.sh` does this for every table at once: see [Reading the comparison](game-data-extraction.md#reading-the-comparison). The script below compares one table of any source.
 
 1. Save this script as `compare_table.py` in a temporary folder outside the repository:
 
