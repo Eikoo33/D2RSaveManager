@@ -30,6 +30,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
@@ -513,6 +514,7 @@ fn check(language: Language) {
     assert!(differences.is_empty(), "{}", differences.join("\n"));
 }
 
+#[tag(golden)]
 #[test]
 fn the_read_routes_answer_as_the_golden_files_of_every_language() {
     for language in Language::ALL {
@@ -520,6 +522,7 @@ fn the_read_routes_answer_as_the_golden_files_of_every_language() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() {
     let snapshot = reference_snapshot(Language::Fr);
@@ -550,6 +553,7 @@ fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() 
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_rare_item_is_found_by_the_text_of_its_name_and_not_by_its_key() {
     for (language, q, found) in [

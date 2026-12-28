@@ -251,6 +251,7 @@ mod tests {
     use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{CharacterDetailView, CharacterView, StashView};
 
@@ -283,6 +284,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_is_written_with_its_error_as_a_message_in_the_language_asked() {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
@@ -292,6 +294,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_error_is_written_like_the_application_models_it() {
         let info = character(None);
@@ -329,6 +332,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_character_is_written_with_the_error_of_its_character_as_a_message() {
         let detail = CharacterDetail {
@@ -449,6 +453,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stash_is_written_with_its_error_as_a_message_in_the_language_asked() {
         let info = stash(Some(SaveError::Store(SaveStoreError::Unreadable {
@@ -461,6 +466,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stash_without_error_is_written_like_the_application_models_it() {
         let info = stash(None);

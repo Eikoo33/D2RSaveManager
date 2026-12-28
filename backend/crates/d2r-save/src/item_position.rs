@@ -158,6 +158,8 @@ fn write_bits(data: &mut [u8], start: usize, value: u8, width: usize) {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{MoveError, Placement, PositionField, StoragePage, place_item};
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
@@ -249,6 +251,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn moves_a_compact_item_of_every_version() {
         for version in 97..=105 {
@@ -256,6 +259,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn moves_an_ear_and_a_complete_item() {
         let ear = stored(COMPACT | FLAG_EAR, 0, 4, 1, 0)
@@ -273,6 +277,7 @@ mod tests {
         assert_moves(&amulet, 104);
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_column_a_row_or_a_slot_out_of_range() {
         let stored = |x, y| Placement::Stored {
@@ -295,6 +300,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_bytes_that_are_not_an_item() {
         let rune = rune(105, 0);
@@ -307,6 +313,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_bytes_after_the_item() {
         let bytes = [rune(105, 0), vec![0, 0]].concat();
@@ -316,6 +323,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_an_item_on_the_ground() {
         let bytes = BitWriter::default()

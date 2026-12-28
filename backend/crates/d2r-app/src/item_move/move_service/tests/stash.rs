@@ -11,6 +11,7 @@ use d2r_save::graft::{self, GraftError, ListKind};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, read_d2i};
 use d2r_save::stash_graft::{self, StashGraftError};
+use d2r_test_tag::tag;
 
 use super::{
     EIKAR, Game, LYDIA, STASH, TOTO, assert_files, equip, execute, execute_with, grid, hash, item,
@@ -61,6 +62,7 @@ fn stash_hash(tab: usize, number: usize) -> u64 {
     content_hash(&STASH[tab_item_range(STASH, tab, number)])
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_character_goes_to_a_tab_of_a_shared_stash() {
     let charm = item("Eikar", 0);
@@ -76,6 +78,7 @@ fn an_item_of_a_character_goes_to_a_tab_of_a_shared_stash() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_goes_to_a_character() {
     // Seraph's Hymn, an amulet of the first tab, to the first free cell of Lydia's
@@ -91,6 +94,7 @@ fn an_item_of_a_shared_stash_goes_to_a_character() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_is_equipped() {
     // Harlequin Crest, item 23 of the first tab, on the free head of Lydia's mercenary
@@ -109,6 +113,7 @@ fn an_item_of_a_shared_stash_is_equipped() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moves_to_another_tab_or_another_cell_of_its_shared_stash() {
     let hymn = stash_item(0);
@@ -151,6 +156,7 @@ fn second_tab(tab: u32, cell: (u16, u16)) -> Destination {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moves_to_another_shared_stash() {
     let second = [(SECOND_STASH, Ok(STASH.to_vec()))];
@@ -161,6 +167,7 @@ fn an_item_moves_to_another_shared_stash() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_shared_stash_of_an_archive_folder_is_not_found() {
     // the game only keeps shared stashes in the saves folder
@@ -178,6 +185,7 @@ fn a_shared_stash_of_an_archive_folder_is_not_found() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_stack_of_the_materials_tab_is_not_moved() {
     // item 106, the first stack of the materials tab
@@ -187,6 +195,7 @@ fn a_stack_of_the_materials_tab_is_not_moved() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_tab_the_shared_stash_does_not_have_is_refused() {
     // five normal tabs, numbered from 1; the materials and chronicle tabs are not numbered
@@ -198,6 +207,7 @@ fn a_tab_the_shared_stash_does_not_have_is_refused() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_place_the_save_does_not_have_is_refused() {
     let to_the_stash = |target| Destination {
@@ -226,6 +236,7 @@ fn a_place_the_save_does_not_have_is_refused() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_tab_of_another_version_is_refused() {
     // MuleItemIII is of version 99
@@ -263,6 +274,7 @@ fn a_tab_of_another_version_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_shared_stash_with_a_reading_error_is_refused_whole() {
     // the `JM` marker of the list of the first tab, right after its header
@@ -292,6 +304,7 @@ fn a_shared_stash_with_a_reading_error_is_refused_whole() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_unknown_shared_stash_or_item_is_not_found() {
     let nobody = ItemId {
@@ -330,6 +343,7 @@ fn an_unknown_shared_stash_or_item_is_not_found() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_shared_stash_of_an_invalid_or_missing_folder_is_not_found() {
     let to_an_invalid_folder = tab("Arch:ive", 1, None);
@@ -383,6 +397,7 @@ fn crowded(item: &[u8]) -> (Vec<u8>, usize) {
     (crowded, size)
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_character_moves_to_a_tab_of_a_shared_stash() {
     let charm = item_range(EIKAR, 0);
@@ -411,6 +426,7 @@ fn an_item_of_a_character_moves_to_a_tab_of_a_shared_stash() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_equipped_item_or_an_item_of_the_mercenary_moves_to_a_tab() {
     // Eikar's Magefist, equipped, to the first free cell of the empty fourth tab
@@ -465,6 +481,7 @@ fn an_equipped_item_or_an_item_of_the_mercenary_moves_to_a_tab() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_moves_to_a_character() {
     // Seraph's Hymn to the first free cell of Lydia's inventory
@@ -500,6 +517,7 @@ fn an_item_of_a_shared_stash_moves_to_a_character() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_is_equipped_on_a_character_or_its_mercenary() {
     // Seraph's Hymn on TotoI's neck, Harlequin Crest on the head of Lydia's mercenary
@@ -542,6 +560,7 @@ fn an_item_of_a_shared_stash_is_equipped_on_a_character_or_its_mercenary() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
     // (scan number, tab index and number in the tab of the item, destination, its tab
@@ -575,6 +594,7 @@ fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moves_to_another_shared_stash_after_a_safety_copy_of_both() {
     let hymn = tab_item_range(STASH, 0, 0);
@@ -604,6 +624,7 @@ fn an_item_moves_to_another_shared_stash_after_a_safety_copy_of_both() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_tab_that_would_outgrow_its_size_is_refused() {
     // the empty fourth tab crowded with copies of Eikar's grand charm, all at (0, 0)
@@ -646,6 +667,7 @@ fn a_tab_that_would_outgrow_its_size_is_refused() {
     assert_eq!(executed.invalidations, 0);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_is_refused_by_a_full_character_list() {
     // Lydia's list filled up to 65535 items with copies of a potion of Eikar's belt
@@ -673,6 +695,7 @@ fn an_item_of_a_shared_stash_is_refused_by_a_full_character_list() {
     assert_eq!(executed.invalidations, 0);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_shared_stash_that_changed_since_it_was_seen_is_not_moved() {
     // Seraph's Hymn seen with the hash of the next item of its tab
@@ -685,6 +708,7 @@ fn an_item_of_a_shared_stash_that_changed_since_it_was_seen_is_not_moved() {
     assert_eq!(executed.invalidations, 0);
 }
 
+#[tag(integration)]
 #[test]
 fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
     let executed = execute_with(
@@ -714,6 +738,7 @@ fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_rewritten_shared_stash_must_read_back_tab_by_tab_with_the_expected_items() {
     let file = saves("ModernSharedStashSoftCoreV2.d2i");
@@ -747,6 +772,7 @@ fn a_rewritten_shared_stash_must_read_back_tab_by_tab_with_the_expected_items() 
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_tab_without_room_for_the_item_is_refused() {
     // the empty fourth tab filled with copies of Havoc Whorl, a jewel of the first tab
@@ -778,6 +804,7 @@ fn a_tab_without_room_for_the_item_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn each_rewritten_file_is_read_back_as_its_kind_of_save() {
     let refused = |file: &str| Err(ItemMoveError::RewriteCheckFailed { file: saves(file) });

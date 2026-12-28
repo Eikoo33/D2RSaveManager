@@ -840,6 +840,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::describe::described_item::DescribedItem;
+    use d2r_test_tag::tag;
 
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
@@ -932,6 +933,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_save_folder_is_an_empty_snapshot_dated_at_the_start_of_the_scan() {
         let store = FakeStore::new(&["Absent/Azula.d2s"], &[]);
@@ -980,6 +982,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_owner_is_signed_by_the_date_and_size_of_its_save_and_a_character_by_its_files() {
         let store = FakeStore::new(&["Azula.key", "Mules/Toto.d2s"], &["Mules"])
@@ -1019,6 +1022,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_root_then_its_archive_folders_sorted_by_lower_case_name_are_walked() {
         let store = FakeStore::new(
@@ -1057,6 +1061,7 @@ mod tests {
         assert_eq!(snapshot.characters[2].files, ["Lydia.d2s", "Lydia.key"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_named_backup_without_a_save_at_its_top_is_an_archive_folder_like_any_other() {
         let with_backup = |name: &str| {
@@ -1090,6 +1095,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_archive_folder_named_backup_holding_a_character_save_is_scanned() {
         let store = FakeStore::new(&["Azula.d2s", "Backup/Lydia.d2s"], &["Backup"]);
@@ -1104,6 +1110,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_archive_folders_are_sorted_by_code_point() {
         // the order of `str`: a character beyond U+FFFF comes after U+FF5E
@@ -1116,6 +1123,7 @@ mod tests {
         assert_eq!(names, ["", "\u{E000}", "\u{FF5E}", "\u{1F600}"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_archive_folder_with_a_ligature_is_sorted_as_its_two_letters() {
         let store = FakeStore::new(&[], &["Zed", "Ofir", "Œuf", "Odin"]);
@@ -1124,6 +1132,7 @@ mod tests {
         assert_eq!(names, ["", "Odin", "Œuf", "Ofir", "Zed"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_scan_of_an_existing_folder_is_dated_at_its_end() {
         let store = FakeStore::new(&["Azula.d2s"], &[]);
@@ -1134,6 +1143,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_root_is_labelled_in_the_interface_language() {
         let store = FakeStore::new(&[], &["Mules"]);
@@ -1197,6 +1207,7 @@ mod tests {
         )
     }
 
+    #[tag(integration)]
     #[test]
     fn the_scan_keeps_the_saves_of_the_mode_chosen_and_the_characters_of_unknown_mode() {
         let store = modes();
@@ -1273,6 +1284,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_counts_the_characters_of_the_mode_shown_and_tells_whether_it_holds_other_modes() {
         // the characters of `modes`, and a folder holding a character of unknown mode only
@@ -1341,6 +1353,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_without_a_character_shown_but_with_saves_of_other_modes_holds_only_those() {
         let hardcore = GameMode::new(GameKind::Warlock, true);
@@ -1365,6 +1378,7 @@ mod tests {
         assert!(!scan_in(&empty, GameMode::default()).holds_only_other_modes("Empty"));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_signature_of_a_save_of_another_mode_is_that_of_a_save_shown() {
         let store = modes();
@@ -1417,6 +1431,7 @@ mod tests {
         entries
     }
 
+    #[tag(integration)]
     #[test]
     fn each_mode_not_shown_holds_the_entries_and_chronicles_its_own_scan_sees() {
         let store = readable_modes();
@@ -1467,6 +1482,7 @@ mod tests {
         identities
     }
 
+    #[tag(integration)]
     #[test]
     fn each_mode_holds_the_identities_of_its_items_whether_it_is_shown_or_not() {
         let store = readable_modes();
@@ -1512,6 +1528,7 @@ mod tests {
         assert!(all.len() > record_identities(&warlock).len());
     }
 
+    #[tag(integration)]
     #[test]
     fn a_snapshot_holds_no_identities_of_a_mode_it_does_not_hold() {
         let snapshot = Snapshot {
@@ -1524,6 +1541,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_of_unknown_mode_leaves_no_mode_every_save_read() {
         let snapshot = scan_in(&modes(), GameMode::default());
@@ -1536,6 +1554,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_shared_stash_of_a_mode_not_shown_that_cannot_be_read_leaves_only_its_mode_not_every_save_read()
      {
@@ -1556,6 +1575,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_chosen_mode_without_saves_is_shown_with_only_the_characters_of_unknown_mode() {
         let expansion = GameMode::new(GameKind::Expansion, false);
@@ -1568,6 +1588,7 @@ mod tests {
         assert_eq!((empty.game_mode, empty.game_modes), (expansion, Vec::new()));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_items_hidden_cells_and_statistics_are_those_of_the_scanned_owners_in_order() {
         let store = FakeStore::new(&[], &["Archive"])
@@ -1680,6 +1701,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn with_the_misc_items_listed_the_scan_lists_them_and_hides_nothing() {
         let store = eikar_and_stash();
@@ -1700,6 +1722,7 @@ mod tests {
         assert!(listed.hidden_cells.values().all(Vec::is_empty));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_of_a_path_folds_its_bytes() {
         // the bytes of the path, unsigned, with the overflows of an `i32`
@@ -1711,6 +1734,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode() {
         let store = FakeStore::new(&[], &[]);
@@ -1766,6 +1790,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_save_file_adds_its_path_date_and_size_to_the_fingerprint_in_the_order_of_the_walk() {
         let store = FakeStore::new(&["Notes.txt", "Mules/Notes.d2"], &["Mules", "Old.d2s"])
@@ -1789,6 +1814,7 @@ mod tests {
         assert_eq!(scan(&store, root, ENGLISH).fingerprint, expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quick_fingerprint_is_that_of_the_scan_and_logs_nothing() {
         let store = FakeStore::new(
@@ -1818,6 +1844,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_quick_fingerprint_of_an_absent_folder_is_zero_and_of_an_unlistable_one_minus_one() {
         let absent = FakeStore::new(&["Absent/Azula.d2s"], &[]);
@@ -1838,6 +1865,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unlistable_save_folder_is_logged_twice_and_has_no_folder() {
         let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_unlistable("");
@@ -1858,6 +1886,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unlistable_archive_folder_is_logged_and_skipped() {
         let store = FakeStore::new(&["Mules/Azula.d2s", "Old/Toto.d2s"], &["Mules", "Old"])
@@ -1879,6 +1908,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_end_of_the_analysis_is_logged_in_debug() {
         let store = FakeStore::new(&["Azula.d2s", "Toto.d2s"], &[]).with_file(
@@ -1923,6 +1953,7 @@ mod tests {
         numbered[item.number]
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_is_named_by_its_game_identifier_unless_duplicated_or_compact_and_found_again_by_it()
     {
@@ -1982,6 +2013,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_chronicle_of_each_shared_stash_of_the_mode_shown_is_carried_by_the_snapshot() {
         let store = modes();
@@ -2013,6 +2045,7 @@ mod tests {
             .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2)
     }
 
+    #[tag(integration)]
     #[test]
     fn a_cold_scan_reads_every_save_and_logs_each_in_debug() {
         let mut cache = SaveCache::default();
@@ -2040,6 +2073,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_shared_stash_of_an_archive_folder_is_ignored_and_logged_once_while_it_lies_there() {
         let eikar =
@@ -2088,6 +2122,7 @@ mod tests {
         assert_eq!(scan(&with).1, [warning]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_classic_character_is_ignored_wherever_it_lies_and_logged_once_while_it_lies_there() {
         let eikar =
@@ -2164,6 +2199,7 @@ mod tests {
         assert_eq!(scan(&with).2, warnings);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_second_scan_takes_the_unchanged_saves_from_the_cache() {
         let store = eikar_and_stash();
@@ -2186,6 +2222,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_moved_between_two_scans_is_taken_from_the_cache_and_a_deleted_one_forgotten() {
         let mut cache = SaveCache::default();
@@ -2222,6 +2259,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_that_cannot_be_read_is_a_store_error_read_again_at_each_scan() {
         let mut cache = SaveCache::default();

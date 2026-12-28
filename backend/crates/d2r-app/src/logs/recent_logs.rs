@@ -77,6 +77,8 @@ fn entries_of(lines: &[String]) -> Vec<LogEntry> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{LogLineCount, LogQuery, recent_logs};
     use crate::logs::log_line::categories;
     use crate::logs::logs_dto::LogEntry;
@@ -125,6 +127,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_entries_are_the_dated_lines_with_their_further_lines_oldest_first() {
         let files = FakeLogFiles(vec![vec![
@@ -153,6 +156,7 @@ mod tests {
         assert_eq!(logs.categories, categories());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_entries_asked_for_are_kept() {
         let files = FakeLogFiles(vec![
@@ -166,6 +170,7 @@ mod tests {
         assert_eq!(LogQuery::default().lines.get(), 200);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rolled_files_are_read_from_the_most_recent_when_the_current_one_is_not_enough() {
         let files = FakeLogFiles(vec![
@@ -191,6 +196,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rolled_file_is_not_read_once_the_entries_are_found() {
         // the second file would answer, but it is never asked for
@@ -204,6 +210,7 @@ mod tests {
         assert_eq!(recent_logs(&OneFile, &last(1)).entries.len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_log_files_there_is_no_entry() {
         assert_eq!(
@@ -214,6 +221,7 @@ mod tests {
         assert_eq!(messages(&empty, &last(1)), ["rolled"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_keeps_the_entries_of_that_level_and_the_less_detailed_ones() {
         let files = FakeLogFiles(vec![vec![
@@ -242,6 +250,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_category_keeps_the_entries_of_exactly_that_category() {
         let files = FakeLogFiles(vec![

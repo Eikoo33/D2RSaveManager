@@ -31,7 +31,7 @@ async function heardAfterStepBack(now: () => number, click: (button: Button) => 
 const trigger = (button: Button) => button.trigger('click')
 const native = (button: Button) => button.element.click()
 
-describe('a clock set back between a mount and a click', () => {
+describe('a clock set back between a mount and a click', { tags: ['component'] }, () => {
   it('loses the click when nothing guards the clock', async () => {
     expect(await heardAfterStepBack(() => machine, trigger)).toEqual([])
     expect(await heardAfterStepBack(() => machine, native)).toEqual(['inner'])
@@ -43,7 +43,7 @@ describe('a clock set back between a mount and a click', () => {
   })
 })
 
-describe('the guarded clock', () => {
+describe('the guarded clock', { tags: ['unit'] }, () => {
   /** Sets the clock of the machine to `time` and gives what the guarded clock answers. */
   function guardedReader() {
     const now = monotonic(() => machine)

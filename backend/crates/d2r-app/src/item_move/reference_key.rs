@@ -74,6 +74,7 @@ fn decimal<T: std::str::FromStr>(text: &str) -> Option<T> {
 #[cfg(test)]
 mod tests {
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
+    use d2r_test_tag::tag;
 
     use super::{parse_reference_key, reference_key};
 
@@ -101,6 +102,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reference_is_keyed_by_its_file_list_bytes_identifier_and_hash() {
         let cases = [
@@ -144,6 +146,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_the_item_is_not_part_of_the_key() {
         let mut named = reference("", "Eikar.d2s", ItemList::Character, (0, 9), None, 1);
@@ -154,6 +157,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_may_be_written_in_upper_case() {
         assert_eq!(
@@ -169,6 +173,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn what_is_not_a_reference_key_is_refused() {
         for key in [

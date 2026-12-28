@@ -276,6 +276,7 @@ mod tests {
 
     use d2r_core::game_mode::GameKind::Warlock;
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{CollectionCopy, CopyTarget, DatedCopies, copy_dated_collections};
@@ -340,6 +341,7 @@ mod tests {
         (done, report, logs)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_collection_and_the_trophies_are_copied_next_to_the_collection() {
         let dated_store = FakeDatedCollectionStore::default()
@@ -364,6 +366,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_is_copied_without_a_dated_collection_nor_a_trophy() {
         let copies = FakeCollectionStore::default();
@@ -382,6 +385,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_character_an_empty_dated_collection_is_left_out_and_the_trophies_are_copied() {
         let dated_store = FakeDatedCollectionStore::default()
@@ -403,6 +407,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_character_a_dated_collection_with_a_find_is_copied() {
         let mut collection = Collection::start(Timestamp::from_millis(1));
@@ -423,6 +428,7 @@ mod tests {
         assert_eq!(copies.dated_copy(DATED_COPY), Some(found));
     }
 
+    #[tag(unit)]
     #[test]
     fn copies_of_the_day_already_up_to_date_are_unchanged() {
         let dated_store = FakeDatedCollectionStore::default()
@@ -452,6 +458,7 @@ mod tests {
         assert_eq!(changed.dated_copy(DATED_COPY), Some(dated(1)));
     }
 
+    #[tag(unit)]
     #[test]
     fn unreadable_dated_collection_and_trophies_are_not_copied_and_keep_the_copies_of_the_day() {
         let dated_store = FakeDatedCollectionStore::default()
@@ -476,6 +483,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn copies_that_fail_are_failures_of_the_backup() {
         let dated_store = FakeDatedCollectionStore::default()

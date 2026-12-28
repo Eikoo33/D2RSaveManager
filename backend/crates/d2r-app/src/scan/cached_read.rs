@@ -165,6 +165,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::error::ReadError;
     use d2r_save::stash::StashTab;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{Reader, format_date_time};
@@ -235,6 +236,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_new_save_is_read_logged_and_kept_then_reused_without_log() {
         let store = store("Eikar.d2s", Ok(EIKAR.to_vec()));
@@ -261,6 +263,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_modified_save_is_logged_with_its_date_even_in_a_cold_scan() {
         let store = store("Eikar.d2s", Ok(EIKAR.to_vec()));
@@ -287,6 +290,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_date_of_a_modified_save_is_in_local_time_at_that_date() {
         // the clock reads a time of winter: the offset is the one of the date of the file
@@ -315,6 +319,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_read_in_a_cold_scan_is_logged_in_debug() {
         let store = store("Eikar.d2s", Ok(EIKAR.to_vec()));
@@ -328,6 +333,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_save_is_logged_as_a_warning_and_its_error_kept() {
         let store = store("Eikar.d2s", Ok(vec![0; 8]));
@@ -354,6 +360,7 @@ mod tests {
         assert_eq!(logged, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_read_is_neither_kept_nor_logged() {
         let store = store("Eikar.d2s", Err("locked"));
@@ -371,6 +378,7 @@ mod tests {
         assert_eq!(cache.take_stats(), CacheStats::default());
     }
 
+    #[tag(integration)]
     #[test]
     fn a_shared_stash_is_never_unreadable() {
         let store = store("Shared.d2i", Ok(MODERN.to_vec()));
@@ -383,6 +391,7 @@ mod tests {
     /// Offset of the game version in a save of version 104 or later.
     const GAME_VERSION_OFFSET: usize = 248;
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_kind_of_game_is_logged_when_its_save_is_read() {
         // the reference stash holds a Crafted Sunder Charm (47, `cs2`), of a base of Reign of
@@ -419,6 +428,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_date_is_written_to_the_second() {
         let dates = [

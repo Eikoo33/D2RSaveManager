@@ -206,6 +206,8 @@ mod tests {
     use std::collections::BTreeMap;
     use std::path::PathBuf;
 
+    use d2r_test_tag::tag;
+
     use super::{FileRewrite, NotRestored, RewriteError, RewriteStep, rewrite_saves};
     use crate::save_store::SaveStoreError;
     use crate::testing::save_rewriter::{FakeRewriter, Operation};
@@ -255,6 +257,7 @@ mod tests {
         ])
     }
 
+    #[tag(unit)]
     #[test]
     fn both_files_get_their_new_content_after_a_safety_copy_of_their_original() {
         let rewriter = two_saves();
@@ -270,6 +273,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_last_safety_copy_is_kept() {
         let rewriter = FakeRewriter::default()
@@ -288,6 +292,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_temporary_file_left_by_a_previous_attempt_does_not_prevent_the_rewrite() {
         let rewriter = FakeRewriter::default()
@@ -306,6 +311,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_safety_copy_changes_no_save_and_removes_the_temporary_files() {
         let rewriter = two_saves().refusing(Operation::Copy, "saves/SharedStashSoftCoreV2.d2i.bak");
@@ -327,6 +333,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_temporary_write_changes_no_save_and_removes_the_temporary_files() {
         let rewriter =
@@ -342,6 +349,7 @@ mod tests {
         assert_eq!(rewriter.contents(), unchanged_with_safety_copies());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_temporary_file_that_cannot_be_removed_is_left_for_the_next_attempt() {
         let rewriter = two_saves()
@@ -363,6 +371,7 @@ mod tests {
         assert_eq!(rewriter.contents(), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_first_rename_changes_no_save_and_removes_the_temporary_files() {
         let rewriter = two_saves().refusing(Operation::Replace, AZULA);
@@ -377,6 +386,7 @@ mod tests {
         assert_eq!(rewriter.contents(), unchanged_with_safety_copies());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_second_rename_puts_the_first_file_back() {
         let rewriter = two_saves().refusing(Operation::Replace, STASH);
@@ -391,6 +401,7 @@ mod tests {
         assert_eq!(rewriter.contents(), unchanged_with_safety_copies());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_put_back_names_the_safety_copy_that_holds_the_original() {
         // the first file is put back from its safety copy, through its temporary file
@@ -420,6 +431,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let failed = |step| RewriteError::Failed {

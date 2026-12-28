@@ -1,13 +1,13 @@
 //! Sequence of the quality gates of `cargo xtask verify`: layers of the modules of `d2r-app`
-//! compared to their ledger, format, lints, tests, coverage compared to its ledger, mutations
-//! compared to their ledger, licenses.
+//! compared to their ledger, types of the tests, format, lints, tests, coverage compared to its
+//! ledger, mutations compared to their ledger, licenses.
 
 use std::fs;
 use std::path::Path;
 
 use crate::layers::{self, Layers};
 use crate::ledger::{self, Ledger};
-use crate::{coverage, mutations};
+use crate::{coverage, mutations, tags};
 
 const APP_SOURCES: &str = "crates/d2r-app/src";
 const LAYERS_FILE: &str = "quality/app-layers.txt";
@@ -39,7 +39,8 @@ pub enum Scope {
 }
 
 /// Runs the gates of `scope` in order and returns the gaps found (empty if everything is
-/// compliant). A failing tool stops the verification; layer, coverage and mutation gaps do not.
+/// compliant). A failing tool stops the verification; layer, tag, coverage and mutation gaps do
+/// not.
 pub fn verify(root: &Path, runner: &mut dyn Runner, scope: Scope) -> Vec<String> {
     let mut gaps = Vec::new();
     if let Err(error) = gates(root, runner, scope, &mut gaps) {
@@ -56,6 +57,7 @@ fn gates(
     gaps: &mut Vec<String>,
 ) -> Result<(), String> {
     gaps.extend(layer_gaps(root));
+    gaps.extend(tags::check(root).err().unwrap_or_default());
     tool(runner, "fmt", &["--all", "--check"])?;
     tool(
         runner,
@@ -218,6 +220,8 @@ fn compare_to_ledger(root: &Path, relative: &str, found: &[String]) -> Vec<Strin
 mod tests {
     use std::fs;
 
+    use d2r_test_tag::tag;
+
     use crate::fakes::{TOOLCHAIN, Workspace, mutation_report};
 
     fn strings(values: &[&str]) -> Vec<String> {
@@ -226,6 +230,7 @@ mod tests {
 
     const ALL: [&str; 6] = ["fmt", "clippy", "test", "llvm-cov", "mutants", "deny"];
 
+    #[tag(unit)]
     #[test]
     fn when_everything_passes_the_commands_run_in_order_without_gaps() {
         let mut workspace = Workspace::new();
@@ -248,6 +253,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_launch_error_stops_the_verification_with_its_message() {
         let mut workspace = Workspace::new();
@@ -258,6 +264,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fmt_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -266,6 +273,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_clippy_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -274,6 +282,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_test_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -282,6 +291,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy", "test"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_coverage_toolchain_is_read_from_its_file() {
         let mut workspace = Workspace::new();
@@ -296,6 +306,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_toolchain_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -314,6 +325,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_toolchain_file_without_channel_is_an_error() {
         let mut workspace = Workspace::new();
@@ -334,6 +346,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_llvm_cov_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -345,6 +358,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_coverage_summary_is_an_error() {
         let mut workspace = Workspace::new();
@@ -353,6 +367,7 @@ mod tests {
         assert!(gaps.iter().any(|e| e.contains("JSON")), "gaps: {gaps:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_coverage_gap_is_reported_with_its_counts_without_stopping() {
         let mut workspace = Workspace::new();
@@ -369,6 +384,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stale_coverage_ledger_line_is_reported() {
         let mut workspace = Workspace::new();
@@ -383,6 +399,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gap_listed_in_the_coverage_ledger_is_compliant() {
         let mut workspace = Workspace::new();
@@ -406,6 +423,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -416,6 +434,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -428,6 +447,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_mutants_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -438,6 +458,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missed_mutant_is_reported_without_stopping() {
         let mut workspace = Workspace::new();
@@ -459,6 +480,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compliant_mutants_ledger_reports_nothing() {
         let mut workspace = Workspace::new();
@@ -473,6 +495,7 @@ mod tests {
         assert_eq!(workspace.verify(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mutants_exit_code_is_not_a_failure() {
         let mut workspace = Workspace::new();
@@ -481,6 +504,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_mutation_report_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -494,6 +518,7 @@ mod tests {
         assert!(!workspace.runner.subcommands().contains(&"deny".to_string()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_mutation_baseline_scenario_is_an_error() {
         let mut workspace = Workspace::new();
@@ -510,6 +535,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_every_other_gate_runs_in_order() {
         let mut workspace = Workspace::new();
@@ -521,6 +547,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_the_coverage_gaps_are_still_reported() {
         let mut workspace = Workspace::new();
@@ -533,6 +560,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_deny_failure_is_reported() {
         let mut workspace = Workspace::new();
@@ -541,6 +569,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_layer_gap_is_reported_with_its_detail_without_stopping() {
         let mut workspace = Workspace::new();
@@ -559,6 +588,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_layer_gap_listed_in_its_ledger_is_compliant() {
         let mut workspace = Workspace::new();
@@ -570,6 +600,7 @@ mod tests {
         assert_eq!(workspace.verify(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stale_layers_ledger_line_is_reported() {
         let mut workspace = Workspace::new();
@@ -583,6 +614,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_errors_of_the_layers_are_reported() {
         let mut workspace = Workspace::new();
@@ -593,6 +625,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_layers_gate_runs_first_and_does_not_stop_the_others() {
         let mut workspace = Workspace::new();
@@ -607,6 +640,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_layers_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -614,6 +648,7 @@ mod tests {
         assert_ledger_error_without_stop(&mut workspace, &["layers: quality/app-layers.txt: "]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_layers_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -624,6 +659,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_layers_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -634,6 +670,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_source_folder_is_an_error() {
         let mut workspace = Workspace::new();
@@ -644,6 +681,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_the_layer_gaps_are_still_reported() {
         let mut workspace = Workspace::new();
@@ -652,5 +690,42 @@ mod tests {
             workspace.verify_without_mutants(),
             ["layers: gap missing from the ledger: time -> scan (layers 0 -> 1, cited by time.rs)"]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_test_without_its_tag_is_reported_without_stopping() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        let expected = ["tags: xtask/src/a.rs: b: no tag"];
+        assert_eq!(workspace.verify(), expected);
+        assert_eq!(workspace.runner.subcommands(), ALL);
+        assert_eq!(workspace.verify_without_mutants(), expected);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_tags_gate_runs_after_the_layers_and_does_not_stop_the_others() {
+        let mut workspace = Workspace::new();
+        workspace.write("quality/app-layers.txt", "time | 0\n");
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        workspace.runner.set_output("fmt", false, "");
+        assert_eq!(
+            workspace.verify(),
+            [
+                "layers: module \"scan\" is missing from the layers file",
+                "tags: xtask/src/a.rs: b: no tag",
+                "cargo fmt failed"
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_source_that_cannot_be_read_for_its_tags_is_an_error() {
+        let mut workspace = Workspace::new();
+        fs::create_dir_all(workspace.root().join("xtask/src")).unwrap();
+        fs::write(workspace.root().join("xtask/src/a.rs"), [0xff]).unwrap();
+        assert_ledger_error_without_stop(&mut workspace, &["tags: xtask/src unreadable ("]);
     }
 }

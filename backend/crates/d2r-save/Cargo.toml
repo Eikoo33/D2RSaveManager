@@ -16,4 +16,6 @@ serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
 
 [dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }

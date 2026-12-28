@@ -487,6 +487,7 @@ fn type_name(instance: &Value) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     /// Violations of `instance` against `schema`, placed at `/components/schemas/S`.
@@ -501,6 +502,7 @@ mod tests {
         validate(&root, "/components/schemas/S", &instance).unwrap_err()
     }
 
+    #[tag(unit)]
     #[test]
     fn type_accepts_a_value_of_one_of_its_types() {
         assert_eq!(violations(json!({ "type": "string" }), json!("a")), [""; 0]);
@@ -522,6 +524,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn type_rejects_a_value_of_another_type_and_names_both() {
         let schema = json!({ "type": "string" });
@@ -556,6 +559,7 @@ mod tests {
     }
 
     /// Like JSON Schema, but stricter than it: `1.0` is a number, not an integer.
+    #[tag(unit)]
     #[test]
     fn an_integer_has_no_fractional_part_in_its_text() {
         assert_eq!(
@@ -564,6 +568,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn enum_and_const_compare_the_whole_value() {
         let schema = json!({ "enum": ["en", "fr", null] });
@@ -580,6 +585,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn properties_validate_the_present_members_at_their_path() {
         let schema =
@@ -595,6 +601,7 @@ mod tests {
         assert_eq!(violations(schema, json!("not an object")), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn required_members_must_be_present() {
         let schema = json!({ "required": ["code", "message"] });
@@ -609,6 +616,7 @@ mod tests {
         assert_eq!(violations(schema, json!([])), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn additional_properties_validate_the_members_not_in_properties() {
         let schema = json!({ "properties": { "a": {} }, "additionalProperties": false });
@@ -627,6 +635,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn true_schema_accepts_everything_and_false_schema_nothing() {
         assert_eq!(violations(json!(true), json!({ "any": 1 })), [""; 0]);
@@ -636,6 +645,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn ref_validates_against_the_target_schema() {
         let root = json!({ "components": { "schemas": {
@@ -664,6 +674,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_schema_that_is_neither_an_object_nor_a_boolean_is_a_defect() {
         assert_eq!(
@@ -673,6 +684,7 @@ mod tests {
     }
 
     /// A misspelt keyword would silently weaken the contract: it is a defect of the schema.
+    #[tag(unit)]
     #[test]
     fn an_unknown_keyword_is_a_defect() {
         assert_eq!(
@@ -681,6 +693,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_defect_in_a_nested_schema_names_its_location_and_all_defects_are_kept() {
         assert_eq!(
@@ -696,6 +709,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_keyword_with_a_value_of_the_wrong_type_is_a_defect() {
         let cases = [
@@ -727,6 +741,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn violations_name_the_path_of_nested_values() {
         let schema = json!({ "properties": { "items": { "items": { "properties": { "id": { "type": "integer" } } } } } });
@@ -736,6 +751,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn min_items_bounds_the_length_of_an_array() {
         let schema = json!({ "minItems": 1 });
@@ -747,6 +763,7 @@ mod tests {
         assert_eq!(violations(schema, json!("")), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn minimum_and_maximum_bound_a_number_inclusively() {
         let schema = json!({ "minimum": 400, "maximum": 599 });
@@ -767,6 +784,7 @@ mod tests {
         assert_eq!(violations(schema, json!("1000")), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn min_length_and_max_length_count_characters() {
         let schema = json!({ "minLength": 1, "maxLength": 2 });
@@ -784,6 +802,7 @@ mod tests {
     }
 
     /// Like ECMA-262 in JSON Schema, the pattern is searched anywhere in the string.
+    #[tag(unit)]
     #[test]
     fn pattern_is_searched_in_a_string() {
         let schema = json!({ "pattern": "[0-9]+" });
@@ -798,12 +817,14 @@ mod tests {
         assert_eq!(violations(windows, json!("a\u{1}b")).len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn annotations_do_not_constrain() {
         let schema = json!({ "description": "anything", "default": 0 });
         assert_eq!(violations(schema, json!("x")), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bound_with_a_value_of_the_wrong_type_is_a_defect() {
         let cases = [
@@ -851,6 +872,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn int32_and_int64_formats_bound_an_integer() {
         let int32 = json!({ "format": "int32" });
@@ -879,6 +901,7 @@ mod tests {
         assert_eq!(violations(int64, json!(true)), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn date_time_format_is_an_rfc_3339_date_and_time() {
         let schema = json!({ "format": "date-time" });
@@ -922,6 +945,7 @@ mod tests {
         assert_eq!(violations(schema, json!(0)), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn days_in_a_month_follow_the_gregorian_calendar() {
         let days = |year, month| days_in_month(year, month);
@@ -936,6 +960,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_format_is_a_defect() {
         let cases = [
@@ -953,6 +978,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn all_of_requires_every_schema() {
         let schema = json!({ "allOf": [{ "type": "object" }, { "properties": { "code": { "const": "NOT_FOUND" } } }] });
@@ -966,6 +992,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn any_of_requires_at_least_one_schema() {
         let schema = json!({ "anyOf": [{ "enum": ["equipped"] }, { "pattern": "^stash-tab-[1-9][0-9]*$" }] });
@@ -977,6 +1004,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn one_of_requires_exactly_one_schema() {
         let schema = json!({ "oneOf": [{ "type": "object" }, { "type": "null" }, { "type": "object", "required": ["a"] }] });
@@ -993,6 +1021,7 @@ mod tests {
     }
 
     /// A defect in a schema that does not match would otherwise go unnoticed.
+    #[tag(unit)]
     #[test]
     fn defects_of_the_alternatives_are_kept() {
         assert_eq!(
@@ -1005,6 +1034,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_combination_that_is_not_an_array_is_a_defect() {
         for keyword in ["allOf", "anyOf", "oneOf"] {

@@ -859,6 +859,7 @@ pub(crate) mod tests {
         Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
         Source, StatValues as CoreValues,
     };
+    use d2r_test_tag::tag;
 
     use d2r_core::statistics::defense::Defense as CoreDefense;
 
@@ -891,6 +892,7 @@ pub(crate) mod tests {
         skill: &|skill_id| format!("Skill {skill_id}"),
     };
 
+    #[tag(unit)]
     #[test]
     fn a_breakdown_names_its_items_and_its_sets_and_leaves_out_the_maximum_resistances() {
         let part = |source, value| Contribution { source, value };
@@ -1107,6 +1109,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn character_statistics_are_written_with_the_names_of_the_api() {
         let statistics = CharacterStatistics {
@@ -1149,6 +1152,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_of_a_held_weapon_are_written_with_the_names_of_the_api() {
         let damage = |max| {
@@ -1201,6 +1205,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn damages_are_written_with_the_names_of_the_api() {
         let part = |source, min, max| DamagePart { source, min, max };
@@ -1287,6 +1292,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_advanced_line_is_written_with_the_names_of_the_api_and_its_sources_named() {
         let part = |source, value| Contribution { source, value };
@@ -1314,6 +1320,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn mercenary_statistics_are_written_with_their_level_and_null_attributes() {
         let values = |strength| CoreValues {
@@ -1414,6 +1421,7 @@ pub(crate) mod tests {
         assert!(json.ends_with(&end), "{json}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_is_written_with_its_name_and_its_level() {
         let penetrate = Contribution {
@@ -1429,6 +1437,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_passive_bonus_of_an_aura_is_written_like_a_skill_with_the_points_invested() {
         let resist_fire = Contribution {
@@ -1445,6 +1454,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_aura_is_written_like_a_skill_with_its_origin() {
         let aura = |origin| Source::Aura {
@@ -1489,6 +1499,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_values_with_the_skills_are_written_with_the_names_of_the_api_and_null_when_unchanged() {
         let value = |value| CoreValue {

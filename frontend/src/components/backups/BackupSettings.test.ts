@@ -78,7 +78,7 @@ async function gitLine(gitRepo: Partial<GitRepo>) {
 }
 
 describe('Settings window of the backups', () => {
-  it('shows its title, the introduction and the settings received, in English', async () => {
+  it('shows its title, the introduction and the settings received, in English', { tags: ['component'] }, async () => {
     const w = await view()
     expect(w.get('h2.window-title').text()).toBe('Settings')
     await introLine(w).trigger('click')
@@ -102,7 +102,9 @@ describe('Settings window of the backups', () => {
     expect(saveButton(w).attributes('form')).toBe(w.get('form').attributes('id'))
   })
 
-  it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', async () => {
+  it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', {
+    tags: ['component'],
+  }, async () => {
     const off = await view({ enabled: false })
     expect(off.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual(['', ''])
     // the reason, first line of each block
@@ -115,7 +117,7 @@ describe('Settings window of the backups', () => {
     expect(off.text()).not.toContain('Automatic backups are off.')
   })
 
-  it('gives the reason of the disabled blocks in French', async () => {
+  it('gives the reason of the disabled blocks in French', { tags: ['component'] }, async () => {
     store.status = { language: 'fr' } as Status
     const w = await view({ enabled: false })
     expect(w.findAll('fieldset .block-off').map((e) => e.text())).toEqual([
@@ -124,21 +126,25 @@ describe('Settings window of the backups', () => {
     ])
   })
 
-  it('dims the controls of a disabled block only: its texts stay readable', () => {
+  it('dims the controls of a disabled block only: its texts stay readable', { tags: ['integration'] }, () => {
     const dimmed = [...source.matchAll(/\n([^\n{}]+) \{[^}]*opacity:/g)].map(([, selector]) => selector)
     expect(dimmed).toEqual([':is(input, select):disabled'])
   })
 
-  it('shows the example of the folder of the day without its parent when no folder is typed', async () => {
+  it('shows the example of the folder of the day without its parent when no folder is typed', {
+    tags: ['component'],
+  }, async () => {
     expect((await view({ dir: '' })).get('.form-field code').text()).toBe('…/20261208-ROTW')
   })
 
-  it('shows no git repository until the state is read', async () => {
+  it('shows no git repository until the state is read', { tags: ['component'] }, async () => {
     const w = mount(BackupSettings)
     expect(w.get('.git-repo').text()).toBe('')
   })
 
-  it('shows the example of the folder of the day with the separator of the typed path', async () => {
+  it('shows the example of the folder of the day with the separator of the typed path', {
+    tags: ['component'],
+  }, async () => {
     const w = await view({ dir: 'D:\\D2R Backups\\' })
     const code = () => w.get('.form-field code').text()
     expect(code()).toBe('D:\\D2R Backups\\20261208-ROTW')
@@ -153,19 +159,21 @@ describe('Settings window of the backups', () => {
     [{ gameKind: 'rotw', hardcore: true }, '20261208-ROTW-HC'],
     [{ gameKind: 'expansion', hardcore: false }, '20261208-EXPANSION'],
     [{ gameKind: 'expansion', hardcore: true }, '20261208-EXPANSION-HC'],
-  ] as const)('the example shows the folder of the game mode shown (%o): %s', async (gameMode, folder) => {
+  ] as const)('the example shows the folder of the game mode shown (%o): %s', {
+    tags: ['component'],
+  }, async (gameMode, folder) => {
     store.status = { language: 'en', gameMode } as Status
     expect((await view()).get('.form-field code').text()).toBe(`/backups/${folder}`)
   })
 
-  it('the example follows a change of the game mode shown', async () => {
+  it('the example follows a change of the game mode shown', { tags: ['component'] }, async () => {
     const w = await view()
     store.status = { language: 'en', gameMode: { gameKind: 'expansion', hardcore: true } } as Status
     await flushPromises()
     expect(w.get('.form-field code').text()).toBe('/backups/20261208-EXPANSION-HC')
   })
 
-  it('shows the daily backup off with its lists disabled on 22:00', async () => {
+  it('shows the daily backup off with its lists disabled on 22:00', { tags: ['component'] }, async () => {
     const w = await view({ dailyTime: '' })
     expect(values(w).slice(5, 6)).toEqual([false])
     expect(values(w).slice(6, 8)).toEqual(['22', '00'])
@@ -173,7 +181,7 @@ describe('Settings window of the backups', () => {
     expect(w.findAll('.time select').map((s) => s.attributes('aria-label'))).toEqual(['Hour', 'Minute'])
   })
 
-  it('pads a daily time read without a zero (7:05) and sends it after a change', async () => {
+  it('pads a daily time read without a zero (7:05) and sends it after a change', { tags: ['component'] }, async () => {
     const w = await view({ dailyTime: '7:05' })
     expect(values(w).slice(6, 8)).toEqual(['07', '05'])
     const save = vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), dailyTime: '08:45' })
@@ -185,7 +193,7 @@ describe('Settings window of the backups', () => {
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ dailyTime: '08:45' }))
   })
 
-  it('is translated into French', async () => {
+  it('is translated into French', { tags: ['component'] }, async () => {
     store.status = { language: 'fr' } as Status
     const w = await view({
       git: true,
@@ -209,7 +217,7 @@ describe('Settings window of the backups', () => {
     expect(w.text()).toContain('Faire un backup des sauvegardes automatiquement')
   })
 
-  it('keeps its default values until the settings are read', async () => {
+  it('keeps its default values until the settings are read', { tags: ['component'] }, async () => {
     const w = mount(BackupSettings)
     expect(values(w)).toEqual([false, '', '10', true, '30', true, '22', '00', false, '', ''])
     // configuration read afterwards (backend reached again): the form is filled
@@ -218,14 +226,16 @@ describe('Settings window of the backups', () => {
     expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
   })
 
-  it('fills the form from the kept configuration, not from the state that the tab has read', () => {
+  it('fills the form from the kept configuration, not from the state that the tab has read', {
+    tags: ['component'],
+  }, () => {
     config.backup = { ...overview({}), dir: '/kept' }
     keepOverview({ ...overview({}), dir: '/read/again' })
     expect(values(mount(BackupSettings))[1]).toBe('/kept')
   })
 })
 
-describe('introduction', () => {
+describe('introduction', { tags: ['component'] }, () => {
   it('is folded behind one line at the top of the window, which unfolds it', async () => {
     const w = await view()
     expect(introLine(w).text()).toBe('How the backups work')
@@ -250,7 +260,7 @@ describe('introduction', () => {
   })
 })
 
-describe('kept backups', () => {
+describe('kept backups', { tags: ['component'] }, () => {
   const kept = (w: W) => w.get<HTMLInputElement>('.kept input')
   /** types the number of kept backups, then submits the form */
   async function submitKept(w: W, n: string) {
@@ -381,7 +391,7 @@ describe('kept backups', () => {
   })
 })
 
-describe('line of the git repository', () => {
+describe('line of the git repository', { tags: ['component'] }, () => {
   it('git not found: message in red (error)', async () => {
     const { text, classes } = await gitLine({ gitFound: false })
     expect(text).toBe('git command not found on the machine running the application.')
@@ -413,7 +423,7 @@ describe('line of the git repository', () => {
   })
 })
 
-describe('git box', () => {
+describe('git box', { tags: ['component'] }, () => {
   const gitBox = (w: W) => w.get<HTMLInputElement>('fieldset:nth-of-type(2) input[type="checkbox"]')
 
   it('is disabled without a repository while git is not checked', async () => {
@@ -432,7 +442,7 @@ describe('git box', () => {
   })
 })
 
-describe('commit message', () => {
+describe('commit message', { tags: ['component'] }, () => {
   it('takes the default message served by the API (placeholder, button and example)', async () => {
     const english = 'D2R backup of {date} at {time} ({trigger})'
     const w = await view({ git: true, gitMessage: 'my message', defaultGitMessage: english })
@@ -508,7 +518,7 @@ describe('commit message', () => {
   })
 })
 
-describe('SSH key of the push', () => {
+describe('SSH key of the push', { tags: ['component'] }, () => {
   it('shows the value received, with its label, its example and its help', async () => {
     const w = await view({ git: true, gitSshKey: 'C:\\keys\\id_ed25519' })
     const field = w.get('.ssh-key')
@@ -540,7 +550,7 @@ describe('SSH key of the push', () => {
   })
 })
 
-describe('saving of the settings', () => {
+describe('saving of the settings', { tags: ['component'] }, () => {
   it('sends the form, takes the values of the server and announces it', async () => {
     let resolve!: (o: BackupOverview) => void
     const save = vi.spyOn(api, 'saveBackup').mockReturnValue(new Promise((r) => (resolve = r)))
@@ -603,7 +613,7 @@ describe('saving of the settings', () => {
   })
 })
 
-describe('mark of the changes not saved', () => {
+describe('mark of the changes not saved', { tags: ['component'] }, () => {
   it('is absent, with Save disabled, until a setting changes, and again once the change is undone', async () => {
     const w = await view()
     expect(mark(w).exists()).toBe(false)
@@ -644,7 +654,7 @@ describe('mark of the changes not saved', () => {
   })
 })
 
-describe('settings changed elsewhere', () => {
+describe('settings changed elsewhere', { tags: ['component'] }, () => {
   it('a form without change follows the whole configuration read again', async () => {
     const w = await view()
     config.backup = { ...overview({}), dir: '/others', keptCopies: 4 }

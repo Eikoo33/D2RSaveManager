@@ -609,6 +609,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -641,6 +642,7 @@ mod tests {
     /// Answer of the fake git.
     type Answer = Result<GitOutput, GitCallError>;
 
+    #[tag(unit)]
     #[test]
     fn every_git_call_error_has_an_english_text_for_the_logs() {
         let texts = [
@@ -870,6 +872,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_commit_waits_for_the_end_of_a_write_of_the_saves() {
         // a write (a move of items) holds the shared lock between its two replacements of
@@ -904,6 +907,7 @@ mod tests {
         assert!(staged(&git));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_saves_are_staged_and_committed_under_the_lock_and_pushed_without_it() {
         // `git add` and `git commit -- .` read the files of the saves; the detection of the
@@ -944,6 +948,7 @@ mod tests {
         assert!(!writes.is_held());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_is_not_asked_to_git() {
         let git = FakeGit::flow(vec![]);
@@ -954,6 +959,7 @@ mod tests {
         assert_eq!(git.calls(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_git_is_reported_in_the_language_of_the_interface() {
         let git = FakeGit::missing();
@@ -976,6 +982,7 @@ mod tests {
         assert!(!sync(&silent).detect(&dir()).git_found);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_outside_a_repository_is_not_an_error() {
         let git = FakeGit::flow(vec![(
@@ -1011,6 +1018,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn other_errors_of_the_detection_are_reported() {
         let git = FakeGit::flow(vec![(
@@ -1037,6 +1045,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_branch_and_its_upstream_are_detected() {
         let detected = sync(&FakeGit::flow(vec![])).detect(&dir());
@@ -1053,6 +1062,7 @@ mod tests {
         assert!(detected.has_repo());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_detached_head_without_upstream() {
         let git = FakeGit::flow(vec![
@@ -1068,6 +1078,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn git_disappearing_during_the_detection() {
         let gone = FakeGit::flow(vec![("symbolic-ref *", not_started("gone"))]);
@@ -1085,6 +1096,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detection_is_kept_thirty_seconds_per_folder() {
         let git = FakeGit::flow(vec![]);
@@ -1123,6 +1135,7 @@ mod tests {
         assert_eq!(git.calls().len(), after_commit + per_detection);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_changes_are_committed_and_pushed() {
         let git = FakeGit::flow(vec![]);
@@ -1152,6 +1165,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_safety_copies_and_the_temporary_files_are_neither_added_nor_committed() {
         let git = FakeGit::flow(vec![("diff --cached --quiet *", out(1, ""))]);
@@ -1177,6 +1191,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_named_backup_is_added_and_committed_like_any_other() {
         // its save two levels down, none at its top
@@ -1194,6 +1209,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_identity_in_the_repository_a_fallback_one_is_given() {
         for email in [out(0, " \n"), out(1, "")] {
@@ -1217,6 +1233,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_to_commit_nor_to_push() {
         let git = FakeGit::flow(vec![
@@ -1234,6 +1251,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_commit_already_on_the_upstream_is_not_pushed() {
         let git = FakeGit::flow(vec![("rev-list --count @{u}..HEAD", out(0, " 0 "))]);
@@ -1244,6 +1262,7 @@ mod tests {
         assert!(!git.commands().contains(&"push --quiet".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn without_upstream_the_commit_is_not_pushed() {
         let no_upstream = (
@@ -1283,6 +1302,7 @@ mod tests {
         }));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_commits_left_by_a_failed_push_are_pushed() {
         let git = FakeGit::flow(vec![(
@@ -1304,6 +1324,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_commit_without_hash_is_still_pushed() {
         let git = FakeGit::flow(vec![("rev-parse --short HEAD", out(128, "abc1234"))]);
@@ -1313,6 +1334,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_stops_at_the_failing_command_and_is_logged() {
         let failed = |answers: Vec<(&str, Answer)>| {
@@ -1383,6 +1405,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_git_command_that_ends_is_logged_with_its_arguments_and_its_code() {
         let git = FakeGit::flow(vec![]);
@@ -1409,6 +1432,7 @@ mod tests {
         assert_eq!(logs, expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_git_command_that_does_not_start_or_does_not_answer_is_logged_with_its_cause() {
         let logged = |answers: Vec<(&str, Answer)>, message: &str| {
@@ -1441,6 +1465,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_credentials_of_a_url_are_never_logged() {
         let git = FakeGit::flow(vec![(
@@ -1470,6 +1495,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_output_of_several_lines_is_logged_with_its_line_feeds_without_blank_end() {
         let git = FakeGit::flow(vec![(
@@ -1492,6 +1518,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_user_name_and_the_token_of_the_http_urls_are_removed() {
         let cases = [
@@ -1526,6 +1553,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn git_disappearing_or_silent_during_the_commit_is_an_error_without_commit() {
         let gone = FakeGit::flow(vec![("add *", not_started("gone"))]);
@@ -1564,6 +1592,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_key_nor_ssh_command_of_the_user_the_push_asks_no_question() {
         let git = FakeGit::flow(vec![("config --get core.sshCommand", out(1, ""))]);
@@ -1578,6 +1607,7 @@ mod tests {
         assert!(others.iter().all(|call| call.ssh_command.is_none()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ssh_command_configured_by_the_user_is_kept() {
         let git = FakeGit::flow(vec![(
@@ -1597,6 +1627,7 @@ mod tests {
         assert!(calls.iter().all(|call| call.ssh_command.is_none()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ssh_command_of_the_environment_is_kept() {
         let git = FakeGit::flow(vec![("config --get core.sshCommand", out(1, ""))]);
@@ -1620,6 +1651,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ssh_key_is_given_to_every_call() {
         let git = FakeGit::flow(vec![]);
@@ -1643,6 +1675,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_ssh_key_is_an_error_without_running_git() {
         let git = FakeGit::flow(vec![]);
@@ -1666,6 +1699,7 @@ mod tests {
         assert_eq!(git.calls(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_commit_message_is_dated_with_the_local_time() {
         let git = FakeGit::flow(vec![]);
@@ -1688,6 +1722,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_message_replaces_the_date_the_time_and_the_trigger() {
         // 2026-12-07 22:05:09, read at UTC
@@ -1718,6 +1753,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_labels_of_the_triggers_follow_the_language_of_the_interface() {
         let triggers = [Startup, GameStart, Game, GameStop, Daily, Manual];
@@ -1745,6 +1781,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_paths_of_the_ssh_command_use_slashes_between_apostrophes() {
         assert_eq!(
@@ -1763,6 +1800,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_names_of_the_outcomes_are_in_screaming_snake_case() {
         let names = [
@@ -1775,6 +1813,7 @@ mod tests {
         assert_eq!(names, ["NOTHING", "COMMITTED", "PUSHED", "ERROR"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_outcome_is_written_in_json_as_its_name_and_read_back() {
         for status in [

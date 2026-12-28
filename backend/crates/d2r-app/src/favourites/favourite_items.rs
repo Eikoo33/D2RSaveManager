@@ -211,6 +211,7 @@ fn stored(id: String, record: &ItemRecord) -> StoredFavourite {
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
     use std::collections::HashMap;
     use std::path::PathBuf;
 
@@ -392,6 +393,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_entry_is_seen_with_the_listed_items_that_hold_its_identifier() {
         let [axe_a, axe_b_lydia, _, axe_b_eikar, axe_c_1, axe_c_2, _] = listed();
@@ -445,6 +447,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_in_several_lists_is_seen_with_its_copies_in_each_of_them() {
         let [_, axe_b_lydia, _, axe_b_eikar, ..] = listed();
@@ -476,6 +479,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_entry_of_an_item_is_taken_from_its_description_in_the_snapshot() {
         let mut snapshot = snapshot();
@@ -527,6 +531,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_duplicated_identifier_is_kept_by_that_identifier() {
         let snapshot = snapshot();
@@ -553,6 +558,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compact_a_hidden_or_an_unknown_item_is_refused() {
         let snapshot = snapshot();
@@ -584,6 +590,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_lists_whose_entries_a_scan_changes_are_refreshed() {
         let unchanged = FavouriteList {
@@ -673,6 +680,7 @@ mod tests {
         names.iter().map(|name| (*name).to_owned()).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_puts_the_first_copy_of_each_entry_in_the_buffer_and_reports_each_outcome() {
         let asked = RefCell::new(Vec::new());
@@ -710,6 +718,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_list_is_put_in_the_buffer_without_any_item() {
         let asked = RefCell::new(None);
@@ -726,6 +735,7 @@ mod tests {
         Err(BufferError::Unwritable("disk full".to_owned()))
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_list_is_not_put_in_the_buffer() {
         assert_eq!(
@@ -736,6 +746,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_buffer_that_cannot_be_written_is_an_error() {
         assert_eq!(

@@ -34,6 +34,7 @@ mod tests {
     use axum::http::Request;
     use d2r_app::testing::clock::FakeClock;
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tower::ServiceExt;
     use tracing::Level;
 
@@ -65,6 +66,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_request_is_logged_at_debug_with_its_query_status_and_duration() {
         let (status, logged) = logged(ticking(12), "GET", "/api/items?q=shako");
@@ -75,6 +77,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_request_is_logged_with_the_status_of_its_refusal() {
         let requests = [

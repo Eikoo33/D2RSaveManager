@@ -17,8 +17,11 @@ pub struct MoveResult {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::MoveResult;
 
+    #[tag(unit)]
     #[test]
     fn a_moved_character_is_written_with_the_names_of_the_api() {
         let moved = MoveResult {

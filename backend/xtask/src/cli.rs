@@ -8,6 +8,7 @@ use clap::{Parser, Subcommand};
 use crate::compare::{self, Exhaustive, Mode, Server};
 use crate::measure;
 use crate::shards::{self, Shard};
+use crate::tags;
 use crate::verify::{Runner, Scope, verify};
 
 /// Arguments of `cargo xtask`.
@@ -44,6 +45,8 @@ enum Command {
         #[arg(value_name = "outcomes.json", required = true)]
         reports: Vec<String>,
     },
+    /// Number of tests of each type
+    TestTypes,
     /// Start-up time, scan duration and peak memory of a server command
     Measure(measure::Arguments),
     /// Responses of a reference and a candidate server compared on the same API requests
@@ -116,6 +119,10 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             }
             (gaps, GATES_OK.to_string())
         }
+        Command::TestTypes => match tags::check(root) {
+            Ok(counts) => (Vec::new(), tags::table(&counts)),
+            Err(gaps) => (gaps, String::new()),
+        },
         Command::Measure(arguments) => return measure::run(&arguments, output),
         Command::Compare {
             reference,
@@ -174,6 +181,8 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
     use crate::fakes::{ClosedPort, Workspace, mutation_report};
 
@@ -185,6 +194,7 @@ mod tests {
         (code, String::from_utf8(text).unwrap())
     }
 
+    #[tag(unit)]
     #[test]
     fn verify_without_gaps_prints_gates_ok() {
         let mut workspace = Workspace::new();
@@ -195,6 +205,7 @@ mod tests {
         assert_eq!(workspace.runner.calls.len(), 6);
     }
 
+    #[tag(unit)]
     #[test]
     fn verify_prints_each_gap_then_their_count() {
         let mut workspace = Workspace::new();
@@ -217,6 +228,7 @@ Commands:
   verify         Every quality gate
   mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
   mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
+  test-types     Number of tests of each type
   measure        Start-up time, scan duration and peak memory of a server command
   compare        Responses of a reference and a candidate server compared on the same API requests
 
@@ -224,6 +236,7 @@ Options:
   -h, --help  Print help
 ";
 
+    #[tag(unit)]
     #[test]
     fn without_arguments_the_help_is_printed_as_an_incorrect_usage() {
         let mut workspace = Workspace::new();
@@ -231,6 +244,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_help_flag_prints_the_help_and_succeeds() {
         let mut workspace = Workspace::new();
@@ -241,6 +255,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_help_of_a_subcommand_describes_its_options() {
         let mut workspace = Workspace::new();
@@ -258,6 +273,7 @@ Options:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_or_missing_argument_prints_the_error_and_the_usage() {
         for (args, usage) in [
@@ -295,6 +311,7 @@ Options:
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_shard_value_prints_the_error() {
         let mut workspace = Workspace::new();
@@ -310,6 +327,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_shard_is_explained() {
         let mut workspace = Workspace::new();
@@ -325,6 +343,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn verify_without_mutants_skips_the_mutations() {
         let mut workspace = Workspace::new();
@@ -341,6 +360,7 @@ Options:
         assert_eq!(workspace.runner.calls.len(), 5);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_without_gaps_prints_shard_ok() {
         let mut workspace = Workspace::new();
@@ -356,6 +376,7 @@ Options:
         assert!(workspace.runner.calls[0].contains(" --shard 2/4 "));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shard_without_report_prints_the_error_and_fails() {
         let mut workspace = Workspace::new();
@@ -367,6 +388,7 @@ Options:
         assert_eq!(lines[1], "1 gap(s)");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compliant_check_prints_gates_ok_without_running_anything() {
         let mut workspace = Workspace::new();
@@ -395,6 +417,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_check_reads_every_report_given() {
         let mut workspace = Workspace::new();
@@ -415,6 +438,7 @@ Options:
         assert!(text.ends_with("\n1 gap(s)\n"), "text: {text}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_check_prints_the_ledger_gaps_and_fails() {
         let mut workspace = Workspace::new();
@@ -434,6 +458,49 @@ Options:
         );
     }
 
+    #[tag(unit)]
+    #[test]
+    fn test_types_prints_the_number_of_tests_of_each_type() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[tag(golden)]\n#[test]\nfn b() {}\n");
+        assert_eq!(
+            invoke(&mut workspace, &["test-types"]),
+            (
+                0,
+                "type        | tests\n\
+                 unit        |     0\n\
+                 integration |     0\n\
+                 golden      |     1\n\
+                 measure     |     0\n"
+                    .to_string()
+            )
+        );
+        assert!(workspace.runner.calls.is_empty());
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn test_types_names_the_tests_it_cannot_count_and_fails() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        assert_eq!(
+            invoke(&mut workspace, &["test-types"]),
+            (1, "tags: xtask/src/a.rs: b: no tag\n1 gap(s)\n".to_string())
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn test_types_without_sources_is_an_error() {
+        let mut workspace = Workspace::new();
+        std::fs::remove_dir_all(workspace.root().join("crates")).unwrap();
+        let (code, text) = invoke(&mut workspace, &["test-types"]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("tags: crates unreadable ("), "{text}");
+        assert!(text.ends_with(")\n1 gap(s)\n"), "{text}");
+    }
+
+    #[tag(unit)]
     #[test]
     fn measure_reports_a_server_that_cannot_be_launched() {
         let port = ClosedPort::new();
@@ -457,6 +524,7 @@ Options:
         assert!(workspace.runner.calls.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn measure_refuses_port_8080_an_invalid_variable_or_a_missing_command() {
         for (args, error) in [
@@ -496,6 +564,7 @@ Options:
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_help_of_measure_describes_its_options() {
         let mut workspace = Workspace::new();

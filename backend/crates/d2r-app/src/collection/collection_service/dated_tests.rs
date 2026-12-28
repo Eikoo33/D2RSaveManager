@@ -8,6 +8,7 @@ use std::sync::Mutex;
 
 use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::Location;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use d2r_core::collection_catalogue::Catalogue;
@@ -129,6 +130,7 @@ fn info(text: &str) -> Vec<(Level, String)> {
     vec![(Level::INFO, text.to_owned())]
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_starts_now_with_every_item_and_rune_of_the_mode_in_its_snapshot() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default());
@@ -156,6 +158,7 @@ fn start_refused(reason: &str) -> Vec<(Level, String)> {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn no_dated_collection_starts_while_the_dated_collections_are_turned_off() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default());
@@ -171,6 +174,7 @@ fn no_dated_collection_starts_while_the_dated_collections_are_turned_off() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn no_dated_collection_starts_while_one_is_in_progress_readable_or_not() {
     for dated in [
@@ -186,6 +190,7 @@ fn no_dated_collection_starts_while_one_is_in_progress_readable_or_not() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn no_dated_collection_starts_while_a_complete_one_is_not_a_trophy_yet() {
     let fixture = Fixture::new(
@@ -201,6 +206,7 @@ fn no_dated_collection_starts_while_a_complete_one_is_not_a_trophy_yet() {
     assert_eq!(fixture.dated.load_dated(EXPANSION), kept);
 }
 
+#[tag(unit)]
 #[test]
 fn no_dated_collection_starts_while_a_save_of_the_mode_cannot_be_read() {
     for (snapshot, save) in [
@@ -239,6 +245,7 @@ fn no_dated_collection_starts_while_a_save_of_the_mode_cannot_be_read() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_save_of_an_archive_folder_is_named_with_its_folder() {
     let mut archived = character(unreadable());
@@ -256,6 +263,7 @@ fn an_unreadable_save_of_an_archive_folder_is_named_with_its_folder() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn no_dated_collection_starts_for_a_mode_without_saves() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default());
@@ -272,6 +280,7 @@ fn no_dated_collection_starts_for_a_mode_without_saves() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_that_cannot_be_written_is_not_started() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default().unwritable());
@@ -340,6 +349,7 @@ fn new_finds(count: usize) -> Vec<(Level, String)> {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_records_in_the_dated_collection_only_the_items_not_held_at_its_start() {
     let fixture =
@@ -357,6 +367,7 @@ fn a_scan_records_in_the_dated_collection_only_the_items_not_held_at_its_start()
     assert_eq!(fixture.dated.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_that_sees_nothing_new_writes_nothing() {
     let fixture =
@@ -375,6 +386,7 @@ fn paused_line() -> Vec<(Level, String)> {
     )
 }
 
+#[tag(unit)]
 #[test]
 fn the_first_scan_with_the_setting_off_pauses_the_dated_collection() {
     let fixture =
@@ -413,6 +425,7 @@ fn found_in_the_pause(millis: i64) -> Snapshot {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_first_scan_with_the_setting_on_resumes_with_what_the_saves_hold() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
@@ -440,6 +453,7 @@ fn the_first_scan_with_the_setting_on_resumes_with_what_the_saves_hold() {
     assert_eq!(finds(&fixture.kept(EXPANSION)), []);
 }
 
+#[tag(unit)]
 #[test]
 fn the_runes_held_at_the_resume_are_the_numbers_kept() {
     let mut paused = two_ist();
@@ -459,6 +473,7 @@ fn the_runes_held_at_the_resume_are_the_numbers_kept() {
     assert_eq!(finds(&fixture.kept(EXPANSION)), []);
 }
 
+#[tag(unit)]
 #[test]
 fn the_resume_waits_for_a_scan_that_reads_every_save() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
@@ -505,6 +520,7 @@ fn the_resume_waits_for_a_scan_that_reads_every_save() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_mode_without_a_readable_dated_collection_records_nothing() {
     for dated in [
@@ -518,6 +534,7 @@ fn a_mode_without_a_readable_dated_collection_records_nothing() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_records_in_the_dated_collection_of_a_mode_it_does_not_show() {
     let fixture =
@@ -544,6 +561,7 @@ fn a_scan_records_in_the_dated_collection_of_a_mode_it_does_not_show() {
 /// The minutes of the Chronicle of [`NOW`], the start.
 const START_MINUTES: u32 = 30_000_000;
 
+#[tag(unit)]
 #[test]
 fn the_chronicle_finds_dated_from_the_start_enter_the_dated_collection() {
     let warlock = DatedCollection::start(
@@ -591,6 +609,7 @@ fn the_chronicle_finds_dated_from_the_start_enter_the_dated_collection() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_chronicle_find_that_dates_a_find_of_a_scan_is_logged_as_updated() {
     let mut warlock = DatedCollection::start(
@@ -655,6 +674,7 @@ fn runes_held(millis: i64, codes: &[&str]) -> Snapshot {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_picked_up_is_recorded_and_a_rune_made_in_the_cube_is_logged_and_not() {
     let fixture =
@@ -683,6 +703,7 @@ fn a_rune_picked_up_is_recorded_and_a_rune_made_in_the_cube_is_logged_and_not() 
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_that_missed_a_save_records_no_rune_and_keeps_the_numbers() {
     let fixture =
@@ -696,6 +717,7 @@ fn a_scan_that_missed_a_save_records_no_rune_and_keeps_the_numbers() {
     assert_eq!(fixture.dated.writes(), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_that_cannot_be_written_is_written_again_at_the_next_scan() {
     let fixture = Fixture::new(
@@ -763,6 +785,7 @@ fn kept_as_trophy(finds: usize) -> Vec<(Level, String)> {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_complete_at_100_percent_becomes_a_trophy() {
     let fixture =
@@ -787,6 +810,7 @@ fn a_dated_collection_complete_at_100_percent_becomes_a_trophy() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_complete_dated_collection_not_written_becomes_a_trophy_only_once_written() {
     let fixture = Fixture::new(
@@ -814,6 +838,7 @@ fn a_complete_dated_collection_not_written_becomes_a_trophy_only_once_written() 
     assert_eq!(fixture.dated.trophies(EXPANSION), Ok(vec![trophy]));
 }
 
+#[tag(unit)]
 #[test]
 fn a_complete_dated_collection_kept_by_the_store_becomes_a_trophy_at_the_next_scan() {
     let fixture = Fixture::new(
@@ -877,6 +902,7 @@ fn delete(
     })
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collection_of_a_mode_is_set_aside_then_deleted_alone() {
     let fixture = Fixture::new(
@@ -917,6 +943,7 @@ fn the_dated_collection_of_a_mode_is_set_aside_then_deleted_alone() {
     assert!(fixture.service(true).start_dated(&expansion()).is_ok());
 }
 
+#[tag(unit)]
 #[test]
 fn dated_collections_deleted_in_the_same_second_are_set_aside_under_numbered_names() {
     let fixture =
@@ -950,6 +977,7 @@ fn dated_collections_deleted_in_the_same_second_are_set_aside_under_numbered_nam
     );
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_dated_collection_is_deleted_too() {
     let fixture =
@@ -975,6 +1003,7 @@ fn an_unreadable_dated_collection_is_deleted_too() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_never_written_is_deleted_without_a_file_set_aside() {
     let fixture =
@@ -1003,6 +1032,7 @@ fn deletion_refused(reason: &str) -> Vec<(Level, String)> {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn deleting_a_dated_collection_that_does_not_exist_is_refused() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(WARLOCK, started()));
@@ -1012,6 +1042,7 @@ fn deleting_a_dated_collection_that_does_not_exist_is_refused() {
     assert_eq!(fixture.dated.set_aside_files(), []);
 }
 
+#[tag(unit)]
 #[test]
 fn no_readable_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
     let fixture =
@@ -1031,6 +1062,7 @@ fn no_readable_dated_collection_is_deleted_while_the_dated_collections_are_turne
     assert_eq!(refused, Err(DatedCollectionError::TurnedOff));
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
     let fixture =
@@ -1060,6 +1092,7 @@ fn an_unreadable_dated_collection_is_deleted_while_the_dated_collections_are_tur
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_that_cannot_be_set_aside_is_not_deleted() {
     let fixture = Fixture::new(
@@ -1087,6 +1120,7 @@ fn a_dated_collection_that_cannot_be_set_aside_is_not_deleted() {
     assert_eq!(fixture.kept(EXPANSION), started());
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_that_cannot_be_deleted_stays() {
     let fixture = Fixture::new(
@@ -1138,6 +1172,7 @@ fn with_novelties(dated: FakeDatedCollectionStore) -> Fixture {
     fixture
 }
 
+#[tag(unit)]
 #[test]
 fn the_novelties_are_those_of_the_dated_collection_in_progress_while_the_setting_is_on() {
     // the dated collection holds one, the global one five
@@ -1158,6 +1193,7 @@ fn the_novelties_are_those_of_the_dated_collection_in_progress_while_the_setting
     }
 }
 
+#[tag(unit)]
 #[test]
 fn seeing_the_collection_clears_the_novelties_of_the_global_and_the_dated_collections() {
     let snapshot = StartSnapshot::new([id(1), id(2), id(5), id(6)], counts(&[("r01", 2)]));
@@ -1190,6 +1226,7 @@ fn catalogue() -> &'static Catalogue {
     Catalogue::game(GameKind::Expansion)
 }
 
+#[tag(unit)]
 #[test]
 fn novelties_of_a_dated_collection_that_cannot_be_written_stay() {
     let fixture =
@@ -1239,6 +1276,7 @@ fn trophy(start: i64) -> Trophy {
     )
 }
 
+#[tag(unit)]
 #[test]
 fn the_overview_gives_the_dated_collection_in_progress_and_the_trophies_of_a_mode() {
     let fixture = Fixture::new(
@@ -1274,6 +1312,7 @@ fn the_overview_gives_the_dated_collection_in_progress_and_the_trophies_of_a_mod
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_overview_tells_a_mode_without_a_dated_collection_or_with_unreadable_files() {
     let fixture = Fixture::new(
@@ -1301,6 +1340,7 @@ fn the_overview_tells_a_mode_without_a_dated_collection_or_with_unreadable_files
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_overview_tells_a_dated_collection_paused_or_complete() {
     let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
@@ -1327,6 +1367,7 @@ fn the_overview_tells_a_dated_collection_paused_or_complete() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collections_turned_off_show_nothing() {
     let fixture = Fixture::new(
@@ -1357,6 +1398,7 @@ fn the_dated_collections_turned_off_show_nothing() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collection_is_viewed_like_the_global_one() {
     let fixture =
@@ -1383,6 +1425,7 @@ fn the_dated_collection_is_viewed_like_the_global_one() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_trophy_is_viewed_like_the_global_collection_by_its_start_date() {
     let fixture =
@@ -1413,6 +1456,7 @@ fn a_trophy_is_viewed_like_the_global_collection_by_its_start_date() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_forgotten_is_read_again_from_the_store() {
     let fixture =
@@ -1465,6 +1509,7 @@ fn summary(state: DatedCollectionState, ended_at: Option<i64>) -> DatedCollectio
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_overview_is_listed_for_the_selector_of_the_collection_tab() {
     let in_progress = |paused, ended_at: Option<i64>| DatedState::InProgress {
@@ -1538,6 +1583,7 @@ fn the_overview_is_listed_for_the_selector_of_the_collection_tab() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_deletion_is_listed_with_its_finds_lost_and_where_it_was_set_aside() {
     let deleted = DatedDeleted {
@@ -1553,6 +1599,7 @@ fn a_deletion_is_listed_with_its_finds_lost_and_where_it_was_set_aside() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_start_or_a_deletion_refused_while_a_work_runs_is_logged_with_what_runs() {
     use crate::collection::dated_service::{DatedAction, DatedBlocked, refused_while_running};

@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BufferedItem, DescribedItem, FavouriteList, ItemRecord, Status } from '../../../api'

@@ -235,6 +235,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
 
     use super::{Collection, Find, Origin, Recorded, Recording, Sighting, chronicle_date};
     use crate::collection::rune_counts::RuneCounts;
@@ -266,6 +267,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_date_is_counted_in_minutes_since_1970_utc() {
         assert_eq!(chronicle_date(0), Timestamp::from_millis(0));
@@ -276,6 +278,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_collection_is_started_at_its_date_with_nothing_found() {
         let collection = Collection::start(at(0));
@@ -287,6 +290,7 @@ mod tests {
         assert_eq!(collection.rune_counts(), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_rune_counts_kept_replace_the_previous_ones() {
         let mut collection = Collection::start(at(0));
@@ -297,6 +301,7 @@ mod tests {
         assert_eq!(collection.finds().count(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_seen_for_the_first_time_after_the_start_is_a_novelty() {
         let mut collection = Collection::start(at(0));
@@ -314,6 +319,7 @@ mod tests {
         assert_eq!(collection.novelties(catalogue()), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_find_keeps_its_date_and_source() {
         let mut collection = Collection::start(at(0));
@@ -340,6 +346,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_take_over_records_its_finds_without_novelties() {
         let mut collection = Collection::start(at(0));
@@ -369,6 +376,7 @@ mod tests {
         assert_eq!(collection.novelties(catalogue()), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_restored_collection_is_the_one_that_was_kept() {
         let mut kept = Collection::start(at(0));
@@ -399,6 +407,7 @@ mod tests {
         assert_eq!(restored.rune_counts(), Some(&rune_counts()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_finds_are_listed_by_key() {
         let mut collection = Collection::start(at(0));
@@ -413,6 +422,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_seen_again_keeps_its_first_find() {
         let mut collection = Collection::start(at(0));
@@ -448,6 +458,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_replaces_the_date_of_a_find_seen_by_a_scan_but_not_its_novelty() {
         let mut collection = Collection::start(at(0));
@@ -483,6 +494,7 @@ mod tests {
         assert_eq!(collection.novelties(catalogue()), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_find_is_never_replaced() {
         let mut collection = Collection::start(at(0));
@@ -510,6 +522,7 @@ mod tests {
         assert_eq!(collection, before);
     }
 
+    #[tag(unit)]
     #[test]
     fn clearing_the_novelties_keeps_every_find() {
         let mut collection = Collection::start(at(0));
@@ -533,6 +546,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_finds_of_entries_of_the_catalogue_are_counted_found() {
         let mut collection = Collection::start(at(0));

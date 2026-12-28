@@ -80,6 +80,8 @@ impl Gems {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::Gems;
     use super::Socketed::{InArmor, InShield, InWeapon};
     use crate::game_mode::GameKind;
@@ -95,6 +97,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gem_gives_the_properties_of_the_kind_of_its_item() {
         let gems = Gems::parse(
@@ -122,6 +125,7 @@ mod tests {
         assert_eq!(gems.properties("r98", InWeapon), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn fal_and_ko_give_strength_and_dexterity_in_every_item() {
         let game = Gems::game(GameKind::Warlock);
@@ -133,6 +137,7 @@ mod tests {
         assert_eq!(game.properties("gpy", InArmor), [property("mag%", 0, 24)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_keeps_the_maximum_of_its_row() {
         // Ral in a weapon: 5 to 30 fire damage
@@ -145,6 +150,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_gems() {
         let properties = |kind| Gems::game(kind).properties("gpy", InShield).to_vec();

@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { GameMode } from './api'
 import { rememberOwner, shownOwner } from './shownOwners'

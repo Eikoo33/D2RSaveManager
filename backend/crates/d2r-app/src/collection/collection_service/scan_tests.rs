@@ -7,6 +7,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::Location;
 use d2r_save::chronicle::Chronicle;
 use d2r_save::error::ReadError;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::tests::{
@@ -114,6 +115,7 @@ pub(super) fn new_from_chronicle(minutes: u32, source: u16) -> Find {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_records_each_entry_seen_for_the_first_time_as_a_novelty_dated_by_the_scan() {
     let fixture = Fixture::started(EXPANSION);
@@ -143,6 +145,7 @@ fn a_scan_records_each_entry_seen_for_the_first_time_as_a_novelty_dated_by_the_s
     );
 }
 
+#[tag(unit)]
 #[test]
 fn an_item_found_between_two_scans_is_recorded_and_one_gone_stays_found() {
     let fixture = Fixture::started(EXPANSION);
@@ -158,6 +161,7 @@ fn an_item_found_between_two_scans_is_recorded_and_one_gone_stays_found() {
     assert_eq!(fixture.store.writes(), 2);
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_that_finds_nothing_new_writes_nothing_logs_nothing_and_reads_the_store_once() {
     let fixture = Fixture::started(EXPANSION);
@@ -172,6 +176,7 @@ fn a_scan_that_finds_nothing_new_writes_nothing_logs_nothing_and_reads_the_store
     assert_eq!(fixture.store.loads(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn in_reign_of_the_warlock_the_chronicle_comes_first_then_the_items_of_the_scan() {
     let fixture = Fixture::started(WARLOCK);
@@ -200,6 +205,7 @@ fn in_reign_of_the_warlock_the_chronicle_comes_first_then_the_items_of_the_scan(
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_find_of_a_scan_later_given_by_the_chronicle_takes_its_date_and_source() {
     let fixture = Fixture::started(WARLOCK);
@@ -230,6 +236,7 @@ fn a_find_of_a_scan_later_given_by_the_chronicle_takes_its_date_and_source() {
     assert_eq!(fixture.store.writes(), 2);
 }
 
+#[tag(unit)]
 #[test]
 fn a_chronicle_that_only_updates_finds_is_written_and_logged() {
     let fixture = Fixture::started(WARLOCK);
@@ -268,6 +275,7 @@ fn a_chronicle_that_only_updates_finds_is_written_and_logged() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_chronicle_leaves_the_items_of_the_scan_recorded() {
     let fixture = Fixture::started(WARLOCK);
@@ -294,6 +302,7 @@ fn an_unreadable_chronicle_leaves_the_items_of_the_scan_recorded() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_items_of_the_mode_shown_are_recorded_in_its_collection_only() {
     let hardcore = Collection::start(Timestamp::from_millis(5));
@@ -308,6 +317,7 @@ fn the_items_of_the_mode_shown_are_recorded_in_its_collection_only() {
     assert_eq!(fixture.store.collection(EXPANSION), None);
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_forgotten_is_read_again_from_its_store_the_others_are_not() {
     let fixture = Fixture::started(EXPANSION);
@@ -318,6 +328,7 @@ fn a_collection_forgotten_is_read_again_from_its_store_the_others_are_not() {
     assert_eq!(fixture.store.loads(), 3);
 }
 
+#[tag(unit)]
 #[test]
 fn the_first_scan_that_sees_saves_of_a_mode_starts_its_collection_by_take_over() {
     let fixture = Fixture::new(FakeCollectionStore::default());
@@ -363,6 +374,7 @@ fn the_first_scan_that_sees_saves_of_a_mode_starts_its_collection_by_take_over()
     assert_eq!(fixture.store.loads(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_collection_records_nothing_and_is_read_once() {
     let fixture = Fixture::new(
@@ -380,6 +392,7 @@ fn an_unreadable_collection_records_nothing_and_is_read_once() {
     assert_eq!(fixture.service().mark_seen(EXPANSION), Ok(0));
 }
 
+#[tag(unit)]
 #[test]
 fn finds_that_cannot_be_written_are_kept_and_written_at_the_next_scan() {
     let fixture = Fixture::new(
@@ -418,6 +431,7 @@ fn finds_that_cannot_be_written_are_kept_and_written_at_the_next_scan() {
     assert_eq!(fixture.store.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_write_that_keeps_failing_is_logged_as_an_error_once_per_streak() {
     let fixture = Fixture::new(
@@ -452,6 +466,7 @@ fn a_write_that_keeps_failing_is_logged_as_an_error_once_per_streak() {
     assert_eq!(logged, [new_finds, failed]);
 }
 
+#[tag(unit)]
 #[test]
 fn the_novelties_are_counted_and_cleared_once_seen() {
     let fixture = Fixture::started(EXPANSION);
@@ -497,6 +512,7 @@ fn the_novelties_are_counted_and_cleared_once_seen() {
     assert_eq!(service.novelties(EXPANSION), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_not_started_has_no_novelty_to_clear() {
     let fixture = Fixture::new(FakeCollectionStore::default());
@@ -506,6 +522,7 @@ fn a_collection_not_started_has_no_novelty_to_clear() {
     assert_eq!(fixture.store.loads(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn novelties_that_cannot_be_cleared_on_the_disk_stay_novelties() {
     let fixture = Fixture::started(EXPANSION);
@@ -527,6 +544,7 @@ fn novelties_that_cannot_be_cleared_on_the_disk_stay_novelties() {
     assert_eq!(fixture.store.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_take_over_that_cannot_be_written_is_kept_and_written_at_the_next_scan() {
     let fixture = Fixture::new(FakeCollectionStore::default().unwritable());
@@ -559,6 +577,7 @@ fn a_take_over_that_cannot_be_written_is_kept_and_written_at_the_next_scan() {
     assert_eq!(fixture.store.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_find_the_catalogue_of_the_mode_no_longer_holds_stays_in_the_file_and_is_not_counted() {
     // an original Cold Rupture, recorded before the catalogue of Reign of the Warlock left it out

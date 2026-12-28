@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type Settings } from './api'
 import { config, ensureConfig, reloadConfig, saveBackup, saveSettings, settingsChanged } from './config'

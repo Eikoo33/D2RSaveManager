@@ -2,12 +2,15 @@
 
 use std::path::PathBuf;
 
+use d2r_test_tag::tag;
+
 use crate::inbound::{LogCommands, TrayFacade};
 use crate::logs::recent_logs::LogQuery;
 use crate::testing::log_files::FakeLogFiles;
 
 use super::Fixture;
 
+#[tag(unit)]
 #[test]
 fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
     let mut fixture = Fixture::new();
@@ -25,6 +28,7 @@ fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
     assert!(logs.categories.contains(&"scan"), "{:?}", logs.categories);
 }
 
+#[tag(unit)]
 #[test]
 fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_the_icon() {
     let fixture = Fixture::new();

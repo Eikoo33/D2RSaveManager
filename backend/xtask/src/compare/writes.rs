@@ -127,6 +127,7 @@ fn mules(side: &Side) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use serde_json::{Value, json};
     use tempfile::TempDir;
 
@@ -170,6 +171,7 @@ mod tests {
         (found.count, found.gaps, found.skipped)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_a_character_the_settings_and_a_backup_are_written_then_put_back() {
         let reference = configured(
@@ -217,6 +219,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_writes_a_server_cannot_take_are_skipped_and_said() {
         let reference = configured(
@@ -251,6 +254,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_and_the_backup_are_skipped_when_the_reference_cannot_take_them() {
         let reference = server(r"C:\reference", echo);

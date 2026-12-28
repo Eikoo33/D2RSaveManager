@@ -107,7 +107,7 @@ beforeEach(() => {
   })
 })
 
-describe('CollectionRestoreDialog', () => {
+describe('CollectionRestoreDialog', { tags: ['component'] }, () => {
   it('lists the backups read, the most recent first: their date, the start and the finds', async () => {
     const w = await open([copy('2026-12-19', 52), copy('2026-12-18', 1)])
     expect(w.get('[role="dialog"] h3').text()).toBe('Restore a backup of the collection')
@@ -175,7 +175,7 @@ describe('CollectionRestoreDialog', () => {
   })
 })
 
-describe('a list taller than the window', () => {
+describe('a list taller than the window', { tags: ['integration'] }, () => {
   /** more backups than a window 600 px high can show, none of them readable: no row can take the focus */
   const long = Array.from({ length: 30 }, (_, i) => unreadable(`2026-11-${String(30 - i).padStart(2, '0')}`))
 
@@ -208,7 +208,7 @@ describe('a list taller than the window', () => {
   })
 })
 
-describe('dated collection and trophies of a backup', () => {
+describe('dated collection and trophies of a backup', { tags: ['component'] }, () => {
   /** a readable backup that also holds a dated collection and trophies */
   const withDated = (over: Partial<CollectionBackup>) => ({ ...copy('2026-12-19', 52), ...over })
 
@@ -275,7 +275,7 @@ describe('dated collection and trophies of a backup', () => {
   })
 })
 
-describe('restore of a backup', () => {
+describe('restore of a backup', { tags: ['component'] }, () => {
   const RESTORED: CollectionRestored = {
     day: '20261219-ROTW',
     startedAt: STARTED,
@@ -417,7 +417,7 @@ describe('restore of a backup', () => {
   })
 })
 
-describe('choice between two dated collections', () => {
+describe('choice between two dated collections', { tags: ['component'] }, () => {
   const OTHER_START = Date.UTC(2026, 10, 20, 8, 0)
   const RESTORED: CollectionRestored = {
     day: '20261219-ROTW',
@@ -585,7 +585,7 @@ describe('choice between two dated collections', () => {
   })
 })
 
-describe('what the restore tells of the dated collection and of the trophies', () => {
+describe('what the restore tells of the dated collection and of the trophies', { tags: ['component'] }, () => {
   const DONE = `Collection of the backup of ${formatDay('2026-12-19')} restored: 52 found.`
   const restored = (over: Partial<CollectionRestored>): CollectionRestored => ({
     day: '20261219-ROTW',

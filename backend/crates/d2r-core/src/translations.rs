@@ -89,6 +89,7 @@ mod tests {
     use std::fmt;
     use std::path::Path;
 
+    use d2r_test_tag::tag;
     use serde::Deserialize;
     use serde::de::{Deserializer, MapAccess, Visitor};
 
@@ -196,6 +197,7 @@ mod tests {
         text
     }
 
+    #[tag(unit)]
     #[test]
     fn every_language_has_the_keys_and_the_parameters_of_english_in_order() {
         let english = entries(En);
@@ -211,6 +213,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn every_translation_file_is_the_file_of_a_language_of_all() {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("translations");
@@ -229,6 +232,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_keys_of_a_file_are_sorted_without_duplicate() {
         for language in Language::ALL {
@@ -239,6 +243,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_an_object_of_texts() {
         let error = serde_json::from_str::<Entries>("[]")
@@ -247,6 +252,7 @@ mod tests {
         assert!(error.to_string().contains("an object of texts"), "{error}");
     }
 
+    #[tag(integration)]
     #[test]
     fn every_key_is_used_by_the_sources() {
         let sources = sources();
@@ -261,6 +267,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_counted_key_has_its_singular_with_the_same_parameters_in_every_language() {
         let sources = sources();
@@ -280,6 +287,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_counted_key_is_the_first_literal_after_each_counted_call() {
         let sources = "text(language, \"a.plain\");\n\
@@ -292,6 +300,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_text_writes_a_plural_with_brackets() {
         for language in Language::ALL {
@@ -305,6 +314,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_plural_with_brackets_follows_a_letter_and_holds_one_to_three_lowercase_letters() {
         assert_eq!(bracket_plural("2 fichier(s) écrits"), Some("(s)"));
@@ -322,18 +332,21 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_is_looked_up_by_its_key_in_the_language_asked_for() {
         assert_eq!(text(En, "location.inventory"), "Inventory");
         assert_eq!(text(Fr, "location.inventory"), "Inventaire");
     }
 
+    #[tag(unit)]
     #[test]
     #[should_panic(expected = "no text location.nowhere in fr")]
     fn a_missing_key_is_a_bug() {
         text(Fr, "location.nowhere");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_parameters_of_a_text_are_replaced_by_their_values() {
         assert_eq!(
@@ -346,6 +359,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_is_inserted_as_is_without_reading_its_parameters() {
         assert_eq!(
@@ -354,6 +368,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_counted_text_is_singular_or_plural_by_the_rule_of_its_language() {
         let end = |language, count| {
@@ -379,6 +394,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     #[should_panic(expected = "no value for {number} of location.stashTab")]
     fn a_parameter_without_value_is_a_bug() {

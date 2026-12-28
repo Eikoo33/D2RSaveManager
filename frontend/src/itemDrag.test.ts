@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ItemRecord } from './api'
 import { endItemDrag, itemDrag, startRecordDrag } from './itemDrag'

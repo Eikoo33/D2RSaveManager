@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type ItemRecord, type Status } from '../../api'

@@ -131,6 +131,7 @@ mod tests {
     use d2r_save::item::{
         CharmAffix, FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, QualityData, RareAffixes, RareName,
     };
+    use d2r_test_tag::tag;
 
     use crate::affixes::{AffixSources, Affixes};
     use crate::describe::item_describer::ItemDescriber;
@@ -178,11 +179,13 @@ mod tests {
     const OF_ALACRITY: u16 = 170;
     const EMPTY_SUFFIX: u16 = 4;
 
+    #[tag(unit)]
     #[test]
     fn a_normal_item_is_named_by_its_base() {
         assert_eq!(names(&item("hlm", NORMAL)), pair("Helm", "Heaume"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_is_named_by_its_runeword_whatever_its_quality() {
         let spirit = Item {
@@ -193,6 +196,7 @@ mod tests {
         assert_eq!(names(&spirit), pair("Spirit", "Esprit"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_runeword_is_named_by_its_base_whatever_its_quality() {
         let unknown = Item {
@@ -203,6 +207,7 @@ mod tests {
         assert_eq!(names(&unknown), pair("Long Sword", "Rapière"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_is_named_by_its_row() {
         let harlequin_crest = item("uap", QualityData::Unique { row: 248 });
@@ -212,12 +217,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_unique_is_named_by_its_base() {
         let unknown = item("uap", QualityData::Unique { row: 9999 });
         assert_eq!(names(&unknown), pair("Shako", "Shako"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_is_named_by_its_row() {
         let icy_clutch = item("xtg", QualityData::Set { row: 92 });
@@ -227,6 +234,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_set_item_is_named_by_its_base() {
         let unknown = item("xtg", QualityData::Set { row: 9999 });
@@ -236,6 +244,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_item_with_both_affixes_agrees_with_a_feminine_base() {
         assert_eq!(
@@ -244,6 +253,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_item_with_a_prefix_only_agrees_with_its_base() {
         assert_eq!(
@@ -260,6 +270,7 @@ mod tests {
         assert_eq!(names(&helm), pair("Glorious Helm", "Heaume glorieux"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_item_with_a_suffix_only() {
         assert_eq!(
@@ -268,12 +279,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_item_without_affix_is_named_by_its_base() {
         assert_eq!(names(&magic_cap(0, 0)), pair("Cap", "Coiffe"));
         assert_eq!(names(&magic_cap(9999, 9999)), pair("Cap", "Coiffe"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_affix_with_an_empty_name_is_absent() {
         assert_eq!(
@@ -286,6 +299,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_prefix_tainted_of_the_expansion_is_named_by_its_text() {
         // magicprefix.txt: 707 is Tainted in the Expansion, a key that only monsters.json has,
@@ -305,6 +319,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_magic_affix_of_the_game_has_a_text_in_english_and_in_french() {
         for kind in [GameKind::Warlock, GameKind::Expansion] {
@@ -342,6 +357,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_crafted_or_tempered_item_is_named_by_its_two_affixes() {
         // the other affixes do not name the item
@@ -363,6 +379,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_affix_that_only_the_names_of_the_monsters_have_is_named_by_its_text() {
         // raresuffix.txt: 25 crusher, 139 scarab; rareprefix.txt: 160 GhoulRI, 173 Wraithra,
@@ -378,6 +395,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_rare_affix_of_the_game_has_a_text_in_english_and_in_french() {
         for kind in [GameKind::Warlock, GameKind::Expansion] {
@@ -395,6 +413,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_affix_takes_its_text_from_the_item_strings_first() {
         let strings = StringTable::parse(&[
@@ -410,6 +429,7 @@ mod tests {
         assert_eq!(describer.name(&rare(139, 0), Fr), "Texte d’objet");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_affix_without_text_is_named_by_its_key() {
         let affixes = Affixes::parse(&AffixSources {
@@ -427,17 +447,20 @@ mod tests {
         assert_eq!(describer.name(&rare(1, 0), Fr), "UnknownAffix");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_rare_affix_leaves_an_empty_text() {
         assert_eq!(names(&rare(0, 146)), pair("Master", "Maître"));
         assert_eq!(names(&rare(156, 0)), pair("Beast", "de la bête"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_item_without_affix_is_named_by_its_base() {
         assert_eq!(names(&rare(0, 0)), pair("Cap", "Coiffe"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_inferior_item_agrees_its_low_quality_name() {
         let crude = item("cap", QualityData::Inferior { row: Some(0) });
@@ -449,12 +472,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_inferior_item_without_low_quality_name_is_named_by_its_base() {
         let unknown = item("cap", QualityData::Inferior { row: Some(4) });
         assert_eq!(names(&unknown), pair("Cap", "Coiffe"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_its_row_is_named_by_its_base() {
         // an inferior item bought from the player has no row
@@ -469,6 +494,7 @@ mod tests {
         assert_eq!(names(&runeword), pair("Long Sword", "Rapière"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_superior_item_agrees_with_its_base() {
         assert_eq!(
@@ -481,6 +507,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_normal_charm_is_named_by_its_magic_affix() {
         let charm = |charm_affix| item("cm1", QualityData::Normal { charm_affix });
@@ -499,6 +526,7 @@ mod tests {
         assert_eq!(names(&charm(None)), pair("Small Charm", "Charme mineur"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_unknown_quality_is_named_by_its_base() {
         assert_eq!(
@@ -507,6 +535,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ear_is_named_by_its_character_base_and_level() {
         let ear = Item {

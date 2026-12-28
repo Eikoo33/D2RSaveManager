@@ -15,6 +15,7 @@ use d2r_core::statistics::with_skills::{
 use d2r_core::statistics::{Elements, Source, mercenary_statistics};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
+use d2r_test_tag::tag;
 
 /// Statistics of `itemstatcost.txt`.
 const STRENGTH: i32 = 0;
@@ -140,6 +141,7 @@ fn by_difficulty(values: Option<[ValueWithSkills; 3]>) -> Option<[i64; 3]> {
 
 /// Without a choice, or with an aura that the character does not have, the values are those of
 /// the passive skills alone. The golden files of the API pin all of them.
+#[tag(integration)]
 #[test]
 fn without_an_aura_the_values_are_those_of_the_passive_skills() {
     let nobody_has = choice(Some(SALVATION), &[(Item, MIGHT), (MercenaryItem, VIGOR)]);
@@ -181,6 +183,7 @@ fn without_an_aura_the_values_are_those_of_the_passive_skills() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn blessed_aim_raises_the_attack_rating_alone() {
     let changed = values(
@@ -211,6 +214,7 @@ fn passive(skill_id: i32, level: i64, points: i64) -> Source {
 
 /// Checked in the game: Baltazar, with 20 points in Blessed Aim and an attack rating of 525, has
 /// 1050 without any aura, and 2415 with Blessed Aim: its two parts do not add up.
+#[tag(integration)]
 #[test]
 fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
     let baltazar = reference!("Baltazar");
@@ -239,6 +243,7 @@ fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
 /// Checked in the game, on the tooltips of the skills: the points of Qarom in Resist Fire raise
 /// his maximum by 10 all the time, those of Clood in Resist Fire and Resist Lightning by 3.
 /// The active aura replaces this part.
+#[tag(integration)]
 #[test]
 fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active() {
     let maximums = |character: &Character, choice: &AuraChoice| {
@@ -289,6 +294,7 @@ fn add_a_charm(character: &mut Character, stats: &[(i32, i32)]) {
 /// Checked in the game: Clood with Resist Fire active at level 8, 6 points, and two more charms of
 /// +11 % to the fire. In Hell he has 72. In Nightmare his maximum holds him back at 81: 75 + 6.
 /// The 3 of the aura when it is not active do not add up.
+#[tag(integration)]
 #[test]
 fn an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active() {
     let mut clood = reference!("Clood");
@@ -306,6 +312,7 @@ fn an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active() {
 /// Qarom with his weapon set II: his items and his quests give 100 to the fire in Normal, 60 in
 /// Nightmare and 0 in Hell. With his maximum of 85 he has 85 instead of 75 in Normal, without a
 /// line of its own in the detail.
+#[tag(integration)]
 #[test]
 fn a_higher_maximum_raises_a_resistance_that_the_maximum_held_back() {
     let qarom = reference!("Qarom");
@@ -322,6 +329,7 @@ fn a_higher_maximum_raises_a_resistance_that_the_maximum_held_back() {
     assert_eq!(changed.resistances, Elements::default());
 }
 
+#[tag(integration)]
 #[test]
 fn defiance_raises_the_whole_defense() {
     let changed = values(
@@ -338,6 +346,7 @@ fn defiance_raises_the_whole_defense() {
 
 /// Picsou, of defense 197, with an aura on his item 50 and Iron Skin at 80 %. That the two
 /// percents add up is a choice, to check in the game.
+#[tag(integration)]
 #[test]
 fn the_percents_of_defiance_and_of_iron_skin_add_up() {
     let changed = values(
@@ -359,6 +368,7 @@ fn the_percents_of_defiance_and_of_iron_skin_add_up() {
     assert_eq!(rounding, Some(Source::Rounding));
 }
 
+#[tag(integration)]
 #[test]
 fn vigor_raises_the_maximum_stamina_and_its_recovery() {
     let changed = values(
@@ -377,6 +387,7 @@ fn vigor_raises_the_maximum_stamina_and_its_recovery() {
 }
 
 /// Baltazar has no weapon he can use: 1–2, with 25 % for his strength.
+#[tag(integration)]
 #[test]
 fn an_aura_raises_the_damage_of_bare_hands() {
     let changed = values(
@@ -400,6 +411,7 @@ fn an_aura_raises_the_damage_of_bare_hands() {
 }
 
 /// Qarom has bare hands: 1–4 with his items, and 159 % for his strength.
+#[tag(integration)]
 #[test]
 fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
     let qarom = reference!("Qarom");
@@ -443,6 +455,7 @@ fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
 
 /// Checked in the game, on the tooltip of the skill: Qarom has Holy Fire at level 29 with his weapon
 /// set I, 20 points in Resist Fire and 20 in Salvation. It adds 2743–3434 to his attack.
+#[tag(integration)]
 #[test]
 fn holy_fire_adds_the_damage_of_its_tooltip() {
     let qarom = reference!("Qarom");
@@ -458,6 +471,7 @@ fn holy_fire_adds_the_damage_of_its_tooltip() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
     let changed = values(
@@ -500,6 +514,7 @@ fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
 }
 
 /// The game confirms the damage of Holy Shock on Clood, without such a charm. To check with one.
+#[tag(integration)]
 #[test]
 fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_an_aura() {
     let mut clood = reference!("Clood");
@@ -514,6 +529,7 @@ fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_an_aura() {
 
 /// The resistances of Qarom in Hell with his weapon set I: -40, -37 and -41, and 0, 38 and 34
 /// with the set II.
+#[tag(integration)]
 #[test]
 fn a_resistance_aura_raises_the_resistance_and_its_maximum() {
     let qarom = reference!("Qarom");
@@ -535,6 +551,7 @@ fn a_resistance_aura_raises_the_resistance_and_its_maximum() {
     assert_eq!(changed.resistances.cold, None);
 }
 
+#[tag(integration)]
 #[test]
 fn salvation_raises_three_resistances_and_no_maximum() {
     let qarom = reference!("Qarom");
@@ -575,6 +592,7 @@ fn salvation_raises_three_resistances_and_no_maximum() {
 
 /// Valhara: 108–744 with her items of the weapon set I, 436 % for her dexterity and 300 % for
 /// her armour; 33–136 and 446 % with the set II.
+#[tag(integration)]
 #[test]
 fn different_auras_add_their_percents_to_those_of_the_items() {
     let valhara = reference!("Valhara");
@@ -620,6 +638,7 @@ fn different_auras_add_their_percents_to_those_of_the_items() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_might_of_a_mercenary_and_the_passive_skills_count_together() {
     let changed = values(
@@ -643,6 +662,7 @@ fn the_might_of_a_mercenary_and_the_passive_skills_count_together() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_aura_adds_to_the_lines_of_the_advanced_statistics() {
     let ilda = values(
@@ -697,6 +717,7 @@ fn with_auras_on_an_item(
 
 /// Picsou: 968 of attack rating and 31–35 of damage for each of his two swords, 80 % and 53 % of
 /// Blade Mastery, 48 % for his strength, 400 of normal damage for the first sword.
+#[tag(integration)]
 #[test]
 fn an_aura_counts_for_each_of_two_weapons() {
     let picsou =
@@ -764,6 +785,7 @@ fn physical_of_the_mercenary(
 }
 
 /// Without an active aura, no value changes: none of these mercenaries has a passive skill.
+#[tag(integration)]
 #[test]
 fn without_an_active_aura_no_value_of_the_mercenary_changes() {
     let every = choice(None, &[(Mercenary, MIGHT), (Mercenary, HOLY_FREEZE)]);
@@ -794,6 +816,7 @@ fn without_an_active_aura_no_value_of_the_mercenary_changes() {
 /// Checked in the game: the mercenary of Lydia wears nothing. It has 208–232 without its Might and
 /// 357–399 with it: 68–76 with bare hands, 206 % for its strength. It keeps its values when it is
 /// dead.
+#[tag(integration)]
 #[test]
 fn the_might_of_a_mercenary_raises_its_own_damage_even_dead() {
     let mut lydia = reference!("Lydia");
@@ -819,6 +842,7 @@ fn shown_by_the_game(damages: Option<Vec<Damage>>) -> (i64, i64) {
 /// own Might, and its auras do not reach the character. Outside, both have Might and the
 /// Concentration of Pride. The screen of the game adds the elemental damages: 17–83 for her,
 /// 50–280 for it. It shows 10432 as 10K.
+#[tag(integration)]
 #[test]
 fn the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game() {
     let valhara = reference!("Valhara");
@@ -847,6 +871,7 @@ fn the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game() {
 
 /// Checked in the game: Valhara in town, with one more charm that gives "+25 poison damage over
 /// 5 seconds" (52 per frame in 256ths over 125 frames), has 944–6327 instead of 919–6302.
+#[tag(integration)]
 #[test]
 fn the_poison_of_a_charm_is_in_the_damage_of_the_game() {
     let mut valhara = reference!("Valhara");
@@ -861,6 +886,7 @@ fn the_poison_of_a_charm_is_in_the_damage_of_the_game() {
 }
 
 /// The mercenary of Valhara: 123–241 with its Pride, and 199 % for its strength.
+#[tag(integration)]
 #[test]
 fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_mercenary() {
     let valhara = reference!("Valhara");
@@ -900,6 +926,7 @@ fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_me
 
 /// The mercenary of Qarom: 56–64 with bare hands, 185 % for its strength, and 64 to each resistance
 /// in Hell.
+#[tag(integration)]
 #[test]
 fn the_auras_of_the_character_reach_its_mercenary() {
     let qarom = reference!("Qarom");
@@ -939,6 +966,7 @@ fn the_auras_of_the_character_reach_its_mercenary() {
 
 /// The mercenary of Baltazar: defense 2303, attack rating 2332, 184–208 with bare hands and Holy
 /// Freeze 16.
+#[tag(integration)]
 #[test]
 fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
     let baltazar = reference!("Baltazar");
@@ -980,6 +1008,7 @@ fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
 }
 
 /// The sheet of a mercenary has neither mana nor stamina.
+#[tag(integration)]
 #[test]
 fn the_auras_give_no_line_of_mana_nor_of_stamina_to_a_mercenary() {
     let ilda = reference!("Ilda");
@@ -998,6 +1027,7 @@ fn the_auras_give_no_line_of_mana_nor_of_stamina_to_a_mercenary() {
 
 /// Valhara and her mercenary both bear Fanaticism 1: each one gets the damage of its own, 50 %,
 /// not the 25 % of the other.
+#[tag(integration)]
 #[test]
 fn at_the_same_level_the_aura_of_the_bearer_counts() {
     let mut valhara = reference!("Valhara");
@@ -1023,6 +1053,7 @@ fn at_the_same_level_the_aura_of_the_bearer_counts() {
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, without any item. Its
 /// Iron Skin is a passive skill: it counts whatever the auras. Its level is 12 + 12 levels × 6 / 32.
 /// The sum with Defiance is to check in the game.
+#[tag(integration)]
 #[test]
 fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
     let barbarian = |character: Character| Character {
@@ -1088,6 +1119,7 @@ fn worn(code: &str, body_location: u8, defense: Option<i32>, stats: &[(i32, i32)
 
 /// The game shows these values: 4555 without any item, in town and out of town, 6513 with an
 /// armour of defense 753 alone, and 6991 with a helm of defense 184 too.
+#[tag(unit)]
 #[test]
 fn iron_skin_raises_the_defense_of_a_mercenary_like_the_game() {
     let defense = |character: &Character| {
@@ -1119,6 +1151,7 @@ fn iron_skin_raises_the_defense_of_a_mercenary_like_the_game() {
 }
 
 /// The game shows 233–249.
+#[tag(unit)]
 #[test]
 fn a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game() {
     let barbarian = barbarian_of_level_91(Vec::new());
@@ -1194,6 +1227,7 @@ fn with_iron_skin(barbarian: &Character) -> (i64, i64) {
 /// The game shows 323–374 and 352–528, and the defense 6601. The poison of the helm counts for the two
 /// swords, that of a sword for it alone. The rates of two poisons add up over the mean of their
 /// lengths: each one rounded down on its own would give 54 + 12.
+#[tag(unit)]
 #[test]
 fn the_poison_of_the_helm_of_a_barbarian_mercenary_counts_for_its_two_swords() {
     let barbarian = with_two_swords(Some(wormskull()));
@@ -1218,6 +1252,7 @@ fn the_poison_of_the_helm_of_a_barbarian_mercenary_counts_for_its_two_swords() {
 /// The game shows the defense 7430 with a helm of +1 to all skills (defense 87, +184 %), and 7411 with a
 /// Harlequin Crest of +2 to all skills and +2 to the attributes. The strength raises the damages to
 /// 264–316 and 274–451.
+#[tag(unit)]
 #[test]
 fn a_bonus_to_all_skills_raises_the_iron_skin_of_a_mercenary() {
     let helm = [(ENHANCED_DEFENSE, 184), (ALL_SKILLS, 1)];
@@ -1270,6 +1305,7 @@ fn a_bonus_to_all_skills_raises_the_iron_skin_of_a_mercenary() {
 /// The game shows these poison damages for a Warlock with bare hands: 15 with a charm of Venom,
 /// 82 with Wormskull too, and 133 with a charm of Anthrax too (`magicsuffix.txt`: 39 per frame
 /// over 100 frames, and 86 over 150). Each one rounded down on its own would give 81, then 131.
+#[tag(integration)]
 #[test]
 fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
     let mut eikar = reference!("Eikar");
@@ -1322,6 +1358,7 @@ fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
 
 /// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:
 /// 154 per frame over 125 frames) and a Perfect Emerald (143 over 179).
+#[tag(unit)]
 #[test]
 fn the_poisons_in_the_sockets_of_a_weapon_add_up_over_the_mean_of_their_lengths() {
     let naked = of_a_desert_mercenary(Vec::new());
@@ -1334,6 +1371,7 @@ fn the_poisons_in_the_sockets_of_a_weapon_add_up_over_the_mean_of_their_lengths(
 
 /// Deduced from the rule of the sockets, to check in the game: the poison of the item itself is one
 /// more source, and each source of an item has its own length in the mean of the wearer.
+#[tag(unit)]
 #[test]
 fn every_poison_of_every_item_has_its_length_in_the_mean() {
     // of Blight: 24 per frame over 75 frames. 178 × 100 / 256 = 69.5
@@ -1347,6 +1385,7 @@ fn every_poison_of_every_item_has_its_length_in_the_mean() {
 
 /// The game shows 263–314 for the War Sword and 273–449 for the Dimensional Blade: the poison
 /// damage of the first counts for it alone, like the lightning damage of the second.
+#[tag(unit)]
 #[test]
 fn each_sword_of_a_barbarian_mercenary_hits_like_in_the_game() {
     // (72–76 + 8–20) and (72–76 + 13–35), × (100 + 220) %
@@ -1368,6 +1407,7 @@ fn each_sword_of_a_barbarian_mercenary_hits_like_in_the_game() {
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, hired by Valhara, with
 /// a Short Sword in each hand: attack rating 2745, 75–84 and 222 % for its strength. Its first
 /// sword bears Holy Fire 1.
+#[tag(unit)]
 #[test]
 fn the_auras_count_for_each_of_the_two_swords_of_a_mercenary() {
     let sword = |body_location, auras: &[(i32, i32)]| SavedItem {

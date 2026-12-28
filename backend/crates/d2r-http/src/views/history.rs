@@ -221,6 +221,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::text::utf16_len;
     use d2r_save::error::ReadError;
+    use d2r_test_tag::tag;
 
     use super::{BackupRunRow, ScanRun};
 
@@ -259,6 +260,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_scan_is_flattened_in_the_order_of_its_format() {
         // golden `api/en/scans.json`, markers replaced
@@ -269,6 +271,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_scan_is_a_line_per_save_its_errors_in_the_language_asked() {
         let unreadable = SaveError::Store(SaveStoreError::Unreadable {
@@ -296,6 +299,7 @@ mod tests {
         assert_eq!(ScanRun::of(&scan(Vec::new()), Language::En).details, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_scan_is_cut_at_3900_utf16_units() {
         // `NEW<tab>` and 95 units: 99 units per line, 100 with its line feed; 39 lines take
@@ -353,6 +357,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_flattened_in_alphabetical_order() {
         let git = GitResult {
@@ -366,6 +371,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_recorded_before_the_list_of_its_failures_is_served_with_its_error_alone() {
         let mut old = copy(None);
@@ -375,6 +381,7 @@ mod tests {
         assert_eq!(BackupRunRow::of(&old).failures, Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_without_git_has_null_git_fields() {
         let row = BackupRunRow::of(&copy(None));

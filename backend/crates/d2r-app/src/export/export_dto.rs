@@ -17,9 +17,12 @@ pub struct ExportSheet<'a> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::ExportSheet;
     use crate::scan::items_dto::tests::rune;
 
+    #[tag(unit)]
     #[test]
     fn a_sheet_of_the_export_is_written_with_the_names_of_the_api() {
         let record = rune();

@@ -475,8 +475,10 @@ mod tests {
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
     use std::ptr;
 
+    #[tag(unit)]
     #[test]
     fn a_category_is_written_as_its_key_of_the_game() {
         let json = serde_json::to_string(&Category::PRIORITY).expect("serializable");
@@ -486,6 +488,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tier_is_written_in_lower_case() {
         let json = serde_json::to_string(&[Tier::Normal, Tier::Exceptional, Tier::Elite])
@@ -507,6 +510,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_every_field_of_a_stat() {
         let tables = stats(
@@ -549,6 +553,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_advanced_stats_have_an_advdisplay_and_keep_the_order_of_the_rows() {
         let tables = stats(
@@ -573,6 +578,7 @@ mod tests {
         assert_eq!(advanced(&tables), ["two", "added", "one", "last"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_advanced_stats_of_the_game_tables() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -626,6 +632,7 @@ mod tests {
         (0..512).find(|&id| tables.stat(id).is_some_and(|stat| stat.name == name))
     }
 
+    #[tag(unit)]
     #[test]
     fn takes_the_identifier_from_star_id_then_id_then_the_row_number() {
         let tables = stats("Stat\t*ID\tID\nfive\t5\t9\nnine\t\t9\ntwo\tx\t\n");
@@ -638,6 +645,7 @@ mod tests {
         assert_eq!(id_of(&tables, "one"), Some(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_stat_is_none() {
         let tables = stats("Stat\t*ID\nlast\t511\n");
@@ -647,6 +655,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_last_row_of_an_identifier_wins_but_every_row_joins_its_group() {
         let tables = stats(
@@ -668,6 +677,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_every_column_of_an_item() {
         let tables = items(
@@ -700,6 +710,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ui_category_is_that_of_the_item_type_empty_without_one() {
         let tables = items(
@@ -712,6 +723,7 @@ mod tests {
         assert_eq!(["abc", "def", "ghi"].map(ui_category), ["sword", "", ""]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_or_invalid_inventory_size_is_zero() {
         let tables = items(
@@ -724,6 +736,7 @@ mod tests {
         assert_eq!((item.inv_width, item.inv_height), (0, 0));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_code_wins_in_weapons_armor_misc_order() {
         let tables = items(
@@ -742,6 +755,7 @@ mod tests {
         assert_eq!(name("zzz"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_a_category_by_code() {
         let tables = items(
@@ -774,6 +788,7 @@ mod tests {
         .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_families_come_from_the_descendants_of_their_root_types() {
         let types = "Code\tEquiv1\tEquiv2\n\
@@ -798,6 +813,7 @@ mod tests {
         assert_eq!(families(&tables, "p"), none);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_misc_item_has_a_type_descending_from_a_hidden_root_type() {
         let types = "Code\tEquiv1\tEquiv2\n\
@@ -845,6 +861,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_real_quest_items_are_misc_items() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -868,6 +885,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_misc_items_of_the_game_tables() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -887,6 +905,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn takes_the_first_category_containing_the_type() {
         // every category is also a descendant of misc, armo or weap; two types are in two
@@ -946,6 +965,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_type_is_itself_and_the_types_it_descends_from() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -965,6 +985,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_second_type_does_not_change_the_category() {
         let types = "Code\tEquiv1\tEquiv2\nrune\t\t\naxe\tweap\t\nweap\t\t\n";
@@ -979,6 +1000,7 @@ mod tests {
         assert_eq!(category("b"), Category::Misc);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_tier_comes_from_the_code_columns() {
         let tables = items(
@@ -1004,6 +1026,7 @@ mod tests {
         assert_eq!(tier("other"), Some(Tier::Normal));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_stats_of_the_game_tables() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -1051,6 +1074,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name() {
         let strings = crate::string_table::StringTable::game();
@@ -1076,6 +1100,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stat_is_found_by_its_name() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -1087,6 +1112,7 @@ mod tests {
         assert_eq!(game.stat_id(""), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_items_of_the_game_tables() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -1152,6 +1178,7 @@ mod tests {
         assert_eq!(game.item("zzzz"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_required_strength_and_dexterity_of_the_game_tables() {
         let game = CodecTables::game(GameKind::Warlock);
@@ -1166,6 +1193,7 @@ mod tests {
         assert_eq!(required("rin"), (0, 0));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_negative_or_invalid_requirement_is_zero() {
         let tables = items(
@@ -1184,6 +1212,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn labels_of_the_categories_in_french_and_in_english() {
         let labels: Vec<_> = Category::PRIORITY
@@ -1212,6 +1241,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_description_of_the_stats() {
         // "x% chance to cast…" (`item_skillonhit`) comes after "Indestructible" (160) in Reign
@@ -1230,6 +1260,7 @@ mod tests {
         assert_eq!(size(GameKind::Expansion), size(GameKind::Warlock));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion() {
         // the Crafted Sunder Charm is only in the tables of Reign of the Warlock

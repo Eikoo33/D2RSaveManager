@@ -196,6 +196,8 @@ fn sealed(mut d2s: Vec<u8>) -> Vec<u8> {
 mod tests {
     use std::path::Path;
 
+    use d2r_test_tag::tag;
+
     use super::{GraftError, ListKind, insert_item, move_item, remove_item};
     use crate::bit_reader::BitReader;
     use crate::character::read_d2s;
@@ -219,6 +221,7 @@ mod tests {
         y: 0,
     };
 
+    #[tag(integration)]
     #[test]
     fn removing_then_inserting_the_last_item_gives_back_the_file() {
         let eikar = reference("Eikar.d2s");
@@ -235,6 +238,7 @@ mod tests {
         assert_eq!(again, Ok(eikar));
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_file_that_cannot_be_read() {
         let mut eikar = reference("Eikar.d2s");
@@ -254,6 +258,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_file_whose_items_cannot_all_be_read() {
         let mut eikar = reference("Eikar.d2s");
@@ -279,6 +284,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_list_the_file_does_not_have() {
         // a character without mercenary
@@ -298,6 +304,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_bytes_that_are_not_an_item_of_the_first_level_of_the_list() {
         let eikar = reference("Eikar.d2s");
@@ -335,6 +342,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_an_item_of_another_version() {
         let eikar = reference("Eikar.d2s");
@@ -347,6 +355,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_to_add_to_a_full_list() {
         // the items of the character replaced by 65,535 runes, as many as the count holds
@@ -365,6 +374,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_to_insert_bytes_that_are_not_one_item() {
         let eikar = reference("Eikar.d2s");
@@ -383,6 +393,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn refuses_a_position_out_of_range() {
         let eikar = reference("Eikar.d2s");

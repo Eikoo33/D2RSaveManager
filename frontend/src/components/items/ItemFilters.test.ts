@@ -35,7 +35,7 @@ const chip = (w: W, label: string) => w.findAll('.chip').find((c) => c.text().st
 /** body of a rule of the style of the component */
 const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0]
 
-describe('search window', () => {
+describe('search window', { tags: ['component'] }, () => {
   it('puts the cursor in the search field when it opens', () => {
     const w = show()
     expect(document.activeElement).toBe(w.get('input[type=search]').element)
@@ -95,7 +95,7 @@ describe('search window', () => {
 })
 
 describe('layout of the window', () => {
-  it('scrolls the filters alone, between the search field and the export', () => {
+  it('scrolls the filters alone, between the search field and the export', { tags: ['integration'] }, () => {
     const w = show()
     expect([...w.get('.filters-window').element.children].map((e) => e.className)).toEqual([
       'window-title',
@@ -112,7 +112,7 @@ describe('layout of the window', () => {
   it.each([
     ['en', 'Full export', 'Export the whole inventory, whatever the search'],
     ['fr', 'Export complet', "Exporter tout l'inventaire, quelle que soit la recherche"],
-  ] as const)('explains the export under its button (%s)', (language, label, hint) => {
+  ] as const)('explains the export under its button (%s)', { tags: ['component'] }, (language, label, hint) => {
     store.status = { ...store.status!, language }
     const w = show()
     expect(w.get('.export-foot button.export').text()).toBe(label)
@@ -121,7 +121,7 @@ describe('layout of the window', () => {
   })
 })
 
-describe('values without item', () => {
+describe('values without item', { tags: ['component'] }, () => {
   /** every value of the saves; the base types are only served inside a category */
   const REFERENCE = {
     ...NO_VALUE,
@@ -270,7 +270,7 @@ describe('values without item', () => {
   })
 })
 
-describe('name of the block All / Active / Archived', () => {
+describe('name of the block All / Active / Archived', { tags: ['component'] }, () => {
   it.each([
     ['en', 'Saves'],
     ['fr', 'Sauvegardes'],
@@ -287,7 +287,7 @@ describe('help of the search', () => {
   it.each([
     ['en', ['Words = AND ·', '| = OR ·', '-word excludes ·', '"…" exact phrase.', 'Accents ignored.']],
     ['fr', ['Mots = ET ·', '| = OU ·', '-mot exclut ·', '"…" expression exacte.', 'Accents ignorés.']],
-  ] as const)('gives one rule per unbroken piece of text (%s)', (language, rules) => {
+  ] as const)('gives one rule per unbroken piece of text (%s)', { tags: ['component'] }, (language, rules) => {
     store.status = { ...store.status!, language }
     const w = show()
     expect(w.findAll('.help > span').map((r) => r.text())).toEqual(rules)
@@ -296,7 +296,9 @@ describe('help of the search', () => {
     w.unmount()
   })
 
-  it('draws the help like the mockup: readable text, signs framed in the font of the text', () => {
+  it('draws the help like the mockup: readable text, signs framed in the font of the text', {
+    tags: ['integration'],
+  }, () => {
     expect(rule('.help')).toContain('font-size: 12.5px;')
     expect(rule('.help')).toContain('color: var(--muted);')
     // the text comes from v-html: only :deep reaches it
@@ -309,7 +311,9 @@ describe('look of the filters', () => {
   it.each([
     ['en', 'Clear the search'],
     ['fr', 'Vider la recherche'],
-  ] as const)('empties the search field with its cross and keeps the cursor in it (%s)', async (language, name) => {
+  ] as const)('empties the search field with its cross and keeps the cursor in it (%s)', {
+    tags: ['component'],
+  }, async (language, name) => {
     store.status = { ...store.status!, language }
     const w = show({ q: 'shako', quality: 'unique' })
     const cross = w.get('.search-field button.ghost')
@@ -322,21 +326,21 @@ describe('look of the filters', () => {
     w.unmount()
   })
 
-  it('shows no cross in an empty search field, and never the one of the browser', () => {
+  it('shows no cross in an empty search field, and never the one of the browser', { tags: ['integration'] }, () => {
     const w = show()
     expect(w.find('.search-field button').exists()).toBe(false)
     expect(rule('.search-field input::-webkit-search-cancel-button')).toContain('display: none;')
     w.unmount()
   })
 
-  it('outlines a chosen value with gold, without a fill', () => {
+  it('outlines a chosen value with gold, without a fill', { tags: ['integration'] }, () => {
     const chosen = rule('.chip.on')
     expect(chosen).toContain('border-color: var(--gold);')
     expect(chosen).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
     expect(chosen).not.toContain('background')
   })
 
-  it('puts the sockets and the owner side by side, each under its label', () => {
+  it('puts the sockets and the owner side by side, each under its label', { tags: ['integration'] }, () => {
     const w = show()
     expect(w.findAll('.pair > label').map((l) => l.element.firstChild!.textContent!.trim())).toEqual([
       'Min. sockets',

@@ -653,6 +653,7 @@ mod tests {
     use d2r_save::item::Mode;
     use d2r_save::item_position::{Placement, StoragePage};
     use d2r_save::stash::read_d2i;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -902,6 +903,7 @@ mod tests {
         )
     }
 
+    #[tag(integration)]
     #[test]
     fn the_identifiers_of_a_listing_are_those_of_the_items_found_again() {
         let listing = BufferListing {
@@ -932,6 +934,7 @@ mod tests {
 
     // ------------------------------------------------------------------ add
 
+    #[tag(integration)]
     #[test]
     fn an_item_is_added_by_its_identifier_in_the_api_named_in_the_language_of_the_items() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), ("ModernStash.d2i", STASH)]);
@@ -957,6 +960,7 @@ mod tests {
         assert_eq!(buffer.writes(), 2);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_owner_is_found_whatever_the_case_of_its_name() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
@@ -971,6 +975,7 @@ mod tests {
         assert_eq!(stash.map(|added| added.file), Ok(file("", STASH_NAME)));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_same_item_is_not_added_twice() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -981,6 +986,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_last_item_of_a_save_can_be_added() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
@@ -1000,6 +1006,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_the_mercenary_is_added_by_its_number_after_those_of_the_character() {
         // Lydia's mercenary carries nothing: Venom Grip is copied onto him, in memory
@@ -1022,6 +1029,7 @@ mod tests {
         assert_eq!(added, Ok(expected));
     }
 
+    #[tag(integration)]
     #[test]
     fn adding_an_item_of_an_unknown_owner_or_number_is_refused() {
         let files = store(&["Archive"], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
@@ -1071,6 +1079,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_the_move_would_not_take_is_refused_from_the_buffer() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
@@ -1110,6 +1119,7 @@ mod tests {
     /// (item 8), her Tome of Town Portal (item 33) and her quiver, equipped (item 51).
     const LYDIA_HIDDEN: [&str; 3] = ["/Lydia#8", "/Lydia#33", "/Lydia#51"];
 
+    #[tag(integration)]
     #[test]
     fn a_hidden_item_is_refused_from_the_buffer() {
         let lydia = lydia_with_a_potion_in_the_stash();
@@ -1125,6 +1135,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found() {
         // the reference stash under the name of the Expansion: its Crafted Sunder Charm (47,
@@ -1178,6 +1189,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_a_dead_hardcore_character_is_refused_from_the_buffer_and_logged() {
         let dead = dead_warlock_hc();
@@ -1224,6 +1236,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_a_classic_character_is_not_found_whatever_the_mode_of_the_buffer() {
         let saves = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
@@ -1245,6 +1258,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_classic_character_is_not_searched_for_the_item_of_a_reference() {
         let saves = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
@@ -1275,6 +1289,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_compact_item_is_refused_from_the_buffer_whatever_the_settings() {
         // the potion moved to her personal stash, compact: without game identifier
@@ -1296,6 +1311,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn with_the_misc_items_listed_a_hidden_item_goes_into_the_buffer() {
         let lydia = lydia_with_a_potion_in_the_stash();
@@ -1311,6 +1327,7 @@ mod tests {
         assert_eq!(buffer.references().map(|added| added.len()), Some(3));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_hidden_item_added_while_listed_stays_in_the_buffer_once_hidden() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1337,6 +1354,7 @@ mod tests {
         assert_eq!(listing.entries[0].item.item.code, "tbk");
     }
 
+    #[tag(integration)]
     #[test]
     fn an_unreadable_folder_or_save_or_an_invalid_save_is_refused() {
         let files = FakeStore::new(&[], &[])
@@ -1371,6 +1389,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_unreadable_buffer_is_logged_and_the_addition_starts_it_again() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1393,6 +1412,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_addition_that_cannot_be_written_is_refused() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1402,6 +1422,7 @@ mod tests {
         assert_eq!(buffer.references(), None);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_whose_number_now_holds_another_item_is_refused_as_changed() {
         // Venom Grip, Lydia's item 0, left her save since the scan: her item 1 is now the 0th
@@ -1413,6 +1434,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_changed_item_is_refused_as_changed_before_being_refused_for_what_it_is() {
         // the scan saw Venom Grip at each number; found there now: a potion of the belt, a
@@ -1434,6 +1456,7 @@ mod tests {
 
     // ------------------------------------------------------------- add_items
 
+    #[tag(integration)]
     #[test]
     fn several_items_are_added_in_order_each_with_its_outcome_and_the_buffer_written_once() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
@@ -1470,6 +1493,7 @@ mod tests {
         assert_eq!(buffer.writes(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn each_item_added_or_refused_is_logged_in_order_named_in_english() {
         let saves = store(
@@ -1506,6 +1530,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_whose_save_cannot_be_read_is_logged_as_a_failure() {
         let files = FakeStore::new(&[], &[]).with_file("Locked.d2s", Err("locked"), 0);
@@ -1526,6 +1551,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_changed_item_of_several_is_refused_as_changed_without_stopping_the_others() {
         // Lydia's item 1 left her save since the scan: her item 2 is now the 1st
@@ -1546,6 +1572,7 @@ mod tests {
         assert_eq!(buffer.references(), Some(vec![venom_grip("")]));
     }
 
+    #[tag(integration)]
     #[test]
     fn several_items_none_of_them_added_leave_the_buffer_unwritten() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1569,6 +1596,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn several_items_on_an_unreadable_buffer_start_it_again_with_one_warning() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1597,6 +1625,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn several_items_that_cannot_be_written_fail_the_whole_call() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1612,6 +1641,7 @@ mod tests {
 
     // ------------------------------------------------------------------ list
 
+    #[tag(integration)]
     #[test]
     fn references_found_in_their_file_are_listed_and_the_buffer_is_not_rewritten() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), ("ModernStash.d2i", STASH)]);
@@ -1645,6 +1675,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_found_again_is_named_by_the_keys_of_the_scan() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1677,6 +1708,7 @@ mod tests {
         assert_eq!(listing.item_ids(), [duplicate.to_string()].into());
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_whose_identifier_its_own_save_holds_twice_is_named_by_its_number() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1698,6 +1730,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_found_again_is_described_as_the_scan_describes_it_in_the_language_given() {
         // two items whose description depends on the level: M'avina's Embrace on Lydia,
@@ -1734,6 +1767,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_or_absent_buffer_lists_nothing() {
         let saves = store(&[], &[]);
@@ -1745,6 +1779,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_is_found_again_in_the_file_of_the_same_name_of_another_folder() {
         let saves = store(
@@ -1793,6 +1828,7 @@ mod tests {
         }]
     }
 
+    #[tag(integration)]
     #[test]
     fn the_file_of_the_reference_is_searched_first_then_the_root_then_the_archive_folders_by_name()
     {
@@ -1814,6 +1850,7 @@ mod tests {
         assert_eq!(modified_in(&with_root, "A"), modified("A"));
     }
 
+    #[tag(integration)]
     #[test]
     fn an_archive_folder_with_a_ligature_is_searched_as_its_two_letters() {
         let archives = store(
@@ -1823,6 +1860,7 @@ mod tests {
         assert_eq!(modified_in(&archives, "Gone"), modified("Œuf"));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_shared_stash_of_an_archive_folder_is_not_searched() {
         // the game only keeps shared stashes in the saves folder
@@ -1842,6 +1880,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_that_is_not_an_archive_folder_is_not_searched() {
         let saves = store(
@@ -1859,6 +1898,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_whose_item_is_nowhere_is_removed_with_its_name_and_the_buffer_rewritten() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1897,6 +1937,7 @@ mod tests {
         assert_eq!(buffer.writes(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_whose_item_was_modified_is_removed_naming_its_file() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1915,6 +1956,7 @@ mod tests {
         assert_eq!(buffer.references(), Some(Vec::new()));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_listing_whose_buffer_cannot_be_rewritten_is_given_and_the_failure_logged() {
         let saves = store(&[], &[]);
@@ -1933,6 +1975,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_unreadable_buffer_is_logged_and_lists_nothing() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
@@ -1950,6 +1993,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn identical_items_without_identifier_are_found_in_their_list() {
         // Lydia's items 27 to 29 are full rejuvenation potions, compact (no identifier)
@@ -2000,6 +2044,7 @@ mod tests {
         }]
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_whose_candidate_file_cannot_be_read_is_kept_unverified() {
         let saves = FakeStore::new(&[], &["Archive"])
@@ -2012,6 +2057,7 @@ mod tests {
         assert_eq!(kept, Some(vec![venom_grip("")]));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_whose_candidate_save_is_invalid_or_read_in_part_is_kept_unverified() {
         let truncated = &LYDIA[..LYDIA.len() - 40];
@@ -2036,6 +2082,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_whose_shared_stash_has_a_tab_read_in_part_is_kept_unverified() {
         // cut in the middle of the jewels of the fifth tab
@@ -2053,6 +2100,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_candidate_after_the_file_that_holds_the_item_is_not_read() {
         let saves = FakeStore::new(&[], &["Archive"])
@@ -2072,6 +2120,7 @@ mod tests {
 
     // ------------------------------------------------------------------ remove, clear
 
+    #[tag(integration)]
     #[test]
     fn a_reference_is_removed_from_the_buffer() {
         let saves = store(&[], &[]);
@@ -2081,6 +2130,7 @@ mod tests {
         assert_eq!(buffer.references(), Some(vec![sacred_charge("")]));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_is_removed_whatever_the_name_it_is_given() {
         // the API names a reference without the name of its item
@@ -2093,6 +2143,7 @@ mod tests {
         assert_eq!(buffer.references(), Some(vec![venom_grip("")]));
     }
 
+    #[tag(integration)]
     #[test]
     fn removing_a_reference_that_is_not_in_the_buffer_is_refused() {
         let saves = store(&[], &[]);
@@ -2104,6 +2155,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_reference_of_another_place_identifier_or_hash_is_not_removed() {
         let saves = store(&[], &[]);
@@ -2124,6 +2176,7 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_removal_that_cannot_be_written_is_refused() {
         let saves = store(&[], &[]);
@@ -2136,6 +2189,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
         let owner = |folder: &str, name: &str| OwnerId {
@@ -2216,6 +2270,7 @@ mod tests {
 
     // ------------------------------------------------------------------ game modes
 
+    #[tag(integration)]
     #[test]
     fn each_action_uses_the_buffer_of_its_game_mode_and_leaves_the_others_untouched() {
         let hardcore = GameMode::new(GameKind::Warlock, true);
@@ -2293,6 +2348,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_of_a_save_of_another_mode_is_not_added_to_the_buffer() {
         let saves = saves_of_two_modes();
@@ -2328,6 +2384,7 @@ mod tests {
         assert_eq!(buffer.references(), None);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_of_another_mode_is_not_searched_for_the_item_of_a_reference() {
         let saves = saves_of_two_modes();
@@ -2362,6 +2419,7 @@ mod tests {
         assert_eq!(buffer.references_of(service.mode), Some(vec![charge]));
     }
 
+    #[tag(integration)]
     #[test]
     fn clearing_empties_the_buffer() {
         let saves = store(&[], &[]);

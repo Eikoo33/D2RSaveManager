@@ -90,6 +90,7 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{headers, row};
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
@@ -124,6 +125,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_headers_are_in_the_language_asked_for() {
         assert_eq!(
@@ -166,6 +168,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_row_holds_the_item_its_owner_and_its_properties_in_the_order_of_the_headers() {
         let record = record(|item| {
@@ -220,6 +223,7 @@ mod tests {
         item
     }
 
+    #[tag(unit)]
     #[test]
     fn the_socketed_gems_and_jewels_follow_the_set_bonuses_in_the_properties_cell() {
         let record = record(|item| {
@@ -241,6 +245,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_of_a_runeword_are_not_repeated_after_its_properties() {
         let record = record(|item| {
@@ -251,6 +256,7 @@ mod tests {
         assert_eq!(row(&record, En)[13], "+75% Damage to Undead");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_value_gives_an_empty_cell_and_a_false_flag_a_no() {
         let mut record = record(|item| {

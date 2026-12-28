@@ -147,6 +147,7 @@ impl Properties {
 #[cfg(test)]
 mod tests {
     use d2r_save::item::ItemStat;
+    use d2r_test_tag::tag;
 
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
@@ -170,6 +171,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_gives_its_stats_with_its_value() {
         let properties = Properties::parse(
@@ -184,6 +186,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_per_level_is_valued_by_its_parameter() {
         let properties = Properties::parse(
@@ -193,6 +196,7 @@ mod tests {
         assert_eq!(stats(&properties, "dex/lvl", 6, 0), [(221, 6)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_code_or_stat_gives_nothing() {
         let properties = Properties::parse(
@@ -205,6 +209,7 @@ mod tests {
         assert_eq!(stats(&properties, "odd", 0, 3), [(3, 3)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn properties_of_the_game() {
         let game = Properties::game(GameKind::Warlock);
@@ -218,6 +223,7 @@ mod tests {
         assert_eq!(stats(game, "dex/lvl", 4, 0), [(221, 4)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_damage_properties_give_the_stats_the_game_gives_them() {
         // the functions 5, 6 and 7 name no stat: the game gives the damage of every hand and
@@ -228,6 +234,7 @@ mod tests {
         assert_eq!(stats(game, "dmg%", 0, 50), [(17, 50), (18, 50)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_range_of_damage_gives_its_minimum_and_its_maximum() {
         let property = Property {
@@ -244,6 +251,7 @@ mod tests {
         assert_eq!(stats, [(48, 5), (49, 30)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_property_gives_its_stat_with_the_class_the_element_the_skill_or_the_tab() {
         let stats = |code: &str, param: i32, value: i32| -> Vec<(i32, i32, i32)> {
@@ -272,6 +280,7 @@ mod tests {
         assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chance_to_cast_gives_its_stat_with_the_skill_and_its_level() {
         // Cow King's Leathers complete: 25 % chance to cast level 5 of the skill 42 when struck,
@@ -301,6 +310,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_properties() {
         // the Expansion holds the whole game file, Reign of the Warlock 29 columns: the stats

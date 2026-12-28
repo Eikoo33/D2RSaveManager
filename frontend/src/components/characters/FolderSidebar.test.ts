@@ -62,7 +62,7 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
 })
 
-describe('deletion of a folder that keeps saves of other modes', () => {
+describe('deletion of a folder that keeps saves of other modes', { tags: ['component'] }, () => {
   const deleteButton = (w: W, label: string) => li(w, label).findAll('.tools button')[1]
 
   it('empty in the mode shown but not in the others: deletion refused, with the reason', () => {
@@ -87,7 +87,9 @@ describe('deletion of a folder that keeps saves of other modes', () => {
 })
 
 describe('side bar of the folders', () => {
-  it('lists the folders, the views of the active characters and the shared stash, with their counts', () => {
+  it('lists the folders, the views of the active characters and the shared stash, with their counts', {
+    tags: ['component'],
+  }, () => {
     const w = sidebar()
     expect(w.get('.window-title').text()).toBe('Locations')
     expect(entries(w)).toEqual([
@@ -103,7 +105,7 @@ describe('side bar of the folders', () => {
     expect(w.get('.hint').html()).toContain('onto <b>Active characters</b> to give them back to the game.')
   })
 
-  it('tells the active characters from the folders: icon, folding, tools', () => {
+  it('tells the active characters from the folders: icon, folding, tools', { tags: ['component'] }, () => {
     const w = sidebar()
     const [active, , , , mules, empty] = w.findAll('li')
     expect(active.attributes('aria-expanded')).toBe('true')
@@ -131,7 +133,7 @@ describe('side bar of the folders', () => {
     expect(sub[1].get('path').attributes('d')).toMatch(/^M3\.5 7\.5/)
   })
 
-  it('is translated into French', () => {
+  it('is translated into French', { tags: ['component'] }, () => {
     store.status = { language: 'fr' } as Status
     const w = sidebar({ folders: [ACTIVE, MULES] })
     expect(w.get('.window-title').text()).toBe('Emplacements')
@@ -151,26 +153,30 @@ describe('side bar of the folders', () => {
     expect(w.get('.hint').html()).toContain('ou sur <b>Personnages actifs</b> pour les rendre au jeu.')
   })
 
-  it('does not show the played / mules views without a mule pattern, but keeps the shared stash', () => {
+  it('does not show the played / mules views without a mule pattern, but keeps the shared stash', {
+    tags: ['component'],
+  }, () => {
     const w = sidebar({ kindCounts: null })
     expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Shared stash', 'Archives', 'Vide'])
   })
 
-  it('scrolls inside its frame when its entries are higher than the window', () => {
+  it('scrolls inside its frame when its entries are higher than the window', { tags: ['component'] }, () => {
     const w = sidebar()
     expect(w.get('aside.sidebar').classes()).toContain('window')
     expect(w.find('aside.sidebar > .window-body > ul').exists()).toBe(true)
     expect(w.find('.window-body .window-title').exists()).toBe(false)
   })
 
-  it('highlights the selected view', () => {
+  it('highlights the selected view', { tags: ['component'] }, () => {
     expect(entries(sidebar({ selected: PLAYED_VIEW })).map(([, , c]) => c)).toEqual(['', 'active', '', '', '', ''])
     expect(entries(sidebar({ selected: MULES_VIEW })).map(([, , c]) => c)).toEqual(['', '', 'active', '', '', ''])
     expect(entries(sidebar({ selected: STASH_VIEW })).map(([, , c]) => c)).toEqual(['', '', '', 'active', '', ''])
     expect(entries(sidebar({ selected: 'Vide' })).map(([, , c]) => c)).toEqual(['', '', '', '', '', 'active'])
   })
 
-  it('draws a gold bar on the left edge of the selected entry, without moving its text', () => {
+  it('draws a gold bar on the left edge of the selected entry, without moving its text', {
+    tags: ['integration'],
+  }, () => {
     // body of a rule of the component; empty when there is none
     const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
     const bar = rule('li.active:not(.drop)')
@@ -184,7 +190,7 @@ describe('side bar of the folders', () => {
     expect(rule('li.drop')).not.toContain('box-shadow')
   })
 
-  it('chooses an entry on click', async () => {
+  it('chooses an entry on click', { tags: ['component'] }, async () => {
     const w = sidebar()
     await li(w, 'Played characters').trigger('click')
     await w.findAll('li.sub-entry')[1].trigger('click')
@@ -193,7 +199,9 @@ describe('side bar of the folders', () => {
     expect(w.emitted('select')).toEqual([[PLAYED_VIEW], [MULES_VIEW], [STASH_VIEW], ['Vide']])
   })
 
-  it('folds and unfolds the sub-entries with a click on the active characters, and remembers it', async () => {
+  it('folds and unfolds the sub-entries with a click on the active characters, and remembers it', {
+    tags: ['component'],
+  }, async () => {
     const w = sidebar({ selected: MULES_VIEW })
     await li(w, 'Active characters').trigger('click')
     expect(w.emitted('select')).toEqual([['']])
@@ -214,7 +222,9 @@ describe('side bar of the folders', () => {
     expect(w.get('li').attributes('aria-expanded')).toBe('true')
   })
 
-  it('stays folded when mounted if it was folded, without underlining the entry for a folder', () => {
+  it('stays folded when mounted if it was folded, without underlining the entry for a folder', {
+    tags: ['component'],
+  }, () => {
     localStorage.setItem('d2r.sidebarFolded', '1')
     expect(entries(sidebar({ selected: 'Vide' }))).toEqual([
       ['Active characters', '7', ''],
@@ -223,7 +233,7 @@ describe('side bar of the folders', () => {
     ])
   })
 
-  it('creates a folder and selects it', async () => {
+  it('creates a folder and selects it', { tags: ['component'] }, async () => {
     const create = vi.spyOn(api, 'createFolder').mockResolvedValue([])
     const w = sidebar()
     await w.get('.new').trigger('click')
@@ -232,7 +242,7 @@ describe('side bar of the folders', () => {
     expect(w.emitted('select')).toEqual([['Runes']])
   })
 
-  it('selects nothing when the creation is cancelled', async () => {
+  it('selects nothing when the creation is cancelled', { tags: ['component'] }, async () => {
     const create = vi.spyOn(api, 'createFolder')
     const w = sidebar()
     await w.get('.new').trigger('click')
@@ -242,7 +252,7 @@ describe('side bar of the folders', () => {
   })
 })
 
-describe('rename a folder', () => {
+describe('rename a folder', { tags: ['component'] }, () => {
   const renameButton = (w: W, label: string) => li(w, label).get('.tools button')
 
   it('offers the old name, renames, announces it and follows the selected folder', async () => {
@@ -300,7 +310,7 @@ describe('rename a folder', () => {
   })
 })
 
-describe('delete a folder', () => {
+describe('delete a folder', { tags: ['component'] }, () => {
   const deleteButton = (w: W) => li(w, 'Vide').findAll('.tools button')[1]
 
   it('asks for a confirmation, deletes, announces it and goes back to the active characters', async () => {
@@ -349,7 +359,7 @@ describe('delete a folder', () => {
   })
 })
 
-describe('drag and drop of the characters', () => {
+describe('drag and drop of the characters', { tags: ['component'] }, () => {
   const moved = (...names: string[]) => ({ moved: names.map((name) => ({ name }) as MoveResult) })
   const REFS = [
     { folder: '', name: 'Amazone' },

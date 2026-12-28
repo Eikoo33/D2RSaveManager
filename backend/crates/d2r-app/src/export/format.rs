@@ -64,8 +64,11 @@ pub struct UnknownExportFormat {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{ExportFormat, UnknownExportFormat};
 
+    #[tag(unit)]
     #[test]
     fn each_format_has_its_key_its_extension_and_its_media_type() {
         assert_eq!(
@@ -82,6 +85,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_format_is_parsed_from_its_key() {
         for format in ExportFormat::ALL {
@@ -89,6 +93,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_format_is_refused_with_its_value() {
         for value in ["pdf", "CSV", " csv", ""] {

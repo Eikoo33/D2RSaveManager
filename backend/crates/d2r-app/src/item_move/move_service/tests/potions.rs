@@ -16,6 +16,7 @@ use d2r_save::graft::{ListKind, move_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::read_d2i;
 use d2r_save::stash_graft;
+use d2r_test_tag::tag;
 
 use super::{
     EIKAR, Game, STASH, assert_files, equip, execute, grid, hash, item, item_range, owner, preview,
@@ -84,6 +85,7 @@ fn shared_tab_cell(tab: u32, x: u16, y: u16) -> Destination {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_potion_of_a_grid_moves_to_the_grids_of_its_character_only() {
     let saved = eikar_with_a_potion_in_the_stash();
@@ -120,6 +122,7 @@ fn a_potion_of_a_grid_moves_to_the_grids_of_its_character_only() {
     ));
 }
 
+#[tag(integration)]
 #[test]
 fn a_moved_potion_is_served_at_its_new_place_by_the_next_scan() {
     let saved = eikar_with_a_potion_in_the_stash();
@@ -194,6 +197,7 @@ fn stash_tome() -> ItemId {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_hidden_item_does_not_go_to_a_shared_stash() {
     assert_eq!(
@@ -202,6 +206,7 @@ fn a_hidden_item_does_not_go_to_a_shared_stash() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_hidden_item_of_a_shared_stash_leaves_it_but_does_not_move_inside_it() {
     let tome = stash_tome();
@@ -219,6 +224,7 @@ fn a_hidden_item_of_a_shared_stash_leaves_it_but_does_not_move_inside_it() {
     ));
 }
 
+#[tag(integration)]
 #[test]
 fn with_the_misc_items_listed_a_hidden_item_goes_to_a_shared_stash() {
     let stash = stash_with_a_tome();
@@ -235,6 +241,7 @@ fn with_the_misc_items_listed_a_hidden_item_goes_to_a_shared_stash() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_of_a_compact_item_out_of_its_file_writes_nothing() {
     let saved = eikar_with_a_potion_in_the_stash();
@@ -275,6 +282,7 @@ fn series_to_the_stash(misc_items: MiscItems, numbers: &[usize]) -> SeriesPrevie
         .expect("a readable destination")
 }
 
+#[tag(integration)]
 #[test]
 fn a_hidden_item_of_a_series_to_a_shared_stash_is_refused_and_the_others_are_previewed() {
     let previews = series_to_the_stash(MiscItems::Hidden, &[POTION, TOME, 0]);
@@ -287,6 +295,7 @@ fn a_hidden_item_of_a_series_to_a_shared_stash_is_refused_and_the_others_are_pre
     );
 }
 
+#[tag(integration)]
 #[test]
 fn with_the_misc_items_listed_a_hidden_item_of_a_series_goes_to_a_shared_stash() {
     let previews = series_to_the_stash(MiscItems::Listed, &[POTION, TOME, 0]);
@@ -300,6 +309,7 @@ fn with_the_misc_items_listed_a_hidden_item_of_a_series_goes_to_a_shared_stash()
     assert_eq!(previews[2], Err(ItemMoveError::Cell(Refusal::Occupied)));
 }
 
+#[tag(integration)]
 #[test]
 fn a_potion_is_not_worn() {
     for wearer in [Wearer::Character, Wearer::Mercenary] {

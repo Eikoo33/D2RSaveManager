@@ -5,6 +5,7 @@ use std::slice;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_save::character::read_d2s;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use crate::collection::mode_collection::Collection;
@@ -33,6 +34,7 @@ fn list_names(view: &FavouritesView) -> Vec<&str> {
     view.lists.iter().map(|list| list.name.as_str()).collect()
 }
 
+#[tag(integration)]
 #[test]
 fn the_favourite_lists_are_created_renamed_and_deleted_each_command_answering_every_list() {
     let fixture = with_lydia("en");
@@ -59,6 +61,7 @@ fn the_favourite_lists_are_created_renamed_and_deleted_each_command_answering_ev
     );
 }
 
+#[tag(integration)]
 #[test]
 fn lists_that_cannot_be_read_are_an_error_of_every_command() {
     let mut fixture = with_lydia("en");
@@ -81,6 +84,7 @@ fn lists_that_cannot_be_read_are_an_error_of_every_command() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
     let fixture = with_lydia("fr");
@@ -119,6 +123,7 @@ fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_removed_from_a_list_is_added_again_at_its_former_place() {
     let fixture = with_lydia("en");
@@ -159,6 +164,7 @@ fn stale_gloves() -> FakeFavouritesStore {
     }])
 }
 
+#[tag(integration)]
 #[test]
 fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() {
     let mut fixture = with_lydia("fr");
@@ -201,6 +207,7 @@ fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() 
     assert_eq!(fixture.favourites.writes(), 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_collection_that_cannot_be_written_does_not_stop_the_refresh_of_the_favourite_lists() {
     let mut fixture = with_lydia("en");
@@ -226,6 +233,7 @@ fn a_collection_that_cannot_be_written_does_not_stop_the_refresh_of_the_favourit
     assert_eq!(fixture.favourites.lists()[0].entries[0].name, "Venom Grip");
 }
 
+#[tag(integration)]
 #[test]
 fn each_scan_refreshes_the_favourite_lists_before_it_records_the_collection() {
     let mut fixture = with_lydia("en");
@@ -247,6 +255,7 @@ fn each_scan_refreshes_the_favourite_lists_before_it_records_the_collection() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     let mut fixture = with_lydia("en");
@@ -316,6 +325,7 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn each_scan_refreshes_the_favourite_lists_of_the_mode_shown() {
     let mut fixture = Fixture::new();
@@ -349,6 +359,7 @@ fn each_scan_refreshes_the_favourite_lists_of_the_mode_shown() {
     assert_eq!(fixture.favourites.lists_of(expansion)[0].entries, [kept]);
 }
 
+#[tag(integration)]
 #[test]
 fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
     let mut fixture = with_lydia("en");
@@ -380,6 +391,7 @@ fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
     assert_eq!(fixture.favourites.lists()[0].entries, []);
 }
 
+#[tag(integration)]
 #[test]
 fn an_unknown_list_is_not_found_before_the_item_is_checked() {
     let mut fixture = with_lydia("en");
@@ -407,6 +419,7 @@ fn an_unknown_list_is_not_found_before_the_item_is_checked() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     let fixture = with_lydia("fr");
@@ -452,6 +465,7 @@ fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_favourite_whose_save_changed_since_the_scan_is_not_found_without_stopping_the_others() {
     let fixture = with_lydia("en");

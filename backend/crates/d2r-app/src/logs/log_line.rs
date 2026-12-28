@@ -167,6 +167,8 @@ fn is_time(text: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{CATEGORY_WIDTH, ReadLine, categories, category, line, read_line};
     use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
@@ -189,6 +191,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_category_is_the_part_of_the_application_that_logs() {
         for (target, expected) in [
@@ -229,6 +232,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_categories_are_every_one_of_the_table_and_app_sorted_once() {
         assert_eq!(
@@ -251,12 +255,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_longest_category_fills_its_width() {
         let longest = categories().into_iter().map(str::len).max();
         assert_eq!(longest.map(|length| length + 2), Some(CATEGORY_WIDTH));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_has_the_time_the_level_and_the_category_aligned_then_the_message() {
         assert_eq!(
@@ -273,6 +279,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_further_line_of_a_message_is_indented() {
         assert_eq!(
@@ -288,6 +295,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_line_is_read_back_as_an_event() {
         assert_eq!(
@@ -313,6 +321,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_line_written_is_read_back_as_its_event_and_further_lines() {
         let written = line(
@@ -333,6 +342,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_that_does_not_follow_the_format_is_a_further_line_kept_whole() {
         for other in [
@@ -369,6 +379,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_indented_line_is_a_further_line_without_its_indentation() {
         assert_eq!(

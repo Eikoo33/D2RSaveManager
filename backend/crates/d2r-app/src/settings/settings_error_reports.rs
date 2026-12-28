@@ -75,6 +75,7 @@ impl ToErrorReport for SettingsError {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use serde_json::Value;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
@@ -135,6 +136,7 @@ mod tests {
         })
     }
 
+    #[tag(golden)]
     #[test]
     fn the_refused_settings_are_bad_requests() {
         let cases = [
@@ -190,6 +192,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_mule_pattern_keeps_the_description_of_the_regex_crate() {
         let error = SettingsError::InvalidMuleRegex {
@@ -205,6 +208,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
         let error = SettingsError::UnknownLanguage {
@@ -220,6 +224,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_log_level_is_a_bad_request_naming_it_and_the_accepted_values() {
         let error = SettingsError::UnknownLogLevel {
@@ -235,6 +240,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_a_locked_game_mode_is_a_bad_request() {
         assert_eq!(
@@ -248,6 +254,7 @@ mod tests {
         );
     }
 
+    #[tag(golden)]
     #[test]
     fn a_change_made_on_settings_changed_since_is_a_conflict_of_its_own() {
         let error = SettingsError::SettingsChanged {
@@ -258,6 +265,7 @@ mod tests {
         assert_golden(&error, golden!("error-backup-settings-changed"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_game_kind_is_a_bad_request_naming_it_and_the_accepted_values() {
         let error = SettingsError::UnknownGameKind {

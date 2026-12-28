@@ -13,7 +13,7 @@ const item = (category: string, uniqueId: number | null = null) => ({
 const record = (id: string, category: string, uniqueId: number | null = null) =>
   ({ id, item: item(category, uniqueId) }) as unknown as ItemRecord
 
-describe('charmTone', () => {
+describe('charmTone', { tags: ['unit'] }, () => {
   it('a charm, of any quality, has the tone of the charms', () => {
     expect(charmTone(item('char'))).toBe('charm')
     // any unique (Gheed's Fortune)
@@ -30,7 +30,7 @@ describe('charmTone', () => {
   })
 })
 
-describe('provideSourceTones / useSourceTone', () => {
+describe('provideSourceTones / useSourceTone', { tags: ['component'] }, () => {
   /** class of each identifier, read by a child component of the provider */
   const classes = (provided: boolean, ids: (string | null | undefined)[]) => {
     const Child = defineComponent(() => {

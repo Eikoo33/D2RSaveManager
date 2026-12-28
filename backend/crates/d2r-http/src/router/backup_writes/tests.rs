@@ -11,6 +11,7 @@ use axum::http::header::CONTENT_TYPE;
 use d2r_app::backup::{BackupError, BackupTrigger};
 use d2r_app::settings::{BackupUpdate, SettingsError};
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -47,6 +48,7 @@ fn golden_exchanges(method: &str, path: &str) -> Vec<(Language, String, Value)> 
     exchanges
 }
 
+#[tag(integration)]
 #[test]
 fn the_backup_updates_of_the_golden_files_are_read() {
     let read: BTreeMap<_, _> = golden_exchanges("PUT", "/api/backup")
@@ -141,6 +143,7 @@ fn the_backup_updates_of_the_golden_files_are_read() {
     assert_eq!(read, expected);
 }
 
+#[tag(unit)]
 #[test]
 fn every_field_of_a_backup_update_is_read_null_and_unknown_fields_ignored() {
     let body = r#"{"enabled":false,"dir":"D:\\copies","onStartup":true,"gameIntervalMinutes":15,
@@ -194,6 +197,7 @@ async fn call(app: &Arc<FakeApp>, method: &str, uri: &str) -> (u16, Value) {
     send(app, method, uri, None, "").await
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_copy_asked_is_run_now_and_answered_with_the_overview_of_the_copy() {
     let app = Arc::new(FakeApp::new());
@@ -213,6 +217,7 @@ fn app_without_backup_folder(language: Language) -> Arc<FakeApp> {
     Arc::new(app)
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_copy_without_folder_is_refused_like_the_golden_files() {
     let exchanges = golden_exchanges("POST", "/api/backup/run");
@@ -239,6 +244,7 @@ async fn put_backup(app: &Arc<FakeApp>, body: &str) -> (u16, Value) {
     send(app, "PUT", "/api/backup", Some("application/json"), body).await
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_change_of_the_copy_is_saved_the_daily_copy_rescheduled_then_the_overview_answered() {
     let app = Arc::new(FakeApp::new());
@@ -278,6 +284,7 @@ fn refusal_of(golden: &str) -> SettingsError {
     }
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_rescheduling() {
     let mut replayed = 0;
@@ -313,6 +320,7 @@ async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_
 
 // ---------------------------------------------------------------------- contract
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_writes_of_the_copy_respect_the_contract() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/openapi.yaml");
@@ -372,6 +380,7 @@ async fn the_answers_of_the_writes_of_the_copy_respect_the_contract() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unreadable_or_non_json_change_of_the_copy_is_refused_before_any_command() {
     let app = Arc::new(FakeApp::new());

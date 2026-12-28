@@ -263,6 +263,7 @@ fn searched(names: &BTreeSet<String>, max: usize) -> Vec<&str> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -337,6 +338,7 @@ mod tests {
         found
     }
 
+    #[tag(unit)]
     #[test]
     fn every_character_stash_page_owner_unique_set_runeword_and_item_name_of_the_reference_is_compared()
      {
@@ -375,6 +377,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_searches_beyond_the_cap_are_spread_over_the_sorted_names() {
         let names: BTreeSet<String> = ["e", "a", "d", "b", "c"].map(str::to_owned).into();
@@ -393,6 +396,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_the_candidate_lacks_is_a_gap_counted_in_the_summary_of_its_route() {
         fn candidate(target: &str) -> Vec<u8> {
@@ -473,6 +477,7 @@ mod tests {
         requests
     }
 
+    #[tag(unit)]
     #[test]
     fn the_pass_runs_in_the_four_combinations_of_languages_then_each_server_gets_its_own_back() {
         fn candidate(languages: &str, target: &str) -> Vec<u8> {
@@ -528,6 +533,7 @@ mod tests {
         assert_eq!(sent(&candidate), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_server_that_does_not_take_the_languages_skips_the_passes_and_is_reported() {
         fn refusing(method: &str, target: &str) -> Vec<u8> {
@@ -573,6 +579,7 @@ mod tests {
         assert!(!sent(&reference).contains(&"GET /api/status".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_pass_is_refused_on_the_saves_of_the_game_or_on_a_shared_saves_folder() {
         for (reference_saves, candidate_saves) in [

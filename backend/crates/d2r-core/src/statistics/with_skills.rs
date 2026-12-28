@@ -233,6 +233,7 @@ fn has_skill(detail: &Detail) -> bool {
 mod tests {
     use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_test_tag::tag;
 
     use super::{AuraChoice, ValueWithSkills, WithSkills, character_with_skills};
     use crate::game_mode::GameKind;
@@ -371,6 +372,7 @@ mod tests {
 
     /// Lydia, an Amazon of attack rating 1048 with her items: Penetrate at level 2 adds
     /// 35 + 10 = 45 %, 471.6 rounded down.
+    #[tag(integration)]
     #[test]
     fn penetrate_raises_the_attack_rating_of_the_reference_amazon_lydia() {
         let lydia = reference(include_bytes!("../../../../testdata/saves/Lydia.d2s"));
@@ -392,6 +394,7 @@ mod tests {
     /// Valhara, an Amazon of attack rating 2657 with her items of the weapon set I and 2707
     /// with those of the set II: Penetrate at level 8 adds 35 + 7 × 10 = 105 %, 2789.85 and
     /// 2842.35 rounded down.
+    #[tag(integration)]
     #[test]
     fn penetrate_raises_the_attack_rating_of_the_reference_amazon_valhara() {
         let valhara = reference(include_bytes!("../../../../testdata/saves/Valhara.d2s"));
@@ -416,6 +419,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_percent_of_a_skill_is_added_to_the_percent_of_the_items() {
         let ring = ring(&[(ATTACK_RATING_PERCENT, 25)]);
@@ -448,6 +452,7 @@ mod tests {
 
     /// The rule comes from the capture of a character with two weapons
     /// ([`two_weapons`](super::super::two_weapons)). To check in the game with one weapon.
+    #[tag(unit)]
     #[test]
     fn the_mastery_of_a_single_weapon_raises_the_attack_rating() {
         let barbarian = character(BARBARIAN, AXE_MASTERY, 1, vec![weapon("hax", 4)]);
@@ -469,6 +474,7 @@ mod tests {
     }
 
     /// To check in the game with one weapon, like the attack rating.
+    #[tag(unit)]
     #[test]
     fn the_mastery_of_a_single_weapon_raises_its_physical_damage() {
         let items = vec![weapon("hax", 4), ring(&[(FIRE_MIN, 1), (FIRE_MAX, 5)])];
@@ -511,6 +517,7 @@ mod tests {
     /// Checked in the game: Ilda, of 48–112 physical, 1–6 fire and 5–67 lightning damage with her
     /// items of the weapon set I, has 74–449 with Fire Mastery at 100 % and Lightning Mastery at
     /// 386 %.
+    #[tag(integration)]
     #[test]
     fn the_masteries_of_the_reference_sorceress_raise_the_elemental_damage_of_her_items() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
@@ -549,6 +556,7 @@ mod tests {
 
     /// The sum of the two percents is deduced from the values with one of them, to check in the
     /// game.
+    #[tag(unit)]
     #[test]
     fn the_percent_of_an_elemental_mastery_is_added_to_the_percent_of_the_items() {
         let ring = ring(&[
@@ -582,6 +590,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_elemental_mastery_without_a_damage_of_its_element_gives_no_damage_with_the_skills() {
         let ring = ring(&[(FIRE_MIN, 1), (FIRE_MAX, 5), (FIRE_SKILL_DAMAGE, 10)]);
@@ -600,6 +609,7 @@ mod tests {
         Some((rating.value, (damages[0].min, damages[0].max)))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mastery_changes_nothing_without_a_single_weapon_of_its_type() {
         let armed = |mastery, items| character(BARBARIAN, mastery, 1, items);
@@ -622,6 +632,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mastery_of_a_single_weapon_follows_the_weapon_set_and_the_types_above_its_own() {
         // a Throwing Knife on the left hand of the set II is a knife, so a blade: 190 + 40 %;
@@ -634,6 +645,7 @@ mod tests {
 
     /// Picsou without the sword of his left hand: with Grief alone, the values that the game
     /// shows for Grief beside this sword (capture of the user). To check in the game.
+    #[tag(integration)]
     #[test]
     fn the_reference_barbarian_keeps_the_values_of_a_sword_when_it_is_his_only_one() {
         let mut picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -653,6 +665,7 @@ mod tests {
     /// +100 %. The game shows 116–230 when his other hand is empty, 93–204 with the shield
     /// Stormguild, which adds 1–6 lightning damage, and 92–198 with a Monarch, which asks for
     /// more strength than he has (captures of the user).
+    #[tag(integration)]
     #[test]
     fn the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows() {
         let shadowfang = Item {
@@ -695,6 +708,7 @@ mod tests {
 
     /// Levitate asks for one weapon of any type and gives the statistics of a mastery. Not
     /// checked in the game.
+    #[tag(unit)]
     #[test]
     fn levitate_counts_for_the_single_weapon_of_a_warlock() {
         let items = vec![weapon("wst", 4), weapon("wa1", 5)];
@@ -707,6 +721,7 @@ mod tests {
     }
 
     /// Eikar, a Warlock without a passive skill that the sheet counts.
+    #[tag(integration)]
     #[test]
     fn a_character_whose_skills_change_nothing_has_no_value_with_its_skills() {
         let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
@@ -715,6 +730,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_without_a_number_on_the_sheet_changes_nothing() {
         let amazon = character(0, CRITICAL_STRIKE, 5, Vec::new());
@@ -734,6 +750,7 @@ mod tests {
     /// (80 × 55 / 100 = 44) and 8 with the set II (80 × 62 / 100 = 49). His resistances with
     /// the items, cold for example: 75, 48 and -12, then 75, 68 and 8. The maximum is 75, and
     /// 85 for the fire. The game shows those of the set II in Hell.
+    #[tag(integration)]
     #[test]
     fn natural_resistance_raises_the_resistances_of_the_reference_barbarian_up_to_their_maximum() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -757,6 +774,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_line_of_the_skill_comes_after_the_items_before_the_penalty_and_the_cap() {
         let ring = ring(&[(FIRE_RESISTANCE, 70)]);
@@ -785,6 +803,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_percent_of_iron_skin_raises_the_whole_defense_with_the_items() {
         let items = vec![
@@ -812,6 +831,7 @@ mod tests {
     /// Picsou, a Barbarian: Iron Skin at level 6 gives 30 + 5 × 10 = 80 % with the weapon set
     /// I, and 100 % at level 8 with the set II, of his whole defense of 197. The game shows
     /// 354 and 394 (captures of the user).
+    #[tag(integration)]
     #[test]
     fn iron_skin_raises_the_defense_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -853,6 +873,7 @@ mod tests {
     /// with the weapon set I only. A capture of the game, with the weapon set I, confirms the
     /// three masteries, but shows "Regenerate Mana 75%", which is Warmth at level 1: no table
     /// tells why.
+    #[tag(integration)]
     #[test]
     fn warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
@@ -896,6 +917,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn increased_stamina_raises_the_stamina_of_the_save_and_of_the_items_but_not_the_vitality() {
         let ring = ring(&[(STAMINA, 10), (VITALITY, 3)]);
@@ -922,6 +944,7 @@ mod tests {
     /// vitality: Increased Stamina at level 6 gives 30 + 5 × 15 = 105 % of 508 with the weapon
     /// set I, and 135 % at level 8 with the set II. The game shows 1059 and 1211 (captures
     /// of the user).
+    #[tag(integration)]
     #[test]
     fn increased_stamina_raises_the_stamina_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));

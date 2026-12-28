@@ -174,6 +174,7 @@ pub fn stash_name(file_name: &str, language: Language) -> String {
 #[cfg(test)]
 mod tests {
     use d2r_save::item::{Item, Mode};
+    use d2r_test_tag::tag;
 
     use super::{Location, character_location, game_version_label, materials_location, stash_name};
     use crate::codec_tables::Category;
@@ -187,6 +188,7 @@ mod tests {
         item
     }
 
+    #[tag(unit)]
     #[test]
     fn equipped_item_keeps_its_body_slot() {
         assert_eq!(
@@ -199,6 +201,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn belt_and_cursor_are_given_by_the_mode() {
         assert_eq!(
@@ -211,6 +214,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn stored_item_is_located_by_its_store_page() {
         assert_eq!(
@@ -242,6 +246,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn keys_of_the_api() {
         let keys: Vec<String> = [
@@ -286,6 +291,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_location_is_written_as_its_key() {
         assert_eq!(
@@ -303,6 +309,7 @@ mod tests {
         locations.iter().map(|l| l.label(language)).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn labels_of_the_body_slots() {
         let slots: Vec<Location> = (1..=12).map(Location::Equipped).collect();
@@ -342,6 +349,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn body_slot_outside_the_game_values_is_unknown() {
         // damaged file
@@ -354,6 +362,7 @@ mod tests {
         assert_eq!(labels(&slots, Language::Fr), ["Équipé — ?"; 3]);
     }
 
+    #[tag(unit)]
     #[test]
     fn labels_of_the_other_locations() {
         let locations = [
@@ -412,6 +421,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn materials_tab_follows_the_category() {
         assert_eq!(materials_location(Category::Rune), Location::StashRunes);
@@ -421,6 +431,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn game_version_labels() {
         let versions = |language| -> Vec<&str> {
@@ -438,6 +449,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shared_stash_is_named_by_its_hardcore_flag_whatever_its_kind_of_game() {
         // Reign of the Warlock, then the Expansion
@@ -473,6 +485,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn stash_name_looks_for_hardcore_regardless_of_case_anywhere_in_the_name() {
         assert_eq!(

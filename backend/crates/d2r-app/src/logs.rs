@@ -20,8 +20,11 @@ pub fn logs_folder(data_dir: &Path) -> PathBuf {
 mod tests {
     use std::path::Path;
 
+    use d2r_test_tag::tag;
+
     use super::logs_folder;
 
+    #[tag(unit)]
     #[test]
     fn the_logs_are_in_the_logs_folder_of_the_data_folder() {
         assert_eq!(

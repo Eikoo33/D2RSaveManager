@@ -61,7 +61,11 @@ cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://12
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
+cargo.exe xtask test-types            # number of tests of each type
+cargo.exe test --workspace __unit     # the tests of one type: __unit, __integration or __golden
+
 cd frontend && npm test               # Vitest tests
+cd frontend && npx vitest run --tagsFilter unit   # the tests of one type: unit, component or integration
 cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt)
 cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
 ```
@@ -329,7 +333,7 @@ The crate `d2r-server` builds **two executables**. Both run the same code, `star
 
 ## Front-end tests from WSL
 
-The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. Several runs of Vitest at the same time on this disk overload the machine:
+The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. The whole suite takes about 5 minutes there. It takes about 15 seconds on the Linux disk. Several runs of Vitest at the same time on this disk overload the machine:
 
 - a run stops with `Failed to start forks worker`;
 - the other runs become very slow.
@@ -524,7 +528,7 @@ The push to `main` of a release commit (its message starts with `release:`) runs
 - **`rust`**:
   1. installs the two toolchains read from `backend/rust-toolchain.toml` and `backend/rust-toolchain-coverage.toml`;
   2. installs cargo-llvm-cov and cargo-deny at the local versions (`taiki-e/install-action`);
-  3. runs `cargo xtask verify --without-mutants`: layers of the modules of `d2r-app`, format, clippy, tests, coverage, licences. The layers gate is described in [testing.md](testing.md#step-1-layers-of-the-modules-of-d2r-app).
+  3. runs `cargo xtask verify --without-mutants`: layers of the modules of `d2r-app`, types of the tests, format, clippy, tests, coverage, licences. The layers gate is described in [testing.md](testing.md#step-1-layers-of-the-modules-of-d2r-app).
 - **`rust-mutants`**, for each share k from 0 to 3:
   - `cargo xtask mutants --shard k/4` runs cargo-mutants on the files of `backend/.cargo/mutants.toml`, two mutants at a time, with a round-robin distribution (`--sharding round-robin`);
   - it writes its report to `backend/target/mutants-k/mutants.out/`;

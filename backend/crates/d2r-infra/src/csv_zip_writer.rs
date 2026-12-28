@@ -65,6 +65,7 @@ mod tests {
     use std::io::{Cursor, Read};
 
     use d2r_app::export::table::{ExportTable, ExportWriteError, TableWriter};
+    use d2r_test_tag::tag;
     use zip::{CompressionMethod, DateTime, ZipArchive};
 
     use super::CsvZipWriter;
@@ -105,11 +106,13 @@ mod tests {
         bytes
     }
 
+    #[tag(unit)]
     #[test]
     fn no_sheet_gives_a_valid_empty_zip() {
         assert_eq!(archive_of(&[]).len(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn one_csv_file_per_sheet_named_after_its_label_in_the_order_of_the_sheets() {
         let mut archive = archive_of(&[
@@ -128,6 +131,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_csv_file_holds_the_bom_the_headers_then_the_rows_each_line_ended_by_crlf() {
         let mut archive = archive_of(&[
@@ -149,6 +153,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_field_holding_a_comma_a_quote_or_a_line_break_is_quoted_with_its_quotes_doubled() {
         let mut archive = archive_of(&[table(
@@ -168,6 +173,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_entries_are_deflated_and_dated_1980_01_01_so_that_the_zip_does_not_depend_on_the_time() {
         let tables = [
@@ -184,6 +190,7 @@ mod tests {
         assert_eq!(CsvZipWriter.write(&tables), CsvZipWriter.write(&tables));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_error_of_the_zip_library_is_an_export_write_error_with_its_reason() {
         let tables = [table("Rares", &["Nom"], &[]), table("Rares", &["Nom"], &[])];
@@ -196,6 +203,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sheet_without_rows_holds_its_headers() {
         let mut archive = archive_of(&[table("Rares", &["Nom"], &[])]);

@@ -10,6 +10,7 @@ use d2r_app::logs::logs_dto::{LogEntry, RecentLogs};
 use d2r_app::logs::recent_logs::{LogLineCount, LogQuery};
 use d2r_app::settings::log_level::LogLevel;
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -48,6 +49,7 @@ fn query(count: u32, level: Option<LogLevel>, category: Option<&str>) -> LogQuer
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_last_entries_are_served_with_every_category() {
     let mut app = FakeApp::new();
@@ -77,6 +79,7 @@ async fn the_last_entries_are_served_with_every_category() {
     assert_eq!(contract().check(&exchange).unwrap(), [""; 0]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_number_the_level_and_the_category_are_read_an_empty_one_being_absent() {
     let app = Arc::new(FakeApp::new());
@@ -108,6 +111,7 @@ async fn the_number_the_level_and_the_category_are_read_an_empty_one_being_absen
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_number_or_a_level_out_of_range_is_refused_in_the_order_of_the_parameters() {
     let app = Arc::new(FakeApp::new());
@@ -142,6 +146,7 @@ async fn a_number_or_a_level_out_of_range_is_refused_in_the_order_of_the_paramet
     assert_eq!(*app.logs.asked.lock().unwrap(), []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_refusals_are_written_in_the_interface_language() {
     let mut app = FakeApp::new();
@@ -168,6 +173,7 @@ async fn the_refusals_are_written_in_the_interface_language() {
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_folder_of_the_logs_is_opened_without_an_answer_body() {
     let app = Arc::new(FakeApp::new());

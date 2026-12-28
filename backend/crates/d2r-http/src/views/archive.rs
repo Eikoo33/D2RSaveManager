@@ -14,9 +14,11 @@ pub(crate) struct Moved {
 #[cfg(test)]
 mod tests {
     use d2r_app::archive::archive_dto::MoveResult;
+    use d2r_test_tag::tag;
 
     use super::Moved;
 
+    #[tag(unit)]
     #[test]
     fn the_characters_moved_are_written_under_moved() {
         let moved = Moved {

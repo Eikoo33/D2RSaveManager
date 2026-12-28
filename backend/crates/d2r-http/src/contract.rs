@@ -447,6 +447,7 @@ fn leftover_markers(value: &Value, path: &str, errors: &mut Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     /// A small contract in the shape of `openapi.yaml`.
@@ -560,6 +561,7 @@ components:
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn operations_are_the_methods_of_each_path_under_the_base_path() {
         let operations: Vec<String> = contract().operations().into_iter().collect();
@@ -575,6 +577,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_contract_without_servers_serves_its_paths_from_the_root() {
         let contract = Contract::parse("paths: { /status: { get: {} } }").unwrap();
@@ -619,6 +622,7 @@ components:
         - IO_ERROR  # 500
 "#;
 
+    #[tag(unit)]
     #[test]
     fn the_error_codes_are_the_enum_of_the_error_code_schema() {
         let contract = Contract::parse(ERRORS_YAML).unwrap();
@@ -628,6 +632,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_cited_error_codes_are_the_const_and_the_enum_of_each_code_property() {
         let contract = Contract::parse(ERRORS_YAML).unwrap();
@@ -637,17 +642,20 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_contract_without_error_code_schema_has_no_error_code() {
         assert_eq!(contract().error_codes(), BTreeSet::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_contract_that_is_not_yaml_is_an_error() {
         let error = Contract::parse("paths: [").err().unwrap();
         assert!(error.to_string().starts_with("openapi.yaml: "), "{error}");
     }
 
+    #[tag(unit)]
     #[test]
     fn operation_of_an_exchange_matches_its_method_and_path() {
         let contract = contract();
@@ -684,6 +692,7 @@ components:
         contract().check(&exchange).unwrap()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complying_exchange_has_no_deviation() {
         let status = exchange(
@@ -697,6 +706,7 @@ components:
         assert_eq!(check(status), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_route_answers_like_unknown_route() {
         let unknown = |status, body| {
@@ -719,6 +729,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_method_absent_from_a_path_answers_like_method_not_allowed() {
         let absent = |status, body| {
@@ -741,6 +752,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_undeclared_status_is_a_deviation_and_its_body_is_not_checked() {
         let status = exchange(
@@ -757,6 +769,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn query_parameters_are_typed_by_their_schema_and_checked() {
         let items = |params| {
@@ -791,6 +804,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn path_parameters_are_checked() {
         let folder = |path| {
@@ -808,12 +822,14 @@ components:
     }
 
     /// The server must refuse a request outside the contract: a 4xx answer is expected of it.
+    #[tag(unit)]
     #[test]
     fn a_request_outside_the_contract_refused_with_a_4xx_status_complies() {
         let refused = exchange("GET", "/api/items", json!({}), json!(null), 400, json!({}));
         assert_eq!(check(refused), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_request_body_is_checked_against_its_schema() {
         let rename = |body: Value, status| {
@@ -868,6 +884,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_content_type_must_be_declared() {
         let mut status = exchange(
@@ -890,6 +907,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_response_without_content_has_no_body_and_no_content_type() {
         let mut deleted = exchange(
@@ -911,6 +929,7 @@ components:
 
     /// The golden files replace the values that depend on the machine or the time by markers
     /// (`d2r_replay::normalise`): the schema applies to a plausible value of the real type instead.
+    #[tag(unit)]
     #[test]
     fn markers_become_typed_values_of_their_field() {
         let typed = |field: &str, schema: Value| {
@@ -942,6 +961,7 @@ components:
         assert_eq!(typed("fingerprint", revision), [""; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_saves_folder_marker_becomes_a_windows_path() {
         let body = json!({ "scannedAt": 1, "savesDir": "<SAVES_DIR>" });
@@ -958,6 +978,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_marker_on_a_field_that_is_not_normalized_is_a_deviation() {
         let body = json!({ "scannedAt": "<REVISION>", "other": ["<DURATION>", "text"] });
@@ -986,6 +1007,7 @@ components:
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_defect_of_a_schema_is_an_error_of_the_contract() {
         let broken = |from: &str, to: &str, exchange: Value| {
@@ -1036,6 +1058,7 @@ components:
 
     /// OpenAPI 3.1 is YAML 1.2: `y`, `n`, `on`, `off`, `yes` and `no` are strings, not booleans
     /// (`required: [..., x, y]` of `ItemRecord`).
+    #[tag(unit)]
     #[test]
     fn plain_scalars_follow_yaml_1_2() {
         let contract = Contract::parse(&YAML.replace(

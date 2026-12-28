@@ -60,6 +60,8 @@ pub fn page_of<'a, T: Clone + 'a>(
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{HistoryPageSize, RunPage, page_of};
 
     /// A page of `size` records.
@@ -67,6 +69,7 @@ mod tests {
         HistoryPageSize::new(size).expect("a size from 1 to 100")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_holds_the_most_recent_records_first() {
         let runs: Vec<u32> = (1..=45).collect();
@@ -86,6 +89,7 @@ mod tests {
         assert_eq!(page_of(&runs, 3, size(20)).items, Vec::<u32>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_size_is_from_1_to_100() {
         assert_eq!(HistoryPageSize::new(0), None);
@@ -101,12 +105,14 @@ mod tests {
         assert_eq!(page_of(&runs, 0, size(100)).items.len(), 100);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_far_page_is_empty_without_overflow() {
         let page = page_of(&[1, 2, 3], u32::MAX, size(100));
         assert_eq!((page.items, page.total), (Vec::new(), 3));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_is_written_in_json_with_its_items_total_page_and_size() {
         let json = serde_json::to_string(&page_of(&[7], 0, size(20))).expect("written");

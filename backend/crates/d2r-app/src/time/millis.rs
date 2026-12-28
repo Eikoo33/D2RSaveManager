@@ -26,6 +26,7 @@ pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Duratio
 mod tests {
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
     use serde::{Deserialize, Serialize};
 
     /// A run with a duration, as a history keeps it.
@@ -35,6 +36,7 @@ mod tests {
         duration: Duration,
     }
 
+    #[tag(unit)]
     #[test]
     fn a_duration_is_counted_in_whole_milliseconds() {
         let durations = [
@@ -46,6 +48,7 @@ mod tests {
         assert_eq!(durations.map(super::of), [0, 1, 60_000, i64::MAX]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_duration_is_written_in_json_as_its_milliseconds_and_read_back() {
         let run = Run {
@@ -56,12 +59,14 @@ mod tests {
         assert_eq!(serde_json::from_str::<Run>(&json).expect("read"), run);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_duration_is_read_as_zero() {
         let run = serde_json::from_str::<Run>(r#"{"duration":-25}"#).expect("read");
         assert_eq!(run.duration, Duration::ZERO);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_duration_that_is_not_a_number_is_refused() {
         assert!(serde_json::from_str::<Run>(r#"{"duration":"25"}"#).is_err());

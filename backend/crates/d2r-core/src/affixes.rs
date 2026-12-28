@@ -150,6 +150,8 @@ fn names(text: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{AffixSources, Affixes};
     use crate::game_mode::GameKind;
 
@@ -168,6 +170,7 @@ mod tests {
         Affixes::parse(&sources)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_prefix_from_1_to_the_last_row() {
         let affixes = affixes(AffixSources {
@@ -180,6 +183,7 @@ mod tests {
         assert_eq!(affixes.magic_prefix_key(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_affix_has_the_required_level_of_its_row_0_if_empty() {
         let table = "Name\tlevelreq\nZero\t5\nOne\t7\nTwo\t\n";
@@ -196,6 +200,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_automatic_affix_from_1_over_the_rows() {
         let affixes = affixes(AffixSources {
@@ -208,6 +213,7 @@ mod tests {
         assert_eq!(affixes.automatic_affix_level(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn automatic_affixes_of_the_game() {
         let affixes = Affixes::game(GameKind::Warlock);
@@ -218,6 +224,7 @@ mod tests {
         assert_eq!(affixes.automatic_affix_level(45), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_magic_suffix_from_1_to_the_last_row() {
         let affixes = affixes(AffixSources {
@@ -230,6 +237,7 @@ mod tests {
         assert_eq!(affixes.magic_suffix_key(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rare_affix_from_1_over_the_suffixes_then_the_prefixes() {
         let affixes = affixes(AffixSources {
@@ -245,6 +253,7 @@ mod tests {
         assert_eq!(affixes.rare_affix_key(5), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_low_quality_name_from_0_to_the_last_row() {
         let affixes = affixes(AffixSources {
@@ -256,6 +265,7 @@ mod tests {
         assert_eq!(affixes.low_quality_key(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn magic_affixes_of_the_game() {
         let affixes = Affixes::game(GameKind::Warlock);
@@ -272,6 +282,7 @@ mod tests {
         assert_eq!(affixes.magic_suffix_key(786), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn rare_affixes_of_the_game() {
         let affixes = Affixes::game(GameKind::Warlock);
@@ -284,6 +295,7 @@ mod tests {
         assert_eq!(affixes.rare_affix_key(202), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn low_quality_names_of_the_game() {
         let affixes = Affixes::game(GameKind::Warlock);
@@ -292,6 +304,7 @@ mod tests {
         assert_eq!(affixes.low_quality_key(4), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_affixes() {
         // the prefix 707, of Reign of the Warlock only, is named differently in the Expansion

@@ -806,6 +806,7 @@ fn charm_of_the_inventory(kind: GameKind, item: &Item) -> bool {
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{
         Attribute, Attributes, ItemSource, StatTotals, WeaponSet, character_attributes,
@@ -839,6 +840,7 @@ mod tests {
     /// `item_skillonhit`: `skill << 6 | level` in the layer, the chance in the value.
     const CAST_ON_HIT: i32 = 198;
 
+    #[tag(unit)]
     #[test]
     fn a_total_tells_what_the_stats_per_character_level_give() {
         // at level 80: 7 points, and 12 / 8 per level
@@ -918,11 +920,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_naked_character_has_its_base_values() {
         assert_eq!(of(&character(vec![])), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_worn_on_the_slots_1_to_10_raise_strength_and_dexterity() {
         let items = (1..=10)
@@ -931,6 +935,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 92), (40, 60)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_weapon_set_does_not_count() {
         let items = vec![
@@ -940,6 +945,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_charms_of_the_inventory_count_not_those_of_the_stash_or_of_the_cube() {
         let items = vec![
@@ -961,6 +967,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 96), (40, 50)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_the_inventory_that_is_not_a_charm_does_not_count() {
         let items = vec![
@@ -970,6 +977,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_charm_out_of_a_grid_does_not_count() {
         let belt = Item {
@@ -989,6 +997,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_stored_elsewhere_or_unknown_does_not_count() {
         let items = vec![
@@ -1002,6 +1011,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runeword_and_the_socketed_items_of_an_active_item_count() {
         let helm = Item {
@@ -1040,6 +1050,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_bonuses_of_a_set_item_come_with_the_number_of_pieces_worn() {
         let alone = vec![cathans_seal()];
@@ -1056,6 +1067,7 @@ mod tests {
         assert_eq!(of(&character(three)), attributes((82, 92), (40, 47)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_bonus_list_counts_by_its_number_not_by_its_rank() {
         // only the list 2 (3 pieces): with 2 pieces, nothing
@@ -1064,6 +1076,7 @@ mod tests {
         assert_eq!(of(&character(two)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_active_pieces_of_a_set_count_and_each_piece_once() {
         let items = vec![
@@ -1082,6 +1095,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_bonuses_of_civerbs_ward_come_with_each_other_piece_worn() {
         // Civerb's Ward (row 0, add func 1): its list 1 with the first other piece of
@@ -1101,6 +1115,7 @@ mod tests {
         assert_eq!(of(&character(with_icon)), attributes((82, 85), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_without_add_func_gives_no_own_bonus() {
         // Civerb's Cudgel (row 2): no add func, even with the whole set (whose full set
@@ -1121,6 +1136,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_in_sockets_give_their_bonuses_in_every_kind_of_item() {
         // Fal: +10 strength, Ko: +10 dexterity, in a weapon, a helm, a body armour and a shield
@@ -1133,12 +1149,14 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 112), (40, 60)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gem_in_a_socket_gives_no_strength_nor_dexterity() {
         let items = vec![socketed("cap", 1, &["gpy", "gpw"])];
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gem_gives_the_properties_of_the_kind_of_its_item() {
         // a perfect topaz: lightning damage in a weapon, magic find in an armour, lightning
@@ -1157,12 +1175,14 @@ mod tests {
         assert_eq!(codes("buc", 5), ["res-ltng"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_of_the_other_weapon_set_do_not_count() {
         let items = vec![socketed("hax", 11, &["r19"])];
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_bonuses_of_a_whole_set_come_with_the_number_of_pieces_worn() {
         // Isenhart's Armory: +10 strength with 2 pieces, +10 dexterity with 3
@@ -1180,6 +1200,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_full_set_bonuses_come_with_every_piece() {
         // Civerb's Vestments: +15 strength with its three pieces
@@ -1196,6 +1217,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_set_item_gives_no_own_bonus() {
         let items = vec![
@@ -1205,6 +1227,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_per_level_stats_count_in_eighths_of_the_level_of_the_character() {
         // 3/8 + 2/8 per level at level 50: 31.25, rounded down; 1/8 per level: 6.25
@@ -1219,6 +1242,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 113), (40, 46)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_bonus_lowers_the_value_but_not_below_zero() {
         let items = vec![
@@ -1228,6 +1252,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 80), (40, 0)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_the_mercenary_do_not_count_for_the_character() {
         let hired = Character {
@@ -1250,6 +1275,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_has_the_base_values_of_its_type_and_level() {
         assert_eq!(
@@ -1258,6 +1284,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_the_mercenary_wears_raise_its_values_not_the_charms_of_the_character() {
         let merc_items = vec![
@@ -1280,6 +1307,7 @@ mod tests {
         d2r_save::character::read_d2s(bytes).expect("a reference save")
     }
 
+    #[tag(integration)]
     #[test]
     fn attributes_of_the_reference_characters() {
         // Lydia: two small charms of the inventory (+1 and +2 strength, +2 dexterity), a ring
@@ -1297,6 +1325,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_and_the_set_of_the_mercenary_count_for_it_alone() {
         // the mercenary: Isenhart's helm (with Fal) and armour, +10 and +10 strength; the
@@ -1315,6 +1344,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_mercenary_or_an_unknown_one_has_no_values() {
         let unknown_type = Character {
@@ -1330,6 +1360,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_above_the_level_of_the_wearer_does_not_count() {
         // the character is of level 50: a helm and a grand charm that require the level 51
@@ -1341,6 +1372,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 41)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_the_wearer_is_not_strong_or_dexterous_enough_for_does_not_count() {
         // War Boots require 125 strength, a Kriss 45 dexterity
@@ -1351,6 +1383,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hel_rune_makes_its_holder_count_for_a_wearer_its_base_is_too_demanding_for() {
         // a Kriss requires 45 dexterity, 36 with the -20 % of a Hel: its Fal gives 10 strength
@@ -1358,6 +1391,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 92), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_bonus_of_an_item_never_counts_for_its_own_requirement() {
         let boots = || worn("xhb", 9, &[(STRENGTH, 50)]);
@@ -1370,6 +1404,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 175), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_another_class_does_not_count() {
         // a barbarian helm on an amazon
@@ -1382,12 +1417,14 @@ mod tests {
         assert_eq!(of(&barbarian), attributes((82, 87), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_an_unknown_base_does_not_count() {
         let items = vec![worn("zzz", 1, &[(STRENGTH, 5)])];
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn dropping_an_item_can_make_another_one_drop() {
         // the helm requires 83 strength (41 + 103 %): without it, the boots miss the 125
@@ -1400,6 +1437,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 82), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dropped_set_piece_is_not_a_worn_piece() {
         // Civerb's Cudgel beyond the level of the character: no full set bonus, and the Ward
@@ -1420,6 +1458,7 @@ mod tests {
         assert_eq!(of(&character(items)), attributes((82, 85), (40, 40)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_counts_only_the_items_it_can_use() {
         // the desert mercenary of level 94 (strength 206): no class item, nothing above its
@@ -1435,6 +1474,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_unusable_items_are_the_active_items_that_do_not_count() {
         // the character is of level 50, with a dexterity of 40: a Kriss requires 45
@@ -1451,6 +1491,7 @@ mod tests {
         assert_eq!(unusable(WeaponSet::Second), vec![0, 2, 4]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_unusable_items_of_the_mercenary_are_those_it_wears_that_do_not_count() {
         let merc_items = vec![
@@ -1467,6 +1508,7 @@ mod tests {
         assert!(mercenary_unusable(GameKind::Warlock, &no_mercenary).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_tables_is_never_active() {
         // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn, or
@@ -1504,6 +1546,7 @@ mod tests {
         character_totals(GameKind::Warlock, character, weapon_set)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_totals_sum_every_stat_of_the_active_items() {
         let items = vec![
@@ -1525,6 +1568,7 @@ mod tests {
         assert_eq!(totals.get(ENERGY), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_totals_count_the_properties_of_the_runes_and_of_the_whole_sets() {
         // a perfect ruby in a helm: +38 life; Civerb's Vestments: full set bonuses
@@ -1539,6 +1583,7 @@ mod tests {
         assert_eq!(totals.get(STRENGTH), 15);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_per_level_stats_of_the_totals_go_to_their_stat_by_the_level() {
         // at level 50: life 3/8 + 2/8 per level (31.25), attack rating 3/2 per level (75),
@@ -1566,6 +1611,7 @@ mod tests {
         assert_eq!(totals.get(MAGIC_FIND_PER_LEVEL), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_second_weapon_set_uses_the_hands_of_the_slots_11_and_12() {
         let items = vec![
@@ -1580,6 +1626,7 @@ mod tests {
         assert_eq!(totals(&hired, WeaponSet::Second).get(LIFE), 11_001);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_pieces_of_a_set_count_by_the_weapon_set_in_use() {
         // Civerb's Cudgel on the second weapon set: the whole set with the set II only
@@ -1602,6 +1649,7 @@ mod tests {
         assert_eq!(totals(&hired, WeaponSet::Second).get(STRENGTH), 15);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_totals_of_the_mercenary_are_those_of_the_items_it_wears() {
         let merc_items = vec![
@@ -1629,6 +1677,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_sources_are_the_worn_items_by_slot_then_the_charms_each_with_its_own_rounding() {
         // at level 50: 3/8 per level, 18.75 by source, 37.5 for the two
@@ -1654,6 +1703,7 @@ mod tests {
         assert_eq!(detailed.total.get(STRENGTH), 53);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonuses_follow_their_item_and_the_whole_sets_come_last() {
         let items = vec![
@@ -1702,6 +1752,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_totals_keep_one_value_by_layer_of_a_layered_stat() {
         // two auras of the skill 113, one of the skill 98, a monster to reanimate
@@ -1717,6 +1768,7 @@ mod tests {
         assert_eq!(totals.get(AURA), 10);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chances_to_cast_add_up_for_the_same_skill_and_level_only() {
         let layer = |skill: i32, level: i32| (skill << 6) | level;
@@ -1731,6 +1783,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stat_without_layer_has_its_value_on_the_layer_0() {
         // at level 50: 20 + 3/8 per level (18.75)
@@ -1745,6 +1798,7 @@ mod tests {
         assert!(totals.layers(MAGIC_FIND).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn each_source_keeps_its_own_layers() {
         let items = vec![
@@ -1766,6 +1820,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_counted_items_are_the_active_items_whose_requirements_are_met() {
         let items = vec![
@@ -1793,6 +1848,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_totals_of_the_reference_warlock_with_the_second_weapon_set() {
         let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));

@@ -10,6 +10,7 @@ use d2r_save::graft::{
 };
 use d2r_save::item::{Item, ItemListSpan, Mode};
 use d2r_save::item_position::{Placement, StoragePage};
+use d2r_test_tag::tag;
 
 /// The reference characters.
 const CHARACTERS: [&str; 11] = [
@@ -111,6 +112,7 @@ fn lists(character: &Character) -> Vec<(ListKind, &Vec<Item>)> {
     lists
 }
 
+#[tag(integration)]
 #[test]
 fn the_checksum_of_every_reference_character_is_recomputed() {
     for file in CHARACTERS {
@@ -118,6 +120,7 @@ fn the_checksum_of_every_reference_character_is_recomputed() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn removing_an_item_leaves_the_other_items_of_the_file() {
     for file in CHARACTERS {
@@ -179,6 +182,7 @@ fn assert_inserts(source: &str, destination: &str, kind: ListKind) {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn inserting_the_items_of_a_character_into_another_one_adds_them() {
     assert_inserts("Lydia.d2s", "Eikar.d2s", ListKind::Character);
@@ -187,6 +191,7 @@ fn inserting_the_items_of_a_character_into_another_one_adds_them() {
     assert_inserts("Lydia.d2s", "Eikar.d2s", ListKind::Mercenary);
 }
 
+#[tag(integration)]
 #[test]
 fn removing_the_last_item_then_inserting_it_again_gives_back_the_file() {
     for file in CHARACTERS {
@@ -206,6 +211,7 @@ fn removing_the_last_item_then_inserting_it_again_gives_back_the_file() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moved_into_the_mercenary_list_and_back_gives_back_the_file() {
     let eikar = bytes("Eikar.d2s");
@@ -222,6 +228,7 @@ fn an_item_moved_into_the_mercenary_list_and_back_gives_back_the_file() {
     assert_eq!(back, eikar);
 }
 
+#[tag(integration)]
 #[test]
 fn moving_an_item_inside_its_file_changes_only_its_position() {
     let placement = Placement::Stored {

@@ -12,6 +12,7 @@ use d2r_app::archive::{ArchiveError, CharacterRef};
 use d2r_app::scan::saves_dto::FolderInfo;
 use d2r_core::language::Language;
 use d2r_core::save_files::FolderNameError;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -115,6 +116,7 @@ fn folders_json() -> serde_json::Value {
     ])
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn deleting_a_folder_answers_the_folders_read_after_the_deletion() {
     let app = Arc::new(app_with_folders());
@@ -131,6 +133,7 @@ async fn deleting_a_folder_answers_the_folders_read_after_the_deletion() {
     assert_eq!(app.scanned_with.lock().unwrap().len(), 1);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_deletion_answers_the_error_in_the_interface_language() {
     // golden `api/fr/error-folder-delete-not-empty.json`
@@ -153,6 +156,7 @@ async fn a_refused_deletion_answers_the_error_in_the_interface_language() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_router_deletes_the_folder_named_by_the_path() {
     // golden `api/en/error-folder-delete-unknown.json`
@@ -185,6 +189,7 @@ async fn the_router_deletes_the_folder_named_by_the_path() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn renaming_a_folder_answers_the_folders_read_after_the_rename() {
     let app = Arc::new(app_with_folders());
@@ -203,6 +208,7 @@ async fn renaming_a_folder_answers_the_folders_read_after_the_rename() {
     assert_eq!(app.scanned_with.lock().unwrap().len(), 1);
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_rename_is_not_forced_unless_asked_and_its_refusal_is_answered() {
     let exchange = golden("fr", "error-folder-rename-unknown");
@@ -222,6 +228,7 @@ async fn a_rename_is_not_forced_unless_asked_and_its_refusal_is_answered() {
     assert_eq!(*app.archive.received.lock().unwrap(), [(command, 0)]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn creating_a_folder_answers_the_folders_read_after_the_creation() {
     let app = Arc::new(app_with_folders());
@@ -239,6 +246,7 @@ async fn creating_a_folder_answers_the_folders_read_after_the_creation() {
     assert_eq!(app.scanned_with.lock().unwrap().len(), 1);
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_refused_creation_answers_the_golden_errors() {
     // the request of each golden file commanded as read, its refusal answered as recorded
@@ -284,6 +292,7 @@ async fn a_refused_creation_answers_the_golden_errors() {
     }
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_move_without_any_character_is_refused_before_any_command() {
     // golden `error-move-no-character`, and a body without `characters` (read as none)
@@ -300,6 +309,7 @@ async fn a_move_without_any_character_is_refused_before_any_command() {
     }
 }
 
+#[tag(golden)]
 #[tokio::test]
 async fn a_refused_move_answers_the_golden_errors() {
     // the request of each golden file commanded as read (neither created nor forced), its
@@ -375,6 +385,7 @@ async fn a_refused_move_answers_the_golden_errors() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_move_without_target_goes_to_the_active_characters() {
     let app = Arc::new(app_with_folders());
@@ -396,6 +407,7 @@ async fn a_move_without_target_goes_to_the_active_characters() {
     assert_eq!(*app.archive.received.lock().unwrap(), [(command, 0)]);
 }
 
+#[tag(unit)]
 #[test]
 fn the_bodies_are_read_with_their_camel_case_names_and_unknown_fields_ignored() {
     let request: MoveRequest = serde_json::from_str(
@@ -431,6 +443,7 @@ fn exchange(method: &str, path: &str, body: Option<&str>, (status, answer): (u16
     })
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = app_with_folders();
@@ -470,6 +483,7 @@ async fn the_answers_respect_the_contract() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_router_moves_the_characters_of_the_json_body() {
     let app = app_with_folders();
@@ -508,6 +522,7 @@ async fn the_router_moves_the_characters_of_the_json_body() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unreadable_or_non_json_body_is_refused_without_any_command() {
     let app = Arc::new(app_with_folders());

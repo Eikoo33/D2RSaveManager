@@ -233,6 +233,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{MiscItems, Owner, is_hidden};
     use crate::scan::item_id::OwnerId;
@@ -266,6 +267,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_misc_items_are_hidden_only_while_the_setting_hides_them() {
         // a potion, a tome, a scroll, a key, arrows, a quest item, a rune and a sword
@@ -328,6 +330,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn an_identifier_held_twice_by_its_own_save_names_each_copy_by_its_number() {
         assert_eq!(

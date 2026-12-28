@@ -21,6 +21,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -118,6 +119,7 @@ fn entries(bytes: Vec<u8>) -> Vec<(String, Vec<u8>)> {
         .collect()
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_zip_of_the_data_holds_the_manifest_and_the_files_of_the_data_folder_as_they_are() {
     let dir = TempDir::new().unwrap();
@@ -163,6 +165,7 @@ async fn the_zip_of_the_data_holds_the_manifest_and_the_files_of_the_data_folder
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_read_again_at_once()
 {

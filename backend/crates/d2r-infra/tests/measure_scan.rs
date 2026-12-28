@@ -14,6 +14,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::system_clock::SystemClock;
+use d2r_test_tag::tag;
 use tracing::field::{Field, Visit};
 use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Level, Metadata, Subscriber};
@@ -52,6 +53,7 @@ impl Visit for Message {
     }
 }
 
+#[tag(measure)]
 #[test]
 #[ignore = "reads the saves of the folder D2R_SAVES_DIR; run on demand with --ignored"]
 fn measure_a_cold_then_a_warm_scan() {
