@@ -2676,7 +2676,7 @@ The maximums per level of these damages (`op` 2) are resolved as for the other s
 The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
 1. Add the damages of the element that the active items give.
-2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These are the skills Fire Mastery and Lightning Mastery.
+2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These masteries are the skills Fire Mastery and Lightning Mastery.
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
 - A percent raises its own element only. It gives nothing without a damage of this element.
@@ -2684,7 +2684,7 @@ The statistics of the table above are in `itemstatcost.txt`. The percents count 
 - An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. In the application, no percent raises it. This last point is to check in the game.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. A rounding line closes the difference.
 
-Captures of the game confirm the three steps. The cases still to check are at the end of this section. Three characters show the steps for the fire, the cold and the lightning. A fourth one shows the percent for the [poison](#poison-damage).
+Captures of the game confirm the three steps. Three characters show them for the fire, the cold and the lightning. A fourth one shows the percent for the [poison](#poison-damage). The cases still to check are at the end of this section.
 
 **Anjali**, an Assassin of level 97, holds a Mosaic claw in each hand. Only her items give percents:
 
@@ -2707,7 +2707,7 @@ Captures of the game confirm the three steps. The cases still to check are at th
 
 Her physical damage is 48–112. The total is 74–449, as the game shows.
 
-**Eikrud**, a Warlock of level 96, holds Mang Song's Lesson. The application lists +8% to Fire Skill Damage on his helm, a Harlequin Crest. This list includes what is socketed in the helm. The unique itself does not give this percent (`uniqueitems.txt`).
+**Eikrud**, a Warlock of level 96, holds Mang Song's Lesson. His helm is a Harlequin Crest. The application lists +8% to Fire Skill Damage on it. This list includes what is socketed in the helm. The unique itself does not give this percent (`uniqueitems.txt`).
 
 | Case | Fire damage | Total |
 |---|---|---|
@@ -4199,7 +4199,7 @@ Two points are to check in the game.
 
 **Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
 
-**The percent of the element.** The damage may also count the [percent of the element](#percent-of-an-element) of the character, such as "+x% to Fire Skill Damage". The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
+**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage may also count this percent. The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
 
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.

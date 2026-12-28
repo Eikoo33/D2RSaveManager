@@ -1260,12 +1260,13 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 - `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
 - `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
-  - the percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`;
-  - the elemental damage of the auras. Their lines are `Source::Aura`. No percent raises this damage.
-- `poison` reads the percent of the items only. It does not read `Wearer.skills`, since no skill that counts gives `passive_pois_mastery`:
-  - in `skills.txt`, only Blade Sentinel (Assassin) names this statistic, in `passivestat10`. Its formula is `stat('passive_pois_mastery'.accr)`;
-  - Blade Sentinel is not a passive skill: its column `passive` is empty. It summons a `bladecreeper` (column `summon`);
-  - `passives::passive_bonuses` keeps only the skills whose `passive` is 1. So it leaves Blade Sentinel out. The same row also names the statistics of the fire, the lightning and the cold. They do not count either.
+  - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
+  - The elemental damage of the auras. Their lines are `Source::Aura`. No percent raises this damage.
+- `poison` reads the percent of the items only. It does not read `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
+  - In `skills.txt`, only Blade Sentinel (Assassin) names this statistic. The name is in the column `passivestat10`. The formula is `stat('passive_pois_mastery'.accr)`.
+  - Blade Sentinel is not a passive skill. Its column `passive` is empty. It summons a `bladecreeper` (column `summon`).
+  - `passives::passive_bonuses` keeps only the skills whose `passive` is 1. So it leaves Blade Sentinel out.
+  - The row of Blade Sentinel also names the statistics of the fire, the lightning and the cold. They do not count either.
 
 These tests of `src/statistics/damage.rs` pin the rule:
 
