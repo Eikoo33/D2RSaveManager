@@ -54,7 +54,7 @@ const SHEET_STATS: [&str; 20] = [
 const ALLIES: u32 = 0x1_0000;
 
 /// A skill without a point nor a level.
-const NO_LEVEL: FormulaLevel = FormulaLevel {
+pub(super) const NO_LEVEL: FormulaLevel = FormulaLevel {
     base: 0,
     with_items: 0,
 };
@@ -340,7 +340,7 @@ fn helps_allies(effects: &SkillEffects) -> bool {
 
 /// The level of the skill named `name` in `levels`, 0 for a skill of `skills` that the character
 /// does not have.
-fn character_level(
+pub(super) fn character_level(
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
     name: &str,

@@ -7,7 +7,7 @@ use d2r_save::txt_table::TxtTable;
 
 use crate::game_mode::GameKind;
 use crate::per_kind::{PerKind, excel};
-use crate::skill_effects::formula;
+use crate::skill_effects::{by_level, formula};
 use crate::skill_formulas::{DamageByLevel, ElementalDamage};
 
 /// Table of each kind of game, parsed on first use.
@@ -149,26 +149,10 @@ fn damage_at(
     hit_shift: u32,
     level: i64,
 ) -> Option<MissileDamage> {
-    let unit = 1_i64.checked_shl(hit_shift)?;
     Some(MissileDamage {
-        min: min.at(level)?.checked_mul(unit)?,
-        max: max.at(level)?.checked_mul(unit)?,
+        min: min.in_256ths(hit_shift, level)?,
+        max: max.in_256ths(hit_shift, level)?,
     })
-}
-
-/// The value of the column `first`, and what each level adds in each bracket of levels: the
-/// column `step` of the numbers `columns`.
-fn by_level(
-    table: &TxtTable,
-    row: usize,
-    first: &str,
-    step: &str,
-    columns: [u8; 5],
-) -> DamageByLevel {
-    DamageByLevel {
-        first: table.get_number(row, first),
-        steps: columns.map(|number| table.get_number(row, &format!("{step}{number}"))),
-    }
 }
 
 #[cfg(test)]

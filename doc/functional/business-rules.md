@@ -4213,6 +4213,7 @@ Source: `skills.txt`. Each kind of game has its own table. The kinds are the Exp
 | `EMax`, `EMaxLev1` to `EMaxLev5` | the maximum elemental damage, in the same way |
 | `HitShift` | the unit of the damage. 8 stands for whole points, 7 for half points |
 | `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage. It is the synergy of the skill |
+| `MinDam`…, `MaxDam`…, `DmgSymPerCalc`, `ELen`…, `SrcDam` | the physical damage, the length of the elemental damage and the share of the weapon ([columns of a spell](#columns-of-the-damage-of-a-spell)) |
 | `calc1` to `calc10` | numbered formulas. The other formulas of the skill can use them |
 
 - The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
@@ -4284,7 +4285,7 @@ The character screen of the game shows the attack rating and the damage of the s
 | `ddam calc1`, `ddam calc2` | two formulas that the calculation of the damage uses. They have the [symbols](#symbols-of-a-formula) of the other formulas |
 
 - The meaning of these columns is deduced from their names and their values, to check.
-- The application reads these columns. It does not calculate the damage of a skill yet.
+- The calculations 5 and 12 of `descdam` are in [Damage of a selected spell](#damage-of-a-selected-spell). The other ones are not calculated yet.
 - One formula of an active skill is not calculated: `miss('abysscenter'.par1)` of Abyss. It reads a missile. The application does not have the table of the missiles.
 
 Examples of `ddam calc1`, from the tables:
@@ -4333,7 +4334,7 @@ Two points are to check in the game.
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.
 
-So the two symbols may differ by this percent.
+So the two symbols may differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
 
 #### Examples
 
@@ -4473,6 +4474,164 @@ Example: `royalstrikechaosice` has the lengths 100, then 10, 15 and 20 per level
 The column `Skill` names a skill for some missiles. The damage then comes from that skill, not from the missile. This is deduced from the table, to check: most of these missiles have no damage of their own. Example: `fireball` names Fire Ball and has no damage.
 
 A few missiles have both a skill and a damage of their own. Example: `abyssexplode` names Abyss and has 10 to 15 at level 1. Which one the game uses is to check.
+
+### Damage of a selected spell
+
+The character screen of the game shows the damage of the selected skill. This rule gives this damage for the calculations 5 and 12 of `descdam` ([what the character screen shows](#what-the-character-screen-shows-for-a-skill)). Most spells have the calculation 5. Blessed Hammer is the only one with the calculation 12.
+
+The meaning of the two numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). The guide describes the files of the game. It is not a proof:
+
+| `descdam` | What the guide says |
+|---|---|
+| 5 | the damage of the weapon in hand, with the physical and the elemental damage of the skill |
+| 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus |
+
+The formulas come from the tables. The order of the steps is deduced. No capture of the game confirms these values yet. They are to check in the game.
+
+#### Columns of the damage of a spell
+
+Source: `skills.txt`. The [columns of a skill](#columns-of-a-skill) describe the elemental damage. These ones complete them:
+
+| Columns | What they hold |
+|---|---|
+| `MinDam`, `MinLevDam1` to `MinLevDam5` | the minimum physical damage of the skill: at level 1, then what each level adds ([brackets](#elemental-damage-of-a-skill)) |
+| `MaxDam`, `MaxLevDam1` to `MaxLevDam5` | the maximum physical damage, in the same way |
+| `DmgSymPerCalc` | the formula of the percentage that other skills add to the physical damage |
+| `ELen`, `ELevLen1` to `ELevLen3` | the length of the elemental damage, in frames. The brackets are those of a [missile](#length-of-the-elemental-damage-of-a-missile) |
+| `SrcDam` | the share of the damage of the weapon that the skill deals. 128 stands for the whole damage, 96 for three quarters. It is empty for a spell. The unit comes from the same guide, to check |
+| `EType` | the [element of the skill](#damage-element-of-a-skill) |
+
+`HitShift` is the unit of both damages.
+
+#### Steps of the calculation
+
+A skill can have a physical damage, a damage of its element, or both. Each one is calculated on its own:
+
+```mermaid
+flowchart TD
+    T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies"]
+    S --> E{"Damage of an element?"}
+    E -->|yes| P["+ percent of the element:<br/>items and masteries added up"]
+    E -->|no, physical| H{"Blessed Hammer, with<br/>Concentration active?"}
+    P --> H
+    H -->|yes| C["+ half the percent of Concentration"]
+    H -->|no| O{"Poison?"}
+    C --> O
+    O -->|yes| L["× length in frames, / 256"]
+    O -->|no| W["/ 256"]
+```
+
+- Each step drops its remainder. The whole points come last.
+- The points of the synergies are the points invested alone.
+- The level 0 has no value. A skill that an item gives has a value from level 1.
+
+| Rule | Source |
+|---|---|
+| the synergies come before the percent of the element | the description of Meteor in `skilldesc.txt`: `m1eo*25*3*(mael+100)/100/256`. `mael` is the elemental mastery (`skillcalc.txt`). It multiplies the 256ths before the last division. That the synergies are already in them is deduced, to check |
+| the percent of the element counts | the descriptions of the spells show `enma` and `exma`. `skillcalc.txt` describes them as the damage "with Elemental Mastery" |
+| the poison is a total over its length | the descriptions of the three poison skills: `enms*edln/256`. `edln` is the length |
+
+#### Percent of the element of a spell
+
+| Element | Statistic of the percent | From the items | From a passive skill |
+|---|---|---|---|
+| fire | `passive_fire_mastery` | "+x% to Fire Skill Damage" | Fire Mastery |
+| lightning | `passive_ltng_mastery` | "+x% to Lightning Skill Damage" | Lightning Mastery |
+| cold | `passive_cold_mastery` | "+x% to Cold Skill Damage" | none |
+| poison | `passive_pois_mastery` | "+x% to Poison Skill Damage" | none |
+| magic | `passive_mag_mastery` | "+x% to Magic Skill Damage" | none |
+
+- Cold Mastery gives `passive_cold_pierce` (`skills.txt`). It lowers the cold resistance of the enemy. It raises no damage.
+- The percents of the items and of a mastery are added up, as for the [damage of the items](#percent-of-an-element). This sum is to check in the game.
+- A physical damage has no such percent. `skillcalc.txt` describes the physical damage that the descriptions show (`pnma`, `pxma`) as "Skill Only".
+- The auras that raise the physical damage, such as Might, do not count for a physical spell. This is to check in the game.
+
+#### Blessed Hammer and Concentration
+
+Blessed Hammer takes a part of the percent of damage of Concentration. Its formula `calc1` gives this part in eighths: 4, so a half. The table describes it as "Damage % from Concentration (in 8ths)".
+
+- Concentration counts when it is active on the character. Any [origin](#where-the-auras-come-from) of the aura counts. This last point is to check in the game.
+- No other aura counts.
+- The guide links the calculation 12 to this bonus and to `calc1`. This is to check in the game.
+- The bonus multiplies the damage after the synergies and after the percent of the magic. The place of this step is to check.
+
+#### A skill that uses the weapon
+
+Twelve skills of the calculation 5 have a `SrcDam`. This rule gives only their own damage. The damage of the weapon is not in it.
+
+| Skills | Share of the weapon | Own damage |
+|---|---|---|
+| Fire Arrow, Fire Claws | whole | fire |
+| Cold Arrow, Ice Arrow | whole | cold |
+| Power Strike | whole | lightning |
+| Poison Dagger | whole | poison |
+| Magic Arrow | whole | physical, 1 point per level |
+| Blade Sentinel, Blade Shield | three quarters | physical |
+| Conversion, Tiger Strike, Cobra Strike | whole | none |
+
+What is still unknown for these skills:
+
+- how the own physical damage joins the one of the weapon: before or after the percents of the weapon;
+- how the own damage of an element joins the damage of the same element of the items. The value here is already raised and rounded. Its sum with the damage of the items can be 1 below a single rounding;
+- how the poison of Poison Dagger joins the poison of the items, whose [lengths are averaged](#poison-damage);
+- what the character screen shows for the damage that some arrows convert. Magic Arrow turns 5 % of the physical damage into magic damage at level 1, then 2 % more per level. Fire Arrow and Cold Arrow turn 3 % into their element, then 2 % more per level. Source: `skilldesc.txt`;
+- what the character screen shows for the charges of Tiger Strike.
+
+#### What the damage of a spell does not count
+
+| Left out | Skills | Why |
+|---|---|---|
+| the damage of a missile that the skill leaves or launches | the fire on the ground of Meteor, Molten Boulder and Armageddon, the holy bolts of Fist of the Heavens | the description of the skill shows it on another line. It is not in the columns of the skill |
+| the number of hits or of missiles | Charged Bolt, Teeth, Hydra, Blizzard | the description gives the damage of one |
+| the damage of the items, magic damage included | every spell | a spell takes nothing from the weapon |
+| the resistance of the enemy | all | the character screen does not know the enemy |
+
+- Enhanced Entropy has the calculation 5 and no damage in the table. It is a passive skill. It has no value.
+- A skill with any other calculation has no value here. Example: Freezing Arrow has the calculation 6.
+- A skill whose synergy cannot be calculated has no value.
+- Shock Field shows an "average per second" in its description. It uses `edmn`, which `skillcalc.txt` describes without the mastery. The value here counts the "+x% to Lightning Skill Damage". This is to check in the game.
+
+#### Lines of the detail of a spell
+
+| Order | Line |
+|---|---|
+| 1 | the skill at its level with the items |
+| 2 | each synergy, with the points invested in it |
+| 3 | the percent of the items |
+| 4 | each mastery, at its level |
+| 5 | Concentration, for Blessed Hammer |
+| 6 | the rounding, which closes the difference |
+
+#### Examples of spells
+
+These values come from the tables. They are to check in the game.
+
+| Character | Skill and level | What raises it | Damage |
+|---|---|---|---|
+| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 15–6314 |
+| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 13–4050 |
+| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 |
+| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 |
+| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 |
+
+Calculation of the maximum of Chain Lightning 28 of Ilda:
+
+1. The table gives 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401.
+2. Charged Bolt 20, Lightning 20 and Nova 16 give 56 × 4 = 224 %: 401 × 3.24 = 1299.24.
+3. Lightning Mastery gives 386 %: 1299.24 × 4.86 = 6314.3.
+
+#### Symbols that may hold the mastery
+
+`skillcalc.txt` of the game describes two families of symbols:
+
+| Symbols | Description |
+|---|---|
+| `edmn`, `edmx`, `edns`, `edxs` | the elemental damage |
+| `enma`, `exma`, `enms`, `exms` | the elemental damage "with Elemental Mastery" |
+
+The [formulas](#elemental-damage-of-a-skill) of the application give `enms` and `exms` without the mastery. The auras Holy Fire, Holy Freeze and Holy Shock use these two symbols for the damage they add to the attacks. The sheet does not raise this damage by the percent of the element.
+
+The question to check in the game: does this damage count the percent of the element? A character that shows it has one of these auras and a percent of the same element. Example: Holy Fire with "+x% to Fire Skill Damage" on an item. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer: he has no percent of the fire.
 
 ### Passive skills in the statistics
 

@@ -361,6 +361,7 @@ impl SourceNames<'_> {
                 passive_aura_points: None,
             },
             Source::Skill { skill_id, level } => skill(skill_id, level),
+            Source::Synergy { skill_id, points } => skill(skill_id, points),
             Source::PassiveAura {
                 skill_id,
                 level,
@@ -416,6 +417,8 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
+    /// Magic damage, of a skill only.
+    Magic,
 }
 
 /// A part of a damage: what a source gives to its minimum and its maximum.
@@ -454,6 +457,7 @@ impl DamageLine {
                 CoreDamageKind::Cold => DamageKind::Cold,
                 CoreDamageKind::Lightning => DamageKind::Lightning,
                 CoreDamageKind::Poison => DamageKind::Poison,
+                CoreDamageKind::Magic => DamageKind::Magic,
             },
             min: damage.min,
             max: damage.max,
@@ -1434,6 +1438,33 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&NAMES.lines(vec![penetrate])).expect("serializable"),
             r#"[{"kind":"skill","name":"Skill 23","itemId":null,"pieces":null,"level":2,"value":471}]"#
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_magic_damage_of_a_skill_is_written_with_the_points_of_its_synergies() {
+        let hammer = Damage {
+            kind: DamageKind::Magic,
+            min: 548,
+            max: 560,
+            seconds: None,
+            detail: vec![DamagePart {
+                source: Source::Synergy {
+                    skill_id: 115,
+                    points: 20,
+                },
+                min: 548,
+                max: 560,
+            }],
+        };
+        assert_eq!(
+            serde_json::to_string(&DamageLine::new(hammer, &NAMES)).expect("serializable"),
+            concat!(
+                r#"{"kind":"magic","min":548,"max":560,"seconds":null,"#,
+                r#""sources":[{"kind":"skill","name":"Skill 115","itemId":null,"pieces":null,"#,
+                r#""level":20,"min":548,"max":560}]}"#
+            )
         );
     }
 

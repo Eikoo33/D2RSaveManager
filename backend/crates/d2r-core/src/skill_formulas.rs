@@ -80,6 +80,12 @@ impl DamageByLevel {
                 damage.checked_add(levels.checked_mul(step)?)
             })
     }
+
+    /// The damage at `level` in 256ths of a point, for a table in units of 2 to the power of
+    /// `hit_shift` 256ths ([`ElementalDamage::hit_shift`]).
+    pub(crate) fn in_256ths(&self, hit_shift: u32, level: i64) -> Option<i64> {
+        self.at(level)?.checked_mul(1_i64.checked_shl(hit_shift)?)
+    }
 }
 
 /// The value of `formula` for a skill of numbers `numbers` at `level`,
@@ -248,8 +254,7 @@ impl<'a> Reader<'a> {
     /// `exms` may hold in the game, is not added.
     fn damage(&self, bound: fn(&ElementalDamage) -> &DamageByLevel) -> Option<i64> {
         let damage = &self.numbers?.damage;
-        let unit = 1_i64.checked_shl(damage.hit_shift)?;
-        let shifted = bound(damage).at(self.level.with_items)?.checked_mul(unit)?;
+        let shifted = bound(damage).in_256ths(damage.hit_shift, self.level.with_items)?;
         let percentage = self.synergy(&damage.synergy)?;
         shifted.checked_add(shifted.checked_mul(percentage)? / 100)
     }

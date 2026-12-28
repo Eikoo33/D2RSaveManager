@@ -196,7 +196,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, spell_damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -625,11 +625,11 @@ Embedded tables of `donnees/`:
 
 #### skill_effects and skill_formulas
 
-`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras. `skill_screen` reads the columns of `skilldesc.txt` that tell how the game shows a skill. No other module uses it yet.
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras. `skill_screen` reads the columns of `skilldesc.txt` that tell how the game shows a skill. `statistics::spell_damage` uses the three modules for the damage of a selected spell.
 
 | Function or type | Module | What it does |
 |---|---|---|
-| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
 | `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
 | `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
@@ -922,7 +922,7 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills` and `spell_damage` below. `Synergy` is only in those of `spell_damage`.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -999,7 +999,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
-- `DamageKind`: physical, fire, cold, lightning, poison. The kinds at 0 are left out. The magic damage of the items has no kind: it does not count for a normal attack.
+- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out. Only `spell_damage` gives a magic damage. The magic damage of the items does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
   - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.
@@ -1053,6 +1053,14 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
+
+**Submodule `statistics/spell_damage.rs`.** `spell_damage::character_spell_damage(kind, character, WeaponSet, AuraChoice, skill_id)` gives the damage of a selected skill, for the calculations 5 and 12 of `skilldesc.txt`. It gives a `SpellDamage`: the damages of the skill itself, and its share of the damage of the weapon. It gives none for any other skill. It reads:
+
+- the levels of `skills::character_skills`;
+- the percents of the elements of `attributes::character_totals` and of `passives::passive_bonuses`;
+- the active auras of `auras::aura_bonuses`.
+
+No other module uses it yet. The details are in [Damage of a selected spell](rules-implementation.md#damage-of-a-selected-spell).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 
