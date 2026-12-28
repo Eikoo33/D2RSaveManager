@@ -488,8 +488,9 @@ impl DamageLine {
     }
 }
 
-/// A line of the advanced statistics of a wearer, as the Advanced Stats screen of the game
-/// shows it.
+/// A line of the advanced statistics of a wearer. The Advanced Stats screen of the game shows
+/// these lines, except those of the auras, the chances to cast and the reanimations, which the
+/// application adds.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AdvancedStatLine {

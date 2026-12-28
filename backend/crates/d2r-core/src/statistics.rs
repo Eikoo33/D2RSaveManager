@@ -5,7 +5,7 @@
 //! bonus, the percent, the rounding, the penalty and the cap, adding up to the value. The
 //! defense, the attack rating and the damages of a character and of a mercenary are in
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
-//! lines of the Advanced Stats screen in [`advanced`].
+//! lines of the advanced statistics in [`advanced`].
 
 use d2r_save::character::{Character, FIXED_POINT};
 

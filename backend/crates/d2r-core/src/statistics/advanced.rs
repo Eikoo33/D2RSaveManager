@@ -1,7 +1,8 @@
-//! Advanced statistics of a wearer, as the Advanced Stats screen of the game lists them: the
-//! statistics with an `advdisplay` in `itemstatcost.txt`, in the order of its rows, each the
-//! sum over the active items of the wearer (`placement::attributes`), with its text and the
-//! detail of its sources.
+//! Advanced statistics of a wearer: the statistics with an `advdisplay` in `itemstatcost.txt`,
+//! in the order of its rows, each the sum over the active items of the wearer
+//! (`placement::attributes`), with its text and the detail of its sources. They are the lines of
+//! the Advanced Stats screen of the game, plus those of the auras, the chances to cast and the
+//! reanimations: the game does not list these three kinds, the application adds them.
 
 use d2r_save::character::Character;
 
