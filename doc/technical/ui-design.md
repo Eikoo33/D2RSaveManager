@@ -917,14 +917,14 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens. Its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
-**Two cards in one window.** A row of the spare copies opens the [two cards side by side](#two-cards-side-by-side) of the application.
+**Two cards in one window.** A row of the spare copies or of the upgrades opens the [two cards side by side](#two-cards-side-by-side) of the application.
 
-- The window is 618 px wide: two cards of 304 px and a gap of 10 px. On a narrow screen, it is 304 px wide and the second card is under the first one.
-- The pin and the ✕ are in the band of the second card. When the cards are one under the other, they stay in the corner of the window. The band under them keeps their room.
-- The two text buttons are in a block of their own, between the description and the rolls. Only the card of the copy of the row has it. The description of the other card is longer by this height.
-- Each block has the very dark stone of a card, on a layer that takes the opacity. The game shows between the blocks. The cards have no shadow, because the window would cut it.
+- The window is 618 px wide: two cards of 304 px and a gap of 10 px. On a narrow screen, it is 304 px wide. The second card is then under the first one.
+- The pin and the ✕ are in the band of the second card. When the cards are one under the other, the pin and the ✕ stay in the corner of the window. The band under these buttons keeps their room.
+- The two text buttons are in a block of their own, between the description and the rolls. Only one card has this block: the one of the copy that the row shows. On the other card, the description is longer by the height of the block.
+- Each block has the very dark stone of a card. This stone is on a layer, and the opacity applies to that layer. The game shows between the blocks. The cards have no shadow, because the window would cut it.
 - The bands and the highlighted lines stay opaque. The texts scroll under the bands.
-- When one card alone can show, it takes the whole width of the window. An empty part of the window would take the clicks of the game.
+- Sometimes only one card can show. It then takes the whole width of the window, because an empty part would take the clicks of the game.
 - While the overlay is folded, the pin, the ✕, the dots and the two text buttons do not show.
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
@@ -3055,7 +3055,7 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 **The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:
 
-- The word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. They are the colours of the [two cards](#two-cards-side-by-side) of the row, in the application and in the overlay.
+- The word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. The [two cards](#two-cards-side-by-side) of the row have the same colours, in the application and in the overlay.
 - The values start at the same place, one above the other. So the user compares them at a glance.
 - Only the values that differ show.
 - The better copy is always the last line.
@@ -3071,16 +3071,22 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 | background of the band and of the highlighted lines | `--worse-bg` | `--better-bg` |
 | frame of the band and of the description | `--worse-border` | `--better-border` |
 | gap of a line | "▼ 5" | "▲ 5" |
-| note of the band | "not as good", or "the same" for two copies with the same values | "the best one", "same values" or "better" |
+| note of the band | "not as good" for a spare copy, or "the same" when the values are equal. No note for a worn copy | "the best one" for a kept copy, or "same values" when the values are equal. "better" for an upgrade |
 
-- **The band** is 31 px high. Its title is the word of the copy in the row, in the display font, 14 px, in capitals. A note is on its right, in 13 px. Both stay on one line. The six dots on its left show that it moves the cards.
+- **The band** is 31 px high. Its title is the word that names the copy in the row. This title is in the display font, 14 px, in capitals. A note is on its right, in 13 px. Both stay on one line. Six dots are on the left of the band. They show that it moves the cards.
 - **The buttons** are at the right end of the top band: fold, pin, ✕. There is one set for both cards.
-- **A highlighted line** has rounded corners of 4 px. The gap follows its text, in bold. The colour is never alone: the arrow and the band say the same thing.
+- **A highlighted line** has rounded corners of 4 px. The gap is the difference with the other copy. It follows the text of the line, in bold. A line with several values has several gaps, separated by " / ". The colour is never alone: the arrow and the band say the same thing.
 - **The rolls and the favourite lists** keep the gold frame of the other cards.
 
-**Alignment.** The two cards have the same top, the same width and the same bottom. Each part starts at the same height on both: the band, the owner, the place, the picture, the name, the base, each line, the favourite lists, the rolls and each roll. A part that is longer or present on one card only leaves an empty space on the other. The rule does not hold for cards one under the other.
+**Alignment.** The two cards have the same top, the same width and the same bottom. Each of these parts starts at the same height on both:
 
-**Width.** The cards never cover the row that opens them.
+- the band, the owner and the place;
+- the picture, the name, the base and each line;
+- the favourite lists, the rolls and each roll.
+
+A part can be longer on one card, or be on one card only. It then leaves an empty space on the other card. Cards one under the other do not follow this rule.
+
+**Width.** The cards leave the row that opens them in view, at the usual widths of the window.
 
 | Window of the row | Width of the pair | Cards one under the other, 320 px wide |
 |---|---|---|
@@ -3089,9 +3095,9 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep 250 px or more for each card.
 
-**Cards one under the other.** The band of the second card stays at the bottom of the visible part until the user reaches it. So the user sees that a second card exists. The band then goes up with its card, and takes the place of the first band. The blocks of a card are 6 px apart. The second card is 10 px under the first one.
+**Cards one under the other.** The band of the second card stays at the bottom of the visible part until the user reaches it. So the user sees that a second card exists. The band then goes up with its card. It takes the place of the first band. The blocks of a card are 6 px apart. The second card is 10 px under the first one.
 
-**Height.** A pair is never higher than the sub-tab. Beyond that, both cards scroll together. Their bands and their buttons stay in view.
+**Height.** A pair is never higher than the sub-tab. When the cards need more height, they scroll together. Their bands and their buttons stay in view.
 
 **Contrast.** The lowest ratio of each text is over 4.5:1:
 
