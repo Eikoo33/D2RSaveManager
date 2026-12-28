@@ -97,8 +97,8 @@ describe('parts of the view Mules', () => {
     await flushPromises()
     expect(parts(w)).toEqual([
       ['Free room', 'true'],
-      ['Spare copies', 'false'],
-      ['Better than worn', 'false'],
+      ['Not as good or the same', 'false'],
+      ['Upgrades', 'false'],
     ])
     expect(w.get('.parts').attributes('aria-label')).toBe('Mules')
     expect(api.spare).not.toHaveBeenCalled()
@@ -135,7 +135,7 @@ describe('parts of the view Mules', () => {
   })
 
   it.each([
-    ['/spare', 'Spare copies'],
+    ['/spare', 'Not as good or the same'],
     ['/room', 'Free room'],
     ['/room 2x4', 'Free room'],
   ])('open by their command: %s', async (command, part) => {
@@ -154,7 +154,7 @@ describe('parts of the view Mules', () => {
 describe('spare copies in the overlay', () => {
   it('are explained in a sentence, whatever is found', async () => {
     const HELP =
-      'Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself.'
+      'Copies you can give away: you keep one that is as good or better. The application moves and deletes nothing by itself.'
     vi.mocked(api.spare).mockResolvedValue(EMPTY)
     const w = await open()
     expect(w.get('.mules .note').text()).toBe(HELP)
@@ -166,7 +166,7 @@ describe('spare copies in the overlay', () => {
 
   it('come under their title, which gives the cells to free, and stay alone', async () => {
     const w = await open()
-    expect(titles(w)).toEqual(['Spare copies: 5 cells to free'])
+    expect(titles(w)).toEqual(['Not as good or the same: 5 cells to free'])
     // the title and its button stay above the rows, which alone scroll
     expect(w.find('.rows .put-all').exists()).toBe(false)
     expect(rows(w, 'better')).toHaveLength(0)
@@ -200,13 +200,13 @@ describe('spare copies in the overlay', () => {
     vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 0 })
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('crest-mule'))
     const w = await open()
-    expect(titles(w)).toEqual(['Spare copies'])
+    expect(titles(w)).toEqual(['Not as good or the same'])
     await click(w, '.put-all')
     expect(add.mock.calls).toEqual([['crest-mule']])
     expect(outcome(w)).toEqual(['1 item put in the buffer.'])
     store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
-    expect(titles(w)).toEqual(['Exemplaires en trop'])
+    expect(titles(w)).toEqual(['Moins bons ou pareils'])
   })
 
   // the empty place keeps the owners and the buttons aligned from row to row
@@ -239,7 +239,7 @@ describe('spare copies in the overlay', () => {
     expect(empty(w)).toEqual(['Loading…'])
     answer(EMPTY)
     await flushPromises()
-    expect(empty(w)).toEqual(['Nothing to give away: you have no spare copy.'])
+    expect(empty(w)).toEqual(['Nothing to give away: every copy is worth keeping.'])
     expect(titles(w)).toEqual([])
     expect(w.find('.put-all').exists()).toBe(false)
   })
@@ -275,7 +275,7 @@ describe('stored copies better than a worn one, in the overlay', () => {
     store.revision++
     await flushPromises()
     expect(w.get('.mules .note').text()).toBe(HELP)
-    expect(empty(w)).toEqual(['No stored copy is better than the one worn.'])
+    expect(empty(w)).toEqual(['No upgrade: no stored copy is better than the one worn.'])
   })
 
   it('say where they are, and what they are compared with', async () => {
@@ -402,7 +402,7 @@ describe('filter of the spare copies and of the better ones', () => {
     await type(w, 'nagel')
     expect(vi.mocked(api.itemIds).mock.calls).toEqual([['nagel']])
     expect(rows(w, 'spare').map((r) => r.get('.item-name').text())).toEqual(['Nagelring'])
-    expect(titles(w)).toEqual(['Spare copies: 1 cell to free'])
+    expect(titles(w)).toEqual(['Not as good or the same: 1 cell to free'])
     expect(putAll(w).text()).toBe('Put 1 copy in the buffer')
     await click(w, '.put-all')
     expect(add.mock.calls).toEqual([['ring-low']])
@@ -460,11 +460,11 @@ describe('spare copies of the overlay in French', () => {
     store.status = { ...store.status!, language: 'fr', itemLanguage: 'fr' }
     vi.mocked(api.spare).mockResolvedValue({ ...SPARE, spare: [{ copy: copy({ id: 'x' }), kept: STORED, cells: 1 }] })
     const w = await open()
-    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Exemplaires en trop', 'Mieux que porté'])
+    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Moins bons ou pareils', 'Améliorations'])
     expect(w.get('.mules .note').text()).toBe(
-      "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.",
+      "Des exemplaires que vous pouvez donner : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
     )
-    expect(titles(w)).toEqual(['Exemplaires en trop : 1 case à libérer'])
+    expect(titles(w)).toEqual(['Moins bons ou pareils : 1 case à libérer'])
     expect(texts(w, '.spare-values dt')).toEqual(['Gardé'])
     expect(texts(w, '.spare-rows dd')).toEqual(['mêmes valeurs Shared stash · Tab 1'])
     expect(w.get('.cells').text()).toBe('1 case')

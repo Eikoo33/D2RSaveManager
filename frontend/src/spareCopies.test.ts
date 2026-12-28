@@ -192,11 +192,11 @@ describe('filter of the spare copies', () => {
 
   it('gives the title the cells of the rows shown', () => {
     spareCopies.lists = SPARE
-    expect(spareTitle()).toBe('Spare copies: 5 cells to free')
+    expect(spareTitle()).toBe('Not as good or the same: 5 cells to free')
     filter(LOW_RING.id)
-    expect(spareTitle()).toBe('Spare copies: 1 cell to free')
+    expect(spareTitle()).toBe('Not as good or the same: 1 cell to free')
     filter()
-    expect(spareTitle()).toBe('Spare copies')
+    expect(spareTitle()).toBe('Not as good or the same')
   })
 
   it('gives the button the number of rows that it sends', async () => {

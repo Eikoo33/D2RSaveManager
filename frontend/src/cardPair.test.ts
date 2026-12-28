@@ -16,7 +16,7 @@ describe('the two cards of a pair', () => {
     const pair = cardPair(LOW_RING, BEST_RING, 'kept')
     expect(pair.sides.map(({ record }) => record)).toEqual([LOW_RING, BEST_RING])
     expect(bands(pair)).toEqual([
-      ['spare.thisOne', 'spare.toGive', 'worse'],
+      ['spare.thisOne', 'spare.notAsGood', 'worse'],
       ['spare.kept', 'spare.best', 'better'],
     ])
   })
@@ -30,9 +30,12 @@ describe('the two cards of a pair', () => {
     ])
   })
 
-  it('say that the kept copy has the same values, and mark no line', () => {
+  it('say that two copies with the same values are the same, and mark no line', () => {
     const pair = cardPair(OLD_CREST, STORED, 'kept')
-    expect(bands(pair)[1]).toEqual(['spare.kept', 'spare.sameValues', 'better'])
+    expect(bands(pair)).toEqual([
+      ['spare.thisOne', 'spare.same', 'worse'],
+      ['spare.kept', 'spare.sameValues', 'better'],
+    ])
     expect(pair.sides.map(({ lines }) => lines.gaps)).toEqual([{}, {}])
   })
 })

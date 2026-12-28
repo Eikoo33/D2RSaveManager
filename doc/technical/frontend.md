@@ -3118,7 +3118,7 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `transfer/` | the Transfer tab itself, which holds the three sub-tabs |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
-| `transfer/spare/` | the Spare copies sub-tab |
+| `transfer/spare/` | the Sort out sub-tab |
 | `backups/` | the Backups tab |
 | `scans/` | the Scans tab |
 | `settings/` | the Settings window |
@@ -3602,7 +3602,7 @@ flowchart TD
 | `lines.rows` | the row of each line of a list, by part |
 | `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part |
 
-**The words of the bands.** `ROW_SIDES` holds the key of the title, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words.
+**The words of the bands.** `ROW_SIDES` holds the keys of the title and of the note, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words. When both copies have the same values, `SAME_NOTES` gives the two notes instead: `spare.same` and `spare.sameValues`.
 
 **The gaps.** They come from `comparedValues` of `spareCopies.ts`: the defence, then the rolls.
 
@@ -4380,7 +4380,7 @@ The windows of each tab:
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
-| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `transfer.tab.spare` when there is no cell to free). The cards of the hovered items are not windows |
+| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `spare.titleAlone` when there is no cell to free). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 

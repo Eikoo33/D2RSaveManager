@@ -142,7 +142,7 @@ describe('items found for the text of a list', () => {
     vi.mocked(api.itemIds).mockResolvedValue([])
     await open('zzz')
     expect(emptyText(['a'], 'spare.none')).toBe('No item matches the search.')
-    expect(emptyText([], 'spare.none')).toBe('Nothing to give away: you have no spare copy.')
+    expect(emptyText([], 'spare.none')).toBe('Nothing to give away: every copy is worth keeping.')
   })
 
   it('serve the next view with the same text without a request', async () => {

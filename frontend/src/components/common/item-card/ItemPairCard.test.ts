@@ -29,10 +29,10 @@ describe('two cards of an item side by side', () => {
     const w = open()
     expect(w.attributes()).toMatchObject({ role: 'dialog', 'aria-label': 'Two cards of the same item' })
     expect(w.findAll('[role="group"]').map((g) => g.attributes('aria-label'))).toEqual([
-      'This one, spare, to give away: Nagelring',
+      'This one, not as good: Nagelring',
       'Kept, the best one: Nagelring',
     ])
-    expect(texts(card(w, 0), '.band > span')).toEqual(['This one', 'spare, to give away'])
+    expect(texts(card(w, 0), '.band > span')).toEqual(['This one', 'not as good'])
     expect(texts(card(w, 1), '.band > span')).toEqual(['Kept', 'the best one'])
     expect([0, 1].map((i) => card(w, i).classes()).map((c) => [c.includes('worse'), c.includes('better')])).toEqual([
       [true, false],
@@ -75,10 +75,14 @@ describe('two cards of an item side by side', () => {
     ])
   })
 
-  it('marks nothing on two copies with the same values', () => {
+  it.each([
+    ['en', ['This one', 'the same', 'Kept', 'same values']],
+    ['fr', ['Celui-ci', 'pareil', 'Gardé', 'mêmes valeurs']],
+  ])('marks nothing on two copies with the same values (%s)', (language, bands) => {
+    store.status = { language, itemLanguage: 'en' } as Status
     const w = open({ pair: cardPair(OLD_CREST, STORED, 'kept') })
     expect(w.find('.compared').exists()).toBe(false)
-    expect(texts(card(w, 1), '.band > span')).toEqual(['Kept', 'same values'])
+    expect(texts(w, '.band > span')).toEqual(bands)
   })
 })
 

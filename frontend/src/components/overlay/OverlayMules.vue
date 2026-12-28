@@ -19,8 +19,8 @@ import OverlaySpare from './OverlaySpare.vue'
     :label="t('chars.mules')"
     :parts="[
       { id: 'room', label: 'overlay.part.room', component: OverlayRooms },
-      { id: 'spare', label: 'transfer.tab.spare', component: OverlaySpare },
-      { id: 'better', label: 'overlay.part.better', component: OverlayBetter },
+      { id: 'spare', label: 'spare.titleAlone', component: OverlaySpare },
+      { id: 'better', label: 'spare.better', component: OverlayBetter },
     ]"
   />
 </template>

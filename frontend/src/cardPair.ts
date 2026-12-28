@@ -22,7 +22,7 @@ interface RowSide {
 }
 export const ROW_SIDES: Record<Against, [RowSide, RowSide]> = {
   kept: [
-    { of: 'copy', tone: 'worse', title: 'spare.thisOne', note: 'spare.toGive' },
+    { of: 'copy', tone: 'worse', title: 'spare.thisOne', note: 'spare.notAsGood' },
     { of: 'other', tone: 'better', title: 'spare.kept', note: 'spare.best' },
   ],
   worn: [
@@ -56,6 +56,12 @@ export interface CardPair {
   sides: CardSide[]
   /** `grid-template-rows` of both cards, with the name of each row */
   rows: string
+}
+
+/** the notes of two copies with the same values, by their usual note */
+const SAME_NOTES: Partial<Record<Key, Key>> = {
+  'spare.notAsGood': 'spare.same',
+  'spare.best': 'spare.sameValues',
 }
 
 const partOf = ({ place, line }: Pick<ComparedValue, 'place' | 'line'>) =>
@@ -155,7 +161,7 @@ export function cardPair(copy: ItemRecord, other: ItemRecord, against: Against):
   return {
     sides: [first, second].map((side, i) => ({
       ...side,
-      note: isSame && side.note === 'spare.best' ? 'spare.sameValues' : side.note,
+      note: (isSame && side.note && SAME_NOTES[side.note]) || side.note,
       lines: { gaps: gaps[i], rows: rowsOf[i] },
     })),
     rows: rows.join(' '),

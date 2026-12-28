@@ -81,7 +81,7 @@ const putAll = (w: VueWrapper) => w.get<HTMLButtonElement>('.put-all')
 describe('SpareView, the two lists', () => {
   it('shows the copies better than what is worn, then the spare ones with the cells they take', async () => {
     const w = await open()
-    expect(texts(w, '.window-title')).toEqual(['Better than what is worn', 'Spare copies: 5 cells to free'])
+    expect(texts(w, '.window-title')).toEqual(['Upgrades', 'Not as good or the same: 5 cells to free'])
     const [better] = rows(w, 'better')
     expect(better.get('.item-name').text()).toBe('Harlequin Crest')
     expect(better.get('.item-name').classes()).toContain('q-unique')
@@ -110,7 +110,7 @@ describe('SpareView, the two lists', () => {
     const spare = [{ copy: MULE_CREST, kept: STORED, cells: 0 }, SPARE.spare[1]]
     vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 1 })
     const w = await open()
-    expect(texts(w, '.window-title')[1]).toBe('Spare copies: 1 cell to free')
+    expect(texts(w, '.window-title')[1]).toBe('Not as good or the same: 1 cell to free')
     const [crest, ring] = rows(w, 'spare')
     expect(texts(crest, '.place, .cells')).toEqual(['MuleTwo · Equipped — Head'])
     expect(texts(ring, '.cells')).toEqual(['1 cell'])
@@ -132,14 +132,14 @@ describe('SpareView, the two lists', () => {
     vi.mocked(api.spare).mockResolvedValue({ better: [], spare, cells: 0 })
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('crest-mule'))
     const w = await open()
-    expect(texts(w, '.window-title')[1]).toBe('Spare copies')
+    expect(texts(w, '.window-title')[1]).toBe('Not as good or the same')
     await putAll(w).trigger('click')
     await flushPromises()
     expect(add.mock.calls).toEqual([['crest-mule']])
     expect(texts(w, '.spare-outcome p')).toEqual(['1 item put in the buffer.'])
     store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
-    expect(texts(w, '.window-title')[1]).toBe('Exemplaires en trop')
+    expect(texts(w, '.window-title')[1]).toBe('Moins bons ou pareils')
   })
 
   it('opens the owner of each copy of a row, on the copy', async () => {
@@ -159,10 +159,10 @@ describe('SpareView, the two lists', () => {
     expect(putAll(w).element.disabled).toBe(true)
     answer(EMPTY)
     await flushPromises()
-    expect(texts(w, '.window-title')).toEqual(['Better than what is worn', 'Spare copies'])
+    expect(texts(w, '.window-title')).toEqual(['Upgrades', 'Not as good or the same'])
     expect(texts(w, '.empty')).toEqual([
-      'No stored copy is better than the one worn.',
-      'Nothing to give away: you have no spare copy.',
+      'No upgrade: no stored copy is better than the one worn.',
+      'Nothing to give away: every copy is worth keeping.',
     ])
     expect(putAll(w).element.disabled).toBe(true)
     store.status = { ...store.status!, gameModes: [] }
@@ -264,7 +264,7 @@ describe('SpareView, search', () => {
     expect(itemIds.mock.calls).toEqual([['nagel']])
     expect(rows(w, 'spare').map((r) => r.get('.item-name').text())).toEqual(['Nagelring'])
     expect(texts(w, '.better-column .empty')).toEqual(['No item matches the search.'])
-    expect(texts(w, '.window-title')).toEqual(['Better than what is worn', 'Spare copies: 1 cell to free'])
+    expect(texts(w, '.window-title')).toEqual(['Upgrades', 'Not as good or the same: 1 cell to free'])
     expect(putAll(w).text()).toBe('Put 1 copy in the buffer')
     await putAll(w).trigger('click')
     await flushPromises()
@@ -318,7 +318,7 @@ describe('SpareView, floating cards', () => {
     await rows(w, 'spare')[1].trigger('mouseenter')
     expect(cards(w)).toEqual(['Nagelring'])
     expect(owners(w)).toEqual(['Shared stash', 'Lydia'])
-    expect(texts(w, '.item-card .band')).toEqual(['This onespare, to give away', 'Keptthe best one'])
+    expect(texts(w, '.item-card .band')).toEqual(['This onenot as good', 'Keptthe best one'])
     expect(marked(w)).toEqual(['Shared stash · Tab 1'])
     await rows(w, 'better')[0].trigger('mouseenter')
     expect(cards(w)).toEqual(['Harlequin Crest'])
@@ -415,14 +415,16 @@ describe('SpareView in French', () => {
   it('has its texts', async () => {
     store.status = { ...store.status!, language: 'fr', itemLanguage: 'fr' }
     const w = await open()
-    expect(texts(w, '.window-title')).toEqual(['Mieux que ce qui est porté', 'Exemplaires en trop : 5 cases à libérer'])
+    expect(texts(w, '.window-title')).toEqual(['Améliorations', 'Moins bons ou pareils : 5 cases à libérer'])
     expect(putAll(w).text()).toBe('Tout mettre dans le tampon')
+    await rows(w, 'spare')[1].trigger('mouseenter')
+    expect(texts(w, '.item-card .band > span')).toEqual(['Celui-ci', 'moins bon', 'Gardé', 'le meilleur'])
     vi.mocked(api.spare).mockResolvedValue(EMPTY)
     store.revision++
     await flushPromises()
     expect(texts(w, '.empty')).toEqual([
-      "Aucun exemplaire rangé n'est meilleur que celui qui est porté.",
-      "Rien à donner : vous n'avez aucun exemplaire en trop.",
+      "Aucune amélioration : aucun exemplaire rangé n'est meilleur que celui qui est porté.",
+      'Rien à donner : tous vos exemplaires sont à garder.',
     ])
   })
 })

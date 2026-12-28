@@ -6,7 +6,7 @@ import SpareValues from '../common/item-list/SpareValues.vue'
 import OverlayListRow from './OverlayListRow.vue'
 import OverlaySpareList from './OverlaySpareList.vue'
 
-/** Part "Better than worn" of the view Mules: the stored copies better than a worn one, compared with it. */
+/** Part "Upgrades" of the view Mules: the stored copies better than a worn one, compared with it. */
 </script>
 
 <template>

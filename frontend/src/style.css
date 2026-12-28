@@ -706,7 +706,7 @@ input::placeholder {
   background: var(--panel-3);
 }
 /* the frame of the image never leaves its tile, nor its row in Transfer › Favourites (open list) and
-   Transfer › Spare copies: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
+   Transfer › Sort out: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
    no height to refer to */
 #app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon {
   width: 40px;

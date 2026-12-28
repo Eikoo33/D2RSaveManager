@@ -122,8 +122,8 @@ describe('windows of the tabs', () => {
 
   it('frames the two lists of the spare copies, not the card of an item', () => {
     expect(windows(show(SpareView))).toEqual([
-      ['better-column', 'Better than what is worn'],
-      ['spare-column', 'Spare copies'],
+      ['better-column', 'Upgrades'],
+      ['spare-column', 'Not as good or the same'],
     ])
   })
 

@@ -436,7 +436,7 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
-      spare/           Spare copies sub-tab
+      spare/           Sort out sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
@@ -3160,7 +3160,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
 | Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Spare copies (SpareView) |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Sort out (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
@@ -3173,8 +3173,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Spare copies | `SpareView` | `transfer/spare/` | Spare copies sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the two cards of the hovered row |
-| Spare copies | `SpareRow` | `transfer/spare/` | row of the Spare copies sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the two cards of the hovered row |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |

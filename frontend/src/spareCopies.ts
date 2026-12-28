@@ -74,7 +74,7 @@ export const shownBetter = computed(() => (spareCopies.lists?.better ?? []).filt
 /** title of the spare copies: a number only when there are cells to free, a copy worn by a mule takes none */
 export function spareTitle(): string {
   const cells = shownSpare.value.reduce((sum, row) => sum + row.cells, 0)
-  return cells ? tCount('spare.title', cells, { n: cells }) : t('transfer.tab.spare')
+  return cells ? tCount('spare.title', cells, { n: cells }) : t('spare.titleAlone')
 }
 
 /**

@@ -1246,8 +1246,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
 - <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application compares the unique items, the set items and the runewords of the game mode shown. It finds two lists:
-  - **Spare copies**: the copies that can be given away. Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
-  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. A stored copy of this list is never spare.
+  - **Spare copies**: the copies that can be given away. The screens name them "Not as good or the same" / "Moins bons ou pareils". Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
+  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. The screens name them "Upgrades" / "Améliorations". A stored copy of this list is never spare.
   - **Worn items**: an item worn by a character that is not a mule, or by its mercenary, is never spare.
   - **Mules**: an item worn by a mule ([EF-MULE-01](#ef-mule-01)) or by its mercenary counts as stored. It can be spare. It can be better than a worn one. No copy is shown as better than it. It takes no cell of a grid, so it counts for 0 cells.
   - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
@@ -2244,14 +2244,14 @@ Moving items between saves, and inside one save.
     | the Move sub-tab is shown, but no side shows this owner | above the windows |
     | the Move sub-tab is no longer shown | at the bottom right, as an error message |
 
-- <a id="ef-dep-08"></a>**EF-DEP-08** Spare copies sub-tab of the Transfer tab ("Spare copies" / "Exemplaires en trop"). It lists the copies that can be given away. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
-  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says what a spare copy is, and that the application moves and deletes nothing by itself.
+- <a id="ef-dep-08"></a>**EF-DEP-08** Sort out sub-tab of the Transfer tab ("Sort out" / "Faire le tri"). It lists the copies that can be given away, and the stored copies better than a worn one. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says which copies can be given away, and that the application moves and deletes nothing by itself.
   - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
 
     | Place | Window |
     |---|---|
-    | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
-    | right | "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer": the copies that can be given away. When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
+    | left | "Upgrades" / "Améliorations": the stored copies better than a worn one |
+    | right | "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer": the copies that can be given away. When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
 
   - **Search field**, above the two windows. It filters both of them.
     - The text is searched as in the Items tab ([EF-RECH-02](#ef-rech-02)).
@@ -2267,13 +2267,14 @@ Moving items between saves, and inside one save.
 
     | Window | First card, amber | Second card, green |
     |---|---|---|
-    | spare copies | "This one", "spare, to give away" / "Celui-ci", "en trop, à donner" | "Kept", "the best one" / "Gardé", "le meilleur" |
-    | better than what is worn | "Worn" / "Porté" | "This one", "better" / "Celui-ci", "meilleur" |
+    | "Not as good or the same" | "This one", "not as good" / "Celui-ci", "moins bon" | "Kept", "the best one" / "Gardé", "le meilleur" |
+    | "Not as good or the same", two copies with the same values | "This one", "the same" / "Celui-ci", "pareil" | "Kept", "same values" / "Gardé", "mêmes valeurs" |
+    | "Upgrades" | "Worn" / "Porté" | "This one", "better" / "Celui-ci", "meilleur" |
 
     - The lines that differ are highlighted in the colour of their card. Each one gives its gap, such as "▼ 5" on the first card and "▲ 5" on the second one.
     - A line can hold two values, such as the two ends of a damage. It then gives one gap per value: "▲ 0 / 2". A 0 is a value that is the same on both copies.
     - A line can also count what the socketed items add. The compared value is then under it: "26 without its socketed items" / "26 sans ses objets sertis".
-    - Two copies with the same values have no highlighted line. The band of the second card then says "same values" / "mêmes valeurs".
+    - Two copies with the same values have no highlighted line.
     - Both cards are aligned. Each part starts at the same height on both. A part that only one copy has leaves an empty space on the other card.
     - Each card gives the owner and the place of its copy. The rolls and the favourite lists of the copy are under it.
     - Both cards are one card for the user. They open, move, fold, are pinned and close together, with one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
@@ -2760,7 +2761,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - <a id="ef-fav-01"></a>**EF-FAV-01** The Transfer tab has three sub-tabs:
   - **Move** ("Move" / "Déplacer"), shown by default: the screen of [EF-DEP-04](#ef-dep-04), which takes the full width;
   - **Favourites** ("Favourites" / "Favoris"): the screen of [EF-FAV-02](#ef-fav-02);
-  - **Spare copies** ("Spare copies" / "Exemplaires en trop"): the screen of [EF-DEP-08](#ef-dep-08).
+  - **Sort out** ("Sort out" / "Faire le tri"): the screen of [EF-DEP-08](#ef-dep-08).
 
   The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Every sub-tab takes the full width of the application.
 
@@ -2876,7 +2877,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - It is titled "★ Favourite lists" / "★ Listes de favoris", with the number of lists: "1 list" / "1 liste", "3 lists" / "3 listes".
     - It shows one label per list, in the order of the lists. The labels take three lines at most, then they scroll.
     - It comes right after the description, before the set or the copies.
-    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move, Transfer › Favourites and Transfer › Spare copies.
+    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move, Transfer › Favourites and Transfer › Sort out.
     - A click on a label opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
     - It changes no list. It follows the card.
     - No box for an item in no list.
@@ -4528,8 +4529,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Part | What the text searches | Text of the empty field |
     |---|---|---|
     | "Free room" | the name of the mule | "Filter the mules by name…" / "Filtrer les mules par nom…" |
-    | "Spare copies" | the spare copy, as in the Items tab | "Filter the spare copies…" / "Filtrer les exemplaires en trop…" |
-    | "Better than worn" | the stored copy, as in the Items tab | "Filter the better copies…" / "Filtrer les meilleurs exemplaires…" |
+    | "Not as good or the same" | the copy that can be given away, as in the Items tab | "Filter the copies to give away…" / "Filtrer les exemplaires à donner…" |
+    | "Upgrades" | the stored copy, as in the Items tab | "Filter the upgrades…" / "Filtrer les améliorations…" |
     | "Favourites" | every copy of the item, as in the Items tab. For an item that is no longer in the saves, its name and its base | "Filter the favourites…" / "Filtrer les favoris…" |
     | "Move buffer" | the item, as in the Items tab | "Filter the move buffer…" / "Filtrer le tampon…" |
 
@@ -4575,7 +4576,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
 
 - <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. It answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
-  - **Three parts of the tab "Mules"**: "Free room" / "Place libre", "Spare copies" / "Exemplaires en trop" and "Better than worn" / "Mieux que porté" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
+  - **Three parts of the tab "Mules"**: "Free room" / "Place libre", "Not as good or the same" / "Moins bons ou pareils" and "Upgrades" / "Améliorations" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
   - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
   - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included. The text of the field keeps those whose name holds it ([filter](#filter-of-the-list-shown)).
   - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
@@ -4617,16 +4618,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Part | Rows |
     |---|---|
-    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 102 cells to free" / "Exemplaires en trop : 102 cases à libérer". When there is no cell to free, the title is only "Spare copies" / "Exemplaires en trop" |
-    | "Better than worn" / "Mieux que porté" | the stored copies better than a worn one |
+    | "Not as good or the same" / "Moins bons ou pareils" | the copies that can be given away. Their title gives the room to gain: "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer". When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
+    | "Upgrades" / "Améliorations" | the stored copies better than a worn one |
 
   - **Filter**: the text of the field filters the rows of both parts ([filter](#filter-of-the-list-shown)). The title counts the cells of the rows shown.
   - **Sentence**: each part has its own. It always shows, above the rows.
 
     | Part | Sentence |
     |---|---|
-    | "Spare copies" | "Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself." / "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même." |
-    | "Better than worn" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
+    | "Not as good or the same" | "Copies you can give away: you keep one that is as good or better. The application moves and deletes nothing by itself." / "Des exemplaires que vous pouvez donner : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même." |
+    | "Upgrades" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
 
   - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
   - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line "Kept" or "Worn" also gives the owner and the place of its copy.
@@ -4648,8 +4649,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Case | Message |
     |---|---|
     | the lists are being read for the first time | "Loading…" / "Chargement…" |
-    | no stored copy is better than a worn one | "No stored copy is better than the one worn." / "Aucun exemplaire rangé n'est meilleur que celui qui est porté." |
-    | there is no spare copy | "Nothing to give away: you have no spare copy." / "Rien à donner : vous n'avez aucun exemplaire en trop.". The button "Put all in the buffer" does not show |
+    | no stored copy is better than a worn one | "No upgrade: no stored copy is better than the one worn." / "Aucune amélioration : aucun exemplaire rangé n'est meilleur que celui qui est porté." |
+    | there is no spare copy | "Nothing to give away: every copy is worth keeping." / "Rien à donner : tous vos exemplaires sont à garder.". The button "Put all in the buffer" does not show |
     | the text finds no row | "No item matches the search." / "Aucun objet ne correspond à la recherche." The button does not show |
     | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
     | the reading or the filter fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
@@ -4661,7 +4662,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 | Characters | folder menu, cards or rows of the characters, character sheet or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
-| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Spare copies holds the copies better than what is worn, the copies that can be given away, and the floating item cards | 4.5, 4.14, 4.16 |
+| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Sort out holds the copies better than what is worn, the copies that can be given away, and the floating item cards | 4.5, 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log of the application or of the overlay. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |

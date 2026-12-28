@@ -10,7 +10,7 @@ import SpareValues from '../../common/item-list/SpareValues.vue'
 import OwnerLink from '../../common/owner/OwnerLink.vue'
 
 /**
- * Row of the Spare copies sub-tab: a stored copy, where it is, how it compares with another copy (`SpareValues`), the
+ * Row of the Sort out sub-tab: a stored copy, where it is, how it compares with another copy (`SpareValues`), the
  * cells it takes when it is spare, and the button of the buffer. Its hovering is signalled, for the cards of both
  * copies, whose colours it has. `rowId` names the row: two rows can show the same copy, each beside another one.
  */

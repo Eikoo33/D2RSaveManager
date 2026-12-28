@@ -22,7 +22,7 @@ import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
 import SpareRow from './SpareRow.vue'
 
 /**
- * Spare copies sub-tab of the Transfer tab: a search field, then two windows that it filters, as high as the room left,
+ * Sort out sub-tab of the Transfer tab: a search field, then two windows that it filters, as high as the room left,
  * each scrolling inside its frame. They hold the stored copies better than a worn one, and the copies that can be given
  * away, with the button that puts those shown in the buffer in its foot. The hovering of a row opens
  * the floating cards of its two copies, side by side, which are one card (`ItemPairCard`).
