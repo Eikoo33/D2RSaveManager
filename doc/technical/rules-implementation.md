@@ -584,7 +584,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `RecordedScans::replacing_history`, `RecordedBackups::reload_history` | read the history of the scans and that of the backups again from their files |
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads and checks the zip of an import, then writes its files (below) |
 | `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download; `POST /api/data/import/inspect` and `POST /api/data/import`, the zip as the body, limited to 64 MiB |
-| `d2r-http` | `router/data.rs` (`ImportParams`, `dated_choice`) | reads the query parameter `dated` of the import into a `DatedChoice`: `keep`, `replace`, or none when absent or empty. It reads it after the body is checked |
+| `d2r-http` | `router/data.rs` (`ImportParams`, `import`) | reads the query parameter `dated` of the import into a `DatedChoice`, with `one_of` of `params.rs`: `keep`, `replace`, or none when absent or empty. It reads it after the body is checked |
 | `d2r-http` | `router/body.rs` (`zip_body`) | reads the body of an import: declared `application/zip`, not empty |
 
 **`DataImport`**:

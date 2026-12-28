@@ -8,7 +8,8 @@
 //!   parameter and its value, in the interface language;
 //! - a default value is applied by the handler (`unwrap_or`), so that an empty number takes it;
 //! - a number allowed only within a range is checked by the handler with [`in_range`], which
-//!   refuses it with an [`InvalidParameter`] naming the range ([`IntegerRange`]).
+//!   refuses it with an [`InvalidParameter`] naming the range ([`IntegerRange`]);
+//! - a text that must be one of a few words is read by the handler with [`one_of`], none if empty.
 //!
 //! ```text
 //! #[derive(Deserialize)]
@@ -366,6 +367,27 @@ pub(crate) fn in_range<T>(
         .ok_or_else(refused)
 }
 
+/// The value that the word `value` of the parameter `name` gives in `words`, none when absent or
+/// empty: another word is an [`InvalidParameter`] naming the type `expected`.
+pub(crate) fn one_of<T: Copy>(
+    name: &'static str,
+    value: Option<String>,
+    words: &[(&str, T)],
+    expected: ParameterType,
+) -> Result<Option<T>, InvalidParameter> {
+    let Some(value) = value.filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    match words.iter().find(|(word, _)| *word == value) {
+        Some(&(_, given)) => Ok(Some(given)),
+        None => Err(InvalidParameter {
+            name,
+            value,
+            expected,
+        }),
+    }
+}
+
 /// A required number parameter (`#[serde(deserialize_with = "required_number")]`): missing if
 /// its first value is empty.
 pub(crate) fn required_number<'de, D: Deserializer<'de>>(values: D) -> Result<i32, D::Error> {
@@ -450,7 +472,7 @@ mod tests {
 
     use super::{
         IntegerRange, InvalidParameter, OptionalBoolean, OptionalInteger, ParamError,
-        ParameterType, RequiredInteger, boolean, in_range, number, read_query, refusal,
+        ParameterType, RequiredInteger, boolean, in_range, number, one_of, read_query, refusal,
         required_number,
     };
     use crate::fakes::{FakeApp, error_now};
@@ -697,6 +719,28 @@ mod tests {
                 "parameters are read into a struct".to_owned()
             ))
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_word_gives_its_value_and_an_unknown_one_is_refused() {
+        let words = [("one", 1), ("two", 2)];
+        let read = |value: Option<&str>| {
+            let value = value.map(str::to_owned);
+            one_of("shape", value, &words, ParameterType::Shape)
+        };
+        for (value, expected) in [
+            (None, None),
+            (Some(""), None),
+            (Some("one"), Some(1)),
+            (Some("two"), Some(2)),
+        ] {
+            assert_eq!(read(value), Ok(expected), "{value:?}");
+        }
+        for value in ["three", "One", " one"] {
+            let refused = invalid_parameter("shape", value, ParameterType::Shape);
+            assert_eq!(read(Some(value)), Err(refused));
+        }
     }
 
     #[tag(unit)]
