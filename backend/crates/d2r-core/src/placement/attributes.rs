@@ -106,6 +106,19 @@ impl StatTotals {
         points * EIGHTHS + per_level.rem_euclid(EIGHTHS)
     }
 
+    /// These totals before what the "per character level" stats give is rounded down, every value in
+    /// eighths of a point ([`EIGHTHS`]).
+    pub(crate) fn all_in_eighths(&self) -> StatTotals {
+        let sums = self.sums.keys().map(|&stat| (stat, self.in_eighths(stat)));
+        let per_level = self.per_level.iter();
+        StatTotals {
+            sums: sums.collect(),
+            per_level: per_level
+                .map(|(&stat, eighths)| (stat, eighths * EIGHTHS))
+                .collect(),
+        }
+    }
+
     /// Replaces the value of `stat`, a stat and its layer, by `value`.
     pub(crate) fn set(&mut self, stat: (i32, i32), value: i64) {
         self.sums.insert(stat, value);
@@ -909,6 +922,18 @@ mod tests {
         // −1.125 is −2 and 0.875
         let lost = resolve(GameKind::Warlock, [stat(LIFE_PER_LEVEL, -1)].iter(), 9);
         assert_eq!((lost.get(LIFE), lost.in_eighths((LIFE, 0))), (-2, -9));
+    }
+
+    /// At level 81: 7 points and 121.5 of life, in eighths. The 7 points alone are the part that is
+    /// not per level.
+    #[tag(unit)]
+    #[test]
+    fn all_the_values_in_eighths_keep_apart_what_the_level_gives() {
+        let stats = [stat(LIFE, 7), stat(LIFE_PER_LEVEL, 12), stat(ENERGY, 5)];
+        let totals = resolve(GameKind::Warlock, stats.iter(), 81).all_in_eighths();
+        let both = |id| (totals.get(id), totals.without_per_level(id));
+        assert_eq!(both(LIFE), (7 * 8 + 972, 7 * 8));
+        assert_eq!(both(ENERGY), (40, 40));
     }
 
     /// Stat `id` of `value`.

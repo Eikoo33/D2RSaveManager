@@ -1,12 +1,15 @@
 //! The details by source of the reference characters (`backend/testdata/saves/`) and of their
-//! mercenaries: the lines of each one add up exactly to the value shown.
+//! mercenaries: the lines of each one add up exactly to the value shown. The exact values of the
+//! lines of a spell and of an aura are computed here again, from the tables of the game.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
+use d2r_core::skill_formulas::{FormulaLevel, evaluate};
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
@@ -17,7 +20,9 @@ use d2r_core::statistics::attack::{
 use d2r_core::statistics::auras::{
     AuraChoice, AuraOrigin, AvailableAura, available_auras, available_mercenary_auras,
 };
-use d2r_core::statistics::damage::{Damage, character_damage, mercenary_damage};
+use d2r_core::statistics::damage::{
+    Damage, DamageKind, DamagePart, character_damage, mercenary_damage,
+};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::mercenary_skills;
 use d2r_core::statistics::selected_skill::{
@@ -29,7 +34,7 @@ use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
 use d2r_core::statistics::{
-    Breakdown, Contribution, StatValues, character_breakdown, character_statistics,
+    Breakdown, Contribution, Source, StatValues, character_breakdown, character_statistics,
     mercenary_breakdown, mercenary_statistics,
 };
 use d2r_save::character::{Character, read_d2s};
@@ -40,6 +45,9 @@ const KIND: GameKind = GameKind::Warlock;
 
 /// Attack, Throw and Left Hand Throw, that every character has.
 const BASIC_ATTACKS: [i32; 3] = [0, 2, 4];
+/// Two auras that deal a damage around their bearer.
+const HOLY_SHOCK: i32 = 118;
+const SANCTUARY: i32 = 119;
 /// Smite, the only skill whose values depend on Holy Shield.
 const SMITE: i32 = 97;
 
@@ -50,6 +58,13 @@ struct Walk {
     place: String,
     /// The number of details checked.
     checked: usize,
+    /// The points in the skills of the class of the character, by identifier.
+    points: Vec<(i32, i64)>,
+    /// The number of bounds of a spell or of an aura checked against their exact lines.
+    exact: usize,
+    /// Those that a single share of the exact lines cannot give: the skill, the exact lines in
+    /// hundredths of a point and the lines shown.
+    in_steps: BTreeSet<(i32, Vec<i64>, Vec<i64>)>,
 }
 
 impl Walk {
@@ -197,7 +212,12 @@ impl Walk {
                     self.damage(&name, own);
                 }
             }
-            Some(SelectedSkill::Spell(damages)) => self.damages(&name, Some(damages)),
+            Some(SelectedSkill::Spell(damages)) => {
+                self.damages(&name, Some(damages));
+                for damage in damages {
+                    self.exact_lines(skill_id, damage);
+                }
+            }
             Some(SelectedSkill::Lasting(spell)) => {
                 self.damage(&name, &spell.per_second);
                 if let Some(hit) = &spell.hit {
@@ -205,6 +225,111 @@ impl Walk {
                 }
             }
             Some(SelectedSkill::OtherWeaponNeeded) | None => {}
+        }
+    }
+}
+
+/// The number of `descdam` of an aura that deals a damage around its bearer, whose bounds the two
+/// formulas of the screen raise.
+const AROUND_THE_BEARER: u32 = 25;
+
+impl Walk {
+    /// Checks the lines of the damage `damage` that the skill `skill_id` deals by itself against
+    /// their exact values: a line stays less than one point from its own, and a whole one does not
+    /// change, when lines of this kind can give the value. Only the damage of an element that
+    /// its synergies alone raise is checked.
+    fn exact_lines(&mut self, skill_id: i32, damage: &Damage) {
+        let skills = SkillsAndClasses::game(KIND);
+        let level = damage.detail.iter().find_map(|part| match part.source {
+            Source::Skill {
+                skill_id: id,
+                level,
+            } if id == skill_id => Some(level),
+            _ => None,
+        });
+        // the other skills are the masteries of the element
+        let is_of_the_skill = |part: &DamagePart| match part.source {
+            Source::Skill { skill_id: id, .. } => id == skill_id,
+            Source::Synergy { .. } => true,
+            _ => false,
+        };
+        let is_checked = damage.detail.iter().all(is_of_the_skill)
+            && !matches!(damage.kind, DamageKind::Physical | DamageKind::Poison);
+        let Some(with_items) = level.filter(|_| is_checked) else {
+            return;
+        };
+        let points = self.points.clone();
+        let points_of = |id: i32| points.iter().find(|(skill, _)| *skill == id);
+        let base = points_of(skill_id).map_or(0, |&(_, points)| points);
+        let level = FormulaLevel { base, with_items };
+        // the damage of the table, without the synergies
+        let mut table = skills
+            .skill_effects(skill_id)
+            .expect("a skill")
+            .numbers
+            .clone();
+        let synergy = std::mem::take(&mut table.damage.synergy);
+        // the percent of the skill itself, then of each other skill
+        let percent = |other: i32| {
+            let points = |name: &str| {
+                let id = skills.skill_named(name)?.id;
+                let points = points_of(id).filter(|_| id == other);
+                let points = points.map_or(0, |&(_, points)| points);
+                Some(FormulaLevel {
+                    base: points,
+                    with_items: points,
+                })
+            };
+            evaluate(&synergy, &table, level, &points).unwrap_or(0)
+        };
+        let others = points.iter().map(|&(id, _)| (id, percent(id)));
+        let percents: Vec<(i32, i64)> = std::iter::once((skill_id, 100)).chain(others).collect();
+        let screen = skills
+            .skill_screen(skill_id)
+            .expect("a skill of the screen");
+        for (bound, symbol) in ["enms", "exms"].into_iter().enumerate() {
+            let formula = &screen.damage_formulas[bound];
+            let raise = match screen.damage {
+                Some(AROUND_THE_BEARER) => {
+                    100 + evaluate(formula, &table, level, &|_| None).expect("a percent")
+                }
+                _ => 100,
+            };
+            let hit = evaluate(symbol, &table, level, &|_| None).expect("a damage");
+            let shown = |id: i32, is_itself: bool| {
+                let is_line = |part: &&DamagePart| match part.source {
+                    Source::Skill { .. } => is_itself,
+                    Source::Synergy { skill_id, .. } => !is_itself && skill_id == id,
+                    _ => false,
+                };
+                let line = damage.detail.iter().find(is_line);
+                line.map_or(0, |part| [part.min, part.max][bound])
+            };
+            let lines: Vec<(i64, i64)> = percents
+                .iter()
+                .enumerate()
+                .map(|(index, &(id, percent))| (hit * percent * raise, shown(id, index == 0)))
+                .collect();
+            self.exact += 1;
+            // 256ths of a point, then two percents
+            const UNIT: i64 = 256 * 100 * 100;
+            let value = [damage.min, damage.max][bound];
+            let floors: i64 = lines.iter().map(|(exact, _)| exact.div_euclid(UNIT)).sum();
+            let ceilings: i64 = lines
+                .iter()
+                .map(|(exact, _)| (exact + UNIT - 1).div_euclid(UNIT))
+                .sum();
+            if (floors..=ceilings).contains(&value) {
+                let is_far = |&(exact, shown): &(i64, i64)| (shown * UNIT - exact).abs() >= UNIT;
+                let place = &self.place;
+                assert!(!lines.iter().any(is_far), "{place}, {skill_id}: {lines:?}");
+            } else {
+                let lines = lines.iter().filter(|(exact, _)| *exact != 0);
+                let (exact, shown) = lines
+                    .map(|(exact, shown)| (exact * 100 / UNIT, shown))
+                    .unzip();
+                self.in_steps.insert((skill_id, exact, shown));
+            }
         }
     }
 }
@@ -241,6 +366,10 @@ fn walk_the_character(
     let damage = character_damage(KIND, character, weapon_set);
     walk.damages("damage", damage.as_ref());
     let levels = character_skills(KIND, SkillsAndClasses::game(KIND), character, weapon_set);
+    let points = levels.class.iter();
+    walk.points = points
+        .map(|skill| (skill.skill_id, skill.level.base))
+        .collect();
     let learned = levels.class.iter().chain(&levels.items);
     let learned = learned.map(|skill| (skill.skill_id, false));
     let basic_attacks = BASIC_ATTACKS.map(|skill_id| (skill_id, false));
@@ -319,4 +448,13 @@ fn the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value() {
         }
     }
     assert_eq!((characters, walk.checked > 4_500), (19, true));
+    assert!(walk.exact > 100, "{}", walk.exact);
+    // Holy Shock and Sanctuary: 302.72 and 25.68 for one hit, so 302 and 25, which count twice
+    assert_eq!(
+        walk.in_steps.into_iter().collect::<Vec<_>>(),
+        [
+            (HOLY_SHOCK, vec![35_200, 25_344], vec![352, 252]),
+            (SANCTUARY, vec![4_800, 336], vec![48, 2]),
+        ]
+    );
 }

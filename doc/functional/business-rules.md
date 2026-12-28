@@ -2494,8 +2494,9 @@ The game rounds a value down once, at the end. The parts often have decimals. Th
 3. Count the missing points: the value of the game minus the sum of these parts.
 4. Give the missing points one by one to the parts with the largest decimals. When two parts have the same decimals, the first one in the detail gets the point.
 
-- A part without decimals never changes.
-- A part is always less than one point from its exact value.
+- A part without decimals does not change.
+- A part stays less than one point from its exact value.
+- These two rules have one exception: a value that needs a share at each step (below).
 - The minimum and the maximum of a damage are shared separately.
 - A negative part is rounded down to the lower number: −2.5 gives −3, with 0.5 as its decimals.
 - The base part of the life, of the mana and of the stamina can have decimals too. It can then be 1 above the base value shown.
@@ -2512,7 +2513,10 @@ Example: the mercenary of Qarom with its Might. Its damage is 266–304.
 
 Without Might, the total is 159.6–182.4, so 159–182 in the game. The strength then shows 103–118: no point is missing.
 
-**Values rounded down at several steps.** The game can round down before the end. The parts are then shared at each step, so that they add up to the value of the game after it. The next step starts from these whole numbers. "Exact value" then means the value that this step computes.
+**Values rounded down at several steps.** The game can round down before the end. Its value is then lower than the sum of the exact parts, rounded down. The parts are shared in this order:
+
+1. Share the points of the value of the game once, from the exact values of the parts. So a part without decimals does not change, and each part stays less than one point from its exact value.
+2. Sometimes this is not possible: the parts rounded down already exceed the value of the game. Share them then at each step. They add up to the value of the game after each step, and the next step starts from these whole numbers.
 
 | Value | Steps |
 |---|---|
@@ -2521,14 +2525,22 @@ Without Might, the total is 159.6–182.4, so 159–182 in the game. The strengt
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
 
-Example of the third line: Holy Fire 29 of Qarom, with 20 points in Resist Fire and in Salvation. One hit does 572.4 at most, so 572. The screen shows twice these points, 1144.
+Example of a single share: Holy Fire 29 of Qarom, with 20 points in Resist Fire and in Salvation. One hit does 572.4 at most, so 572. The screen shows twice these points, 1144.
 
-| Part | Exact maximum of one hit | Whole points | Shown, × 2 |
+| Part | Exact maximum of one hit | Exact maximum, × 2 | Shown |
 |---|---|---|---|
-| Holy Fire | 79.5 | 79 | 158 |
-| Resist Fire, 420 % | 333.9 | 334 | 668 |
-| Salvation, 200 % | 159 | 159 | 318 |
-| **total** | **572.4** | **572** | **1144** |
+| Holy Fire | 79.5 | 159 | 159 |
+| Resist Fire, 420 % | 333.9 | 667.8 | 667 |
+| Salvation, 200 % | 159 | 318 | 318 |
+| **total** | **572.4** | **1144.8** | **1144** |
+
+Example of a share at each step: Holy Shock 22, with 6 points in Resist Lightning. One hit does 302.72 at most, so 302. The screen shows 604. The parts rounded down, 352 and 253, already make 605.
+
+| Part | Exact maximum of one hit | Whole points of one hit | Exact maximum, × 2 | Shown |
+|---|---|---|---|---|
+| Holy Shock | 176 | 176 | 352 | 352 |
+| Resist Lightning, 72 % | 126.72 | 126 | 253.44 | 252 |
+| **total** | **302.72** | **302** | **605.44** | **604** |
 
 Some numbers are rounded down before they enter a detail, and stay so. Examples: the damage of an ethereal weapon, the enhanced damage of a weapon, the maximum damage per level of an item, the percent that the strength gives.
 

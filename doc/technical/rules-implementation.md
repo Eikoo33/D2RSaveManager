@@ -1190,26 +1190,32 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 |---|---|
 | `shares::shared(exact, unit)` | rounds each part down, then gives the missing points to the largest decimals. The sum of the parts is the sum of the exact values, rounded down |
 | `shares::shared_lines` | the same for the lines of a `Detail` |
-| `shares::shared_bounds` | the same for the lines of a damage, the minimums and the maximums apart |
-| `Damage::of` | a damage from its lines in whole points. Its minimum and its maximum are their sums |
+| `shares::shared_to(exact, unit, total)` | the same for a given total. It returns `None` when the parts cannot reach this total |
+| `shares::Steps` | the lines of a value computed in several steps. Each line keeps its exact value and its whole number after the last step. It holds one bound for a statistic, two for a damage |
+| `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
+| `Steps::bounds` | the value of the game after the last step |
+| `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
+| `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
 | `Bonuses::from` | the bonuses of the items by source. The sources share the points of each statistic per level. All the details of the statistics start from it |
+| `StatTotals::all_in_eighths`, `Bonuses::steps` | the first gives all the statistics of a source in eighths of a point. The second computes the lines of a value twice, from these eighths and from the whole points of the sources |
 
 | Value | Unit of its exact lines |
 |---|---|
 | a statistic per level (`Bonuses::from`) | 8 |
-| life, mana, stamina (`Base::breakdown`) | 100 × 256 |
-| attack rating (`attack_rating`), percents of the defense (`raised_defense`) | 100 |
+| life, mana, stamina (`Base::breakdown`) | 100 × 256 × 8 × 8. A line can multiply two statistics in eighths |
+| attack rating (`attack_rating`) | 100 × 8 × 8 |
+| percents of the defense (`raised_defense`) | 100 |
 | physical damage (`physical`), damage of an element (`elemental`) | 100 |
 | poison (`poison`) | 100 × 256 |
 | a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
-| the damage of an aura around its bearer (`raised_apart`) | 100, from whole points |
-| the own damage of a skill (`Cast::raised`) | 100 for the synergies, 100 for the percents, then the unit of `Count::whole_points` |
+| the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
+| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × 800 for Concentration × the unit of `Count::whole_points` |
 | an advanced statistic (`advanced_lines`) | the one of `shown_fraction`: 128 for a percentage of 128ths, otherwise 1 |
 
-`Count::whole_points` shares the lines of a skill, in 256ths of a point:
+`Count::whole_points` turns the lines of a skill, in 256ths of a point, into points:
 
-| Variant of `Count` | How the lines are shared |
+| Variant of `Count` | Steps |
 |---|---|
 | `Once` | over 256 |
 | `Frames`, `PerSecond` | multiplied by the number of frames or of hits, then over 256 |
@@ -1217,8 +1223,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 
 | Test | What it checks |
 |---|---|
-| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, then every list of four parts from −12 to 12 over the units 1 to 7 |
-| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected |
+| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, and the share at each step |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
@@ -1753,8 +1759,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Rule | Function or type | What it does |
 |---|---|---|
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
-| Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. `None` when a formula is not calculated |
-| Damage of an aura around its bearer | `raised_apart(damage, percents)` | raises the whole points of each line of the detail by the two percents, then shares the points of the damage |
+| Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. They apply to the whole points of one hit (`Steps::scaled`). `None` when a formula is not calculated |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
 | Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
@@ -1773,7 +1778,6 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
 | `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
-| `the_minimum_the_maximum_and_each_line_of_the_damage_of_an_aura_are_raised_apart` | `src/statistics/spell_damage.rs` | the two percents and the lines of the detail of an aura |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |
 

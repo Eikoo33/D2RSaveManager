@@ -5,8 +5,8 @@
 
 use super::Source;
 use super::auras::{NO_LEVEL, character_level};
-use super::damage::{Damage, DamageKind, FRAMES_PER_SECOND, sums, times};
-use super::shares::shared_bounds;
+use super::damage::{DamageKind, DamageSteps, FRAMES_PER_SECOND};
+use super::shares::Steps;
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use crate::codec_tables::CodecTables;
@@ -63,7 +63,7 @@ impl<'a> Caster<'a> {
         skill_id: i32,
         level: FormulaLevel,
         with_concentration: bool,
-    ) -> Option<Vec<Damage>> {
+    ) -> Option<Vec<DamageSteps>> {
         let mut cast = self.cast(skill_id, level)?;
         if with_concentration {
             cast.aura = self.concentration(cast.eighths()?);
@@ -73,7 +73,7 @@ impl<'a> Caster<'a> {
             let count = cast.count(element)?;
             damages.push(cast.elemental(element, &cast.effects.numbers.damage, count, true)?);
         }
-        damages.retain(|damage| damage.min != 0 || damage.max != 0);
+        damages.retain(|damage| !damage.is_empty());
         Some(damages)
     }
 
@@ -84,7 +84,7 @@ impl<'a> Caster<'a> {
         skill_id: i32,
         level: FormulaLevel,
         hits: i64,
-    ) -> Option<Damage> {
+    ) -> Option<DamageSteps> {
         let cast = self.cast(skill_id, level)?;
         let element = self.skills.skill_element(skill_id)?;
         let damage = &cast.effects.numbers.damage;
@@ -101,7 +101,7 @@ impl<'a> Caster<'a> {
         &self,
         skill_id: i32,
         level: FormulaLevel,
-    ) -> Option<[Damage; 2]> {
+    ) -> Option<[DamageSteps; 2]> {
         let cast = self.cast(skill_id, level)?;
         let element = self.skills.skill_element(skill_id)?;
         let screen = self.skills.skill_screen(skill_id)?;
@@ -123,7 +123,7 @@ impl<'a> Caster<'a> {
     /// `None` when one of them is not calculated.
     ///
     /// The percents apply to the whole points: the game shows 604 for Holy Shock, twice 302.7.
-    pub(super) fn around(&self, skill_id: i32, level: FormulaLevel) -> Option<Vec<Damage>> {
+    pub(super) fn around(&self, skill_id: i32, level: FormulaLevel) -> Option<Vec<DamageSteps>> {
         let cast = self.cast(skill_id, level)?;
         let formulas = &self.skills.skill_screen(skill_id)?.damage_formulas;
         let percents = [
@@ -131,12 +131,12 @@ impl<'a> Caster<'a> {
             cast.evaluate(&formulas[1], &|_| None)?,
         ];
         let damages = self.own_damages(skill_id, level, false)?;
-        Some(
-            damages
-                .iter()
-                .map(|damage| raised_apart(damage, percents))
-                .collect(),
-        )
+        let times = percents.map(|percent| 100 + percent);
+        let around = damages.into_iter().map(|damage| DamageSteps {
+            steps: damage.steps.scaled(times, 100),
+            ..damage
+        });
+        Some(around.collect())
     }
 
     /// The parameter `number` of the skill or of the missile `named`.
@@ -175,24 +175,23 @@ impl<'a> Caster<'a> {
         })
     }
 
-    /// The damage of `element` that the skill `source` adds to the physical damage `physical`:
+    /// The damage of `element` that the skill `source` adds to a physical damage from `min` to `max`:
     /// `share` % of it, raised by the sum of the percents of the element, those of the items and of
     /// the skills, rounded down once.
     pub(super) fn part_of(
         &self,
-        physical: &Damage,
+        [min, max]: [i64; 2],
         element: SkillElement,
         source: Source,
         share: i64,
-    ) -> Damage {
+    ) -> DamageSteps {
         let lines = std::iter::once((source, 100)).chain(self.percents(mastery(element)));
         // the lines in ten-thousandths of a point
         let lines = lines.map(|(source, percent)| {
             let factor = share * percent;
-            (source, physical.min * factor, physical.max * factor)
+            (source, min * factor, max * factor)
         });
-        let lines = shared_bounds(lines.collect(), 100 * 100);
-        Damage::of(DamageKind::from(element), None, lines)
+        DamageSteps::of(DamageKind::from(element), lines.collect(), 100 * 100)
     }
 
     /// The percents of the damage of an element, read in the statistic `stat`: the one of the
@@ -213,47 +212,17 @@ impl<'a> Caster<'a> {
 ///
 /// The own damage is added after the percents of the weapon, which is to check in the game. Both
 /// are whole points: their sum can be 1 below what a single rounding gives.
-pub(super) fn joined(weapon: Vec<Damage>, own: &[Damage]) -> Option<Vec<Damage>> {
+pub(super) fn joined(weapon: Vec<DamageSteps>, own: &[DamageSteps]) -> Option<Vec<DamageSteps>> {
     let mut damages = weapon;
     for own in own {
         match damages.iter_mut().find(|damage| damage.kind == own.kind) {
             None => damages.push(own.clone()),
             Some(damage) if damage.kind == DamageKind::Poison => return None,
-            Some(damage) => add(damage, own),
+            Some(damage) => damage.steps = damage.steps.clone().and(own.steps.clone()),
         }
     }
     damages.sort_by_key(|damage| damage.kind);
     Some(damages)
-}
-
-/// The damage `damage` with its minimum and its maximum raised by the first and the second of
-/// `percents`, its lines too.
-fn raised_apart(damage: &Damage, [of_min, of_max]: [i64; 2]) -> Damage {
-    let lines = damage.detail.iter().map(|part| {
-        let (min, max) = (part.min * (100 + of_min), part.max * (100 + of_max));
-        (part.source.clone(), min, max)
-    });
-    Damage::of(
-        damage.kind,
-        damage.seconds,
-        shared_bounds(lines.collect(), 100),
-    )
-}
-
-/// Adds `own` to `damage`: one line for each source.
-fn add(damage: &mut Damage, own: &Damage) {
-    damage.min += own.min;
-    damage.max += own.max;
-    let lines = &mut damage.detail;
-    for part in &own.detail {
-        match lines.iter_mut().find(|line| line.source == part.source) {
-            Some(line) => {
-                line.min += part.min;
-                line.max += part.max;
-            }
-            None => lines.push(part.clone()),
-        }
-    }
 }
 
 /// A skill at the level that its caster has.
@@ -316,17 +285,14 @@ enum Count {
 }
 
 impl Count {
-    /// The lines `lines`, in 256ths of a point, in whole points.
-    fn whole_points(self, lines: Vec<(Source, i64, i64)>) -> Vec<(Source, i64, i64)> {
+    /// The lines `steps`, in 256ths of a point, in whole points.
+    fn whole_points(self, steps: Steps<2>) -> Steps<2> {
         match self {
-            Count::Once => shared_bounds(lines, 256),
-            Count::Frames(count) | Count::PerSecond(count) => {
-                shared_bounds(times(lines, count), 256)
+            Count::Once => steps.scaled([1; 2], 256),
+            Count::Frames(count) | Count::PerSecond(count) => steps.scaled([count; 2], 256),
+            Count::WholePoints { times, divisor } => {
+                steps.scaled([1; 2], 256).scaled([times; 2], divisor)
             }
-            Count::WholePoints {
-                times: count,
-                divisor,
-            } => shared_bounds(times(shared_bounds(lines, 256), count), divisor),
         }
     }
 
@@ -347,7 +313,7 @@ impl Cast<'_> {
     }
 
     /// Its physical damage, `physical` in the table, at 0 without one. No percent raises it but its synergies.
-    fn physical(&self, physical: &OwnDamage) -> Option<Damage> {
+    fn physical(&self, physical: &OwnDamage) -> Option<DamageSteps> {
         let table = TableDamage {
             kind: DamageKind::Physical,
             min: &physical.min,
@@ -398,7 +364,7 @@ impl Cast<'_> {
         damage: &ElementalDamage,
         count: Count,
         with_percents: bool,
-    ) -> Option<Damage> {
+    ) -> Option<DamageSteps> {
         let table = TableDamage {
             kind: DamageKind::from(element),
             min: &damage.min,
@@ -418,34 +384,27 @@ impl Cast<'_> {
     /// The damage `table` raised by its synergies, then by the sum of `percents`, then by the
     /// aura of the skill.
     ///
-    /// Each step is rounded down in 256ths of a point, and the whole points come last. The lines
-    /// are shared at each step, so that they add up to what the game has after it. The order
+    /// Each step is rounded down in 256ths of a point, and the whole points come last. The order
     /// is deduced from `skilldesc.txt`, which writes `m1eo*25*3*(mael+100)/100/256` for the fire
     /// of Meteor: the mastery multiplies the 256ths, before the last division. The place of the
     /// aura is deduced too.
-    fn raised(&self, table: &TableDamage, percents: Vec<(Source, i64)>) -> Option<Damage> {
+    fn raised(&self, table: &TableDamage, percents: Vec<(Source, i64)>) -> Option<DamageSteps> {
         let level = self.level.with_items;
         let of_the_table = [
             table.min.in_256ths(table.hit_shift, level)?,
             table.max.in_256ths(table.hit_shift, level)?,
         ];
-        // what `percent` hundredths of the bounds `min` and `max` give to the line of `source`
-        let line = |(source, percent), min, max| (source, min * percent, max * percent);
-        let [min, max] = of_the_table;
-        let lines = self.synergies(table.synergy)?;
-        let lines = lines.into_iter().map(|share| line(share, min, max));
-        let lines = shared_bounds(lines.collect(), 100);
-        let (min, max) = sums(&lines);
-        let mut lines = times(lines, 100);
-        lines.extend(percents.into_iter().map(|share| line(share, min, max)));
-        let mut lines = shared_bounds(lines, 100);
-        if let Some((source, eighths)) = &self.aura {
-            let (min, max) = sums(&lines);
-            let added = |value: i64| (value * eighths).div_euclid(800);
-            lines.push((source.clone(), added(min), added(max)));
+        let lines = self.synergies(table.synergy)?.into_iter();
+        let lines = lines.map(|(source, percent)| (source, of_the_table.map(|of| of * percent)));
+        let mut steps = Steps::of(lines.collect(), 100).raised([100; 2], percents, 100);
+        if let Some(aura) = self.aura.clone() {
+            steps = steps.raised([800; 2], vec![aura], 800);
         }
-        let lines = table.count.whole_points(lines);
-        Some(Damage::of(table.kind, table.count.seconds(), lines))
+        Some(DamageSteps {
+            kind: table.kind,
+            seconds: table.count.seconds(),
+            steps: table.count.whole_points(steps),
+        })
     }
 
     /// The percents of the damage of the table that count: the points of each other skill of the
@@ -498,7 +457,7 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{Caster, SkillBonuses, joined, raised_apart};
+    use super::{Caster, SkillBonuses, joined};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::missiles::Missiles;
@@ -506,7 +465,7 @@ mod tests {
     use crate::skill_formulas::FormulaLevel;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
-    use crate::statistics::damage::{Damage, DamageKind, DamagePart};
+    use crate::statistics::damage::{Damage, DamageKind, DamagePart, DamageSteps, in_whole_points};
     use crate::statistics::selected_skill::{
         SelectedSkill, SkillOptions, character_selected_skill, level_of,
     };
@@ -905,6 +864,7 @@ mod tests {
         );
         let skills = SkillsAndClasses::parse(&table, "skilldesc\tdescdam\nnew\t5\n", "");
         by_a_caster(&skills, |caster, level| caster.own_damages(1, level, false))
+            .map(in_whole_points)
     }
 
     /// What `value` gives for a caster of the skills of `skills`, who has 2 points in the skill 1
@@ -950,7 +910,7 @@ mod tests {
         );
         let skills = SkillsAndClasses::parse(table, &screen, "");
         let damages = by_a_caster(&skills, |caster, level| caster.missile_per_second(1, level));
-        damages.map(|[per_second, _]| (per_second.min, per_second.max))
+        damages.map(|[per_second, _]| per_second.steps.bounds().into())
     }
 
     /// `abyssalshattershards` deals 12–15 at level 2, without a synergy. The one of `meteorfire`
@@ -1054,46 +1014,27 @@ mod tests {
         assert_eq!(bounds, [(0, 10)]);
     }
 
-    /// 6 × 150 % = 9 and 11 × 200 %. The minimums are 4.5 each.
-    #[tag(unit)]
-    #[test]
-    fn the_minimum_the_maximum_and_each_line_of_the_damage_of_an_aura_are_raised_apart() {
-        let damage = |min, max, detail| Damage {
-            kind: DamageKind::Fire,
-            min,
-            max,
-            seconds: None,
-            detail,
-        };
-        let aura = |min, max| part(skill("Holy Fire", 3), min, max);
-        let points = |min, max| part(synergy("Resist Fire", 2), min, max);
-        let own = damage(6, 11, vec![aura(3, 6), points(3, 5)]);
-        let around = damage(9, 22, vec![aura(5, 12), points(4, 10)]);
-        assert_eq!(raised_apart(&own, [50, 100]), around);
-    }
-
     /// The percent of the items raises both damages: it keeps one line.
     #[tag(unit)]
     #[test]
     fn a_source_of_the_weapon_and_of_the_skill_has_one_line() {
-        let fire = |min, max, detail| Damage {
+        let fire = |lines| DamageSteps::of(DamageKind::Fire, lines, 1);
+        let weapon = fire(vec![(Source::Base, 5, 10), (Source::Percent, 1, 1)]);
+        let arrow = skill("Fire Arrow", 1);
+        let own = fire(vec![(arrow.clone(), 4, 8), (Source::Percent, 0, 1)]);
+        let detail = vec![
+            part(Source::Base, 5, 10),
+            part(Source::Percent, 1, 2),
+            part(arrow, 4, 8),
+        ];
+        let both = joined(vec![weapon], &[own]).expect("a damage of fire");
+        let expected = Damage {
             kind: DamageKind::Fire,
-            min,
-            max,
+            min: 10,
+            max: 20,
             seconds: None,
             detail,
         };
-        let percent = |min, max| part(Source::Percent, min, max);
-        let weapon = fire(6, 11, vec![part(Source::Base, 5, 10), percent(1, 1)]);
-        let own = vec![part(skill("Fire Arrow", 1), 4, 8), percent(0, 1)];
-        let detail = vec![
-            part(Source::Base, 5, 10),
-            percent(1, 2),
-            part(skill("Fire Arrow", 1), 4, 8),
-        ];
-        assert_eq!(
-            joined(vec![weapon], &[fire(4, 9, own)]),
-            Some(vec![fire(10, 20, detail)])
-        );
+        assert_eq!(in_whole_points(both), [expected]);
     }
 }

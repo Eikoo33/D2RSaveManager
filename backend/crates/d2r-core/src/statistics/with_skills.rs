@@ -8,7 +8,7 @@ use d2r_save::character::Character;
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::{character_rating, mercenary_rating};
 use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
-use super::damage::{Damage, held_weapons, mercenary_damage_with, weapon_damage};
+use super::damage::{Damage, held_weapons, in_whole_points, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
 use super::passives::passive_bonuses;
 use super::shares::shared_lines;
@@ -83,7 +83,15 @@ pub fn character_with_skills(
     let on_hits = skills.with(weapon.as_ref());
     let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&on_hits.attack_rating);
     let rating = character_rating(kind, character, &rating_bonuses);
-    let damage_with = |skills| weapon_damage(kind, character, weapon.as_ref(), &totals, skills);
+    let damage_with = |skills| {
+        in_whole_points(weapon_damage(
+            kind,
+            character,
+            weapon.as_ref(),
+            &totals,
+            skills,
+        ))
+    };
     let damage = has_one_damage
         .then(|| damage_with(&on_hits.damage))
         .filter(|damage| *damage != damage_with(&[]));

@@ -17,7 +17,8 @@ use d2r_save::character::Character;
 use super::attack::{AttackRating, character_rating, mercenary_rating};
 use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
 use super::damage::{
-    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
+    Damage, Weapon, character_weapons, in_whole_points, mercenary_weapon_damage, mercenary_weapons,
+    weapon_damage,
 };
 use super::skill_bonuses::SkillBonuses;
 use super::with_skills::ValueWithSkills;
@@ -73,7 +74,15 @@ pub fn character_two_weapons(
                 let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
                 character_rating(kind, character, &bonuses)
             },
-            |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
+            |skills| {
+                in_whole_points(weapon_damage(
+                    kind,
+                    character,
+                    Some(weapon),
+                    &totals,
+                    skills,
+                ))
+            },
             &on_hits.attack_rating,
             &on_hits.damage,
         )
@@ -102,7 +111,15 @@ pub fn mercenary_two_weapons(
                 let bonuses = Bonuses::from(totals.clone()).and_skills(auras);
                 mercenary_rating(kind, mercenary, &bonuses)
             },
-            |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
+            |auras| {
+                in_whole_points(mercenary_weapon_damage(
+                    kind,
+                    mercenary,
+                    Some(weapon),
+                    &totals,
+                    auras,
+                ))
+            },
             &auras,
             &auras,
         )

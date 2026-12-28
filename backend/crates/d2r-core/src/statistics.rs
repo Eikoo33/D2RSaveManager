@@ -18,7 +18,7 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
-use shares::{shared, shared_lines};
+use shares::{Steps, shared, shared_lines};
 
 pub mod advanced;
 pub mod attack;
@@ -294,12 +294,17 @@ struct Bonuses {
     total: StatTotals,
     /// The sources, in the order of the detail.
     sources: Vec<(Source, StatTotals)>,
+    /// What each source gives before anything is rounded ([`StatTotals::all_in_eighths`]).
+    in_eighths: Vec<StatTotals>,
 }
 
 impl From<DetailedTotals> for Bonuses {
     /// The bonuses of the active items `detailed`. The game rounds down the sum of a stat per
     /// level once: the sources share it, so that each stat of the sources adds up to its total.
     fn from(detailed: DetailedTotals) -> Self {
+        let in_eighths = detailed.sources.iter();
+        let in_eighths = in_eighths.map(|source| source.totals.all_in_eighths());
+        let in_eighths = in_eighths.collect();
         let sources = detailed.sources.into_iter();
         let mut sources: Vec<(Source, StatTotals)> = sources
             .map(|source| (source.source.into(), source.totals))
@@ -314,6 +319,7 @@ impl From<DetailedTotals> for Bonuses {
         Bonuses {
             total: detailed.total,
             sources,
+            in_eighths,
         }
     }
 }
@@ -324,8 +330,31 @@ impl Bonuses {
         for (_, totals) in skills {
             self.total.add(totals);
         }
+        let in_eighths = skills.iter().map(|(_, totals)| totals.all_in_eighths());
+        self.in_eighths.extend(in_eighths);
         self.sources.extend_from_slice(skills);
         self
+    }
+
+    /// The steps of the value whose lines are `lines` of these bonuses, over `unit`. The second
+    /// argument of `lines` is a point in the unit of the bonuses, and `lines` multiplies two of
+    /// their values: the exact lines come from the bonuses in eighths of a point.
+    fn steps(&self, lines: impl Fn(&Bonuses, i64) -> Vec<(Source, i64)>, unit: i64) -> Steps<1> {
+        let mut total = StatTotals::default();
+        for totals in &self.in_eighths {
+            total.add(totals);
+        }
+        let sources = self.sources.iter().map(|(source, _)| source.clone());
+        let exact = Bonuses {
+            total,
+            sources: sources.zip(self.in_eighths.iter().cloned()).collect(),
+            in_eighths: Vec::new(),
+        };
+        let exact = lines(&exact, EIGHTHS).into_iter().map(|(_, value)| [value]);
+        let whole = shared_lines(lines(self, 1), unit);
+        let (sources, whole): (Vec<Source>, Vec<i64>) = whole.into_iter().unzip();
+        let values = exact.zip(whole.into_iter().map(|value| [value]));
+        Steps::from_both(sources, values, unit * EIGHTHS * EIGHTHS)
     }
 }
 
@@ -555,33 +584,28 @@ impl Base {
     fn breakdown(&self, tables: &CodecTables, bonuses: &Bonuses) -> Breakdown {
         let value = self.with(tables, &bonuses.total);
         let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-        // the base value, then what each source gives by `part`
-        let parts = |base: i64, part: &dyn Fn(&StatTotals) -> i64| {
-            let sources = bonuses
-                .sources
-                .iter()
-                .map(|(source, totals)| (source.clone(), part(totals)));
-            std::iter::once((Source::Base, base))
-                .chain(sources)
-                .collect::<Vec<_>>()
-        };
         // the base value, then what each source gives to the stat `name`
         let simple = |base: i64, name: &str| {
             let id = id(name);
-            detail(parts(base, &|totals| totals.get(id)))
+            detail(parts(bonuses, base, &|totals| totals.get(id)))
         };
         let bonus = |name: &str| simple(0, name);
-        let total = |name: &str| bonuses.total.get(id(name));
-        let points = |name: &str| bonuses.total.without_per_level(id(name));
         // a maximum: the base value, then for each source its flat bonus, its attribute turned
         // into points and its percent of the whole, then the percent line
         let maximum = |maximum: Maximum, base: i64| {
-            let part =
-                |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
-            let percent = maximum.percent_of_the_items(base, &total, &points);
-            let mut lines = parts(100 * base, &part);
-            lines.push((Source::Percent, percent));
-            detail(shared_lines(lines, 100 * POINT))
+            let lines = |bonuses: &Bonuses, point: i64| {
+                let total = |name: &str| bonuses.total.get(id(name));
+                let points = |name: &str| bonuses.total.without_per_level(id(name));
+                let base = base * point;
+                let part = |totals: &StatTotals| {
+                    maximum.part(base, point, &total, &|name| totals.get(id(name)))
+                };
+                let mut lines = parts(bonuses, 100 * base * point, &part);
+                let percent = maximum.percent_of_the_items(base, &total, &points);
+                lines.push((Source::Percent, percent));
+                lines
+            };
+            in_detail(bonuses.steps(lines, 100 * POINT))
         };
         Breakdown {
             strength: simple(self.strength, "strength"),
@@ -601,7 +625,7 @@ impl Base {
                     let id = id(name);
                     let quest = self.quest_resistance;
                     std::array::from_fn(|difficulty| {
-                        let mut lines = parts(base, &|totals| totals.get(id));
+                        let mut lines = parts(bonuses, base, &|totals| totals.get(id));
                         // the quests right after the base value, before the items
                         lines.insert(1, (Source::Quest, quest));
                         lines.push((Source::Penalty, -PENALTIES[difficulty]));
@@ -613,7 +637,7 @@ impl Base {
                 .zip(value.max_resistances)
                 .map(|(name, value)| {
                     let id = id(name);
-                    let mut lines = parts(BASE_MAX_RESISTANCE, &|totals| totals.get(id));
+                    let mut lines = parts(bonuses, BASE_MAX_RESISTANCE, &|totals| totals.get(id));
                     close(&mut lines, Source::Cap, value);
                     detail(lines)
                 }),
@@ -635,6 +659,21 @@ impl Base {
 fn close(lines: &mut Vec<(Source, i64)>, source: Source, value: i64) {
     let sum: i64 = lines.iter().map(|(_, part)| part).sum();
     lines.push((source, value - sum));
+}
+
+/// The base value `base`, then what each source of `bonuses` gives by `part`.
+fn parts(bonuses: &Bonuses, base: i64, part: &dyn Fn(&StatTotals) -> i64) -> Vec<(Source, i64)> {
+    let sources = bonuses.sources.iter();
+    let sources = sources.map(|(source, totals)| (source.clone(), part(totals)));
+    std::iter::once((Source::Base, base))
+        .chain(sources)
+        .collect()
+}
+
+/// The lines of `steps` in whole points, those at 0 left out.
+fn in_detail(steps: Steps<1>) -> Detail {
+    let lines = steps.shared().into_iter();
+    detail(lines.map(|(source, [value])| (source, value)).collect())
 }
 
 /// The parts `lines`, those at 0 left out.
@@ -696,13 +735,21 @@ impl Maximum {
     }
 
     /// What a source of stats `given` adds to the maximum of base value `base`, with the
-    /// totals `total` of all the sources, in hundredths of the unit of the save.
-    fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
+    /// totals `total` of all the sources, in hundredths of the unit of the save. When a point is
+    /// `point` in the stats and in the base value, it is `point` × `point` in the result.
+    fn part(
+        &self,
+        base: i64,
+        point: i64,
+        total: &dyn Fn(&str) -> i64,
+        given: &dyn Fn(&str) -> i64,
+    ) -> i64 {
         let percent = match self.percent {
             MaximumPercent::BaseAndPoints(_) => 0,
             MaximumPercent::Whole(names) => (base + total(self.flat) * POINT) * sum(names, given),
         };
-        100 * (given(self.flat) * POINT + given(self.attribute) * self.rate * POINT / 4) + percent
+        let points = given(self.flat) * POINT + given(self.attribute) * self.rate * POINT / 4;
+        100 * point * points + percent
     }
 
     /// What the percent of the items gives to a maximum of base value `base`, in hundredths of the
@@ -1727,6 +1774,25 @@ mod tests {
                 (Source::Base, 300),
                 (Source::Item { index: 0 }, 3)
             ]))
+        );
+    }
+
+    /// At level 50: 2/8 vitality per level, 12.5 by item, 25 for the two. At 3 life per point, each
+    /// item gives 37.5 and not the 39 and 36 of 13 and 12 points.
+    #[tag(unit)]
+    #[test]
+    fn the_life_of_a_vitality_per_level_is_shared_once_when_it_gives_the_life() {
+        let character = amazon(vec![
+            worn("cap", 1, &[(VITALITY_PER_LEVEL, 2)]),
+            worn("amu", 2, &[(VITALITY_PER_LEVEL, 2)]),
+        ]);
+        assert_eq!(
+            first_breakdown(&character).life,
+            detail(&[
+                (Source::Base, 500),
+                (Source::Item { index: 0 }, 38),
+                (Source::Item { index: 1 }, 37),
+            ])
         );
     }
 

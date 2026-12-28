@@ -59,10 +59,10 @@ impl Lasting {
         level: FormulaLevel,
     ) -> Option<LastingSpell> {
         let (per_second, hit) = match self {
-            Lasting::Hits(hits) => (caster.per_second(skill_id, level, hits)?, None),
+            Lasting::Hits(hits) => (caster.per_second(skill_id, level, hits)?.into(), None),
             Lasting::Missile => {
                 let [per_second, hit] = caster.missile_per_second(skill_id, level)?;
-                (per_second, Some(hit))
+                (per_second.into(), Some(hit.into()))
             }
         };
         Some(LastingSpell { per_second, hit })

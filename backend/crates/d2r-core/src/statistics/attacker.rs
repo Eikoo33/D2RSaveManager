@@ -7,7 +7,8 @@ use d2r_save::character::Character;
 use super::attack::{AttackRating, character_rating, mercenary_rating};
 use super::auras::AuraChoice;
 use super::damage::{
-    Damage, Weapon, held_weapons, mercenary_held_weapons, mercenary_weapon_damage, weapon_damage,
+    DamageSteps, Weapon, held_weapons, mercenary_held_weapons, mercenary_weapon_damage,
+    weapon_damage,
 };
 use super::selected_skill::{learned_level, level_of};
 use super::skill_bonuses::SkillBonuses;
@@ -99,7 +100,7 @@ impl Attacker<'_> {
         weapon: Option<&Weapon>,
         totals: &DetailedTotals,
         skills: &[(Source, StatTotals)],
-    ) -> Vec<Damage> {
+    ) -> Vec<DamageSteps> {
         match self.mercenary {
             Some(mercenary) => {
                 mercenary_weapon_damage(self.kind, mercenary, weapon, totals, skills)
