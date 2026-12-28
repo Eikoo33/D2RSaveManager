@@ -8,7 +8,7 @@ use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::button_choice::{AskedButtons, ChosenButtons};
 use d2r_core::statistics::damage::{Damage, DamageKind};
-use d2r_core::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+use d2r_core::statistics::selected_skill::{SelectedSkill, SkillOptions, character_selected_skill};
 use d2r_core::statistics::two_weapons::mercenary_two_weapons;
 use d2r_core::statistics::usable_skills::{UsableSkill, usable_skills};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
@@ -153,7 +153,14 @@ fn the_aura_of_a_button_counts_in_every_value_of_its_weapon_set_alone() {
 
     // 1709 and 1735 × 272.5 %, half of the percent of Concentration
     let hammer = both.map(|weapon_set| {
-        match character_selected_skill(KIND, &baltazar, weapon_set, &choice, BLESSED_HAMMER) {
+        match character_selected_skill(
+            KIND,
+            &baltazar,
+            weapon_set,
+            &choice,
+            BLESSED_HAMMER,
+            SkillOptions::default(),
+        ) {
             Some(SelectedSkill::Spell(damages)) => (damages[0].min, damages[0].max),
             other => panic!("{other:?}"),
         }

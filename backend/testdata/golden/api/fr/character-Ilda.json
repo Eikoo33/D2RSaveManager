@@ -6050,6 +6050,606 @@
               }
             ]
           }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 38,
+                "name": "Trait de Foudre",
+                "icon": "chargedbolt",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 40,
+                "name": "Armure de glace",
+                "icon": "frozenarmor",
+                "element": null,
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 42,
+                "name": "Champ électrostatique",
+                "icon": "staticfield",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 43,
+                "name": "Télékinésie",
+                "icon": "telekinesis",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 48,
+                "name": "Nova",
+                "icon": "nova",
+                "element": "lightning",
+                "base": 16,
+                "level": 24,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 49,
+                "name": "Foudre",
+                "icon": "lightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 53,
+                "name": "Chaîne d’éclairs",
+                "icon": "chainlightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 54,
+                "name": "Téléportation",
+                "icon": "teleport",
+                "element": null,
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 57,
+                "name": "Orage",
+                "icon": "thunderstorm",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 53,
+              "savedSkillId": 53,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 15,
+                    "max": 6314,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Chaîne d’éclairs",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 28,
+                        "min": 1,
+                        "max": 401
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Trait de Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 320
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Nova",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 16,
+                        "min": 0,
+                        "max": 256
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 320
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 29,
+                        "min": 12,
+                        "max": 5015
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 2,
+                        "max": 2
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 43,
+              "savedSkillId": 43,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 43,
+                    "max": 48,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Télékinésie",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 9,
+                        "min": 9,
+                        "max": 10
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 29,
+                        "min": 34,
+                        "max": 38
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 38,
+                "name": "Trait de Foudre",
+                "icon": "chargedbolt",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 40,
+                "name": "Armure de glace",
+                "icon": "frozenarmor",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 42,
+                "name": "Champ électrostatique",
+                "icon": "staticfield",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 43,
+                "name": "Télékinésie",
+                "icon": "telekinesis",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 48,
+                "name": "Nova",
+                "icon": "nova",
+                "element": "lightning",
+                "base": 16,
+                "level": 18,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 49,
+                "name": "Foudre",
+                "icon": "lightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 53,
+                "name": "Chaîne d’éclairs",
+                "icon": "chainlightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 54,
+                "name": "Téléportation",
+                "icon": "teleport",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 57,
+                "name": "Orage",
+                "icon": "thunderstorm",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 53,
+              "savedSkillId": 53,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 13,
+                    "max": 4050,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Chaîne d’éclairs",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 1,
+                        "max": 311
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Trait de Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 248
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Nova",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 16,
+                        "min": 0,
+                        "max": 199
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 248
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 9,
+                        "max": 3043
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 3,
+                        "max": 1
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 43,
+              "savedSkillId": 43,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 12,
+                    "max": 16,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Télékinésie",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 3,
+                        "min": 3,
+                        "max": 4
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 9,
+                        "max": 12
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {

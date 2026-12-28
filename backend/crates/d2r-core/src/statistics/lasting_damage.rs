@@ -84,7 +84,9 @@ mod tests {
     use crate::statistics::Source;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
-    use crate::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
+    use crate::statistics::selected_skill::{
+        SelectedSkill, SkillHits, SkillOptions, character_selected_skill,
+    };
 
     /// Identifiers of statistics (`itemstatcost.txt`): `mindamage`, `maxdamage`,
     /// `passive_fire_mastery`, `passive_cold_mastery`, `passive_pois_mastery` and
@@ -149,7 +151,14 @@ mod tests {
     fn selected(points: &[(&str, u8)], ring: &[(i32, i32)]) -> Option<SelectedSkill> {
         let of_a_kind = |kind| {
             let (character, choice) = (character(points, ring), AuraChoice::default());
-            character_selected_skill(kind, &character, WeaponSet::First, &choice, id(points[0].0))
+            character_selected_skill(
+                kind,
+                &character,
+                WeaponSet::First,
+                &choice,
+                id(points[0].0),
+                SkillOptions::default(),
+            )
         };
         let selected = of_a_kind(GameKind::Warlock);
         let expansion = SkillsAndClasses::game(GameKind::Expansion);

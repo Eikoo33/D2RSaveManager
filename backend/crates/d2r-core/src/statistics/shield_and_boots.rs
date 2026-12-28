@@ -13,6 +13,7 @@ use super::auras::AuraChoice;
 use super::damage::{Damage, DamageKind, Weapon, hands, held_weapons, weapon_damage};
 use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
+use super::skills::{CharacterSkills, character_skills};
 use super::spell_damage::Caster;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
@@ -22,7 +23,8 @@ use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_counted_items, character_totals,
     character_totals_without_weapons,
 };
-use crate::skill_formulas::evaluate;
+use crate::skill_formulas::{FormulaLevel, evaluate};
+use crate::skills_and_classes::SkillsAndClasses;
 
 /// The number of `descdam` whose calculation is the damage of the shield: that of Smite.
 pub(super) const SMITE: u32 = 10;
@@ -59,13 +61,15 @@ const DAMAGES_OF_A_WEAPON: [&str; 4] = [
 /// character does not have.
 ///
 /// A kick has one value, whatever the weapons. The statistics of the weapons in hand that act on
-/// their hits do not count, nor do their masteries. The charges are not counted.
+/// their hits do not count, nor do their masteries. The charges are not counted. The damage of Holy
+/// Shield counts for Smite with `holy_shield`.
 pub(super) fn character_strike(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
     choice: &AuraChoice,
     skill_id: i32,
+    holy_shield: bool,
 ) -> Option<SelectedSkill> {
     let bonuses = SkillBonuses::of(kind, character, weapon_set, choice);
     let calculation = bonuses.skills.skill_screen(skill_id)?.damage?;
@@ -86,7 +90,7 @@ pub(super) fn character_strike(
         bonuses,
     };
     let hit = match calculation {
-        SMITE => match strike.smite(value(SMITE_PERCENT)?) {
+        SMITE => match strike.smite(value(SMITE_PERCENT)?, holy_shield) {
             None => return Some(SelectedSkill::OtherWeaponNeeded),
             Some(smite) => smite,
         },
@@ -113,18 +117,21 @@ struct Strike<'a> {
 }
 
 impl Strike<'_> {
-    /// The hit of Smite, that adds `percent` % to the damage; `None` without a shield that counts.
+    /// The hit of Smite, that adds `percent` % to the damage, with Holy Shield when it
+    /// `is_shielded`; `None` without a shield that counts.
     ///
     /// It has no damage with a weapon that gives a physical damage besides its enhanced damage:
     /// whether this damage counts is not known.
-    fn smite(self, percent: i64) -> Option<SkillHit> {
+    fn smite(self, percent: i64, is_shielded: bool) -> Option<SkillHit> {
         let shield = self.striker(&hands(self.weapon_set))?;
         let items = character_totals(self.kind, self.character, self.weapon_set);
         let is_known = DAMAGES_OF_A_WEAPON.iter().all(|name| {
             let id = stat_id(self.bonuses.tables, name);
             items.get(id) == self.totals.total.get(id)
         });
-        let holy_shield = holy_shield(&self.bonuses, &self.totals.total);
+        let holy_shield = is_shielded
+            .then(|| holy_shield(&self.bonuses, &self.totals.total))
+            .flatten();
         let damage = is_known.then(|| self.physical(&shield, percent, holy_shield));
         Some(SkillHit {
             index: Some(shield.hit.index),
@@ -224,10 +231,9 @@ struct Striker {
 
 /// The damage that Holy Shield adds to that of the shield, for a character of skills `bonuses`
 /// that has it, whose items give `items`. It is a flat damage, that the percents raise like that of
-/// the items. The skill counts as if it were active.
+/// the items.
 fn holy_shield(bonuses: &SkillBonuses, items: &StatTotals) -> Option<(Source, StatTotals)> {
-    let skill_id = bonuses.skills.skill_named(HOLY_SHIELD)?.id;
-    let level = level_of(&bonuses.levels, skill_id)?;
+    let (skill_id, level) = holy_shield_level(bonuses.skills, &bonuses.levels)?;
     let damages = Caster::of(bonuses, items).own_damages(skill_id, level, false)?;
     let damage = damages.first()?;
     let id = |name: &str| stat_id(bonuses.tables, name);
@@ -237,6 +243,32 @@ fn holy_shield(bonuses: &SkillBonuses, items: &StatTotals) -> Option<(Source, St
         level: level.with_items,
     };
     Some((source, flat.into_iter().collect()))
+}
+
+/// Holy Shield and its level among `levels`, those of a character: `None` when it does not have it.
+fn holy_shield_level(
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+) -> Option<(i32, FormulaLevel)> {
+    let skill_id = skills.skill_named(HOLY_SHIELD)?.id;
+    Some((skill_id, level_of(levels, skill_id)?))
+}
+
+/// Whether Holy Shield can count in the values of the skill `skill_id` of `character` with its
+/// items of `weapon_set`: the skill is Smite, and the character can use Holy Shield.
+pub fn holy_shield_can_count(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    skill_id: i32,
+) -> bool {
+    let skills = SkillsAndClasses::game(kind);
+    let screen = skills.skill_screen(skill_id);
+    let is_smite = screen.is_some_and(|screen| screen.damage == Some(SMITE));
+    is_smite && {
+        let levels = character_skills(kind, skills, character, weapon_set);
+        holy_shield_level(skills, &levels).is_some()
+    }
 }
 
 /// Adds the kick damage of each source of `totals` ("+N Kick Damage") to its flat damage. No item
@@ -256,13 +288,14 @@ mod tests {
     use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode};
     use d2r_test_tag::tag;
 
+    use super::holy_shield_can_count;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind};
     use crate::statistics::selected_skill::{
-        SelectedSkill, SkillHit, SkillHits, character_selected_skill,
+        SelectedSkill, SkillHit, SkillHits, SkillOptions, character_selected_skill,
     };
     use crate::statistics::{Contribution, Source};
 
@@ -347,8 +380,19 @@ mod tests {
     /// What the skill `name` gives to `character` with the auras of `choice`, the same in both
     /// kinds of game.
     fn selected(character: &Character, choice: &AuraChoice, name: &str) -> Option<SelectedSkill> {
+        selected_with(character, choice, name, SkillOptions::default())
+    }
+
+    /// [`selected`] with `options`.
+    fn selected_with(
+        character: &Character,
+        choice: &AuraChoice,
+        name: &str,
+        options: SkillOptions,
+    ) -> Option<SelectedSkill> {
+        let set = WeaponSet::First;
         let of_a_kind =
-            |kind| character_selected_skill(kind, character, WeaponSet::First, choice, id(name));
+            |kind| character_selected_skill(kind, character, set, choice, id(name), options);
         let values = of_a_kind(GameKind::Warlock);
         assert_eq!(of_a_kind(GameKind::Expansion), values, "{name}");
         values
@@ -423,14 +467,47 @@ mod tests {
     #[test]
     fn holy_shield_adds_its_damage_to_that_of_the_shield_before_the_percents() {
         let points = [("Smite", 5), ("Holy Shield", 3)];
-        let smite = hit(&character(PALADIN, &points, vec![shield()]), "Smite");
+        let paladin = character(PALADIN, &points, vec![shield()]);
+        // not active: 20–28 × 275 %
+        assert_eq!(bounds(&hit(&paladin, "Smite")), physical(55, 77));
+        let active = SkillOptions {
+            holy_shield: true,
+            ..SkillOptions::default()
+        };
+        let smite = |paladin| selected_with(paladin, &AuraChoice::default(), "Smite", active);
+        let mut hits = hits_of(smite(&paladin)).expect("a skill that hits");
+        let smite_with = hits.weapons.remove(0);
         // (20–28 + 7–10) × 275 %
-        assert_eq!(bounds(&smite), physical(74, 104));
+        assert_eq!(bounds(&smite_with), physical(74, 104));
         let source = Source::Skill {
             skill_id: id("Holy Shield"),
             level: 3,
         };
-        assert_eq!(part(&smite, DamageKind::Physical, &source), Some((7, 10)));
+        let of_holy_shield = part(&smite_with, DamageKind::Physical, &source);
+        assert_eq!(of_holy_shield, Some((7, 10)));
+        // a Paladin who does not have it
+        let without = character(PALADIN, &points[..1], vec![shield()]);
+        assert_eq!(
+            smite(&without),
+            selected(&without, &AuraChoice::default(), "Smite")
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn holy_shield_can_count_for_the_smite_of_a_paladin_who_has_it() {
+        let can_count = |points: &[(&str, u8)], name: &str| {
+            let paladin = character(PALADIN, points, vec![shield()]);
+            let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock]
+                .map(|kind| holy_shield_can_count(kind, &paladin, WeaponSet::First, id(name)));
+            assert_eq!(expansion, warlock);
+            warlock
+        };
+        let both = [("Smite", 5), ("Holy Shield", 3)];
+        assert!(can_count(&both, "Smite"));
+        assert!(!can_count(&both[..1], "Smite"));
+        assert!(!can_count(&both, "Holy Shield"));
+        assert!(!can_count(&both, "Attack"));
     }
 
     #[tag(unit)]

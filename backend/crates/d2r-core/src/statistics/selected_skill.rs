@@ -23,6 +23,8 @@ use crate::skill_formulas::{FormulaLevel, evaluate};
 use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
+pub use super::shield_and_boots::holy_shield_can_count;
+
 /// What a skill gives with the weapons that the character holds.
 ///
 /// A damage that is there is the whole damage of its calculation. When a part of it is not known,
@@ -53,6 +55,18 @@ pub struct SkillHits {
     /// The damage that the skill deals by itself, as a second value that the damages do not hold:
     /// `None` without one.
     pub own_damage: Option<Damage>,
+}
+
+/// What a user chooses for a selected skill.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SkillOptions {
+    /// The shape of a Druid, for a skill that it can use in several shapes
+    /// ([`possible_shapes`](super::shapes::possible_shapes)). Without a shape, or with one that is
+    /// not possible, the values are those of the first possible shape.
+    pub shape: Option<Shape>,
+    /// Whether Holy Shield is active: its damage then counts for Smite
+    /// ([`holy_shield_can_count`]).
+    pub holy_shield: bool,
 }
 
 /// A part of the physical damage that a skill turns into another damage.
@@ -143,7 +157,8 @@ const WEAPON_PART_OF_THE_WARLOCK: u32 = 28;
 const WHOLE_WEAPON: u32 = 128;
 
 /// The attack rating and the damages of `character` with the skill `skill_id` selected and the
-/// weapons of `weapon_set`, its passive skills and the auras of `choice` counted. `None` for a
+/// weapons of `weapon_set`, its passive skills and the auras of `choice` counted, and what
+/// `options` tells of the skill. `None` for a
 /// skill whose calculation is not known, without any damage, or that the character does not have.
 /// Smite with a shield whose damage is not known is a hit without a value.
 ///
@@ -156,20 +171,7 @@ pub fn character_selected_skill(
     weapon_set: WeaponSet,
     choice: &AuraChoice,
     skill_id: i32,
-) -> Option<SelectedSkill> {
-    character_selected_skill_in_shape(kind, character, weapon_set, choice, skill_id, None)
-}
-
-/// [`character_selected_skill`] in the shape `shape`, for a skill of a Druid that it can use in
-/// several shapes ([`possible_shapes`](super::shapes::possible_shapes)). Without a shape, or with
-/// one that is not possible, the values are those of the first possible shape.
-pub fn character_selected_skill_in_shape(
-    kind: GameKind,
-    character: &Character,
-    weapon_set: WeaponSet,
-    choice: &AuraChoice,
-    skill_id: i32,
-    shape: Option<Shape>,
+    options: SkillOptions,
 ) -> Option<SelectedSkill> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
@@ -195,7 +197,8 @@ pub fn character_selected_skill_in_shape(
         | AROUND_THE_BEARER => false,
         THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN => true,
         SMITE | KICK | FIRE_KICK => {
-            return character_strike(kind, character, weapon_set, choice, skill_id);
+            let holy_shield = options.holy_shield;
+            return character_strike(kind, character, weapon_set, choice, skill_id, holy_shield);
         }
         _ => return None,
     };
@@ -237,7 +240,13 @@ pub fn character_selected_skill_in_shape(
             .filter(|damages| !damages.is_empty())
             .map(SelectedSkill::Spell);
     }
-    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
+    let shape = shape_bonuses(
+        tables,
+        skills,
+        &bonuses.levels,
+        &skill_use.states,
+        options.shape,
+    )?;
     let numbers = &skills.skill_effects(skill_id)?.numbers;
     let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
     // an empty formula adds nothing
@@ -464,7 +473,7 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{ConvertedPart, SelectedSkill, SkillHits, character_selected_skill};
+    use super::{ConvertedPart, SelectedSkill, SkillHits, SkillOptions, character_selected_skill};
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
@@ -573,7 +582,14 @@ mod tests {
     fn selected(character: &Character, name: &str) -> Option<SelectedSkill> {
         let of_a_kind = |kind| {
             let choice = AuraChoice::default();
-            character_selected_skill(kind, character, WeaponSet::First, &choice, id(name))
+            character_selected_skill(
+                kind,
+                character,
+                WeaponSet::First,
+                &choice,
+                id(name),
+                SkillOptions::default(),
+            )
         };
         let values = of_a_kind(GameKind::Warlock);
         if character.class_id != WARLOCK {
@@ -1594,7 +1610,14 @@ mod tests {
                 let items = [&weapons[..], &[boots]].concat();
                 let character = character(class_id, &points, items);
                 let set = WeaponSet::First;
-                match character_selected_skill(kind, &character, set, &choice, skill_id) {
+                match character_selected_skill(
+                    kind,
+                    &character,
+                    set,
+                    &choice,
+                    skill_id,
+                    SkillOptions::default(),
+                ) {
                     Some(SelectedSkill::Spell(_)) => return "spell",
                     Some(SelectedSkill::Lasting(_)) => return "damage per second",
                     Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
@@ -1629,7 +1652,14 @@ mod tests {
             let choice = AuraChoice::default();
             let kind = GameKind::Warlock;
             assert_eq!(
-                character_selected_skill(kind, &paladin, WeaponSet::First, &choice, id(name)),
+                character_selected_skill(
+                    kind,
+                    &paladin,
+                    WeaponSet::First,
+                    &choice,
+                    id(name),
+                    SkillOptions::default()
+                ),
                 None,
                 "{name}"
             );
@@ -1638,7 +1668,14 @@ mod tests {
             let choice = AuraChoice::default();
             let kind = GameKind::Expansion;
             assert_eq!(
-                character_selected_skill(kind, &paladin, WeaponSet::First, &choice, unknown),
+                character_selected_skill(
+                    kind,
+                    &paladin,
+                    WeaponSet::First,
+                    &choice,
+                    unknown,
+                    SkillOptions::default()
+                ),
                 None
             );
         }

@@ -7995,6 +7995,1172 @@
             }
           ],
           null
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 254,
+                "name": "Frappe du Tigre",
+                "icon": "tigerstrike",
+                "element": null,
+                "base": 1,
+                "level": 15,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 255,
+                "name": "Serre du dragon",
+                "icon": "dragontalon",
+                "element": null,
+                "base": 3,
+                "level": 17,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 258,
+                "name": "Rapidité",
+                "icon": "quickness",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 259,
+                "name": "Poings de feu",
+                "icon": "fistsoffire",
+                "element": "fire",
+                "base": 20,
+                "level": 34,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 260,
+                "name": "Griffe du dragon",
+                "icon": "dragonclaw",
+                "element": null,
+                "base": 1,
+                "level": 15,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 262,
+                "name": "Sillage de feu",
+                "icon": "wakeoffiresentry",
+                "element": "fire",
+                "base": 0,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 264,
+                "name": "Manteau des Ombres",
+                "icon": "cloakofshadows",
+                "element": null,
+                "base": 0,
+                "level": 8,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 265,
+                "name": "Frappe du cobra",
+                "icon": "cobrastrike",
+                "element": null,
+                "base": 1,
+                "level": 15,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 267,
+                "name": "Transparence",
+                "icon": "fade",
+                "element": null,
+                "base": 18,
+                "level": 24,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 269,
+                "name": "Griffes du Tonnerre",
+                "icon": "clawsofthunder",
+                "element": "lightning",
+                "base": 20,
+                "level": 38,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 270,
+                "name": "Queue du dragon",
+                "icon": "dragontail",
+                "element": "fire",
+                "base": 1,
+                "level": 15,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 274,
+                "name": "Lames de glace",
+                "icon": "bladesofice",
+                "element": "cold",
+                "base": 20,
+                "level": 37,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 280,
+                "name": "Frappe du phénix",
+                "icon": "royalstrike",
+                "element": null,
+                "base": 20,
+                "level": 34,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 255,
+              "savedSkillId": 255,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Matrice de Sander",
+                    "itemId": "7f60db98",
+                    "attackRating": {
+                      "value": 5208,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Matrice de Sander",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur en bronze de baraka",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Serre du dragon",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 17,
+                          "value": 4442
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 12,
+                        "max": 31,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Matrice de Sander",
+                            "itemId": "7f60db98",
+                            "pieces": null,
+                            "min": 4,
+                            "max": 10
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 9
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Serre du dragon",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 17,
+                            "min": 4,
+                            "max": 11
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Mosaïque",
+                    "itemId": "fa83c733",
+                    "attackRating": {
+                      "value": 1608,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Matrice de Sander",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur en bronze de baraka",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 153
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Maîtrise des griffes",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 7,
+                          "value": 689
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 178,
+                        "max": 377,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Mosaïque",
+                            "itemId": "fa83c733",
+                            "pieces": null,
+                            "min": 61,
+                            "max": 129
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 37,
+                            "max": 78
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 44,
+                            "max": 94
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Maîtrise des griffes",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 7,
+                            "min": 35,
+                            "max": 76
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 18,
+                        "max": 54,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "deca34c4",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 9
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 23,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur statique de baraka",
+                            "itemId": "7c343092",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur d’ambre de tonnerre",
+                            "itemId": "89475e5d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 12
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 5
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Mosaïque",
+                    "itemId": "4f2fa067",
+                    "attackRating": {
+                      "value": 1608,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Matrice de Sander",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur en bronze de baraka",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 153
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Maîtrise des griffes",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 7,
+                          "value": 689
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 181,
+                        "max": 386,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Mosaïque",
+                            "itemId": "4f2fa067",
+                            "pieces": null,
+                            "min": 62,
+                            "max": 132
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 37,
+                            "max": 80
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 45,
+                            "max": 96
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Maîtrise des griffes",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 7,
+                            "min": 36,
+                            "max": 77
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 18,
+                        "max": 54,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "deca34c4",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 9
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 23,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur statique de baraka",
+                            "itemId": "7c343092",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur d’ambre de tonnerre",
+                            "itemId": "89475e5d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 12
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 5
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 254,
+                "name": "Frappe du Tigre",
+                "icon": "tigerstrike",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 255,
+                "name": "Serre du dragon",
+                "icon": "dragontalon",
+                "element": null,
+                "base": 3,
+                "level": 13,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 258,
+                "name": "Rapidité",
+                "icon": "quickness",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 259,
+                "name": "Poings de feu",
+                "icon": "fistsoffire",
+                "element": "fire",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 260,
+                "name": "Griffe du dragon",
+                "icon": "dragonclaw",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 265,
+                "name": "Frappe du cobra",
+                "icon": "cobrastrike",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 267,
+                "name": "Transparence",
+                "icon": "fade",
+                "element": null,
+                "base": 18,
+                "level": 24,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 269,
+                "name": "Griffes du Tonnerre",
+                "icon": "clawsofthunder",
+                "element": "lightning",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 270,
+                "name": "Queue du dragon",
+                "icon": "dragontail",
+                "element": "fire",
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 274,
+                "name": "Lames de glace",
+                "icon": "bladesofice",
+                "element": "cold",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 280,
+                "name": "Frappe du phénix",
+                "icon": "royalstrike",
+                "element": null,
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 255,
+              "savedSkillId": 255,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Matrice de Sander",
+                    "itemId": "7f60db98",
+                    "attackRating": {
+                      "value": 4136,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Matrice de Sander",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur en bronze de baraka",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Serre du dragon",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 13,
+                          "value": 3370
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 11,
+                        "max": 28,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Matrice de Sander",
+                            "itemId": "7f60db98",
+                            "pieces": null,
+                            "min": 4,
+                            "max": 10
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 9
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Serre du dragon",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 13,
+                            "min": 3,
+                            "max": 8
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 766,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Corbeau gelé",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Matrice de Sander",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur en bronze de baraka",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 3,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Corbeau gelé",
+                            "itemId": "deca34c4",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 18,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur statique de baraka",
+                            "itemId": "7c343092",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur d’ambre de tonnerre",
+                            "itemId": "89475e5d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 12
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {

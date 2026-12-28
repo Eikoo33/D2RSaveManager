@@ -48,7 +48,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`), on a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 235 names per language).
+Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`), on a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 236 names per language).
 
 The inventory export is there for its JSON form and its two parameter errors only. The zip of CSV files and the `.xlsx` are binary, and the replay does not record binary answers. The tests of `d2r-http` and `d2r-server/tests/inventory_export.rs` check them.
 
@@ -79,7 +79,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
   | `/api/backup/copies/20260101-ROTW/character` | `Lydia` at the top and in `Archive` |
   | `/api/scans` | with and without pagination, the largest page size, `hideUnchanged=true` |
   | `/api/characters` | all, active, `Archive`, unknown folder |
-  | `/api/character` | each reference character, the archived `Lydia` included, and a lower-case name. With `auras`: `Baltazar` with no aura then with its own Concentration only, `Valhara` without the Might of her mercenary |
+  | `/api/character` | each reference character, the archived `Lydia` included, and a lower-case name. With `auras`: `Baltazar` with no aura then with `own:113`, a key that is ignored, `Valhara` without the Might of her mercenary. With other skills on the buttons: `Qarom`, with Smite, Might and Holy Shield active on its weapon set II |
   | `/api/stash` | each stash, and an unknown stash: `200 []` |
   | `/api/unique` | 275, 367, 400 |
   | `/api/set` | a set with a copy of each piece, two sets with pieces missing, a set without any copy |

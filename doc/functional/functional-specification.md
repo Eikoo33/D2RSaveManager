@@ -424,7 +424,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
-    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the words of the choice of the auras | interface language |
     | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
@@ -686,7 +686,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Where the aura comes from | Before any choice |
     |---|---|
-    | the character: a skill of level 1 or more, by its points or by its items | it does not count |
+    | the character: a skill of level 1 or more, by its points or by its items | it counts with a weapon set when the right skill button of this set holds it ([`RG-PERS-08`](#rg-pers-08)) |
     | an item of the character | it counts |
     | the mercenary, dead or alive | it counts |
     | an item of the mercenary | it counts |
@@ -696,19 +696,12 @@ The interface is a web application, served on the user's machine by the backend,
     - An aura can help only the character, or only its mercenary. Example: the Holy Freeze of a mercenary changes nothing for the character.
     - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
 
-  - **Choice of the auras**: the user chooses the auras that count, under the main statistics of the Character and Mercenary tabs.
-
-    | Part (en / fr) | Choice |
-    |---|---|
-    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura |
-    | "Other auras" / « Autres auras » | each aura is ticked or not |
-
-    - A character has one active aura at a time.
+  - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
+    - A character has one active aura of its own at a time. It is not in this list: it follows the skill buttons.
     - Each line gives the name of the aura, its level and where it comes from. The name in parentheses is the one who carries the aura. For an item, the parentheses also give its place on the equipment.
 
       | Where the aura comes from | Example (en / fr) |
       |---|---|
-      | a skill of the character | "Holy Fire · lvl 29 · skill (Qarom)" / « Feu sacré · niv. 29 · compétence (Qarom) » |
       | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu d'armes II) » |
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
@@ -717,13 +710,13 @@ The interface is a web application, served on the user's machine by the backend,
     - When several items give the same aura, the line names each one with its place.
     - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
-    - The level can be different with each weapon set. The line then gives both: "lvl 29 (weapon set I) · lvl 31 (weapon set II)" / « niv. 29 (jeu d'armes I) · niv. 31 (jeu d'armes II) ».
+    - The level can be different with each weapon set. The line then gives both: "lvl 1 (weapon set I) · lvl 2 (weapon set II)" / « niv. 1 (jeu d'armes I) · niv. 2 (jeu d'armes II) ».
     - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
       - No value shown counts this aura.
       - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.
       - Another item can give the same aura with the set shown. The line then stays normal.
       - The mercenary has a single set. So its own aura and those of its items are never greyed.
-    - A part without an aura is not shown. Without any aura, there is no choice.
+    - Without any aura, there is no choice.
     - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
 
       | Values in town | Auras to untick |
@@ -868,6 +861,31 @@ The interface is a web application, served on the user's machine by the backend,
     - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The table gives what the game confirms.
+
+- <a id="rg-pers-08"></a>**RG-PERS-08** Skills of the two buttons of the character. The application gives the values of the two skills that a character has selected, as the Character screen of the game does.
+  - **Weapon set**: each weapon set has its own left skill and its own right skill.
+  - **By default**: they are the skills of the save. A skill of the save that the character cannot use any more is replaced by Attack.
+  - **Choice**: another skill can be asked for on each button, among those that the button accepts. A skill that the character cannot use there is ignored.
+  - **Aura**: the aura of the right button is the active aura of the character. It changes every value with the skills of this weapon set, those of the mercenary included ([`RG-PERS-03`](#rg-pers-03)).
+  - **Values of a skill**:
+
+    | Skill | What is given |
+    |---|---|
+    | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses |
+    | Smite | the damage of the shield. The game shows no attack rating |
+    | a kick | its attack rating and its damage. The fire of Dragon Tail is apart from its physical damage |
+    | a skill whose damage is not known | its attack rating alone |
+    | a skill that also has a damage of its own, such as Leap Attack | the values of its hits, and its own damage apart. This damage can be of any type |
+    | a spell | its damage, one line per type |
+    | a spell whose damage lasts | its average damage per second, and what it deals at once |
+    | a skill that asks for a weapon that the character does not hold | no value. The application says that another weapon is needed |
+    | any other skill | no value |
+
+  - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
+  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the shape can be chosen. Without a choice, it is the werewolf.
+  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
+  - **Limit**: the interface does not offer these choices yet, nor shows the values of the two skills. The aura of the right button already counts in the statistics.
+  - **Rules**: [Skills of the two buttons](business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](business-rules.md#values-of-a-selected-skill).
 
     | Mastery | Value with the skills |
     |---|---|

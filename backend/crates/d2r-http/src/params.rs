@@ -108,6 +108,8 @@ pub(crate) enum ParameterType {
     CollectionShown,
     /// A choice of the dated collection: `keep` or `replace`.
     DatedChoice,
+    /// A shape of a Druid: `werewolf` or `werebear`.
+    Shape,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -154,6 +156,7 @@ impl ToErrorReport for InvalidParameter {
             ParameterType::DatedChoice => {
                 text(language, "error.parameter.datedChoiceExpected").to_owned()
             }
+            ParameterType::Shape => text(language, "error.parameter.shapeExpected").to_owned(),
         };
         ErrorReport {
             code: ErrorCode::BadRequest,
@@ -743,6 +746,11 @@ mod tests {
                 invalid_parameter("dated", "both", ParameterType::DatedChoice),
                 "Invalid value of dated: 'both' (keep or replace expected)",
                 "Valeur invalide pour dated : « both » (keep ou replace attendu)",
+            ),
+            (
+                invalid_parameter("shape", "cat", ParameterType::Shape),
+                "Invalid value of shape: 'cat' (werewolf or werebear expected)",
+                "Valeur invalide pour shape : « cat » (werewolf ou werebear attendu)",
             ),
         ];
         for (error, english, french) in cases {

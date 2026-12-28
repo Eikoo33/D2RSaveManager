@@ -8,6 +8,7 @@ use d2r_app::backup::restore_dto::{BackupCopy, RestoreResult};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
+use super::character::CharacterParams;
 use super::{Failure, Query, app_error};
 use crate::ports::ApiState;
 use crate::views::{BackupCharacters, CharacterDetailBody};
@@ -34,35 +35,19 @@ pub(super) fn backup_characters(
     })
 }
 
-/// Parameters of `GET /api/backup/copies/{day}/character`.
-#[derive(Deserialize)]
-pub(super) struct CharacterParams {
-    /// Folder of the character in the backup, none or empty for its top.
-    folder: Option<String>,
-    /// Name of the character.
-    name: String,
-    /// Keys of the auras that count, separated by commas; without it, those of the default choice.
-    auras: Option<String>,
-}
-
-/// `GET /api/backup/copies/{day}/character?folder=&name=&auras=`: the sheet of a character of the
-/// backup `day`.
+/// `GET /api/backup/copies/{day}/character?folder=&name=…`: the sheet of a character of the backup
+/// `day`, with the auras and the skills that the other parameters choose.
 pub(super) fn backup_character(
     state: &ApiState,
-    (
-        PathParam(day),
-        Query(CharacterParams {
-            folder,
-            name,
-            auras,
-        }),
-    ): (PathParam<String>, Query<CharacterParams>),
+    (PathParam(day), Query(params)): (PathParam<String>, Query<CharacterParams>),
 ) -> Result<CharacterDetailBody, Failure> {
     let settings = state.app.settings();
-    let folder = folder.unwrap_or_default();
+    let sheet = params
+        .sheet()
+        .map_err(|error| app_error(&error, &settings))?;
     let detail = state
         .app
-        .backup_character(&day, &folder, &name, auras.as_deref())
+        .backup_character(&day, &sheet.folder, &sheet.name, &sheet.choice)
         .map_err(|error| app_error(&error, &settings))?;
     Ok(CharacterDetailBody {
         detail,

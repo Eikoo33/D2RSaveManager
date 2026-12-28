@@ -9,6 +9,7 @@ use d2r_app::backup::restore_error::RestoreError;
 use d2r_app::inbound::RestoreCommands;
 use d2r_app::scan::read_queries;
 use d2r_app::scan::saves_dto::{CharacterDetail, CharacterInfo};
+use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_app::scan::snapshot::Snapshot;
 
 use super::FakeApp;
@@ -25,7 +26,7 @@ pub(crate) enum RestoreCommand {
         day: String,
         folder: String,
         name: String,
-        auras: Option<String>,
+        choice: SheetChoice,
     },
     /// [`RestoreCommands::restore_character`].
     Restore {
@@ -97,17 +98,17 @@ impl RestoreCommands for FakeApp {
         day: &str,
         folder: &str,
         name: &str,
-        auras: Option<&str>,
+        choice: &SheetChoice,
     ) -> Result<CharacterDetail, RestoreError> {
         let restore = &self.restore;
         let command = RestoreCommand::Character {
             day: day.to_owned(),
             folder: folder.to_owned(),
             name: name.to_owned(),
-            auras: auras.map(str::to_owned),
+            choice: choice.clone(),
         };
         restore.command(command, || {
-            read_queries::character(&restore.backup, folder, name, auras).map_err(|_| {
+            read_queries::character(&restore.backup, folder, name, choice).map_err(|_| {
                 RestoreError::CharacterNotFound {
                     name: name.to_owned(),
                     day: day.to_owned(),

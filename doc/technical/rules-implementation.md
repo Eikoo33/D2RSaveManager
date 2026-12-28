@@ -1568,7 +1568,7 @@ Tests, in the three modules:
 
 ### Skills of the two buttons
 
-Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons). These functions are in `d2r-core`. No code of `d2r-app` calls them yet.
+Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons). These functions are in `d2r-core`, unless a module is named.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1579,11 +1579,15 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 | Skill that a button holds | `statistics::button_choice::ChosenButtons::of(usable, saved, asked)` | the two skills of a weapon set |
 | Skill that a button holds | `button_choice::AskedButtons` | the skills that the user asks for. `None` stands for the skill of the save |
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
+| Skills of the buttons in the API | `d2r-app` `skill_buttons_dto::HeldSkills::of_each_set(kind, character, asked)` | the usable skills and the skills of the buttons for each weapon set, without their values |
+| Skills of the buttons in the API | `HeldSkills::own_aura`, then `HeldSkills::with_values(auras, options, names)` | the active aura of the character, then the `SkillButtons` of the API with their values |
+| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the shape and Holy Shield |
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
 - Throw and Left Hand Throw are usable when `character_selected_skill` does not give `OtherWeaponNeeded`.
 - `ChosenButtons::of` and `own_aura` are pure. They work on one weapon set. `saved` is an element of `Character.skill_buttons`.
+- `character_scan::wearers` calls `HeldSkills` in two steps. The aura of the buttons is needed first, because it changes the values of the skills themselves.
 - The save holds unsigned words. A word that does not fit in an identifier names no skill.
 
 | Test | File | What it checks |
@@ -1595,18 +1599,18 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 
 ### Values of a selected skill
 
-Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. No code of `d2r-app` calls them yet.
+Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. `d2r-app` `skill_buttons_dto` calls them.
 
 | Function or type | What it does |
 |---|---|
-| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id, options)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
 | `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages, `Lasting` for a spell shown per second |
 | `lasting_damage::LastingSpell` | `per_second`, the damage per second, and `hit`, the damage at once of a spell that leaves a missile |
-| `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage`, a `Damage` that is not in `weapons` (Leap Attack, Charged Strike, Lightning Strike) |
+| `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage`, the damage of the skill itself, shown apart: a `Damage` of any type, with its detail. It is not in `weapons` (Leap Attack, Charged Strike, Lightning Strike) |
 | `selected_skill::SkillHit` | the index of the weapon in the items, or the one of the shield or of the boots, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
-| `selected_skill::character_selected_skill_in_shape(…, skill_id, shape)` | the same as `character_selected_skill`, in a chosen `Shape`. `character_selected_skill` calls it without a shape |
+| `selected_skill::SkillOptions` | what the user tells about a skill: its `shape`, and `holy_shield`, whether Holy Shield is active. The default has neither |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
 | `shapes::shape_bonuses` | what the chosen shape gives, or the first possible one when the choice is not possible |
@@ -1616,6 +1620,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
 | `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
+| `d2r-app` `skill_buttons_dto::SkillValues::new(selected, names)` | the `SkillValues` of the API: one `SkillValuesKind` per variant of `SelectedSkill`, and `None` without a value |
 
 - The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
@@ -1650,12 +1655,13 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 
 | Rule | Function or type | What it does |
 |---|---|---|
-| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
+| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id, holy_shield)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
 | Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
 | A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
 | Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon, and keeps the physical damage alone |
-| Damage of Holy Shield | `holy_shield` | its `Caster::own_damages`, given as `mindamage` and `maxdamage` of its own `Source::Skill` |
+| Holy Shield is a choice of the user | `selected_skill::holy_shield_can_count(kind, character, weapon_set, skill_id)` | true when the calculation of the skill is `SMITE` and the character has a level in Holy Shield. It gives `SkillButton.holyShield` of the API |
+| Damage of Holy Shield | `holy_shield`, called only when the user says that it is active | its `Caster::own_damages`, given as `mindamage` and `maxdamage` of its own `Source::Skill` |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
 | Fire of Dragon Tail | `Strike::fire` | the part of the kick, given by `Caster::part_of` |
 | Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
@@ -1667,7 +1673,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | Test | File | What it checks |
 |---|---|---|
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the fire of Dragon Tail |
-| `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite |
+| `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
 | `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
@@ -1817,7 +1823,7 @@ Eikrud is not a reference save. The test builds him in memory.
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. Without one, it gives them the default choice.
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. The aura of the character itself is that of its right button. Without a choice, the other auras are those of the default choice.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1836,7 +1842,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `AuraChoice` | the auras switched on |
 | Several auras | `AuraChoice`, field `own` | the aura of the character itself with the weapon set I, then with the weapon set II, at most one each |
 | Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
-| Auras counted by default | `AuraChoice::by_default(available)` | the default choice. `own` holds no aura. `others` holds the auras of `available` whose origin is not `Own` |
+| Auras counted by default | `AuraChoice::by_default(available)` | the default choice of the auras of the items and of the mercenary. `own` holds no aura. `auras_dto::aura_choice` then puts there the aura of the buttons. `others` holds the auras of `available` whose origin is not `Own` |
 | Auras counted by default | `AuraChoice::default()` | the empty choice |
 | Several auras | `active_auras(available, choice, weapon_set)` | the auras switched on with a weapon set, each skill once, at its highest level |
 | How an active aura changes a value | `aura_bonuses(available, choice, weapon_set)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
@@ -1876,13 +1882,14 @@ Where the values take the auras:
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
-- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. Without a choice, it builds the default one from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
+- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. `auras_dto::aura_choice` builds the `AuraChoice` from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
-- `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice` from this text:
-  - It keeps the options whose key is in the text. It ignores an unknown key.
-  - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
-  - It gives this aura to both weapon sets.
-- `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
+- `read_queries::character` takes a `SheetChoice`. The default one gives the statistics of the snapshot. Another one calls `character_scan::statistics_with`.
+- `auras_dto::aura_choice(available, keys, own)` makes the `AuraChoice`:
+  - `keys` is the text of the parameter `auras`. It keeps the auras whose key is in the text. It ignores an unknown key, so it ignores `own:<skill>` too.
+  - Without a text, it keeps the default choice.
+  - `own` is the aura of the buttons, `HeldSkills::own_aura`, for each weapon set.
+- `character_scan::statistics_with` computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
@@ -1912,9 +1919,12 @@ Where the values take the auras:
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items` (`auras_dto.rs`) | the options of the API |
 | `each_item_that_gives_an_aura_is_a_source_of_its_own` (`auras_dto.rs`) | two items of the same name, the own set bonuses of an item, the bonuses of a whole set |
-| `the_items_that_raise_an_aura_of_the_character_have_the_slot_where_they_are_worn` (`character_scan.rs`) | the charm and the shield that raise Resist Fire of Qarom |
-| `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
+| `the_auras_to_switch_on_are_not_those_of_the_character_itself` (`character_scan.rs`) | the options of Qarom, without his own auras |
+| `a_choice_holds_the_auras_that_its_keys_name_and_the_own_one_of_each_weapon_set` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
+| `the_buttons_hold_the_skills_chosen_with_their_values` (`read_queries.rs`) | the skills asked for by Qarom and Baltazar, Holy Shield, the aura of the right button in the values, and the skills ignored |
+| `dragon_tail_holds_its_kick_and_its_fire_apart` (`read_queries.rs`) | the kick of Anjali: one hit, with a physical line and a fire line |
+| the tests of `skill_buttons_dto.rs` | the JSON of each kind of values, the usable skills, the shapes and Holy Shield |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |
 
 The tooltip of an aura can show a half point, such as 3.5. The sheet of the game rounds it down. The code does the same. The test `the_auras_give_what_the_tooltips_of_the_game_show` covers this case.

@@ -2,6 +2,7 @@
 //! `skills.txt`), and each shape changes the values of its skills.
 
 use d2r_save::character::Character;
+use serde::Serialize;
 
 use super::Source;
 use super::auras::{character_level, sheet_totals};
@@ -13,7 +14,8 @@ use crate::skill_effects::SkillEffects;
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// A shape of a Druid.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Shape {
     /// That of the skill Werewolf.
     Werewolf,
@@ -117,7 +119,9 @@ mod tests {
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::DamageKind;
-    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill_in_shape};
+    use crate::statistics::selected_skill::{
+        SelectedSkill, SkillOptions, character_selected_skill,
+    };
 
     const DRUID: u8 = 5;
 
@@ -162,7 +166,11 @@ mod tests {
         let choice = AuraChoice::default();
         let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
             let set = WeaponSet::First;
-            character_selected_skill_in_shape(kind, druid, set, &choice, id(name), shape)
+            let options = SkillOptions {
+                shape,
+                ..SkillOptions::default()
+            };
+            character_selected_skill(kind, druid, set, &choice, id(name), options)
         });
         assert_eq!(expansion, warlock);
         let Some(SelectedSkill::Hits(hits)) = warlock else {
