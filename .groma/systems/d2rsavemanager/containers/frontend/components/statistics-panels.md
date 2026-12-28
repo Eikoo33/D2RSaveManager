@@ -33,6 +33,14 @@ groma:
       file: frontend/src/components/character-sheet/MercenaryCard.vue
     - scanner: vue
       file: frontend/src/components/character-sheet/MercenaryAuras.vue
+    - scanner: typescript
+      file: frontend/src/damageText.ts
+    - scanner: vue
+      file: frontend/src/damageText.ts
+    - scanner: typescript
+      file: frontend/src/storedChoice.ts
+    - scanner: vue
+      file: frontend/src/storedChoice.ts
   technology: Vue
 description: Statistics with their sources, mercenary card and experience
 ---

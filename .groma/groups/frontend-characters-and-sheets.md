@@ -20,3 +20,4 @@ The Characters tab and what opens from it: folders, cards, the character sheet a
 - [Stash sheet](../systems/d2rsavemanager/containers/frontend/components/stash-sheet.md "stash-sheet")
 - [Skills tab](../systems/d2rsavemanager/containers/frontend/components/skills-tab.md "skills-tab")
 - [Owner parts](../systems/d2rsavemanager/containers/frontend/components/owner-parts.md "owner-parts")
+- [Selected skills block](../systems/d2rsavemanager/containers/frontend/components/selected-skills-block.md "selected-skills-block")

@@ -17,5 +17,6 @@ Pure domain computations (crate d2r-core): item descriptions, placement and equi
 - [Wearer statistics](../systems/d2rsavemanager/containers/backend/components/wearer-statistics.md "wearer-statistics")
 - [Quest and waypoint rules](../systems/d2rsavemanager/containers/backend/components/quest-rules.md "quest-rules")
 - [Backend texts and labels](../systems/d2rsavemanager/containers/backend/components/texts-and-labels.md "texts-and-labels")
-- [Skill levels](../systems/d2rsavemanager/containers/backend/components/skill-levels.md "skill-levels")
+- [Skill levels and skill tables](../systems/d2rsavemanager/containers/backend/components/skill-levels.md "skill-levels")
 - [Collection catalogue](../systems/d2rsavemanager/containers/backend/components/collection-catalogue.md "collection-catalogue")
+- [Selected skills](../systems/d2rsavemanager/containers/backend/components/selected-skills.md "selected-skills")
