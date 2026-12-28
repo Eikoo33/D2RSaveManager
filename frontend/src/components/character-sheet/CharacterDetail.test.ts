@@ -11,6 +11,7 @@ import {
   type GameMode,
   type ItemRecord,
   type MercenaryInfo,
+  type MercenarySkills,
   type MercenaryStats,
   type Status,
 } from '../../api'
@@ -55,8 +56,8 @@ import {
   strength,
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
-import { ATTACK, MIGHT, skillButton, SMITE } from '../../selectedSkills.fixture'
-import { chooseShape, chooseSkill, skillChoice, switchHolyShield } from '../../skillChoice'
+import { ATTACK, mercenarySkill, mercenarySkills, MIGHT, skillButton, skillValues, SMITE } from '../../selectedSkills.fixture'
+import { chooseMercenarySkill, chooseShape, chooseSkill, skillChoice, switchHolyShield } from '../../skillChoice'
 import {
   advancedLine,
   breakdown,
@@ -1258,6 +1259,7 @@ describe('sheet of the character', () => {
       unusableItems: [],
       advanced: [],
       withSkills: [null, null],
+      skills: mercenarySkills(),
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -2793,11 +2795,14 @@ describe('skills chosen for the buttons', () => {
 
     it('offer to each button the skills that it accepts, under the trees of the class', async () => {
       const w = await opened()
-      expect([0, 1].map((i) => cards(w)[i]!.props('options'))).toEqual([
-        [ATTACK, SMITE],
-        [ATTACK, SMITE, MIGHT],
+      const combat = [
+        { name: null, skills: [ATTACK] },
+        { name: 'Combat Skills', skills: [SMITE] },
+      ]
+      expect([0, 1].map((i) => cards(w)[i]!.props('groups'))).toEqual([
+        combat,
+        [...combat, { name: 'Offensive Auras', skills: [MIGHT] }],
       ])
-      expect(cards(w)[0]!.props('trees')).toEqual(['Combat Skills', 'Offensive Auras'])
     })
 
     it('have no block for a mule nor without skills on the buttons', async () => {
@@ -2880,6 +2885,114 @@ describe('skills chosen for the buttons', () => {
       await flushPromises()
       expect(read).toHaveBeenLastCalledWith('20261216-ROTW', '', 'Azula', { leftSkill1: 0, auras: '' })
       expect(api.character).not.toHaveBeenCalled()
+    })
+  })
+  describe('in the Skills block of the Mercenary tab', () => {
+    const FIRE_BOLT = mercenarySkill(36, 'Fire Bolt')
+    const FIRE_BALL = mercenarySkill(47, 'Fire Ball')
+    const NONE = skillValues()
+    /** skills of a mercenary of act 3, `skillId` being the one shown */
+    const sorcerer = (skillId: number) =>
+      mercenarySkills({
+        usable: [FIRE_BOLT, FIRE_BALL],
+        attack: { skillId, defaultSkillId: 36, values: [NONE, NONE] },
+        aura: null,
+      })
+    const withMercenary = (skills = mercenarySkills()) => ({
+      ...answerOf(100, { skillButtons: [might(0), might(98)] }),
+      mercenaryStats: { ...MERC, skills },
+    })
+    const opened = (skills?: MercenarySkills, character: CharacterInfo = WITH_MERC) => {
+      vi.mocked(api.character).mockResolvedValue(withMercenary(skills))
+      return sheet(character, {}, 'Mercenary')
+    }
+    const cards = (w: W) => tabPanel(w).findAllComponents({ name: 'SelectedSkillCard' })
+    const names = (w: W) =>
+      tabPanel(w)
+        .findAll('.skill-card')
+        .map((c) => [c.get('.side').text(), c.get('.name').text()])
+    const back = (w: W) => tabPanel(w).find('.selected-skills .reset')
+    const lastRequest = () => vi.mocked(api.character).mock.lastCall![2]
+
+    it('are under the doll: its attack skill, then its aura, always active and without a menu', async () => {
+      const w = await opened()
+      const block = tabPanel(w).get('.selected-skills')
+      expect(layoutPart(w, 'mercenary').element.nextElementSibling).toBe(block.element)
+      expect(names(w)).toEqual([
+        ['Attack', 'Jab'],
+        ['Aura', 'Holy Freeze'],
+      ])
+      const [attack, aura] = tabPanel(w).findAll('.skill-card')
+      expect(attack!.find('.trigger').exists()).toBe(true)
+      expect(attack!.get('.points').attributes('title')).toBe('Level without its items')
+      expect(aura!.find('.trigger').exists()).toBe(false)
+      expect(aura!.get('.values').text()).toContain('38–41')
+      expect(aura!.get('.note').text()).toBe('It is always active.')
+    })
+
+    it('follow the weapon set of the character', async () => {
+      const w = await opened()
+      const damage = () => tabPanel(w).get('.skill-card .values').text()
+      expect(damage()).toContain('10–50')
+      await chooseWeaponSet(w, 'II')
+      expect(damage()).toContain('30–50')
+    })
+
+    it('have no card for the aura of a mercenary without one', async () => {
+      const w = await opened(sorcerer(36))
+      expect(names(w)).toEqual([['Attack', 'Fire Bolt']])
+      expect(cards(w)[0]!.props('groups')).toEqual([{ name: null, skills: [FIRE_BOLT, FIRE_BALL] }])
+    })
+
+    it('are chosen, then left by the way back, without a change to the buttons of the character', async () => {
+      chooseSkill(MODE, '/Azula', 'leftSkill1', 0, 97)
+      const w = await opened(sorcerer(36))
+      expect(back(w).exists()).toBe(false)
+      vi.mocked(api.character).mockResolvedValue(withMercenary(sorcerer(47)))
+      cards(w)[0]!.vm.$emit('choose', 47)
+      await flushPromises()
+      expect(lastRequest()).toEqual({ leftSkill1: 0, mercenarySkill: 47, auras: '' })
+      expect(names(w)).toEqual([['Attack', 'Fire Ball']])
+      expect(back(w).text()).toBe('↺ Back to the default skill')
+      vi.mocked(api.character).mockResolvedValue(withMercenary(sorcerer(36)))
+      await back(w).trigger('click')
+      await flushPromises()
+      expect(lastRequest()).toEqual({ leftSkill1: 0, auras: '' })
+      expect(back(w).exists()).toBe(false)
+    })
+
+    it('fall back on the default skill for another mercenary, with nothing to go back to', async () => {
+      chooseMercenarySkill(MODE, '/Azula', 47, 36)
+      const w = await opened()
+      expect(lastRequest()).toEqual({ mercenarySkill: 47 })
+      expect(names(w)[0]).toEqual(['Attack', 'Jab'])
+      expect(back(w).exists()).toBe(false)
+    })
+
+    it('do not make the Character tab offer the skills of the game', async () => {
+      chooseMercenarySkill(MODE, '/Azula', 47, 36)
+      vi.mocked(api.character).mockResolvedValue(
+        answerOf(100, { skillButtons: [{ usable: [ATTACK], left: skillButton(0), right: skillButton(0) }, null] }),
+      )
+      const w = await sheet(CHARACTER, {}, 'Character')
+      expect(tabPanel(w).find('.selected-skills').exists()).toBe(true)
+      expect(back(w).exists()).toBe(false)
+    })
+
+    it('show the card of an item named in the detail of their values', async () => {
+      const w = await opened()
+      cards(w)[0]!.vm.$emit('pick', 'Shako')
+      await flushPromises()
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
+    })
+
+    it('have no block for a mule nor without the statistics of the mercenary', async () => {
+      vi.mocked(api.character).mockResolvedValue({ ...withMercenary(), mercenaryStats: null })
+      const unknown = await sheet(WITH_MERC, {}, 'Mercenary')
+      expect(unknown.find('.selected-skills').exists()).toBe(false)
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const mule = await opened(undefined, { ...WITH_MERC, name: 'MuleA' })
+      expect(mule.find('.selected-skills').exists()).toBe(false)
     })
   })
 })

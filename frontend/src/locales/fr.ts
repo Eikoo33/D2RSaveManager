@@ -944,6 +944,12 @@ const messages: Record<Key, string> = {
   'selectedSkills.holyShield': 'Bouclier sacré',
   'selectedSkills.holyShieldHint': "La sauvegarde ne dit pas s'il est actif. Cochez pour compter ses dégâts.",
   'selectedSkills.reset': 'Reprendre celles du jeu',
+  // skills of a mercenary, in the same block of the Mercenary tab
+  'selectedSkills.attack': 'Attaque',
+  'selectedSkills.auraCard': 'Aura',
+  'selectedSkills.alwaysActive': 'Elle est toujours active.',
+  'selectedSkills.withoutItems': 'Niveau sans ses objets',
+  'selectedSkills.resetMercenary': 'Revenir à la compétence par défaut',
   // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Autres auras',
   'auras.mercenary': 'mercenaire',

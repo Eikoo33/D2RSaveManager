@@ -6,12 +6,12 @@ import { MIGHT, skillButton, SMITE } from '../../../selectedSkills.fixture'
 import { store } from '../../../store'
 import SelectedSkills from './SelectedSkills.vue'
 
+const GROUPS = [{ name: null, skills: [SMITE] }]
 const CARDS = [
-  { key: 'first', side: 'Attack', skill: SMITE, button: skillButton(97), options: [SMITE] },
-  { key: 'second', side: 'Aura', skill: MIGHT, button: skillButton(98), options: [MIGHT], note: 'Always active.' },
+  { key: 'first', side: 'Attack', skill: SMITE, button: skillButton(97), baseHint: 'Points', groups: GROUPS },
+  { key: 'second', side: 'Aura', skill: MIGHT, button: skillButton(98), baseHint: 'Points', note: 'Always active.' },
 ]
-const block = (changed = false) =>
-  mount(SelectedSkills, { props: { cards: CARDS, trees: ['Combat Skills'], changed } })
+const block = (back: string | null = null) => mount(SelectedSkills, { props: { cards: CARDS, back } })
 type W = ReturnType<typeof block>
 const cards = (w: W) => w.findAllComponents({ name: 'SelectedSkillCard' })
 
@@ -27,7 +27,8 @@ describe('SelectedSkills', () => {
       ['Attack', 'Smite', undefined],
       ['Aura', 'Might', 'Always active.'],
     ])
-    expect(cards(w)[0]!.props()).toMatchObject({ options: [SMITE], trees: ['Combat Skills'], button: skillButton(97) })
+    expect(cards(w)[0]!.props()).toMatchObject({ groups: GROUPS, baseHint: 'Points', button: skillButton(97) })
+    expect(cards(w)[1]!.props('groups')).toBeUndefined()
   })
 
   it('tells which card a skill was chosen on, and passes the other choices on', () => {
@@ -45,14 +46,13 @@ describe('SelectedSkills', () => {
     })
   })
 
-  it('has the way back to the skills of the game only when a skill was changed', async () => {
+  it('has a way back only when it receives its text', async () => {
     expect(block().find('.reset').exists()).toBe(false)
-    const w = block(true)
-    expect(w.get('.reset').text()).toBe('↺ Back to the skills of the game')
+    const w = block('Back to the default skill')
+    expect(w.get('.reset').text()).toBe('↺ Back to the default skill')
     await w.get('.reset').trigger('click')
     expect(w.emitted('reset')).toHaveLength(1)
     store.status = { language: 'fr' } as Status
-    expect(block(true).get('.reset').text()).toBe('↺ Reprendre celles du jeu')
     expect(block().get('.panel-title').text()).toBe('Compétences')
   })
 })

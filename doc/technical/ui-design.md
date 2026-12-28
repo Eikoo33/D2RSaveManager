@@ -1204,8 +1204,8 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FreeSpacePanel` | the free-space strip of a character |
 | `CarryConflicts` | the carry-limit warnings of a character |
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
-| `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character tab, and its card of a skill |
-| `SkillMenu`, `SkillPicture` | the menu of the skills of a button, the picture of a skill |
+| `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character and Mercenary tabs, and its card of a skill |
+| `SkillMenu`, `SkillPicture` | the menu of a card of the Skills block, the picture of a skill |
 | `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |

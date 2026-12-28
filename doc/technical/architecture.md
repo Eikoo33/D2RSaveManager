@@ -281,10 +281,12 @@ frontend/src/
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
                     auraChoice(), switchAura(). countedAuras() and aurasParameter() give the auras
                     that count, as a set then as a text. Used by AuraChoice
-  skillChoice.ts    skills of the two buttons, shape and Holy Shield chosen for a character, remembered in the browser:
+  skillChoice.ts    skills of the two buttons, shape and Holy Shield chosen for a character, and attack skill of its
+                    mercenary, remembered in the browser:
                     skillChoice(), chooseSkill(), chooseShape(), switchHolyShield(), hasChosenSkills(),
-                    backToSavedSkills()
-  skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character
+                    backToSavedSkills(), chooseMercenarySkill()
+  skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
+                    groups of their menu. mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard
   storedChoice.ts   reads and writes these two choices in the browser, per game mode and per character
@@ -2365,7 +2367,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `CharacterDetail` | `character-sheet/` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
 | Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
 | Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, skills of the buttons, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
-| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
+| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, its skills, the same three blocks of statistics |
 | Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
 | Sheets | `StashDetail` | `stash/` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
@@ -2416,9 +2418,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
 | Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: each aura of the items and of the mercenary, on or off. Used by CharacterDetail |
-| Statistics and skills of the wearer tabs | `SelectedSkills` | `character-sheet/statistics/` | Skills block: one card per selected skill, and the link back to the skills of the game. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `SelectedSkills` | `character-sheet/statistics/` | Skills block: one card per selected skill, and the link back to the first skills. Used by CharacterDetail, on the Character and Mercenary tabs |
 | Statistics and skills of the wearer tabs | `SelectedSkillCard` | `character-sheet/statistics/` | card of a selected skill: its level, its values, the choice of the shape and of Holy Shield. It opens SkillMenu |
-| Statistics and skills of the wearer tabs | `SkillMenu` | `character-sheet/statistics/` | menu of the skills that a button accepts, by tree |
+| Statistics and skills of the wearer tabs | `SkillMenu` | `character-sheet/statistics/` | menu of the skills that can take the place of the one of a card, in groups |
 | Statistics and skills of the wearer tabs | `SkillPicture` | `character-sheet/statistics/` | picture of a skill: its image, its pictogram or its name. Used by SelectedSkillCard and SkillMenu |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | `character-sheet/skills/` | Skills tab: the three trees with the name of each skill, the skills from items |
