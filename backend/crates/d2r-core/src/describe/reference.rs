@@ -38,7 +38,8 @@ pub struct ReferenceItem {
     pub sockets: Option<BaseRange>,
     /// Whether the item is always ethereal.
     pub ethereal: bool,
-    /// The lines of its properties, in the order of the game.
+    /// The lines of its properties, in the order of the game, with those of its own set bonuses
+    /// that always count.
     pub properties: Vec<ReferenceProperty>,
     /// The bonuses that come with other pieces of its set: its own ones, the partial ones of the
     /// set by number of pieces, then those of the full set.
@@ -109,7 +110,10 @@ impl ItemDescriber<'_> {
         language: Language,
     ) -> Result<ReferenceItem, ReferenceBaseError> {
         let (row, base) = self.row_and_base(key)?;
-        let own = self.described_properties(row.properties, base, language);
+        let permanent = row.set_item.into_iter();
+        let permanent = permanent.flat_map(SetItemDef::permanent_bonuses);
+        let properties = row.properties.iter().chain(permanent);
+        let own = self.described_properties(properties, base, language);
         let mut base_part = self.base_part(key, &row, base, own.ethereal, language);
         if own.indestructible {
             base_part.max_durability = None;

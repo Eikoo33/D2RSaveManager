@@ -1151,7 +1151,7 @@ The route [`GET /reference`](api.md#item-described-from-the-tables) serves this 
 ```mermaid
 flowchart TD
   K[key] --> R["row_and_base<br/>row and base"]
-  R --> D["described_properties<br/>properties of the row"]
+  R --> D["described_properties<br/>properties of the row,<br/>own bonuses that always count"]
   R --> S["described_set_bonuses<br/>set items only"]
   S -->|each group of bonuses| D
   D --> P[lines, sockets, ethereal state, number not described]
@@ -1211,6 +1211,7 @@ A property counts in `undescribed` in one of these cases:
 | `ItemDescriber::base_part` | `reference_base.rs` | builds the `ReferenceBase` of a row. For an ethereal item, it lowers the required strength and dexterity by 10. It raises the defense and the damage by half |
 | `ethereal_value` | `codec_tables.rs` | raises a defense or a damage by half, rounded down. `Weapon::damage` calls it too, for the damage of a wearer |
 | `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` calls it too, for the statistics of a wearer |
+| `SetItemDef::permanent_bonuses` | `uniques_and_sets.rs` | the own bonuses that always count: those of an item whose `add func` is empty. `describe_reference` reads them with the properties of the row |
 | the text `setBonus.withPiece` | `translations/en.json`, `fr.json` | the line of a bonus followed by the piece it needs |
 
 Tests:
@@ -1218,7 +1219,7 @@ Tests:
 | Test | File | What it checks |
 |---|---|---|
 | `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described` | `tests/reference_items.rs` | every item of both kinds of game: the numbers of lines, of ranges, of groups of bonuses and of properties not described |
-| `two_set_items_have_bonuses_that_never_come` | same file | the exact list of the items whose own bonuses have an empty `add func` |
+| `the_two_set_items_without_a_list_show_their_own_bonuses_among_their_properties` | same file | the exact list of the items whose own bonuses have an empty `add func`. Then every property line of these two items, in English and in French |
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
 | `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge and Wraithflight. The description of Ethereal Edge has no durability, that of Wraithflight has 9. Each copy holds the durability that `reference_base` gives |
 | `an_item_always_ethereal_has_half_more_damage_than_its_base` | `describe/reference.rs` | the damages of the four uniques that are always ethereal |

@@ -37,7 +37,7 @@ const WARLOCK: [&str; 11] = [
     "set:75",
     // Civerb's Ward: own bonuses that need a given piece
     "set:0",
-    // Civerb's Cudgel: own bonuses that never come
+    // Civerb's Cudgel: an own bonus that always counts, among its properties
     "set:2",
 ];
 
