@@ -2881,7 +2881,9 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
-| a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
+| a two-handed sword (`1or2handed`) held by a Barbarian, the other hand empty | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, a shield in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, any other item he can use in the other hand, such as a second weapon | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, from the case of the shield |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
@@ -2889,6 +2891,21 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 - With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The capture shows one line: an attack rating of 1742 and a damage of 541–632. The skill of his right mouse button is not known. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
 - With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon. Each line gives an attack rating of 1251 and a damage of 163–298. The application shows one line, as for bare hands. The values of the application were not compared. The equipment of Eikard changed after the capture. This case is to compare.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
+
+##### Two-handed sword of a Barbarian
+
+Two captures of Picsou show the choice of the columns. He holds Shadowfang, a two-handed sword. Its card gives a one-hand damage of 4–18 and a two-hand damage of 16–34.
+
+| Other hand | Damage of the sword | Physical damage | Damage of every kind, in the game |
+|---|---|---|---|
+| empty | 16–34 | 32–68 | 116–230 |
+| the shield Stormguild | 4–18 | 8–36 | 93–204 |
+
+- These damages count his skills. The physical damage is raised by 48 % for the strength and by 53 % for Blade Mastery.
+- The elemental damages of his items give 84–162. Stormguild adds 1–6 lightning damage.
+- The other hand is the one of the same weapon set.
+- An item that the character cannot use leaves the other hand empty for this rule. A grimoire is such an item for a Barbarian. This is a choice of the application. No capture of the game shows this case.
+- This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 
 ##### What the game confirms for the bare hands
 

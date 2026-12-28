@@ -869,7 +869,7 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
-    | damage with one weapon | the weapons other than a bow and a one-handed sword |
+    | damage with one weapon | the weapons other than a bow, a one-handed sword and the two-handed sword of a Barbarian |
     | attack rating and damage with an unusable weapon and an empty other hand | the values and the number of lines. The game shows two identical lines |
     | attack rating and damage with an unusable weapon | that no mastery counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
