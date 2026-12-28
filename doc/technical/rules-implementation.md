@@ -956,7 +956,7 @@ Two types are named `CodecTables`:
 | Codec tables of the Expansion | `d2r-save`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-save` defines the constant, but no code of `d2r-save` reads it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-save` reads the files on its own |
 | Loader | `d2r-core` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
 | Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
-| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses` |
+| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
 | Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
@@ -1496,6 +1496,7 @@ Names of the bits in the code:
 | Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary. Served as `MercenaryInfo.auras` |
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
 | Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
+| Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
 
@@ -1587,6 +1588,22 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe and Zeal | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+
+### Damage of a missile
+
+The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. No other module uses it yet.
+
+| Rule | Function or field | What it does |
+|---|---|---|
+| Damage of a missile | `Missiles::game(kind)`, `Missiles::missile(name)` | the missiles of a kind of game, and one missile by its name in any case. `None` for an unknown name |
+| Columns of a missile | `Missile.physical_min`, `physical_max` | two `DamageByLevel` of `skill_formulas` (`MinDamage`…, `MaxDamage`…) |
+| Columns of a missile | `Missile.elemental` | an `ElementalDamage` of `skill_formulas`, as for a skill. Its `hit_shift` also counts for the physical damage |
+| Columns of a missile | `Missile.element`, `range`, `source_damage`, `skill` | `EType`, `Range`, `SrcDamage`, `Skill`, as the table writes them, without the double quotes around `Range`. The formula of the range is not calculated |
+| Damage of a missile at a level | `Missile::physical_damage(level)`, `Missile::elemental_damage(level)` | a `MissileDamage` in 256ths of a point, without the synergy. `None` beyond 64 bits |
+| Damage of a missile at a level | `MissileDamage::whole_points` | the same damage in whole points. A caller that adds a synergy adds it before |
+| Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |
+
+The damage and the length use the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
 
 ### Passive skills in the statistics
 

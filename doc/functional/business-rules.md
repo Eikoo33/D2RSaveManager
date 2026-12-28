@@ -1577,8 +1577,9 @@ Where the tables come from:
 |---|---|
 | most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
 | `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
+| `missiles.txt` of both kinds of game | extracted from a copy of the archives of D2R 3.4.95032 |
 | `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
-| the tables of the Expansion | the game files of D2ItemToolkit `base/` |
+| the other tables of the Expansion | the game files of D2ItemToolkit `base/` |
 | the six tables of the Expansion that D2ItemToolkit does not have | the file of Reign of the Warlock, with the values of d2data `base/` applied |
 
 The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
@@ -4558,6 +4559,78 @@ The passive skills of the classes have no such formula. The auras have three. Th
 | Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
 
 For Prayer, `edns` is the life that each pulse of the aura gives back ([unit of `edns`](#elemental-damage-of-a-skill)). This meaning is deduced from the game, to check. This life is not a number of the character sheet. So the application does not calculate `edns`.
+
+### Damage of a missile
+
+A skill can launch a missile, or leave one on the ground. The fire that Meteor leaves on the ground is a missile. `missiles.txt` gives the damage of each missile. Each kind of game has its own table, with the same columns.
+
+The description of a skill names up to three missiles: the columns `descmissile1` to `descmissile3` of `skilldesc.txt`. Upper and lower case do not matter in the name of a missile.
+
+#### Columns of a missile
+
+Source: `missiles.txt`.
+
+| Columns | What they hold |
+|---|---|
+| `Missile` | the name of the missile |
+| `MinDamage`, `MinLevDam1` to `MinLevDam5` | the minimum physical damage: at level 1, then what each level adds |
+| `MaxDamage`, `MaxLevDam1` to `MaxLevDam5` | the maximum physical damage, in the same way |
+| `EType` | the element: `fire`, `cold`, `ltng` (lightning), `pois` (poison), `mag` (magic). `frze` (freeze) and `burn` also exist |
+| `EMin`, `MinELev1` to `MinELev5` | the minimum elemental damage: at level 1, then what each level adds |
+| `EMax`, `MaxELev1` to `MaxELev5` | the maximum elemental damage, in the same way |
+| `HitShift` | the unit of both damages |
+| `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage |
+| `ELen`, `ELevLen1` to `ELevLen3` | the length of the elemental damage: at level 1, then what each level adds |
+| `Range` | the range of the missile, as a formula. Example: `7 +  (lvl *  2)` of `firewallmaker` |
+| `SrcDamage` | the share of the damage of the weapon that the missile adds. 128 stands for the whole damage. This unit is deduced from the game, to check |
+| `Skill` | the skill that gives the damage of the missile |
+
+- `DmgSymPerCalc` is the synergy of the physical damage. This meaning is deduced from its name. The column is empty for every missile. The application does not read it.
+- Some formulas of `Range` and `EDmgSymPerCalc` use more than the [symbols of a formula](#symbols-of-a-formula). Examples: a parameter of another skill, `skill('Abyss'.par8)`, and a condition, `(…>0)?…:0`.
+- The parameters `par1` to `par5` of a `Range` are those of the missile. The game's table `misscalc.txt` says so.
+- Four missiles have a `SrcDamage` of −1. Its meaning is unknown.
+
+#### Damage of a missile at a level
+
+The damage follows the rule of the [elemental damage of a skill](#elemental-damage-of-a-skill). The physical damage follows it too.
+
+1. Take the damage of the table at the level of the missile. The brackets of levels are the same: 2 to 8, 9 to 16, 17 to 22, 23 to 28, 29 and above.
+2. Multiply it by 2 to the power of `HitShift`. The result is in 256ths of a point.
+3. Divide it by 256 to get whole points. The division drops its remainder.
+
+This rule is deduced from the rule of the skills, to check in the game.
+
+- An empty `HitShift` counts as 0. The table would then hold 256ths of a point. This is a hypothesis, to check. `andarielspray` agrees with it: its physical damage is 1792 to 2560, which is 7 to 10 points.
+- The [synergy](#elemental-damage-of-a-skill) applies between the steps 2 and 3. The values below do not count it.
+- A missile without a damage in the table gives 0.
+
+Examples, computed from the table without a synergy:
+
+| Missile | Skill | Unit | Level 1 | Level 16 | Level 28 |
+|---|---|---|---|---|---|
+| `abysscenter`, Reign of the Warlock | Abyss | `HitShift` 8, whole points | 20–40 | 89–132 | 215–300 |
+| `meteorfire`, both kinds of game | Meteor | 256ths of a point, `HitShift` 3 | 120–200 | 664–744 | 1240–1320 |
+| `meteorfire`, both kinds of game | Meteor | whole points | 0–0 | 2–2 | 4–5 |
+
+#### Length of the elemental damage of a missile
+
+The table gives three amounts per level:
+
+| Column | Levels that add this amount |
+|---|---|
+| `ELevLen1` | 2 to 8 |
+| `ELevLen2` | 9 to 16 |
+| `ELevLen3` | 17 and above |
+
+No column gives these levels. They are deduced from the brackets of the damage, to check in the game. The unit is the frame, 25 per second. This is deduced from the game, to check too.
+
+Example: `royalstrikechaosice` has the lengths 100, then 10, 15 and 20 per level. It lasts 170 at level 8, 290 at level 16 and 310 at level 17.
+
+#### A missile that takes its damage from a skill
+
+The column `Skill` names a skill for some missiles. The damage then comes from that skill, not from the missile. This is deduced from the table, to check: most of these missiles have no damage of their own. Example: `fireball` names Fire Ball and has no damage.
+
+A few missiles have both a skill and a damage of their own. Example: `abyssexplode` names Abyss and has 10 to 15 at level 1. Which one the game uses is to check.
 
 ### Passive skills in the statistics
 

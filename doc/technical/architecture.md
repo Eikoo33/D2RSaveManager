@@ -451,7 +451,7 @@ The save format, without input / output: bytes in, model out.
 | `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
-| `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
+| `character` | `read_d2s`, v97 to v105: the character, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
 | `stash` | `read_d2i`, materials tab included. `chronicle` reads the Chronicle tab |
 | `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
 | `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
@@ -481,9 +481,18 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | nothing yet |
 
-Where the quests, Anya's scroll, the waypoints and the skills lie in the save:
+Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
+- **Skill buttons.**
+  - Four little-endian 32-bit words in the header: left and right of weapon set I, then left and right of weapon set II.
+  - They start at byte 104 from version 104 on, and at byte 120 up to version 103. The older header holds a 16-byte name before them.
+  - Each word is the `*Id` of a skill in `skills.txt`. 0 is Attack.
+  - The reference saves of version 105 confirm the position and the left / right order.
+  - The order of the two weapon sets comes from the known format. No reference save proves it.
+  - Those of versions 97 to 99 only hold zeros there. Their position fits, but their order comes from the known format.
+  - No reference save has a version from 100 to 104.
 - **Quests.**
   - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
   - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
@@ -550,7 +559,7 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
 | `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
@@ -576,6 +585,7 @@ The pure domain.
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
+| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
@@ -595,6 +605,7 @@ Embedded tables of `donnees/`:
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
 - `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
 - `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
+- `missiles.txt` of both folders comes from the game's own archives.
 - Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
@@ -630,6 +641,18 @@ Embedded tables of `donnees/`:
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
+
+#### missiles
+
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. No other module uses it yet.
+
+| Function or type | What it does |
+|---|---|
+| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
+| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage |
+| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
+| `MissileDamage::whole_points` | the same damage in whole points |
+| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
 
 #### describe
 

@@ -330,7 +330,11 @@ Work in a temporary folder outside the repository, on copies.
       | 28 | creation |
       | 32 | last save |
       | 36 | play time |
-      | then | 64 + 16 + 16 + 16 + 3 + 4 bytes skipped, the mercenary fields, the preview, then 8 bytes |
+      | 40 | 16 skill hotkeys, 4 bytes each, skipped |
+      | 104 | the four skill buttons, 4 bytes each (`Character.skill_buttons`) |
+      | then | 16 + 16 + 3 + 4 bytes skipped, the mercenary fields, the preview, then 8 bytes |
+
+      Up to 103, the 16-byte legacy name comes after the active weapon. The fields after it lie 16 bytes further: the skill buttons are at 120.
 
    3. Check each field against the value the game shows.
 4. **Items**: from the `JM` of each file, compare the first item of the pair bit by bit.
