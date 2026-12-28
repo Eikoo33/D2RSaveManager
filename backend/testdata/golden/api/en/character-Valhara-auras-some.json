@@ -3696,7 +3696,7 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "value": 148
+                "value": 149
               },
               {
                 "kind": "item",
@@ -3732,13 +3732,6 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -4792,7 +4785,7 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "value": 148
+                "value": 149
               },
               {
                 "kind": "item",
@@ -4828,13 +4821,6 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -7809,8 +7795,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 470,
-                    "max": 3243
+                    "min": 471,
+                    "max": 3244
                   },
                   {
                     "kind": "percent",
@@ -7829,14 +7815,6 @@
                     "origin": "mercenaryItem",
                     "min": 372,
                     "max": 2566
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -8001,14 +7979,7 @@
                   "pieces": null,
                   "level": 1,
                   "origin": "item",
-                  "value": 1082
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "value": 1
+                  "value": 1083
                 }
               ]
             },
@@ -8148,16 +8119,8 @@
                     "pieces": null,
                     "level": 20,
                     "origin": "mercenaryItem",
-                    "min": 113,
+                    "min": 114,
                     "max": 469
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 0
                   }
                 ]
               },
@@ -8617,8 +8580,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 470,
-                            "max": 3243
+                            "min": 471,
+                            "max": 3244
                           },
                           {
                             "kind": "percent",
@@ -8637,14 +8600,6 @@
                             "origin": "mercenaryItem",
                             "min": 372,
                             "max": 2566
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
                           }
                         ]
                       },
@@ -8803,7 +8758,7 @@
                           "itemId": null,
                           "pieces": null,
                           "level": 8,
-                          "value": 2789
+                          "value": 2790
                         },
                         {
                           "kind": "skill",
@@ -8812,13 +8767,6 @@
                           "pieces": null,
                           "level": 29,
                           "value": 7492
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
                         }
                       ]
                     },
@@ -8930,8 +8878,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 470,
-                            "max": 3243
+                            "min": 471,
+                            "max": 3244
                           },
                           {
                             "kind": "percent",
@@ -8948,8 +8896,8 @@
                             "pieces": null,
                             "level": 20,
                             "origin": "mercenaryItem",
-                            "min": 372,
-                            "max": 2566
+                            "min": 373,
+                            "max": 2567
                           },
                           {
                             "kind": "skill",
@@ -8959,14 +8907,6 @@
                             "level": 29,
                             "min": 480,
                             "max": 3310
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 2,
-                            "max": 2
                           }
                         ]
                       },
@@ -9314,14 +9254,7 @@
                           "pieces": null,
                           "level": 1,
                           "origin": "item",
-                          "value": 1082
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
+                          "value": 1083
                         }
                       ]
                     },
@@ -9461,16 +9394,8 @@
                             "pieces": null,
                             "level": 20,
                             "origin": "mercenaryItem",
-                            "min": 113,
+                            "min": 114,
                             "max": 469
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -9638,7 +9563,7 @@
                           "pieces": null,
                           "level": 1,
                           "origin": "item",
-                          "value": 1082
+                          "value": 1083
                         },
                         {
                           "kind": "skill",
@@ -9646,14 +9571,7 @@
                           "itemId": null,
                           "pieces": null,
                           "level": 26,
-                          "value": 6902
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 2
+                          "value": 6903
                         }
                       ]
                     },
@@ -9793,7 +9711,7 @@
                             "pieces": null,
                             "level": 20,
                             "origin": "mercenaryItem",
-                            "min": 113,
+                            "min": 114,
                             "max": 469
                           },
                           {
@@ -9802,16 +9720,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 26,
-                            "min": 141,
-                            "max": 584
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 2,
-                            "max": 1
+                            "min": 142,
+                            "max": 585
                           }
                         ]
                       },
@@ -10620,8 +10530,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 244,
-                    "max": 479
+                    "min": 245,
+                    "max": 480
                   },
                   {
                     "kind": "skill",
@@ -10632,14 +10542,6 @@
                     "origin": "mercenaryItem",
                     "min": 424,
                     "max": 831
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -10692,7 +10594,7 @@
                   "name": null,
                   "itemId": null,
                   "pieces": null,
-                  "value": 7492
+                  "value": 7493
                 },
                 {
                   "kind": "skill",
@@ -10702,13 +10604,6 @@
                   "level": 1,
                   "origin": "item",
                   "value": 1002
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "value": 1
                 }
               ]
             },
@@ -10740,8 +10635,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 244,
-                    "max": 479
+                    "min": 245,
+                    "max": 480
                   },
                   {
                     "kind": "skill",
@@ -10762,14 +10657,6 @@
                     "origin": "item",
                     "min": 30,
                     "max": 60
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -10839,7 +10726,7 @@
                           "name": null,
                           "itemId": null,
                           "pieces": null,
-                          "value": 7492
+                          "value": 7493
                         },
                         {
                           "kind": "skill",
@@ -10848,13 +10735,6 @@
                           "pieces": null,
                           "level": 23,
                           "value": 5212
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
                         }
                       ]
                     },
@@ -10886,7 +10766,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 244,
+                            "min": 245,
                             "max": 479
                           },
                           {
@@ -10906,15 +10786,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 62,
-                            "max": 122
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 123
                           }
                         ]
                       },
@@ -10963,7 +10835,7 @@
                           "name": null,
                           "itemId": null,
                           "pieces": null,
-                          "value": 7492
+                          "value": 7493
                         },
                         {
                           "kind": "skill",
@@ -10981,13 +10853,6 @@
                           "pieces": null,
                           "level": 23,
                           "value": 5212
-                        },
-                        {
-                          "kind": "rounding",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 1
                         }
                       ]
                     },
@@ -11019,8 +10884,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 244,
-                            "max": 479
+                            "min": 245,
+                            "max": 480
                           },
                           {
                             "kind": "skill",
@@ -11039,7 +10904,7 @@
                             "pieces": null,
                             "level": 1,
                             "origin": "item",
-                            "min": 30,
+                            "min": 31,
                             "max": 60
                           },
                           {
@@ -11049,15 +10914,7 @@
                             "pieces": null,
                             "level": 23,
                             "min": 62,
-                            "max": 122
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 2,
-                            "max": 2
+                            "max": 123
                           }
                         ]
                       },

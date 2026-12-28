@@ -583,7 +583,7 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 | `text` | the text of the game with the sum, in the item language |
 | `value` | the sum, in the unit of the text. It has the sign that the text shows: -18 for "-18% to Enemy Physical Damage Resistance". It is never 0 |
 | `numbered` | whether the text shows a number |
-| `sources` | the parts of `value`, adding up to it: `item`, `ownSetBonus`, `setBonus` and `rounding` lines. There is no `base` line. A part at 0 is left out |
+| `sources` | the parts of `value`, adding up to it: `item`, `ownSetBonus` and `setBonus` lines. There is no `base` line. A part at 0 is left out |
 
 | Statistic | Its `layer` |
 |---|---|
@@ -594,8 +594,8 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 - **Order.** The lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
-- **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text. Each one is the number of the save × 100 / 128, rounded toward 0.
-- **Rounding.** A `rounding` part closes the difference between `value` and the other parts. It has two causes: the percentages of `item_howl`, and the statistics per level, rounded down source by source.
+- **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` is the percentage of the text: the number of the save × 100 / 128, rounded toward 0.
+- **Whole points.** The parts are whole numbers that add up to `value`. The points that the decimals make go to the parts with the largest decimals ([rule](../functional/business-rules.md#whole-points-of-the-parts)).
 
 ```ts
 PassiveChance   { kind: "criticalStrike" | "thrownCriticalStrike" | "pierce", value, text, rolls: ChanceRoll[] }
@@ -652,8 +652,7 @@ Order of the lines of `sources`:
 1. a `base` line, equal to `base`;
 2. the `item`, `ownSetBonus` and `setBonus` lines;
 3. a `dexterity` line: what the dexterity of the items adds;
-4. for an attack rating only, a `percent` line: what the percent bonuses of the items add;
-5. for an attack rating only, a `rounding` line.
+4. for an attack rating only, a `percent` line: what the percent bonuses of the items add.
 
 ```ts
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
@@ -687,7 +686,7 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
 - Made at scan time from `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, which split each value by source.
 
 ```ts
-SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"skill"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
+SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"skill"|"percent"|"dexterity"|"penalty"|"cap",
                   name: string | null, itemId: string | null, pieces: number | null, level?: number,
                   origin?: AuraOrigin, passiveAuraPoints?: number, value }
 ```
@@ -704,7 +703,6 @@ One part of a value.
 | `skill` | `withSkills` only: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active |
 | `percent` | the percent bonuses of life / mana, or of an attack rating |
 | `dexterity` | what the dexterity of the items adds to the defense and to the attack rating, in a `DetailedValue` or in a `withSkills` |
-| `rounding` | the rounding |
 | `penalty` | the penalty of the difficulty |
 | `cap` | the bound of a resistance: its maximum, or -100. Also the bound of the chance of a roll: 100 |
 
@@ -726,11 +724,10 @@ Order of the lines:
 5. dexterity;
 6. percent;
 7. the lines `skill`: the passive skills, then the bonuses of the auras that are not active, then the active auras;
-8. rounding;
-9. penalty;
-10. cap.
+8. penalty;
+9. cap.
 
-A part at 0 is left out. In a `ChanceRoll`, the lines `skill` come before the items.
+A part at 0 is left out. The parts are whole numbers that add up to the value ([rule](../functional/business-rules.md#whole-points-of-the-parts)). In a `ChanceRoll`, the lines `skill` come before the items.
 
 ```ts
 DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,
@@ -743,11 +740,11 @@ DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | 
 
 ```ts
 DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"
-                  | "skill" | "synergy" | "rounding", name: string | null, itemId: string | null,
+                  | "skill" | "synergy", name: string | null, itemId: string | null,
                   pieces: number | null, level?: number, points?: number, origin?: AuraOrigin, min, max }
 ```
 
-The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary) and [Damage of the character](../functional/business-rules.md#damage-of-the-character). In order:
+The lines of a `DamageLine` add up to its `min` and to its `max`, each bound apart ([rule](../functional/business-rules.md#whole-points-of-the-parts)). A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary) and [Damage of the character](../functional/business-rules.md#damage-of-the-character). In order:
 
 | `kind` | What the line holds |
 |---|---|
@@ -758,7 +755,6 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
 | `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
 | `synergy` | only in `skillButtons`: what the points invested in another skill add to the damage of the selected skill |
-| `rounding` | the rounding of the damage |
 
 - `name`: a name in the item language, by `kind`:
   - `item`, `ownSetBonus`: the name of the item;

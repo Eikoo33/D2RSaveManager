@@ -197,7 +197,7 @@ backend/
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
-                              button_choice, mercenary_skills, selected_skill, attacker, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
+                              button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -958,9 +958,9 @@ Values of a wearer:
 **Breakdown.**
 
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
-- A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
+- A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value. The private submodule `statistics/shares.rs` turns their exact values into whole points ([Whole points of the parts](rules-implementation.md#whole-points-of-the-parts)).
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `PassiveAura`, `Synergy`, `Aura`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `PassiveAura`, `Synergy`, `Aura`, `Percent`, `Strength`, `Dexterity`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` calls `skills::mercenary_skill`. It gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -1025,7 +1025,7 @@ Both give an `AttackRating`:
 
 - `base`: the attack rating without the items. It comes from the dexterity and from the own points of the wearer. `ClassDef.to_hit_factor` gives these points for a character. `Mercenaries::attributes` gives them for a mercenary;
 - `with_items`;
-- `detail`: a `Base` line, the item and set bonus lines, then the `Dexterity`, `Percent` and `Rounding` lines.
+- `detail`: a `Base` line, the item and set bonus lines, then the `Dexterity` and `Percent` lines.
 
 The sources come from `attributes::character_detailed_totals` and `attributes::mercenary_items_detailed_totals`. The details are in [Attack rating of the character](rules-implementation.md#attack-rating-of-the-character).
 

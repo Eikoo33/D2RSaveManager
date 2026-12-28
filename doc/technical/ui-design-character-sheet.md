@@ -644,9 +644,10 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Each section lists its source lines under its title. Each line has its minimum and its maximum. The sources depend on the type:
-  - physical damage: base, items, set bonuses, strength / dexterity bonus, enhanced damage, mastery and auras, rounding;
-  - fire, cold and lightning: items, set bonuses, percent of the element, Fire Mastery (fire) or Lightning Mastery (lightning), auras and rounding;
-  - poison: items, set bonuses, percent of the poison and rounding.
+  - physical damage: base, items, set bonuses, strength / dexterity bonus, enhanced damage, mastery and auras;
+  - fire, cold and lightning: items, set bonuses, percent of the element, Fire Mastery (fire) or Lightning Mastery (lightning), auras;
+  - poison: items, set bonuses, percent of the poison.
+- The lines of a type add up exactly to its title row ([Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts)).
 - The lines "percent of the element" and "percent of the poison" exist for a character only. The detail of a mercenary never has them.
 - The label of the percent of an element is the text of the items. Examples: "% to Fire Skill Damage", "% aux dégâts de Feu".
 - In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".

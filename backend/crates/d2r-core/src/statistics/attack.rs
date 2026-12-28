@@ -21,7 +21,7 @@
 
 use d2r_save::character::Character;
 
-use super::{Bonuses, Detail, Source, closed};
+use super::{Bonuses, Detail, Source, in_detail};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
@@ -38,8 +38,7 @@ pub struct AttackRating {
     /// The attack rating with the items.
     pub with_items: i64,
     /// The parts of the attack rating with the items: the base, then each source that adds
-    /// attack rating, the dexterity of the items, their percent and the rounding, adding up
-    /// to it.
+    /// attack rating, the dexterity of the items and their percent, adding up to it.
     pub detail: Detail,
 }
 
@@ -110,12 +109,29 @@ fn base_attack_rating(points: i64, dexterity: u32) -> i64 {
 /// The attack rating of a wearer of attack rating `base` without its items, with the bonuses
 /// `bonuses` of its sources, the stats read in `tables`.
 fn attack_rating(tables: &CodecTables, base: i64, bonuses: &Bonuses) -> AttackRating {
+    let lines = |bonuses: &Bonuses, point: i64| rating_lines(tables, base * point, bonuses, point);
+    let steps = bonuses.steps(lines, 100);
+    let [with_items] = steps.bounds();
+    AttackRating {
+        base,
+        with_items,
+        detail: in_detail(steps),
+    }
+}
+
+/// The lines of the attack rating, in hundredths of a point. When a point is `point` in the attack
+/// rating `base` and in the bonuses `bonuses`, it is `point` × `point` in the lines.
+fn rating_lines(
+    tables: &CodecTables,
+    base: i64,
+    bonuses: &Bonuses,
+    point: i64,
+) -> Vec<(Source, i64)> {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let flat = id("tohit");
     let dexterity = PER_DEXTERITY * bonuses.total.get(id("dexterity"));
     let sum = base + bonuses.total.get(flat) + dexterity;
     let percent = id("item_tohit_percent");
-    let raised_by = |percent: i64| (sum * percent).div_euclid(100);
     let skills: Vec<(Source, i64)> = bonuses
         .sources
         .iter()
@@ -124,26 +140,19 @@ fn attack_rating(tables: &CodecTables, base: i64, bonuses: &Bonuses) -> AttackRa
         .collect();
     let total_percent = bonuses.total.get(percent);
     let skills_percent: i64 = skills.iter().map(|(_, percent)| percent).sum();
-    let mut lines = vec![(Source::Base, base)];
-    lines.extend(
-        bonuses
-            .sources
-            .iter()
-            .map(|(source, totals)| (source.clone(), totals.get(flat))),
-    );
-    lines.push((Source::Dexterity, dexterity));
-    lines.push((Source::Percent, raised_by(total_percent - skills_percent)));
-    lines.extend(
-        skills
-            .into_iter()
-            .map(|(source, percent)| (source, raised_by(percent))),
-    );
-    let with_items = sum + raised_by(total_percent);
-    AttackRating {
-        base,
-        with_items,
-        detail: closed(lines, with_items),
-    }
+    let flat_lines = bonuses.sources.iter();
+    let flat_lines = flat_lines.map(|(source, totals)| (source.clone(), totals.get(flat)));
+    let percents = std::iter::once((Source::Percent, total_percent - skills_percent));
+    std::iter::once((Source::Base, base))
+        .chain(flat_lines)
+        .chain([(Source::Dexterity, dexterity)])
+        .map(|(source, points)| (source, 100 * point * points))
+        .chain(
+            percents
+                .chain(skills)
+                .map(|(source, percent)| (source, sum * percent)),
+        )
+        .collect()
 }
 
 #[cfg(test)]
@@ -322,14 +331,28 @@ mod tests {
             (
                 155,
                 308,
-                named(&[
-                    ("Base", 155),
-                    ("slot 6", 76),
-                    ("slot 7", 76),
-                    ("Rounding", 1),
-                ])
+                named(&[("Base", 155), ("slot 6", 77), ("slot 7", 76),])
             )
         );
+    }
+
+    /// At level 51: 76.5 on each ring, 153 on both, and 7 % of 308, 21.56. The value is
+    /// 308 + 21 = 329, one point above the lines rounded down.
+    #[tag(unit)]
+    #[test]
+    fn the_largest_decimals_of_the_attack_rating_can_be_those_of_the_percent() {
+        let per_level = (ATTACK_RATING_PER_LEVEL, 3);
+        let items = vec![
+            ring(6, &[per_level, (ATTACK_RATING_PERCENT, 7)]),
+            ring(7, &[per_level]),
+        ];
+        let lines = [
+            ("Base", 155),
+            ("slot 6", 76),
+            ("slot 7", 76),
+            ("Percent", 22),
+        ];
+        assert_eq!(sorceress(items), (155, 329, named(&lines)));
     }
 
     #[tag(unit)]

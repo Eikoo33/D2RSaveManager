@@ -142,8 +142,6 @@ pub enum SourceKind {
     /// The damage the dexterity gives with the weapon, or what the dexterity of the items
     /// adds to the defense or to the attack rating of the character or of its mercenary.
     Dexterity,
-    /// The difference the rounding makes.
-    Rounding,
     /// The penalty of the difficulty of a resistance.
     Penalty,
     /// The bound of a resistance.
@@ -398,7 +396,6 @@ impl SourceNames<'_> {
             Source::Percent => unnamed(SourceKind::Percent),
             Source::Strength => unnamed(SourceKind::Strength),
             Source::Dexterity => unnamed(SourceKind::Dexterity),
-            Source::Rounding => unnamed(SourceKind::Rounding),
             Source::Penalty => unnamed(SourceKind::Penalty),
             Source::Cap => unnamed(SourceKind::Cap),
         }
@@ -962,11 +959,7 @@ pub(crate) mod tests {
             dexterity: base(2),
             vitality: None,
             energy: Some(base(4)),
-            life: vec![
-                part(Source::Base, 50),
-                part(Source::Percent, 7),
-                part(Source::Rounding, -1),
-            ],
+            life: vec![part(Source::Base, 50), part(Source::Percent, 7)],
             mana: None,
             stamina: Some(base(7)),
             resistances: Elements {
@@ -1011,7 +1004,7 @@ pub(crate) mod tests {
             )
         };
         let expected = format!(
-            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
+            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
             line("base", "null", "null", 30),
             line("item", r#""Item 3""#, "null", 5),
             line("ownSetBonus", r#""Item 3""#, "null", 2),
@@ -1020,7 +1013,6 @@ pub(crate) mod tests {
             base_json(4),
             line("base", "null", "null", 50),
             line("percent", "null", "null", 7),
-            line("rounding", "null", "null", -1),
             base_json(7),
             base_json(8),
             line("base", "null", "null", 9),
@@ -1293,7 +1285,6 @@ pub(crate) mod tests {
                         13,
                         14,
                     ),
-                    part(Source::Rounding, 0, 1),
                 ],
             ),
             damage(DamageKind::Fire, None, Vec::new()),
@@ -1324,7 +1315,6 @@ pub(crate) mod tests {
             line("dexterity", "null", "null", 9, 10),
             line("percent", "null", "null", 11, 12),
             r#"{"kind":"skill","name":"Skill 127","itemId":null,"pieces":null,"level":6,"min":13,"max":14}"#.to_owned(),
-            line("rounding", "null", "null", 0, 1),
         ]
         .join(",");
         let empty = |kind: &str, seconds: &str| {
@@ -1353,9 +1343,8 @@ pub(crate) mod tests {
             text: "25% Better Chance of Getting Magic Items".to_owned(),
             numbered: true,
             detail: vec![
-                part(Source::Item { index: 3 }, 12),
+                part(Source::Item { index: 3 }, 13),
                 part(Source::OwnSetBonus { index: 3 }, 12),
-                part(Source::Rounding, 1),
             ],
         };
         assert_eq!(
@@ -1363,9 +1352,8 @@ pub(crate) mod tests {
             concat!(
                 r#"{"stat":"item_magicbonus","layer":0,"#,
                 r#""text":"25% Better Chance of Getting Magic Items","value":25,"numbered":true,"#,
-                r#""sources":[{"kind":"item","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
-                r#"{"kind":"ownSetBonus","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
-                r#"{"kind":"rounding","name":null,"itemId":null,"pieces":null,"value":1}]}"#
+                r#""sources":[{"kind":"item","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":13},"#,
+                r#"{"kind":"ownSetBonus","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12}]}"#
             )
         );
     }

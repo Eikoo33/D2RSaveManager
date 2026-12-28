@@ -1019,7 +1019,6 @@ const messages = {
   'stats.source.enhanced.magic': '% to Magic Skill Damage',
   'stats.source.min': 'Min',
   'stats.source.max': 'Max',
-  'stats.source.rounding': 'Rounding',
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',

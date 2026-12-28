@@ -1026,7 +1026,6 @@ const messages: Record<Key, string> = {
   'stats.source.enhanced.magic': '% aux dégâts magiques',
   'stats.source.min': 'Min',
   'stats.source.max': 'Max',
-  'stats.source.rounding': 'Arrondi',
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',

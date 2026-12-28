@@ -2,7 +2,7 @@
 //! (the save for the character, `hireling.txt` for its mercenary) and the values with the
 //! bonuses of its active items (`placement::attributes`), and the detail of these values by
 //! source (`Breakdown`): the base value, the scrolls of Anya's quest, each item, each set
-//! bonus, the percent, the rounding, the penalty and the cap, adding up to the value. The
+//! bonus, the percent, the penalty and the cap, adding up to the value ([`shares`]). The
 //! defense, the attack rating and the damages of a character and of a mercenary are in
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
 //! lines of the advanced statistics in [`advanced`].
@@ -13,11 +13,12 @@ use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
-    mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
+    DetailedTotals, EIGHTHS, ItemSource, StatTotals, WeaponSet, character_detailed_totals,
+    character_totals, mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
+use shares::{Steps, shared, shared_lines};
 
 pub mod advanced;
 pub mod attack;
@@ -33,6 +34,7 @@ pub mod passive_lines;
 mod passives;
 pub mod selected_skill;
 pub mod shapes;
+mod shares;
 mod shield_and_boots;
 mod skill_bonuses;
 pub mod skills;
@@ -216,8 +218,6 @@ pub enum Source {
     /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`), or what
     /// the dexterity of the items adds to the defense or to the attack rating.
     Dexterity,
-    /// The difference the rounding makes, so the parts add up to the value.
-    Rounding,
     /// The penalty of the difficulty of a resistance.
     Penalty,
     /// The bound of a resistance (its maximum, or −100) or of a maximum resistance (95).
@@ -296,18 +296,32 @@ struct Bonuses {
     total: StatTotals,
     /// The sources, in the order of the detail.
     sources: Vec<(Source, StatTotals)>,
+    /// What each source gives before anything is rounded ([`StatTotals::all_in_eighths`]).
+    in_eighths: Vec<StatTotals>,
 }
 
 impl From<DetailedTotals> for Bonuses {
-    /// The bonuses of the active items `detailed`.
+    /// The bonuses of the active items `detailed`. The game rounds down the sum of a stat per
+    /// level once: the sources share it, so that each stat of the sources adds up to its total.
     fn from(detailed: DetailedTotals) -> Self {
+        let in_eighths = detailed.sources.iter();
+        let in_eighths = in_eighths.map(|source| source.totals.all_in_eighths());
+        let in_eighths = in_eighths.collect();
+        let sources = detailed.sources.into_iter();
+        let mut sources: Vec<(Source, StatTotals)> = sources
+            .map(|source| (source.source.into(), source.totals))
+            .collect();
+        for stat in detailed.total.given_per_level() {
+            let exact = sources.iter().map(|(_, totals)| totals.in_eighths(stat));
+            let shares = shared(&exact.collect::<Vec<_>>(), EIGHTHS);
+            for ((_, totals), share) in sources.iter_mut().zip(shares) {
+                totals.set(stat, share);
+            }
+        }
         Bonuses {
             total: detailed.total,
-            sources: detailed
-                .sources
-                .into_iter()
-                .map(|source| (source.source.into(), source.totals))
-                .collect(),
+            sources,
+            in_eighths,
         }
     }
 }
@@ -318,8 +332,31 @@ impl Bonuses {
         for (_, totals) in skills {
             self.total.add(totals);
         }
+        let in_eighths = skills.iter().map(|(_, totals)| totals.all_in_eighths());
+        self.in_eighths.extend(in_eighths);
         self.sources.extend_from_slice(skills);
         self
+    }
+
+    /// The steps of the value whose lines are `lines` of these bonuses, over `unit`. The second
+    /// argument of `lines` is a point in the unit of the bonuses, and `lines` multiplies two of
+    /// their values: the exact lines come from the bonuses in eighths of a point.
+    fn steps(&self, lines: impl Fn(&Bonuses, i64) -> Vec<(Source, i64)>, unit: i64) -> Steps<1> {
+        let mut total = StatTotals::default();
+        for totals in &self.in_eighths {
+            total.add(totals);
+        }
+        let sources = self.sources.iter().map(|(source, _)| source.clone());
+        let exact = Bonuses {
+            total,
+            sources: sources.zip(self.in_eighths.iter().cloned()).collect(),
+            in_eighths: Vec::new(),
+        };
+        let exact = lines(&exact, EIGHTHS).into_iter().map(|(_, value)| [value]);
+        let whole = shared_lines(lines(self, 1), unit);
+        let (sources, whole): (Vec<Source>, Vec<i64>) = whole.into_iter().unzip();
+        let values = exact.zip(whole.into_iter().map(|value| [value]));
+        Steps::from_both(sources, values, unit * EIGHTHS * EIGHTHS)
     }
 }
 
@@ -549,54 +586,39 @@ impl Base {
     fn breakdown(&self, tables: &CodecTables, bonuses: &Bonuses) -> Breakdown {
         let value = self.with(tables, &bonuses.total);
         let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-        // the base value, then what each source gives by `part`
-        let parts = |base: i64, part: &dyn Fn(&StatTotals) -> i64| {
-            let sources = bonuses
-                .sources
-                .iter()
-                .map(|(source, totals)| (source.clone(), part(totals)));
-            std::iter::once((Source::Base, base))
-                .chain(sources)
-                .collect::<Vec<_>>()
-        };
-        // the base value, then what each source gives to the stat `name`, then the rounding
-        let simple = |base: i64, name: &str, value: i64| {
+        // the base value, then what each source gives to the stat `name`
+        let simple = |base: i64, name: &str| {
             let id = id(name);
-            closed(parts(base, &|totals| totals.get(id)), value)
+            detail(parts(bonuses, base, &|totals| totals.get(id)))
         };
-        let bonus = |name: &str, value: i64| simple(0, name, value);
-        let total = |name: &str| bonuses.total.get(id(name));
-        let points = |name: &str| bonuses.total.without_per_level(id(name));
+        let bonus = |name: &str| simple(0, name);
         // a maximum: the base value, then for each source its flat bonus, its attribute turned
-        // into points and its percent of the whole, then the percent line (each rounded
-        // down on its own), then the rounding
-        let maximum = |maximum: Maximum, base: i64, value| {
-            let part =
-                |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
-            let mut lines = parts(base.div_euclid(POINT), &part);
-            lines.push((Source::Percent, maximum.percent_line(base, &total, &points)));
-            closed(lines, value)
+        // into points and its percent of the whole, then the percent line
+        let maximum = |maximum: Maximum, base: i64| {
+            let lines = |bonuses: &Bonuses, point: i64| {
+                let total = |name: &str| bonuses.total.get(id(name));
+                let points = |name: &str| bonuses.total.without_per_level(id(name));
+                let base = base * point;
+                let part = |totals: &StatTotals| {
+                    maximum.part(base, point, &total, &|name| totals.get(id(name)))
+                };
+                let mut lines = parts(bonuses, 100 * base * point, &part);
+                let percent = maximum.percent_of_the_items(base, &total, &points);
+                lines.push((Source::Percent, percent));
+                lines
+            };
+            in_detail(bonuses.steps(lines, 100 * POINT))
         };
         Breakdown {
-            strength: simple(self.strength, "strength", value.strength),
-            dexterity: simple(self.dexterity, "dexterity", value.dexterity),
-            vitality: self
-                .vitality
-                .zip(value.vitality)
-                .map(|(base, value)| simple(base, "vitality", value)),
-            energy: self
-                .energy
-                .zip(value.energy)
-                .map(|(base, value)| simple(base, "energy", value)),
-            life: maximum(self.maximum_life(), self.life, value.life),
-            mana: self
-                .mana
-                .zip(value.mana)
-                .map(|(base, value)| maximum(self.maximum_mana(), base, value)),
+            strength: simple(self.strength, "strength"),
+            dexterity: simple(self.dexterity, "dexterity"),
+            vitality: self.vitality.map(|base| simple(base, "vitality")),
+            energy: self.energy.map(|base| simple(base, "energy")),
+            life: maximum(self.maximum_life(), self.life),
+            mana: self.mana.map(|base| maximum(self.maximum_mana(), base)),
             stamina: self
                 .stamina
-                .zip(value.stamina)
-                .map(|(base, value)| maximum(self.maximum_stamina(), base, value)),
+                .map(|base| maximum(self.maximum_stamina(), base)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
@@ -605,10 +627,9 @@ impl Base {
                     let id = id(name);
                     let quest = self.quest_resistance;
                     std::array::from_fn(|difficulty| {
-                        let mut lines = parts(base, &|totals| totals.get(id));
+                        let mut lines = parts(bonuses, base, &|totals| totals.get(id));
                         // the quests right after the base value, before the items
                         lines.insert(1, (Source::Quest, quest));
-                        close(&mut lines, Source::Rounding, base + quest + total(name));
                         lines.push((Source::Penalty, -PENALTIES[difficulty]));
                         close(&mut lines, Source::Cap, i64::from(values[difficulty]));
                         detail(lines)
@@ -618,40 +639,43 @@ impl Base {
                 .zip(value.max_resistances)
                 .map(|(name, value)| {
                     let id = id(name);
-                    let mut lines = parts(BASE_MAX_RESISTANCE, &|totals| totals.get(id));
-                    close(
-                        &mut lines,
-                        Source::Rounding,
-                        BASE_MAX_RESISTANCE + total(name),
-                    );
+                    let mut lines = parts(bonuses, BASE_MAX_RESISTANCE, &|totals| totals.get(id));
                     close(&mut lines, Source::Cap, value);
                     detail(lines)
                 }),
-            attack_speed: bonus("item_fasterattackrate", value.attack_speed),
-            cast_rate: bonus("item_fastercastrate", value.cast_rate),
-            hit_recovery: bonus("item_fastergethitrate", value.hit_recovery),
-            run_walk: bonus("item_fastermovevelocity", value.run_walk),
-            block_rate: bonus("item_fasterblockrate", value.block_rate),
-            magic_find: bonus("item_magicbonus", value.magic_find),
-            gold_find: bonus("item_goldbonus", value.gold_find),
-            damage_reduced: bonus("normal_damage_reduction", value.damage_reduced),
-            damage_reduced_percent: bonus("damageresist", value.damage_reduced_percent),
-            magic_damage_reduced: bonus("magic_damage_reduction", value.magic_damage_reduced),
+            attack_speed: bonus("item_fasterattackrate"),
+            cast_rate: bonus("item_fastercastrate"),
+            hit_recovery: bonus("item_fastergethitrate"),
+            run_walk: bonus("item_fastermovevelocity"),
+            block_rate: bonus("item_fasterblockrate"),
+            magic_find: bonus("item_magicbonus"),
+            gold_find: bonus("item_goldbonus"),
+            damage_reduced: bonus("normal_damage_reduction"),
+            damage_reduced_percent: bonus("damageresist"),
+            magic_damage_reduced: bonus("magic_damage_reduction"),
         }
     }
-}
-
-/// The parts `lines` of a statistic of `value`, closed by the rounding (the difference
-/// between `value` and their sum), the parts at 0 left out.
-fn closed(mut lines: Vec<(Source, i64)>, value: i64) -> Detail {
-    close(&mut lines, Source::Rounding, value);
-    detail(lines)
 }
 
 /// Adds to `lines` the part of `source` that makes their sum `value`.
 fn close(lines: &mut Vec<(Source, i64)>, source: Source, value: i64) {
     let sum: i64 = lines.iter().map(|(_, part)| part).sum();
     lines.push((source, value - sum));
+}
+
+/// The base value `base`, then what each source of `bonuses` gives by `part`.
+fn parts(bonuses: &Bonuses, base: i64, part: &dyn Fn(&StatTotals) -> i64) -> Vec<(Source, i64)> {
+    let sources = bonuses.sources.iter();
+    let sources = sources.map(|(source, totals)| (source.clone(), part(totals)));
+    std::iter::once((Source::Base, base))
+        .chain(sources)
+        .collect()
+}
+
+/// The lines of `steps` in whole points, those at 0 left out.
+fn in_detail(steps: Steps<1>) -> Detail {
+    let lines = steps.shared().into_iter();
+    detail(lines.map(|(source, [value])| (source, value)).collect())
 }
 
 /// The parts `lines`, those at 0 left out.
@@ -713,15 +737,21 @@ impl Maximum {
     }
 
     /// What a source of stats `given` adds to the maximum of base value `base`, with the
-    /// totals `total` of all the sources.
-    fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
+    /// totals `total` of all the sources, in hundredths of the unit of the save. When a point is
+    /// `point` in the stats and in the base value, it is `point` × `point` in the result.
+    fn part(
+        &self,
+        base: i64,
+        point: i64,
+        total: &dyn Fn(&str) -> i64,
+        given: &dyn Fn(&str) -> i64,
+    ) -> i64 {
         let percent = match self.percent {
             MaximumPercent::BaseAndPoints(_) => 0,
             MaximumPercent::Whole(names) => (base + total(self.flat) * POINT) * sum(names, given),
         };
-        given(self.flat)
-            + (given(self.attribute) * self.rate).div_euclid(4)
-            + percent.div_euclid(100 * POINT)
+        let points = given(self.flat) * POINT + given(self.attribute) * self.rate * POINT / 4;
+        100 * point * points + percent
     }
 
     /// What the percent of the items gives to a maximum of base value `base`, in hundredths of the
@@ -737,17 +767,6 @@ impl Maximum {
             MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * total(name),
             MaximumPercent::Whole(_) => 0,
         }
-    }
-
-    /// The line of the percent of the items, in points, rounded down.
-    fn percent_line(
-        &self,
-        base: i64,
-        total: &dyn Fn(&str) -> i64,
-        points: &dyn Fn(&str) -> i64,
-    ) -> i64 {
-        self.percent_of_the_items(base, total, points)
-            .div_euclid(100 * POINT)
     }
 }
 
@@ -857,6 +876,7 @@ mod tests {
     const BLOCK_RATE: i32 = 102;
     const CAST_RATE: i32 = 105;
     const STRENGTH_PER_LEVEL: i32 = 220;
+    const VITALITY_PER_LEVEL: i32 = 223;
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const STAMINA_PER_LEVEL: i32 = 242;
     const LIFE_PER_LEVEL: i32 = 216;
@@ -905,6 +925,7 @@ mod tests {
             (BLOCK_RATE, "item_fasterblockrate"),
             (CAST_RATE, "item_fastercastrate"),
             (STRENGTH_PER_LEVEL, "item_strength_perlevel"),
+            (VITALITY_PER_LEVEL, "item_vitality_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
             (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
             (LIFE_PER_LEVEL, "item_hp_perlevel"),
@@ -1633,7 +1654,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn an_attribute_or_a_bonus_is_its_base_then_each_item_then_the_rounding() {
+    fn an_attribute_or_a_bonus_is_its_base_then_each_item_that_shares_the_missing_point() {
         // at level 50: 3/8 strength per level, 18.75 by item, 37.5 for the two
         let items = vec![
             worn("amu", 2, &[(STRENGTH_PER_LEVEL, 3), (MAGIC_FIND, 30)]),
@@ -1644,9 +1665,8 @@ mod tests {
             breakdown.strength,
             detail(&[
                 (Source::Base, 82),
-                (Source::Item { index: 1 }, 28),
+                (Source::Item { index: 1 }, 29),
                 (Source::Item { index: 0 }, 18),
-                (Source::Rounding, 1),
             ])
         );
         assert_eq!(breakdown.dexterity, detail(&[(Source::Base, 40)]));
@@ -1715,7 +1735,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn the_quarters_and_the_percent_rounded_down_on_their_own_leave_a_rounding_line() {
+    fn the_quarters_the_percent_and_the_fraction_of_the_base_share_the_missing_point() {
         // an Assassin: 7 / 4 mana per energy, 5 / 4 stamina per vitality
         let assassin = Character {
             class_id: 6,
@@ -1727,14 +1747,26 @@ mod tests {
             )])
         };
         let breakdown = first_breakdown(&assassin);
-        // 125 + 1.75 + 2.5: 129.25
+        // 125 + 1.75 + 2.5: 129.25. The largest decimals are those of the item
         assert_eq!(
             breakdown.mana,
             Some(detail(&[
                 (Source::Base, 125),
-                (Source::Item { index: 0 }, 1),
+                (Source::Item { index: 0 }, 2),
                 (Source::Percent, 2),
-                (Source::Rounding, 1),
+            ]))
+        );
+        // 125.875 + 1.75 + 2.51: 130.13
+        let fraction = Character {
+            max_mana: 125 * FIXED_POINT + 224,
+            ..assassin
+        };
+        assert_eq!(
+            first_breakdown(&fraction).mana,
+            Some(detail(&[
+                (Source::Base, 126),
+                (Source::Item { index: 0 }, 2),
+                (Source::Percent, 2),
             ]))
         );
         // 300 + 3.75
@@ -1745,6 +1777,47 @@ mod tests {
                 (Source::Item { index: 0 }, 3)
             ]))
         );
+    }
+
+    /// At level 50: 2/8 vitality per level, 12.5 by item, 25 for the two. At 3 life per point, each
+    /// item gives 37.5 and not the 39 and 36 of 13 and 12 points.
+    #[tag(unit)]
+    #[test]
+    fn the_life_of_a_vitality_per_level_is_shared_once_when_it_gives_the_life() {
+        let character = amazon(vec![
+            worn("cap", 1, &[(VITALITY_PER_LEVEL, 2)]),
+            worn("amu", 2, &[(VITALITY_PER_LEVEL, 2)]),
+        ]);
+        assert_eq!(
+            first_breakdown(&character).life,
+            detail(&[
+                (Source::Base, 500),
+                (Source::Item { index: 0 }, 38),
+                (Source::Item { index: 1 }, 37),
+            ])
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_life_of_a_vitality_per_level_follows_the_points_of_the_vitality() {
+        // at level 50: 3/8 vitality per level, 18.75 by item, 37 for the two; 3 life per point
+        let items = vec![
+            worn("cap", 1, &[(VITALITY_PER_LEVEL, 3)]),
+            worn("amu", 2, &[(VITALITY_PER_LEVEL, 3)]),
+        ];
+        let character = amazon(items);
+        let breakdown = first_breakdown(&character);
+        let lines = |base, first, second| {
+            detail(&[
+                (Source::Base, base),
+                (Source::Item { index: 0 }, first),
+                (Source::Item { index: 1 }, second),
+            ])
+        };
+        assert_eq!(breakdown.vitality, Some(lines(60, 19, 18)));
+        assert_eq!(breakdown.life, lines(500, 57, 54));
+        assert_eq!(of(&character).equipped[0].life, 611);
     }
 
     #[tag(unit)]
@@ -1835,7 +1908,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn the_rounding_of_a_resistance_comes_before_its_penalty() {
+    fn the_missing_point_of_a_resistance_is_shared_before_its_penalty() {
         // at level 50: 3/8 fire resistance per level, 18.75 by item, 37.5 for the two
         let items = vec![
             worn("cap", 1, &[(FIRE_RESISTANCE_PER_LEVEL, 3)]),
@@ -1843,17 +1916,12 @@ mod tests {
         ];
         let breakdown = first_breakdown(&amazon(items));
         let items = [
-            (Source::Item { index: 0 }, 18),
+            (Source::Item { index: 0 }, 19),
             (Source::Item { index: 1 }, 18),
         ];
         assert_eq!(
             breakdown.resistances.fire[1],
-            detail(&[
-                items[0].clone(),
-                items[1].clone(),
-                (Source::Rounding, 1),
-                (Source::Penalty, -40),
-            ])
+            detail(&[items[0].clone(), items[1].clone(), (Source::Penalty, -40),])
         );
     }
 

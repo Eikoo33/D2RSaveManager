@@ -6,10 +6,11 @@
 
 use d2r_save::character::Character;
 
-use super::{Bonuses, Detail, closed};
+use super::shares::shared_lines;
+use super::{Bonuses, Detail, detail};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
-use crate::describe::stat::shown_value;
+use crate::describe::stat::shown_fraction;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
@@ -72,18 +73,23 @@ pub(super) fn advanced_lines(
     for stat in CodecTables::game(kind).advanced_stats() {
         for (layer, value) in bonuses.total.layers(stat.id) {
             let sign = describer.shown_sign(stat, value);
-            let in_text = |value| sign * shown_value(stat.desc_func, value);
-            let shown = in_text(value);
+            let (exact, unit) = shown_fraction(stat.desc_func, value);
+            let shown = sign * (exact / unit);
             if shown == 0 {
                 continue;
             }
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
                 continue;
             };
-            let parts = bonuses
-                .sources
-                .iter()
-                .map(|(source, totals)| (source.clone(), in_text(on_layer(totals, stat.id, layer))))
+            // a percentage is rounded toward 0, like its text: the lines of a negative sum are shared
+            // without its sign
+            let without_sign = bonuses.sources.iter().map(|(source, totals)| {
+                let (exact, _) = shown_fraction(stat.desc_func, on_layer(totals, stat.id, layer));
+                (source.clone(), value.signum() * exact)
+            });
+            let parts = shared_lines(without_sign.collect(), unit)
+                .into_iter()
+                .map(|(source, part)| (source, shown.signum() * part))
                 .collect();
             lines.push(AdvancedLine {
                 stat: &stat.name,
@@ -91,7 +97,7 @@ pub(super) fn advanced_lines(
                 value: shown,
                 text: summed.text,
                 numbered: summed.numbered,
-                detail: closed(parts, shown),
+                detail: detail(parts),
             });
         }
     }
@@ -313,7 +319,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_statistic_per_level_counts_in_its_target_with_a_part_for_the_rounding() {
+    fn a_statistic_per_level_counts_in_its_target_and_its_sources_share_the_missing_point() {
         // at level 50, each ring gives 2 / 8 per level, 12.5: 25 together, 12 each alone
         let per_level = [(MAGIC_FIND_PER_LEVEL, 0, 2)];
         let character = amazon(vec![ring(6, &per_level), ring(7, &per_level)]);
@@ -330,16 +336,15 @@ mod tests {
         assert_eq!(
             lines[0].detail,
             detail(&[
-                (Source::Item { index: 0 }, 12),
+                (Source::Item { index: 0 }, 13),
                 (Source::Item { index: 1 }, 12),
-                (Source::Rounding, 1),
             ])
         );
     }
 
     #[tag(unit)]
     #[test]
-    fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
+    fn a_statistic_in_128ths_is_in_percent_like_its_text_and_its_sources_share_the_missing_point() {
         let flee = |parts: [i32; 2]| {
             let [first, second] = parts.map(|value| [(FLEE, 0, value)]);
             lines(&amazon(vec![ring(6, &first), ring(7, &second)]))
@@ -347,20 +352,32 @@ mod tests {
                 .map(|line| (line.value, line.text, line.detail))
                 .collect::<Vec<_>>()
         };
-        // 20 / 128 is 15 %, 10 / 128 is 7 %
+        // 20 / 128 is 15.6 %, 10 / 128 is 7.8 %
         assert_eq!(
             flee([10, 10]),
             [(
                 15,
                 "Hit Causes Monster to Flee +15%".to_owned(),
                 detail(&[
-                    (Source::Item { index: 0 }, 7),
+                    (Source::Item { index: 0 }, 8),
                     (Source::Item { index: 1 }, 7),
-                    (Source::Rounding, 1),
                 ])
             )]
         );
-        // 1 / 128 is 0 %: neither its part nor a rounding at 0
+        // a negative percentage is rounded toward 0 too: −30 / 128 is −23.4 %, −20 / 128 is
+        // −15.6 %, −10 / 128 is −7.8 %
+        let negative = flee([-20, -10]);
+        assert_eq!(
+            (negative[0].0, &negative[0].2),
+            (
+                -23,
+                &detail(&[
+                    (Source::Item { index: 0 }, -15),
+                    (Source::Item { index: 1 }, -8),
+                ])
+            )
+        );
+        // 1 / 128 is 0.8 %, and 65 / 128 is 50.8 %: the line of the first is left out
         assert_eq!(
             flee([64, 1]),
             [(

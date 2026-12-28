@@ -4216,7 +4216,7 @@
                 "name": "Mara's Kaleidoscope",
                 "itemId": "8a9c82d0",
                 "pieces": null,
-                "value": 8
+                "value": 9
               },
               {
                 "kind": "item",
@@ -4238,13 +4238,6 @@
                 "itemId": null,
                 "pieces": null,
                 "value": 10
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -5450,7 +5443,7 @@
                 "name": "Mara's Kaleidoscope",
                 "itemId": "8a9c82d0",
                 "pieces": null,
-                "value": 8
+                "value": 9
               },
               {
                 "kind": "item",
@@ -5472,13 +5465,6 @@
                 "itemId": null,
                 "pieces": null,
                 "value": 10
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -7646,16 +7632,8 @@
                         "itemId": null,
                         "pieces": null,
                         "level": 7,
-                        "min": 35,
+                        "min": 36,
                         "max": 76
-                      },
-                      {
-                        "kind": "rounding",
-                        "name": null,
-                        "itemId": null,
-                        "pieces": null,
-                        "min": 1,
-                        "max": 0
                       }
                     ]
                   },
@@ -7789,7 +7767,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "min": 37,
+                      "min": 38,
                       "max": 80
                     },
                     {
@@ -7799,14 +7777,6 @@
                       "pieces": null,
                       "min": 45,
                       "max": 96
-                    },
-                    {
-                      "kind": "rounding",
-                      "name": null,
-                      "itemId": null,
-                      "pieces": null,
-                      "min": 1,
-                      "max": 0
                     }
                   ]
                 },
@@ -7943,7 +7913,7 @@
                         "name": null,
                         "itemId": null,
                         "pieces": null,
-                        "min": 37,
+                        "min": 38,
                         "max": 80
                       },
                       {
@@ -7961,15 +7931,7 @@
                         "pieces": null,
                         "level": 7,
                         "min": 36,
-                        "max": 77
-                      },
-                      {
-                        "kind": "rounding",
-                        "name": null,
-                        "itemId": null,
-                        "pieces": null,
-                        "min": 1,
-                        "max": 1
+                        "max": 78
                       }
                     ]
                   },
@@ -8367,8 +8329,8 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 3,
-                            "max": 9
+                            "min": 4,
+                            "max": 10
                           },
                           {
                             "kind": "skill",
@@ -8378,14 +8340,6 @@
                             "level": 17,
                             "min": 4,
                             "max": 11
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
                           }
                         ]
                       }
@@ -8502,16 +8456,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 7,
-                            "min": 35,
+                            "min": 36,
                             "max": 76
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -8651,7 +8597,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 37,
+                            "min": 38,
                             "max": 80
                           },
                           {
@@ -8669,15 +8615,7 @@
                             "pieces": null,
                             "level": 7,
                             "min": 36,
-                            "max": 77
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 78
                           }
                         ]
                       },
@@ -9042,7 +8980,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 3,
+                            "min": 4,
                             "max": 9
                           },
                           {
@@ -9052,15 +8990,7 @@
                             "pieces": null,
                             "level": 13,
                             "min": 3,
-                            "max": 8
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 1
+                            "max": 9
                           }
                         ]
                       }
@@ -9822,7 +9752,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 149,
+                            "min": 150,
                             "max": 166
                           },
                           {
@@ -9833,14 +9763,6 @@
                             "level": 23,
                             "min": 36,
                             "max": 40
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },
@@ -9916,7 +9838,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 149,
+                            "min": 150,
                             "max": 166
                           },
                           {
@@ -9927,14 +9849,6 @@
                             "level": 23,
                             "min": 36,
                             "max": 40
-                          },
-                          {
-                            "kind": "rounding",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 0
                           }
                         ]
                       },

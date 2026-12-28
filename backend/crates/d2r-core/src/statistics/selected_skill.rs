@@ -6,7 +6,7 @@ use d2r_save::character::Character;
 
 use super::attacker::Attacker;
 use super::auras::{AuraChoice, character_level};
-use super::damage::{Damage, DamageKind, Weapon};
+use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points};
 use super::lasting_damage::{Lasting, LastingSpell};
 use super::shapes::{Shape, shape_bonuses};
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
@@ -279,7 +279,7 @@ fn selected_skill(
         }
         return own
             .filter(|damages| !damages.is_empty())
-            .map(SelectedSkill::Spell);
+            .map(|damages| SelectedSkill::Spell(in_whole_points(damages)));
     }
     let numbers = &skills.skill_effects(skill_id)?.numbers;
     let level_of_another = |name: &str| character_level(skills, &bonuses.levels, name);
@@ -355,6 +355,7 @@ fn selected_skill(
             joined(damages, if is_apart { &[] } else { own })
         };
         let damage = if is_alone { own.clone() } else { with_weapon() };
+        let damage = damage.map(in_whole_points);
         SkillHit {
             index: weapon.map(|weapon| weapon.index),
             attack_rating,
@@ -376,7 +377,7 @@ fn selected_skill(
                 kind: element.map_or(DamageKind::Magic, DamageKind::from),
                 percent: percent.min(100),
             }),
-        own_damage: apart,
+        own_damage: apart.map(Damage::from),
     }))
 }
 
@@ -384,12 +385,13 @@ fn selected_skill(
 /// `damages`, `value` giving the value of a formula; `None` when one of them is not calculated.
 fn elemental_parts(
     caster: &Caster,
-    damages: &[Damage],
+    damages: &[DamageSteps],
     source: &Source,
     value: &dyn Fn(&str) -> Option<i64>,
-) -> Option<Vec<Damage>> {
+) -> Option<Vec<DamageSteps>> {
     let mut damages = damages.iter();
     let physical = damages.find(|damage| damage.kind == DamageKind::Physical)?;
+    let physical = physical.steps.bounds();
     let part = |(element, formula)| {
         let share = value(formula)?;
         Some(caster.part_of(physical, element, source.clone(), share))
@@ -1267,8 +1269,8 @@ mod tests {
             detail: vec![
                 part(Source::Skill { skill_id, level: 5 }, 20, 22),
                 part(synergy("Echoing Strike", 2), 9, 10),
-                part(synergy("Mirrored Blades", 1), 4, 5),
-                part(Source::Rounding, 1, 0),
+                // 4.8 and 5.28
+                part(synergy("Mirrored Blades", 1), 5, 5),
             ],
         };
         let spell = Some(SelectedSkill::Spell(vec![magic]));
