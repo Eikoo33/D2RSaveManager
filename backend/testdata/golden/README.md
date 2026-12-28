@@ -49,7 +49,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 254 names per language).
+Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 255 names per language).
 
 The inventory export is there for its JSON form and its two parameter errors only. The zip of CSV files and the `.xlsx` are binary, and the replay does not record binary answers. The tests of `d2r-http` and `d2r-server/tests/inventory_export.rs` check these two formats.
 
@@ -87,6 +87,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
   | `/api/spare` | one request: spare copies behind a worn and a stored copy, the items of an archived copy of a character ignored, and copies better than a worn one |
   | `/api/items`, text searched | free text, AND, OR, exclusion, expression, unclosed quote, accents and case, owner, lone dash, no result |
   | `/api/items`, filters and order | category, code, quality, scope, owner, ethereal, sockets, three sorts, pagination, a page beyond the end, combination, key of a group, several qualities and several categories at once |
+  | `/api/items/ids` | one text (`q=shako`), which finds several copies of a unique |
   | `/api/items` with `buffered=true` | the items of the move buffer, after the buffer is filled (`items-buffered`) and after it is emptied (`items-buffered-empty`) |
 
 - `scans-hide-unchanged` (`/api/scans` with `hideUnchanged=true`) hides no scan. The only scan of the replay changed something, so it stays. The tests of `d2r-app` and of the router check that a scan is hidden;

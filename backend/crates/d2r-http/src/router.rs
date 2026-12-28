@@ -19,7 +19,7 @@ use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::page_size::PageSize;
-use d2r_app::scan::item_search::search_items;
+use d2r_app::scan::item_search::{found_ids, search_items};
 use d2r_app::scan::items_dto::ItemPage;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
@@ -124,6 +124,7 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/set", set),
         read("/api/spare", spare),
         read("/api/items", items),
+        read("/api/items/ids", item_ids),
         route(
             Method::GET,
             "/api/items/export",
@@ -833,6 +834,22 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         size,
     };
     Ok(search_items(&current_snapshot(state), &query))
+}
+
+/// Parameters of `GET /api/items/ids`.
+#[derive(Deserialize)]
+struct ItemIdsParams {
+    /// Searched text, as in `GET /api/items`.
+    q: Option<String>,
+}
+
+/// `GET /api/items/ids?q=`: the identifiers of the items that `GET /api/items?q=` finds, every
+/// copy, in the order of the scan.
+fn item_ids(
+    state: &ApiState,
+    Query(ItemIdsParams { q }): Query<ItemIdsParams>,
+) -> Result<Vec<String>, Failure> {
+    Ok(found_ids(&current_snapshot(state).items, q))
 }
 
 /// The snapshot of the saves for the current settings.

@@ -171,6 +171,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/runeword?name=&category=` | `RunewordInfo`: the copies of a runeword made in a base of one category, see [Copies of a runeword](#copies-of-a-runeword) |
 | GET | `/spare` | `SpareItems`: the copies that can be given away, and the stored copies better than a worn one, see [Spare copies](#spare-copies) |
 | GET | `/items?…` | `ItemPage`: the item search, see [Item search](#item-search) |
+| GET | `/items/ids?q=` | `string[]`: the identifiers of the items that a text finds, see [Identifiers found by a text](#identifiers-found-by-a-text) |
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |
 | POST | `/items/move/preview-series` | `{ destination, items: [{ itemId, cell?, slot? }] }` → `{ items: [{ itemId, preview, error }] }`: previews a series of moves to one place, each item after the previous ones, without writing anything (see below) |
 | POST | `/items/move` | `{ itemId, contentHash, destination }` → `MovePreview`: moves one item, then the next scan sees it at its new place (see below) |
@@ -208,7 +209,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11), [`EF-MULE-01`](../functional/functional-specification.md#ef-mule-01) to [`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04), [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01) to [`EF-COF-03`](../functional/functional-specification.md#ef-cof-03) |
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/spare`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08), [`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08), [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
+| Items | `GET /api/items`, `GET /api/items/ids`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/spare`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08), [`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08), [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
 | Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`, `GET /api/reference`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
@@ -1049,6 +1050,19 @@ Without a category, `codes` is empty. The other filters apply to every facet.
 - While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the key of a hidden item finds nothing ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
 - The key of a runeword holds its name in the item language. A key kept from another item language may find nothing.
 - The client percent-encodes the key in the address, like any parameter. It sends the `#` of `item:/Lydia#3be56f6e` as `%23`.
+
+#### Identifiers found by a text
+
+`GET /items/ids?q=` answers an array of strings. Each string is the `ItemRecord.id` of an item that `GET /items?q=` finds for the same text. The interface uses it to filter a list it already shows.
+
+- `q` follows the syntax of the [item search](#item-search). The texts searched are the same.
+- The answer holds every copy, not one identifier per row.
+- The identifiers are in the order of the scan.
+- There is no page. `q` is the only parameter: any other one is ignored.
+- An absent, empty or blank `q` gives the identifiers of all the items.
+- A text that finds nothing gives `[]`.
+- While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the hidden items are not in the answer ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
+- The route only reads. It answers while the game runs.
 
 ### Copies of a runeword
 
