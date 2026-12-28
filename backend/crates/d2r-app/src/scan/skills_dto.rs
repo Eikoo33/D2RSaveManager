@@ -267,6 +267,7 @@ impl SkillNames<'_> {
                     level: _,
                     origin: _,
                     passive_aura_points: _,
+                    points: _,
                 } = self.sources.name(bonus.source.clone());
                 SkillBonus {
                     kind,

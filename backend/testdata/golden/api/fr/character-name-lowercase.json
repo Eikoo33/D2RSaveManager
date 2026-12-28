@@ -2230,6 +2230,244 @@
         "withSkills": [
           null,
           null
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 80,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 80
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 80,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 80
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 80,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 80
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 80,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 80
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": null,

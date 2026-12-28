@@ -4549,8 +4549,6 @@ flowchart TD
 
 The aura that the right button holds is the active aura of the character itself. It acts with this weapon set only. It changes every value with the skills of this weapon set: the statistics, the values of each weapon, those of a selected skill, and those of the mercenary.
 
-The character sheet does not use the buttons yet. It offers [one aura for both weapon sets](#auras-counted-by-default).
-
 The other auras do not depend on the buttons. The user [switches them on and off](#auras-counted-by-default).
 
 An aura without an invested point can go on the button too, when an item gives it. It then [counts like any other](#where-the-auras-come-from), at the level that the items give. Example: a scepter gives Concentration to a Paladin who has no point in it. What the game does is to check.
@@ -4764,7 +4762,7 @@ flowchart TD
     B -->|no| U["The skill cannot be used"]
     B -->|yes| C{"Ethereal shield, or weapon<br/>with a flat damage?"}
     C -->|yes| X["No value"]
-    C -->|no| S["Damage of the shield + Holy Shield + flat damage,<br/>then the percents. No attack rating"]
+    C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if the user says that it is active,<br/>then the percents. No attack rating"]
     A -->|kick| R["Attack rating"]
     R --> D{"Boots that count,<br/>not ethereal?"}
     D -->|no| Y["Attack rating alone"]
@@ -4786,7 +4784,7 @@ flowchart TD
 
 1. Take the damage of the shield or of the boots.
 2. Add the flat damage of the items, but not the one of the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
-3. For Smite, add the damage of Holy Shield, at its level with the items.
+3. For Smite, add the damage of Holy Shield when the user says that it is active. Take its level with the items.
 4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
 5. Apply the sum of the percents once. Drop the remainder.
 6. For Dragon Tail, add the fire: its percent of the damage of the kick. The percent of fire skill damage of the items raises it. Drop the remainder once.
@@ -4798,7 +4796,15 @@ flowchart TD
 | Dragon Flight | parameters 1 and 2 | 100 %, then 35 % |
 | Dragon Tail | `calc1`. It only gives the fire. It does not raise the kick | 50 %, then 20 % |
 
-**Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. The application counts it as soon as the character has the skill, as if Holy Shield were active. In the game, it counts only while Holy Shield lasts. It has its own line in the detail.
+**Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. It has its own line in the detail.
+
+In the game, this damage counts only while Holy Shield lasts. The save does not tell whether it is active. So the user tells it:
+
+- Without a choice, it does not count.
+- The choice makes sense when the selected skill is Smite and the character can use Holy Shield.
+- Otherwise the choice changes nothing.
+
+Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
 **Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill).
 
@@ -4822,7 +4828,7 @@ All the rules of this section are to check in the game:
 | the enhanced damage of the shield or of the boots raises their base damage alone | deduced from the enhanced damage of a weapon |
 | the dexterity gives nothing | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite and for the kicks |
 | a kick has no damage besides the one of the boots | deduced from `armor.txt`. The guide says that strength and dexterity give a base damage. No table gives it |
-| Holy Shield always counts | choice of the application |
+| Holy Shield counts only when the user says that it is active | choice of the application |
 | a kick has one value, whatever the weapons | `weapsel` of `skills.txt`, 4 for these skills, and `descatt` 5 |
 | the percent of Dragon Tail applies to the whole kick, after the other percents, and gives fire | deduced from its description, "Fire Damage: +x%", and from its `EType`, `fire`. The guide says that `calc1` raises the damage dealt, where it says physical damage for the two other kicks. The percent may instead apply to the damage of the boots alone: the fire is then lower |
 | the percent of fire skill damage raises the fire of Dragon Tail | deduced from the [own damage of the other skills](#own-damage-of-a-skill-that-uses-the-weapon) |
@@ -4900,6 +4906,7 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
 | Anjali, I | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
 | Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
@@ -4916,7 +4923,7 @@ No reference character has Dragon Flight. A test gives the three kicks to Qarom,
 | Dragon Flight 10 | 285 %, 415 % | 4177 | 274–578 |
 | Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 372–782, of which 259–545 of fire |
 
-Calculation of Smite of Qarom, weapon set II:
+Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 
 1. His Ancient Shield has 10–82. His items add 0–2.
 2. Holy Shield 11 adds 26–29. The sum is 36–113.
@@ -5504,17 +5511,17 @@ A choice of auras tells which auras are switched on. The application starts from
 
 | Origin | Counted by default | Why |
 |---|---|---|
-| the character | no | it has one aura active at a time. The user tells which one |
+| the character | the one of its right button | it has one aura active at a time, [the one that this button holds](#aura-of-the-buttons) |
 | the items of the character | yes | an item gives its aura as long as it is worn |
 | the mercenary | yes | the mercenary keeps its aura active. A dead mercenary counts too: this is a choice of the application |
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
 - The auras of the items and of the mercenary have the same choice for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
-- The character sheet offers one aura of the character itself. It counts with both weapon sets.
+- The aura of the character itself follows the button. It can be another one with each weapon set. To change it, the user asks for another skill on the button.
 - This default choice is a choice of the application.
 - The default choice gives the values outside town. [In town](#auras-in-town), the game counts fewer auras.
-- Another choice replaces the default one. Only the auras of this choice then count.
+- Another choice of the user replaces the default one for the auras of the three other origins. Only those of this choice then count. The aura of the button counts all the same.
 
 #### Auras in town
 

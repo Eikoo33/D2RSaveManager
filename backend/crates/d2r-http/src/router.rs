@@ -44,6 +44,7 @@ use crate::views::{
 };
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody, zip_body};
+use character::CharacterParams;
 use request_log::log_request;
 use settings_update::{rescan, update_settings};
 
@@ -653,30 +654,18 @@ fn characters(
     Ok(Characters { snapshot, folder })
 }
 
-/// Parameters of `GET /api/character`.
-#[derive(Deserialize)]
-struct CharacterParams {
-    /// Folder of the character, none or empty for the root.
-    folder: Option<String>,
-    /// Name of the character.
-    name: String,
-    /// Keys of the auras that count, separated by commas; without it, those of the default choice.
-    auras: Option<String>,
-}
-
-/// `GET /api/character?folder=&name=&auras=`.
+/// `GET /api/character?folder=&name=…`: its sheet, with the auras and the skills that the other
+/// parameters choose.
 fn character(
     state: &ApiState,
-    Query(CharacterParams {
-        folder,
-        name,
-        auras,
-    }): Query<CharacterParams>,
+    Query(params): Query<CharacterParams>,
 ) -> Result<CharacterDetailBody, Failure> {
-    let folder = folder.unwrap_or_default();
     let settings = state.app.settings();
+    let sheet = params
+        .sheet()
+        .map_err(|error| app_error(&error, &settings))?;
     let snapshot = snapshot(state, &settings);
-    let detail = read_queries::character(&snapshot, &folder, &name, auras.as_deref())
+    let detail = read_queries::character(&snapshot, &sheet.folder, &sheet.name, &sheet.choice)
         .map_err(|error| app_error(&error, &settings))?;
     let language = snapshot.languages.ui;
     Ok(CharacterDetailBody { detail, language })
@@ -921,6 +910,7 @@ mod archive;
 mod backup_writes;
 mod body;
 mod buffer;
+mod character;
 mod collection;
 mod data;
 mod export;

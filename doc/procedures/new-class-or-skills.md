@@ -185,6 +185,7 @@ What the files of `d2r-core` do:
 | `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
 | `src/statistics/shapes.rs` | the shapes of a Druid, by the state that a skill asks for (`wolf`, `bear`). A new shape needs a new value of `Shape`: the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows it |
 | `src/statistics/selected_skill.rs` | the attack rating and the damage of a selected skill. It knows the numbers of `descdam` listed in its constants. A new number gives no value |
+| `src/statistics/button_choice.rs` | the skill that each button holds, and the aura of the character |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
@@ -389,6 +390,13 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 | `the_missile_that_a_skill_leaves_has_the_element_of_the_skill` of `lasting_damage.rs` | a skill of the calculation 27 changed | give the missile its own element in `Caster::missile_per_second` |
 | `the_description_of_a_skill_names_a_missile_with_or_without_the_percent_of_its_element` of `skill_screen.rs` | the missile of a skill or its formula changed | check the formula in `skilldesc.txt`, then change the values of the test |
 | the other tests, and those of `tests/selected_skill_reference_saves.rs` and `tests/spell_damage_reference_saves.rs` | the damage, a synergy or a mastery changed | check the new values by hand from the table |
+
+A new choice of the user for a skill, such as Holy Shield for Smite, goes through these places:
+
+1. a field of `SkillOptions` (`statistics/selected_skill.rs`), and the calculation that reads it;
+2. a parameter of `CharacterParams` (`d2r-http` `router/character.rs`);
+3. a field of `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`), which tells whether the choice makes sense;
+4. both `openapi.yaml`, then [api.md](../technical/api.md#skills-of-the-buttons).
 
 Then update [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).
 

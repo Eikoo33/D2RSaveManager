@@ -9,7 +9,7 @@ use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::damage::{Damage, DamageKind};
-use d2r_core::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+use d2r_core::statistics::selected_skill::{SelectedSkill, SkillOptions, character_selected_skill};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, Mode};
 use d2r_test_tag::tag;
@@ -41,7 +41,14 @@ fn selected(
         own: [aura.map(id); 2],
         ..AuraChoice::default()
     };
-    character_selected_skill(KIND, character, weapon_set, &choice, id(skill))
+    character_selected_skill(
+        KIND,
+        character,
+        weapon_set,
+        &choice,
+        id(skill),
+        SkillOptions::default(),
+    )
 }
 
 /// The kind, the minimum and the maximum of each damage.

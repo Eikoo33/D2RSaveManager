@@ -539,7 +539,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    | introduction | "the 14 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
    | section "Server conditions" | "the 22 reference saves" | all the reference saves |
 
-   The README also says "235 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes when you add a request. Each character of Reign of the Warlock softcore has its own request, `character-<name>`. To add one for a new character:
+   The README also says "236 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes when you add a request. Each character of Reign of the Warlock softcore has its own request, `character-<name>`. To add one for a new character:
 
    1. Add its name to `API_REQUESTS`, and to `requests()` of `backend/crates/d2r-app/tests/golden_api.rs`.
    2. Write `character-<name>.json` in `api/en/` and `api/fr/`, with its `request` only. The update mode writes the `response`.
