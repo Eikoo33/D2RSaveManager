@@ -431,6 +431,7 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
+      spare/           Spare copies sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
