@@ -2,6 +2,7 @@
 
 use std::num::NonZeroU32;
 
+use d2r_app::settings::{MAX_OVERLAY_OPACITY, MIN_OVERLAY_OPACITY};
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -43,6 +44,8 @@ pub enum PageMessage {
     OpenSearch,
     /// The height of the content of the window, in logical pixels.
     ContentHeight(NonZeroU32),
+    /// The player moves the slider of the opacity: the opacity to show at once, in percent.
+    Opacity(i32),
     /// Asks which shortcut the overlay listens to, and which one it was refused.
     AskShortcut,
     /// Asks whether the panel is open.
@@ -75,9 +78,10 @@ impl PageMessage {
             height,
             x,
             y,
+            percent,
         } = serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
-        match (kind, item_id, copy, with, height, x, y) {
-            (Kind::OpenCard, Some(key), copy, with, None, None, None)
+        match (kind, item_id, copy, with, height, x, y, percent) {
+            (Kind::OpenCard, Some(key), copy, with, None, None, None, None)
                 if !key.is_empty()
                     && copy.as_deref() != Some("")
                     && with.as_deref() != Some("")
@@ -85,16 +89,23 @@ impl PageMessage {
             {
                 Ok(PageMessage::OpenCard(CardItem { key, copy, with }))
             }
-            (Kind::OpenCopies, Some(key), None, None, None, None, None) if !key.is_empty() => {
+            (Kind::OpenCopies, Some(key), None, None, None, None, None, None)
+                if !key.is_empty() =>
+            {
                 Ok(PageMessage::OpenCopies(key))
             }
-            (Kind::ContentHeight, None, None, None, Some(height), None, None) => {
+            (Kind::ContentHeight, None, None, None, Some(height), None, None, None) => {
                 Ok(PageMessage::ContentHeight(height))
             }
-            (Kind::MoveCard, None, None, None, None, Some(x), Some(y)) => {
+            (Kind::MoveCard, None, None, None, None, Some(x), Some(y), None) => {
                 Ok(PageMessage::MoveCard(x, y))
             }
-            (kind, None, None, None, None, None, None) => match kind {
+            (Kind::Opacity, None, None, None, None, None, None, Some(percent))
+                if (MIN_OVERLAY_OPACITY..=MAX_OVERLAY_OPACITY).contains(&percent) =>
+            {
+                Ok(PageMessage::Opacity(percent))
+            }
+            (kind, None, None, None, None, None, None, None) => match kind {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
                 Kind::Escape => Ok(PageMessage::Escape),
@@ -113,9 +124,11 @@ impl PageMessage {
                 Kind::AskPanel => Ok(PageMessage::AskPanel),
                 Kind::SettingsSaved => Ok(PageMessage::SettingsSaved),
                 Kind::Quit => Ok(PageMessage::Quit),
-                Kind::OpenCard | Kind::OpenCopies | Kind::ContentHeight | Kind::MoveCard => {
-                    Err(RefusedMessage::Field)
-                }
+                Kind::OpenCard
+                | Kind::OpenCopies
+                | Kind::ContentHeight
+                | Kind::MoveCard
+                | Kind::Opacity => Err(RefusedMessage::Field),
             },
             _ => Err(RefusedMessage::Field),
         }
@@ -128,7 +141,8 @@ pub enum RefusedMessage {
     /// The text is not JSON, or not a message of the list.
     #[error("not a message of the page: {0}")]
     Unknown(#[source] serde_json::Error),
-    /// The message lacks a field of its own, or has one that belongs to another message.
+    /// The message lacks a field of its own, or has one that belongs to another message. Or
+    /// its opacity is outside the limits of the setting.
     #[error("field missing, empty or unexpected")]
     Field,
 }
@@ -151,6 +165,8 @@ struct WrittenMessage {
     /// How far the card is dragged to the right, then down.
     x: Option<i32>,
     y: Option<i32>,
+    /// The opacity of the surfaces, in percent.
+    percent: Option<i32>,
 }
 
 /// The kinds of message, the closed list.
@@ -175,6 +191,7 @@ enum Kind {
     OpenSettings,
     OpenSearch,
     ContentHeight,
+    Opacity,
     AskShortcut,
     AskPanel,
     SettingsSaved,
@@ -267,6 +284,14 @@ mod tests {
                 r#"{"type":"contentHeight","height":4294967295}"#,
                 PageMessage::ContentHeight(NonZeroU32::MAX),
             ),
+            (
+                r#"{"type":"opacity","percent":10}"#,
+                PageMessage::Opacity(10),
+            ),
+            (
+                r#"{"type":"opacity","percent":100}"#,
+                PageMessage::Opacity(100),
+            ),
             (r#"{"type":"askShortcut"}"#, PageMessage::AskShortcut),
             (r#"{"type":"askPanel"}"#, PageMessage::AskPanel),
             (r#"{"type":"settingsSaved"}"#, PageMessage::SettingsSaved),
@@ -353,6 +378,9 @@ mod tests {
             r#"{"type":"contentHeight","height":300.5}"#,
             r#"{"type":"contentHeight","height":"300"}"#,
             r#"{"type":"contentHeight","height":4294967296}"#,
+            r#"{"type":"opacity","percent":50.5}"#,
+            r#"{"type":"opacity","percent":"50"}"#,
+            r#"{"type":"opacity","percent":2147483648}"#,
             r#"{"type":"moveCard","x":1.5,"y":0}"#,
             r#"{"type":"moveCard","x":"1","y":0}"#,
             r#"{"type":"moveCard","x":0,"y":2147483648}"#,
@@ -422,12 +450,32 @@ mod tests {
             r#"{"type":"unpinCard","height":300}"#,
             r#"{"type":"toggle","x":1}"#,
             r#"{"type":"fold","y":1}"#,
+            r#"{"type":"opacity"}"#,
+            r#"{"type":"opacity","percent":null}"#,
+            r#"{"type":"opacity","percent":50,"height":300}"#,
+            r#"{"type":"opacity","percent":50,"x":1}"#,
+            r#"{"type":"opacity","percent":50,"itemId":"/Eikar#0"}"#,
+            r#"{"type":"fold","percent":50}"#,
+            r#"{"type":"openCard","itemId":"/Eikar#0","percent":50}"#,
+            r#"{"type":"openCopies","itemId":"/Eikar#0","percent":50}"#,
+            r#"{"type":"contentHeight","height":300,"percent":50}"#,
+            r#"{"type":"moveCard","x":1,"y":1,"percent":50}"#,
         ] {
             assert_eq!(
                 parsed(text),
                 Err("field missing, empty or unexpected".to_owned()),
                 "{text}"
             );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_opacity_outside_the_limits_of_the_setting_is_refused() {
+        for percent in [i32::MIN, -50, 0, 9, 101, i32::MAX] {
+            let text = format!(r#"{{"type":"opacity","percent":{percent}}}"#);
+            let refusal = "field missing, empty or unexpected".to_owned();
+            assert_eq!(parsed(&text), Err(refusal), "{percent}");
         }
     }
 }

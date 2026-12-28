@@ -176,6 +176,9 @@ pub enum Command {
     TellCopyKey(CopyKey),
     /// Tells the page of this window, the band or a card, whether the panel is open.
     TellPanel(Window, bool),
+    /// Tells the page of this window, the band, a card or the list of the copies, the opacity to show
+    /// at once, in percent.
+    TellOpacity(Window, i32),
     /// Asks the backend for the settings at once, without waiting for the next reading.
     ReadSettings,
     /// Closes every window and ends the process.
@@ -464,6 +467,9 @@ impl Overlay {
             (_, Event::Page(Window::Panel, PageMessage::SettingsSaved)) => {
                 vec![Command::ReadSettings]
             }
+            (_, Event::Page(Window::Panel, PageMessage::Opacity(percent))) => {
+                self.tell_opacity(percent)
+            }
             // sent for another window, or sent before the fold and received after it
             (_, Event::Page(..)) => vec![],
         }
@@ -496,9 +502,22 @@ impl Overlay {
 
     /// Tells the page of the band and that of each card whether the panel is open.
     fn tell_panel_to_all(&self) -> impl Iterator<Item = Command> {
+        self.band_and_cards().map(|window| self.tell_panel(window))
+    }
+
+    /// Tells the opacity `percent` to every page but that of the panel, which shows it already. The
+    /// overlay keeps nothing of it: the page of the panel saves the setting itself.
+    fn tell_opacity(&self, percent: i32) -> Vec<Command> {
+        let list = self.copies.iter().map(|_| Window::Copies);
+        let pages = self.band_and_cards().chain(list);
+        pages
+            .map(|window| Command::TellOpacity(window, percent))
+            .collect()
+    }
+
+    fn band_and_cards(&self) -> impl Iterator<Item = Window> {
         let cards = self.cards.iter().map(|card| Window::Card(card.id));
-        let pages = std::iter::once(Window::Band).chain(cards);
-        pages.map(|window| self.tell_panel(window))
+        std::iter::once(Window::Band).chain(cards)
     }
 
     /// Folds the open panel once the game has had the foreground for two looks in a row, after
@@ -1301,6 +1320,15 @@ mod tests {
                 &[Command::RaiseCard(CardId(0))],
             ),
             (PageMessage::OpenSearch, &[Panel], &[navigate(SEARCH)]),
+            (
+                PageMessage::Opacity(35),
+                &[Panel],
+                &[
+                    Command::TellOpacity(Band, 35),
+                    Command::TellOpacity(CARD, 35),
+                    Command::TellOpacity(Copies, 35),
+                ],
+            ),
         ] {
             for from in [Band, Panel, Copies, CARD] {
                 let expected = if senders.contains(&from) {
@@ -3375,6 +3403,7 @@ mod tests {
             SETTINGS_SAVED,
             ASK_PANEL,
             from_card(0, PageMessage::AskPanel),
+            page(Window::Panel, PageMessage::Opacity(35)),
             QUIT,
             CLOSE_CARDS,
             SHORTCUT,
@@ -3487,6 +3516,7 @@ mod tests {
             | Command::TellCopiesClosed(_)
             | Command::TellCopyKey(_)
             | Command::TellPanel(..)
+            | Command::TellOpacity(..)
             | Command::ReadSettings
             | Command::Stop(_) => None,
         }
@@ -3628,6 +3658,7 @@ mod tests {
                 | Command::TellCardClosed(_)
                 | Command::TellPairClosed(_)
                 | Command::TellCopiesClosed(_)
+                | Command::TellOpacity(..)
                 | Command::ReadSettings => {}
                 Command::TellCopyKey(_) => assert!(self.copies.is_some()),
                 Command::TellPanel(window, open) => self.told_open.push((*window, *open)),
@@ -3837,6 +3868,35 @@ mod tests {
                 let events = [before, &[ask]].concat();
                 let told = told.map(|window| Command::TellPanel(window, open));
                 assert_eq!(last_commands(&events), Vec::from_iter(told), "{from:?}");
+            }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_opacity_of_the_slider_goes_to_every_page_shown_but_the_panel_even_folded() {
+        let folded = [&two_cards()[..], &[FOLD]].concat();
+        let pair = [SHORTCUT, open_pair(WITH)];
+        let second = Window::Card(CardId(1));
+        for (before, pages) in [
+            (&[][..], &[Window::Band][..]),
+            (&two_cards(), &[Window::Band, CARD, second]),
+            // the card that is not pinned closed with the fold
+            (&folded, &[Window::Band, CARD]),
+            (&pair, &[Window::Band, CARD]),
+            (
+                &[SHORTCUT, open_copies("/Eikar#1")],
+                &[Window::Band, Window::Copies],
+            ),
+        ] {
+            for percent in [10, 100] {
+                let slider = page(Window::Panel, PageMessage::Opacity(percent));
+                let told = pages
+                    .iter()
+                    .map(|page| Command::TellOpacity(*page, percent));
+                // the same opacity again goes again: the overlay keeps nothing
+                let events = [before, &[slider.clone(), slider]].concat();
+                assert_eq!(last_commands(&events), Vec::from_iter(told), "{before:?}");
             }
         }
     }

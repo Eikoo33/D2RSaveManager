@@ -222,6 +222,10 @@ impl Shell {
                     let told = windows.tell(window, &page_order::panel(open));
                     done("tell the state of the panel to a page", told);
                 }
+                Command::TellOpacity(window, percent) => {
+                    let told = windows.tell(window, &page_order::opacity(percent));
+                    done("tell the opacity to a page", told);
+                }
                 Command::ReadSettings => windows.read_settings(),
                 Command::Stop(cause) => {
                     if quit {
@@ -1140,6 +1144,34 @@ mod tests {
             };
             let (asked, logs) = after(windows, &events);
             assert_eq!(asked[3..], [told, told]);
+            assert_eq!(logs, vec![(Level::ERROR, failure.to_owned()); failures]);
+        }
+    }
+
+    /// The slider sends many of them: only a failure is logged.
+    #[tag(unit)]
+    #[test]
+    fn the_opacity_of_the_slider_is_told_to_each_page_and_only_a_failure_is_logged() {
+        let slider = Event::Page(Window::Panel, PageMessage::Opacity(35));
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            open_copies("7"),
+            slider,
+        ];
+        let told = [
+            r#"tell Band: {"percent":35,"type":"opacity"}"#,
+            r#"tell Card(CardId(0)): {"percent":35,"type":"opacity"}"#,
+            r#"tell Copies: {"percent":35,"type":"opacity"}"#,
+        ];
+        let failure = "Cannot tell the opacity to a page of the overlay: broken";
+        for (refused, failures) in [("", 0), (told[1], 1)] {
+            let windows = FakeWindows {
+                refused,
+                ..FakeWindows::default()
+            };
+            let (asked, logs) = after(windows, &events);
+            assert_eq!(asked[asked.len() - 3..], told);
             assert_eq!(logs, vec![(Level::ERROR, failure.to_owned()); failures]);
         }
     }
