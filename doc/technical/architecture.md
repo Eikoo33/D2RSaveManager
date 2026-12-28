@@ -2481,10 +2481,10 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape). It also decides whether a key of the panel goes to the list |
 | `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
-| `page_order` | functions `card_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
+| `page_order` | functions `card_closed`, `pair_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), for a row or for a pair, the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pair then adds `/with/` and the encoded `with` of `openCard`. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, the copy if there is one, and the other copy of a pair |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2496,11 +2496,12 @@ The logic, without any window:
 | `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
-Five functions of `Places` give the place of the panel and of the windows beside it:
+These functions of `Places` give the place of the panel and of the windows beside it. The caller gives the width of the window: `card.width` for a card, `pair_width` for a [pair](../design/overlay-study.md#place-of-a-pair).
 
 - `with_room`: the same places, with the panel moved when the list of the copies needs room. It gives the place of this list too;
 - `Places::copies`: the list of the copies, when even a move of the panel gives no room. `with_room` calls it;
-- `next_card`: a new card, or an open card that `Overlay::place_again` places again;
+- `with_pairs`: the same places without a list, with the panel moved when a pair needs room;
+- `next_place`: a new card or a new pair, or an open one that `Overlay::place_again` places again. It calls `next_card` for a window as wide as a card;
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
 
@@ -2511,24 +2512,28 @@ Five functions of `Places` give the place of the panel and of the windows beside
 3. `list_with_room` says whether the side has room there for the list and every card.
 4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
 
-`with_room`, `copies` and `next_card` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
+`with_pairs` works in the same way, on both sides of the panel. It changes nothing without a pair two cards wide. It first looks for room for every window. It then looks for room for the pairs only, then for one pair.
+
+`with_room`, `copies`, `with_pairs` and `next_place` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
 
 `Overlay` keeps two `Places`:
 
 | Field | What it holds |
 |---|---|
 | `home` | the places given by the setting and the screen. `Overlay::fit` sets it |
-| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies is open |
+| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies or a pair is open |
 
-`Overlay::arrange` puts the windows where they go. Without an open list, it only calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
+`Overlay::arrange` puts the windows where they go. Without an open list, it moves the panel to the place that `with_pairs` gives. It then calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
 
 1. `make_room` calls `with_room` on `home`. It gives the place of the list. When the panel moves, it also gives the command `MovePanel`.
 2. `arrange` gives the command `MoveCopies` when the list moves.
 3. `place_beside` calls `place_again` for the cards.
 
-The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`.
+The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`, or to the place that `with_pairs` gives. `leave_room_of_closed` does the same when a card closes. A pinned pair that the panel still covers goes beside it, by `place_again`.
 
-`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in five cases:
+A pair is a card whose `CardItem` has a `with`. Its window takes its height by the command `ResizePair` instead of `ResizeCard`. `Session` then gives it the width of a pair.
+
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
 
 | Case | Cards that move |
 |---|---|
@@ -2537,6 +2542,8 @@ The opening of the list goes through `make_room` and `place_beside` too. Its com
 | the setting moves the overlay while the list of the copies is open | the same cards as at the opening of the list |
 | the setting moves the overlay without an open list | the cards that are not pinned |
 | the list of the copies closes, and the panel stays open | the cards that are not pinned |
+| a card closes without an open list, and the panel moves because a pair no longer needs its room | the cards that are not pinned |
+| the panel cannot avoid a pinned pair | this pair |
 
 `event` makes an `Event` from each of these:
 
@@ -2576,8 +2583,10 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It gives these windows their size on the new screen. It then returns their new places.
 3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
 4. `Shell` resizes the panel.
-5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
-6. `Shell` moves each card, then resizes it. It then shows the band or the panel.
+5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player. It then chooses the place of the panel, away from a pinned pair.
+6. `Shell` moves each card, then resizes it.
+7. `Overlay::panel_away` gives the place of the panel when a pinned pair keeps it away. `Shell` then moves the panel.
+8. `Shell` shows the band or the panel.
 
 All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps the places on this screen. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
@@ -2929,9 +2938,19 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 |---|---|---|
 | `type` | text | always `cardClosed` |
 | `itemId` | text | the key of the row or of the reference card, as `openCard` gave it |
+| `copy` | text | only for a pair: the `copy` that `openCard` gave |
+| `with` | text | only for a pair: the `with` that `openCard` gave |
+
+The order of a closed pair holds these four fields:
+
+```js
+window.overlayShell?.receive({"copy":"/Eikar#0","itemId":"unique:7","type":"cardClosed","with":"spare:/Toto#3"})
+```
 
 - The order goes to the page of the panel only.
-- It goes when the last card of a row closes. The card of each of its copies counts.
+- It goes each time a [pair](../design/overlay-study.md#place-of-a-pair) closes, or leaves its window to another card. The other cards of its row do not matter.
+- A pair does not count among the cards of its row. An order without `with` therefore says nothing about the pairs.
+- For a row, it goes when the last card of this row closes. The card of each of its copies counts.
 - It also goes when a [reference card](frontend.md#reference-card-of-the-overlay) closes. This card has no row. `itemId` is then its own key, such as `reference:unique:7`. The panel unselects the line that opened it.
 - A card closes in these cases:
   - the user closes it with the ✕;

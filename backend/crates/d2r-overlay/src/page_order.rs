@@ -2,11 +2,19 @@
 //! by [`crate::shortcut`].
 
 use crate::page_message::CopyKey;
+use crate::view::CardItem;
 
 /// The row `key` has no card any more, neither its own nor that of one of its copies. `key` is the
 /// one that the page gave to open them.
 pub(crate) fn card_closed(key: &str) -> String {
     serde_json::json!({ "itemId": key, "type": "cardClosed" }).to_string()
+}
+
+/// `pair` has no card any more. Its three parts are those that the page gave to open it.
+pub(crate) fn pair_closed(pair: &CardItem) -> String {
+    let CardItem { key, copy, with } = pair;
+    serde_json::json!({ "copy": copy, "itemId": key, "type": "cardClosed", "with": with })
+        .to_string()
 }
 
 /// The list of the copies of the row `key` has closed, or shows another row.
@@ -34,8 +42,9 @@ pub(crate) fn panel(open: bool) -> String {
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::{card_closed, copies_closed, copy_key, panel};
+    use super::{card_closed, copies_closed, copy_key, pair_closed, panel};
     use crate::page_message::{CopyKey, PageMessage};
+    use crate::view::CardItem;
 
     #[tag(unit)]
     #[test]
@@ -49,6 +58,20 @@ mod tests {
         ] {
             assert_eq!(card_closed(key), order);
         }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_closed_pair_is_told_by_what_opened_it() {
+        let pair = CardItem {
+            key: "unique:7".to_owned(),
+            copy: Some("/Eikar#0".to_owned()),
+            with: Some("spare:/Toto#3".to_owned()),
+        };
+        assert_eq!(
+            pair_closed(&pair),
+            r#"{"copy":"/Eikar#0","itemId":"unique:7","type":"cardClosed","with":"spare:/Toto#3"}"#
+        );
     }
 
     #[tag(unit)]

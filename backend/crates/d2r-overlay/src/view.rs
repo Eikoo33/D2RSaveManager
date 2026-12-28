@@ -8,6 +8,9 @@ pub struct CardItem {
     pub key: String,
     /// The identifier of the copy shown (`/Eikar#0`), none for the whole row.
     pub copy: Option<String>,
+    /// The other copy that a pair shows beside `copy`, as the page names it
+    /// (`spare:/Toto#3`), none for a card that shows one item.
+    pub with: Option<String>,
 }
 
 /// What a window of the overlay shows.
@@ -19,9 +22,9 @@ pub enum View {
     Search,
     /// The settings of the overlay, in the panel.
     Settings,
-    /// The card of a row of the search, or of one of its copies.
+    /// The card of a row of the search, of one of its copies, or of a pair of copies.
     Card {
-        /// The row, with the copy if there is one.
+        /// The row, with the copy if there is one, and the other copy of a pair.
         item: CardItem,
         /// Whether the card stays when the panel folds, which its page shows.
         pinned: bool,
@@ -41,9 +44,13 @@ impl View {
             View::Copies(key) => format!("copies/{}", encoded(key)),
             View::Card { item, pinned } => {
                 let pinned = if *pinned { "/pinned" } else { "" };
-                let copy = item.copy.iter();
-                let copy: String = copy.map(|id| format!("/copy/{}", encoded(id))).collect();
-                format!("card/{}{copy}{pinned}", encoded(&item.key))
+                let part = |name: &str, id: &Option<String>| -> String {
+                    let part = |id: &String| format!("/{name}/{}", encoded(id));
+                    id.iter().map(part).collect()
+                };
+                let copy = part("copy", &item.copy);
+                let with = part("with", &item.with);
+                format!("card/{}{copy}{with}{pinned}", encoded(&item.key))
             }
         };
         let interface = interface_url.trim_end_matches('/');
@@ -81,6 +88,7 @@ mod tests {
         let item = CardItem {
             key: key.to_owned(),
             copy: copy.map(str::to_owned),
+            with: None,
         };
         View::Card { item, pinned }
     }
@@ -124,6 +132,31 @@ mod tests {
             assert_eq!(
                 card_of("unique:7", Some(copy), pinned).address(INTERFACE),
                 format!("http://127.0.0.1:8080/overlay.html#/card/unique%3A7/{end}")
+            );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_adds_its_other_copy_after_the_first_one() {
+        for (with, pinned, end) in [
+            ("spare:/Toto#3", false, "spare%3A%2FToto%233"),
+            ("spare:/Toto#3", true, "spare%3A%2FToto%233/pinned"),
+            (
+                "better:Archive/Été#51",
+                false,
+                "better%3AArchive%2F%C3%89t%C3%A9%2351",
+            ),
+        ] {
+            let item = CardItem {
+                key: "unique:7".to_owned(),
+                copy: Some("/Eikar#0".to_owned()),
+                with: Some(with.to_owned()),
+            };
+            let row = "http://127.0.0.1:8080/overlay.html#/card/unique%3A7";
+            assert_eq!(
+                View::Card { item, pinned }.address(INTERFACE),
+                format!("{row}/copy/%2FEikar%230/with/{end}")
             );
         }
     }

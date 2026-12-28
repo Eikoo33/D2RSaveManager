@@ -155,6 +155,8 @@ pub enum Command {
     ResizePanel(f64),
     /// Gives the window of a card this height, in logical pixels.
     ResizeCard(CardId, f64),
+    /// Gives the window of a pair this height, in logical pixels, and the width of a pair.
+    ResizePair(CardId, f64),
     /// Listens to this shortcut in place of the former one, if the system gives it.
     TakeShortcut(OverlayShortcut),
     /// Puts the band, its button and the panel at this place of the top edge of the screen. The
@@ -166,6 +168,8 @@ pub enum Command {
     TellShortcut,
     /// Tells the page of the panel that the row of this key has no card any more.
     TellCardClosed(String),
+    /// Tells the page of the panel that this pair is closed.
+    TellPairClosed(CardItem),
     /// Tells the page of the panel that the list of the copies no longer shows the row of this key.
     TellCopiesClosed(String),
     /// Tells the page of the list of the copies which key the player pressed in the panel for it.
@@ -228,7 +232,7 @@ pub struct Overlay {
     next_card: u32,
     /// Where the setting and the screen put the windows.
     home: Places,
-    /// The same, with the panel where it is now: further to the left while the list of the copies
+    /// The same, with the panel where it is now: elsewhere while the list of the copies or a pair
     /// needs it.
     places: Places,
 }
@@ -274,6 +278,12 @@ impl Card {
         !self.pinned && !self.moved
     }
 
+    /// Whether it is a pinned pair, two cards wide, that the panel of `places` covers.
+    fn is_pair_under(&self, places: &Places) -> bool {
+        let stays = self.pinned && !self.moved;
+        stays && places.is_wide(self.place.width) && self.place.overlaps(places.panel)
+    }
+
     /// Takes the place `to`: moves the window unless its corner is there already.
     fn go_to(&mut self, to: Place) -> Vec<Command> {
         let from = std::mem::replace(&mut self.place, to);
@@ -282,6 +292,15 @@ impl Card {
         } else {
             vec![Command::MoveCard(self.id, to.left, to.top)]
         }
+    }
+}
+
+/// The width of the window that shows `item` on the screen of `places`.
+fn width_of(item: &CardItem, places: &Places) -> f64 {
+    if item.with.is_some() {
+        places.pair_width()
+    } else {
+        places.card.width
     }
 }
 
@@ -320,16 +339,25 @@ impl Overlay {
     pub(crate) fn bring_cards(&mut self) -> Vec<(CardId, Place)> {
         let places = self.places;
         let highest = places.card.height;
-        let brought = self.cards.iter_mut().map(|card| {
+        for card in &mut self.cards {
             let sized = Place {
-                width: places.card.width,
+                width: width_of(&card.item, &places),
                 height: card.content.map_or(highest, |height| height.min(highest)),
                 ..card.place
             };
             card.place = places.moved(sized, 0, 0);
-            (card.id, card.place)
-        });
-        brought.collect()
+        }
+        // the caller moves the cards, then the panel
+        self.make_way_for_pairs();
+        let cards = self.cards.iter().map(|card| (card.id, card.place));
+        cards.collect()
+    }
+
+    /// The corner of the panel once the cards are brought to another screen, when a pinned pair keeps
+    /// it away from the place that [`Overlay::fit`] has given it.
+    pub(crate) fn panel_away(&self) -> Option<(f64, f64)> {
+        let Place { left, top, .. } = self.places.panel;
+        (left != self.home.panel.left).then_some((left, top))
     }
 
     /// The commands to apply, in their order, after `event`.
@@ -389,7 +417,9 @@ impl Overlay {
                 list.map(|_| Command::ResizeCopies(height)).collect()
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::CloseCards)) => {
-                self.close_unpinned()
+                let mut commands = self.close_unpinned();
+                commands.extend(self.leave_room_of_closed());
+                commands
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenSettings)) => {
                 self.navigate(View::Settings)
@@ -492,7 +522,7 @@ impl Overlay {
         commands.extend(self.close_unpinned());
         commands.push(Command::HidePanel);
         // once it is hidden: the player does not see it move
-        commands.extend(self.move_panel(self.home));
+        commands.extend(self.make_way_for_pairs());
         commands.extend(self.tell_panel_to_all());
         commands
     }
@@ -517,14 +547,14 @@ impl Overlay {
         let mut others: Vec<Card> = self.cards.extract_if(.., others).collect();
         if let Some(card) = self.cards.iter().find(|card| card.item == item) {
             let mut commands = vec![Command::RaiseCard(card.id)];
-            commands.extend(self.arrange(0));
+            commands.extend(self.arrange(None));
             commands.extend(self.close(others));
             return commands;
         }
         let replaced = others.pop();
         let windows = others.iter().map(|card| Command::CloseCard(card.id));
         let mut commands: Vec<Command> = windows.collect();
-        let mut closed: Vec<String> = others.into_iter().map(|card| card.item.key).collect();
+        let mut closed: Vec<CardItem> = others.into_iter().map(|card| card.item).collect();
         while self.cards.len() >= self.card_limit {
             tracing::info!(
                 "Oldest card closed: at most {} cards are open",
@@ -532,20 +562,29 @@ impl Overlay {
             );
             let oldest = self.cards.remove(0);
             commands.push(Command::CloseCard(oldest.id));
-            closed.push(oldest.item.key);
+            closed.push(oldest.item);
         }
+        let width = width_of(&item, &self.places);
         if let Some(mut card) = replaced {
-            closed.push(std::mem::replace(&mut card.item, item).key);
+            closed.push(std::mem::replace(&mut card.item, item));
             card.grabbed = None;
             commands.push(Command::RaiseCard(card.id));
             commands.push(Command::NavigateCard(
                 card.id,
                 card.address(&self.interface_url),
             ));
+            let former = std::mem::replace(&mut card.place.width, width);
+            if card.moved {
+                // it stays there, unless a pair would leave the screen
+                let inside = self.places.moved(card.place, 0, 0);
+                commands.extend(card.go_to(inside));
+            }
+            let resized = (former != width).then(|| self.resize(card.id, card.place));
             self.cards.push(card);
-            commands.extend(self.arrange(0));
+            commands.extend(self.arrange(None));
+            commands.extend(resized);
         } else {
-            commands.extend(self.arrange(1));
+            commands.extend(self.arrange(Some(width)));
             let list = self.copies.as_ref().map(|copies| copies.place);
             let mut open = self.places_of_cards();
             open.extend(list);
@@ -553,7 +592,7 @@ impl Overlay {
                 id: CardId(self.next_card),
                 item,
                 pinned: false,
-                place: self.places.next_card(&open, list),
+                place: self.places.next_place(width, &open, list),
                 content: None,
                 grabbed: None,
                 moved: false,
@@ -582,7 +621,8 @@ impl Overlay {
         open.extend(list);
         let mut commands = vec![];
         for card in leaving {
-            let Place { left, top, .. } = self.places.next_card(&open, list);
+            let next = self.places.next_place(card.place.width, &open, list);
+            let Place { left, top, .. } = next;
             commands.extend(card.go_to(Place {
                 left,
                 top,
@@ -611,7 +651,7 @@ impl Overlay {
                 ]
             }
             None => {
-                let (moved, place) = self.make_room(0);
+                let (moved, place) = self.make_room(None);
                 self.copies = Some(Copies { key, place });
                 let mut commands = Vec::from_iter(moved);
                 commands.push(Command::ShowCopies { address, place });
@@ -621,19 +661,57 @@ impl Overlay {
         }
     }
 
-    /// Puts the panel where the list of the copies has room for itself and the cards, `coming`
-    /// cards more included ([`Places::with_room`]). Gives the command that moves the panel, if it
+    /// Puts the panel where the list of the copies has room for itself and the cards, the one of the
+    /// width `coming` included ([`Places::with_room`]). Gives the command that moves the panel, if it
     /// moves, and the place of the list.
-    fn make_room(&mut self, coming: usize) -> (Option<Command>, Place) {
+    fn make_room(&mut self, coming: Option<f64>) -> (Option<Command>, Place) {
+        let (moved, pinned, loose) = self.around_panel(coming);
+        let (places, list) = self.home.with_room(&moved, &pinned, &loose);
+        (self.move_panel(places), list)
+    }
+
+    /// The places without a list of the copies, with the panel where the pairs have room, the window
+    /// `coming` too ([`Places::with_pairs`]).
+    fn places_beside_pairs(&self, coming: Option<f64>) -> Places {
+        let (moved, pinned, loose) = self.around_panel(coming);
+        self.home.with_pairs(&moved, &pinned, &loose)
+    }
+
+    /// The places of the cards that the player has moved, those of the other pinned cards, then the
+    /// widths of the cards that go where there is room, `coming` being that of the next one.
+    fn around_panel(&self, coming: Option<f64>) -> (Vec<Place>, Vec<Place>, Vec<f64>) {
         let places_of = |wanted: fn(&Card) -> bool| -> Vec<Place> {
             let cards = self.cards.iter().filter(|card| wanted(card));
             cards.map(|card| card.place).collect()
         };
         let moved = places_of(|card| card.moved);
         let pinned = places_of(|card| card.pinned && !card.moved);
-        let loose = places_of(Card::is_loose).len() + coming;
-        let (places, list) = self.home.with_room(&moved, &pinned, loose);
-        (self.move_panel(places), list)
+        let loose = places_of(Card::is_loose);
+        let widths = loose.iter().map(|card| card.width).chain(coming);
+        (moved, pinned, widths.collect())
+    }
+
+    /// Brings the panel back once a card is closed, as near its place as the pairs still open let it
+    /// be. The card that is neither pinned nor moved by the player follows it. While the list of the
+    /// copies is open, the panel stays beside it.
+    pub(crate) fn leave_room_of_closed(&mut self) -> Vec<Command> {
+        if self.copies.is_some() {
+            return vec![];
+        }
+        let mut commands = self.make_way_for_pairs();
+        if !commands.is_empty() {
+            commands.extend(self.place_again(Card::is_loose));
+        }
+        commands
+    }
+
+    /// Puts the panel, without a list of the copies, where the pairs still open have their room
+    /// ([`Places::with_pairs`]). A pinned pair that it cannot avoid goes beside it.
+    fn make_way_for_pairs(&mut self) -> Vec<Command> {
+        let places = self.places_beside_pairs(None);
+        let mut commands = Vec::from_iter(self.move_panel(places));
+        commands.extend(self.place_again(|card| card.is_pair_under(&places)));
+        commands
     }
 
     /// Puts the panel at its place in `places`. Gives the command that moves it, none when it is
@@ -645,17 +723,27 @@ impl Overlay {
     }
 
     /// Puts each card where it goes beside the list of the copies, which is at `list`: those that are
-    /// neither pinned nor moved by the player, and a pinned one that the list would cover.
+    /// neither pinned nor moved by the player, and a pinned one that the list would cover. A pinned
+    /// pair that the panel covers goes there too.
     fn place_beside(&mut self, list: Place) -> Vec<Command> {
-        self.place_again(|card| card.is_loose() || !card.moved && card.place.overlaps(list))
+        let places = self.places;
+        self.place_again(|card| {
+            let under_list = !card.moved && card.place.overlaps(list);
+            card.is_loose() || under_list || card.is_pair_under(&places)
+        })
     }
 
-    /// Puts the panel, the list of the copies and the cards where they go now, before the opening
-    /// of `coming` cards more. Without a list, only the card that is neither pinned nor moved by the
-    /// player goes to its place, against the panel.
-    pub(crate) fn arrange(&mut self, coming: usize) -> Vec<Command> {
+    /// Puts the panel, the list of the copies and the cards where they go now, before the opening of a
+    /// window of the width `coming`, if there is one. Without a list, the panel only makes room for
+    /// the pairs, and only the card that is neither pinned nor moved by the player goes to its place,
+    /// against the panel.
+    pub(crate) fn arrange(&mut self, coming: Option<f64>) -> Vec<Command> {
         let Some(mut copies) = self.copies.take() else {
-            return self.place_again(Card::is_loose);
+            let places = self.places_beside_pairs(coming);
+            let mut commands = Vec::from_iter(self.move_panel(places));
+            commands
+                .extend(self.place_again(|card| card.is_loose() || card.is_pair_under(&places)));
+            return commands;
         };
         let (moved, place) = self.make_room(coming);
         let mut commands = Vec::from_iter(moved);
@@ -669,11 +757,11 @@ impl Overlay {
     }
 
     /// Closes the list of the copies while the panel stays open: the panel comes back to its place,
-    /// and the card that is neither pinned nor moved by the player comes back against it.
+    /// or to the one that a pair needs, and the card that is neither pinned nor moved by the player
+    /// comes back against it.
     pub(crate) fn close_copies_alone(&mut self) -> Vec<Command> {
         let mut commands = self.close_copies();
-        commands.extend(self.move_panel(self.home));
-        commands.extend(self.place_again(Card::is_loose));
+        commands.extend(self.arrange(None));
         commands
     }
 
@@ -701,19 +789,27 @@ impl Overlay {
     fn close(&self, closed: Vec<Card>) -> Vec<Command> {
         let windows = closed.iter().map(|card| Command::CloseCard(card.id));
         let mut commands: Vec<Command> = windows.collect();
-        commands.extend(self.tell_closed(closed.into_iter().map(|card| card.item.key)));
+        commands.extend(self.tell_closed(closed.into_iter().map(|card| card.item)));
         commands
     }
 
-    /// Tells the page of the panel which of the rows `keys` have no card any more. A row still has
-    /// one while a card shows it or one of its copies.
-    fn tell_closed(&self, keys: impl Iterator<Item = String>) -> impl Iterator<Item = Command> {
-        let rows: BTreeSet<String> = keys.filter(|key| self.is_without_card(key)).collect();
-        rows.into_iter().map(Command::TellCardClosed)
+    /// Tells the page of the panel which rows have no card any more, then each pair, among the
+    /// `closed` ones. A row still has a card while one shows it or one of its copies. A pair does not
+    /// count for its row.
+    fn tell_closed(&self, closed: impl Iterator<Item = CardItem>) -> impl Iterator<Item = Command> {
+        let (pairs, rows): (Vec<_>, Vec<_>) = closed.partition(|item| item.with.is_some());
+        let rows: BTreeSet<String> = rows
+            .into_iter()
+            .map(|item| item.key)
+            .filter(|key| self.is_without_card(key))
+            .collect();
+        let pairs = pairs.into_iter().map(Command::TellPairClosed);
+        rows.into_iter().map(Command::TellCardClosed).chain(pairs)
     }
 
     fn is_without_card(&self, key: &str) -> bool {
-        !self.cards.iter().any(|card| card.item.key == key)
+        let mut items = self.cards.iter().map(|card| &card.item);
+        !items.any(|item| item.key == key && item.with.is_none())
     }
 
     /// What the page of the card `id` asks for itself. A card already closed asks for nothing.
@@ -726,7 +822,9 @@ impl Overlay {
             // sent before the fold and received after it, "unpin" closes the card like the fold
             (_, PageMessage::CloseCard) | (State::Folded, PageMessage::UnpinCard) => {
                 let closed = self.cards.remove(index);
-                self.close(vec![closed])
+                let mut commands = self.close(vec![closed]);
+                commands.extend(self.leave_room_of_closed());
+                commands
             }
             (State::Open, PageMessage::Escape) => self.escape(),
             (State::Open, PageMessage::PinCard) => self.pin(index, true),
@@ -755,10 +853,19 @@ impl Overlay {
                 card.content = Some(height);
                 let to = self.places.resized(card.place, height);
                 let mut commands = card.go_to(to);
-                commands.push(Command::ResizeCard(id, to.height));
+                commands.push(self.resize(id, to));
                 commands
             }
             _ => vec![],
+        }
+    }
+
+    /// The command that gives the window of the card `id` the size of `place`.
+    fn resize(&self, id: CardId, place: Place) -> Command {
+        if self.places.is_wide(place.width) {
+            Command::ResizePair(id, place.height)
+        } else {
+            Command::ResizeCard(id, place.height)
         }
     }
 
@@ -781,11 +888,12 @@ impl Overlay {
     }
 
     /// Forgets the card `id`, whose window could not be created or changed: its row can be
-    /// chosen again. Gives the key of this row if it has no card any more.
-    pub(crate) fn forget(&mut self, id: CardId) -> Option<String> {
+    /// chosen again. Gives the command that tells it to the page of the panel, none while the row
+    /// has another card.
+    pub(crate) fn forget(&mut self, id: CardId) -> Option<Command> {
         let index = self.cards.iter().position(|card| card.id == id)?;
-        let key = self.cards.remove(index).item.key;
-        self.is_without_card(&key).then_some(key)
+        let forgotten = self.cards.remove(index).item;
+        self.tell_closed(std::iter::once(forgotten)).next()
     }
 
     /// Loads `view` in the panel, unless it is there already.
@@ -879,6 +987,7 @@ mod tests {
         CardItem {
             key: key.to_owned(),
             copy: None,
+            with: None,
         }
     }
 
@@ -888,6 +997,22 @@ mod tests {
             copy: Some("/Toto#3".to_owned()),
             ..row("/Eikar#1")
         }
+    }
+
+    /// The same copy beside another one, kept or worn.
+    fn pair(with: &str) -> CardItem {
+        CardItem {
+            with: Some(with.to_owned()),
+            ..copy()
+        }
+    }
+
+    fn open_pair(with: &str) -> Event {
+        page(Window::Panel, PageMessage::OpenCard(pair(with)))
+    }
+
+    fn told_pair(with: &str) -> Command {
+        Command::TellPairClosed(pair(with))
     }
 
     fn open_copy() -> Event {
@@ -1364,6 +1489,359 @@ mod tests {
         );
     }
 
+    /// The pair of these tests, not pinned.
+    const WITH: &str = "spare:/Lydia#9";
+
+    /// The opening of the pair in the window of this rank, with its left side.
+    fn show_pair(rank: u32, left: f64) -> Command {
+        Command::ShowCard {
+            card: CardId(rank),
+            address: address_of(&pair(WITH)),
+            place: card_at(left, 60.0, 618.0, 728.0),
+        }
+    }
+
+    /// The overlay open on a screen 1536 wide: a card has room at each side of the panel, a pair has
+    /// none.
+    fn open_on_narrow() -> Overlay {
+        let mut overlay = started_on(1536, 864);
+        overlay.handle(SHORTCUT);
+        overlay
+    }
+
+    const fn panel_to(left: f64) -> Command {
+        Command::MovePanel(left, 26.0)
+    }
+
+    const fn first_card_to(left: f64) -> Command {
+        Command::MoveCard(CardId(0), left, 60.0)
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_opens_two_cards_wide_and_the_panel_makes_room_until_its_end() {
+        assert_eq!(
+            last_commands(&[SHORTCUT, open_pair(WITH)]),
+            [show_pair(0, 1296.0)]
+        );
+        let mut overlay = open_on_narrow();
+        for (rank, close) in [CLOSE_CARD, CLOSE_CARDS].into_iter().enumerate() {
+            let rank = u32::try_from(rank).unwrap();
+            assert_eq!(
+                overlay.handle(open_pair(WITH)),
+                [panel_to(262.0), show_pair(rank, 918.0)]
+            );
+            assert_eq!(
+                overlay.handle(close),
+                [
+                    Command::CloseCard(CardId(rank)),
+                    told_pair(WITH),
+                    panel_to(448.0)
+                ]
+            );
+        }
+        overlay.handle(open_pair(WITH));
+        assert_eq!(
+            overlay.handle(FOLD),
+            [
+                Command::CloseCard(CardId(2)),
+                told_pair(WITH),
+                Command::HidePanel,
+                panel_to(448.0),
+                Command::TellPanel(Window::Band, false),
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_and_a_card_take_the_window_of_each_other_with_their_own_width() {
+        let mut overlay = open_on_narrow();
+        overlay.handle(open_card("/Eikar#1"));
+        overlay.handle(content_height(CARD, 300));
+        let address = address_of(&pair(WITH));
+        assert_eq!(
+            overlay.handle(open_pair(WITH)),
+            [
+                Command::RaiseCard(CardId(0)),
+                navigate_card(&address),
+                panel_to(262.0),
+                first_card_to(918.0),
+                Command::ResizePair(CardId(0), 300.0),
+                told("/Eikar#1"),
+            ]
+        );
+        // another pair keeps the width and the place
+        let other = "better:/Lydia#9";
+        assert_eq!(
+            overlay.handle(open_pair(other)),
+            [
+                Command::RaiseCard(CardId(0)),
+                navigate_card(&address_of(&pair(other))),
+                told_pair(WITH),
+            ]
+        );
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [
+                Command::RaiseCard(CardId(0)),
+                navigate_card(CARD_2),
+                panel_to(448.0),
+                first_card_to(1104.0),
+                Command::ResizeCard(CardId(0), 300.0),
+                told_pair(other),
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_takes_the_height_of_its_content_and_keeps_its_width() {
+        let events = [SHORTCUT, open_pair(WITH), content_height(CARD, 300)];
+        assert_eq!(
+            last_commands(&events),
+            [Command::ResizePair(CardId(0), 300.0)]
+        );
+    }
+
+    /// The window of a moved card stays where the player has put it, whatever it shows.
+    #[tag(unit)]
+    #[test]
+    fn a_pair_that_takes_the_window_of_a_moved_card_only_moves_to_stay_inside_the_screen() {
+        for (x, moves) in [(-50, &[][..]), (100, &[first_card_to(1302.0)])] {
+            let events = [
+                SHORTCUT,
+                open_card("/Eikar#1"),
+                GRAB,
+                drag(x, 0),
+                open_pair(WITH),
+            ];
+            let commands = last_commands(&events);
+            let resize = [Command::ResizePair(CardId(0), 728.0), told("/Eikar#1")];
+            assert_eq!(commands[2..], [moves, &resize].concat(), "{x}");
+        }
+    }
+
+    /// The panel is moved while it is hidden: it opens beside the pair.
+    #[tag(unit)]
+    #[test]
+    fn a_pinned_pair_keeps_its_room_beside_the_panel_from_an_opening_to_the_next() {
+        let mut overlay = open_on_narrow();
+        overlay.handle(open_pair(WITH));
+        overlay.handle(PIN);
+        let folded = overlay.handle(FOLD);
+        assert_eq!(
+            folded[..2],
+            [Command::FreezeCard(CardId(0)), Command::HidePanel]
+        );
+        assert!(!folded.contains(&panel_to(448.0)), "{folded:?}");
+        let opened = overlay.handle(SHORTCUT);
+        assert_eq!(
+            opened[..2],
+            [Command::UnfreezeCard(CardId(0)), Command::ShowPanel]
+        );
+        // the panel comes back to its place with the end of the pair, open or folded
+        for before in [&[][..], &[FOLD]] {
+            let mut overlay = open_on_narrow();
+            for event in [&[open_pair(WITH), PIN], before].concat() {
+                overlay.handle(event);
+            }
+            assert_eq!(
+                overlay.handle(CLOSE_CARD),
+                [
+                    Command::CloseCard(CardId(0)),
+                    told_pair(WITH),
+                    panel_to(448.0)
+                ]
+            );
+        }
+        // or with the next fold, once the player has moved the pair
+        overlay.handle(GRAB);
+        overlay.handle(drag(-10, 0));
+        assert!(overlay.handle(FOLD).contains(&panel_to(448.0)));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_card_against_the_panel_comes_back_with_it_when_a_pinned_pair_closes() {
+        let mut overlay = started_on(1610, 900);
+        overlay.fit(&places_at(OverlayPlace::Left, 1610, 900));
+        for event in [SHORTCUT, open_pair(WITH), PIN] {
+            overlay.handle(event);
+        }
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#1")),
+            [panel_to(10.0), show_nth_card(1, CARD_1, (1306.0, 60.0))]
+        );
+        assert_eq!(
+            overlay.handle(CLOSE_CARD),
+            [
+                Command::CloseCard(CardId(0)),
+                told_pair(WITH),
+                panel_to(16.0),
+                Command::MoveCard(CardId(1), 672.0, 60.0)
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_goes_beside_the_list_of_the_copies_and_comes_back_against_the_panel() {
+        let mut overlay = started();
+        overlay.handle(SHORTCUT);
+        overlay.handle(open_pair(WITH));
+        assert_eq!(
+            overlay.handle(open_copies("/Eikar#1")),
+            [panel_to(320.0), show_copies(976.0)]
+        );
+        // the list keeps the panel where it is, whatever closes beside it
+        assert_eq!(
+            overlay.handle(CLOSE_CARD),
+            [Command::CloseCard(CardId(0)), told_pair(WITH)]
+        );
+        // a pair that opens beside the list
+        assert_eq!(overlay.handle(open_pair(WITH)), [show_pair(1, 1296.0)]);
+        let closed = [&close_copies("/Eikar#1")[..], &[panel_to(640.0)]].concat();
+        assert_eq!(overlay.handle(CLOSE_COPIES), closed);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pinned_pair_goes_to_another_screen_with_its_own_width_and_the_panel_leaves_it_its_room() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_pair(WITH), PIN] {
+            overlay.handle(event);
+        }
+        for (width, height, place, panel) in [
+            (
+                1536,
+                864,
+                card_at(918.0, 60.0, 618.0, 728.0),
+                Some((262.0, 26.0)),
+            ),
+            // too narrow for a pair beside the panel
+            (1200, 900, card_at(896.0, 60.0, 304.0, 728.0), None),
+            (
+                1920,
+                1080,
+                card_at(896.0, 60.0, 618.0, 728.0),
+                Some((6.0, 26.0)),
+            ),
+        ] {
+            overlay.handle(FOLD);
+            overlay.fit(&places_at(OverlayPlace::Centre, width, height));
+            assert_eq!(overlay.bring_cards(), [(CardId(0), place)]);
+            assert_eq!(overlay.panel_away(), panel, "{width}");
+            overlay.handle(SHORTCUT);
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_panel_at_its_new_place_leaves_its_room_to_a_pinned_pair() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_pair(WITH), PIN] {
+            overlay.handle(event);
+        }
+        // the pair is at 1296, where the panel would go
+        overlay.fit(&places_at(OverlayPlace::Right, 1920, 1080));
+        assert_eq!(overlay.arrange(None), [panel_to(646.0)]);
+    }
+
+    /// The panel has no other place: the pair leaves its own, like a pinned card under the list.
+    #[tag(unit)]
+    #[test]
+    fn a_pinned_pair_that_the_panel_cannot_avoid_goes_beside_it() {
+        let pinned = |width, height, place| {
+            let mut overlay = started_on(width, height);
+            overlay.fit(&places_at(place, width, height));
+            for event in [SHORTCUT, open_pair(WITH), PIN] {
+                overlay.handle(event);
+            }
+            overlay
+        };
+        // at another place of the same screen
+        let mut overlay = pinned(1536, 864, OverlayPlace::Left);
+        overlay.fit(&places_at(OverlayPlace::Right, 1536, 864));
+        assert_eq!(overlay.arrange(None), [first_card_to(246.0)]);
+        // on another screen
+        let mut overlay = pinned(1920, 1080, OverlayPlace::Right);
+        overlay.handle(FOLD);
+        overlay.fit(&places_at(OverlayPlace::Right, 1536, 864));
+        let place = card_at(246.0, 60.0, 618.0, 728.0);
+        assert_eq!(overlay.bring_cards(), [(CardId(0), place)]);
+        assert_eq!(overlay.panel_away(), None);
+    }
+
+    /// The pairs with every event that opens, moves or closes a window beside them.
+    #[tag(unit)]
+    #[test]
+    fn no_pair_left_by_the_player_covers_the_panel_which_moves_for_a_list_or_a_pair_only() {
+        let events = [
+            open_card("/Eikar#1"),
+            open_pair(WITH),
+            open_pair("better:/B"),
+            open_copies("/Eikar#1"),
+            CLOSE_COPIES,
+            PIN,
+            from_card(1, PageMessage::PinCard),
+            UNPIN,
+            CLOSE_CARD,
+            CLOSE_CARDS,
+            SHORTCUT,
+            Event::PlaceChosen(OverlayPlace::Left),
+            Event::PlaceChosen(OverlayPlace::Right),
+        ];
+        let sequences = (0..4).fold(vec![vec![]], |shorter: Vec<Vec<Event>>, _| {
+            let longer = |start: &Vec<Event>| {
+                let next = |event: &Event| [&start[..], std::slice::from_ref(event)].concat();
+                events.iter().map(next).collect::<Vec<_>>()
+            };
+            shorter.iter().flat_map(longer).collect()
+        });
+        for (place, width, height) in [
+            (OverlayPlace::Centre, 1536, 864),
+            (OverlayPlace::Left, 1280, 720),
+            (OverlayPlace::Right, 1920, 1080),
+        ] {
+            let start = places_at(place, width, height);
+            for sequence in &sequences {
+                let mut home = start;
+                let mut overlay = Overlay::new(INTERFACE, &home);
+                let mut windows = Windows::at_start();
+                windows.panel_left = home.panel.left;
+                overlay.handle(CENTRE);
+                for event in std::iter::once(&SHORTCUT).chain(sequence) {
+                    let mut commands = overlay.handle(event.clone());
+                    // what the shell does with a new place
+                    if let [Command::TakePlace(place)] = commands[..] {
+                        home = places_at(place, width, height);
+                        windows.panel_left = home.panel.left;
+                        overlay.fit(&home);
+                        commands = overlay.arrange(None);
+                    }
+                    for command in commands {
+                        windows.apply(&command);
+                    }
+                    let panel = Place {
+                        left: windows.panel_left,
+                        ..home.panel
+                    };
+                    let is_pair = |card: &ShownCard| card.address.contains("/with/");
+                    let mut pairs = windows.cards.iter().filter(|card| is_pair(card));
+                    for pair in pairs.clone() {
+                        let said = format!("{sequence:?} on {width}: {windows:?}");
+                        assert_eq!(pair.place.width, 618.0, "{said}");
+                        assert!(!pair.place.overlaps(panel), "{said}");
+                    }
+                    let away = panel.left != home.panel.left;
+                    let allowed = pairs.next().is_some() || windows.copies.is_some();
+                    assert!(away <= allowed, "{sequence:?} on {width}: {windows:?}");
+                }
+            }
+        }
+    }
+
     /// The place of a card that the player has moved is his, even pinned.
     #[tag(unit)]
     #[test]
@@ -1767,12 +2245,12 @@ mod tests {
         let mut overlay = started();
         let right = places_at(OverlayPlace::Right, 1920, 1080);
         overlay.fit(&right);
-        assert_eq!(overlay.arrange(0), []);
+        assert_eq!(overlay.arrange(None), []);
         for event in [SHORTCUT, open_copies("/Eikar#1")] {
             overlay.handle(event);
         }
         overlay.fit(&places_at(OverlayPlace::Left, 1920, 1080));
-        assert_eq!(overlay.arrange(0), [Command::MoveCopies(672.0, 60.0)]);
+        assert_eq!(overlay.arrange(None), [Command::MoveCopies(672.0, 60.0)]);
         // the next card opens beside it there
         assert_eq!(
             overlay.handle(open_card("/Eikar#1")),
@@ -1781,7 +2259,7 @@ mod tests {
         // and follows it
         overlay.fit(&right);
         assert_eq!(
-            overlay.arrange(0),
+            overlay.arrange(None),
             [
                 Command::MoveCopies(944.0, 60.0),
                 Command::MoveCard(CardId(0), 624.0, 60.0)
@@ -1790,7 +2268,7 @@ mod tests {
         // the new place has just undone the move of the panel
         overlay.fit(&places_at(OverlayPlace::Centre, 1536, 864));
         assert_eq!(
-            overlay.arrange(0),
+            overlay.arrange(None),
             [
                 Command::MovePanel(256.0, 26.0),
                 Command::MoveCopies(912.0, 60.0),
@@ -1857,10 +2335,65 @@ mod tests {
             overlay.handle(event);
         }
         assert_eq!(overlay.forget(CardId(1)), None);
-        assert_eq!(overlay.forget(CardId(0)), Some("/Eikar#1".to_owned()));
+        assert_eq!(overlay.forget(CardId(0)), Some(told("/Eikar#1")));
     }
 
     /// Two cards can be unpinned at once: the one opened last leaves its window, the other one closes.
+    /// The page can mark a row for its card and another one for its pair: neither closes for the other.
+    #[tag(unit)]
+    #[test]
+    fn a_pair_is_told_closed_by_its_whole_name_whatever_card_shows_its_row() {
+        let told_of = |events: &[Event]| -> Vec<Command> {
+            let mut commands = last_commands(events);
+            commands.retain(|command| {
+                matches!(
+                    command,
+                    Command::TellCardClosed(_) | Command::TellPairClosed(_)
+                )
+            });
+            commands
+        };
+        let open = [SHORTCUT, open_pair("spare:/Lydia#9")];
+        let first = told_pair("spare:/Lydia#9");
+        let alone = std::slice::from_ref(&first);
+        for (next, told) in [
+            (CLOSE_CARD, alone),
+            (CLOSE_CARDS, alone),
+            (FOLD, alone),
+            // the row, its copy, or another pair takes the window
+            (open_card("/Eikar#1"), alone),
+            (open_copy(), alone),
+            (open_pair("better:/Lydia#9"), alone),
+            // still there
+            (open_pair("spare:/Lydia#9"), &[]),
+            (PIN, &[]),
+        ] {
+            let events = [&open[..], std::slice::from_ref(&next)].concat();
+            assert_eq!(told_of(&events), told, "{next:?}");
+        }
+        // beside a pinned pair of the same row, the card of the row is told alone, and the reverse
+        let beside = [&open[..], &[PIN, open_copy()]].concat();
+        let close_second = from_card(1, PageMessage::CloseCard);
+        assert_eq!(
+            told_of(&[&beside[..], &[close_second]].concat()),
+            [told("/Eikar#1")]
+        );
+        assert_eq!(told_of(&[&beside[..], &[CLOSE_CARD]].concat()), alone);
+        // both at once
+        let unpinned = [&beside[..], &[UNPIN, CLOSE_CARDS]].concat();
+        assert_eq!(told_of(&unpinned), [told("/Eikar#1"), first]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_whose_window_failed_is_told_closed_whatever_card_shows_its_row() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1"), PIN, open_pair("spare:/B")] {
+            overlay.handle(event);
+        }
+        assert_eq!(overlay.forget(CardId(1)), Some(told_pair("spare:/B")));
+    }
+
     #[tag(unit)]
     #[test]
     fn a_result_replaces_the_card_not_pinned_that_was_opened_last() {
@@ -2199,7 +2732,7 @@ mod tests {
                 overlay.handle(gesture.clone());
             }
             overlay.fit(&places_at(OverlayPlace::Right, 1920, 1080));
-            assert_eq!(overlay.arrange(0), moves, "{gestures:?}");
+            assert_eq!(overlay.arrange(None), moves, "{gestures:?}");
         }
     }
 
@@ -2237,7 +2770,7 @@ mod tests {
             overlay.handle(open_card("/Eikar#1")),
             [Command::RaiseCard(CardId(0))]
         );
-        assert_eq!(overlay.forget(CardId(0)), Some("/Eikar#1".to_owned()));
+        assert_eq!(overlay.forget(CardId(0)), Some(told("/Eikar#1")));
         assert_eq!(
             overlay.handle(open_card("/Eikar#1")),
             [show_nth_card(1, CARD_1, (1296.0, 60.0))]
@@ -2782,11 +3315,13 @@ mod tests {
             | Command::ResizeCopies(_)
             | Command::ResizePanel(_)
             | Command::ResizeCard(..)
+            | Command::ResizePair(..)
             | Command::TakeShortcut(_)
             | Command::TakePlace(_)
             | Command::ShowBand
             | Command::TellShortcut
             | Command::TellCardClosed(_)
+            | Command::TellPairClosed(_)
             | Command::TellCopiesClosed(_)
             | Command::TellCopyKey(_)
             | Command::TellPanel(..)
@@ -2917,11 +3452,19 @@ mod tests {
                     self.copies.as_mut().unwrap().1.height = *height;
                 }
                 Command::ResizePanel(height) => self.panel_height = *height,
-                Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
+                Command::ResizeCard(id, height) => {
+                    let place = &mut self.card(*id).place;
+                    (place.width, place.height) = (304.0, *height);
+                }
+                Command::ResizePair(id, height) => {
+                    let place = &mut self.card(*id).place;
+                    (place.width, place.height) = (618.0, *height);
+                }
                 Command::TakeShortcut(_)
                 | Command::TakePlace(_)
                 | Command::TellShortcut
                 | Command::TellCardClosed(_)
+                | Command::TellPairClosed(_)
                 | Command::TellCopiesClosed(_)
                 | Command::ReadSettings => {}
                 Command::TellCopyKey(_) => assert!(self.copies.is_some()),
@@ -3225,12 +3768,14 @@ mod tests {
                         | Command::RaiseCard(_)
                         | Command::ResizePanel(_)
                         | Command::ResizeCard(..)
+                        | Command::ResizePair(..)
                         | Command::RaiseCopies
                         | Command::ResizeCopies(_)
                         | Command::TakeShortcut(_)
                         | Command::TakePlace(_)
                         | Command::TellShortcut
                         | Command::TellCardClosed(_)
+                        | Command::TellPairClosed(_)
                         | Command::TellCopiesClosed(_)
                         | Command::TellCopyKey(_)
                         | Command::TellPanel(..)

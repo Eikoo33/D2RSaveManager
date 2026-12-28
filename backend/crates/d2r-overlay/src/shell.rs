@@ -88,8 +88,11 @@ pub(crate) trait OverlayWindows {
     /// Gives the panel this height, in logical pixels.
     fn resize_panel(&mut self, height: f64);
 
-    /// Gives `card` this height, in logical pixels.
+    /// Gives `card` this height, in logical pixels, and the width of a card.
     fn resize_card(&mut self, card: CardId, height: f64);
+
+    /// Gives `card`, a pair, this height, in logical pixels, and the width of a pair.
+    fn resize_pair(&mut self, card: CardId, height: f64);
 
     /// Listens to the shortcut `wanted`, or keeps the former one if the system refuses it.
     /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
@@ -154,11 +157,15 @@ impl Shell {
                     place,
                 } => {
                     let shown = windows.show_card(card, &address, place);
-                    self.keep_if_done(card, "show a card", shown, windows);
+                    if done("show a card", shown).is_none() {
+                        self.end_failed(card, &mut commands, windows);
+                    }
                 }
                 Command::NavigateCard(card, address) => {
                     let loaded = windows.load_in_card(card, &address);
-                    self.keep_if_done(card, "change a card", loaded, windows);
+                    if done("change a card", loaded).is_none() {
+                        self.end_failed(card, &mut commands, windows);
+                    }
                 }
                 Command::RaiseCard(card) => windows.raise_card(card),
                 Command::MoveCard(card, left, top) => windows.move_card(card, left, top),
@@ -180,6 +187,7 @@ impl Shell {
                 Command::ResizeCopies(height) => windows.resize_copies(height),
                 Command::ResizePanel(height) => windows.resize_panel(height),
                 Command::ResizeCard(card, height) => windows.resize_card(card, height),
+                Command::ResizePair(card, height) => windows.resize_pair(card, height),
                 Command::TakeShortcut(wanted) => {
                     if windows.take_shortcut(wanted) {
                         tell_shortcut(windows);
@@ -188,7 +196,7 @@ impl Shell {
                 Command::TakePlace(place) => {
                     if let Some(places) = windows.take_place(place) {
                         self.overlay.fit(&places);
-                        commands.extend(self.overlay.arrange(0));
+                        commands.extend(self.overlay.arrange(None));
                     }
                 }
                 Command::ShowBand => {
@@ -199,7 +207,12 @@ impl Shell {
                     tracing::info!("Overlay shown");
                 }
                 Command::TellShortcut => tell_shortcut(windows),
-                Command::TellCardClosed(key) => tell_card_closed(&key, windows),
+                Command::TellCardClosed(key) => {
+                    tell_card_closed(&page_order::card_closed(&key), windows);
+                }
+                Command::TellPairClosed(pair) => {
+                    tell_card_closed(&page_order::pair_closed(&pair), windows);
+                }
                 Command::TellCopiesClosed(key) => tell_copies_closed(&key, windows),
                 Command::TellCopyKey(key) => {
                     let told = windows.tell(Window::Copies, &page_order::copy_key(key));
@@ -233,23 +246,30 @@ impl Shell {
         for (card, place) in self.overlay.bring_cards() {
             windows.move_card(card, place.left, place.top);
             // after the move: a logical size follows the scale of the screen of its window
-            windows.resize_card(card, place.height);
+            if places.is_wide(place.width) {
+                windows.resize_pair(card, place.height);
+            } else {
+                windows.resize_card(card, place.height);
+            }
+        }
+        if let Some((left, top)) = self.overlay.panel_away() {
+            windows.move_panel(left, top);
         }
     }
 
-    /// Closes and forgets `card` when `result` is a failure, so that its row can be chosen again.
-    fn keep_if_done(
+    /// Closes and forgets `card`, whose window failed, so that its row can be chosen again. The page
+    /// of the panel is told first. The panel, moved for a pair, comes back after the `commands` that
+    /// still wait: one of them may move it for this pair.
+    fn end_failed(
         &mut self,
         card: CardId,
-        action: &str,
-        result: Result<(), Failure>,
+        commands: &mut VecDeque<Command>,
         windows: &mut impl OverlayWindows,
     ) {
-        if done(action, result).is_none() {
-            windows.close_card(card);
-            let forgotten = self.overlay.forget(card).into_iter();
-            forgotten.for_each(|key| tell_card_closed(&key, windows));
-        }
+        windows.close_card(card);
+        let told = self.overlay.forget(card);
+        told.into_iter().for_each(|told| commands.push_front(told));
+        commands.extend(self.overlay.leave_room_of_closed());
     }
 
     /// The commands that close the list of the copies when `result` is a failure, so that it can be
@@ -267,9 +287,9 @@ fn tell_shortcut(windows: &mut impl OverlayWindows) {
     done("tell the shortcut to the settings", windows.tell_shortcut());
 }
 
-/// Tells the page of the panel that the row `key` has no card any more.
-fn tell_card_closed(key: &str, windows: &mut impl OverlayWindows) {
-    let told = windows.tell(Window::Panel, &page_order::card_closed(key));
+/// Gives the page of the panel `order`, which says that a row or a pair has no card any more.
+fn tell_card_closed(order: &str, windows: &mut impl OverlayWindows) {
+    let told = windows.tell(Window::Panel, order);
     done("tell a closed card to the panel", told);
 }
 
@@ -418,6 +438,11 @@ mod tests {
             self.asked.push(format!("{card:?} height: {height}"));
         }
 
+        fn resize_pair(&mut self, card: CardId, height: f64) {
+            self.asked
+                .push(format!("{card:?} height of a pair: {height}"));
+        }
+
         fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
             self.asked.push(format!("take {wanted}"));
             self.shortcut_changed
@@ -502,6 +527,7 @@ mod tests {
             PageMessage::OpenCard(CardItem {
                 key: key.to_owned(),
                 copy: None,
+                with: None,
             }),
         )
     }
@@ -809,6 +835,136 @@ mod tests {
                 failure("show a card of the overlay"),
                 failure("tell a closed card to the panel of the overlay"),
                 failure("tell the shortcut to the settings of the overlay"),
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_closed_pair_is_told_to_the_panel_by_what_opened_it() {
+        let pair = CardItem {
+            key: "unique:7".to_owned(),
+            copy: Some("/Eikar#0".to_owned()),
+            with: Some("spare:/Toto#3".to_owned()),
+        };
+        let open = Event::Page(Window::Panel, PageMessage::OpenCard(pair));
+        let events = [
+            Event::ShortcutPressed,
+            open,
+            from_card(PageMessage::CloseCard),
+        ];
+        let (asked, logs) = after(FakeWindows::default(), &events);
+        assert_eq!(
+            asked[asked.len() - 2..],
+            [
+                "close CardId(0)",
+                r#"tell Panel: {"copy":"/Eikar#0","itemId":"unique:7","type":"cardClosed","with":"spare:/Toto#3"}"#,
+            ]
+        );
+        assert_eq!(logs, []);
+    }
+
+    fn pair() -> Event {
+        let pair = CardItem {
+            key: "7".to_owned(),
+            copy: Some("a".to_owned()),
+            with: Some("b".to_owned()),
+        };
+        Event::Page(Window::Panel, PageMessage::OpenCard(pair))
+    }
+
+    const PAIR: &str = "http://127.0.0.1:8080/overlay.html#/card/7/copy/a/with/b";
+    const PAIR_CLOSED: &str =
+        r#"tell Panel: {"copy":"a","itemId":"7","type":"cardClosed","with":"b"}"#;
+
+    /// On a screen 1536 wide, where the panel leaves its place to a pair.
+    fn narrow() -> Option<Places> {
+        let screen = Screen {
+            width: 1536,
+            height: 864,
+            scale_factor: 1.0,
+        };
+        Some(Places::on(screen, OverlayPlace::Centre))
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_that_cannot_be_shown_leaves_the_panel_at_its_place() {
+        let show = format!("CardId(0) at 918, 60: {PAIR}");
+        let windows = FakeWindows {
+            refused: show.clone().leak(),
+            placed: narrow(),
+            ..FakeWindows::default()
+        };
+        let centre = Event::PlaceChosen(OverlayPlace::Centre);
+        let (asked, logs) = after(windows, &[centre, Event::ShortcutPressed, pair()]);
+        assert_eq!(
+            asked[3..],
+            [
+                "move the panel to 262, 26",
+                &show,
+                "close CardId(0)",
+                PAIR_CLOSED,
+                "move the panel to 448, 26",
+            ]
+        );
+        let failure = "Cannot show a card of the overlay: broken";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
+    }
+
+    /// The panel is asked to make room after the page has failed: it still comes back.
+    #[tag(unit)]
+    #[test]
+    fn a_card_that_cannot_become_a_pair_leaves_the_panel_at_its_place() {
+        let windows = FakeWindows {
+            refused: concat!(
+                "CardId(0): http://127.0.0.1:8080/overlay.html",
+                "#/card/7/copy/a/with/b"
+            ),
+            placed: narrow(),
+            ..FakeWindows::default()
+        };
+        let centre = Event::PlaceChosen(OverlayPlace::Centre);
+        let events = [centre, Event::ShortcutPressed, open_card("7"), pair()];
+        let (asked, _) = after(windows, &events);
+        let panel = asked.iter().rfind(|asked| asked.contains("the panel to"));
+        assert_eq!(panel.unwrap(), "move the panel to 448, 26");
+        assert_eq!(
+            asked.iter().filter(|asked| *asked == PAIR_CLOSED).count(),
+            1
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pinned_pair_comes_to_the_new_screen_and_the_panel_leaves_it_its_room_before_it_is_shown() {
+        let mut windows = FakeWindows::default();
+        let mut shell = started();
+        for event in [
+            Event::ShortcutPressed,
+            pair(),
+            height(CARD, 200),
+            from_card(PageMessage::PinCard),
+            Event::ShortcutPressed,
+        ] {
+            assert!(shell.handle(event, &mut windows).is_continue());
+        }
+        assert!(
+            windows
+                .asked
+                .contains(&"CardId(0) height of a pair: 200".to_owned())
+        );
+        windows.asked.clear();
+        windows.moved = narrow();
+        let opened = shell.handle(Event::ShortcutPressed, &mut windows);
+        assert!(opened.is_continue());
+        assert_eq!(
+            windows.asked[1..5],
+            [
+                "move CardId(0) to 918, 60",
+                "CardId(0) height of a pair: 200",
+                "move the panel to 262, 26",
+                "show the panel",
             ]
         );
     }
