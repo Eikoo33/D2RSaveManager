@@ -21,12 +21,22 @@ pub struct SkillScreen {
     /// The formula of the part of the physical damage that it turns into another damage, in
     /// percent, as its description gives it (`desccalca1` to `desccalca6`). Empty without one.
     pub converted_percent: String,
+    /// The first missile of its description (`descmissile1`, a `Missile` of `missiles.txt`),
+    /// empty without one.
+    pub missile: String,
+    /// Whether its description shows the damage of this missile with the percent of its element
+    /// (`m1nm` in `desccalca1` to `desccalca6`).
+    pub missile_with_mastery: bool,
 }
 
 /// The texts of a description that give this part (`desctexta1` to `desctexta6`): "Converts x%
 /// Physical Damage to Magic Damage", and the same for the element of the skill. The names of the
 /// two texts are swapped in the game.
 const CONVERSION_TEXTS: [&str; 2] = ["Convphy2elemalt", "Convphy2magalt"];
+
+/// The symbol of the minimum elemental damage of `descmissile1` "with Elemental Mastery"
+/// (`skillcalc.txt`). `m1en` is the same damage without it.
+const MISSILE_WITH_MASTERY: &str = "m1nm";
 
 impl SkillScreen {
     /// Reads row `row` of `skilldesc.txt`.
@@ -41,6 +51,10 @@ impl SkillScreen {
             damage_formulas: ["ddam calc1", "ddam calc2"].map(|column| formula(table, row, column)),
             converted_percent: conversion.map_or_else(String::new, |number| {
                 formula(table, row, &format!("desccalca{number}"))
+            }),
+            missile: table.get(row, "descmissile1").to_owned(),
+            missile_with_mastery: (1..=6).any(|number| {
+                formula(table, row, &format!("desccalca{number}")).contains(MISSILE_WITH_MASTERY)
             }),
         }
     }
@@ -68,6 +82,8 @@ mod tests {
             damage,
             damage_formulas: formulas.map(str::to_owned),
             converted_percent: String::new(),
+            missile: String::new(),
+            missile_with_mastery: false,
         }
     }
 
@@ -109,6 +125,22 @@ mod tests {
             ];
             assert_eq!(converting, expected, "{kind:?}");
         }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_description_of_a_skill_names_a_missile_with_or_without_the_percent_of_its_element() {
+        let missile = |name| {
+            let screen = screen(GameKind::Warlock, name);
+            (screen.missile.as_str(), screen.missile_with_mastery)
+        };
+        assert_eq!(missile("Miasma Bolt"), ("miasmaboltcloud", true));
+        assert_eq!(missile("Miasma Chains"), ("miasmachainscloud", true));
+        // (m1nm*25)/…
+        assert_eq!(missile("Abyss"), ("abysscenter", true));
+        // m1en
+        assert_eq!(missile("Flame Wave"), ("flamewavefire", false));
+        assert_eq!(missile("Inferno"), ("", false));
     }
 
     /// The values of the two formulas of the damage of the skill `name`, the same in both kinds

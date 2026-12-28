@@ -25,6 +25,7 @@ pub mod attack;
 pub mod auras;
 pub mod damage;
 pub mod defense;
+pub mod lasting_damage;
 mod passives;
 pub mod selected_skill;
 mod skill_bonuses;

@@ -339,7 +339,7 @@ What differs between the two sets on the columns read:
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
    - The tests of `skill_effects.rs` and `skill_screen.rs` show a new column, a new formula and a changed value.
-   - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs` show a changed damage. Run them too when `skilldesc.txt` changed.
+   - The tests of `statistics/selected_skill.rs` show a new skill. Those of `statistics/spell_damage.rs` and `statistics/lasting_damage.rs` show a changed damage. Run them too when `skilldesc.txt` or `missiles.txt` changed.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
    - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 6. When `missiles.txt` or `skilldesc.txt` changed, run the tests of `missiles.rs`. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
@@ -528,7 +528,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
 | `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_use.rs` for its weapon columns, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
-| `missiles.txt` | `missiles.rs` | `Missile`, `Range`, `Skill`, `HitShift`, `SrcDamage`, `MinDamage`, `MinLevDam1…5`, `MaxDamage`, `MaxLevDam1…5`, `EType`, `EMin`, `MinELev1…5`, `EMax`, `MaxELev1…5`, `EDmgSymPerCalc`, `ELen`, `ELevLen1…3` | `Missile`, in any case | whole file, from the game's archives |
+| `missiles.txt` | `missiles.rs` | `Missile`, `Range`, `Skill`, `HitShift`, `SrcDamage`, `MinDamage`, `MinLevDam1…5`, `MaxDamage`, `MaxLevDam1…5`, `EType`, `EMin`, `MinELev1…5`, `EMax`, `MaxELev1…5`, `EDmgSymPerCalc`, `ELen`, `ELevLen1…3`, `Param1…5` | `Missile`, in any case | whole file, from the game's archives |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
 | `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle), or `Key` (a word of a magic or rare name, such as `GhoulRI` or `Tainted`) | same, every entry kept |
@@ -548,7 +548,7 @@ What the readers do:
 | `missiles.rs` | the missiles that the skills launch, and their damage by level |
 | `skills_and_classes.rs` | skills and character classes |
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its damages, and the statistics it gives with their formulas |
-| `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations and the formulas of its damage |
+| `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations, the formulas of its damage and the missile of its description |
 | `skill_use.rs` | how a skill uses the weapons: the hand, the types of weapon, the shape, its own damage |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
@@ -582,6 +582,7 @@ What the columns are:
 | `Missile` | `missiles.txt` | name of the missile. The columns `descmissile1` to `descmissile3` of `skilldesc.txt` point to it |
 | `Range` | `missiles.txt` | formula of the range of the missile. The table puts some of them between double quotes |
 | `Skill` | `missiles.txt` | the skill that gives the damage of the missile |
+| `Param1` … `Param5` | `missiles.txt` | the parameters of the missile. The formula of the screen of Abyss reads the first one of `abysscenter` |
 | `HitShift`, `SrcDamage`, `MinDamage`…, `MaxDamage`…, `EType`, `EMin`…, `EMax`…, `EDmgSymPerCalc`, `ELen`… | `missiles.txt` | the damage of the missile: see [Damage of a missile](../functional/business-rules.md#damage-of-a-missile) |
 | `id`, `Key`, `enUS`, `frFR` | `strings/*.json` | identifier of the text in the game, its key, the English and French texts |
 

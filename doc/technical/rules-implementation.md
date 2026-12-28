@@ -1518,10 +1518,12 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
 | Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
 | Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
 | Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right. It calculates on the way, with 64-bit whole numbers |
+| Symbols of a formula | `skill_formulas::evaluate_with_params`, `Named` | the same for a formula that reads a parameter of a skill or of a missile that it names. The caller gives these parameters. `evaluate` gives none |
+| Symbols of a formula | `Reader::operand` | the end of the formula closes a parenthesis left open |
 | Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
 | Symbols of a formula | `Reader::choice`, `Reader::comparison` | `a ? b : c`, then `<` and `>` |
 | Symbols of a formula | `Reader::calc` | `clc1` to `clc9` and `clc0`. It calculates the formula without its own text in the numbers |
-| What the character screen shows for a skill | `skill_screen::SkillScreen` | `attack_rating` (`descatt`), `damage` (`descdam`), `damage_formulas` (`ddam calc1` and `ddam calc2`). The two numbers are `None` for an empty cell |
+| What the character screen shows for a skill | `skill_screen::SkillScreen` | `attack_rating` (`descatt`), `damage` (`descdam`), `damage_formulas` (`ddam calc1` and `ddam calc2`), `missile` (`descmissile1`), `missile_with_mastery` (`m1nm` in one of `desccalca1` to `desccalca6`). The two numbers are `None` for an empty cell |
 | What the character screen shows for a skill | `SkillsAndClasses::skill_screen` | the `SkillScreen` of a skill. It is empty for a skill without a row in `skilldesc.txt` |
 | Elemental damage of a skill | `skill_formulas::DamageByLevel`, `BRACKETS` | the damage at level 1 and the five amounts per level. `BRACKETS` holds the levels of each amount |
 | Elemental damage of a skill | `DamageByLevel::in_256ths` | the damage at a level, in 256ths of a point. The skills, the spells and the missiles use it |
@@ -1570,14 +1572,15 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | Function or type | What it does |
 |---|---|
 | `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
-| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages |
+| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages, `Lasting` for a spell shown per second |
+| `lasting_damage::LastingSpell` | `per_second`, the damage per second, and `hit`, the damage at once of a spell that leaves a missile |
 | `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage` (Leap Attack) |
 | `selected_skill::SkillHit` | the index of the weapon in the items, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
 | `selected_skill::shape_bonuses` | what the shape of a Druid gives |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
-| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, and the formula of the converted part (`converted_percent`) |
+| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
@@ -1586,13 +1589,14 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names: `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
+- `OWN_DAMAGE_ALONE` is the calculation 23. Rabies has a `descatt`, so it gives `Hits`, with its own damage alone. Blood Boil has none, so it gives `Spell`.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
 | Test | File | What it pins |
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
-| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a spell, an attack rating alone or nothing |
+| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
 
@@ -1621,11 +1625,36 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
-| the four tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia with a bow that she can use |
+| the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia with a bow that she can use |
+
+#### Damage per second of a spell
+
+The rule is in [business-rules.md](../functional/business-rules.md#damage-per-second-of-a-spell). The code is in `statistics::lasting_damage` and in `statistics::spell_damage`.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Damage per second of a spell | `Lasting::of(calculation)` | how a number of `descdam` counts: `Hits` with the times per second (8 and 9), or `Missile` (27). `None` for another number |
+| Damage per second of a spell | `Lasting::spell` | the `LastingSpell` of a skill at a level |
+| Spell that hits with its own damage | `Caster::per_second(skill_id, level, hits)` | the damage of the element of the skill, times `hits` |
+| Spell that leaves a missile | `Caster::missile_per_second(skill_id, level)` | the damage per second of the missile, then the damage at once of the skill |
+| Spell that leaves a missile | `Cast::factor` | the value of `ddam calc1` or `ddam calc2`: 1 without a formula, `None` for 0 |
+| Spell that leaves a missile | `Caster::param` | the parameters of the skills and of the missiles that a formula names |
+| Steps of the calculation | `Count` | how many times a damage counts, and its whole points: `Once`, `Frames` (a poison), `PerSecond`, `WholePoints` (Abyss) |
+
+- The missile gets the element of the skill. A test checks that the table gives the same one.
+- `Damage.seconds` is the length of a poison. It is `None` for a damage per second.
+
+| Test | File | What it checks |
+|---|---|---|
+| `the_descriptions_of_the_skills_give_the_hits_per_second` | `src/statistics/lasting_damage.rs` | the formulas of the descriptions, where 12 and 75 come from |
+| `the_missile_has_its_own_synergy_and_the_percent_of_its_element` | `src/statistics/lasting_damage.rs` | Miasma Bolt and Miasma Chains |
+| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, and its rounding |
+| `rabies_has_an_attack_rating_and_its_poison_alone` | `src/statistics/lasting_damage.rs` | Rabies, with a poison on the items |
+| `flame_wave_of_the_reference_warlock` | `tests/spell_damage_reference_saves.rs` | Flame Wave of Eikar with each weapon set |
 
 ### Damage of a missile
 
-The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. No other module uses it yet.
+The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1633,6 +1662,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-m
 | Columns of a missile | `Missile.physical_min`, `physical_max` | two `DamageByLevel` of `skill_formulas` (`MinDamage`…, `MaxDamage`…) |
 | Columns of a missile | `Missile.elemental` | an `ElementalDamage` of `skill_formulas`, as for a skill. Its `hit_shift` also counts for the physical damage |
 | Columns of a missile | `Missile.element`, `range`, `source_damage`, `skill` | `EType`, `Range`, `SrcDamage`, `Skill`, as the table writes them, without the double quotes around `Range`. The formula of the range is not calculated |
+| Columns of a missile | `Missile.params` | `Param1` to `Param5` |
 | Damage of a missile at a level | `Missile::physical_damage(level)`, `Missile::elemental_damage(level)` | a `MissileDamage` in 256ths of a point, without the synergy. `None` beyond 64 bits |
 | Damage of a missile at a level | `MissileDamage::whole_points` | the same damage in whole points. A caller that adds a synergy adds it before |
 | Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |

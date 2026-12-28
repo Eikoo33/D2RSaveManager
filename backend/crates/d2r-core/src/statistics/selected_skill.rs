@@ -6,6 +6,7 @@ use d2r_save::character::Character;
 use super::attack::character_rating;
 use super::auras::{AuraChoice, character_level, sheet_totals};
 use super::damage::{Damage, DamageKind, Weapon, held_weapons, weapon_damage};
+use super::lasting_damage::{Lasting, LastingSpell};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
@@ -33,6 +34,9 @@ pub enum SelectedSkill {
     /// The skill is a spell, which takes nothing from the weapon and has no attack rating: its
     /// damages, those that are not 0 in the order of the game.
     Spell(Vec<Damage>),
+    /// The skill is a spell whose damage lasts, which the game shows per second. It has no attack
+    /// rating.
+    Lasting(LastingSpell),
 }
 
 /// The values of a skill that hits with a weapon.
@@ -66,7 +70,8 @@ pub struct SkillHit {
     /// The attack rating, `None` when the game shows none with this weapon.
     pub attack_rating: Option<ValueWithSkills>,
     /// The damages of the weapon and those that the skill deals by itself, those that are not 0
-    /// in the order of the game; `None` when a part of them is not known.
+    /// in the order of the game; `None` when a part of them is not known. Those of Rabies are its
+    /// own alone.
     pub damage: Option<Vec<Damage>>,
 }
 
@@ -91,6 +96,9 @@ const OWN_DAMAGE_APART: u32 = 26;
 const OWN_DAMAGE_ADDED: u32 = 5;
 /// The same, the own damage being raised by Concentration: that of Blessed Hammer.
 const WITH_CONCENTRATION: u32 = 12;
+/// The number of `descdam` whose calculation is the own damage of the skill, each kind apart:
+/// that of Rabies and of Blood Boil, which take nothing from the weapon.
+const OWN_DAMAGE_ALONE: u32 = 23;
 
 /// The `SrcDam` of a skill that keeps the whole damage of the weapon.
 const WHOLE_WEAPON: u32 = 128;
@@ -113,8 +121,11 @@ pub fn character_selected_skill(
     let skills = SkillsAndClasses::game(kind);
     let screen = skills.skill_screen(skill_id)?;
     let calculation = screen.damage?;
+    let lasting = Lasting::of(calculation);
     let thrown = match calculation {
-        1 | 7 | 19 | OWN_DAMAGE_APART | OWN_DAMAGE_ADDED | WITH_CONCENTRATION => false,
+        _ if lasting.is_some() => false,
+        1 | 7 | 19 | OWN_DAMAGE_APART | OWN_DAMAGE_ADDED | WITH_CONCENTRATION
+        | OWN_DAMAGE_ALONE => false,
         THROW | LEFT_HAND_THROW | DOUBLE_THROW => true,
         _ => return None,
     };
@@ -122,15 +133,25 @@ pub fn character_selected_skill(
     let level = level_of(&bonuses.levels, skill_id)?;
     let skill_use = skills.skill_use(skill_id)?;
     let items = character_totals(kind, character, weapon_set);
+    let caster = Caster::of(&bonuses, &items);
+    if let Some(lasting) = lasting {
+        let spell = lasting.spell(&caster, skill_id, level);
+        return spell.map(SelectedSkill::Lasting);
+    }
     let with_concentration = calculation == WITH_CONCENTRATION;
-    let is_added = matches!(calculation, OWN_DAMAGE_ADDED | WITH_CONCENTRATION);
+    let is_added = matches!(
+        calculation,
+        OWN_DAMAGE_ADDED | WITH_CONCENTRATION | OWN_DAMAGE_ALONE
+    );
     let is_apart = calculation == OWN_DAMAGE_APART;
     let own = if is_added || is_apart {
-        Caster::of(&bonuses, &items).own_damages(skill_id, level, with_concentration)
+        caster.own_damages(skill_id, level, with_concentration)
     } else {
         Some(Vec::new())
     };
-    if is_added && skill_use.weapon_share.is_none() {
+    // Rabies hits, without the damage of the weapon
+    let is_alone = is_added && skill_use.weapon_share.is_none();
+    if is_alone && screen.attack_rating.is_none() {
         return own
             .filter(|damages| !damages.is_empty())
             .map(SelectedSkill::Spell);
@@ -191,20 +212,19 @@ pub fn character_selected_skill(
         // the damage of a potion is that of its explosion
         let is_known =
             added.keeps_the_weapon && weapon.is_none_or(|weapon| !weapon.base.throwing_potion);
-        let damage = added
-            .damage
-            .filter(|_| is_known)
-            .and_then(|(percent, flat)| {
-                let raises = of_the_skill(&[
-                    ("damagepercent", percent),
-                    ("mindamage", flat),
-                    ("maxdamage", flat),
-                ]);
-                let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
-                let damages = weapon_damage(kind, character, weapon, &totals, &hits);
-                let own = own.as_ref()?;
-                joined(damages, if is_apart { &[] } else { own })
-            });
+        let with_weapon = || {
+            let (percent, flat) = added.damage.filter(|_| is_known)?;
+            let raises = of_the_skill(&[
+                ("damagepercent", percent),
+                ("mindamage", flat),
+                ("maxdamage", flat),
+            ]);
+            let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
+            let damages = weapon_damage(kind, character, weapon, &totals, &hits);
+            let own = own.as_ref()?;
+            joined(damages, if is_apart { &[] } else { own })
+        };
+        let damage = if is_alone { own.clone() } else { with_weapon() };
         SkillHit {
             index: weapon.map(|weapon| weapon.index),
             attack_rating,
@@ -1147,8 +1167,8 @@ mod tests {
         "7 attack rating alone: Multiple Shot",
         "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury",
-        "8 nothing: Inferno, Arctic Blast, Inferno Sentry",
-        "9 nothing: Blaze, Fire Wall, Firestorm",
+        "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
+        "9 damage per second: Blaze, Fire Wall, Firestorm",
         "10 nothing: Smite",
         "11 nothing: Vengeance",
         "12 spell: Blessed Hammer",
@@ -1162,12 +1182,12 @@ mod tests {
         "20 nothing: Fists of Fire, Claws of Thunder, Blades of Ice",
         "21 nothing: Lightning Bolt",
         "22 nothing: Poison Javelin, Plague Javelin, Lightning Fury",
-        "23 nothing: Rabies",
+        "23 weapon: Rabies",
         "24 nothing: Blade Fury",
         "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
     ];
-    const WARLOCK_KIND: [&str; 29] = [
+    const WARLOCK_KIND: [&str; 30] = [
         "1 weapon: Whirlwind, Maul",
         "5 attack rating alone: Blade Sentinel, Blade Shield",
         "5 nothing: Enhanced Entropy",
@@ -1186,8 +1206,8 @@ mod tests {
         "7 attack rating alone: Multiple Shot",
         "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades",
-        "8 nothing: Inferno, Arctic Blast, Inferno Sentry",
-        "9 nothing: Blaze, Fire Wall, Firestorm",
+        "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
+        "9 damage per second: Blaze, Fire Wall, Firestorm",
         "10 nothing: Smite",
         "11 nothing: Vengeance",
         "12 spell: Blessed Hammer",
@@ -1201,11 +1221,12 @@ mod tests {
         "20 nothing: Fists of Fire, Claws of Thunder, Blades of Ice",
         "21 nothing: Lightning Bolt",
         "22 nothing: Poison Javelin, Plague Javelin, Lightning Fury",
-        "23 nothing: Rabies, Blood Boil",
+        "23 spell: Blood Boil",
+        "23 weapon: Rabies",
         "24 nothing: Blade Fury",
         "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
-        "27 nothing: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
+        "27 damage per second: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
         "28 nothing: Echoing Strike",
     ];
 
@@ -1228,6 +1249,7 @@ mod tests {
                 let set = WeaponSet::First;
                 match character_selected_skill(kind, &character, set, &choice, skill_id) {
                     Some(SelectedSkill::Spell(_)) => return "spell",
+                    Some(SelectedSkill::Lasting(_)) => return "damage per second",
                     Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
                         return "weapon";
                     }
