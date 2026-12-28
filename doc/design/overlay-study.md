@@ -4,7 +4,7 @@
 
 This document is the reference for building the overlay above Diablo II: Resurrected. It gives the technology, the architecture, the measurements, the missing parts and the risks.
 
-The program `d2r-overlay.exe` exists. It opens the band, the panel and the cards. It was tried above the game with a single card. Nobody has tried several cards, a pinned card nor a moved card. The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
+The program `d2r-overlay.exe` exists. It opens the band, the panel and the cards. It was tried above the game, with several cards, a pinned card and a moved pair (see [Test of the overlay in the game](#test-of-the-overlay-in-the-game)). The section [d2r-overlay modules](../technical/architecture.md#d2r-overlay-modules) describes its crate. The page of the overlay exists. Its search and its settings work. Its card shows an item. The section [Page of the overlay](../technical/frontend.md#page-of-the-overlay) describes this page. The [mockup of the first version](overlay-v1-mockup/README.md) shows what the overlay looks like. The decisions and their dates are in the Backlog task TASK-148.
 
 ## Contents
 
@@ -501,7 +501,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"grabCard"}` | start a move of the card that sends it | card |
 | `{"type":"moveCard","x":<integer>,"y":<integer>}` | move the card that sends it | card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card, list of the copies |
-| `{"type":"opacity","percent":<integer>}` | the player moves the slider of the opacity. Show this opacity in the other windows at once, with [an order](../technical/architecture.md#order-of-the-opacity). The number goes from 10 to 100, like the setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) | panel |
+| `{"type":"opacity","percent":<integer>}` | show this opacity in the other windows at once, with [an order](../technical/architecture.md#order-of-the-opacity) | panel |
 | `{"type":"askShortcut"}` | which shortcut the overlay listens to. The process answers with [an order](../technical/architecture.md#order-of-the-shortcut) | panel |
 | `{"type":"askPanel"}` | whether the panel is open. The process answers with [an order](../technical/architecture.md#order-of-the-panel) | band, card |
 | `{"type":"settingsSaved"}` | the settings of the overlay have just been saved. The process reads them at once | panel |
@@ -525,7 +525,7 @@ While the overlay is folded, only these messages have an effect:
 - `askShortcut` and `askPanel` get their answer. The panel stays hidden.
 - `openCopies` gets the order `copiesClosed`. No list opens.
 - `settingsSaved` makes the process read the settings. The panel stays hidden.
-- `opacity` goes on to the other pages. The panel stays hidden.
+- `opacity` reaches the other pages. The panel stays hidden.
 - `quit` stops the overlay. The page can send it just before a fold. The process then reads it after the fold.
 
 **The orders.** The process runs a script in a page to tell it something. The orders are in this table:
@@ -539,19 +539,19 @@ While the overlay is folded, only these messages have an effect:
 | [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
 | [`opacity`](../technical/architecture.md#order-of-the-opacity) | which opacity to show at once | band, card, list of the copies |
 
-**The opacity.** The other windows follow the slider while it moves.
+**The opacity.** The player moves the slider of the opacity in the settings. The other windows follow the slider while it moves.
 
 1. The page of the panel sends `opacity` each time the value of the slider changes.
-2. The process gives the value to the other pages. It keeps nothing of it.
+2. The process gives the value to the other pages. It does not keep the value.
 3. The page of the panel saves the setting itself. The process does not save it.
 
-A message with a number outside the limits is refused. So is a number that is not an integer.
+The value is an integer from 10 to 100, like the setting [`overlayOpacity`](../technical/configuration.md#overlayopacity). The process refuses a message with any other value.
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
 1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy to show is `#/card/reference%3A<key>`. The address of a pair is `#/card/<key>/copy/<id>/with/<with>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
-3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
+3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. The pin works in the game.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
 The encoded parts of the address never hold a `/`. A `/copy/`, a `/with/` or a `/pinned` of the address is therefore never inside one of them.
@@ -630,11 +630,15 @@ flowchart TB
     Room -->|"yes"| Cut["The card goes up to the bottom of the band. It ends at the bottom of the screen. Its page scrolls"]
 ```
 
-- The height never puts a card over the band. Only the player can do it. The card then keeps its top while its content fits.
-- The place of a new card counts a height of 728. The page has not given its height yet.
-- The card that is not pinned goes to its place again when the windows around it change. If it is too high for this place, it stands higher, just enough.
-- The overlay can place a card that went up again, for another item or beside the list of the copies. At the next height that its page gives, the card comes down as far as its content lets it, at most to the top of this place. A card that the player has pinned or moved does not come down.
-- Otherwise, a card that went up keeps its top when its content gets lower.
+- A card never goes over the band because of its height. Only the player can put it there. The card then keeps its top while its content fits.
+- The overlay chooses the place of a new card for a height of 728. The page has not given its height yet.
+- When the windows around it change, the card that is not pinned goes to the place of a new card, unless the player has moved it. If it is too high for this place, it stands higher, just enough.
+- A card that went up can come down again, in this order:
+  1. The overlay gives the card a new place, for another item or beside the list of the copies.
+  2. The page of the card gives its next height.
+  3. The card comes down as far as its content lets it. It never goes lower than the top of its new place.
+- A card that the player has pinned or moved does not come down.
+- Without a new place, a card that went up keeps its top when its content gets lower.
 - A card that goes up can cover the head of a card behind it. This happens only when the two cards share a column.
 
 <a id="on-a-small-screen"></a>**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
@@ -653,7 +657,7 @@ flowchart TB
 - The panel has the same place with or without a card. Only the [list of the copies](#side-of-the-list) and a [pair](#place-of-a-pair) can move it.
 - A pair is one card wide on a screen less than 1274 wide.
 - `Places` keeps every window inside the screen.
-- The heights of the table are those of the opening. A higher content makes the card [go up](#height-of-a-card) on a higher screen too.
+- The heights of the table are those of the opening. A card with a higher content can [go up](#height-of-a-card) on a higher screen too.
 
 **Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application, with one difference. In the overlay, the choice of an item closes every other card that is not pinned. This diagram starts when the player chooses an item in the search:
 
@@ -1099,7 +1103,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 - When Windows refuses this step, the log records it.
 - A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 
-A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card of `d2r-overlay` in the game. Only the pinned card of the prototype was tried there. Nobody has tried a click through a pinned card.
+These measures work in the game (see [Test of the overlay in the game](#test-of-the-overlay-in-the-game)). With a card open, the keys still go to the search. With a pinned card and the overlay folded, the clicks go through the card and the game keeps the keyboard.
 
 ### Automatic folding
 
@@ -1298,8 +1302,30 @@ The user tried the prototype above Diablo II: Resurrected for 10 minutes, in bor
 - the pages were nearly empty, without the textures of the application;
 - no counter measured the frame rate;
 - no answer covers a click on the band. The log suggests that some clicks took place;
-- nobody checked the reading above a bright scene;
 - nobody checked whether the band covers the life bar of an enemy.
+
+### Test of the overlay in the game
+
+The user tried `d2r-overlay.exe` above the game, on a screen of 3840 × 2160, with a copy of the saves.
+
+| What was tried | Result |
+|---|---|
+| a click in the game while the panel is open | the panel folds. The character answers the keyboard at once |
+| Escape and the shortcut | they fold the panel. The game gets the keyboard back |
+| a key typed with a card open | it goes to the search |
+| a pinned card with the overlay folded | the card stays. The clicks go through it. The game keeps the keyboard |
+| a pair | it opens beside the panel, whole, with its lines aligned. It moves, is pinned and closes as one card |
+| the move of a pair | it follows the mouse well |
+| several cards | they open together |
+| the texts above a bright scene | they read well |
+| the place, the opacity and the shortcut in the settings | they change |
+| the command `/quit`, then a start from the menu of the icon | the overlay stops, then starts again |
+| the end of the game | the overlay stops by itself |
+
+**Limits of this test:**
+
+- the results were judged by eye, without any measurement;
+- the opacity then reached the other cards late, and a high card scrolled. The order `opacity` and [the height of a card](#the-height-of-a-card) come from these two remarks. Nobody has tried them in the game yet.
 
 ### Memory
 
@@ -1367,7 +1393,7 @@ Edge drew one card for each of 232 rows of search results. It ran without a wind
 
 The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card. The highest card therefore needs about 975. This is deduced: nobody has measured the cards again.
 
-728 is only the height of a card at its opening. The card then takes [the height of its content](#height-of-a-card). The highest card then shows whole on a screen 1080 high. On a screen of 1920 × 1080 at a Windows scale of 125 %, the room under the band is 838. This card is then cut.
+728 is only the height of a card at its opening. The card then takes [the height of its content](#height-of-a-card). The highest card shows whole on a screen 1080 high. On a screen of 1920 × 1080 at a Windows scale of 125 %, the room under the band is 838. The highest card is cut there.
 
 ### Ways to lower the memory
 
@@ -1462,11 +1488,9 @@ A test checks that no source of the overlay calls `set_focus` or a function that
 | `BroadcastChannel` and local storage between two windows | do the windows share a state without the process? | TASK-177 |
 | the keyboard lost by the open panel | what causes it? | TASK-177 |
 | the rest of the band in game | does the cursor of the game stay over it? | no task yet |
-| opening of a card in game | does the search keep the keyboard, and how long does the card take to show? | no task yet |
-| pinned card in game | does the game keep the keyboard after a click on the card, folded or not? Does it get the keyboard back at the fold? | TASK-180 |
-| move of a card | does the window follow the mouse smoothly? | TASK-180 |
+| opening of a card in game | how long does the card take to show? | no task yet |
 | memory of ten cards | the real cost with the real pages | TASK-186 |
-| bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
+| life bar of an enemy | does the band cover the bar? | no task yet |
 | start-up with the real pages, and memory over a long game | the real cost | TASK-186 |
 | frame rate with a counter | the real cost for the game | TASK-186 |
 
@@ -1702,7 +1726,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. The mouse then goes through it. Tests check these measures. The keyboard is still to check in game |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Low for the cards: the game and the search kept the keyboard in the [test](#test-of-the-overlay-in-the-game) | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. The mouse then goes through it. Tests check these measures |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |

@@ -5829,7 +5829,7 @@ The page of a card never scrolls. The head, the two buttons and the tab bar alwa
 
 `OverlaySurface` limits the card to the height of its window (`--screen-height`). It adds one pixel. The window can round its height down to a pixel of the screen. Without this pixel, a scroll bar would then show for nothing.
 
-A window grows with its card, up to the height of the screen without the band. So a card shows whole, without a scroll bar, unless the screen is too low. No part of a card has a limit of height of its own.
+The window grows with its card. Its largest height is the one of the screen without the band. So the card shows whole, without a scroll bar, unless the screen is too low. No part of a card has its own limit of height.
 
 When the window is too low, the parts give their height in this order:
 
@@ -5845,13 +5845,13 @@ flowchart TD
 ```
 
 - Each area has its own scroll bar.
-- The order comes from `flex-shrink`: 10,000,000,000 for the list of the tab, 100,000 for the description, 1 for the open menu. These values are far apart. So a part does not lose a pixel before its turn.
+- The order comes from `flex-shrink`. It is 10,000,000,000 for the list of the tab, 100,000 for the description and 1 for the open menu. These values are far apart. So a part does not lose a pixel before its turn.
 - The bar of the description is over its padding (`100cqw` in `overlayCardPart.css`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
-- A card without any tab only shrinks its description.
-- An open menu of the lists adds its height to the card. With many lists, the description can shrink a lot. It comes back when the menu closes.
+- In a card without any tab, the description shrinks first, then the open menu of the lists.
+- An open menu of the lists adds its height to the card. With many lists, the description can shrink a lot. It takes its height back when the menu closes.
 - `OverlayCardActions` removes the limit of 300 px that `FavouriteListMenu` gives to its lines.
 
-**The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
+**The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The cards, the list of the copies, the panel and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
 
 - The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
@@ -5865,7 +5865,7 @@ flowchart TD
 |---|---|
 | the panel | 544 |
 | the list of the copies | 728 |
-| a card, a pair | the height of the screen without the band, which is 26 high |
+| a card, a pair | the height of the screen, less the 26 of the band |
 
 The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
@@ -6107,7 +6107,7 @@ flowchart TD
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close`. The [second click](#second-click-on-a-row) on a row with one copy, or on the line of a reference card. The choice of a row with several copies whose list is open |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
 | `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
-| `{"type":"opacity","percent":70}` | give this opacity to the other windows at once. `percent` is an integer from 10 to 100 | the settings, when the opacity that they show changes. Also when they close, if the saved opacity is not the last one sent |
+| `{"type":"opacity","percent":70}` | give this opacity to the other windows at once. `percent` is an integer from 10 to 100 | the settings, when the opacity that they show changes. They also send it when they close, if the other windows do not have the saved opacity |
 | `{"type":"askPanel"}` | tell whether the panel is open. The answer is the order `panel` | the band and the card, once, when `window.overlayShell` is ready |
 | `{"type":"quit"}` | stop the overlay | the command `/quit` |
 | `{"type":"closeCard"}` | close this card | the ✕ of the card |
@@ -6218,7 +6218,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 | the save of the opacity is refused | `OverlaySettings` | the saved one |
 | the settings view closes | `OverlaySettings` | the saved one |
 
-**The other windows.** Each window of the overlay is a page of its own. The other pages follow the slider through the window program:
+**The other windows.** Each window of the overlay is a page of its own. The program of the overlay passes the opacity of the slider on to the other pages:
 
 ```mermaid
 sequenceDiagram
@@ -6236,11 +6236,11 @@ sequenceDiagram
 |---|---|
 | the settings are read | none. Each page reads them itself |
 | the slider moves | the opacity of the slider |
-| the slider is released | none, because the other windows have this opacity already. The view then saves it |
+| the slider is released | none. The other windows have this opacity already. The view saves it |
 | the save is refused | the saved opacity |
 | the view closes, and the saved opacity is not `told` | the saved opacity |
 
-A page also learns from the status that another one saved the opacity. So a window opened later, or one that missed an order, gets the saved opacity:
+A page also learns from the status that another one saved the opacity. So a window that missed an order still gets the saved opacity. A window opened later gets it too:
 
 1. The save raises the version of the settings by 1 (`settingsVersion` of the status).
 2. The other pages read the status every 2 s while the game runs, every 10 s otherwise.

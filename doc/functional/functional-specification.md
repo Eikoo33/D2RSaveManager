@@ -3929,7 +3929,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the chosen row;
     - the ticked list of a card;
     - the row under the pointer.
-  - Every window of the overlay follows the slider while it moves: the settings, the band, the open cards and the list of the copies.
+  - Every window of the overlay follows the slider while it moves. These windows are the settings, the band, the open cards and the list of the copies.
   - The opacity is saved when the user releases the slider. If the settings close before that, the windows take the saved opacity again.
   - The place is saved as soon as it is chosen.
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
@@ -4174,8 +4174,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
   - **Fixed parts**: the head, the two buttons and the tab bar never move.
   - **Height**: the card shows whole, without a scroll bar, as long as the screen has room.
-    - When the card would pass the bottom of the screen, it goes up, just enough. It does not go up over the band.
-    - When the content is higher than the screen under the band, the list of the open tab gets shorter first, and scrolls. If the room is still too small, the description scrolls in its own area. An open menu of the favourite lists scrolls last.
+    - When the card would pass the bottom of the screen, it goes up, just enough. It does not go up over the band. A pinned card and a card moved by the user go up too.
+    - A card that went up can cover the head of a card behind it, when both share a column.
+    - The overlay can place this card again, for another item or beside the list of the copies. The card then comes down as far as its height allows. A card that the user has pinned or moved does not come down.
+    - The content can be higher than the screen under the band. Parts of the card then get shorter and scroll. A part does so only when the previous ones are not enough:
+      1. the list of the open tab;
+      2. the description, in its own area;
+      3. an open menu of the favourite lists.
   - **Changes**: the card follows the saves. It keeps the copy that the user has opened, whatever its rank.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." as soon as its copy is gone. It does so even when other copies are left. It never shows another copy in its place.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
@@ -4302,7 +4307,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. It only goes up when its content no longer fits below (see **Height**). The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. While the list of the copies is open, Escape closes this list only, even in a card. The next Escape folds the overlay. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows a copy of the same item.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
@@ -4651,7 +4656,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Both cards are one [card of the overlay](#ef-ovl-04) for the user. The user moves, pins and closes them together. They have one pin and one ✕. Either band moves them.
     - "Put in the buffer" and "☆ Favourite" are on the card of the copy of the row only.
     - The two cards do not show the pieces of a set. The card opened from the search shows them.
-    - Two cards higher than the screen scroll together. Their bands stay in view.
+    - Two cards higher than the screen under the band scroll together. Their bands stay in view.
     - On a narrow screen, the second card is under the first one. Its band stays at the bottom of the window until the user reaches it.
     - The cards follow the saves. The values, the highlighted lines and the bands change with them.
     - Only the card of the copy of the row stays in these cases:
