@@ -1,3 +1,4 @@
+/** @module-tag integration */
 import { describe, expect, it } from 'vitest'
 import css from './style.css?raw'
 

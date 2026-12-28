@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterInfo, type RunPage, type ScanRun, type StashInfo, type Status } from './api'

@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GameMode } from './api'
 import { auraChoice, aurasParameter, chooseOwnAura, countedAuras, switchAura } from './auraChoice'

@@ -14,6 +14,14 @@ export default mergeConfig(
       include: ['src/**/*.test.ts'],
       // a clock that never goes back, for the clicks of the tests on WSL
       setupFiles: ['src/vitest.setup.ts'],
+      // type of each test, exactly one: `@module-tag` at the top of a file, or `tags` on its describes and tests when
+      // the file mixes types. Vitest refuses a tag missing from this list; vitest.setup.ts refuses none or two
+      strictTags: true,
+      tags: [
+        { name: 'component', description: 'mounts a Vue component and checks it' },
+        { name: 'integration', description: 'mounts the whole application, or checks real files of the project' },
+        { name: 'unit', description: 'mounts nothing: a function, a store, a module' },
+      ],
       restoreMocks: true,
       // Vitest empties the style sheets by default: the guard tests read the text of style.css, of textures.css and of
       // the ones that components share, whatever their folder

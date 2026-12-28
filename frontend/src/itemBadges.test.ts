@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemStatBadge, Status } from './api'
 import { CLASS_COLOR, CLASS_IMAGE } from './classIcons'

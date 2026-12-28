@@ -20,7 +20,7 @@ const lists = () => mount(FavouriteLists, { props: { lists: VIEW.lists, current:
 type Wrapper = ReturnType<typeof lists>
 const rows = (w: Wrapper) => w.findAll('.lists li')
 
-describe('FavouriteLists, parts of the window', () => {
+describe('FavouriteLists, parts of the window', { tags: ['component'] }, () => {
   it('scrolls the lists and the number of them that hold an item, the creation of a list in the foot', async () => {
     const w = lists()
     await w.setProps({ filteredFrom: 3 })
@@ -40,7 +40,7 @@ describe('FavouriteLists, parts of the window', () => {
   })
 })
 
-describe('FavouriteLists, numbers of items', () => {
+describe('FavouriteLists, numbers of items', { tags: ['component'] }, () => {
   const view = [list('Build', [GRIP, GRIP, RING]), list('Lost', [RING, RING]), list('One', [GRIP]), list('Empty')]
   const counts = (lists: FavouriteList[]) =>
     mount(FavouriteLists, { props: { lists, current: undefined } })
@@ -57,7 +57,7 @@ describe('FavouriteLists, numbers of items', () => {
   })
 })
 
-describe('FavouriteLists, choice of a list', () => {
+describe('FavouriteLists, choice of a list', { tags: ['component'] }, () => {
   it('tells the list clicked, not the one whose tools are clicked', async () => {
     const w = lists()
     await rows(w)[1].get('button.rename').trigger('click')
@@ -89,7 +89,7 @@ describe('FavouriteLists, choice of a list', () => {
   })
 })
 
-describe('FavouriteLists, management of the lists', () => {
+describe('FavouriteLists, management of the lists', { tags: ['component'] }, () => {
   it('writes what the field is for above it', () => {
     const label = () => lists().get('.window-foot label')
     expect(label().get('.field-label').text()).toBe('New list')
@@ -262,7 +262,7 @@ describe('FavouriteLists, chosen list', () => {
   /** declaration of a property in a rule */
   const declared = (body: string, name: string) => new RegExp(`\\s${name}: [^;]+;`).exec(body)?.[0].trim()
 
-  it('has the gold bar of the chosen location, without moving its text', () => {
+  it('has the gold bar of the chosen location, without moving its text', { tags: ['integration'] }, () => {
     const chosen = rule(source, '.lists li.on')
     const location = rule(sidebar, 'li.active:not(.drop)')
     for (const name of ['border-left', 'box-shadow']) {
@@ -275,7 +275,7 @@ describe('FavouriteLists, chosen list', () => {
     expect(rule(source, '.lists li')).toContain('border: 1px solid transparent;')
   })
 
-  it('stays marked while it is renamed, and is the only one marked', async () => {
+  it('stays marked while it is renamed, and is the only one marked', { tags: ['component'] }, async () => {
     const w = lists()
     await rows(w)[0].get('button.rename').trigger('click')
     expect(w.findComponent({ name: 'ListRename' }).exists()).toBe(true)

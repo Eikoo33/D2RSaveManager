@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { describe, expect, it } from 'vitest'
 import { CHART_HEIGHT, CHART_WIDTH, chartPoints, foundSince, stepArea, stepLine } from './collectionChart'
 
