@@ -3,11 +3,11 @@ id: TASK-220
 title: >-
   Character sheet: two selected skills, with the attack rating and the damage of
   the selected skill
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T17:53:31Z'
+updated_date: '2026-12-28T18:09:25Z'
 labels:
   - backend
   - frontend
@@ -27,21 +27,21 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Several mockups of the interface are shown to the user, who chooses one before any code
-- [ ] #2 The user selects two skills or auras on the character sheet; a Paladin has at most one aura per selection
-- [ ] #3 The sheet shows the attack rating and the damage of the selected skill
-- [ ] #4 business-rules.md gives the rule of each skill and its source
-- [ ] #5 The two skills shown at first are those of the save, for each weapon set, and a change is kept by the browser
-- [ ] #6 The mercenary has its own skills to select, with their attack rating and their damage
-- [ ] #7 Each skill without a capture of the game is marked to check in business-rules.md, and TASK-233 lists the captures to take
+- [x] #2 The user selects two skills or auras on the character sheet; a Paladin has at most one aura per selection
+- [x] #3 The sheet shows the attack rating and the damage of the selected skill
+- [x] #4 business-rules.md gives the rule of each skill and its source
+- [x] #5 The two skills shown at first are those of the save, for each weapon set, and a change is kept by the browser
+- [x] #6 The mercenary has its own skills to select, with their attack rating and their damage
+- [x] #7 Each skill without a capture of the game is marked to check in business-rules.md, and TASK-233 lists the captures to take
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -69,8 +69,8 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab | 10a `4eb20d57` / `95f7d365`, 10b `c403ad4c` / `f79cc9b9` | 10a: 3911 tests; 10b: coverage and build green, 4407 tests | done |
 | 5 | 11 | orchestrator, user | Captures of the game per family | | moved to TASK-233 (user, 2026-12-28) | moved |
 | 5 | 10c | rust-developer | Shock Wave asks for the shape of the bear | `317acf33` / `e776b26a` | 3913 tests pass, coverage gate red: one line and one branch of `shapes.rs` | sent back, see 10d |
-| 5 | 10d | rust-developer | Missing test of `shapes.rs`, one shared reader of a parameter that chooses between words (`shape`, `dated`) | | | in progress |
-| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge |  |  | in progress: documents under review |
+| 5 | 10d | rust-developer | Missing case in a test of `shapes.rs`, shared reader `one_of` for `shape` and `dated`, a test counted twice | `61e055c5`, `71fb43f0`, `b0be8008` / `ed4e6b64` | verify without mutants green, 3913 tests | done |
+| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, Groma, merge | `28b07f8a`, `b74e57c9`, `f8c91fc5`, `ed4e6b64` / `ce1498b5` | front end 4407 tests, coverage 100 %, build green; Rust GATES OK | done |
 
 | Formulas of the damage (`descdam`) | Skills of a class, passive ones left out |
 | --- | --- |
@@ -220,3 +220,15 @@ The game shows the normal attack of a mercenary, not the one of its skill: the c
 | 2026-12-28 | Groma finding on `shape` and `dated`: one shared function. The finding on the constructors of the API values is accepted | user |
 | 2026-12-28 | Merge into `main` once the final check is green | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Character tab shows the skills of the two buttons of the game, for each weapon set, with their attack rating and their damage. The skills come from the save. The user can choose others, the browser keeps the choice, and a link gives those of the save back. The aura of the right button is the active aura. The Mercenary tab has the same block for the skills of the mercenary.
+
+- Merge commit: ce1498b5. Release: 1.10.
+- Checks: cargo xtask verify without mutants green (3913 tests), front end 4407 tests, coverage 100 %, build green. The mutations were not run on the whole backend.
+- Groma: two new components, 31 findings, all accepted.
+- Documents: functional-specification, business-rules, rules-implementation, api, openapi, data-model, architecture, frontend-character-sheet, ui-design-character-sheet, testing, development, new-class-or-skills, user guide with its screenshots and PDF, README.
+- Limit: most values come from the tables of the game, without a capture. They are marked to check, and TASK-233 lists the captures. Some skills have no value: their reason is in business-rules.md.
+<!-- SECTION:FINAL_SUMMARY:END -->
