@@ -1499,7 +1499,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in three modules of `d2r-core`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1507,12 +1507,17 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
 | Columns of a skill | `SkillNumbers.params` | `Param1` to `Param20` |
 | Columns of a skill | `SkillNumbers.to_hit` | `ToHit` and `LevToHit`. `None` when the skill has a `ToHitCalc` |
 | Columns of a skill | `SkillNumbers.damage` | an `ElementalDamage`: `min` (`EMin…`), `max` (`EMax…`), `hit_shift` (`HitShift`), `synergy` (`EDmgSymPerCalc`) |
+| Columns of a skill | `SkillNumbers.calcs` | `calc1` to `calc10` |
 | Columns of a skill | `SkillEffects.passive`, `passive_state`, `passive_item_type`, `passive_weapon_count` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` |
 | Columns of a skill | `SkillEffects.passive_stats` | one `StatFormula` per `passivestat…` that is not empty, with its `passivecalc…` |
 | Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
 | Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
 | Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right. It calculates on the way, with 64-bit whole numbers |
 | Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
+| Symbols of a formula | `Reader::choice`, `Reader::comparison` | `a ? b : c`, then `<` and `>` |
+| Symbols of a formula | `Reader::calc` | `clc1` to `clc9` and `clc0`. It calculates the formula without its own text in the numbers |
+| What the character screen shows for a skill | `skill_screen::SkillScreen` | `attack_rating` (`descatt`), `damage` (`descdam`), `damage_formulas` (`ddam calc1` and `ddam calc2`). The two numbers are `None` for an empty cell |
+| What the character screen shows for a skill | `SkillsAndClasses::skill_screen` | the `SkillScreen` of a skill. It is empty for a skill without a row in `skilldesc.txt` |
 | Elemental damage of a skill | `skill_formulas::DamageByLevel`, `BRACKETS` | the damage at level 1 and the five amounts per level. `BRACKETS` holds the levels of each amount |
 | Elemental damage of a skill | `Reader::damage`, `Reader::synergy` | the damage in 256ths of a point, and the percentage of the other skills |
 | Formulas left out | `skill_formulas::evaluate`, `StatFormula::value` | give `None` |
@@ -1521,19 +1526,22 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
   - a division by zero;
   - a result beyond 64 bits;
   - a parameter the skill does not have;
-  - a skill the caller does not know.
+  - a skill the caller does not know;
+  - a numbered formula that uses itself, alone or through another one;
+  - a numbered formula that is empty.
+- `evaluate` calculates both values of `a ? b : c`. When one of them gives `None`, the whole formula gives `None`.
 - `evaluate` calculates at any level. The caller leaves out a skill of level 0.
-- The formula of a synergy cannot use the damage nor the attack rating of its skill. In this case, it gives `None`. So a damage never depends on itself.
+- The formula of a synergy cannot use the damage, the attack rating nor the numbered formulas of its skill. In this case, it gives `None`. So a damage never depends on itself.
 - The caller gives the levels of the other skills through `skill_level`. `statistics::passives` knows none of them. For such a caller, the damage of a skill with a synergy is `None`.
 - `aura` is also true for three weapon masteries of the Barbarian, and for some skills of no class. A caller that wants the auras of the Paladin also checks `SkillDef.class_id`.
 
-Tests, in the two modules:
+Tests, in the three modules:
 
 | Test | File | What it checks |
 |---|---|---|
 | `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | `skill_effects.rs` | the exact list of the formulas left out, and the number of the others, in both kinds of game |
 | `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | `skill_effects.rs` | the same for every row with `aura` at 1. The rows of no class count too |
-| `every_numbered_column_of_the_tables_is_read` | `skill_effects.rs` | the numbers of the columns `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` and `EMaxLev…` |
+| `every_numbered_column_of_the_tables_is_read` | `skill_effects.rs` | the numbers of the columns `Param…`, `calc…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` and `EMaxLev…` |
 | `no_formula_of_the_game_stops_the_evaluation` | `skill_effects.rs` | every formula of every `calc` column goes through `evaluate`, at low, high and absurd levels |
 | `the_values_of_skills_of_the_game_at_some_levels` | `skill_effects.rs` | the values of the examples of the rule |
 | `fanaticism_gives_a_percentage_of_attack_rating` | `skill_effects.rs` | the example of Fanaticism of the rule |
@@ -1543,6 +1551,11 @@ Tests, in the two modules:
 | `holy_shock_adds_lightning_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Shock of the rule |
 | `the_damage_of_a_skill_grows_by_another_amount_in_each_bracket_of_levels` | `skill_formulas.rs` | the first and the last level of each bracket |
 | `a_pair_of_digits_names_two_parameters_that_follow_each_other` | `skill_formulas.rs` | the seven pairs of digits |
+| `a_condition_chooses_between_two_values` | `skill_formulas.rs` | both values of a condition, one condition in another |
+| `a_formula_can_use_the_numbered_formulas_of_its_skill` | `skill_formulas.rs` | the numbered formulas, and those that use themselves |
+| `every_damage_formula_of_the_active_skills_is_evaluated_but_these` | `skill_screen.rs` | the exact list of the damage formulas left out, and the number of the others, in both kinds of game |
+| `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels` | `skill_screen.rs` | the examples of the rule |
+| `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | `skill_screen.rs` | Echoing Strike and Mirrored Blades, whose formulas use `clc5` and `clc6` |
 
 ### Passive skills in the statistics
 

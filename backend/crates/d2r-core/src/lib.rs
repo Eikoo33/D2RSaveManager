@@ -25,6 +25,7 @@ pub mod scan_labels;
 pub mod search;
 pub mod skill_effects;
 pub mod skill_formulas;
+pub mod skill_screen;
 pub mod skills_and_classes;
 pub mod statistics;
 pub mod string_table;

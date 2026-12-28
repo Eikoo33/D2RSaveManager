@@ -4212,6 +4212,7 @@ Source: `skills.txt`. Each kind of game has its own table. The kinds are the Exp
 | `EMax`, `EMaxLev1` to `EMaxLev5` | the maximum elemental damage, in the same way |
 | `HitShift` | the unit of the damage. 8 stands for whole points, 7 for half points |
 | `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage. It is the synergy of the skill |
+| `calc1` to `calc10` | numbered formulas. The other formulas of the skill can use them |
 
 - The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
 - Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
@@ -4240,6 +4241,9 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
 | `enms`, `exms` | the minimum and the maximum [elemental damage of the skill](#elemental-damage-of-a-skill), in 256ths of a point | `skills.txt`. The calculation is deduced from the game, to check |
 | `edmn` | the minimum elemental damage of the skill, in whole points: `enms` / 256 | `skills.txt`. The calculation is deduced from the game, to check |
+| `a < b`, `a > b` | 1 when the comparison is true, else 0. It comes after the additions | the formulas of `skills.txt` and `skilldesc.txt`. The value is deduced from the game, to check |
+| `a ? b : c` | `b` when `a` is not 0, else `c`. Example: `(lvl < 5) ? 0 : ((lvl-4) * par4)` of Zeal | the formulas of `skills.txt` and `skilldesc.txt`. The meaning is deduced from the game, to check |
+| `clc1` to `clc9`, `clc0` | the value of the formula `calc1` to `calc9`, or `calc10` for `clc0` | `skillcalc.txt` of the game, which describes each symbol |
 
 Two texts of `skills.txt` agree with these readings:
 
@@ -4267,6 +4271,30 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 | Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
 
 **The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The dropped remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76. It gives 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
+
+#### What the character screen shows for a skill
+
+The character screen of the game shows the attack rating and the damage of the selected skill. `skilldesc.txt` tells how.
+
+| Column of `skilldesc.txt` | What it holds |
+|---|---|
+| `descatt` | the number of the calculation of the attack rating. It is empty when the screen shows none |
+| `descdam` | the number of the calculation of the damage. It is empty when the screen shows none |
+| `ddam calc1`, `ddam calc2` | two formulas that the calculation of the damage uses. They have the [symbols](#symbols-of-a-formula) of the other formulas |
+
+- The meaning of these columns is deduced from their names and their values, to check.
+- The application reads these columns. It does not calculate the damage of a skill yet.
+- One formula of an active skill is not calculated: `miss('abysscenter'.par1)` of Abyss. It reads a missile. The application does not have the table of the missiles.
+
+Examples of `ddam calc1`, from the tables:
+
+| Skill | Level | Points in other skills | Calculation | Value |
+|---|---|---|---|---|
+| Berserk | 20 | 20 in Howl, 5 in Battle Orders | 150 + 19 × 15 + 25 × 10 | 685 |
+| Zeal | 4 | none | 0 up to level 4 | 0 |
+| Zeal | 20 | 20 in Sacrifice | 16 × 6 + 20 × 12 | 336 |
+| Strafe | 20 | 20 in Guided Arrow, 10 in Multiple Shot | 5 + 19 × 5 + 20 × 10 + 10 × 5 | 350 |
+| Jab | 20 | none | −15 + 19 × 3 | 42 |
 
 #### Elemental damage of a skill
 
@@ -4361,7 +4389,8 @@ A formula has no value in these cases:
 - it divides by zero;
 - it asks for the level of a skill that does not exist;
 - it uses the elemental damage, and the synergy of the skill asks for the level of a skill that does not exist;
-- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie.
+- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie;
+- it uses a numbered formula (`clc1`) that is empty, or that uses itself.
 
 The passive skills of the classes have no such formula. The auras have three. This count includes the auras of the Paladin and those of no class. The three formulas are the same in both kinds of game:
 
