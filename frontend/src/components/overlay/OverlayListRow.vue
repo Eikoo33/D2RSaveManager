@@ -9,10 +9,10 @@ import ItemTypeIcon from '../common/item-list/ItemTypeIcon.vue'
 import OverlayPlace from './OverlayPlace.vue'
 
 /**
- * Item of the view Lists of the overlay: its picture, its name and its base, then the owner and the place of each copy,
- * and the ✕ that removes it. A click on a copy opens its card, like a row of the search. A click elsewhere on the row is
- * a click on the first copy. An item without a copy is dimmed, and the slot `lost` stands in place of its copies. The
- * other slot is under the row.
+ * Item of a list of the overlay: its picture, its name and its base, then the owner and the place of each copy, the
+ * slot `end`, and the ✕ that removes it, only with `removeLabel`. A click on a copy opens its card, like a row of the
+ * search. A click elsewhere on the row is a click on the first copy. An item without a copy is dimmed, and the slot
+ * `lost` stands in place of its copies. The default slot is under the row.
  */
 const props = defineProps<{
   /** the item to show when it has no copy */
@@ -20,7 +20,7 @@ const props = defineProps<{
   /** where the item is: a favourite that was duplicated has several copies */
   copies: (ItemPlace & Pick<ItemRecord, 'item'>)[]
   /** what the ✕ does */
-  removeLabel: string
+  removeLabel?: string
 }>()
 const emit = defineEmits<{ remove: [] }>()
 
@@ -60,9 +60,19 @@ function toggleCard(copy: (typeof props.copies)[number]) {
       </button>
       <slot name="lost" />
     </div>
-    <button type="button" class="ghost remove" :title="removeLabel" :aria-label="removeLabel" @click="emit('remove')">
-      ✕
-    </button>
+    <div class="end">
+      <slot name="end" />
+      <button
+        v-if="removeLabel"
+        type="button"
+        class="ghost remove"
+        :title="removeLabel"
+        :aria-label="removeLabel"
+        @click="emit('remove')"
+      >
+        ✕
+      </button>
+    </div>
     <slot />
   </li>
 </template>
@@ -71,7 +81,7 @@ function toggleCard(copy: (typeof props.copies)[number]) {
 .list-row {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 230px 32px;
+  grid-template-columns: 30px minmax(0, 1fr) 230px auto;
   align-items: center;
   column-gap: 10px;
   min-height: 47px;
@@ -116,6 +126,11 @@ function toggleCard(copy: (typeof props.copies)[number]) {
   content: '';
   position: absolute;
   inset: 0;
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .remove {
   position: relative;

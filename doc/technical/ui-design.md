@@ -620,11 +620,11 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
-| the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
+| the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in the sub-tabs of Transfer | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
 | the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
-| the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
+| the items of the open list, in the Favourites sub-tab, and the rows of the Spare copies sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
 A floating element being moved has a full `--gold` border (`.dragging`).
@@ -741,7 +741,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" use them too. The open list of the Favourites sub-tab uses the height and the gap for its rows |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" use them too. The open list of the Favourites sub-tab and the Spare copies sub-tab use the height and the gap for their rows |
 | `--selection-bar` | 2 px | width of the vertical gold bar of a selection (section 4) |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
@@ -995,7 +995,9 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Mules.** From top to bottom:
+**Mules.** The two parts, "Free room" and "Spare copies", are flat buttons with the look of the quick filters.
+
+**Free room.** From top to bottom, under these buttons:
 
 1. The question is a gold title in the display font (`.section-title`).
 2. The seven sizes are flat buttons of the same width, with the look of the quick filters. Each one shows the shape of the size, cell by cell, above its text. A cell is 6 px wide.
@@ -1008,6 +1010,17 @@ The row of a command has three parts:
    - A mule that cannot be read has no grid. The reason is in the error red.
 
 A row has no veil under the pointer, because a click on it does nothing.
+
+**Spare copies.** From top to bottom, under the buttons of the parts:
+
+1. The sentence that says what a spare copy is, in `--muted`. It never scrolls.
+2. The result of "Put all in the buffer", when there is one: the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
+3. The rows, which scroll. The copies better than a worn one come first. Each list has a gold title in the display font (`.section-title`). The text button "Put all in the buffer" is at the end of the title of the spare copies.
+
+A row is the one of the view Lists, without the ✕:
+
+- The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. Its owner is a plain text.
+- The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows.
 
 **Lists.** From top to bottom:
 
@@ -1033,11 +1046,13 @@ A click anywhere on a row opens the card of the first copy. The row has the mark
 
 The head, the tabs, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Nine parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Eleven parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
 - the rows of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
 - the items of the view Lists;
+- the rows of the spare copies;
+- the result of "Put all in the buffer", beyond 80 px;
 - the names of the favourite lists, beyond two lines;
 - a long result of a command;
 - the open tab of a card: the rolls, or the pieces of a set;
@@ -1133,7 +1148,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the search of the overlay | `OverlaySearch` |
-| the item whose card is open, in the view Lists of the overlay | `OverlayListRow` |
+| the item whose card is open, in the view Lists and in the spare copies of the overlay | `OverlayListRow` |
 | the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
@@ -1165,7 +1180,8 @@ These two vertical lines are not this bar:
     - a row of the Items tab;
     - a closed group banner that holds the item shown;
     - a row of the open list, in the Favourites sub-tab (it also has a gold border);
-    - a result of "Add items", in the same sub-tab.
+    - a result of "Add items", in the same sub-tab;
+    - a row of the Spare copies sub-tab (it also has a gold border).
   - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
@@ -1535,6 +1551,8 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
 | `FavouriteEntries` | the window of the open list |
 | `FavouriteAddItems`, `ItemSearchPicker` | the window "Add items", its search |
+| `SpareView`, `SpareRow` | the Spare copies sub-tab: its two windows and its floating cards; one of its rows |
+| `SpareValues`, `SpareOutcome` | the comparison of two copies, the result of "Put all in the buffer". The overlay uses them too |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionView` | the Collection tab: its three windows |
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |
@@ -1576,6 +1594,7 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the Items filters, list and preview;
 - the Move sub-tab: the body of each window scrolls inside its frame;
 - the Favourites sub-tab: the body of each window scrolls inside its frame;
+- the Spare copies sub-tab: the same;
 - the Collection tab: the content of the left window, the groups of the wall in the middle. In the right window, the last finds never scroll: the list shows only the rows that fit (section 7.11);
 - the Scans tab: in the main window, only the list of the scans scrolls. The settings window scrolls inside its frame;
 - the Backups tab: each of its four windows scrolls inside its frame.
@@ -2575,7 +2594,8 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 | Sub-tab (en / fr) | Content |
 |---|---|
 | **Move** / « Déplacer » | first, opened by default: the screen described below |
-| **Favourites** / « Favoris » | the Favourites sub-tab, at the end of this section |
+| **Favourites** / « Favoris » | the [Favourites sub-tab](#favourites-sub-tab) |
+| **Spare copies** / « Exemplaires en trop » | the [Spare copies sub-tab](#spare-copies-sub-tab) |
 
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - The strip also holds the help line of the sub-tab (muted, 13 px).
@@ -2590,7 +2610,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 | Part | Width |
 |---|---|
 | strip of the sub-tabs | the **whole width**, with its sides level with the windows |
-| content of **Move** and of **Favourites** | the **whole width** of the window, 12 px on each side |
+| content of each sub-tab | the **whole width** of the window, 12 px on each side |
 
 #### Move sub-tab
 
@@ -2619,12 +2639,12 @@ In a narrow window, the choice of an owner takes several rows. The gold lines ar
 
 #### Floating cards of the Transfer tab
 
-In Move and in Favourites, hovering an item opens its **floating card** over the windows (`ItemCardColumn`, section 7.9). No column is kept for the cards. Section 10 gives the gestures.
+In each sub-tab, hovering an item opens its **floating card** over the windows (`ItemCardColumn`, section 7.9). No column is kept for the cards. Section 10 gives the gestures.
 
 | Width of the sub-tab | Width of a card |
 |---|---|
 | more than 1300 px | 300 px |
-| 1300 px or less | 268 px |
+| 1300 px or less | 268 px. In the Spare copies sub-tab, it stays 300 px |
 
 A card holds:
 
@@ -2640,7 +2660,7 @@ The sub-tab marks the item of the front card in gold. The mark stays when this c
 |---|---|
 | a tile of a grid or of a doll | the gold mark of the item shown (section 4) |
 | an entry of the buffer or of the favourites panel | the same frame and gold background, on `.tile-grid > li.shown`. The gold lies over `--panel-2` |
-| a row of the Favourites sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover. A row of the open list also has a `--gold` border |
+| a row of the Favourites sub-tab or of the Spare copies sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover. A row of the open list or of the spare copies also has a `--gold` border |
 
 #### Buffer panel
 
@@ -2710,7 +2730,7 @@ Shared pieces:
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
 | grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
 | frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
-| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
+| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Spare copies sub-tab |
 
 The class `.item-frame` is for a tile that is not a direct child of a `.tile-grid`.
 
@@ -2977,6 +2997,38 @@ Without a list, the field is disabled: 45 % opacity.
 
 **Floating cards.** Hovering an item found opens its card beside its row. Hovering or focusing a result does the same ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
 
+#### Spare copies sub-tab
+
+Two windows in stone, side by side, fill the height under the strip. The left one takes two fifths of the width, the right one three fifths. The gap between them is `--window-gap`. The content of each window scrolls. The sub-tab never scrolls as a whole.
+
+| Window | Title | Foot |
+|---|---|---|
+| left | "Better than what is worn" | none |
+| right | "Spare copies: 129 cells to free" | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab |
+
+**A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
+
+1. the image in its frame;
+2. a text column: the name in its quality colour, then an `OwnerLink` with the owner and the place, then the comparison;
+3. for a spare copy, the number of cells, muted;
+4. the buffer button.
+
+**The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:
+
+- The words "Worn", "This one" and "Kept" are in `--muted`. The values start at the same place, one above the other. So the user compares them at a glance.
+- Only the values that differ show.
+- The better copy is always the last line. Its values are in `--ok`.
+- The owner and the place of the other copy follow its values.
+- Two equal copies have one line: "Kept", then "same values" in `--ok`.
+
+**The result of "Put all in the buffer"** (`SpareOutcome`) is a block with a square `--ok-border` line, 13.5 px, above the foot:
+
+- one line per outcome: added in `--ok`, changed meanwhile and refused in `--warn`, already there in the colour of the text;
+- a ✕ (`ghost small`) at its right;
+- the lines take 80 px at most, then they scroll. So the rows keep their room.
+
+**An empty window** shows a muted sentence. The button is disabled while there is no spare copy.
+
 ### 7.9 Recurring blocks
 
 #### `MoveSelectionBar`
@@ -3063,14 +3115,14 @@ The description is never cut and has no scroll bar of its own, except on two kin
 
 - It carries a mark of six `--gold-deep` dots at its left edge, and the move cursor.
 - The band leaves 20 px on its left for the mark.
-- A floating card has its band when its page gives it the place of the item. The Move and Favourites sub-tabs always give it, even for an item of the buffer.
+- A floating card has its band when its page gives it the place of the item. The sub-tabs of Transfer always give it, even for an item of the buffer.
 - A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
 
 **The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
 
 - **The fold button**, at the left of the pin, on the same floating cards: a drawn chevron of 14 px. It points up on a whole card, and down on a folded card. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
-- **The pin**, on the floating cards of the character sheet and of the two sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
+- **The pin**, on the floating cards of the character sheet and of the sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
 - **✕**, at the right of the pin.
 - The docked cards of the Items tab and of the Items tab of the character sheet have a ✕, no pin and no fold button.
 

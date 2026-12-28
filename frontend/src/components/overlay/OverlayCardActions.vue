@@ -51,7 +51,7 @@ const reachable = computed(() => panelOpen.value !== false)
 
 /** after a refusal, the buffer and the lists are read again: another window may have changed them */
 async function act(action: () => Promise<unknown>) {
-  if (await keepRefusal(refusal, async () => void (await action()))) return
+  if (await keepRefusal(refusal, action)) return
   void readBuffer()
   void readFavourites()
 }

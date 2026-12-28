@@ -1,4 +1,4 @@
-/* choice among a few, in the panel of the overlay: a quick filter, a part of the view Lists or a favourite list */
+/* choice among a few, in the panel of the overlay: a quick filter, a part of a view or a favourite list */
 .chip,
 .chip:hover:not(:disabled) {
   height: 30px;

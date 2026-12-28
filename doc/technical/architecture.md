@@ -259,11 +259,12 @@ frontend/src/
   overlayCards.ts   openCard(), closeOpenedCard(), closeCopiesList(): the messages that open and close a card and the
                     list of the copies. isOpened(): whether a row has opened this card. Used by OverlaySearch and
                     OverlayListRow
-  overlayPanelView.ts  view of the panel of the overlay: the open tab, the size looked for on the mules, the part of
-                    the view Lists, the chosen favourite list. showRoom() opens the mules, showLists() a part of the
-                    lists
+  overlayPanelView.ts  view of the panel of the overlay: the open tab, the part of the view Mules, the size looked for on
+                    the mules, the part of the view Lists, the chosen favourite list. showRoom() opens the free room,
+                    showSpare() the spare copies, showLists() a part of the lists
   overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it, and
-                    keeps the refusal of an action. Used by OverlayFavourites and OverlayBuffer
+                    keeps the refusal of an action. Used by OverlayFavourites, OverlayBuffer
+                    and OverlaySpare
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
@@ -333,6 +334,10 @@ frontend/src/
                     sizeText(): a size as the interface writes it
   muleRooms.ts      free room of every mule of the game mode shown, archives included, read a few sheets at a time and kept
                     until the saves change. followMuleRooms(): reads while a view shows it. Used by OverlayRooms
+  spareCopies.ts    spare copies, and copies better than a worn one: followSpareCopies() (reads while a view shows them),
+                    differentValues() (the values that differ between two copies), spareToBuffer() (puts every spare
+                    copy in the buffer), outcomeLines() (its result). Used by SpareView, OverlaySpare, SpareValues and
+                    SpareOutcome
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -356,7 +361,8 @@ frontend/src/
                     or the set. Used by ItemCardColumn and OverlayCard. lastCardTab: tab chosen last on a card of the
                     application, for the next card
   rolls.ts          rollLines(): the rolls of an item, the values that the game picked in a range. For
-                    each one: its text, its value, its range and its place in this range. Used by RollsList
+                    each one: its text, its value, its range and its place in this range. Used by RollsList.
+                    textOf(): the line of the item that holds a roll. spareCopies.ts uses it too
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted).
@@ -394,7 +400,7 @@ frontend/src/
                     justMoved(): names the items just moved. Hovering one opens no card until the pointer
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
-                    useHoverCards() is used by MoveView and FavouritesView
+                    useHoverCards() is used by MoveView, FavouritesView and SpareView
   cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
@@ -425,6 +431,7 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
+      spare/           Spare copies sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
@@ -454,7 +461,7 @@ frontend/src/
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
   answerOrder.ts    createAnswerOrder(): tells whether the answer of a reading is older than what is shown. Used by
-                    moveBuffer.ts and favourites.ts
+                    moveBuffer.ts, favourites.ts and spareCopies.ts
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
@@ -503,6 +510,7 @@ frontend/src/
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
+  spare.fixture.ts       test data shared by the tests of the spare copies (copies of an item, an answer of api.spare), not part of the application
   referenceItem.fixture.ts  test data shared by the tests of the reference items (items described from the game tables), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
@@ -3135,7 +3143,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
 | Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Spare copies (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
@@ -3148,6 +3156,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Spare copies | `SpareView` | `transfer/spare/` | Spare copies sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the floating cards |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of this sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
+| Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
 | Backups and Scans tabs | `BackupRestore` | `backups/` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
@@ -3175,14 +3187,16 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
 | Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, with its keys |
-| Overlay | `OverlayMules` | `overlay/` | the view Mules |
+| Overlay | `OverlayMules` | `overlay/` | the view Mules: the choice of its part, the free room or the spare copies |
+| Overlay | `OverlayParts` | `overlay/` | the buttons of the parts of a view, then the part chosen. Used by OverlayMules and OverlayLists |
+| Overlay | `OverlaySpare` | `overlay/` | the spare copies in the overlay |
 | Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules, the most room first |
 | Overlay | `OverlayRoomRow` | `overlay/` | a mule: how many items of the size it takes, its free cells, its two grids |
 | Overlay | `OverlayRoomGrid` | `overlay/` | small drawing of a grid: the taken cells, and the spots of the size in green |
 | Overlay | `OverlayLists` | `overlay/` | the view Lists: the choice of its part, the favourites or the buffer |
 | Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. An item can be removed from its list |
 | Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. An item can be removed |
-| Overlay | `OverlayListRow` | `overlay/` | an item of the view Lists, with the place of each copy and its ✕. A click opens its card |
+| Overlay | `OverlayListRow` | `overlay/` | an item of the view Lists or a spare copy, with the place of each copy. The view Lists gives it a ✕. A click opens its card |
 | Overlay | `OverlayNotice` | `overlay/` | message about an item of the buffer, with a ✕ |
 | Overlay | `OverlaySearch` | `overlay/` | the search of the overlay: quick filters, rows, lines "do I own it?", recent searches, commands, messages. What the player owns comes first |
 | Overlay | `OverlayResult` | `overlay/` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |

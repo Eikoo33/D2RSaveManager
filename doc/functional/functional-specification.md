@@ -1251,7 +1251,6 @@ The interface is a web application, served on the user's machine by the backend,
   - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
   - **Order**: by name in the item language.
   - **Effect**: finding them changes nothing in the saves.
-  - **Limit**: no screen shows these lists yet.
   - **Business rule**: [Spare copies](business-rules.md#spare-copies). **Technical**: [Spare copies](../technical/rules-implementation.md#spare-copies).
 
 - <a id="rg-obj-07"></a>**RG-OBJ-07** The application describes each item with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
@@ -2054,7 +2053,7 @@ Moving items between saves, and inside one save.
 
 - <a id="ef-dep-04"></a>**EF-DEP-04** Transfer tab ("Transfer" / "Transfert", after Items), sub-tab **Move** ("Move" / "Déplacer", [EF-FAV-01](#ef-fav-01)).
   - **Strip**, at the top. It holds:
-    1. the two sub-tabs;
+    1. the three sub-tabs;
     2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
     3. the pick bar ([EF-DEP-02](#ef-dep-02)).
   - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
@@ -2180,7 +2179,8 @@ Moving items between saves, and inside one save.
     | another tab or sub-tab is shown | the cards come back with it, as they were |
 
 - <a id="ef-dep-05"></a>**EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
-  - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
+  - **Putting an item in it**: with the buffer button at the end of its row (sheets, results of the Items tab, spare copies), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
+  - **Putting several items in it**: with the button of a favourite list ([EF-FAV-05](#ef-fav-05)) or of the spare copies ([EF-DEP-08](#ef-dep-08)).
   - **The item stays in its save** until it is dropped ([RG-DEP-15](#rg-dep-15)).
   - **Marks**:
     - an item in the buffer carries a cyan buffer mark on its image and after its name ("In the buffer" / "Dans le tampon"). The banner of a group of copies shows `×N`;
@@ -2223,6 +2223,36 @@ Moving items between saves, and inside one save.
     - after a refused drop;
     - for a hidden item taken out of a shared stash (see "Which items" above).
   - **Refused undo**: nothing is written, and the item stays where the drop put it.
+
+- <a id="ef-dep-08"></a>**EF-DEP-08** Spare copies sub-tab of the Transfer tab ("Spare copies" / "Exemplaires en trop"). It lists the doubles that can be given away. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says what a spare copy is, and that the application moves and deletes nothing by itself.
+  - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
+
+    | Place | Window |
+    |---|---|
+    | left | "Better than what is worn" / "Mieux que ce qui est porté": the stored copies better than a worn one |
+    | right | "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer": the copies that can be given away |
+
+  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
+  - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
+  - **Hover of a row**: it opens the floating card of the copy. The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The row is marked in gold.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
+    - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
+    - The button is disabled during the action, and while there is no spare copy. During the action, it says "Putting in the buffer…" / "Mise dans le tampon…".
+    - A refused copy does not stop the next ones.
+    - The action goes on when the user leaves the sub-tab.
+    - It writes no save. So it works while the game runs ([RG-DEP-10](#rg-dep-10)).
+  - **Result of the button**: a block above the foot has one line per outcome. An outcome without a copy has no line. The block stays until its ✕ or the next use of the button.
+
+    | Outcome | Line |
+    |---|---|
+    | put in the buffer | "43 items put in the buffer." / "43 objets mis dans le tampon." |
+    | already there | "2 items were already in the buffer." / "2 objets étaient déjà dans le tampon." |
+    | no longer a spare copy, because the saves changed during the action | "Changed meanwhile, left where they are: {names}." / "Modifiés entre-temps, laissés à leur place : {names}." |
+    | refused | "Not put in the buffer: {names}. {reason}" / "Pas mis dans le tampon : {names}. {reason}". Each reason has one line |
+
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own.
 
     | Reason | What the user sees |
     |---|---|
@@ -2701,11 +2731,12 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - **Routes**: [api.md](../technical/api.md#favourite-lists).
 - **Files**: [storage.md](../technical/storage.md#favourite-lists).
 
-- <a id="ef-fav-01"></a>**EF-FAV-01** The Transfer tab has two sub-tabs:
+- <a id="ef-fav-01"></a>**EF-FAV-01** The Transfer tab has three sub-tabs:
   - **Move** ("Move" / "Déplacer"), shown by default: the screen of [EF-DEP-04](#ef-dep-04), which takes the full width;
-  - **Favourites** ("Favourites" / "Favoris").
+  - **Favourites** ("Favourites" / "Favoris"): the screen of [EF-FAV-02](#ef-fav-02);
+  - **Spare copies** ("Spare copies" / "Exemplaires en trop"): the screen of [EF-DEP-08](#ef-dep-08).
 
-  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Both sub-tabs take the full width of the application.
+  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Every sub-tab takes the full width of the application.
 
 - <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
 
@@ -2819,7 +2850,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - It is titled "★ Favourite lists" / "★ Listes de favoris", with the number of lists: "1 list" / "1 liste", "3 lists" / "3 listes".
     - It shows one label per list, in the order of the lists. The labels take three lines at most, then they scroll.
     - It comes right after the description, before the set or the copies.
-    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
+    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move, Transfer › Favourites and Transfer › Spare copies.
     - A click on a label opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
     - It changes no list. It follows the card.
     - No box for an item in no list.
@@ -4387,6 +4418,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
   | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
   | `/room` | "Find a mule with room for an item: /room 2x3" / "Trouver une mule qui a de la place pour un objet : /room 2x3" | yes |
+  | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | yes |
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
@@ -4394,7 +4426,6 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | yes |
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
-  | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
   | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
   | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
@@ -4417,7 +4448,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
   - **`/buffer`** and **`/fav`** open the tab "Lists" on the move buffer or on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
-  - **`/room`** opens the tab "Mules" ([EF-OVL-10](#ef-ovl-10)):
+  - **`/room`** opens the tab "Mules" on the free room ([EF-OVL-10](#ef-ovl-10)):
 
     | Text | What happens |
     |---|---|
@@ -4426,6 +4457,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | `/room 5x5`, or any other text that is not one of the seven sizes | nothing opens. The text stays in the field. The panel says "Unknown size: 5x5. Choose among 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." / "Taille inconnue : 5x5. Choisissez parmi 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." |
 
     The size can hold an upper-case X, the sign × or spaces. The message leaves when the text changes.
+  - **`/spare`** opens the tab "Mules" on the spare copies ([EF-OVL-11](#ef-ovl-11)).
   - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
 
     | Case | What the panel says |
@@ -4452,7 +4484,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Tab | View |
     |---|---|
     | "Search" / "Recherche" | the search ([EF-OVL-03](#ef-ovl-03)). It is open first |
-    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)) |
+    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)) or the spare copies ([EF-OVL-11](#ef-ovl-11)) |
     | "Lists" / "Listes" | the favourite lists or the move buffer |
 
     - A click opens a tab. The field keeps the keyboard and its text.
@@ -4479,7 +4511,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Move buffer**: a sentence comes first: "Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application." / "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.".
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). A message names it until the user closes it. The application does not show this message again.
     - An item whose save cannot be read stays in the buffer. A message names it and its file. The ✕ of this message removes the item.
-  - **What stays in the application**: to create, rename or delete a list, to put a list in the buffer, to empty the buffer and to move an item.
+  - **What stays in the application**: to create, rename or delete a list, to put a list in the buffer, to empty the buffer and to move an item. The spare copies can be put in the buffer from the overlay ([EF-OVL-11](#ef-ovl-11)).
   - **Changes made elsewhere**: a card or the application can change the lists and the buffer. The view follows within a few seconds, and as soon as the overlay opens again.
   - **Messages**:
 
@@ -4491,7 +4523,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the reading fails, or the backend does not answer | the reason, in red. The items already read stay |
     | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
 
-- <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. The tab "Mules" answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
+- <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. It answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
+  - **Two parts of the tab "Mules"**: "Free room" / "Place libre" and "Spare copies" / "Exemplaires en trop" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
   - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
   - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included.
   - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
@@ -4520,6 +4553,41 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The overlay reads again by itself what has failed.
 
+- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay. They are the part "Spare copies" / "Exemplaires en trop" of the tab "Mules". The command `/spare` opens it too ([EF-OVL-07](#ef-ovl-07)).
+  - **Rule**: [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Sentence**: it always shows, above the rows: "Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself." / "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.".
+  - **Two lists**, one under the other:
+
+    | List | Rows |
+    |---|---|
+    | "Better than what is worn" / "Mieux que ce qui est porté" | the stored copies better than a worn one |
+    | "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer" | the copies that can be given away |
+
+  - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
+  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line of the other copy also gives its owner and its place.
+
+    | List | First line | Second line |
+    |---|---|---|
+    | better than what is worn | "Worn" / "Porté" | "This one" / "Celui-ci" |
+    | spare copies | "This one" / "Celui-ci" | "Kept" / "Gardé" |
+
+    - Two copies with the same values have one line: "Kept: same values" / "Gardé : mêmes valeurs".
+    - A line of the item can also count what its socketed items add. The comparison leaves them out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
+  - **Cells**: a spare copy also gives the cells it takes, such as "4 cells" / "4 cases".
+  - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
+  - **Click on a row**: it opens the [card](#ef-ovl-04) of the copy. A second click closes the card, unless it is pinned.
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | the lists are being read for the first time | "Loading…" / "Chargement…" |
+    | no stored copy is better than a worn one | "No stored copy is better than the one worn." / "Aucun exemplaire rangé n'est meilleur que celui qui est porté." |
+    | there is no spare copy | "Nothing to give away: you have no spare copy." / "Rien à donner : vous n'avez aucun exemplaire en trop.". The button "Put all in the buffer" does not show |
+    | the game mode has no save | the message of the empty lists ([RG-MOD-07](#rg-mod-07)) |
+    | the reading fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -4527,7 +4595,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 | Characters | folder menu, cards or rows of the characters, character sheet or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
-| Transfer *(item move)* | two sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards | 4.14, 4.16 |
+| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Spare copies holds the copies better than what is worn, the copies that can be given away, and the floating item cards | 4.5, 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log of the application or of the overlay. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |

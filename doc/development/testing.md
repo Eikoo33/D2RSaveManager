@@ -235,16 +235,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5358, in 193 files | 100% | empty |
+| Front end | 5431, in 196 files | 100% | empty |
 | Rust backend | 4373 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 831 | 3575 |
-| `component` | 3192 | — |
-| `integration` | 1335 | 747 |
+| `unit` | 847 | 3575 |
+| `component` | 3223 | — |
+| `integration` | 1361 | 747 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -534,6 +534,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
+- `src/spare.fixture.ts` serves the tests of the spare copies: copies of an item, and an answer of `api.spare`. `copy(over, item)` gives a copy of a Harlequin Crest, with the fields that the test changes.
 - `src/referenceItem.fixture.ts` serves the tests of the reference items:
   - its items are answers of `GET /api/reference`, copied from the golden files or from the route. Copy them again when the backend changes these answers;
   - `REFUSALS` holds the refusals of the route, for an unknown key and for a missing key: the status, the code and the message;
@@ -547,6 +548,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/components/overlay/OverlayPanel.test.ts` tests the search and the tabs of the overlay. It mounts the panel alone. It empties `overlayPanelView`, `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
 - `src/components/overlay/OverlayMules.test.ts` tests the view Mules, in the panel. `muleRooms.ts` is a module: it keeps its readings and its requests from one test to the next. So each test starts at a new revision, and a request left without an answer is rejected after the test.
 - `src/components/overlay/OverlayLists.test.ts` tests the view Lists, in the panel too. It gives another answer to the mocks of the API, then a new status, to stand for a change made in another window.
+- `src/components/overlay/OverlaySpare.test.ts` tests the spare copies of the overlay, in the panel. It empties `spareCopies` and `spareSending` before each test, because this module outlives the view. `SpareView.test.ts` does the same for the Transfer tab.
 - `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
 - `src/components/overlay/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
 - `src/overlayMove.test.ts` tests the move of this card. It gives `screenX` and `screenY` to the pointer events, and reads the messages that the page posts.

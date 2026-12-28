@@ -545,6 +545,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   it.each([
     ['MoveView', 'move-view'],
     ['FavouritesView', 'favourites-view'],
+    ['SpareView', 'spare-view'],
   ])('never makes a card of %s higher than the sub-tab, which never scrolls as a whole', (view, name) => {
     expect(rule(scoped(view), `.${name}`)).toContain(`container: ${name} / size;`)
     expect(template(view)).toMatch(/class="item-card in-view"/)
@@ -1146,7 +1147,7 @@ describe('words of the status marks', { tags: ['integration'] }, () => {
 /** a tile of an item: the entries of a grid of tiles, and the tiles of "Move to…", which stand above a reason */
 const TILE = ':is(.tile-grid > li, .item-frame)'
 /** the image of a tile, and the one of a row of the Favourites sub-tab */
-const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
+const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon'
 
 describe('tiles of the buffer and of the favourites panel', { tags: ['integration'] }, () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
@@ -1231,7 +1232,7 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
   })
 
   it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
-    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)')
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)')
     expect(mark).toContain('background-image:')
     expect(mark).not.toMatch(/background(-color)?:/)
     // the button of a result covers its row: it stays transparent, hovered or not
@@ -1364,7 +1365,7 @@ describe('vertical gold bar of a selection', () => {
       'SkillDetails.vue .facts tr.shown > :first-child',
       'overlayCardPart.css .card-part li[aria-current]',
       'style.css #app .result:has(> .row.child.sel)',
-      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)',
     ])
   })
 
@@ -1402,7 +1403,7 @@ describe('vertical gold bar of a selection', () => {
 describe('marks of the item shown and of the item picked', { tags: ['integration'] }, () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',

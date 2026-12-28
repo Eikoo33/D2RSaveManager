@@ -9,7 +9,7 @@ export interface RollLine extends Pick<RolledValue, 'value' | 'min' | 'max'> {
 }
 
 /** text of the line of the card that shows the value; its own text without such a line, nothing for the sockets */
-const textOf = (item: DescribedItem, { place, line, text }: RolledValue) =>
+export const textOf = (item: DescribedItem, { place, line, text }: RolledValue) =>
   place === 'sockets' || line === undefined ? text : item[place][line]
 
 /** rolls of an item, in the order of the backend. The item has some: its card shows nothing of them otherwise */
