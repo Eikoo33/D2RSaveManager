@@ -6,7 +6,7 @@ use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::Source;
-use d2r_core::statistics::auras::AuraChoice;
+use d2r_core::statistics::auras::{AuraChoice, available_auras};
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
@@ -232,6 +232,37 @@ fn a_skill_that_the_character_does_not_have_changes_nothing() {
             let mercenary =
                 |choice| mercenary_with_skills(kind, &picsou, set, choice, Language::En);
             assert_eq!(mercenary(&others), mercenary(&choice(&[])));
+        }
+    }
+}
+
+/// No skill with a duration is active at first: the default choice changes neither the life nor the
+/// mana, that only these skills change.
+#[tag(integration)]
+#[test]
+fn no_skill_with_a_duration_is_active_by_default() {
+    let characters = [
+        reference!("Anjali"),
+        reference!("Baltazar"),
+        reference!("Clood"),
+        reference!("Eikar"),
+        reference!("Ilda"),
+        reference!("Lydia"),
+        reference!("Picsou"),
+        reference!("Qarom"),
+        reference!("Valhara"),
+    ];
+    for character in &characters {
+        for set in [WeaponSet::First, WeaponSet::Second] {
+            for kind in [GameKind::Expansion, GameKind::Warlock] {
+                let choice = AuraChoice::by_default(&available_auras(kind, character, set));
+                assert!(choice.timed.is_empty());
+                let own = character_with_skills(kind, character, set, &choice, Language::En);
+                let ally = mercenary_with_skills(kind, character, set, &choice, Language::En);
+                for values in own.into_iter().chain(ally) {
+                    assert_eq!((values.life, values.mana), (None, None));
+                }
+            }
         }
     }
 }

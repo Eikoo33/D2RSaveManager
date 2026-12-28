@@ -141,14 +141,7 @@ impl<'a> Caster<'a> {
 
     /// The parameter `number` of the skill or of the missile `named`.
     fn param(&self, named: Named, number: usize) -> Option<i64> {
-        let params = match named {
-            Named::Skill(name) => {
-                let skill_id = self.skills.skill_named(name)?.id;
-                &self.skills.skill_effects(skill_id)?.numbers.params
-            }
-            Named::Missile(name) => &self.missiles.missile(name)?.params,
-        };
-        params.get(number.checked_sub(1)?).copied()
+        param_of(self.skills, self.missiles, named, number)
     }
 
     /// The skill `skill_id` at `level`, `None` when it is unknown.
@@ -246,6 +239,25 @@ impl From<SkillElement> for DamageKind {
             SkillElement::Magic => DamageKind::Magic,
         }
     }
+}
+
+/// The parameter `number` of the skill or of the missile `named`, from `skills` or `missiles`.
+pub(super) fn param_of(
+    skills: &SkillsAndClasses,
+    missiles: &Missiles,
+    named: Named,
+    number: usize,
+) -> Option<i64> {
+    let params = match named {
+        Named::Skill(name) => {
+            &skills
+                .skill_effects(skills.skill_named(name)?.id)?
+                .numbers
+                .params
+        }
+        Named::Missile(name) => &missiles.missile(name)?.params,
+    };
+    params.get(number.checked_sub(1)?).copied()
 }
 
 /// The statistic of the percent of the damage of `element` (`itemstatcost.txt`).

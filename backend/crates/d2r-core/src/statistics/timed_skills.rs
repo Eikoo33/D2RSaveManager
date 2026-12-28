@@ -18,13 +18,14 @@ use super::auras::{AuraChoice, character_level};
 use super::damage::hands;
 use super::mercenary_skills::mercenary_skills;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
-use super::spell_damage::mastery;
+use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
+use crate::missiles::Missiles;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_counted_items};
 use crate::skill_effects::{SkillEffects, StatFormula};
-use crate::skill_formulas::{FormulaLevel, evaluate};
+use crate::skill_formulas::{FormulaLevel, Named, evaluate_with_params};
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::states::States;
 
@@ -372,8 +373,11 @@ impl TimedCaster<'_> {
         let effects = skills.skill_effects(skill.skill_id)?;
         let level = formula_level(&skill.level);
         let of_another = |name: &str| character_level(skills, self.levels, name);
-        let evaluated =
-            |formula: &str, level| evaluate(formula, &effects.numbers, level, &of_another);
+        let missiles = Missiles::game(self.kind);
+        let param = |named: Named, number| param_of(skills, missiles, named, number);
+        let evaluated = |formula: &str, level| {
+            evaluate_with_params(formula, &effects.numbers, level, &of_another, &param)
+        };
         let level = if CHARGED.contains(&name) {
             FormulaLevel {
                 with_items: evaluated(HIGHEST_CHARGE, level)?,
@@ -434,7 +438,10 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{TIMED_SKILLS, TimedSkill, available_timed_skills};
+    use super::{
+        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, levels_with,
+    };
+    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
@@ -671,6 +678,177 @@ mod tests {
             }
             // it raises the levels of the others: its wearer has no other one
             assert_eq!(without, ["Battle Command"], "{kind:?}");
+        }
+    }
+
+    /// The statistics that the skill `name` gives to a character of class `class_id`, with the
+    /// points `points` in its skills, the skills `names` active and a sword and a shield in hand.
+    fn given(
+        kind: GameKind,
+        class_id: u8,
+        points: &[(&str, u8)],
+        names: &[&str],
+        name: &str,
+    ) -> Vec<(&'static str, i64)> {
+        let in_hand = vec![worn("ssd", RIGHT, &[]), worn("buc", LEFT, &[])];
+        let character = character(class_id, points, in_hand);
+        let (set, choice) = (WeaponSet::First, choice(names));
+        let caster = TimedCaster {
+            kind,
+            character: &character,
+            weapon_set: set,
+            levels: &levels_with(kind, &character, set, &choice),
+            percent: &|_| 0,
+        };
+        let is_it = |source: &Source| matches!(source, Source::Skill { skill_id, .. } if *skill_id == id(name));
+        let bonuses = caster.bonuses(&choice).into_iter();
+        let mut bonuses = bonuses.filter(|(source, _)| is_it(source));
+        let totals = bonuses.next().map(|(_, totals)| totals).unwrap_or_default();
+        let value = |stat: &'static str| {
+            let stat_id = CodecTables::game(kind).stat_id(stat).expect("a stat");
+            (stat, totals.get(stat_id))
+        };
+        let values = SHEET_STATS.into_iter().map(value);
+        values.filter(|&(_, value)| value != 0).collect()
+    }
+
+    /// The statistics of each skill of the list at level 1 then at level 20, without any other
+    /// point, computed by hand from its row of `skills.txt`.
+    #[tag(unit)]
+    #[test]
+    fn each_skill_gives_its_statistics_at_level_1_and_at_level_20() {
+        type Lines = &'static [(&'static str, i64, i64)];
+        const ARMOR: &str = "skill_armor_percent";
+        const RATING: &str = "item_tohit_percent";
+        const LIFE: &str = "item_maxhp_percent";
+        let of_both: [(u8, &str, Lines); 17] = [
+            (SORCERESS, "Frozen Armor", &[(ARMOR, 30, 125)]),
+            (SORCERESS, "Shiver Armor", &[(ARMOR, 45, 159)]),
+            (
+                SORCERESS,
+                "Enchant",
+                &[
+                    (RATING, 20, 191),
+                    ("firemindam", 8, 68),
+                    ("firemaxdam", 10, 89),
+                ],
+            ),
+            (SORCERESS, "Chilling Armor", &[(ARMOR, 60, 231)]),
+            (PALADIN, "Holy Shield", &[(ARMOR, 25, 310)]),
+            (BARBARIAN, "Shout", &[(ARMOR, 100, 290)]),
+            (BARBARIAN, "Concentrate", &[(ARMOR, 100, 290)]),
+            (
+                BARBARIAN,
+                "Battle Orders",
+                &[
+                    (LIFE, 35, 92),
+                    ("item_maxmana_percent", 35, 92),
+                    ("skill_staminapercent", 35, 92),
+                ],
+            ),
+            (
+                BARBARIAN,
+                "Berserk",
+                &[("armor_override_percent", -100, -100)],
+            ),
+            // the levels of the other skills are not among the statistics
+            (BARBARIAN, "Battle Command", &[]),
+            (
+                DRUID,
+                "Wearwolf",
+                &[
+                    (RATING, 50, 335),
+                    (LIFE, 25, 25),
+                    ("skill_staminapercent", 25, 25),
+                ],
+            ),
+            (
+                DRUID,
+                "Wearbear",
+                &[("damagepercent", 55, 340), (ARMOR, 40, 230), (LIFE, 75, 75)],
+            ),
+            // 3 then 13 charges
+            (DRUID, "Feral Rage", &[("lifedrainmindam", 12, 52)]),
+            (DRUID, "Maul", &[("damagepercent", 90, 390)]),
+            (ASSASSIN, "Cloak of Shadows", &[(ARMOR, 10, 67)]),
+            (
+                ASSASSIN,
+                "Fade",
+                &[
+                    ("fireresist", 19, 64),
+                    ("coldresist", 19, 64),
+                    ("lightresist", 19, 64),
+                    ("poisonresist", 19, 64),
+                    ("damageresist", 1, 20),
+                ],
+            ),
+            // in 256ths of a point per frame
+            (
+                ASSASSIN,
+                "Venom",
+                &[
+                    ("poisonmindam", 24 * 64, 170 * 64),
+                    ("poisonmaxdam", 32 * 64, 178 * 64),
+                    ("skill_poison_override_length", 10, 10),
+                ],
+            ),
+        ];
+        let of_the_warlock: [(u8, &str, Lines); 4] = [
+            (WARLOCK, "Consume", &[(LIFE, 5, 24)]),
+            (WARLOCK, "Hex Bane", &[(RATING, 20, 191)]),
+            (
+                WARLOCK,
+                "Hex Siphon",
+                &[
+                    (RATING, 20, 191),
+                    ("item_healafterkill", 1, 20),
+                    ("item_manaafterkill", 1, 20),
+                ],
+            ),
+            (WARLOCK, "Hex Purge", &[(RATING, 20, 191)]),
+        ];
+        for (kind, more) in [
+            (GameKind::Expansion, &[][..]),
+            (GameKind::Warlock, &of_the_warlock[..]),
+        ] {
+            for &(class_id, name, lines) in of_both.iter().chain(more) {
+                let shape = match name {
+                    "Feral Rage" => "Wearwolf",
+                    _ => "Wearbear",
+                };
+                let at = |level| {
+                    given(
+                        kind,
+                        class_id,
+                        &[(name, level), (shape, 1)],
+                        &[shape, name],
+                        name,
+                    )
+                };
+                let first: Vec<_> = lines
+                    .iter()
+                    .map(|&(stat, first, _)| (stat, first))
+                    .collect();
+                let last: Vec<_> = lines.iter().map(|&(stat, _, last)| (stat, last)).collect();
+                assert_eq!(at(1), first, "{name} 1 {kind:?}");
+                assert_eq!(at(20), last, "{name} 20 {kind:?}");
+            }
+        }
+    }
+
+    /// Lycanthropy (`Shape Shifting`), level 5: 20 + 4 × 5 = 40 % of life more in both shapes.
+    #[tag(unit)]
+    #[test]
+    fn lycanthropy_raises_the_life_of_the_shapes() {
+        for kind in BOTH {
+            for (shape, percent) in [("Wearwolf", 65), ("Wearbear", 115)] {
+                let points = [(shape, 1), ("Shape Shifting", 5)];
+                let given = given(kind, DRUID, &points, &[shape], shape);
+                assert!(
+                    given.contains(&("item_maxhp_percent", percent)),
+                    "{given:?}"
+                );
+            }
         }
     }
 

@@ -525,7 +525,7 @@ Then update [Damage of a missile](../functional/business-rules.md#damage-of-a-mi
 | `the_skills_that_give_a_chance_are_these_in_both_kinds_of_game` (`statistics/passive_chances.rs`) | a class has a new passive skill that gives a chance of critical strike or of pierce | add the skill and its statistic to the list of the test. The code counts it without a change |
 | the tests of the reference characters in `with_skills.rs` | the parameters of a skill changed | check the new values by hand from the table |
 
-A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in three places:
+A new statistic may change a value of the sheet that no skill changed before. That value then needs a field in three places:
 
 - `WithSkills` (`statistics/with_skills.rs`);
 - `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`);
@@ -564,6 +564,7 @@ Then update [Auras that act on a character](../functional/business-rules.md#aura
 | Test | When it fails | What to do |
 |---|---|---|
 | `the_skills_of_a_state_that_do_not_count_are_these` | a class has a new skill that puts a state and gives statistics | look at its statistics in `skills.txt`. When the sheet has a value for one of them, follow the steps below. Otherwise add the skill to the list of the test, with the reason. For a new class, raise the range `0..8` |
+| `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | the row of a skill of the list changed | compute the values by hand from the row, then change the list of the test |
 | `every_skill_of_the_list_changes_a_value` | a skill of the list no longer gives a statistic with a value, or changed its name | compare its row with the old one |
 | `the_three_warcries_reach_the_mercenary` | another skill has the same `aurastate` and `auratargetstate` | check in the game that the mercenary gets it, then add it to the list of the test |
 | `the_skills_of_a_same_group_exclude_each_other`, `a_skill_of_a_shape_goes_with_this_shape_alone` | a group of `states.txt` changed | check in the game which skills go together |

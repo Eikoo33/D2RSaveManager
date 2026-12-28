@@ -1161,7 +1161,7 @@ Names in the code and the API:
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
-| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_of_the_items` give the exact lines of the detail, in hundredths of the unit of the save |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_line` give the exact lines of the detail, in hundredths of the unit of the save |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1860,7 +1860,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | Function or type | What it does |
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, choice, language)` | the values that the skills and the auras of an `AuraChoice` change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
+| `with_skills::WithSkills` | the result: `life`, `mana`, `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
 | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items. For a mercenary, it reads the skill given by `skills::mercenary_skill` |
@@ -1907,7 +1907,7 @@ What `WithSkills` holds when no skill changes a value:
 
 | Field | Without a change |
 |---|---|
-| `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
+| `life`, `mana`, `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
 | `resistances`, `max_resistances` | the field is never `None`. Each of its four elements is `None` without a change |
 | `advanced` | the line is not in the list |
 
@@ -2008,13 +2008,13 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` both call `auras_with`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
 - `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. It also reads Blade Mastery, Axe Mastery and Mace Mastery. `SHEET_STATS` holds none of their statistics, so they give nothing here. The formulas of the four auras read the points only (`blvl`). So an aura without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
-- No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
+- `SHEET_STATS` of `auras` does not hold `item_maxhp_percent`. No origin gives Oak Sage, the only aura with this statistic. `WithSkills.life` only holds what the [skills with a duration](#skills-with-a-duration) change.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - `SourceNames::name` also names a `Source::PassiveAura` like a `Source::Skill`. It adds the points invested. `SourceLine` serves them as `passiveAuraPoints`. This field tells a client that the line is the bonus of an aura that is not active.
 - `DamageSourceLine` does not have this field `passiveAuraPoints`. `character_with_skills` and `character_two_weapons` also give the result of `permanent_bonuses` to the computation of the damages. This result holds no statistic of a damage. So it adds no line to the damages.
@@ -2084,6 +2084,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt` |
 | Exclusions | `active` | the skills of the choice that count: the first one of those that exclude each other |
+| What each skill gives | `spell_damage::param_of` | the parameters of another skill, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
 | Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character and of its mercenary, raised when Battle Command is active |
 | Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |
 | How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
@@ -2101,6 +2102,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 |---|---|---|
 | `the_skills_of_a_state_that_do_not_count_are_these` | `timed_skills.rs` | the exact list of the skills of a class that put a state and are left out, in both kinds of game |
 | `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
+| `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | `timed_skills.rs` | the exact statistics of each skill of the list, in both kinds of game |
 | the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
 | the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
 | the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up with each active skill, then with all of them, on every reference save |
