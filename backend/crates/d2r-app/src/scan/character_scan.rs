@@ -1086,9 +1086,8 @@ mod tests {
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
         let stats = scan(&store, file, "", FRENCH_ITEMS).stats;
         let [first, second] = &stats.passive_chances;
-        let [critical_strike] = &first[..] else {
-            panic!("one chance: {first:?}");
-        };
+        assert_eq!(first.len(), 1);
+        let critical_strike = &first[0];
         assert_eq!(critical_strike.kind, PassiveChanceKind::CriticalStrike);
         assert_eq!(
             critical_strike.text,
