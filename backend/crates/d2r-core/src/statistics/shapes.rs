@@ -5,7 +5,7 @@ use d2r_save::character::Character;
 use serde::Serialize;
 
 use super::Source;
-use super::auras::{character_level, sheet_totals};
+use super::auras::sheet_totals;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -133,9 +133,9 @@ pub(super) fn shape_bonuses(
     let (_, skill, effects) = possible()
         .find(|&(shape, ..)| Some(shape) == chosen)
         .or_else(|| possible().next())?;
-    let level_of_another = |name: &str| character_level(skills, levels, name);
     let lines = effects.aura_stats.iter();
-    let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of_another);
+    // only the life reads another skill, and a hit has no value for it
+    let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None);
     let source = Source::Skill {
         skill_id: skill.skill_id,
         level: skill.level.with_items,

@@ -1006,9 +1006,7 @@ mod tests {
                     ];
                     let of_the_missile = missile.map(|missile| &missile.elemental.synergy);
                     for formula in of_the_skill.into_iter().chain(of_the_missile) {
-                        let Some(lines) = cast.synergies(formula) else {
-                            continue;
-                        };
+                        let lines = cast.synergies(formula).expect("a synergy with a value");
                         formulas += usize::from(lines.len() > 1);
                         assert_eq!(lines[0].1, 100, "{skill_id}: {formula}");
                     }
