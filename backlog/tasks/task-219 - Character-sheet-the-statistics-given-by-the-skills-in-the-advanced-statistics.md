@@ -4,7 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T19:55:47Z'
+updated_date: '2026-12-28T20:01:34Z'
 labels:
   - backend
   - frontend
@@ -90,4 +90,8 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | --- | --- | --- |
 | 2026-12-28 | The API gives each roll with its raw chance, its part of the total and its sources (`stats.passiveChances`). The items' line leaves `advanced` for that weapon set only | orchestrator |
 | 2026-12-28 | The critical chance of a thrown weapon (Throwing Mastery) makes a line of its own: it does not count for a melee hit | orchestrator, to check in the game |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The separate line for the critical strike of a thrown weapon is approved | user |
 <!-- SECTION:NOTES:END -->
