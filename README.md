@@ -91,7 +91,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/aura-choice.png"><img src="doc/functional/images/user-guide/aura-choice.png" alt="The choice of the auras"></a><br><sub>The choice of the auras</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/spare-copies.png"><img src="doc/functional/images/user-guide/spare-copies.png" alt="The Spare copies sub-tab"></a><br><sub>The Spare copies sub-tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/spare-copies.png"><img src="doc/functional/images/user-guide/spare-copies.png" alt="The Sort out sub-tab"></a><br><sub>The Sort out sub-tab</sub></td>
   </tr>
 </table>
 

@@ -48,7 +48,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Transfer tab:** three sub-tabs:
   - **Move**: two owners side by side, the move buffer between them, the favourites under them;
   - **Favourites**: your favourite lists of items;
-  - **Spare copies**: the doubles you can give away (see [Spare copies](#spare-copies)).
+  - **Sort out**: the copies that take up room for nothing, and the upgrades for what you wear (see [Sort out](#sort-out)).
 - **Backups tab:** one screen with four windows: the state of the backups, **Restore**, **History** and **Settings**.
 - **Scans tab:** the state of the scans and their history on the left, their settings on the right.
 - **Size:** the windows fill the height of the browser window. Each list scrolls inside its own window. On a large window, the whole interface is enlarged.
@@ -347,7 +347,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list. Aldur's Advance is in one: a small ★ also follows its name. The group of Andariel's Visage shows ★×2, because both copies are in a list. The menu of the lists is open on the star of Aldur's Advance.*
+*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list. Aldur's Stony Gaze is in one: a small ★ also follows its name. The group of Andariel's Visage shows ★×2, because both copies are in a list. The menu of the lists is open on the star of Aldur's Stony Gaze.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
@@ -375,15 +375,16 @@ The full, numbered list of requirements is in the [functional specification](fun
   - a box on the item card, which names its lists;
   - the Favourites panel of the Transfer tab.
 
-**Spare copies**
-- **Doubles you can give away:** you may own the same unique, set item or runeword several times. The application finds the copies you can give away. You keep another one, as good or better.
-- **Better than what is worn:** it also finds the stored copies that are better than the one a character or a mercenary wears.
+**Sort out**
+- **Not as good or the same:** you may own the same unique, set item or runeword several times. The application finds the copies that you do not need. You keep another one, as good or better.
+- **Upgrades:** it also finds the stored copies that are better than the one a character or a mercenary wears.
+- **Two cards side by side:** they show the two copies and highlight the lines that differ.
 - **Nothing moves by itself:** you choose what to do with each copy.
 
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
 - **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
-- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even once sold or lost. The tab carries a badge with the number of new finds.
+- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even when you no longer have it. The tab carries a badge with the number of new finds.
 - **Dated collections:** a dated collection counts only what you find after its start. When it is complete at 100 %, it becomes a trophy. A new one can then start.
 - **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
@@ -497,7 +498,7 @@ Classic, the game without its expansions, is not supported: the application exis
 
 1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.
 2. To see another mode, choose the kind of game and **Softcore** or **Hardcore** in the two selectors under it.
-3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists, spare copies.
+3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists, copies to sort out.
 
 | What | Rule |
 |---|---|
@@ -531,7 +532,7 @@ Classic, the game without its expansions, is not supported: the application exis
 Every search ignores the accents and the capitals:
 - this search, in the Items tab;
 - **Add items**, in the favourite lists of the Transfer tab;
-- the search field of the **Spare copies** sub-tab;
+- the search field of the **Sort out** sub-tab;
 - the filter of the characters;
 - the filter of the sheet of a character or of the shared stash;
 - **Find by name** in the Collection tab.
@@ -573,7 +574,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, Magic find and Trade. The last box lists where each copy is.*
+*A search for "harlequin": the five copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, For Valhara and Magic find. The last box lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -607,7 +608,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 **Buffer.** It keeps items aside to drop them later.
 
 - **Putting an item in it:** the buffer button at the end of the row of an item puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
-- **Putting several items in it at once:** two buttons do it. **Put in the buffer** is for a [favourite list](#favourite-lists). **Put all in the buffer** is for the [spare copies](#spare-copies).
+- **Putting several items in it at once:** two buttons do it. **Put in the buffer** is for a [favourite list](#favourite-lists). **Put all in the buffer** is for the copies of the [Sort out](#sort-out) sub-tab.
 - **The item stays in its save** until you drag it from the buffer onto a grid.
 - **Taking out:** ✕ takes an item out of the buffer. **Empty the buffer** takes them all out, after a confirmation.
 - Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save.
@@ -633,7 +634,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ### Favourite lists
 
-A favourite list is a named list of items: the items you are collecting for a character, those you keep for trading… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
+A favourite list is a named list of items: the items you are collecting for a character, those that help you find magic items… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
 
 **The Favourites sub-tab** of the Transfer tab has three windows.
 
@@ -677,7 +678,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 **What to know about the lists.**
 
 - **Always up to date:** each scan updates the name, quality and image of the items of the lists, and where each one is. A scan runs at start-up, at the scan interval, continuously while the game runs, or with ⟳. So a list always knows where its items are, even when you move them in the game.
-- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It was traded or destroyed, or it is a miscellaneous item hidden by the settings.
+- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It was destroyed, or it is a miscellaneous item hidden by the settings.
   - Its row gives the last place a scan saw it in: **Not found — last seen: Eikar · Inventory**. It says just **Not found** if no scan ever found it.
   - Only **Remove from the list** removes it, after a confirmation that this cannot be undone.
   - An item moved outside the application is found at the next scan.
@@ -687,13 +688,15 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Trade.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Valhara.*
 
-### Spare copies
+### Sort out
 
-A **spare copy** is a double you can give away without losing anything. You keep another copy of the same item. The copy you keep is as good or better on every value.
+You may own the same item several times. Each copy takes up room. The **Sort out** sub-tab of the Transfer tab helps you choose which copies to keep.
 
-The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks at every character, mule and shared stash of the game mode shown. It looks in the archive folders too.
+A **spare copy** is a copy that you do not need. You keep another copy of the same item. The copy you keep is as good or better on every value.
+
+The sub-tab looks at every character, mule and shared stash of the game mode shown. It looks in the archive folders too.
 
 **Nothing moves nor disappears by itself.** The application only shows the copies. You decide what to do with them.
 
@@ -702,7 +705,7 @@ The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks a
 - they have the same base;
 - they have the same number of sockets;
 - they are both ethereal, or neither is;
-- they differ only by their variable values. For example, two Hellfire Torches of different classes are not doubles.
+- they differ only by their variable values. For example, two Hellfire Torches of different classes are not compared.
 
 **Which copies are never spare.**
 
@@ -711,46 +714,62 @@ The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks a
 | an item worn by a character that is not a mule, or by its mercenary, on either weapon set | it is in use |
 | a charm in the inventory of a character that is not a mule | it is in use |
 | a copy that is better than the other one on at least one value | you would lose that value |
-| a copy shown in the other list, **Better than what is worn** | you may want to wear it |
+| a copy shown in the other window, **Upgrades** | you may want to wear it |
 | a copy with a rune, a gem or a jewel in a socket | it is worth more than its own values |
 | an item that is not identified | its values are not known yet |
-| a unique used by a quest, like the Horadric Staff | it is not an item to give away |
+| a unique used by a quest, like the Horadric Staff | you need it for the quest |
 | an item on a corpse or on the mouse pointer | it is not stored |
 
 The runes of a runeword do not count as runes in a socket.
 
 What a mule or its mercenary wears counts as stored. So it can be spare. It takes no cell.
 
-An old copy of a character in an archive folder holds the same items as the character itself. These items are not doubles. They count once.
+An old copy of a character in an archive folder holds the same items as the character itself. Such an item counts once.
 
 **Searching.** Type in the field above the two windows. Both windows then show only the items found. The search is the one of the [Items tab](#searching-for-an-item). It looks at the copy of the row, not at the one it is compared with. Empty the field to see every row again.
 
 **The two windows.**
 
-- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. What a mule wears does not count as worn here. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
-- **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells that the rows shown take in a grid.
+- **Upgrades**, on the left: the stored copies that are better than the copy worn by a character or a mercenary.
+  - What a mule wears does not count as worn here.
+  - Each copy is better on at least one value and worse on none. When several copies are better, only the best ones are shown.
+  - The sockets do not count here. So look at what the worn item has in its sockets before you change it.
+- **Not as good or the same**, on the right: the spare copies. The title gives the number of cells to free. It counts the rows shown.
 
 **A row.**
 
 - It gives the name of the copy, its owner and its place. A click on an owner opens the owner on the item.
-- Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The better copy is in green. Two equal copies have one line, with **same values**.
+- Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The worse copy is in amber. The better one is in green. Two equal copies have one line, with **same values**.
 - A spare copy also gives the cells it takes in a grid.
 - The buffer button puts the copy in the buffer, or takes it out.
-- Hover the row to open the card of the copy. The card floats, as in the **Move** sub-tab.
 
-**Giving the doubles away.**
+**The two cards.** Hover a row to open the cards of its two copies, side by side. A band above each card names its copy:
 
-1. Click **Put all in the buffer**, under the spare copies. Every spare copy goes into the move buffer.
+| Window | Card in amber | Card in green |
+|---|---|---|
+| **Upgrades** | **Worn** | **This one**, better |
+| **Not as good or the same** | **This one**, not as good | **Kept**, the best one |
+| **Not as good or the same**, when the values are equal | **This one**, the same | **Kept**, same values |
+
+- The lines that differ are highlighted. Each one gives the gap between the two copies: **▼ 5** on the amber card, **▲ 5** on the green one.
+- The same lines face each other on both cards.
+- Each card gives the owner and the place of its copy. The favourite lists and the rolls of the copy are under it.
+- The two cards act as one. They move, fold, close and are pinned together.
+- In a narrow window, one card is under the other.
+
+**Freeing the cells.**
+
+1. Click **Put all in the buffer**, under the right window. Every spare copy goes into the move buffer.
    - With a search, only the rows shown go into the buffer. The button gives their number, for example **Put these 12 in the buffer**. For one row, it says **Put 1 copy in the buffer**.
    - To take only some copies, use the buffer button of their rows.
 2. Read the result above the button. It gives the number of items put in the buffer, and the number of those already there. It also names the items left out, with the reason. It stays until you close it with ✕ or use the button again.
-3. Open the **Move** sub-tab and choose an owner, for example a mule. Drag the items from the buffer onto its grids.
+3. Open the **Move** sub-tab and choose an owner, for example a mule. Drag the items from the buffer onto its grids. Their old cells are then free.
 
 The first two steps write nothing to the saves. So they work while the game is running. Quit the game before the third one.
 
-![The Spare copies sub-tab](images/user-guide/spare-copies.png)
+![The Sort out sub-tab](images/user-guide/spare-copies.png)
 
-*The **Spare copies** sub-tab. On the left, the Harlequin Crest of shared stash tab 1 has a defense of 141. It is better than the ones that Baltazar, Eikar and Valhara wear, so it has three rows. On the right, MuleItemV can give away Aldur's Advance: Clood keeps a better one. The Dwarf Star of Picsou has the same values as the one he wears.*
+*The **Sort out** sub-tab, with a Demon Limb of Mule-OneHand hovered. Its two cards are open. The amber card is the copy of the row. The green card is the copy to keep, in the personal stash of Valhara. Three lines differ. The largest gap is on the enhanced damage, 181% against 216%. On the left, Valhara stores an Andariel's Visage that is better than the one worn by the mercenary of Ilda. On the right, the Dwarf Star has the same values as the one that Picsou wears.*
 
 ### Collection
 
@@ -785,7 +804,7 @@ You never start the global collection. It starts by itself at the first scan tha
 
 - **After each scan** (at start-up, at the scan interval, continuously while the game runs, or ⟳), every item of the catalogue seen for the first time is recorded, with the date of the scan. Items worn by a mercenary, kept by a mule or an archived character, and items set in sockets count too.
 - **In Reign of the Warlock,** the game's Chronicle is read at each scan: a find it holds takes its date and what dropped it (a monster, a chest…).
-- **A find is never removed:** an item you sold, lost or destroyed stays found.
+- **A find is never removed:** an item that you no longer have stays found.
 - **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes your saves hold when the global collection starts all count.
 - **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
 - **Every game mode is followed:** each scan records the finds of every game mode whose collection is started, whichever mode is shown. A find made in another mode is dated the scan that saw it, and shows as new when you switch to that mode.
@@ -954,7 +973,7 @@ What you find during the pause never counts in the dated collection, even after 
 | Found during the pause | Counts in the dated collection |
 |---|---|
 | an item still in your saves when it resumes | never |
-| an item sold or dropped during the pause | never |
+| an item that leaves your saves during the pause | never |
 | a rune picked up during the pause | never |
 | a find the Chronicle dates in the pause | never, even later |
 
@@ -1286,7 +1305,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 - **The saves folder cannot be changed in ⚙ Settings.** It was given at the start of the application, by the variable `D2R_SAVES_DIR` or by an argument. Remove it there, then start the application again.
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
-- **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
+- **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To pass one to another character, do it in the game, through its shared stash.
 - **A character or a shared stash is missing.** It belongs to another game mode: choose its kind of game and Softcore or Hardcore in the header, then **Switch** (see [Game modes](#game-modes)). A shared stash file lying in an archive folder is never shown: the game only keeps its shared stashes in the saves folder.
 - **"The settings were changed elsewhere since this page read them…"** The settings were changed in another browser tab, or by another program, after this page read them. The page has read them again. The ⚙ Settings window keeps the fields you had changed. The settings of the Scans and Backups tabs take the values read. Check the values, then save again. Nothing was lost on the other side.
 - **"The two saves are of different game modes."** Items never move between game modes, as in the game.
@@ -1298,7 +1317,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **The star of a row is disabled.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
-- **A favourite is marked "Not found".** The item is no longer in the saves: traded, destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
+- **A favourite is marked "Not found".** The item is no longer in the saves: destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
 - **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the filters left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
