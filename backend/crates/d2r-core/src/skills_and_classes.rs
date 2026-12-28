@@ -9,6 +9,7 @@ use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
 use crate::skill_effects::SkillEffects;
+use crate::skill_screen::SkillScreen;
 use crate::string_table::StringTable;
 
 /// Tables of each kind of game, parsed on first use.
@@ -187,6 +188,8 @@ pub struct SkillsAndClasses {
     cells: HashMap<i32, SkillTreeCell>,
     /// Effects of the skills on the statistics, by identifier.
     effects: HashMap<i32, SkillEffects>,
+    /// What the character screen shows for the skills, by identifier.
+    screens: HashMap<i32, SkillScreen>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -264,6 +267,11 @@ impl SkillsAndClasses {
         self.effects.get(&id)
     }
 
+    /// What the character screen shows for skill `id`, `None` if the skill is unknown.
+    pub fn skill_screen(&self, id: i32) -> Option<&SkillScreen> {
+        self.screens.get(&id)
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
@@ -295,6 +303,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
     let mut definitions = HashMap::new();
     let mut cells = HashMap::new();
     let mut effects = HashMap::new();
+    let mut screens = HashMap::new();
     for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
@@ -330,12 +339,15 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         definitions.insert(id, skill);
         cells.insert(id, cell);
         effects.insert(id, SkillEffects::read(&table, row));
+        let screen = description.map(|line| SkillScreen::read(&descriptions, line));
+        screens.insert(id, screen.unwrap_or_default());
     }
     SkillsAndClasses {
         skills: definitions,
         ids_by_name,
         cells,
         effects,
+        screens,
         classes: Vec::new(),
     }
 }
