@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T15:53:43Z'
+updated_date: '2026-12-28T16:15:21Z'
 labels:
   - backend
   - frontend
@@ -64,8 +64,8 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 2 | 5c | rust-developer | Save of Anjali (assassin) added to the reference saves, golden files, test of the kicks | `c5d4c404` / `608c4bb7` | verify without mutants green, 3856 tests | done |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
-| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 |  |  | in progress |
-| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | | | to do |
+| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` | verify without mutants green, 3862 tests | done, merged with 9 |
+| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) |  |  | in progress |
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
 | 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
@@ -162,4 +162,20 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Eikar, set II, Flame Wave 26 | none | 890-1190 per second, 2373-2660 at once |
 
 Correction (2026-12-28), Dragon Tail of Anjali: 35-96 (set I) and 24-66 (set II) are the totals. The fire part, 28-77 and 17-47, is included in them.
+
+| Choice of increment 8 (2026-12-28), to check in the game | Detail | By |
+| --- | --- | --- |
+| Charged Strike, Lightning Strike | damage of the weapon, and the lightning apart. The game may show the lightning alone | developer, accepted by the orchestrator |
+| Fists of Fire, Claws of Thunder, Blades of Ice | physical damage of each claw only, the elements of the items left out | developer, accepted by the orchestrator |
+| Blade Fury, Echoing Strike | attack rating only: the share of the weapon is not understood | developer, accepted by the orchestrator |
+| Thorns, Lightning Bolt | no value: the tables do not settle the formula | developer, accepted by the orchestrator |
+
+| Value to check in the game (no aura) | Attack rating | Damage |
+| --- | --- | --- |
+| Clood, bare hands, Vengeance 3 | 798 | 4-13 |
+| Anjali, set I, Fists of Fire | 4327 for each claw | 178-377 and 181-386 |
+| Anjali, set I, Claws of Thunder | 4634 for each claw | 178-377 and 181-386 |
+| Anjali, set I, Blades of Ice | 4557 for each claw | 178-377 and 181-386 |
+| Anjali, set I, Royal Strike | 4327 | 198-454 and 201-463 |
+| Anjali, set II, Royal Strike | 3178 | 18-66 |
 <!-- SECTION:NOTES:END -->
