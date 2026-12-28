@@ -6,12 +6,14 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
+updated_date: '2026-12-28T18:46:25Z'
 labels:
   - frontend
   - docs
 milestone: m-15
 dependencies:
   - TASK-220
+  - TASK-219
 references:
   - frontend/src/style.css
   - frontend/src/textures.css
@@ -53,8 +55,8 @@ Open points, to ask the user through the question dialog when the task starts:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points of the description are asked to the user through the question dialog before any mockup
-- [ ] #2 The user chose the design among mockups, kept in doc/design/
+- [x] #1 The open points of the description are asked to the user through the question dialog before any mockup
+- [x] #2 The user chose the design among mockups, kept in doc/design/
 - [ ] #3 Every framed block of the Character, Mercenary, Skills and Quests tabs follows the chosen design, through shared styles and without a copy per tab
 - [ ] #4 The blocks stay readable: the contrasts of the texts respect the table of ui-design.md, and no value is cut at the widths the sheet supports
 - [ ] #5 ui-design.md and ui-design-character-sheet.md describe the new block, and the screenshots of the user guide that show it are taken again
@@ -68,3 +70,26 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | What bothers the user: the frame and the background. The titles, the tables and the layout of the page were not chosen | user |
+| 2026-12-28 | Scope: the character sheet only for now. The other screens are discussed again after it | user |
+| 2026-12-28 | Three mockups, the user chooses before any code | user |
+| 2026-12-28 | The task starts once TASK-219 is done | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The mockups are made before TASK-219 ends, the code waits for it | user |
+| 2026-12-28 | Variant C: a gold strip on the top edge, no border, a background that fades into the window. Variants A (stone plate) and B (metal frame) are refused | user |
+| 2026-12-28 | A block inside a block keeps a thin border, without a strip | orchestrator, shown on the mockup |
+
+The mockup is committed on the local branch `feature/sheet-blocks` (`doc/design/sheet-blocks-mockup/`). To correct in the code: the flat background of the skill names on two lines, in the Skills tab.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The code starts with TASK-235 as soon as TASK-219 is merged | user |
+<!-- SECTION:NOTES:END -->

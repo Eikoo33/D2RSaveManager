@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:29:20Z'
-updated_date: '2026-12-28T18:29:26Z'
+updated_date: '2026-12-28T19:37:56Z'
 labels:
   - backend
   - frontend
@@ -57,9 +57,10 @@ The user asked for real checks that everything still adds up. A detail that does
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | Exact parts, points given to the largest decimals, `rounding` removed from the domain, the API, the contract and the golden files | | | in progress |
-| 2 | 2 | frontend-developer | The label « Arrondi » and the kind `rounding` removed | | | to do |
-| 3 | 3 | orchestrator | Independent check on the golden files before and after: same totals, exact sums, no line moved by more than one point | | | to do |
+| 1 | 1 | rust-developer | Exact parts, points given to the largest decimals, `rounding` removed from the domain, the API, the contract and the golden files | `5992e8ef` | runner after 1b | done |
+| 1 | 1b | rust-developer | One share when it is enough, by steps only when needed (Holy Fire) | | | in progress |
+| 2 | 2 | frontend-developer | The label « Arrondi » and the kind `rounding` removed | | | in progress |
+| 3 | 3 | orchestrator | Independent check on the golden files before and after: same totals, exact sums, no line moved by more than one point | | 519 golden files compared: 0 problem, 206 rounding lines gone, no line moved by more than 1 | to run again after 1b |
 | 3 | 4 | orchestrator, doc-reviewer | Documents, screenshots and PDF of the guide if they show the line, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -71,4 +72,8 @@ The user asked for real checks that everything still adds up. A detail that does
 | 2026-12-28 | The total stays the one of the game, the missing points go to the lines with the largest decimals, the rounding line disappears | user |
 | 2026-12-28 | In every detail of the sheet | user |
 | 2026-12-28 | A detail that does not add up is discussed with the user again | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Holy Fire: a single share when it adds up, by steps only when needed, so that a whole line never changes | user |
 <!-- SECTION:NOTES:END -->
