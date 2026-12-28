@@ -125,11 +125,11 @@ The item statistics of a class:
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
-| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `calc1`–`10`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`, `MinDam…`, `MaxDam…`, `ELen…`, `SrcDam`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
+| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `calc1`–`10`, `passive…`, `aura…`, `ToHit`, `LevToHit`, `ToHitCalc`, `HitShift`, `EMin…`, `EMax…`, `EDmgSymPerCalc`, `ELen`, `ELevLen…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile` and its other columns in the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
-| How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam…`, `MaxDam…`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
+| How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam`, `MinLevDam1`–`5`, `MaxDam`, `MaxLevDam1`–`5`, `DmgSymPerCalc`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
 | Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-core/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
@@ -177,11 +177,11 @@ What the files of `d2r-core` do:
 | File | What it does |
 |---|---|
 | `src/skills_and_classes.rs` | class codes, class and tree names, skills of each class |
-| `src/skill_effects.rs` | the parameters of a skill, its attack rating, its damages, and the statistics it gives with their formulas |
+| `src/skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage with its length, and the statistics it gives with their formulas |
 | `src/skill_formulas.rs` | the value of a formula for a level of the skill |
 | `src/missiles.rs` | the missiles of the skills, and their damage by level |
 | `src/skill_screen.rs` | what the character screen of the game shows for a skill |
-| `src/skill_use.rs` | how a skill uses the weapons |
+| `src/skill_use.rs` | how a skill uses the weapons, and its own physical damage |
 | `src/skill_buttons.rs` | which of the two skill buttons accept a skill |
 | `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
 | `src/statistics/shapes.rs` | the shapes of a Druid. A skill asks for a shape by its state (`wolf`, `bear`). When the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows a new shape, add a value to `Shape` |
@@ -385,17 +385,35 @@ What to do for a new numbered column:
 
 | New column | What to do |
 |---|---|
-| `EMinLev…`, `EMaxLev…`, `MinLevDam…`, `MaxLevDam…` | follow the steps below |
-| `ELevLen…` | change the list of `element_length` in `SkillEffects::read` |
+| `EMinLev…`, `EMaxLev…`, `MinLevDam…`, `MaxLevDam…` | follow the steps [A new range of levels of the damage](#a-new-range-of-levels-of-the-damage) |
+| `ELevLen…` | follow the steps [A new column of the length](#a-new-column-of-the-length) |
 | `Param…` | raise `PARAM_COUNT` |
 | `calc…` | raise `CALC_COUNT` |
 | `passivestat…`, `passivecalc…` | raise `PASSIVE_STAT_COUNT` |
 | `aurastat…`, `aurastatcalc…` | raise `AURA_STAT_COUNT` |
 
-For a new column of the damage by level:
+<a id="a-new-range-of-levels-of-the-damage"></a>**A new range of levels of the damage.** The damage grows by another amount in each range of levels. The code has five ranges. Example of a sixth one: `EMinLev6`.
 
-1. Add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`).
-2. Add the number of the bracket to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`).
+`missiles.txt` has the same ranges: `MinLevDam…`, `MaxLevDam…`, `MinELev…` and `MaxELev…`. No test shows a new column of this table. Compare its header with the old one by hand. A pair of columns can stay without a sixth column. Its list then repeats the column 5: `[1, 2, 3, 4, 5, 5]`.
+
+1. Find in the game the level where the new range starts. No column gives it.
+2. Add this range to `BRACKETS` in `skill_formulas.rs`. Each range holds the last level before it, then its own last level. So the fifth range ends where the new one starts. The array gets the size 6.
+3. Change the size of `DamageByLevel::steps` in the same file: `[i64; 6]`.
+4. Change the parameter `columns` of `by_level` in `skill_effects.rs`: `[u8; 6]`.
+5. Change the list of `damage` in `skill_effects.rs`: `[1, 2, 3, 4, 5, 6]`. The skills use it for both damages.
+6. Change the four lists `[1, 2, 3, 4, 5]` of `Missile::read` in `missiles.rs`, in the same way. This function does not use `damage`.
+7. Change the two lists of the length to six numbers, even without a new column of the length: `[1, 2, 3, 3, 3, 3]`. They are `element_length` in `SkillEffects::read` and `length` in `Missile::read`.
+8. In the test `every_numbered_column_of_the_tables_is_read`, the expected number of columns follows `steps`. Write 5 for the columns that still stop at 5.
+9. Change the tests that write `steps` with five numbers. The compiler names them. They are in `skill_effects.rs`, `skill_formulas.rs` and `skill_use.rs`.
+10. If `missiles.txt` has the new columns, raise the range `1..=5` of `missile_columns` in `tests/game_tables_per_kind.rs`.
+
+<a id="a-new-column-of-the-length"></a>**A new column of the length.** The length of the elemental damage has three columns, `ELevLen1` to `ELevLen3`, for five ranges of levels. The list `[1, 2, 3, 3, 3]` gives the column of each range: the third column serves the last three ranges.
+
+1. Find in the game the ranges that the new column serves. Example: when `ELevLen4` serves the last two ranges, the list becomes `[1, 2, 3, 4, 4]`.
+2. Change the list of `element_length` in `SkillEffects::read` (`skill_effects.rs`).
+3. Change the list of `length` in `Missile::read` (`missiles.rs`), if `missiles.txt` has the new column too.
+4. In the test `every_numbered_column_of_the_tables_is_read`, change the expected number of `ELevLen` columns. This 3 is written in the test.
+5. If `missiles.txt` has the new column, raise the range `1..=3` of `missile_columns` in `tests/game_tables_per_kind.rs`.
 
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
 
@@ -406,18 +424,20 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 - `statistics/spell_damage.rs`;
 - `statistics/lasting_damage.rs`.
 
-The table also names tests of `skill_screen.rs`, `mercenary_skills.rs` and `attacker.rs`.
+The table also names tests of `shapes.rs`, `skill_screen.rs`, `mercenary_skills.rs` and `attacker.rs`.
 
 | Test | When it fails | What to do |
 |---|---|---|
 | `the_class_skills_that_have_a_value_are_these` of `selected_skill.rs` | a class has a new skill with a `descdam`, or a skill gained or lost a value | check the value of the skill in the game, then change the lists `EXPANSION` and `WARLOCK_KIND` of the test |
-| `the_description_of_a_skill_gives_the_part_of_the_physical_damage_that_it_converts` of `skill_screen.rs` | the converted part of an arrow changed | check the formula in `skilldesc.txt`. For a new text, add its key to `CONVERSION_TEXTS` |
+| `the_description_of_a_skill_gives_the_part_of_the_physical_damage_that_it_converts` of `skill_screen.rs` | the converted part of an arrow changed | check the formula in `skilldesc.txt`. For a new text, add its key to `CONVERSION_TEXTS`. For a new class, raise the range `0..8` of the test |
+| `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` of `shapes.rs` | a skill asks for a new state | add a value to `Shape`, with its state. For a new class, raise the range `0..8` of the test |
+| `a_skill_of_a_shape_has_a_value_only_with_the_skill_of_this_shape` of `shapes.rs` | another skill asks for a shape | add the skill to the list of the test, with what it gives without a shape and in each shape. For a new class, raise the range `0..8` of the test |
 | `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | the damage per second of a skill of the calculation 8 or 9 has another formula | check the formula in `skilldesc.txt`, then change `CHANNELLED_HITS` (8) or `ON_THE_GROUND_HITS` (9) |
 | `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | another skill has the calculation 8 or 9 | check its formula in `skilldesc.txt`, then change the number of skills of the test |
 | `the_missile_that_a_skill_leaves_has_the_element_of_the_skill` of `lasting_damage.rs` | a skill of the calculation 27 changed | give the missile its own element in `Caster::missile_per_second` |
 | `the_description_of_a_skill_names_a_missile_with_or_without_the_percent_of_its_element` of `skill_screen.rs` | the missile of a skill or its formula changed | check the formula in `skilldesc.txt`, then change the values of the test |
-| `every_skill_of_the_table_is_a_skill_of_the_game` of `mercenary_skills.rs` | a mercenary has a skill that `skills.txt` does not have, or another number of skills | check the columns `Skill1` to `Skill6` of `hireling.txt`, then change the numbers of the test |
-| `only_a_desert_mercenary_has_an_aura` of `mercenary_skills.rs` | a mercenary of another act has an aura | check `Skill1` to `Skill6` in `hireling.txt`, then change the test |
+| `every_skill_of_the_table_is_a_skill_of_the_game` of `mercenary_skills.rs` | a mercenary has a skill that `skills.txt` does not have, or another number of skills | check the columns `Skill1` to `Skill6` of `hireling.txt`, then change the numbers of the test. For a new type of mercenary, raise the range `0..39` |
+| `only_a_desert_mercenary_has_an_aura` of `mercenary_skills.rs` | a mercenary of another act has an aura | check `Skill1` to `Skill6` in `hireling.txt`, then change the test. For a new type of mercenary, raise the range `0..39` |
 | the tests of `attacker.rs` | a skill or a value of a mercenary changed | check the new values by hand from `hireling.txt` and `skills.txt` |
 | the other tests, and those of `tests/selected_skill_reference_saves.rs` and `tests/spell_damage_reference_saves.rs` | the damage, a synergy or a mastery changed | check the new values by hand from the table |
 
@@ -443,14 +463,35 @@ Then update [Values of a selected skill](../functional/business-rules.md#values-
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | a passive skill goes on a button | check in the game |
-| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | an active skill does not go on the right button | check in the game |
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | a passive skill goes on a button | check in the game, then follow [A passive skill on a button](#a-passive-skill-on-a-button) |
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | an active skill does not go on the right button | check in the game, then follow [An active skill refused on the right](#an-active-skill-refused-on-the-right) |
 | `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | the left button accepts an aura | check in the game, then follow the steps below |
 | `a_skill_goes_on_the_buttons_that_the_table_gives_it` | the buttons of one of its skills changed | check in the game, then change the test |
 
 For a new class, raise the range `0..8` of `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura`.
 
-If the left button accepts an aura, a character can hold two auras:
+<a id="a-passive-skill-on-a-button"></a>**A passive skill on a button.** The code reads only `leftskill` and `rightskill`. So the application already offers the skill.
+
+- **The game puts the skill on the button.** The code stays as it is:
+  1. In the test, leave this skill out of the two checks. Name it in a comment.
+  2. Add the skill and its buttons to the list of `a_skill_goes_on_the_buttons_that_the_table_gives_it`.
+  3. Correct the comments that say that a passive skill goes on no button: `AcceptedButtons` (`skill_buttons.rs`) and `usable_skills` (`statistics/usable_skills.rs`).
+- **The game refuses the skill.** The table is then not enough:
+  1. Add the skill to the list of `a_skill_goes_on_the_buttons_that_the_table_gives_it`, with `NONE`. The test fails.
+  2. In `AcceptedButtons::read`, accept no button when the column `passive` is 1.
+
+<a id="an-active-skill-refused-on-the-right"></a>**An active skill refused on the right.** The application no longer offers the skill on the right button. A save that holds it there shows Attack.
+
+- **The game refuses the skill too.** The code stays as it is:
+  1. In the test, leave this skill out of the check of the right button. Name it in a comment.
+  2. Add the skill and its buttons to the list of `a_skill_goes_on_the_buttons_that_the_table_gives_it`.
+- **The game accepts the skill.** Another column or a rule of the game decides:
+  1. Check that `skills.txt` comes from the version of the game that you play.
+  2. If it does, tell the user what the game shows, and ask for the rule.
+  3. Add the skill to the list of `a_skill_goes_on_the_buttons_that_the_table_gives_it`, with the buttons of the game. The test fails.
+  4. Write the rule in `AcceptedButtons::read`.
+
+**An aura on the left button.** If the left button accepts an aura, a character can hold two auras:
 
 1. Ask the user for the rule.
 2. Change `ChosenButtons::own_aura` of `statistics/button_choice.rs`.
@@ -691,7 +732,16 @@ What to change, by place:
 
 ### 9. Mercenary types (`d2r-core/src/mercenaries.rs`, `placement/equipment.rs`)
 
-Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt`) is new:
+**A new type.** A type is an `Id` of `hireling.txt`. The game has the types 0 to 38. For the type 39, whatever its monster class:
+
+1. In `statistics/mercenary_skills.rs`, raise the range `0..39` of `every_skill_of_the_table_is_a_skill_of_the_game` and of `only_a_desert_mercenary_has_an_aura`.
+2. Some tests use 39 as a type that does not exist. Give them the first free number instead:
+   - `without_a_known_mercenary_there_is_no_skill` (`statistics/mercenary_skills.rs`);
+   - `levels_of_the_mercenaries_of_the_game` (`mercenaries.rs`);
+   - `a_mercenary_type_unknown_to_the_game_is_refused` and `a_lack_of_level_does_not_hide_a_refusal_of_the_mercenary` (`placement/equipment.rs`).
+3. In `mercenaries_of_the_game` (`mercenaries.rs`), raise the range `0..=39` by one. Add the kind of the new type to the list `expected`, before the last `None`.
+
+**A new monster class.** Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt`) is new:
 
 1. **Kind**, in `mercenaries.rs`:
    - `MercenaryKind`: a new variant;
