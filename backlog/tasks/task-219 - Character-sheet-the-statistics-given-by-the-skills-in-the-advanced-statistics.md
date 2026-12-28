@@ -4,7 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T19:02:47Z'
+updated_date: '2026-12-28T19:10:24Z'
 labels:
   - backend
   - frontend
@@ -43,7 +43,7 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | List of the passive skills per weapon set, API, contract, golden files, rules | `06578ddf` | running | under check |
+| 1 | 1 | rust-developer | List of the passive skills per weapon set, API, contract, golden files, rules | `06578ddf` | verify without mutants green, 3930 tests (unit 3135, integration 742, golden 53) | done |
 | 2 | 2 | frontend-developer | Group Passive skills in the Advanced statistics block | | | in progress |
 | 3 | 3 | orchestrator, doc-reviewer | Documents, screenshots, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
