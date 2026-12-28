@@ -1,0 +1,163 @@
+//! Attack rating and damages of the reference characters (`backend/testdata/saves/`) with a skill
+//! selected. The values of the plain attack are those that captures of the game show. The others
+//! follow from the tables of the game: they are to check in the game.
+
+use d2r_core::game_mode::GameKind;
+use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
+use d2r_core::statistics::auras::{AuraChoice, available_auras};
+use d2r_core::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
+use d2r_save::character::{Character, read_d2s};
+use d2r_test_tag::tag;
+
+/// Identifiers of skills (`skills.txt`).
+const ATTACK: i32 = 0;
+const STRAFE: i32 = 26;
+const ZEAL: i32 = 106;
+const BERSERK: i32 = 152;
+
+/// A reference save.
+macro_rules! reference {
+    ($name:literal) => {
+        read_d2s(include_bytes!(concat!(
+            "../../../testdata/saves/",
+            $name,
+            ".d2s"
+        )))
+        .expect("a reference save")
+    };
+}
+
+/// What the skill `skill_id` of `character` gives with `weapon_set` and the auras of `choice`.
+fn hits(
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> SkillHits {
+    match character_selected_skill(GameKind::Warlock, character, weapon_set, choice, skill_id) {
+        Some(SelectedSkill::Hits(hits)) => hits,
+        other => panic!("{other:?}"),
+    }
+}
+
+/// With each weapon, the attack rating, then the damage as the Character screen of the game shows
+/// it: the sum of the damages of every kind. The lines of each value add up to it.
+fn screen(hits: &SkillHits) -> Vec<(Option<i64>, i64, i64)> {
+    let with_a_weapon = hits.weapons.iter().map(|hit| {
+        let rating = hit.attack_rating.as_ref().map(|rating| {
+            let lines = rating.detail.iter().map(|part| part.value);
+            assert_eq!(lines.sum::<i64>(), rating.value);
+            rating.value
+        });
+        let damages = hit.damage.as_ref().expect("a damage");
+        for damage in damages {
+            let (min, max) = damage
+                .detail
+                .iter()
+                .fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+            assert_eq!((min, max), (damage.min, damage.max), "{:?}", damage.kind);
+        }
+        let min = damages.iter().map(|damage| damage.min).sum();
+        let max = damages.iter().map(|damage| damage.max).sum();
+        (rating, min, max)
+    });
+    with_a_weapon.collect()
+}
+
+/// [`screen`] without any aura switched on.
+fn alone(
+    character: &Character,
+    weapon_set: WeaponSet,
+    skill_id: i32,
+) -> Vec<(Option<i64>, i64, i64)> {
+    screen(&hits(
+        character,
+        weapon_set,
+        &AuraChoice::default(),
+        skill_id,
+    ))
+}
+
+/// Captures of the game, but the attack rating of Qarom.
+#[tag(integration)]
+#[test]
+fn the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows() {
+    let picsou = reference!("Picsou");
+    // Grief, then a Phase Blade
+    assert_eq!(
+        alone(&picsou, First, ATTACK),
+        [(Some(1742), 541, 632), (Some(1742), 136, 202)]
+    );
+    // two wands Suicide Branch
+    assert_eq!(
+        alone(&picsou, Second, ATTACK),
+        [(Some(968), 85, 158), (Some(968), 85, 158)]
+    );
+    // a bow and its quiver
+    let valhara = reference!("Valhara");
+    assert_eq!(alone(&valhara, First, ATTACK), [(Some(5446), 919, 6302)]);
+    // bare hands
+    let clood = reference!("Clood");
+    assert_eq!(alone(&clood, First, ATTACK), [(Some(570), 2, 8)]);
+}
+
+/// Berserk of Picsou, 20 points, with 15 points in Howl and 20 in Battle Orders:
+///
+/// - weapon set I, level 25: 150 + 24 × 15 + (15 + 20) × 10 = 860 % of damage and
+///   100 + 24 × 15 = 460 % of attack rating. The swords have 31–35 × (201 + 860) / 100 = 328–371,
+///   and 400 more for Grief. The elements add 79–162 to Grief and 74–132 to the Phase Blade. The
+///   attack rating is 968 × (180 + 460) / 100 = 6195.
+/// - weapon set II, level 27: 890 % and 490 %. The wands have 8–18 × (148 + 890) / 100 = 83–186,
+///   and 74–132 of elements. The attack rating is 968 × (100 + 490) / 100 = 5711.
+#[tag(integration)]
+#[test]
+fn berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons() {
+    let picsou = reference!("Picsou");
+    assert_eq!(
+        alone(&picsou, First, BERSERK),
+        [(Some(6195), 807, 933), (Some(6195), 402, 503)]
+    );
+    assert_eq!(
+        alone(&picsou, Second, BERSERK),
+        [(Some(5711), 157, 318), (Some(5711), 157, 318)]
+    );
+}
+
+/// Strafe of Valhara, 20 points, with 20 points in Guided Arrow and 20 in Multiple Shot, and her
+/// Penetrate at 105 %:
+///
+/// - weapon set I, level 29: 5 + 28 × 5 + 20 × 10 + 20 × 5 = 445 % of damage and
+///   30 + 28 × 9 = 282 % of attack rating. Her bow has 108–744 × (836 + 445) / 100 = 1383–9530,
+///   and 17–83 of elements. The attack rating is 2657 × (205 + 282) / 100 = 12939.
+/// - weapon set II, level 26: 430 % and 255 %. Her bow has 33–136 × (846 + 430) / 100 = 421–1735,
+///   and 17–83 of elements. The attack rating is 2707 × (205 + 255) / 100 = 12452.
+/// - weapon set I with Might 18 and Concentration 20 of her mercenary: 210 + 345 = 555 % more.
+///   108–744 × (1281 + 555) / 100 = 1982–13659, and 17–83.
+#[tag(integration)]
+#[test]
+fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() {
+    let valhara = reference!("Valhara");
+    assert_eq!(alone(&valhara, First, STRAFE), [(Some(12939), 1400, 9613)]);
+    assert_eq!(alone(&valhara, Second, STRAFE), [(Some(12452), 438, 1818)]);
+    let choice = AuraChoice::by_default(&available_auras(GameKind::Warlock, &valhara, First));
+    assert_eq!(
+        screen(&hits(&valhara, First, &choice, STRAFE)),
+        [(Some(12939), 1999, 13742)]
+    );
+}
+
+/// Zeal of Qarom, 20 points, with 3 points in Sacrifice. His strength of 159 gives 159 % to his
+/// bare hands, of 1–4 with his items. They have 15–45 of cold and 2–10 of lightning too:
+///
+/// - weapon set I, level 23: 19 × 6 + 3 × 12 = 150 % of damage and 10 + 22 × 10 = 230 % of attack
+///   rating. 1–4 × (259 + 150) / 100 = 4–16, and 1085 × (100 + 230) / 100 = 3580.
+/// - weapon set II, level 25: 162 % and 250 %. 1–4 × (259 + 162) / 100 = 4–16, and
+///   1085 × (100 + 250) / 100 = 3797.
+#[tag(integration)]
+#[test]
+fn zeal_of_the_reference_paladin_with_bare_hands() {
+    let qarom = reference!("Qarom");
+    assert_eq!(alone(&qarom, First, ATTACK), [(Some(1085), 19, 65)]);
+    assert_eq!(alone(&qarom, First, ZEAL), [(Some(3580), 21, 71)]);
+    assert_eq!(alone(&qarom, Second, ZEAL), [(Some(3797), 21, 71)]);
+}

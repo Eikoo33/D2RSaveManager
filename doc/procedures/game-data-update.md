@@ -150,6 +150,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
   - `d2r-core` `missiles.rs` (reads `missiles.txt`, the damage of the missiles of the skills);
   - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - `d2r-core` `skill_screen.rs` (reads the columns of `skilldesc.txt` that tell how the game shows a skill);
+  - `d2r-core` `skill_use.rs` (reads the columns of `skills.txt` that tell how a skill uses the weapons);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
 - **Front / back interface**: `class` values, Skills tab DTOs, golden files.
@@ -525,8 +526,8 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `properties.txt` | `properties.rs` | `code`, `func1…7`, `stat1…7`, `val1…7` (`set1…7` kept, not used) | `code` | converted from d2data, 29 columns |
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
+| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_use.rs` for its weapon columns, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `missiles.txt` | `missiles.rs` | `Missile`, `Range`, `Skill`, `HitShift`, `SrcDamage`, `MinDamage`, `MinLevDam1…5`, `MaxDamage`, `MaxLevDam1…5`, `EType`, `EMin`, `MinELev1…5`, `EMax`, `MaxELev1…5`, `EDmgSymPerCalc`, `ELen`, `ELevLen1…3` | `Missile`, in any case | whole file, from the game's archives |
-| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt`, `skill_screen.rs` for those of `skilldesc.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
 | `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle), or `Key` (a word of a magic or rare name, such as `GhoulRI` or `Tainted`) | same, every entry kept |
@@ -547,6 +548,7 @@ What the readers do:
 | `skills_and_classes.rs` | skills and character classes |
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `skill_screen.rs` | what the character screen of the game shows for a skill: the numbers of its calculations and the formulas of its damage |
+| `skill_use.rs` | how a skill uses the weapons: the hand, the types of weapon, the shape, its own damage |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
 | `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find, and the words of a magic or rare name missing from the item strings |

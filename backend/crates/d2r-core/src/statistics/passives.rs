@@ -6,6 +6,7 @@
 //! ask for one, the masteries of a weapon. Not counted: the auras and the skills that are cast.
 
 use super::Source;
+use super::damage::Weapon;
 use super::skills::CharacterSkills;
 use crate::codec_tables::CodecTables;
 use crate::placement::attributes::StatTotals;
@@ -32,18 +33,18 @@ pub(super) struct WeaponMastery {
     pub(super) damage: Vec<(Source, StatTotals)>,
 }
 
-/// What the masteries of a weapon of the type `weapon_type` give: the passive skills of
-/// `levels` that ask for a weapon (`passiveitype`) of this type or of a type it descends from.
-/// Their statistics are of their own (`passive_mastery_melee_th` and
-/// `passive_mastery_melee_dmg`); those of a thrown weapon are left out.
+/// What the masteries of `weapon` give: the passive skills of `levels` that ask for a weapon
+/// (`passiveitype`) of its type or of a type it descends from. Their statistics are of their own:
+/// `passive_mastery_melee_th` and `passive_mastery_melee_dmg` in the hand,
+/// `passive_mastery_throw_th` and `passive_mastery_throw_dmg` for a thrown weapon.
 pub(super) fn weapon_mastery(
     tables: &CodecTables,
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
-    weapon_type: &str,
+    weapon: &Weapon,
 ) -> WeaponMastery {
     let masteries = bonuses(tables, skills, levels, |asked| {
-        !asked.is_empty() && tables.is_type(weapon_type, asked)
+        !asked.is_empty() && tables.is_type(&weapon.base.type_code, asked)
     });
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     // what the masteries give by `stat`, as the statistic `counted`
@@ -56,9 +57,14 @@ pub(super) fn weapon_mastery(
             .map(|(source, percent)| (source, [(counted, percent)].into_iter().collect()))
             .collect()
     };
+    let (attack_rating, damage) = if weapon.thrown {
+        ("passive_mastery_throw_th", "passive_mastery_throw_dmg")
+    } else {
+        ("passive_mastery_melee_th", "passive_mastery_melee_dmg")
+    };
     WeaponMastery {
-        attack_rating: given("passive_mastery_melee_th", "item_tohit_percent"),
-        damage: given("passive_mastery_melee_dmg", "damagepercent"),
+        attack_rating: given(attack_rating, "item_tohit_percent"),
+        damage: given(damage, "damagepercent"),
     }
 }
 

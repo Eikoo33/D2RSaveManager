@@ -220,6 +220,8 @@ pub struct ItemBase {
     /// Minimum and maximum damage of a weapon held in both hands (`2handmindam`,
     /// `2handmaxdam`), 0 if empty.
     pub two_hand_damage: (u32, u32),
+    /// Minimum and maximum damage of a thrown weapon (`minmisdam`, `maxmisdam`), 0 if empty.
+    pub throw_damage: (u32, u32),
     /// Damage percent a point of strength gives with this weapon, in hundredths (`StrBonus`),
     /// 0 if empty.
     pub strength_bonus: u32,
@@ -439,6 +441,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 one_or_two_handed: int("1or2handed") != 0,
                 one_hand_damage: (number("mindam"), number("maxdam")),
                 two_hand_damage: (number("2handmindam"), number("2handmaxdam")),
+                throw_damage: (number("minmisdam"), number("maxmisdam")),
                 strength_bonus: number("StrBonus"),
                 dexterity_bonus: number("DexBonus"),
                 charm: charms.contains(item_type),
@@ -616,6 +619,7 @@ mod tests {
             one_or_two_handed: false,
             one_hand_damage: (0, 0),
             two_hand_damage: (0, 0),
+            throw_damage: (0, 0),
             strength_bonus: 0,
             dexterity_bonus: 0,
             charm: false,

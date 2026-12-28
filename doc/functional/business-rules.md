@@ -2763,6 +2763,8 @@ For the cold and the poison, the rule is deduced from this capture. The applicat
 
 The magic damage of an item (`magicmindam`, `magicmaxdam`) counts only when the skill used deals magic damage. The application shows the damage of a normal attack. So this magic damage is neither in the total nor in the detail. The rule is the same for a mercenary and for a character.
 
+Berserk, Concentrate and Frenzy deal a [magic damage](#magic-part-of-the-damage-of-a-skill). The magic damage of the items may count for them. The application does not add it. This is a limit, to check in the game.
+
 Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
@@ -2892,7 +2894,7 @@ The damages of the character with its active items, for each [weapon set](#weapo
 - The skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
 - The damage with the items counts no aura. The [auras](#auras-that-act-on-a-character) give a second value.
 - The damage with the items counts no mastery. The damage with the skills counts the [mastery of the weapon](#mastery-of-a-weapon).
-- The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
+- The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted here. It counts for the [skills that throw a weapon](#thrown-weapons).
 
 ##### Weapon in hand
 
@@ -3128,7 +3130,7 @@ A mastery is a passive skill (`passive` = 1 in `skills.txt`) that meets two cond
 - it asks for a type of weapon (`passiveitype`);
 - it gives an attack rating (`passive_mastery_melee_th`) or a damage (`passive_mastery_melee_dmg`) to the hits of this weapon.
 
-Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries here.
+Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries of a weapon in the hand. Throwing Mastery counts for the [skills that throw a weapon](#thrown-weapons).
 
 A mastery counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
 
@@ -3186,7 +3188,7 @@ The application does not lower these requirements. So it can say that a Warlock 
 |---|---|---|
 | bare hands | none | no mastery of `skills.txt` is for the bare hands |
 | a weapon the character cannot use | none: the character has the values of its bare hands | the values are checked in the game on [Eikar](#weapon-in-hand). The absence of the mastery is to check |
-| a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
+| a weapon at the moment it is thrown | Throwing Mastery only, and only for a [skill that throws](#thrown-weapons) | deduced from the names of the statistics, to check |
 
 Eikar has no level in a mastery. So his values do not show that a mastery is absent.
 
@@ -3198,9 +3200,11 @@ Eikar has no level in a mastery. So his values do not show that a mastery is abs
 | a throwing axe | Axe Mastery |
 | a javelin | Spear Mastery |
 
-**Throwing Mastery** (`passiveitype` `thro`) does not count. No value of the sheet shows what it gives:
+**Throwing Mastery** (`passiveitype` `thro`) does not count for a weapon in the hand. It gives statistics of its own.
 
-- the attack rating, the damage and the critical chance of a thrown weapon (`passive_mastery_throw_th`, `passive_mastery_throw_dmg`, `passive_mastery_throw_crit`);
+Two of them count for a [skill that throws a weapon](#thrown-weapons): the attack rating (`passive_mastery_throw_th`) and the damage (`passive_mastery_throw_dmg`). No value of the sheet shows the others:
+
+- the critical chance of a thrown weapon (`passive_mastery_throw_crit`);
 - the chance to pierce (`skill_pierce`);
 - two statistics about the number of weapons left (`passive_mastery_noconsume`, `passive_mastery_replenish_oncrit`).
 
@@ -4283,8 +4287,8 @@ The character screen of the game shows the attack rating and the damage of the s
 | `descdam` | the number of the calculation of the damage. It is empty when the screen shows none |
 | `ddam calc1`, `ddam calc2` | two formulas that the calculation of the damage uses. They have the [symbols](#symbols-of-a-formula) of the other formulas |
 
-- The meaning of these columns is deduced from their names and their values, to check.
-- The application reads these columns. It does not calculate the damage of a skill yet.
+- The meaning of these columns is deduced from their names and their values. A [third-party guide](#values-of-a-selected-skill) describes them too. It is to check in the game.
+- The application uses these columns for the [skills that hit with a weapon](#values-of-a-selected-skill). It does not calculate the other skills.
 - One formula of an active skill is not calculated: `miss('abysscenter'.par1)` of Abyss. It reads a missile. The application does not have the table of the missiles.
 
 Examples of `ddam calc1`, from the tables:
@@ -4296,6 +4300,160 @@ Examples of `ddam calc1`, from the tables:
 | Zeal | 20 | 20 in Sacrifice | 16 × 6 + 20 × 12 | 336 |
 | Strafe | 20 | 20 in Guided Arrow, 10 in Multiple Shot | 5 + 19 × 5 + 20 × 10 + 10 × 5 | 350 |
 | Jab | 20 | none | −15 + 19 × 3 | 42 |
+
+#### Values of a selected skill
+
+The application calculates the attack rating and the damage of a selected skill that hits with a weapon. It starts from the values with the skills: the items, the passive skills, the mastery of the weapon and the active auras count. The selected skill adds its own percents.
+
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack alone. The other values are to check in the game.
+
+| `descdam` | Calculation of the damage | Skills |
+|---|---|---|
+| 1 | the damage of the weapon, with the percent of `ddam calc1` | Attack, Whirlwind, Maul |
+| 3 | the damage of the thrown weapon | Throw |
+| 4 | the damage of the weapon thrown with the left hand | Left Hand Throw |
+| 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
+| 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
+| 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
+| 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
+
+| `descatt` | Attack rating shown |
+|---|---|
+| empty | none. Examples: Impale, Guided Arrow |
+| 1 | the one of the first weapon only |
+| 2 | the one of each weapon |
+| 3 | the one of the thrown weapon |
+| 4 | the one of the weapon thrown with the left hand |
+
+##### Attack rating of a selected skill
+
+1. Take the percent of the skill. It is `ToHitCalc` when this column is filled. Otherwise it is `ToHit` + (level − 1) × `LevToHit`.
+2. Add it to the other percents of the attack rating.
+3. Apply the sum once, as in the [attack rating of the character](#attack-rating-of-the-character).
+
+##### Damage of a selected skill
+
+1. Take the damage of the weapon with the flat damage of the items.
+2. Add the flat damage of the skill. Only Bash has one.
+3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
+4. Apply the sum of the percents once. Drop the remainder.
+5. Add the elemental damages of the items and of the auras. The skill does not change them.
+
+- **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
+- **Skill of an item.** A skill that an item gives counts too.
+- **Unknown skill.** A skill that the character does not have has no value.
+- **Detail.** The skill has its own line in the detail of the attack rating and of the damage.
+
+| Rule | Source |
+|---|---|
+| the percent of the skill adds to the other percents | deduced from the auras and the masteries, which add up this way. To check |
+| the percents raise the flat damage of Bash | deduced from the flat damage of the items. To check. The game may add it after the percents |
+| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. To check |
+| the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. To check |
+| Whirlwind has the percent of its `ddam calc1` | `skilldesc.txt`. To check |
+
+##### Weapon of a selected skill
+
+These columns of `skills.txt` tell which weapon a skill uses. Their meaning comes from the same guide.
+
+| Column | What it holds |
+|---|---|
+| `itypea1` to `itypea3` | the types of weapon that the skill accepts. Empty accepts every weapon |
+| `etypea1`, `etypea2` | the types that the skill refuses |
+| `itypeb1` to `itypeb3`, `etypeb1`, `etypeb2` | the same for the weapon of the left hand, for a skill that uses both |
+| `weapsel` | the hand. 1 is the left hand. 3 is both hands. The other values accept either hand |
+| `range` | `h2h` for a melee skill, `rng` for a ranged skill, `both` or `none` |
+| `requiresweapon` | 1 when the skill never works with bare hands |
+
+| Case | Result |
+|---|---|
+| one weapon of an accepted type | one value |
+| two weapons, a skill of either hand | one value for each weapon of an accepted type |
+| a skill of both hands and an accepted weapon in each hand | one value for each weapon |
+| a skill of both hands with one weapon missing or refused | the skill cannot be used |
+| no weapon of an accepted type | the skill cannot be used |
+| bare hands, a melee skill | the values of the bare hands |
+| bare hands, a ranged skill or a skill with `requiresweapon` (Cleave, Mirrored Blades) | the skill cannot be used |
+
+- A skill that cannot be used has no attack rating and no damage.
+- A weapon the character cannot use counts as [bare hands](#weapon-in-hand).
+- `itypea1` of Attack is `weap`, any weapon. The game still shows Attack with bare hands. So the application accepts bare hands for the melee skills. This is confirmed for Attack only. It is to check for the others, such as Zeal.
+- Throw looks at the right hand, or at the only weapon. This is to check.
+
+##### Magic part of the damage of a skill
+
+Three skills of the Barbarian turn a part of the physical damage into magic damage (`EType` `mag`). `calc4` gives the percent:
+
+| Skill | Magic part |
+|---|---|
+| Berserk | 100 % |
+| Concentrate, Frenzy | 1 % per point invested in Berserk |
+
+- The total does not change. The application gives the percent beside the damage.
+- The magic damage of the items may count for these three skills. The application [does not add it](#magic-damage-of-the-items).
+- The meaning of `calc4` is deduced from its values. It is to check.
+
+##### Thrown weapons
+
+- The base damage is `minmisdam` and `maxmisdam` of `weapons.txt`. The attributes and the flat damage of the items count as in the hand.
+- Throwing Mastery counts. The masteries of a weapon in the hand do not count.
+- A throwing potion has an attack rating. Its damage is not calculated.
+
+These rules are deduced from the names of the columns and of the statistics. They are to check.
+
+##### Own damage of Leap Attack
+
+It is `MinDam` and `MaxDam` of `skills.txt` at the level of the skill, with the [brackets of levels](#elemental-damage-of-a-skill). The formula `DmgSymPerCalc` raises it by a percent. The result is a second value. It is not added to the damage of the weapon. This is to check.
+
+##### Skills of a shape
+
+Feral Rage and Fury ask for the shape of the werewolf. Maul asks for the shape of the werebear (`State1` of `skills.txt`). The shape is the skill whose `aurastate` has the same value.
+
+| Shape | What it adds |
+|---|---|
+| Werewolf (`Wearwolf`) | its percent of attack rating |
+| Werebear (`Wearbear`) | its percent of damage |
+
+- The shape has its own line in the detail.
+- A character without the skill of the shape has no value for these skills.
+- Maul has the value without a charge. Each charge adds damage in the game. The application does not count it.
+- These rules are to check.
+
+##### Skills without a value
+
+| Skill | What is missing | Reason |
+|---|---|---|
+| Multiple Shot | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`). It is not known whether this part applies to the total, to the percents or to the elemental damages |
+| Hunger | everything | the calculation 14 has a penalty of 75 %. It is not known how it applies. The skill also works in two shapes |
+| Left Hand Swing | everything | its `descdam` is empty |
+| a throwing potion | the damage | its damage is the one of its explosion |
+| kicks, Smite, spells and elemental skills | everything | the application does not calculate them |
+
+##### Examples of a selected skill
+
+The captures of the game confirm the damage and the attack rating of the plain attack. The other values are to check. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+
+| Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
+|---|---|---|---|---|---|
+| Picsou, I | Attack | none | 1742, each weapon | 541–632 and 136–202 | yes |
+| Picsou, I | Berserk 25 | 460 %, 860 % | 6195, each weapon | 807–933 and 402–503 | not checked |
+| Picsou, II | Attack | none | 968, each weapon | 85–158, each weapon | yes |
+| Picsou, II | Berserk 27 | 490 %, 890 % | 5711, each weapon | 157–318, each weapon | not checked |
+| Valhara, I | Attack | none | 5446 | 919–6302 | yes |
+| Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | not checked |
+| Valhara, I, with Might 18 and Concentration 20 of her mercenary | Strafe 29 | 282 %, 445 % | 12939 | 1999–13742 | not checked |
+| Valhara, II | Strafe 26 | 255 %, 430 % | 12452 | 438–1818 | not checked |
+| Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
+| Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
+| Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+
+Calculation of Berserk of Picsou with Grief, weapon set I:
+
+1. Percent of the damage: 150 + 24 × 15 + (15 + 20) × 10 = 860. The 15 and the 20 are his points in Howl and in Battle Orders.
+2. The other percents give 201 with the base: 100 % of the weapon, strength, dexterity and Blade Mastery.
+3. Physical damage: 31–35 × (201 + 860) / 100 = 328–371. The flat damage of Grief adds 400, after the percents.
+4. The elemental damages add 79–162. The total is 807–933.
+5. Attack rating: 968 × (180 + 460) / 100 = 6195.
 
 #### Elemental damage of a skill
 
@@ -4576,7 +4734,7 @@ A resistance to an element has its values with the skills for the three difficul
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Weapon Block (Assassin) | it asks for a type of weapon. It gives a chance to block. No value of the sheet shows this chance |
-| Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon) |
+| Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon). They only count for a [skill that throws a weapon](#thrown-weapons) |
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
 | the skills that are cast | they are not passive skills |
 
