@@ -1,10 +1,10 @@
 ---
 id: TASK-219
 title: 'Character sheet: the statistics given by the skills in the advanced statistics'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-27T23:26:10Z'
+updated_date: '2026-12-28T18:34:49Z'
 labels:
   - backend
   - frontend
@@ -42,4 +42,10 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28, game observation on Ilda (Sorceress): Advanced Stats show 'Regenerate Mana 75%'. Her items give 45. Warmth's tooltip: Current Skill Level 10 (Base 1), Mana Recovery Rate +138%. 45 + 30 = 75: the list of the game adds Warmth at its base level 1 (30 %), not at its level with items (138 %). To confirm on another character before coding.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The passive skills and the skills with a duration count. The second ones are the bigger part and get their own task, TASK-235, as the question proposed | user, split read by the orchestrator |
+| 2026-12-28 | The lines of the passive skills are a group of their own, under the group With skills, with the name and the level of the skill, then its value | user |
+| 2026-12-28 | TASK-231 waits for this task | user |
 <!-- SECTION:NOTES:END -->

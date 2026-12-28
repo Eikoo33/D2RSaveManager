@@ -6,12 +6,14 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T16:35:36Z'
+updated_date: '2026-12-28T18:34:41Z'
 labels:
   - frontend
   - docs
 milestone: m-15
 dependencies:
   - TASK-220
+  - TASK-219
 references:
   - frontend/src/style.css
   - frontend/src/textures.css
@@ -68,3 +70,14 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | What bothers the user: the frame and the background. The titles, the tables and the layout of the page were not chosen | user |
+| 2026-12-28 | Scope: the character sheet only for now. The other screens are discussed again after it | user |
+| 2026-12-28 | Three mockups, the user chooses before any code | user |
+| 2026-12-28 | The task starts once TASK-219 is done | user |
+<!-- SECTION:NOTES:END -->
