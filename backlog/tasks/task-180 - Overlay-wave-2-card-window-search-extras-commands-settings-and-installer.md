@@ -4,7 +4,7 @@ title: 'Overlay wave 2: card window, search extras, commands, settings and insta
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
-updated_date: '2026-12-28T23:18:54Z'
+updated_date: '2026-12-28T23:50:11Z'
 labels:
   - frontend
   - backend
@@ -74,8 +74,10 @@ Trial of increment 11 and what follows it:
 | Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|---|
 | C | 11 | user | Trial in game of the waves 1 to 4, build of `2b5548b3`, folder `C:\dev\d2r-overlay-trial` | 10 | no code | every point of the checklist ticked by the user on 2026-12-29, with two remarks | done |
-| D | 12 | rust-developer | Remarks of the trial: a card and a pair take the whole height of the screen under the band; the opacity chosen in the panel is passed on at once to the band, the cards and the list of the copies | 11 | | | in progress |
-| D | 13 | frontend-developer | Remarks of the trial: the settings view sends the opacity at each change, the other pages apply it; the list of a tab of a card has no height limit of its own | 11 | | | in progress |
+| D | 12 | rust-developer | Remarks of the trial: a card and a pair take the whole height of the screen under the band; the opacity chosen in the panel is passed on at once to the band, the cards and the list of the copies | 11 | `bd881eee` `7210ec63` `6e44af51` `5cdc60d0` `6ab2ec33` / `766ee06d` | rust-test-runner on `e2c4df5a`: GATES OK, 4422 passed, 0 failed, 3 ignored | done |
+| D | 13 | frontend-developer | Remarks of the trial: the settings view sends the opacity at each change, the other pages apply it; the list of a tab of a card has no height limit of its own | 11 | `16d9e8ea` `e51b7a6a` `61c94bf4` `c9664730` / `e2c4df5a` | frontend-test-runner on `c9664730`: 5695 tests in 202 files, 100 % lines and branches, build green | done |
+| D | 14 | doc-reviewer and orchestrator | Wording of the four documents changed, results of the trial in `overlay-study.md`, groma scan and lint | 12, 13 | `63a9783e` `dd91b139` | doc_links: 0 problems; groma lint: 34 findings, 34 accepted, 0 new | done |
+| D | 15 | user | Second trial in game: the two remarks, build of `dd91b139` | 14 | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
