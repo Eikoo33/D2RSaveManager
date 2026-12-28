@@ -169,6 +169,57 @@ describe('choice of the user', () => {
   })
 })
 
+// the other windows learn a saved opacity from their polling alone, several seconds later
+describe('opacity told to the other windows', () => {
+  /** opacities that the page tells its window, in their order */
+  function toldOpacities() {
+    const told: number[] = []
+    vi.stubGlobal('ipc', {
+      postMessage: (text: string) => {
+        const message = JSON.parse(text) as { type: string; percent: number }
+        if (message.type === 'opacity') told.push(message.percent)
+      },
+    })
+    return told
+  }
+
+  it('is each one that the slider shows, once, without one more save', async () => {
+    const told = toldOpacities()
+    const w = await open()
+    await drag(w, 60)
+    await choose(w, 70)
+    expect(told).toEqual([60, 70])
+    expect(api.saveSettings).toHaveBeenCalledTimes(1)
+    w.unmount()
+    expect(told).toEqual([60, 70])
+  })
+
+  it('is the saved one again when the save is refused', async () => {
+    vi.mocked(api.saveSettings).mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Refused'))
+    const told = toldOpacities()
+    await choose(await open(), 70)
+    expect(told).toEqual([70, 50])
+  })
+
+  it('is the saved one again when the view closes before the slider is released', async () => {
+    const told = toldOpacities()
+    const w = await open()
+    await drag(w, 70)
+    w.unmount()
+    expect(told).toEqual([70, 50])
+  })
+
+  it('is nothing when the settings are only read, whether the view shows them or not', async () => {
+    const told = toldOpacities()
+    const w = await open({ overlayOpacity: 80 })
+    w.unmount()
+    vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'stopped'))
+    Object.assign(config, { loaded: false, settings: null })
+    ;(await open()).unmount()
+    expect(told).toEqual([])
+  })
+})
+
 // each save sends the version of the settings: two at the same time, and the second one would be refused
 describe('choices made while a save is running', () => {
   beforeEach(() => {

@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { applyOverlayOpacity } from './overlayOpacity'
 import { overlaySearch } from './overlaySearch'
 import { shortcutState, type ShortcutState } from './overlayShortcut'
 import { type CardId, isSameCard } from './overlayViews'
@@ -20,6 +21,8 @@ export type ShellOrder =
   | CopyKey
   /** to the band and to the cards: at each opening and at each fold, and in answer to `askPanel` */
   | { type: 'panel'; open: boolean }
+  /** to every window but the panel: the opacity that the settings show, saved or not */
+  | { type: 'opacity'; percent: number }
 
 /** whether the panel is open, for the band and the cards; null as long as the window has told nothing */
 export const panelOpen = shallowRef<boolean | null>(null)
@@ -61,5 +64,8 @@ export function receiveOrder(order: ShellOrder) {
       break
     case 'panel':
       panelOpen.value = order.open
+      break
+    case 'opacity':
+      applyOverlayOpacity(order.percent)
   }
 }
