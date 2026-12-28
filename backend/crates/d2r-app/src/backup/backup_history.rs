@@ -77,6 +77,7 @@ impl<H: HistoryStore<BackupHistoryData>> BackupHistory<H> {
 mod tests {
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
@@ -118,6 +119,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_copy_is_numbered_and_written_to_the_store() {
         let store = FakeHistoryStore::default();
@@ -150,6 +152,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_numbers_follow_those_of_the_history_read() {
         let older = BackupHistoryData {
@@ -167,6 +170,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_history_read_again_replaces_the_one_in_memory() {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
@@ -182,6 +186,7 @@ mod tests {
         assert_eq!(history.last().map(|r| r.id), Some(3));
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_last_500_copies_are_kept() {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
@@ -193,6 +198,7 @@ mod tests {
         assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 2, 501));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_removed_500_numbers_after_its_own() {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
@@ -204,6 +210,7 @@ mod tests {
         assert_eq!((runs.len(), runs[0].id, runs[499].id), (500, 1001, 1500));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_500_copies_are_all_kept() {
         let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
@@ -214,6 +221,7 @@ mod tests {
         assert_eq!(store.backups().expect("written").runs.len(), 500);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_history_is_logged_and_starts_empty() {
         let (history, logs) =
@@ -229,6 +237,7 @@ mod tests {
         assert_eq!(history.last(), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_that_cannot_be_written_is_logged_and_kept_in_memory() {
         let history = history_of(FakeHistoryStore::default().unwritable());
@@ -243,6 +252,7 @@ mod tests {
         assert_eq!(history.last().map(|r| r.id), Some(1));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_history_that_cannot_be_written_is_logged_under_the_target_of_its_module() {
         let history = history_of(FakeHistoryStore::default().unwritable());
@@ -251,6 +261,7 @@ mod tests {
         assert_eq!(targets, ["d2r_app::backup::backup_history"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_copy_is_written_as_soon_as_it_is_recorded() {
         let store = FakeHistoryStore::default();
@@ -270,6 +281,7 @@ mod tests {
         assert_eq!(written(&store), [(1, 10), (2, 20)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_record_is_written_in_json_with_its_number_and_its_run() {
         let json = serde_json::to_string(&BackupHistoryData {

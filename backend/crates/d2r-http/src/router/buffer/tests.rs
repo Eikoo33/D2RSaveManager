@@ -22,6 +22,7 @@ use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -169,6 +170,7 @@ fn received(app: &FakeApp) -> Vec<BufferCommand> {
     std::mem::take(&mut *app.buffer.received.lock().unwrap())
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_buffer_is_answered_as_listed_with_the_labels_in_the_interface_language() {
     let app = app_with(None, Language::En);
@@ -190,6 +192,7 @@ async fn the_buffer_is_answered_as_listed_with_the_labels_in_the_interface_langu
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_item_added_answers_201_and_the_whole_buffer_even_while_the_game_runs() {
     for game_running in [false, true] {
@@ -218,6 +221,7 @@ async fn an_item_added_answers_201_and_the_whole_buffer_even_while_the_game_runs
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_reference_is_removed_by_its_key_and_the_whole_buffer_answered() {
     let app = app_with(None, Language::En);
@@ -233,6 +237,7 @@ async fn a_reference_is_removed_by_its_key_and_the_whole_buffer_answered() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_buffer_is_emptied_and_answered() {
     let app = app_with(None, Language::En);
@@ -243,6 +248,7 @@ async fn the_buffer_is_emptied_and_answered() {
     assert_eq!(received(&app), [BufferCommand::Clear, BufferCommand::List]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_missing_field_is_named_before_any_command() {
     let cases = [
@@ -265,6 +271,7 @@ async fn a_missing_field_is_named_before_any_command() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_invalid_field_is_a_bad_request_naming_its_value_before_any_command() {
     let cases = [
@@ -314,6 +321,7 @@ fn locked() -> BufferError {
     })
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let remove = format!(r#"{{"reference":"{SHAKO_KEY}"}}"#);
@@ -451,6 +459,7 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_is_not() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -495,6 +504,7 @@ fn exchange(method: &str, path: &str, body: Option<&str>, (status, answer): (u16
     })
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_buffer_respect_the_contract() {
     let add = r#"{"itemId":"/Lydia#4"}"#;

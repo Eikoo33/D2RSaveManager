@@ -55,6 +55,7 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
     use d2r_save::item::{Item, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{group, json_sheets};
     use crate::export::export_dto::ExportSheet;
@@ -110,6 +111,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_are_grouped_by_sheet_in_the_order_of_the_sheets_then_of_the_items() {
         // El rune, Hand Axes, Key of Terror
@@ -130,6 +132,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn superior_normal_and_inferior_items_share_a_sheet_in_the_order_of_the_items() {
         // Hand Axes
@@ -153,6 +156,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_miscellaneous_items_but_the_potions_are_grouped_like_the_other_items() {
         // Super Healing Potion, Scroll of Town Portal, Tome of Identify, Arrows, Bolts,
@@ -181,6 +185,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_to_export_gives_no_sheet() {
         assert_eq!(
@@ -190,6 +195,7 @@ mod tests {
         assert_eq!(group(GameKind::Warlock, &[]), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_the_archived_characters_are_exported_like_the_others() {
         let archived = ItemRecord {
@@ -206,6 +212,7 @@ mod tests {
         assert_eq!(groups[0].1[1], &items[1]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_sheets_of_the_json_export_are_keyed_and_labelled_in_the_interface_language() {
         let unique = record("unique axe", "hax", UNIQUE);

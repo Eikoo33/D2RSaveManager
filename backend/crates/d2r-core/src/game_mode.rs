@@ -165,9 +165,12 @@ impl fmt::Display for GameMode {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::GameKind::{self, Expansion, Warlock};
     use super::GameMode;
 
+    #[tag(unit)]
     #[test]
     fn the_key_of_a_kind_is_its_short_lower_case_name_and_reads_back() {
         assert_eq!(GameKind::ALL.map(GameKind::key), ["expansion", "rotw"]);
@@ -182,12 +185,14 @@ mod tests {
         assert_eq!(GameKind::accepted_keys(), "expansion, rotw");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_kind_of_a_character_is_its_game_version_and_classic_is_none() {
         let kinds: Vec<_> = (0..=4).map(GameKind::of_game_version).collect();
         assert_eq!(kinds, [None, None, Some(Expansion), Some(Warlock), None]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock() {
         assert_eq!(GameKind::describing(2), GameKind::Expansion);
@@ -196,12 +201,14 @@ mod tests {
         assert_eq!(GameKind::describing(4), GameKind::Warlock);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_classic_character_is_one_of_game_version_one_only() {
         let classic: Vec<_> = (0..=4).map(super::is_classic).collect();
         assert_eq!(classic, [false, true, false, false, false]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mode_of_a_character_is_its_kind_and_its_hardcore_flag() {
         assert_eq!(
@@ -215,6 +222,7 @@ mod tests {
         assert_eq!(GameMode::of_character(0, true), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mode_of_a_shared_stash_is_read_from_its_file_name() {
         let modes = [
@@ -240,6 +248,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_is_written_in_json_with_the_keys_of_the_api() {
         assert_eq!(
@@ -249,6 +258,7 @@ mod tests {
         assert_eq!(GameMode::default(), GameMode::new(Warlock, false));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_modes_are_listed_warlock_first_and_softcore_before_hardcore() {
         let keys = GameMode::ALL.map(|mode| (mode.game_kind.key(), mode.hardcore));
@@ -263,12 +273,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_suffix_of_the_dated_backups_of_a_mode_is_fixed_and_upper_case() {
         let suffixes = GameMode::ALL.map(GameMode::backup_suffix);
         assert_eq!(suffixes, ["ROTW", "ROTW-HC", "EXPANSION", "EXPANSION-HC"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_is_written_in_english_for_the_logs() {
         let texts = GameMode::ALL.map(|mode| mode.to_string());
@@ -283,6 +295,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_modes_found_are_listed_once_in_the_order_of_all_the_modes() {
         let found = GameMode::in_order([

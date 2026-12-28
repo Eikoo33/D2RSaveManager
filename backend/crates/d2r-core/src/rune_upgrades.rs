@@ -19,12 +19,15 @@ const PUL: u8 = 21;
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::cube_upgrade;
 
     fn upgrade(lower: &str, quantity: u32) -> Option<(String, u32)> {
         Some((lower.to_owned(), quantity))
     }
 
+    #[tag(unit)]
     #[test]
     fn three_runes_up_to_pul_make_the_rune_above() {
         assert_eq!(cube_upgrade("r02"), upgrade("r01", 3));
@@ -32,6 +35,7 @@ mod tests {
         assert_eq!(cube_upgrade("r22"), upgrade("r21", 3));
     }
 
+    #[tag(unit)]
     #[test]
     fn two_runes_from_um_make_the_rune_above() {
         assert_eq!(cube_upgrade("r23"), upgrade("r22", 2));
@@ -39,6 +43,7 @@ mod tests {
         assert_eq!(cube_upgrade("r33"), upgrade("r32", 2));
     }
 
+    #[tag(unit)]
     #[test]
     fn el_and_what_is_not_a_rune_are_never_made_in_the_cube() {
         assert_eq!(cube_upgrade("r01"), None);

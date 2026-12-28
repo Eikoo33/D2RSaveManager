@@ -328,7 +328,7 @@ fn is_word_char(c: char) -> bool {
 
 /// Tokens of a Rust text, comments, literals and lifetime names left out: words, `::` and
 /// single punctuation characters.
-fn tokens(text: &str) -> Vec<String> {
+pub(crate) fn tokens(text: &str) -> Vec<String> {
     let mut lexer = Lexer::default();
     for c in text.chars() {
         lexer.push(c);
@@ -519,35 +519,42 @@ impl Lexer {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     fn cited(text: &str) -> Vec<String> {
         scan_file(2, text).cited.into_iter().collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn crate_paths_in_imports_expressions_and_types_are_links() {
         let text = "use crate::a::b;\nfn f(x: crate::c::T) -> u8 { crate::b::g(x) }\n";
         assert_eq!(cited(text), ["a", "b", "c"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn public_imports_are_links_and_pub_crate_is_not() {
         let text = "pub use crate::d::E;\npub(crate) use crate::e::F;\npub(crate) fn g() {}\n";
         assert_eq!(cited(text), ["d", "e"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_element_of_a_group_after_crate_is_a_link() {
         let text = "use crate::{\n    a::X,\n    b::{Y, c::Z},\n    d,\n};\n";
         assert_eq!(cited(text), ["a", "b", "d"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_crate_path_without_name_is_no_link() {
         assert!(cited("use crate::*;\nlet x = a::crate;").is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn comments_are_no_links() {
         let text = "// crate::a\ncrate::b::X;\n/// [`crate::c`]\n//! crate::d\n\
@@ -555,6 +562,7 @@ mod tests {
         assert_eq!(cited(text), ["b", "h"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn string_and_char_literals_are_no_links() {
         let text = r##"let a = "crate::a \" crate::b"; crate::c::f();
@@ -568,12 +576,14 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(cited(text), ["c", "e", "h", "k", "o", "t"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn lifetimes_and_raw_identifiers_do_not_hide_the_links_that_follow() {
         let text = "fn f<'a>(x: &'a str, r#type: u8) -> crate::a::T<'static> { crate::b::g() }";
         assert_eq!(cited(text), ["a", "b"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn literals_and_items_left_open_stop_at_the_end_of_the_text() {
         for text in [
@@ -588,6 +598,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_item_after_cfg_test_is_left_out() {
         let text = "#[cfg(test)]\nmod tests {\n    fn f() { crate::a::g(); }\n    use crate::b::X;\n}\n\
@@ -599,12 +610,14 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(cited(text), ["f"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn items_under_another_cfg_are_scanned() {
         let text = "#[cfg(feature = \"testing\")]\npub const ALL: &[crate::a::Code] = &[];\n";
         assert_eq!(cited(text), ["a"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn test_only_child_modules_are_named() {
         let text = "#[cfg(test)]\nmod tests;\n#[cfg(test)]\nmod inline {}\n\
@@ -612,12 +625,14 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(scan_file(2, text).test_modules, ["tests", "dated_tests"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_super_path_inside_the_top_level_module_is_no_link() {
         let scan = scan_file(2, "use super::X;\npub(super) fn f() {}\n");
         assert_eq!(scan, FileScan::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_super_path_up_to_the_crate_root_is_flagged() {
         assert!(scan_file(1, "use super::settings::X;").super_to_root);
@@ -626,6 +641,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert!(!scan_file(1, "pub(super) fn f() {}").super_to_root);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_line_gives_the_layer_of_a_module() {
         let layers = Layers::parse("# header\n\n  time | 0  \nscan |  3\n").unwrap();
@@ -634,18 +650,21 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(layers.layer("models"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_without_separator_is_refused_with_its_number() {
         let error = Layers::parse("time | 0\nscan 3\n").unwrap_err();
         assert_eq!(error, "line 2: expected format \"module | layer\"");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_layer_that_is_not_a_number_is_refused_with_its_number() {
         let error = Layers::parse("\nscan | three\n").unwrap_err();
         assert_eq!(error, "line 2: layer \"three\" is not a number");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_module_listed_twice_is_refused_with_its_number() {
         let error = Layers::parse("scan | 3\ntime | 0\nscan | 4\n").unwrap_err();
@@ -677,6 +696,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
 
     const THREE_LAYERS: &str = "time | 0\nscan | 1\nitem_move | 2\n";
 
+    #[tag(unit)]
     #[test]
     fn links_to_lower_layers_are_compliant() {
         let sources = files(&[
@@ -690,6 +710,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(judge(&layers(THREE_LAYERS), &sources), Judgement::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_link_inside_one_layer_is_a_gap() {
         let sources = files(&[
@@ -704,6 +725,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn links_to_higher_layers_are_gaps_sorted_with_their_citing_files() {
         let sources = files(&[
@@ -734,6 +756,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_link_of_a_module_to_itself_is_no_gap() {
         let sources = files(&[
@@ -743,6 +766,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(judge(&layers("time | 0\n"), &sources), Judgement::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn lib_rs_is_not_scanned() {
         let sources = files(&[
@@ -752,6 +776,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         assert_eq!(judge(&layers("time | 0\n"), &sources), Judgement::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn test_only_files_are_not_scanned() {
         let sources = files(&[
@@ -776,6 +801,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_layers_file_must_list_exactly_the_modules_of_the_sources() {
         let sources = files(&[
@@ -796,6 +822,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_cited_name_that_is_no_module_is_an_error() {
         let sources = files(&[("time.rs", "use crate::listed_codes;"), ("scan.rs", "")]);
@@ -805,6 +832,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_super_path_up_to_the_crate_root_is_an_error() {
         let sources = files(&[
@@ -821,6 +849,7 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_detail_of_a_gap_gives_its_layers_and_files() {
         let detail = gap("scan -> item_move", 1, 2, &["scan/a.rs", "scan/b.rs"]).detail();

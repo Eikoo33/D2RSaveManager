@@ -670,6 +670,7 @@ impl EquipmentTypes {
 mod tests {
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, Mode};
+    use d2r_test_tag::tag;
 
     use super::{
         EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
@@ -776,6 +777,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn slots_are_numbered_as_in_the_saves() {
         let slots = [
@@ -799,6 +801,7 @@ mod tests {
         assert_eq!(Slot::from_number(13), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_helm_goes_on_the_head() {
         assert_eq!(
@@ -807,6 +810,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_helm_is_refused_in_a_hand() {
         assert_eq!(
@@ -817,6 +821,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn jewellery_goes_on_its_slots() {
         let naked = character(AMAZON, &[]);
@@ -831,6 +836,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_accepted_slots_of_a_type_are_those_where_a_naked_character_can_equip_it() {
         let hands = vec![4, 5, 11, 12];
@@ -870,6 +876,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_taken_slot_is_refused() {
         let capped = character(AMAZON, &[("cap", Slot::Head)]);
@@ -879,6 +886,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_is_not_equippable() {
         assert_eq!(
@@ -887,6 +895,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_item_is_refused() {
         assert_eq!(
@@ -895,6 +904,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_weapon_goes_in_either_hand_when_the_other_is_free() {
         let naked = character(BARBARIAN, &[]);
@@ -902,6 +912,7 @@ mod tests {
         assert_eq!(check(&naked, "lax", Slot::LeftHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_weapon_needs_the_other_hand_free() {
         for (taken, free) in [
@@ -917,6 +928,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hand_is_refused_next_to_a_two_handed_weapon() {
         for (taken, free) in [
@@ -932,6 +944,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_swap_hands_follow_the_same_rules() {
         let wielding = character(BARBARIAN, &[("lax", Slot::RightHandSwap)]);
@@ -949,6 +962,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_goes_in_either_hand() {
         for (taken, free) in [
@@ -960,12 +974,14 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_holds_two_one_handed_weapons() {
         let armed = character(BARBARIAN, &[("hax", Slot::RightHand)]);
         assert_eq!(check(&armed, "ssd", Slot::LeftHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn other_classes_cannot_hold_two_weapons() {
         for class_id in CLASSES.into_iter().filter(|&class| class != BARBARIAN) {
@@ -978,6 +994,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_holds_a_one_or_two_handed_sword_in_one_hand() {
         let sword = character(BARBARIAN, &[("2hs", Slot::RightHand)]);
@@ -987,6 +1004,7 @@ mod tests {
         assert_eq!(check(&shielded, "2hs", Slot::LeftHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_one_or_two_handed_sword_takes_both_hands_of_other_classes() {
         let sword = character(AMAZON, &[("2hs", Slot::RightHand)]);
@@ -1009,6 +1027,7 @@ mod tests {
         (Slot::LeftHandSwap, Slot::RightHandSwap),
     ];
 
+    #[tag(unit)]
     #[test]
     fn a_warlock_holds_a_two_handed_weapon_with_a_grimoire() {
         // 6cs (Elder Staff): 2handed; 2hs (Two-Handed Sword): 1or2handed too; wa6 (Burnt
@@ -1031,6 +1050,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_grimoire_does_not_free_a_two_handed_weapon_for_another_class() {
         for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
@@ -1051,6 +1071,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_holds_a_one_or_two_handed_sword_with_a_grimoire_as_any_class_item() {
         // 2hs (Two-Handed Sword): 1or2handed, held in one hand
@@ -1065,6 +1086,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_warlock_holds_no_bow_nor_crossbow_with_a_grimoire() {
         // sbw (Short Bow); am1 (Stag Bow), of a type that descends from the bows; lxb (Light
@@ -1087,6 +1109,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_warlock_holds_only_a_grimoire_next_to_a_two_handed_weapon() {
         // 6cs (Elder Staff): 2handed; 2hs (Two-Handed Sword): 1or2handed too; a shield, the
@@ -1112,6 +1135,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bow_or_a_crossbow_of_a_warlock_needs_the_other_hand_free() {
         for (taken, free) in HANDS {
@@ -1134,6 +1158,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_weapon_of_another_class_needs_the_other_hand_free() {
         for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
@@ -1154,6 +1179,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quiver_next_to_a_two_handed_weapon_of_a_warlock_still_asks_for_its_launcher() {
         // aqv (Arrows)
@@ -1173,6 +1199,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_grimoire_goes_in_a_free_hand_like_a_shield() {
         for (taken, free) in HANDS {
@@ -1185,6 +1212,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_reference_warlock_can_equip_again_its_staff_and_its_grimoire() {
         let eikar = read_d2s(include_bytes!("../../../../testdata/saves/Eikar.d2s"))
@@ -1203,12 +1231,14 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_assassin_holds_two_claws() {
         let clawed = character(ASSASSIN, &[("ktr", Slot::RightHand)]);
         assert_eq!(check(&clawed, "ktr", Slot::LeftHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn only_an_assassin_holds_two_claws() {
         for class_id in CLASSES.into_iter().filter(|&class| class != ASSASSIN) {
@@ -1221,6 +1251,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_assassin_cannot_hold_a_claw_and_another_weapon() {
         let clawed = character(ASSASSIN, &[("ktr", Slot::RightHand)]);
@@ -1230,6 +1261,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bow_takes_arrows_and_a_crossbow_bolts() {
         for (weapon, quiver) in [("sbw", "aqv"), ("lxb", "cqv")] {
@@ -1248,6 +1280,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_bow_refuses_bolts_and_a_crossbow_arrows() {
         for (weapon, quiver) in [("sbw", "cqv"), ("lxb", "aqv")] {
@@ -1266,6 +1299,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quiver_goes_alone_but_not_next_to_another_weapon() {
         assert_eq!(
@@ -1279,6 +1313,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_item_of_another_class_is_a_warning() {
         assert_eq!(
@@ -1331,6 +1366,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_mercenary_cannot_equip_one() {
         let alone = character(SORCERESS, &[]);
@@ -1340,6 +1376,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_type_unknown_to_the_game_is_refused() {
         // 39: no expansion row of `hireling.txt`
@@ -1349,6 +1386,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_or_unequippable_item_is_refused_to_the_mercenary() {
         let naked = mercenary(IRON_WOLF, &[]);
@@ -1362,6 +1400,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_has_no_jewellery_gloves_belt_boots_nor_second_weapon_set() {
         for mercenary_type in MERCENARIES {
@@ -1385,6 +1424,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_no_slot_of_the_mercenary_takes_is_refused() {
         for mercenary_type in MERCENARIES {
@@ -1397,6 +1437,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_mercenary_wears_any_helm_circlet_and_body_armour() {
         for mercenary_type in MERCENARIES {
@@ -1426,6 +1467,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_druid_pelt_is_refused_to_every_mercenary() {
         for mercenary_type in MERCENARIES {
@@ -1439,6 +1481,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_helm_goes_only_to_the_barbarian_mercenary() {
         assert_eq!(
@@ -1456,6 +1499,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rogue_takes_bows_and_amazon_bows() {
         let naked = mercenary(ROGUE, &[]);
@@ -1463,6 +1507,7 @@ mod tests {
         assert_eq!(check_mercenary(&naked, "am1", Slot::RightHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rogue_refuses_a_crossbow_and_other_weapons() {
         let naked = mercenary(ROGUE, &[]);
@@ -1475,6 +1520,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_desert_mercenary_takes_spears_polearms_and_javelins() {
         let naked = mercenary(DESERT, &[]);
@@ -1487,6 +1533,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_desert_mercenary_refuses_amazon_spears_and_other_weapons() {
         let naked = mercenary(DESERT, &[]);
@@ -1508,6 +1555,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rogue_and_a_desert_mercenary_use_no_left_hand() {
         for mercenary_type in [ROGUE, DESERT] {
@@ -1522,6 +1570,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_iron_wolf_takes_a_one_handed_sword_and_a_shield() {
         let naked = mercenary(IRON_WOLF, &[]);
@@ -1536,6 +1585,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_iron_wolf_refuses_a_two_handed_sword_and_other_weapons() {
         let naked = mercenary(IRON_WOLF, &[]);
@@ -1560,6 +1610,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_iron_wolf_refuses_the_class_shields() {
         let naked = mercenary(IRON_WOLF, &[]);
@@ -1583,6 +1634,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_mercenary_takes_a_sword_one_or_two_handed() {
         let naked = mercenary(BARBARIAN_MERCENARY, &[]);
@@ -1599,6 +1651,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_barbarian_mercenary_takes_a_second_one_handed_sword_but_no_shield() {
         let armed = mercenary(BARBARIAN_MERCENARY, &[("ssd", Slot::RightHand)]);
@@ -1615,6 +1668,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_takes_both_hands_of_the_barbarian_mercenary() {
         let two_handed = mercenary(BARBARIAN_MERCENARY, &[("2hs", Slot::RightHand)]);
@@ -1629,6 +1683,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_slot_taken_on_the_mercenary_is_refused() {
         let capped = mercenary(IRON_WOLF, &[("cap", Slot::Head)]);
@@ -1638,6 +1693,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_the_character_do_not_take_the_slots_of_the_mercenary() {
         let capped = Character {
@@ -1647,6 +1703,7 @@ mod tests {
         assert_eq!(check_mercenary(&capped, "cap", Slot::Head), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_of_unknown_experience_gets_no_strength_nor_dexterity_warning() {
         // its level, and so its strength and dexterity, are unknown; uap (Shako): reqstr 50;
@@ -1671,6 +1728,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_strength_and_dexterity_of_the_mercenary_are_those_of_its_type_and_level() {
         // uap (Shako): reqstr 50; lbw (Long Bow): reqstr 22, reqdex 19; 6lb (Shadow Bow):
@@ -1702,6 +1760,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_the_mercenary_wears_raise_its_strength_and_dexterity() {
         let torso = Item {
@@ -1732,6 +1791,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_charms_of_the_character_do_not_raise_the_mercenary() {
         let charm = Item {
@@ -1753,6 +1813,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mercenary_warns_against_the_complete_requirement_of_the_item() {
         // uap (Shako): reqstr 50, ethereal 40; the rogue of level 1 has 35
@@ -1773,6 +1834,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_active_items_of_the_character_raise_its_strength_and_dexterity() {
         // lax (Large Axe): reqstr 35; sbw (Short Bow): reqdex 15
@@ -1814,6 +1876,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_the_wearer_cannot_use_does_not_raise_its_strength() {
         // xhb (War Boots): reqstr 125, which their own +10 strength does not make
@@ -1836,6 +1899,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_worn_item_takes_a_slot() {
         let stored = Character {
@@ -1848,12 +1912,14 @@ mod tests {
         assert_eq!(check(&stored, "cap", Slot::Head), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_item_in_the_other_hand_does_not_block() {
         let unknown = character(AMAZON, &[("zzz", Slot::RightHand)]);
         assert_eq!(check(&unknown, "lax", Slot::LeftHand), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_strength_below_the_requirement_is_a_warning() {
         // lax (Large Axe): reqstr 35
@@ -1871,6 +1937,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dexterity_below_the_requirement_is_a_warning() {
         // sbw (Short Bow): no reqstr, reqdex 15
@@ -1888,6 +1955,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_armor_requirement_is_checked_too() {
         // uap (Shako): reqstr 50
@@ -1901,6 +1969,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn class_level_strength_and_dexterity_warnings_come_together_in_this_order() {
         // am1 (Stag Bow, amazon only): reqstr 30, reqdex 45
@@ -1932,6 +2001,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_requirement_warns_nothing() {
         let weakling = with_stats(AMAZON, 0, 0);
@@ -1964,6 +2034,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_item_warns_against_its_requirement_10_points_lower() {
         // am1 (Stag Bow): reqstr 30, reqdex 45, ethereal 20 and 35
@@ -1989,6 +2060,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_requirement_percent_of_the_item_changes_its_warnings() {
         // 7s8 (Thresher): reqstr 152, reqdex 118; -25 % (the Reaper's Toll): 114 and 89
@@ -2025,6 +2097,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_jewel_lowers_the_requirement_its_holder_warns_against() {
         // uap (Shako): reqstr 50; a jewel of -20 %: 40
@@ -2049,6 +2122,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_hel_rune_lowers_the_requirement_its_holder_warns_against() {
         // uap (Shako): reqstr 50; a Hel gives -15 % to a helm: 50 - 7.5
@@ -2070,6 +2144,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_below_the_required_level_is_a_warning() {
         assert_eq!(
@@ -2081,6 +2156,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_equal_to_or_above_the_required_level_warns_nothing() {
         assert_eq!(
@@ -2093,6 +2169,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_required_level_warns_nothing_at_level_one() {
         assert_eq!(
@@ -2134,6 +2211,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_below_the_required_level_is_a_warning_against_its_own_level() {
         // the level of the sorceress (99) is not the one of her mercenary (94)
@@ -2164,6 +2242,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_at_or_above_the_required_level_gets_no_warning() {
         // the level of the sorceress (1) is not the one of her mercenary (94)
@@ -2177,6 +2256,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_of_unknown_experience_gets_no_level_warning() {
         assert_eq!(
@@ -2185,6 +2265,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_lack_of_level_does_not_hide_a_refusal_of_the_mercenary() {
         // a class item of another class is a refusal for the mercenary, not a warning; an
@@ -2210,6 +2291,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_lack_of_level_does_not_hide_a_refusal() {
         let capped = Character {
@@ -2222,6 +2304,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_lack_of_strength_does_not_hide_a_refusal() {
         let capped = Character {
@@ -2251,6 +2334,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_ring_goes_to_the_first_free_ring_slot() {
         let character_with = |items: &[(&str, Slot)]| character(SORCERESS, items);
@@ -2269,6 +2353,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_free_slot_comes_with_its_warnings() {
         assert_eq!(
@@ -2283,6 +2368,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_whose_slots_are_all_taken_finds_its_slot_taken() {
         let ringed = character(
@@ -2307,6 +2393,7 @@ mod tests {
         first_free(&character(class_id, &worn), code, None, Wearer::Character)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_refused_by_the_free_hand_of_a_warlock_says_that_only_a_grimoire_goes_there() {
         for taken in [Slot::RightHand, Slot::LeftHand] {
@@ -2318,6 +2405,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_refused_by_a_free_hand_gives_the_rule_of_the_hands_for_every_class() {
         for class_id in CLASSES.into_iter().filter(|&class| class != WARLOCK) {
@@ -2337,6 +2425,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_free_hand_of_the_second_set_gives_its_rule_when_the_first_set_is_full() {
         let armed = character(
@@ -2353,6 +2442,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn of_two_free_hands_refused_by_a_rule_the_first_one_gives_the_refusal() {
         // a staff goes next to neither the arrows (quiver rule) nor the bow (two-handed rule)
@@ -2366,6 +2456,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_finds_its_slot_taken_when_every_hand_is_taken() {
         let held = [("6cs", Slot::RightHand), ("wa6", Slot::LeftHand)];
@@ -2375,6 +2466,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_refused_by_the_first_weapon_set_goes_to_the_second_one() {
         for class_id in CLASSES {
@@ -2387,6 +2479,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands() {
         // 2hs (Two-Handed Sword) takes both hands of a mercenary
@@ -2397,6 +2490,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_two_handed_weapon_goes_to_the_first_set_whose_other_hand_is_free() {
         // the right hand is free, but the shield holds the other one
@@ -2407,6 +2501,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_no_slot_takes_is_refused_by_every_slot() {
         let naked = character(SORCERESS, &[]);
@@ -2420,6 +2515,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mercenary_gets_the_first_free_slot_its_own_rules_allow() {
         let naked = mercenary(DESERT, &[]);
@@ -2443,6 +2539,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mercenary_refuses_what_its_rules_refuse_on_every_slot() {
         let naked = mercenary(DESERT, &[]);

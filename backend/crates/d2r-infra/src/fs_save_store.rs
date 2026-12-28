@@ -198,6 +198,7 @@ mod tests {
         EntryKind, FileMetadata, ListedEntry, SaveRewriter, SaveStore, SaveStoreError, SaveWriter,
     };
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_test_tag::tag;
 
     use super::{FsSaveStore, entry_kind};
     use tempfile::TempDir;
@@ -224,6 +225,7 @@ mod tests {
         action.err().expect("an error").to_string()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_lists_its_files_and_folders() {
         let dir = TempDir::new().expect("temporary folder");
@@ -237,6 +239,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_folder_or_a_file_is_unlistable() {
         let dir = TempDir::new().expect("temporary folder");
@@ -261,6 +264,7 @@ mod tests {
         listed
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_lists_its_files_and_folders_with_their_kind() {
         let dir = TempDir::new().expect("temporary folder");
@@ -281,6 +285,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_link_is_listed_with_the_kind_of_its_target_and_a_dangling_one_as_other() {
         let dir = TempDir::new().expect("temporary folder");
@@ -317,6 +322,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_folder_or_a_file_is_unlistable_with_its_kinds_too() {
         let dir = TempDir::new().expect("temporary folder");
@@ -334,6 +340,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_listed_kind_is_kept_unless_it_is_unknown_and_then_the_followed_one_is_taken() {
         let dir = TempDir::new().expect("temporary folder");
@@ -362,6 +369,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_kind_of_an_entry_is_that_of_the_file_system_and_an_absent_one_has_none() {
         let dir = TempDir::new().expect("temporary folder");
@@ -377,6 +385,7 @@ mod tests {
         assert_eq!(kinds, [(false, true), (true, false), (false, false)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_has_its_date_in_milliseconds_and_its_size() {
         let dir = TempDir::new().expect("temporary folder");
@@ -393,6 +402,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_file_has_no_metadata_and_cannot_be_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -407,6 +417,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_read_whole() {
         let dir = TempDir::new().expect("temporary folder");
@@ -439,6 +450,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_or_a_folder_is_moved_with_its_content() {
         let dir = TempDir::new().expect("temporary folder");
@@ -462,6 +474,7 @@ mod tests {
         assert_eq!(names(&dir.path().join("Runes")), ["Inner"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_move_onto_an_existing_entry_is_refused_and_changes_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -479,6 +492,7 @@ mod tests {
         assert_eq!(fs::read(&to).expect("read"), b"old");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_cannot_be_moved_to_its_own_name_in_another_case() {
         // Windows file names ignore case: `RUNES` is the folder `Runes` itself
@@ -493,6 +507,7 @@ mod tests {
         assert_eq!(names(dir.path()), ["Runes"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_entry_cannot_be_moved() {
         let dir = TempDir::new().expect("temporary folder");
@@ -504,6 +519,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_is_created_once() {
         let dir = TempDir::new().expect("temporary folder");
@@ -516,6 +532,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_an_existing_empty_folder_is_deleted() {
         let dir = TempDir::new().expect("temporary folder");
@@ -538,6 +555,7 @@ mod tests {
         assert_eq!(names(&full), ["Azula.d2s"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_copied_whole_to_a_new_file_with_its_date() {
         let dir = TempDir::new().expect("temporary folder");
@@ -555,6 +573,7 @@ mod tests {
         assert_eq!(fs::read(&from).expect("read"), b"\x55\xAA\x55\xAA");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_onto_an_existing_entry_is_refused_and_leaves_no_temporary_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -575,6 +594,7 @@ mod tests {
         assert_eq!(fs::read(&to).expect("read"), b"old");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_file_cannot_be_copied_to_a_new_file_and_nothing_is_created() {
         let dir = TempDir::new().expect("temporary folder");
@@ -595,6 +615,7 @@ mod tests {
         fs::set_permissions(file, permissions).expect("permissions");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_copied_whole_onto_an_absent_or_an_existing_target() {
         let dir = TempDir::new().expect("temporary folder");
@@ -610,6 +631,7 @@ mod tests {
         assert_eq!(fs::read(&from).expect("read"), b"\x55\xAA\x55\xAA");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_file_cannot_be_copied_and_nothing_is_created() {
         let dir = TempDir::new().expect("temporary folder");
@@ -625,6 +647,7 @@ mod tests {
         assert_eq!(names(dir.path()), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_into_an_absent_folder_or_onto_a_read_only_file_is_refused() {
         let dir = TempDir::new().expect("temporary folder");
@@ -648,6 +671,7 @@ mod tests {
         assert_eq!((refused, content), (Err(expected), b"old".to_vec()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_written_whole_whether_it_is_absent_or_longer() {
         let dir = TempDir::new().expect("temporary folder");
@@ -662,6 +686,7 @@ mod tests {
         assert_eq!(fs::read(&file).expect("read"), b"\x55\xAA");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_cannot_be_written_into_an_absent_folder_or_over_a_read_only_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -683,6 +708,7 @@ mod tests {
         assert_eq!((refused, content), (Err(expected), b"old".to_vec()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_replaces_an_existing_or_an_absent_target_and_disappears() {
         let dir = TempDir::new().expect("temporary folder");
@@ -698,6 +724,7 @@ mod tests {
         assert_eq!(names(dir.path()), ["Azula.d2s", "Mules.d2s"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_file_replaces_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -711,6 +738,7 @@ mod tests {
         assert_eq!(fs::read(&to).expect("read"), b"save");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_cannot_replace_a_read_only_target_and_both_stay_as_they_were() {
         let dir = TempDir::new().expect("temporary folder");
@@ -729,6 +757,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_is_deleted_once() {
         let dir = TempDir::new().expect("temporary folder");

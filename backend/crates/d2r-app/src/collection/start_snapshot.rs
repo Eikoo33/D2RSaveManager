@@ -52,6 +52,8 @@ mod tests {
     use std::collections::BTreeMap;
     use std::num::NonZeroU32;
 
+    use d2r_test_tag::tag;
+
     use super::StartSnapshot;
     use crate::collection::rune_counts::RuneCounts;
     use crate::scan::item_identity::ItemIdentity;
@@ -60,6 +62,7 @@ mod tests {
         ItemIdentity::Id(NonZeroU32::new(identifier).expect("not zero"))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_snapshot_holds_the_items_it_was_taken_with() {
         let snapshot = StartSnapshot::new(
@@ -71,6 +74,7 @@ mod tests {
         assert!(!snapshot.holds(id(0xBEEF)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_identifier_zero_is_held_only_with_the_same_content() {
         let snapshot = StartSnapshot::new([ItemIdentity::Content(0xAB)], RuneCounts::default());
@@ -78,6 +82,7 @@ mod tests {
         assert!(!snapshot.holds(id(0xAB)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_snapshot_gives_back_its_identities_sorted_each_once() {
         let snapshot = StartSnapshot::new(
@@ -95,6 +100,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_added_to_the_snapshot_are_held_and_counted_once() {
         let mut snapshot = StartSnapshot::new([id(1)], RuneCounts::default());
@@ -104,6 +110,7 @@ mod tests {
         assert_eq!(snapshot.identities().count(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_snapshot_keeps_the_number_of_each_rune() {
         let runes = RuneCounts::restore(BTreeMap::from([("r25".to_owned(), 2)]));

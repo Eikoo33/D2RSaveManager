@@ -278,6 +278,7 @@ mod tests {
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -380,11 +381,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_build_is_the_format_then_the_version_of_the_application() {
         assert_eq!(BUILD, format!("1-{}", env!("CARGO_PKG_VERSION")));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_first_scan_rewrites_every_save_and_is_written_to_the_store() {
         let store = FakeHistoryStore::default();
@@ -440,6 +443,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_history_read_again_replaces_the_one_in_memory() {
         let store = FakeHistoryStore::default();
@@ -461,6 +465,7 @@ mod tests {
         assert_eq!((again.id, again.full_rewrite), (1, true));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_scan_that_ends_before_its_start_lasted_no_time() {
         // the clock went back during the scan
@@ -470,6 +475,7 @@ mod tests {
         assert_eq!(record(&history, &snapshot).duration, Duration::ZERO);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_fingerprint_is_written_as_its_64_bits_in_hexadecimal() {
         let history = history_of(FakeHistoryStore::default());
@@ -478,6 +484,7 @@ mod tests {
         assert_eq!(record(&history, &snapshot).fingerprint, "fffffffffffffffe");
     }
 
+    #[tag(integration)]
     #[test]
     fn a_scan_that_finds_the_same_saves_changes_nothing() {
         let history = history_of(FakeHistoryStore::default());
@@ -497,6 +504,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_errors_come_first_then_the_new_and_modified_saves_then_the_removed_ones() {
         let history = history_of(FakeHistoryStore::default());
@@ -537,6 +545,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn another_folder_or_language_rewrites_every_save() {
         let files = FakeStore::new(&[], &["Mules"])
@@ -556,6 +565,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn another_build_rewrites_every_save() {
         let older = ScanHistoryData {
@@ -572,6 +582,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_full_rewrite_without_saves_changes_nothing_and_keeps_the_base_of_the_last_change() {
         let store = FakeHistoryStore::default();
@@ -608,6 +619,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn only_the_scans_without_change_beyond_the_last_2000_are_removed() {
         let history = history_of(FakeHistoryStore::default());
@@ -664,6 +676,7 @@ mod tests {
         assert_eq!(oldest, [2, 4, 5]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_scan_that_only_removes_saves_changes_something() {
         let history = history_of(FakeHistoryStore::default());
@@ -682,6 +695,7 @@ mod tests {
         assert_eq!(changes(&record), [("/Lydia", FileChange::Removed)]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_scans_without_change_are_removed_2000_numbers_after_theirs() {
         let history = history_of(FakeHistoryStore::default());
@@ -700,6 +714,7 @@ mod tests {
         assert_eq!((runs.len(), runs[0].id), (2000, 5001));
     }
 
+    #[tag(integration)]
     #[test]
     fn an_unreadable_history_is_logged_and_starts_empty() {
         let (history, logs) =
@@ -728,6 +743,7 @@ mod tests {
         assert_eq!((record.id, record.full_rewrite), (1, true));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_history_starts_empty_without_log() {
         let (history, logs) = captured(|| history_of(FakeHistoryStore::default()));
@@ -746,6 +762,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_history_that_cannot_be_written_is_logged_and_kept_in_memory() {
         let history = history_of(FakeHistoryStore::default().unwritable());
@@ -761,6 +778,7 @@ mod tests {
         assert_eq!(record.id, 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_history_that_cannot_be_written_is_logged_under_the_target_of_its_module() {
         let history = history_of(FakeHistoryStore::default().unwritable());
@@ -770,6 +788,7 @@ mod tests {
         assert_eq!(targets, ["d2r_app::scan::scan_history"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_pages_hold_the_most_recent_scans_first() {
         let history = history_of(FakeHistoryStore::default());
@@ -791,6 +810,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_hidden_unchanged_scans_leave_those_with_unreadable_files_and_the_total() {
         let history = history_of(FakeHistoryStore::default());
@@ -814,6 +834,7 @@ mod tests {
         assert_eq!(page(ScanFilter::HideUnchanged, 1, 2), (vec![1], 3));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_scans_are_recorded_in_their_order_and_written_at_once() {
         let store = FakeHistoryStore::default();
@@ -848,6 +869,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_history_is_written_in_json_with_the_whole_errors_and_read_back() {
         let error = |change| ScanDetail {

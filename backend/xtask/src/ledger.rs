@@ -83,12 +83,15 @@ pub fn compare(found_gaps: &[String], ledger: &Ledger) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     fn strings(values: &[&str]) -> Vec<String> {
         values.iter().map(|v| v.to_string()).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn empty_lines_and_comments_are_ignored() {
         let text = "# header\n\n   \n  # indented comment\na.rs | justified\n";
@@ -96,6 +99,7 @@ mod tests {
         assert_eq!(ledger.keys(), strings(&["a.rs"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_key_and_the_justification_are_trimmed() {
         let text = "  src/a.rs   |   reason A  \nsrc/b.rs | reason B\n";
@@ -103,6 +107,7 @@ mod tests {
         assert_eq!(ledger.keys(), strings(&["src/a.rs", "src/b.rs"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_containing_the_separator_is_kept_whole() {
         let text = "src/a.rs: replace | with ^ in f | equivalent because the bits are disjoint\n";
@@ -113,18 +118,21 @@ mod tests {
     const MISSING_JUSTIFICATION_2: &str =
         "line 2: missing justification (expected format \"key | justification\")";
 
+    #[tag(unit)]
     #[test]
     fn a_line_without_justification_is_refused_with_its_number() {
         let error = Ledger::parse("# header\nsrc/a.rs\n").unwrap_err();
         assert_eq!(error, MISSING_JUSTIFICATION_2);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_justification_is_refused_with_its_number() {
         let error = Ledger::parse("src/a.rs | ok\nsrc/b.rs |   \n").unwrap_err();
         assert_eq!(error, MISSING_JUSTIFICATION_2);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_without_a_spaced_separator_is_refused() {
         let error = Ledger::parse("src/a.rs|justification\n").unwrap_err();
@@ -134,18 +142,21 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_debt_justification_is_refused_with_its_number() {
         let error = Ledger::parse("a.rs | ok\n\nb.rs | DEBT: later\n").unwrap_err();
         assert_eq!(error, "line 3: a DEBT justification is no longer allowed");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_justification_starting_with_dette_is_an_ordinary_justification() {
         let ledger = Ledger::parse("a.rs | DETTE : later\n").unwrap();
         assert_eq!(ledger.keys(), strings(&["a.rs"]));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_ledger_without_gaps_is_compliant() {
         let ledger = Ledger::parse("# nothing\n").unwrap();
@@ -153,12 +164,14 @@ mod tests {
         assert!(compare(&[], &ledger).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_ledger_equal_to_the_gaps_is_compliant() {
         let ledger = Ledger::parse("a | r\nb | r\na | r\n").unwrap();
         assert!(compare(&strings(&["b", "a", "a"]), &ledger).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gap_found_twice_but_listed_once_is_reported() {
         let ledger = Ledger::parse("a | r\n").unwrap();
@@ -168,6 +181,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_listed_twice_but_found_once_is_stale() {
         let ledger = Ledger::parse("a | r\na | r\n").unwrap();
@@ -177,6 +191,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn messages_are_sorted() {
         let ledger = Ledger::parse("z | r\nb | r\n").unwrap();

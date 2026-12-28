@@ -10,6 +10,7 @@ use std::thread;
 use std::time::Duration;
 
 use d2r_server::config::Config;
+use d2r_test_tag::tag;
 
 /// Longest run of the executable in a test: beyond, it is stopped and the test fails.
 const LIMIT: Duration = Duration::from_secs(30);
@@ -89,6 +90,7 @@ fn output_within_limit(mut child: Child) -> (bool, Output) {
     (running < polls as usize, child.wait_with_output().unwrap())
 }
 
+#[tag(integration)]
 #[test]
 fn an_invalid_configuration_stops_either_executable_with_a_failure() {
     // the output of the executable without a console is read once redirected
@@ -113,6 +115,7 @@ fn an_invalid_configuration_stops_either_executable_with_a_failure() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_executable_listens_and_answers_the_api() {
     let dir = temporary_folder("listening");
@@ -176,12 +179,14 @@ fn subsystem(path: &str) -> u16 {
 /// Subsystem of a program that runs in a console.
 const WINDOWS_CUI: u16 = 3;
 
+#[tag(integration)]
 #[test]
 fn the_server_runs_in_a_console() {
     // launched from a terminal, its logs show and Ctrl+C stops it
     assert_eq!(subsystem(SERVER), WINDOWS_CUI);
 }
 
+#[tag(integration)]
 #[test]
 fn the_backend_launched_at_logon_opens_no_console() {
     // only the icon of the notification area shows
@@ -199,6 +204,7 @@ fn quit(program: &str, variables: &[(String, String)]) -> (bool, Output) {
     output_within_limit(quitting)
 }
 
+#[tag(integration)]
 #[test]
 fn quit_from_either_executable_stops_the_backend_of_the_data_folder() {
     let dir = temporary_folder("quit");
@@ -273,6 +279,7 @@ fn resource_types(path: &str) -> Vec<u32> {
         .collect()
 }
 
+#[tag(integration)]
 #[test]
 fn both_executables_carry_the_icon_of_the_project() {
     // the icon shown by the Explorer, the taskbar and the list of the installed programs

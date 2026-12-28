@@ -8,6 +8,7 @@ use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::response::Response;
 use d2r_http::contract::Contract;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -138,6 +139,7 @@ async fn run_updating(router: Router, goldens: &Goldens, requests: &[&str]) -> V
     run_with(YAML, router, goldens, requests, true).await
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn in_update_mode_a_different_golden_file_is_rewritten_as_produced() {
     let goldens = Goldens::new(&[(
@@ -159,6 +161,7 @@ async fn in_update_mode_a_different_golden_file_is_rewritten_as_produced() {
     assert_eq!(written, expected);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn in_update_mode_a_golden_file_holding_only_its_request_gets_its_response() {
     let request = serde_json::to_string_pretty(&json!({ "request": get("/api/value") })).unwrap();
@@ -169,6 +172,7 @@ async fn in_update_mode_a_golden_file_holding_only_its_request_gets_its_response
     assert_eq!(written, golden(get("/api/value"), 200, json!({ "a": 1 })));
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn in_update_mode_a_response_outside_the_contract_is_still_reported() {
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({})))]);
@@ -186,6 +190,7 @@ async fn in_update_mode_a_response_outside_the_contract_is_still_reported() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_different_body_is_reported_at_its_first_different_line() {
     let goldens = Goldens::new(&[(
@@ -204,6 +209,7 @@ async fn a_different_body_is_reported_at_its_first_different_line() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_exchange_served_as_recorded_passes() {
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
@@ -211,6 +217,7 @@ async fn an_exchange_served_as_recorded_passes() {
     assert_eq!(run(router, &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_golden_file_longer_than_the_exchange_is_reported_at_its_end() {
     let text = golden(get("/api/value"), 200, json!({ "a": 1 })) + "\n";
@@ -227,6 +234,7 @@ async fn a_golden_file_longer_than_the_exchange_is_reported_at_its_end() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_golden_file_without_final_line_feed_is_reported_at_its_end() {
     let text = golden(get("/api/value"), 200, json!({ "a": 1 }));
@@ -254,6 +262,7 @@ fn echoing_query() -> Router {
     })
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_parameters_are_sent_percent_encoded_in_their_order() {
     let request = json!({
@@ -267,6 +276,7 @@ async fn the_parameters_are_sent_percent_encoded_in_their_order() {
     assert_eq!(run(echoing_query(), &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_parameters_no_query_is_sent() {
     let goldens = Goldens::new(&[(
@@ -302,6 +312,7 @@ fn send(method: &str, path: &str, body: &str) -> Value {
     json!({ "method": method, "path": path, "params": {}, "body": body })
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_body_is_sent_as_json_the_saves_folder_in_place_of_its_marker() {
     let request = send("PUT", "/api/value", r#"{"dir":"<SAVES_DIR>/copies"}"#);
@@ -314,6 +325,7 @@ async fn a_body_is_sent_as_json_the_saves_folder_in_place_of_its_marker() {
     assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_body_is_sent_with_the_backup_folder_in_place_of_its_marker() {
     let request = send("PUT", "/api/value", r#"{"dir":"<BACKUP_DIR>"}"#);
@@ -326,6 +338,7 @@ async fn a_body_is_sent_with_the_backup_folder_in_place_of_its_marker() {
     assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[test]
 fn the_folder_markers_of_a_body_are_replaced_by_the_folders_as_json_text() {
     let request = golden_request(
@@ -343,6 +356,7 @@ fn the_folder_markers_of_a_body_are_replaced_by_the_folders_as_json_text() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_body_nothing_is_sent() {
     let request = json!({ "method": "DELETE", "path": "/api/value", "params": {}, "body": null });
@@ -351,6 +365,7 @@ async fn without_body_nothing_is_sent() {
     assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
     let served = r#"{
@@ -388,6 +403,7 @@ async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
     assert_eq!(run(router, &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_backup_folder_of_the_application_is_normalised() {
     let served =
@@ -398,6 +414,7 @@ async fn the_backup_folder_of_the_application_is_normalised() {
     assert_eq!(run(router, &goldens, &["value"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_wrong_status_is_reported_at_its_line() {
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
@@ -429,6 +446,7 @@ fn counting() -> Router {
     })
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_exchanges_are_sent_in_order_to_the_same_application() {
     let post = json!({ "method": "POST", "path": "/api/value", "params": {}, "body": null });
@@ -447,6 +465,7 @@ async fn the_exchanges_are_sent_in_order_to_the_same_application() {
     assert_eq!(failures, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_request_without_golden_file_is_reported_and_not_sent() {
     let post = json!({ "method": "POST", "path": "/api/value", "params": {}, "body": null });
@@ -466,6 +485,7 @@ async fn a_request_without_golden_file_is_reported_and_not_sent() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_golden_file_without_request_is_reported() {
     let goldens = Goldens::new(&[
@@ -486,6 +506,7 @@ async fn a_golden_file_without_request_is_reported() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_empty_body_is_recorded_as_null() {
     let request = json!({ "method": "POST", "path": "/api/empty", "params": {}, "body": null });
@@ -499,6 +520,7 @@ async fn an_empty_body_is_recorded_as_null() {
     assert_eq!(run(router, &goldens, &["empty"]).await, []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_body_that_is_not_json_is_reported_with_its_status() {
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, json!({ "a": 1 })))]);
@@ -513,6 +535,7 @@ async fn a_body_that_is_not_json_is_reported_with_its_status() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_response_outside_the_contract_is_reported_as_served() {
     let goldens = Goldens::new(&[(
@@ -537,6 +560,7 @@ async fn a_response_outside_the_contract_is_reported_as_served() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_golden_file_that_is_not_an_exchange_is_reported() {
     let goldens = Goldens::new(&[("broken", "{"), ("empty", "{}")]);
@@ -555,6 +579,7 @@ async fn a_golden_file_that_is_not_an_exchange_is_reported() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_golden_parameter_that_is_not_text_is_reported() {
     let request =
@@ -569,6 +594,7 @@ async fn a_golden_parameter_that_is_not_text_is_reported() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_defective_contract_is_reported() {
     let yaml = YAML.replace(
@@ -590,6 +616,7 @@ async fn a_defective_contract_is_reported() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn each_failure_tells_the_exchange_and_what_differs() {
     let name = || "status".to_owned();
@@ -635,6 +662,7 @@ fn each_failure_tells_the_exchange_and_what_differs() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_request_of_a_golden_file_is_read_with_its_parameters_in_order() {
     let request = json!({
@@ -663,6 +691,7 @@ fn the_request_of_a_golden_file_is_read_with_its_parameters_in_order() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_golden_file_that_is_not_an_exchange_has_no_request() {
     assert_eq!(
@@ -671,6 +700,7 @@ fn a_golden_file_that_is_not_an_exchange_has_no_request() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() {
     let served = json!({
@@ -696,6 +726,7 @@ fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() 
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_backup_folder_is_replaced_by_its_marker_before_the_saves_folder() {
     let served = json!({
@@ -715,6 +746,7 @@ fn the_backup_folder_is_replaced_by_its_marker_before_the_saves_folder() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
     let dates = [
@@ -750,6 +782,7 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_folder_day_and_time_of_a_set_aside_path_are_normalised_only_in_its_format() {
     let set_aside = |path: &str| {
@@ -800,6 +833,7 @@ fn the_folder_day_and_time_of_a_set_aside_path_are_normalised_only_in_its_format
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_number_of_a_file_set_aside_in_the_same_second_is_part_of_its_time() {
     let set_aside = |path: &str| {
@@ -832,6 +866,7 @@ fn the_number_of_a_file_set_aside_in_the_same_second_is_part_of_its_time() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_path_of_a_dated_collection_set_aside_by_a_restore_is_normalised() {
     assert_eq!(

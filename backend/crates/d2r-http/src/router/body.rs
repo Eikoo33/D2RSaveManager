@@ -147,6 +147,7 @@ mod tests {
     use axum::body::Bytes;
     use axum::http::header::CONTENT_TYPE;
     use axum::http::{HeaderMap, HeaderValue};
+    use d2r_test_tag::tag;
     use serde::Deserialize;
 
     use super::{BodyError, RequestBody, json_body};
@@ -181,6 +182,7 @@ mod tests {
         read(Some("application/json"), body)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_json_object_is_read_its_unknown_fields_ignored() {
         assert_eq!(
@@ -194,6 +196,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_body_that_is_not_declared_json_is_refused_as_unsupported() {
         // 415 without Content-Type or with another one, even if the body is valid JSON or empty
@@ -220,6 +223,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_json_type_is_recognized_whatever_its_case_parameters_and_suffix() {
         for content_type in [
@@ -237,6 +241,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_body_is_missing_with_or_without_content_type() {
         // 400, not 415, even without Content-Type
@@ -249,6 +254,7 @@ mod tests {
         matches!(body, Err(BodyError::Malformed(_)))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_malformed_body_tells_the_text_of_serde_json() {
         // golden `api/en/error-settings-malformed-json.json` (`{`)
@@ -267,6 +273,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_malformed_body_or_one_that_is_not_an_object_is_malformed() {
         for body in [
@@ -292,6 +299,7 @@ mod tests {
         assert!(is_malformed(json_body::<Folder>(&invalid_utf8)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_is_not_coerced_to_the_type_of_its_field() {
         // decided on 2026-12-09: earlier versions accepted all of these
@@ -311,6 +319,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_leading_byte_order_mark_is_skipped() {
         assert_eq!(
@@ -322,6 +331,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_body_too_large_is_refused_by_the_limit_of_the_zip() {
         assert_eq!(BodyError::TooLarge.of_zip(), BodyError::ZipTooLarge);

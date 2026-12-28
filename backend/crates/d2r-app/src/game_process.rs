@@ -66,6 +66,8 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+    use d2r_test_tag::tag;
+
     use super::{GameProbe, GameProcess};
     use crate::testing::clock::FakeClock;
 
@@ -83,6 +85,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_answer_of_the_probe_is_reused_for_3_seconds() {
         let probe = FakeProbe::default();
@@ -101,6 +104,7 @@ mod tests {
         assert_eq!(probe.asked.load(Ordering::SeqCst), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_answer_is_dated_at_the_end_of_the_probe() {
         let probe = FakeProbe::default();
@@ -125,6 +129,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shared_probe_answers_like_the_probe() {
         for running in [true, false] {

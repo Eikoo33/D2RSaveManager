@@ -43,9 +43,12 @@ pub(crate) use excel;
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::PerKind;
     use crate::game_mode::GameKind;
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_table() {
         // built at run time: a `static` would build it at compile time, out of the coverage

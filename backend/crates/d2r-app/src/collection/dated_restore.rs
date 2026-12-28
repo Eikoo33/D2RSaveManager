@@ -200,6 +200,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -260,6 +261,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_brought_keeps_the_dated_collection_in_progress_whatever_the_choice() {
         for current in [NOTHING, in_progress(1), unreadable()] {
@@ -272,6 +274,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_brought_that_cannot_be_read_leaves_the_one_in_progress_alone() {
         for current in [NOTHING, in_progress(1), unreadable()] {
@@ -284,6 +287,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_brought_is_put_back_when_none_is_in_progress() {
         for choice in CHOICES {
@@ -294,6 +298,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_whose_start_date_is_that_of_a_trophy_is_not_put_back() {
         for current in [NOTHING, in_progress(1), unreadable()] {
@@ -312,6 +317,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_same_dated_collection_in_progress_is_replaced_without_a_choice() {
         for choice in CHOICES {
@@ -322,6 +328,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn another_dated_collection_in_progress_readable_or_not_needs_the_choice_of_the_user() {
         for current in [in_progress(1), unreadable()] {
@@ -335,6 +342,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_trophy_brought_with_the_start_date_of_the_one_in_progress_ends_it_without_a_choice() {
         // the one in progress started at 5; a trophy brought started at 5 too
@@ -361,6 +369,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_trophy_brought_ends_the_dated_collection_in_progress() {
         // a trophy of the mode already has its start date: nothing brought has
@@ -387,6 +396,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_decision_says_what_is_set_aside_written_and_removed() {
         use DatedOutcome::{AlreadyTrophy, Kept, None, Replaced, Restored, Unreadable};
@@ -420,6 +430,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_trophies_brought_are_added_once_each_and_none_kept_is_lost() {
         let kept = vec![trophy(0, 1), trophy(5, 6)];
@@ -431,6 +442,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn what_became_of_the_dated_collections_is_logged() {
         let mode = GameMode::new(GameKind::Warlock, false);
@@ -507,6 +519,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_choice_is_read_from_its_name() {
         let read = |name: &str| serde_json::from_str::<DatedChoice>(&format!("\"{name}\""));

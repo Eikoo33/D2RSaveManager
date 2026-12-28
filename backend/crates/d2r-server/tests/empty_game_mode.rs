@@ -18,6 +18,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -125,6 +126,7 @@ fn mode(game_kind: &str, hardcore: bool) -> Value {
     json!({ "gameKind": game_kind, "hardcore": hardcore })
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn a_mode_chosen_without_saves_is_shown_empty_and_kept_at_the_next_start() {
     let dir = TempDir::new().unwrap();

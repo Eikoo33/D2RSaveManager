@@ -275,6 +275,7 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::search_items;
     use crate::scan::items_dto::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
@@ -329,6 +330,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_are_sorted_by_normalized_name_then_paged() {
         // the order of `str`, by code point: a character beyond U+FFFF comes after U+FF5E
@@ -371,6 +373,7 @@ mod tests {
         assert!(entries(&page(3, 2)).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_holds_from_1_to_1000_entries_and_a_far_page_is_empty_without_overflow() {
         let items: Vec<IndexedItem> = (0..1002).map(|n| named(n, "Zod")).collect();
@@ -502,6 +505,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_count_the_items_found_in_their_order() {
         let page = filtered(&assorted(), [None, Some(" "), Some("")]);
@@ -537,6 +541,7 @@ mod tests {
         assert!(page.codes.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_category_keeps_its_items_and_gives_its_base_types() {
         let page = filtered(&assorted(), [Some("char"), None, None]);
@@ -559,6 +564,7 @@ mod tests {
         assert_eq!(page.owners, [facet("/Azula", "Azula", 4)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_facets_of_a_filter_ignore_it_but_follow_the_others() {
         let page = filtered(&assorted(), [Some("char"), Some("unique"), Some("cs2")]);
@@ -577,6 +583,7 @@ mod tests {
         assert_eq!(entries(&runewords), [["/Azula#2"]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn codes_are_split_on_commas_without_the_empty_ones() {
         // no code but empty ones (`,`) asks for no code
@@ -611,6 +618,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_unique_a_set_item_or_a_runeword_are_one_entry_where_the_first_is() {
         let unique = |mut indexed: IndexedItem| {
@@ -676,6 +684,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_runeword_are_one_entry_per_category_of_their_base() {
         let runeword = |n: usize, category: Category| {
@@ -702,6 +711,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_with_a_ligature_is_sorted_as_its_two_letters() {
         let items = [
@@ -719,6 +729,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_owner_with_a_ligature_is_sorted_as_its_two_letters() {
         let items = [
@@ -740,6 +751,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_an_entry_are_sorted_by_owner_a_ligature_as_its_two_letters() {
         let items = [(0, "Zed"), (1, "Ofir"), (2, "Œuf"), (3, "Odin")].map(|(n, owner)| {
@@ -753,6 +765,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_are_sorted_by_owner_quality_or_level_then_by_name() {
         let with = |indexed: IndexedItem, quality: &'static str, level_req: Option<i32>| {

@@ -21,6 +21,7 @@ use d2r_core::placement::{Cell, Refusal};
 use d2r_save::error::ReadError;
 use d2r_save::graft::{GraftError, ListKind};
 use d2r_save::item_position::{Placement, StoragePage};
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -98,6 +99,7 @@ fn received(app: &FakeApp) -> Vec<MoveCommand> {
     std::mem::take(&mut *app.moves.received.lock().unwrap())
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_preview_answers_where_the_item_would_go_in_the_interface_language() {
     let placement = Placement::Stored {
@@ -135,6 +137,7 @@ async fn a_preview_answers_where_the_item_would_go_in_the_interface_language() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_preview_of_an_equipment_gives_its_warnings_in_the_interface_language() {
     let warnings = vec![EquipWarning::Strength {
@@ -173,6 +176,7 @@ async fn a_preview_of_an_equipment_gives_its_warnings_in_the_interface_language(
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_move_is_executed_with_the_hash_of_the_item_seen_and_answers_where_it_went() {
     let placement = Placement::Stored {
@@ -208,6 +212,7 @@ async fn a_move_is_executed_with_the_hash_of_the_item_seen_and_answers_where_it_
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_move_to_the_mercenary_names_its_slot() {
     let outcome = Ok(preview(Placement::Equipped { slot: 1 }, Vec::new()));
@@ -244,6 +249,7 @@ fn with_destination(destination: &str) -> String {
     format!(r#"{{"itemId":"/Eikar#0","destination":{destination}}}"#)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
     let cases = [
@@ -323,6 +329,7 @@ async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_invalid_field_is_a_bad_request_naming_its_value_before_any_command() {
     let cases = [
@@ -380,6 +387,7 @@ async fn an_invalid_field_is_a_bad_request_naming_its_value_before_any_command()
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_wrongly_typed_field_is_a_malformed_body_before_any_command() {
     for destination in [
@@ -402,6 +410,7 @@ async fn a_wrongly_typed_field_is_a_malformed_body_before_any_command() {
 /// A refusal of the move, made anew for each request.
 type MakeRefusal = fn() -> ItemMoveError;
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let cases: [(MakeRefusal, u16, &str); 21] = [
@@ -513,6 +522,7 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_failed_move_is_logged_once_with_its_technical_detail_and_a_refusal_is_not() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -571,6 +581,7 @@ fn exchange(path: &str, body: &str, (status, answer): (u16, Value)) -> Value {
     })
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_move_respect_the_contract() {
     let warnings = vec![

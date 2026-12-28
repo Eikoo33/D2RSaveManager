@@ -291,6 +291,7 @@ mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
 
     use super::{KeptCharacter, ModeFiles, SelectedFiles, character_mode, files_by_mode};
     use crate::backup::CopyFailure;
@@ -338,6 +339,7 @@ mod tests {
         )
     }
 
+    #[tag(integration)]
     #[test]
     fn of_a_name_in_several_folders_of_a_mode_only_the_most_recently_saved_character_is_taken() {
         let store = FakeStore::new(&[], &["Mules", "Old", "Hc"])
@@ -369,6 +371,7 @@ mod tests {
         assert_eq!(failures, []);
     }
 
+    #[tag(integration)]
     #[test]
     fn at_the_same_date_the_active_character_then_the_first_archive_folder_by_name_is_taken() {
         let store = FakeStore::new(&[], &["B", "A"])
@@ -381,6 +384,7 @@ mod tests {
         assert_eq!(modes, [lydia_alone()]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_without_a_modification_date_is_a_failure_and_its_homonyms_are_taken() {
         let store = FakeStore::new(&[], &["Mules"])
@@ -404,6 +408,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn each_mode_takes_the_files_of_its_characters_and_its_shared_stashes_of_the_root() {
         let disk = FakeDisk::default()
@@ -461,6 +466,7 @@ mod tests {
         assert_eq!(failures, []);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_without_a_supported_mode_and_its_files_are_not_taken_nor_a_failure() {
         let mut unknown = LYDIA.to_vec();
@@ -488,6 +494,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_whose_content_cannot_be_read_is_a_failure_and_its_files_are_not_taken() {
         let disk = FakeDisk::default()
@@ -513,6 +520,7 @@ mod tests {
         assert_eq!(modes, [lydia_alone()]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_or_a_folder_that_cannot_be_read_is_a_failure_and_the_others_are_taken() {
         let disk = FakeDisk::default()
@@ -543,6 +551,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_entry_that_is_neither_a_file_nor_a_folder_is_not_taken_nor_a_failure() {
         let store = FakeStore::new(&[], &[])
@@ -556,6 +565,7 @@ mod tests {
         assert_eq!(failures, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_saves_folder_that_cannot_be_listed_is_a_failure() {
         let disk = FakeDisk::default()

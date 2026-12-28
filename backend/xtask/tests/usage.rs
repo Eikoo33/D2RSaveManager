@@ -2,6 +2,9 @@
 
 use std::process::Command;
 
+use d2r_test_tag::tag;
+
+#[tag(integration)]
 #[test]
 fn without_arguments_the_binary_prints_the_help_and_exits_with_code_2() {
     let output = Command::new(env!("CARGO_BIN_EXE_xtask")).output().unwrap();

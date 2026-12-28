@@ -73,8 +73,11 @@ pub trait LogLevelSwitch {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::LogLevel::{self, Debug, Error, Info, Warn};
 
+    #[tag(unit)]
     #[test]
     fn the_key_of_a_level_is_its_lower_case_name() {
         assert_eq!(
@@ -84,6 +87,7 @@ mod tests {
         assert_eq!(LogLevel::ALL, [Error, Warn, Info, Debug]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_is_found_by_its_exact_key_only() {
         for level in LogLevel::ALL {
@@ -94,6 +98,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_label_of_a_level_is_its_upper_case_name_found_back_exactly() {
         assert_eq!(
@@ -108,6 +113,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_is_lower_than_the_more_detailed_ones() {
         let mut levels = [Debug, Info, Error, Warn];
@@ -115,11 +121,13 @@ mod tests {
         assert_eq!(levels, [Error, Warn, Info, Debug]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_accepted_keys_are_those_of_every_level_in_order() {
         assert_eq!(LogLevel::accepted_keys(), "error, warn, info, debug");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_default_level_is_info() {
         assert_eq!(LogLevel::default(), Info);

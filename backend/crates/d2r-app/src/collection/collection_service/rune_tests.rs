@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use d2r_core::game_mode::GameKind;
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::scan_tests::{FIRST_SCAN, Fixture, SECOND_SCAN, scanned_at, seen_by_a_scan};
@@ -182,6 +183,7 @@ fn missing_saves(millis: i64, codes: &[&str]) -> [Snapshot; 3] {
     ]
 }
 
+#[tag(unit)]
 #[test]
 fn the_first_scan_records_every_rune_held_and_keeps_their_numbers() {
     let fixture = Fixture::started(EXPANSION);
@@ -211,6 +213,7 @@ fn the_first_scan_records_every_rune_held_and_keeps_their_numbers() {
     assert_eq!(fixture.store.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_made_in_the_cube_from_the_runes_just_below_is_not_recorded() {
     let fixture = Fixture::started(EXPANSION);
@@ -224,6 +227,7 @@ fn a_rune_made_in_the_cube_from_the_runes_just_below_is_not_recorded() {
     assert_eq!(fixture.store.writes(), 2);
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_picked_up_is_recorded() {
     let fixture = Fixture::started(EXPANSION);
@@ -235,6 +239,7 @@ fn a_rune_picked_up_is_recorded() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn more_new_runes_than_the_cube_can_make_from_those_lost_means_one_picked_up() {
     let fixture = Fixture::started(EXPANSION);
@@ -252,6 +257,7 @@ fn more_new_runes_than_the_cube_can_make_from_those_lost_means_one_picked_up() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_made_in_the_cube_stays_missing_until_one_is_picked_up() {
     let fixture = Fixture::started(EXPANSION);
@@ -269,6 +275,7 @@ fn a_rune_made_in_the_cube_stays_missing_until_one_is_picked_up() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_found_and_made_again_in_the_cube_logs_nothing() {
     let fixture = Fixture::started(EXPANSION);
@@ -280,6 +287,7 @@ fn a_rune_found_and_made_again_in_the_cube_logs_nothing() {
     assert_eq!(fixture.store.writes(), 2);
 }
 
+#[tag(unit)]
 #[test]
 fn the_runes_taken_from_a_stack_of_the_materials_tab_can_make_a_rune_in_the_cube() {
     let fixture = Fixture::started(EXPANSION);
@@ -292,6 +300,7 @@ fn the_runes_taken_from_a_stack_of_the_materials_tab_can_make_a_rune_in_the_cube
     assert_eq!(kept_keys(&fixture), ["rune:r24"]);
 }
 
+#[tag(unit)]
 #[test]
 fn while_a_save_cannot_be_read_the_runes_wait_for_a_scan_that_reads_them_all() {
     for incomplete in missing_saves(SECOND_SCAN, &["r26"]) {
@@ -312,6 +321,7 @@ fn while_a_save_cannot_be_read_the_runes_wait_for_a_scan_that_reads_them_all() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_rune_made_in_the_cube_is_not_recorded_when_its_save_is_read_again() {
     for incomplete in missing_saves(THIRD_SCAN, &[]) {
@@ -325,6 +335,7 @@ fn a_rune_made_in_the_cube_is_not_recorded_when_its_save_is_read_again() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn without_numbers_a_scan_missing_saves_records_every_rune_and_keeps_no_numbers() {
     for incomplete in missing_saves(FIRST_SCAN, &["r24"]) {

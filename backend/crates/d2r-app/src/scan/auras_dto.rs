@@ -145,6 +145,7 @@ impl AuraOption {
 mod tests {
     use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
+    use d2r_test_tag::tag;
 
     use super::{AuraOption, choice_of};
     use crate::scan::statistics_dto::SourceNames;
@@ -170,6 +171,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_choice_holds_the_options_that_its_keys_name() {
         let options = [
@@ -204,6 +206,7 @@ mod tests {
         serde_json::to_string(options).expect("serializable")
     }
 
+    #[tag(unit)]
     #[test]
     fn an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items() {
         let item = |index| Source::Item { index };
@@ -278,6 +281,7 @@ mod tests {
 
     /// An item is there once, with its own set bonuses; two items of the same name are two sources.
     /// The bonus of a whole set is no item.
+    #[tag(unit)]
     #[test]
     fn each_item_that_gives_an_aura_is_a_source_of_its_own() {
         let names = SourceNames {

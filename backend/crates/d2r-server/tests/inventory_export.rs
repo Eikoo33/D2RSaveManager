@@ -20,6 +20,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
+use d2r_test_tag::tag;
 use serde_json::Value;
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -139,6 +140,7 @@ fn text_in_zip(bytes: &[u8], name: &str) -> String {
     text
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_csv_and_excel_exports_hold_the_sheets_of_the_json_export() {
     let dir = TempDir::new().unwrap();
@@ -206,6 +208,7 @@ async fn the_csv_and_excel_exports_hold_the_sheets_of_the_json_export() {
     assert_eq!(tabs, labels);
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_file_is_named_in_the_interface_language() {
     let dir = TempDir::new().unwrap();

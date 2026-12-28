@@ -50,6 +50,7 @@ impl ToErrorReport for DatedBlocked {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use crate::collection::dated_service::{DatedAction, DatedBlocked};
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
@@ -69,6 +70,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_start_refused_names_what_runs_with_its_code() {
         let start = |running| both(DatedAction::Start, running);
@@ -112,6 +114,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_deletion_refused_names_what_runs_with_its_code() {
         let deletion = |running| both(DatedAction::Deletion, running);

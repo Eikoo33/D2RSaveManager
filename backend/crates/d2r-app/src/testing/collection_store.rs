@@ -287,6 +287,7 @@ impl CollectionCopyStore for FakeCollectionStore {
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_test_tag::tag;
 
     use std::io;
     use std::path::{Path, PathBuf};
@@ -310,6 +311,7 @@ mod tests {
         Collection::start(Timestamp::from_millis(millis))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_without_a_collection_is_not_started() {
         let store = FakeCollectionStore::default();
@@ -322,6 +324,7 @@ mod tests {
         assert_eq!(store.loads(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_given_or_saved_is_read_back_for_its_mode_only() {
         let store = FakeCollectionStore::default().with_collection(HARDCORE, started(1));
@@ -332,6 +335,7 @@ mod tests {
         assert_eq!(store.writes(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_collection_gives_its_reason() {
         let store = FakeCollectionStore::default()
@@ -349,6 +353,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unwritable_store_refuses_to_save() {
         let store = FakeCollectionStore::default().unwritable();
@@ -361,6 +366,7 @@ mod tests {
         assert_eq!(store.collection(HARDCORE), Some(started(1)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_given_or_saved_is_read_back_from_its_file_only() {
         let store = FakeCollectionStore::default().with_copy("a/collection.json", started(1));
@@ -383,6 +389,7 @@ mod tests {
         assert_eq!(store.collection(HARDCORE), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_copy_gives_its_reason_until_it_is_written_again() {
         let store = FakeCollectionStore::default().unreadable_copy("a/collection.json", "bad");
@@ -397,6 +404,7 @@ mod tests {
         assert_eq!(store.load_copy(a), LoadedCollection::Started(started(1)));
     }
 
+    #[tag(unit)]
     #[test]
     fn copies_that_cannot_be_written_are_refused() {
         let store = FakeCollectionStore::default().unwritable_copies();
@@ -422,6 +430,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn copies_of_dated_collections_and_trophies_are_read_back_from_their_file_only() {
         let store = FakeCollectionStore::default()
@@ -461,6 +470,7 @@ mod tests {
         assert_eq!(store.copy_files().len(), 4);
     }
 
+    #[tag(unit)]
     #[test]
     fn unreadable_copies_of_dated_collections_and_trophies_give_their_reason_until_written() {
         let dated_a = Path::new("a/collection-dated.json");
@@ -493,6 +503,7 @@ mod tests {
         assert_eq!(unwritable.copy_files(), Vec::<PathBuf>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_held_or_unreadable_is_set_aside_and_a_missing_one_is_not() {
         let store = FakeCollectionStore::default()
@@ -524,6 +535,7 @@ mod tests {
         assert_eq!(error.to_string(), "data disk full");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_work_is_done_once_when_the_next_collection_is_set_aside_before_it_is() {
         let store = FakeCollectionStore::default().with_collection(HARDCORE, started(1));

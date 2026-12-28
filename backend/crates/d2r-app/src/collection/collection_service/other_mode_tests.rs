@@ -3,6 +3,7 @@
 
 use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::Location;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::scan_tests::{
@@ -35,6 +36,7 @@ fn showing_warlock(millis: i64, other_modes: Vec<ModeEntries>) -> Snapshot {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_scan_records_in_the_started_collection_of_a_mode_not_shown_what_it_saw_dated_by_the_scan() {
     let fixture = Fixture::started(EXPANSION);
@@ -60,6 +62,7 @@ fn a_scan_records_in_the_started_collection_of_a_mode_not_shown_what_it_saw_date
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_mode_not_shown_whose_saves_are_seen_gets_its_collection_by_take_over() {
     let fixture = Fixture::new(FakeCollectionStore::default());
@@ -99,6 +102,7 @@ fn a_mode_not_shown_whose_saves_are_seen_gets_its_collection_by_take_over() {
     assert_eq!(fixture.store.writes(), 1);
 }
 
+#[tag(unit)]
 #[test]
 fn a_mode_not_shown_without_any_save_gets_no_collection() {
     let fixture = Fixture::started(WARLOCK);
@@ -113,6 +117,7 @@ fn a_mode_not_shown_without_any_save_gets_no_collection() {
     assert_eq!(logged, []);
 }
 
+#[tag(unit)]
 #[test]
 fn the_take_over_of_a_mode_not_shown_keeps_no_rune_numbers_while_a_save_cannot_be_read() {
     let fixture = Fixture::new(FakeCollectionStore::default());
@@ -126,6 +131,7 @@ fn the_take_over_of_a_mode_not_shown_keeps_no_rune_numbers_while_a_save_cannot_b
     assert_eq!(started.rune_counts(), None);
 }
 
+#[tag(unit)]
 #[test]
 fn the_collections_of_the_mode_shown_and_of_the_modes_not_shown_record_each_their_own_finds() {
     let fixture = Fixture::new(
@@ -178,6 +184,7 @@ fn the_collections_of_the_mode_shown_and_of_the_modes_not_shown_record_each_thei
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_chronicle_of_a_mode_not_shown_comes_first_then_the_entries_its_saves_hold() {
     let fixture = Fixture::started(WARLOCK_HC);
@@ -207,6 +214,7 @@ fn the_chronicle_of_a_mode_not_shown_comes_first_then_the_entries_its_saves_hold
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_runes_of_a_mode_not_shown_follow_the_rules_of_the_horadric_cube() {
     let fixture = Fixture::started(EXPANSION);
@@ -234,6 +242,7 @@ fn the_runes_of_a_mode_not_shown_follow_the_rules_of_the_horadric_cube() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn while_a_save_of_a_mode_not_shown_cannot_be_read_its_runes_wait() {
     let fixture = Fixture::started(EXPANSION);

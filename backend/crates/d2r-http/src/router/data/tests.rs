@@ -18,6 +18,7 @@ use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -69,6 +70,7 @@ fn failing() -> FakeApp {
     app
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_zip_of_the_data_is_sent_as_an_attachment_named_by_the_export() {
     let answer = export(FakeApp::new()).await;
@@ -81,6 +83,7 @@ async fn the_zip_of_the_data_is_sent_as_an_attachment_named_by_the_export() {
     assert_eq!(answer.body, b"zip");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_file_that_cannot_be_read_fails_the_export_with_its_path() {
     let answer = export(failing()).await;
@@ -94,6 +97,7 @@ async fn a_file_that_cannot_be_read_fails_the_export_with_its_path() {
     );
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let contract = contract();
@@ -238,6 +242,7 @@ fn inspecting() -> FakeApp {
     app
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
     let app = Arc::new(inspecting());
@@ -293,6 +298,7 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
     assert_eq!(*app.data.received.lock().unwrap(), [zip]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
     let app = Arc::new(inspecting());
@@ -320,6 +326,7 @@ async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
     assert_eq!(*app.data.received.lock().unwrap(), [zip_of(10)]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_choice_of_the_dated_collection_is_passed_on_to_the_import() {
     let app = Arc::new(FakeApp::new());
@@ -339,6 +346,7 @@ async fn the_choice_of_the_dated_collection_is_passed_on_to_the_import() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_choice_of_the_dated_collection_refuses_the_import_alone() {
     let app = Arc::new(FakeApp::new());
@@ -367,6 +375,7 @@ fn refusing(error: &DataImportError) -> Arc<FakeApp> {
     Arc::new(app)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn each_refusal_of_an_import_is_answered_with_its_code() {
     for (error, status, code) in [
@@ -434,6 +443,7 @@ async fn each_refusal_of_an_import_is_answered_with_its_code() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_body_that_is_missing_not_a_zip_or_too_large_is_refused_before_the_application() {
     let app = Arc::new(FakeApp::new());
@@ -477,6 +487,7 @@ async fn a_body_that_is_missing_not_a_zip_or_too_large_is_refused_before_the_app
     assert_eq!(app.data.received.lock().unwrap().len(), 1);
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_import_respect_the_contract() {
     let contract = contract();
@@ -535,6 +546,7 @@ async fn the_answers_of_the_import_respect_the_contract() {
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_choice_of_the_dated_collection_respects_the_contract() {
     let contract = contract();

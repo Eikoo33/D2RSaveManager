@@ -239,6 +239,7 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -338,12 +339,14 @@ mod tests {
         names
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_file_is_no_buffer() {
         let dir = TempDir::new().expect("temporary folder");
         assert_eq!(JsonMoveBufferStore::new(dir.path()).load(WARLOCK), Ok(None));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_references_are_written_with_the_version_first_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -354,6 +357,7 @@ mod tests {
         assert_eq!(names(&dir), ["move-buffer-rotw.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_mode_has_its_own_file_written_without_touching_the_others() {
         let dir = TempDir::new().expect("temporary folder");
@@ -388,6 +392,7 @@ mod tests {
         assert_eq!(store.load(softcore), Ok(Some(references()[..2].to_vec())));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_from_before_the_modes_is_that_of_reign_of_the_warlock_softcore() {
         let dir = TempDir::new().expect("temporary folder");
@@ -403,6 +408,7 @@ mod tests {
         assert!(legacy(&dir).is_file());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_from_before_the_modes_is_replaced_by_the_first_write_of_its_mode() {
         let dir = TempDir::new().expect("temporary folder");
@@ -413,6 +419,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK), Ok(Some(references()[..1].to_vec())));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_file_of_the_mode_is_read_rather_than_the_buffer_from_before_the_modes() {
         let dir = TempDir::new().expect("temporary folder");
@@ -422,6 +429,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_keeps_the_buffer_from_before_the_modes() {
         let dir = TempDir::new().expect("temporary folder");
@@ -442,6 +450,7 @@ mod tests {
         dir.path().join(format!("move-buffer-warlock{suffix}.json"))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_written_under_the_old_key_of_reign_of_the_warlock_is_read_before_any_other() {
         let dir = TempDir::new().expect("temporary folder");
@@ -458,6 +467,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_write_of_reign_of_the_warlock_replaces_its_old_files_and_logs_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -504,6 +514,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_keeps_the_buffer_written_under_the_old_key() {
         let dir = TempDir::new().expect("temporary folder");
@@ -518,6 +529,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_old_buffer_that_cannot_be_removed_is_logged_and_no_longer_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -544,6 +556,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_buffer_from_before_the_modes_says_so_with_its_path() {
         let dir = TempDir::new().expect("temporary folder");
@@ -555,6 +568,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_buffer_replaces_the_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -568,6 +582,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_data_folder_is_created_when_absent() {
         let dir = TempDir::new().expect("temporary folder");
@@ -593,6 +608,7 @@ mod tests {
         format!(r#"{{"version":1,"references":[{reference}]}}"#).into_bytes()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_buffer_of_version_1_cannot_be_read() {
         assert!(unreadable(b"{\"version\":1,").contains("EOF"));
@@ -609,6 +625,7 @@ mod tests {
         assert!(unreadable(b"{\"version\":1,\"references\":7}").contains("invalid type"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reference_with_an_unknown_list_or_a_stash_tab_without_tab_cannot_be_read() {
         let golem = with_reference(
@@ -621,6 +638,7 @@ mod tests {
         assert!(unreadable(&no_tab).contains("tab"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hash_that_is_not_16_hexadecimal_digits_cannot_be_read() {
         for hash in [
@@ -637,6 +655,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write() {
         let dir = TempDir::new().expect("temporary folder");
@@ -645,6 +664,7 @@ mod tests {
         assert!(store.save(WARLOCK, &references()).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");

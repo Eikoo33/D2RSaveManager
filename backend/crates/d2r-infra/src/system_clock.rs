@@ -63,10 +63,12 @@ mod tests {
 
     use d2r_app::time::clock::Clock;
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_test_tag::tag;
     use jiff::tz::TimeZone;
 
     use super::{SystemClock, timestamp_of};
 
+    #[tag(unit)]
     #[test]
     fn a_time_is_counted_in_milliseconds_from_1970_rounded_down() {
         // to 100 ns, the resolution of the time of Windows
@@ -80,6 +82,7 @@ mod tests {
         assert_eq!(times, [0, 1_767_225_600_123, -1, -1501]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_system_clock_reads_the_time_of_the_system() {
         let before = timestamp_of(SystemTime::now());
@@ -91,6 +94,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_offset_of_the_zone_follows_summer_time() {
         let paris = SystemClock::in_zone(TimeZone::get("Europe/Paris").expect("tz database"));
@@ -104,6 +108,7 @@ mod tests {
         assert_eq!(offsets, [3600, 7200, 7200, 3600]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_instant_out_of_the_range_of_the_tz_database_takes_the_offset_of_its_bound() {
         let paris = SystemClock::in_zone(TimeZone::get("Europe/Paris").expect("tz database"));
@@ -113,6 +118,7 @@ mod tests {
         assert_eq!(offsets, [3600, 561]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_local_clock_is_in_the_time_zone_of_the_machine() {
         let machine = TimeZone::system();

@@ -71,6 +71,8 @@ fn made_in_cube(code: &str, before: &RuneCounts, now: &RuneCounts) -> u64 {
 mod tests {
     use std::collections::BTreeMap;
 
+    use d2r_test_tag::tag;
+
     use super::{RuneCounts, RuneGain};
 
     fn counts(held: &[(&str, u64)]) -> RuneCounts {
@@ -89,6 +91,7 @@ mod tests {
         (code.to_owned(), how)
     }
 
+    #[tag(unit)]
     #[test]
     fn restored_numbers_are_listed_by_code() {
         let restored = counts(&[("r25", 1), ("r03", 4)]);
@@ -99,6 +102,7 @@ mod tests {
         assert_eq!(RuneCounts::default().counts().count(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_that_appears_without_a_loss_below_is_picked_up() {
         assert_eq!(gains(&[], &[("r25", 1)]), [gain("r25", RuneGain::PickedUp)]);
@@ -108,6 +112,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_made_from_the_runes_lost_just_below_is_made_in_the_cube() {
         // 2 Ist make a Gul
@@ -122,6 +127,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn more_new_runes_than_the_lost_ones_can_make_means_one_picked_up() {
         // 3 Ist lost make one Gul: the second one was picked up
@@ -136,6 +142,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn runes_lost_further_below_make_a_rune_only_through_each_rank_between() {
         // 3 Mal make a single Ist, one short of a Gul
@@ -150,11 +157,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn el_is_never_made_in_the_cube() {
         assert_eq!(gains(&[], &[("r01", 3)]), [gain("r01", RuneGain::PickedUp)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn runes_upgraded_in_a_row_between_two_scans_are_made_in_the_cube() {
         // 9 El make 3 Eld, which make a Tir: the Eld never show
@@ -169,12 +178,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn runes_that_did_not_rise_are_not_listed() {
         assert_eq!(gains(&[("r10", 2), ("r11", 1)], &[("r10", 2)]), []);
         assert_eq!(gains(&[], &[]), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn several_runes_rising_are_listed_by_code() {
         assert_eq!(

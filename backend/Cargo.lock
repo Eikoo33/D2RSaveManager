@@ -351,6 +351,7 @@ version = "1.10.0-beta"
 dependencies = [
  "d2r-core",
  "d2r-save",
+ "d2r-test-tag",
  "regex",
  "serde",
  "serde_json",
@@ -363,6 +364,7 @@ name = "d2r-core"
 version = "1.10.0-beta"
 dependencies = [
  "d2r-save",
+ "d2r-test-tag",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -378,6 +380,7 @@ dependencies = [
  "d2r-core",
  "d2r-http",
  "d2r-save",
+ "d2r-test-tag",
  "form_urlencoded",
  "regex",
  "serde",
@@ -394,6 +397,7 @@ version = "1.10.0-beta"
 dependencies = [
  "d2r-app",
  "d2r-core",
+ "d2r-test-tag",
  "jiff",
  "process-wrap",
  "rust_xlsxwriter",
@@ -413,6 +417,7 @@ dependencies = [
  "axum",
  "d2r-core",
  "d2r-http",
+ "d2r-test-tag",
  "form_urlencoded",
  "serde",
  "serde_json",
@@ -425,6 +430,7 @@ dependencies = [
 name = "d2r-save"
 version = "1.10.0-beta"
 dependencies = [
+ "d2r-test-tag",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -441,6 +447,7 @@ dependencies = [
  "d2r-http",
  "d2r-infra",
  "d2r-replay",
+ "d2r-test-tag",
  "embed-resource",
  "serde_json",
  "tempfile",
@@ -452,6 +459,13 @@ dependencies = [
  "tray-icon",
  "winit",
  "zip",
+]
+
+[[package]]
+name = "d2r-test-tag"
+version = "1.10.0-beta"
+dependencies = [
+ "tokio",
 ]
 
 [[package]]
@@ -2743,6 +2757,7 @@ version = "1.10.0-beta"
 dependencies = [
  "clap",
  "d2r-replay",
+ "d2r-test-tag",
  "serde_json",
  "tempfile",
 ]

@@ -345,6 +345,7 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -380,6 +381,7 @@ mod tests {
         r#""lastSeen":null}]}"#
     );
 
+    #[tag(unit)]
     #[test]
     fn a_list_written_before_the_last_location_of_its_entries_is_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -432,6 +434,7 @@ mod tests {
         names
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_is_written_in_its_own_file_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -451,6 +454,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_replaces_the_file_of_its_name_regardless_of_case() {
         let dir = TempDir::new().expect("temporary folder");
@@ -466,6 +470,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_renamed_list_is_written_under_its_new_name_and_its_old_file_removed() {
         let dir = TempDir::new().expect("temporary folder");
@@ -481,6 +486,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_renamed_by_its_case_only_takes_the_new_case() {
         let dir = TempDir::new().expect("temporary folder");
@@ -496,6 +502,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rename_that_cannot_be_written_keeps_the_old_list() {
         let dir = TempDir::new().expect("temporary folder");
@@ -507,6 +514,7 @@ mod tests {
         assert_eq!(store.load(WARLOCK).expect("listed").lists, [list("runes")]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_without_file_is_neither_renamed_nor_deleted() {
         let dir = TempDir::new().expect("temporary folder");
@@ -520,6 +528,7 @@ mod tests {
         assert_eq!(files(&dir), ["Runes.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_deleted_list_loses_its_file_regardless_of_case() {
         let dir = TempDir::new().expect("temporary folder");
@@ -530,6 +539,7 @@ mod tests {
         assert_eq!(files(&dir), ["Runes.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_left_aside_by_an_interrupted_rename_is_taken_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -557,6 +567,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_left_aside_whose_list_exists_is_left_untouched_and_ignored() {
         let dir = TempDir::new().expect("temporary folder");
@@ -581,6 +592,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_left_aside_that_cannot_be_taken_back_is_kept_and_logged() {
         let dir = TempDir::new().expect("temporary folder");
@@ -610,6 +622,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write() {
         let dir = TempDir::new().expect("temporary folder");
@@ -618,6 +631,7 @@ mod tests {
         assert!(store.save(WARLOCK, &list("Tal Rasha")).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");
@@ -628,6 +642,7 @@ mod tests {
         assert!(folder(&dir).join("Tal Rasha.json").is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_list_is_reported_and_kept_and_other_files_are_ignored() {
         let dir = TempDir::new().expect("temporary folder");
@@ -677,6 +692,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_listed_cannot_be_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -691,6 +707,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_folder_holds_no_list() {
         let dir = TempDir::new().expect("temporary folder");
@@ -700,6 +717,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_of_reign_of_the_warlock_softcore_are_written_in_their_own_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -712,6 +730,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_mode_keeps_its_lists_in_its_own_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -759,6 +778,7 @@ mod tests {
         old
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_under_the_old_key_of_reign_of_the_warlock_are_moved_at_their_first_use() {
         let dir = TempDir::new().expect("temporary folder");
@@ -780,6 +800,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_first_write_moves_the_lists_under_the_old_key_before_writing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -795,6 +816,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_under_the_old_key_are_left_untouched_when_the_new_folder_exists() {
         let dir = TempDir::new().expect("temporary folder");
@@ -812,6 +834,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn lists_under_the_old_key_that_cannot_be_moved_stay_in_use_where_they_are() {
         let dir = TempDir::new().expect("temporary folder");
@@ -840,6 +863,7 @@ mod tests {
         assert!(old.join("Runes.json").is_file());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_lists_of_a_mode_leaves_those_of_the_other_modes_untouched() {
         let dir = TempDir::new().expect("temporary folder");
@@ -883,6 +907,7 @@ mod tests {
         format!(r#"{{"version":1,"name":"{name}","entries":[]}}"#)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_at_the_root_are_moved_to_the_folder_of_reign_of_the_warlock_at_their_first_use() {
         let dir = TempDir::new().expect("temporary folder");
@@ -918,6 +943,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_at_the_root_that_is_not_a_list_stays_there_and_is_logged_once() {
         let dir = TempDir::new().expect("temporary folder");
@@ -982,6 +1008,7 @@ mod tests {
             .expect("held")
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_at_the_root_that_cannot_be_moved_stays_there_and_is_moved_at_a_later_use() {
         let dir = TempDir::new().expect("temporary folder");
@@ -1013,6 +1040,7 @@ mod tests {
         assert_eq!(root_files(&dir), ["rotw"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_at_the_root_whose_name_is_taken_is_moved_under_the_first_free_name() {
         let dir = TempDir::new().expect("temporary folder");
@@ -1088,6 +1116,7 @@ mod tests {
         assert_eq!(files(dir), others);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_at_the_root_whose_name_is_taken_and_that_cannot_be_removed_stays_there() {
         let dir = taken_name_at_root();
@@ -1102,6 +1131,7 @@ mod tests {
         not_moved(&dir, &logs, &["Tal Rasha.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_at_the_root_whose_new_name_cannot_be_written_stays_there() {
         let dir = taken_name_at_root();
@@ -1111,6 +1141,7 @@ mod tests {
         not_moved(&dir, &logs, &["Tal Rasha (2).json.tmp", "Tal Rasha.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_at_the_root_stay_there_when_their_folder_cannot_be_created() {
         let dir = TempDir::new().expect("temporary folder");
@@ -1131,6 +1162,7 @@ mod tests {
         assert_eq!(root_files(&dir), ["Tal Rasha.json", "rotw"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_at_the_root_left_aside_by_an_interrupted_rename_is_taken_back_and_moved() {
         let dir = TempDir::new().expect("temporary folder");
@@ -1157,6 +1189,7 @@ mod tests {
         assert_eq!(files(&dir), ["Tal Rasha.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn two_lists_of_the_same_name_at_the_root_are_both_moved() {
         let dir = TempDir::new().expect("temporary folder");

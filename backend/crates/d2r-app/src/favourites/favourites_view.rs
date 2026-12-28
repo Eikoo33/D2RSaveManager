@@ -66,6 +66,7 @@ pub struct BufferedFavourites {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     use super::{
@@ -76,6 +77,7 @@ mod tests {
     use crate::item_move::buffer_view::BufferView;
     use crate::scan::items_dto::OwnerKind;
 
+    #[tag(unit)]
     #[test]
     fn an_entry_is_written_with_the_fields_of_the_kept_item_and_its_copies() {
         let view = FavouritesView {
@@ -143,6 +145,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_put_in_the_buffer_is_written_with_the_names_of_its_entries_by_outcome() {
         let names = |names: &[&str]| names.iter().map(|name| (*name).to_owned()).collect();

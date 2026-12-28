@@ -37,10 +37,13 @@ pub(crate) fn source_entry(key: &str) -> Option<&'static Entry> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::source_name;
     use crate::language::Language;
     use crate::string_table::StringTable;
 
+    #[tag(unit)]
     #[test]
     fn names_of_the_sources_seen_in_a_chronicle() {
         // monsters.json, then npcs.json (Nihlathak), then objects.json (chest).
@@ -66,6 +69,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_name_for_no_source_nor_an_unknown_one() {
         assert_eq!(source_name(0, Language::En), None);
@@ -74,6 +78,7 @@ mod tests {
         assert_eq!(source_name(u16::MAX, Language::Fr), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn sources_stay_out_of_the_texts_of_the_item_describer() {
         // "Andariel" is the key of the source 3021 (monsters.json); "Urn" (objects.json) is

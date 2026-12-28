@@ -266,6 +266,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::game_process::GameProbe;
+    use d2r_test_tag::tag;
     use tracing::Dispatch;
 
     use super::run;
@@ -422,6 +423,7 @@ mod tests {
         backend.join().unwrap()
     }
 
+    #[tag(integration)]
     #[test]
     fn the_backend_serves_the_api_and_starts_the_scans_until_its_shutdown() {
         let dir = TempDir::new().expect("temporary folder");
@@ -445,6 +447,7 @@ mod tests {
         assert!(logs.ends_with("Probe\n"), "{logs}");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_log_file_rolls_beyond_the_size_configured_and_keeps_the_rolled_files_configured() {
         let dir = TempDir::new().expect("temporary folder");
@@ -468,6 +471,7 @@ mod tests {
         assert!(file.ends_with("Probe\n"), "{file}");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_folder_of_the_user_is_masked_in_the_logs() {
         let dir = TempDir::new().expect("temporary folder");
@@ -509,6 +513,7 @@ mod tests {
         std::mem::forget(tracing::dispatcher::set_default(&logs));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_level_of_the_logs_of_the_settings_file_applies_once_it_is_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -545,6 +550,7 @@ mod tests {
         assert!(!logs.contains("Server stopped"), "{logs}");
     }
 
+    #[tag(integration)]
     #[test]
     fn an_invalid_configuration_refuses_to_start() {
         let dir = TempDir::new().expect("temporary folder");
@@ -554,6 +560,7 @@ mod tests {
         assert!(!dir.path().join("data").exists());
     }
 
+    #[tag(integration)]
     #[test]
     fn a_port_already_used_refuses_to_start() {
         let dir = TempDir::new().expect("temporary folder");
@@ -578,6 +585,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_second_backend_on_the_same_data_opens_the_interface_of_the_first_and_ends() {
         let dir = TempDir::new().expect("temporary folder");
@@ -622,6 +630,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_data_folder_that_cannot_be_locked_refuses_to_start() {
         let dir = TempDir::new().expect("temporary folder");
@@ -635,6 +644,7 @@ mod tests {
         assert!(!listened.load(Ordering::SeqCst), "the backend listened");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_icon_is_shown_while_the_backend_serves() {
         let dir = TempDir::new().expect("temporary folder");
@@ -666,6 +676,7 @@ mod tests {
         assert_eq!(*opened.lock().unwrap(), [format!("http://{addr}/")]);
     }
 
+    #[tag(integration)]
     #[test]
     fn quit_from_the_icon_stops_the_backend_like_ctrl_c() {
         let dir = TempDir::new().expect("temporary folder");
@@ -704,6 +715,7 @@ mod tests {
         code
     }
 
+    #[tag(integration)]
     #[test]
     fn quit_without_a_backend_running_succeeds_and_starts_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -713,6 +725,7 @@ mod tests {
         assert!(!dir.path().join("data").exists());
     }
 
+    #[tag(integration)]
     #[test]
     fn quit_stops_the_backend_running_on_the_same_data_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -731,6 +744,7 @@ mod tests {
         // --quit saw it stop
         assert_eq!(received.recv_timeout(LIMIT), Ok(ExitCode::SUCCESS));
     }
+    #[tag(integration)]
     #[test]
     fn open_shows_the_interface_once_the_backend_listens() {
         let dir = TempDir::new().expect("temporary folder");
@@ -759,6 +773,7 @@ mod tests {
         assert_eq!(*opened.lock().unwrap(), [format!("http://{addr}/")]);
     }
 
+    #[tag(integration)]
     #[test]
     fn open_on_a_second_launch_only_opens_the_interface_of_the_first_once() {
         let dir = TempDir::new().expect("temporary folder");

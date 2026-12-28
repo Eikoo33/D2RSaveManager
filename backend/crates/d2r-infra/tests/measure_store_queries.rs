@@ -16,6 +16,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::system_clock::SystemClock;
+use d2r_test_tag::tag;
 
 /// Calls of each method of the port since the last [`Counts::take`].
 #[derive(Default)]
@@ -90,6 +91,7 @@ impl<S: SaveStore> SaveStore for Counting<'_, S> {
     }
 }
 
+#[tag(measure)]
 #[test]
 #[ignore = "reads the saves of the folder D2R_SAVES_DIR; run on demand with --ignored"]
 fn count_the_queries_of_a_scan() {

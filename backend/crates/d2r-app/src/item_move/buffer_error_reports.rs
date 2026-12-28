@@ -67,6 +67,7 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_save::error::ReadError;
     use d2r_save::item::Mode;
+    use d2r_test_tag::tag;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::item_move::buffer::BufferError;
@@ -95,6 +96,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_already_in_the_buffer_is_refused_with_its_own_code() {
         assert_eq!(
@@ -107,6 +109,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_dead_hardcore_character_is_refused_with_the_code_of_the_move() {
         assert_eq!(
@@ -120,6 +123,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_owner_item_or_reference_is_not_found() {
         let cases = [
@@ -153,6 +157,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_the_move_would_not_take_is_refused_with_the_reason_of_the_move() {
         assert_eq!(
@@ -173,6 +178,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_changed_since_the_scan_asks_for_a_rescan_as_for_the_move() {
         assert_eq!(
@@ -185,6 +191,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compact_item_is_refused_with_its_own_code() {
         assert_eq!(
@@ -197,6 +204,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hidden_item_is_refused_with_its_own_code() {
         assert_eq!(
@@ -212,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_that_is_not_readable_is_refused_with_its_reading_error() {
         assert_eq!(
@@ -224,6 +233,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_disk_is_an_input_output_error_without_its_detail() {
         let store = BufferError::Store(SaveStoreError::Unreadable {

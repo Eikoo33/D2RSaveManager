@@ -17,6 +17,7 @@ use d2r_core::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 
 /// Level passed to the description of the items of a shared stash, as by the scan.
@@ -185,71 +186,85 @@ fn check(name: &str) {
     }
 }
 
+#[tag(golden)]
 #[test]
 fn baltazar_matches_its_golden_file_in_every_language() {
     check("Baltazar.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn clood_matches_its_golden_file_in_every_language() {
     check("Clood.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn eikar_matches_its_golden_file_in_every_language() {
     check("Eikar.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn ilda_matches_its_golden_file_in_every_language() {
     check("Ilda.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn lydia_matches_its_golden_file_in_every_language() {
     check("Lydia.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_one_hand_matches_its_golden_file_in_every_language() {
     check("Mule-OneHand.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_iii_matches_its_golden_file_in_every_language() {
     check("MuleItemIII.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_v_matches_its_golden_file_in_every_language() {
     check("MuleItemV.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_vi_matches_its_golden_file_in_every_language() {
     check("MuleItemVI.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn picsou_matches_its_golden_file_in_every_language() {
     check("Picsou.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn qarom_matches_its_golden_file_in_every_language() {
     check("Qarom.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn toto_i_matches_its_golden_file_in_every_language() {
     check("TotoI.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn valhara_matches_its_golden_file_in_every_language() {
     check("Valhara.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn shared_stash_matches_its_golden_file_in_every_language() {
     check("ModernSharedStashSoftCoreV2.d2i");

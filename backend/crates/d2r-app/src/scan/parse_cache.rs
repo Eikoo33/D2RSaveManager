@@ -185,6 +185,7 @@ mod tests {
     use std::sync::Arc;
 
     use d2r_save::character::Character;
+    use d2r_test_tag::tag;
 
     use super::{CacheStats, ParseCache, ReadFile, SaveCache};
     use crate::save_store::FileMetadata;
@@ -195,6 +196,7 @@ mod tests {
         size: 8,
     };
 
+    #[tag(unit)]
     #[test]
     fn an_analysis_is_reused_while_the_date_and_the_size_of_its_file_are_the_same() {
         let mut cache = ParseCache::default();
@@ -207,6 +209,7 @@ mod tests {
         assert!(cache.known(path));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_with_another_date_or_size_is_known_but_not_reused() {
         let mut cache = ParseCache::default();
@@ -227,6 +230,7 @@ mod tests {
         assert!(cache.known(path));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_moved_file_is_found_by_its_name_date_and_size_and_kept_under_its_new_path() {
         let mut cache = ParseCache::default();
@@ -237,6 +241,7 @@ mod tests {
         assert!(cache.known(moved));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_of_another_name_date_or_size_is_not_a_moved_file() {
         let mut cache = ParseCache::default();
@@ -256,6 +261,7 @@ mod tests {
         assert!(!cache.known(moved));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_statistics_count_the_files_read_and_reused_until_they_are_taken() {
         let mut cache = ParseCache::default();
@@ -276,6 +282,7 @@ mod tests {
         assert_eq!(cache.take_stats(), CacheStats::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_not_seen_during_a_scan_are_forgotten_at_its_end() {
         let mut cache = ParseCache::default();
@@ -302,6 +309,7 @@ mod tests {
         assert_eq!(known, [true, false, false, true, true]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_scan_forgets_what_the_previous_one_saw() {
         let mut cache = ParseCache::default();
@@ -325,6 +333,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_scan_is_cold_when_no_file_of_either_kind_has_an_analysis() {
         let mut cache = SaveCache::default();
@@ -345,6 +354,7 @@ mod tests {
         assert!(cache.begin_scan());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_statistics_of_both_kinds_are_added() {
         let mut cache = SaveCache::default();

@@ -22,9 +22,12 @@ mod tests {
     use std::path::Path;
     use std::sync::Arc;
 
+    use d2r_test_tag::tag;
+
     use super::FolderOpener;
     use crate::testing::folder_opener::FakeFolderOpener;
 
+    #[tag(unit)]
     #[test]
     fn a_shared_opener_opens_like_the_opener() {
         let opener = Arc::new(FakeFolderOpener::default());

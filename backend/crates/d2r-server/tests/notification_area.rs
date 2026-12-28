@@ -10,6 +10,7 @@ use d2r_core::language::Language;
 use d2r_server::browser::Browser;
 use d2r_server::notification_area;
 use d2r_server::tray::Tray;
+use d2r_test_tag::tag;
 
 /// An application whose menu is never used.
 struct Idle;
@@ -43,6 +44,7 @@ impl Browser for NoBrowser {
     fn open(&self, _url: &str) {}
 }
 
+#[tag(integration)]
 #[test]
 fn the_icon_is_shown_in_the_notification_area_then_removed() {
     let runtime = tokio::runtime::Runtime::new().unwrap();

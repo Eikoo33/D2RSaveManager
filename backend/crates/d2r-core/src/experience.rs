@@ -82,9 +82,12 @@ impl Experience {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Experience, LevelExperience};
     use crate::game_mode::GameKind;
 
+    #[tag(unit)]
     #[test]
     fn the_game_gives_the_experience_of_a_level_and_of_the_next_one() {
         let experience = Experience::game(GameKind::Warlock);
@@ -119,6 +122,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_the_table_does_not_hold_has_no_experience() {
         let experience = Experience::game(GameKind::Warlock);
@@ -127,6 +131,7 @@ mod tests {
         assert_eq!(experience.level(u8::MAX), None);
     }
 
+    #[tag(integration)]
     #[test]
     fn every_class_needs_the_same_experience() {
         // only the column `Amazon` is read: the other classes have the same values
@@ -137,6 +142,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_experience() {
         let level = |kind| Experience::game(kind).level(98);

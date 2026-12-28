@@ -128,6 +128,7 @@ impl ToErrorReport for CollectionCopyError {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use std::path::PathBuf;
 
@@ -151,6 +152,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_that_cannot_be_written_is_a_disk_error_without_its_reason() {
         assert_eq!(
@@ -163,6 +165,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_collection_unknown_or_unreadable_is_refused_with_its_own_code() {
         let day = || "20261208-ROTW".to_owned();
@@ -224,6 +227,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_restore_without_the_choice_of_the_dated_collection_is_refused_with_its_own_code() {
         assert_eq!(
@@ -238,6 +242,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_restore_that_cannot_write_is_a_disk_error_without_its_reason() {
         assert_eq!(
@@ -289,6 +294,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_refused_by_a_rule_has_its_own_code() {
         let cases = [
@@ -351,6 +357,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_refused_while_a_work_runs_names_what_runs() {
         let blocked = DatedBlocked {
@@ -369,6 +376,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_that_cannot_be_written_is_a_disk_error_without_its_reason() {
         let cases = [

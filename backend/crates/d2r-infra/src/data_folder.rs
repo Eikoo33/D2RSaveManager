@@ -314,6 +314,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use zip::write::SimpleFileOptions;
     use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -333,12 +334,14 @@ mod tests {
         FsDataFolder::new(dir).exported_files().expect("readable")
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_data_folder_exports_nothing() {
         let dir = TempDir::new().expect("temporary folder");
         assert_eq!(exported(dir.path()), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_settings_the_collections_the_favourite_lists_and_the_histories_are_exported_as_they_are()
     {
@@ -389,6 +392,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_the_versions_set_aside_the_logs_and_the_other_files_are_left_out() {
         let dir = TempDir::new().expect("temporary folder");
@@ -416,6 +420,7 @@ mod tests {
         assert_eq!(exported(dir.path()), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_read_fails_the_export_with_its_path() {
         let dir = TempDir::new().expect("temporary folder");
@@ -435,6 +440,7 @@ mod tests {
         assert!(reason.contains("os error 32"), "{reason}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_of_favourite_lists_that_cannot_be_listed_fails_the_export_with_its_path() {
         let dir = TempDir::new().expect("temporary folder");
@@ -461,6 +467,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_zip_holds_the_manifest_then_each_file_at_its_path_deflated() {
         let dir = TempDir::new().expect("temporary folder");
@@ -530,6 +537,7 @@ mod tests {
         (dir, folder)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_entries_of_a_zip_are_read_in_its_order_folders_included() {
         let (_dir, folder) = folder();
@@ -552,6 +560,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_export_of_the_data_is_read_back_by_the_import() {
         let (_dir, folder) = folder();
@@ -573,6 +582,7 @@ mod tests {
         assert_eq!(folder.read_manifest(&entries[0].bytes), Ok(manifest));
     }
 
+    #[tag(unit)]
     #[test]
     fn what_is_not_a_zip_or_holds_a_damaged_entry_is_refused_with_its_reason() {
         let (_dir, folder) = folder();
@@ -596,6 +606,7 @@ mod tests {
         assert!(reason.starts_with("settings.json: "), "{reason}");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_whose_local_header_is_damaged_is_refused() {
         let (_dir, folder) = folder();
@@ -614,6 +625,7 @@ mod tests {
         assert!(!reason.starts_with("settings.json"), "{reason}");
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_manifest_of_an_export_of_version_1_is_read() {
         let (_dir, folder) = folder();
@@ -664,6 +676,7 @@ mod tests {
 
     const WARLOCK: GameMode = GameMode::new(Warlock, false);
 
+    #[tag(unit)]
     #[test]
     fn each_file_is_checked_by_the_reader_of_its_kind() {
         let (_dir, folder) = folder();
@@ -721,6 +734,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_dated_collection_is_read_set_aside_and_deleted_from_the_folder_of_the_collections() {
         let (dir, folder) = folder();
@@ -747,6 +761,7 @@ mod tests {
         assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_its_reader_refuses_is_refused_with_its_reason() {
         let (_dir, folder) = folder();
@@ -774,6 +789,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_exists_once_written_through_a_temporary_file_its_folders_created() {
         let (dir, folder) = folder();
@@ -797,6 +813,7 @@ mod tests {
         assert_eq!(names, ["Runes.json"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_trophies_are_read_and_replaced_in_the_folder_of_the_collections() {
         let (dir, folder) = folder();
@@ -825,6 +842,7 @@ mod tests {
         assert!(reason.contains("rotw-hardcore-trophies.json"), "{reason}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_write_that_fails_leaves_no_temporary_file() {
         let (dir, folder) = folder();
@@ -854,6 +872,7 @@ mod tests {
         zip
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_of_more_entries_than_its_bound_is_refused() {
         let bounds = Bounds {
@@ -874,6 +893,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_whose_entries_inflate_beyond_their_bound_is_refused() {
         let bounds = Bounds {
@@ -891,6 +911,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn entries_without_a_declared_size_are_bounded_while_they_are_read() {
         let bounds = Bounds {
@@ -918,6 +939,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zip_that_declares_more_than_its_bound_is_refused_before_inflating() {
         let bounds = Bounds {
@@ -932,6 +954,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_that_inflates_beyond_its_declared_size_is_bounded_all_the_same() {
         let bounds = Bounds {
@@ -943,6 +966,7 @@ mod tests {
         assert!(unzip_within(&lying, bounds).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_zip_of_an_import_holds_10000_entries_and_256_mib_inflated_at_most() {
         assert_eq!(

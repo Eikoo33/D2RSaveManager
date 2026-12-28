@@ -98,6 +98,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, QualityData};
     use d2r_save::stash::{StashTab, TabKind};
+    use d2r_test_tag::tag;
 
     use super::{ItemIdentities, SeenItem};
     use crate::scan::MiscItems;
@@ -150,6 +151,7 @@ mod tests {
         identities
     }
 
+    #[tag(unit)]
     #[test]
     fn every_complete_item_of_a_character_is_identified_socketed_items_included() {
         let character = Character {
@@ -179,6 +181,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_entry_held_by_a_listed_complete_item_is_kept_with_its_identity() {
         let character = Character {
@@ -227,6 +230,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_complete_item_of_the_normal_and_materials_tabs_of_a_stash_is_identified() {
         let tabs = [

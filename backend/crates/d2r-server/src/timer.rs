@@ -78,6 +78,7 @@ mod tests {
 
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -143,6 +144,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_job_runs_once_its_time_has_come() {
         let jobs = FakeJobs::new(Some(200), false);
@@ -156,6 +158,7 @@ mod tests {
         assert_eq!(jobs.asked.lock().unwrap()[0], Job::Scan);
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_wait_is_counted_from_now() {
         // due now, late in the history of the clock: the job runs at once, not after the
@@ -168,6 +171,7 @@ mod tests {
         timer.abort();
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_job_not_scheduled_is_asked_again_after_the_longest_sleep() {
         let jobs = FakeJobs::new(None, false);
@@ -177,6 +181,7 @@ mod tests {
         timer.abort();
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_job_that_panics_does_not_stop_the_timer() {
         let jobs = FakeJobs::new(Some(0), true);
@@ -186,6 +191,7 @@ mod tests {
         timer.abort();
     }
 
+    #[tag(unit)]
     #[test]
     fn the_failure_of_a_job_is_logged_with_its_kind() {
         let logged = |job| captured(|| log_failure(job, &"first run")).1;
@@ -214,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_failure_of_a_start_is_logged_as_a_startup_failure() {
         assert_eq!(
@@ -238,6 +245,7 @@ mod tests {
         captured(|| runtime.block_on(run_start(start, startup_scan_failed))).1
     }
 
+    #[tag(unit)]
     #[test]
     fn a_start_that_panics_is_logged_with_its_panic() {
         let logged = start_logs(|| panic!("boom"));
@@ -250,6 +258,7 @@ mod tests {
         assert!(logged[0].1.contains("boom"), "{logged:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_start_that_ends_logs_nothing() {
         assert_eq!(start_logs(|| ()), []);

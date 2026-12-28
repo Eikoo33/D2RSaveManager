@@ -595,6 +595,7 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 #[cfg(test)]
 mod tests {
     use d2r_core::codec_tables::Category;
+    use d2r_test_tag::tag;
 
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
@@ -678,6 +679,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_save_is_a_character_with_the_store_error() {
         let store = FakeStore::new(&[], &["Mules"]).with_file(
@@ -731,6 +733,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_save_is_a_character_with_the_format_error() {
         let store = FakeStore::new(&[], &[]).with_file("Azula.d2s", Ok(vec![0; 8]), 0);
@@ -749,6 +752,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_files_of_the_character_are_the_entries_of_its_name_with_an_extension_but_filters() {
         let store = FakeStore::new(
@@ -785,6 +789,7 @@ mod tests {
         scan(&store, &file, folder, languages)
     }
 
+    #[tag(integration)]
     #[test]
     fn each_listed_item_carries_the_content_hash_of_its_bytes_in_the_save() {
         let character = read_d2s(EIKAR).expect("reference save");
@@ -804,6 +809,7 @@ mod tests {
         assert_eq!(hashes, expected);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_quests_and_waypoints_of_the_save_are_named_in_the_interface_language() {
         let character = read_d2s(EIKAR).expect("reference save");
@@ -826,6 +832,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_skill_trees_their_skills_and_their_sources_are_named_in_the_item_language() {
         let french_interface = Languages {
@@ -933,6 +940,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_mercenary_is_named_in_the_interface_language() {
         let french_interface = Languages {
@@ -970,6 +978,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_passive_skill_changes_the_statistics_and_is_named_in_the_item_language() {
         let file = "Lydia.d2s";
@@ -997,6 +1006,7 @@ mod tests {
     }
 
     /// Picsou holds two swords with the weapon set I and two wands with the set II.
+    #[tag(integration)]
     #[test]
     fn each_of_two_weapons_has_its_own_values_named_in_the_item_language() {
         let file = "Picsou.d2s";
@@ -1027,6 +1037,7 @@ mod tests {
     /// No reference mercenary holds two swords: this one is a barbarian of act 5 in Hell (type 38,
     /// `1hs-Hell` of `hireling.txt`) of level 92, with the two swords of Picsou, of 31–35 damage
     /// each. To check in the game.
+    #[tag(integration)]
     #[test]
     fn each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage() {
         let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s");
@@ -1072,6 +1083,7 @@ mod tests {
 
     /// The mercenary of the test above, its character wielding a wand of Fanaticism 1 with the
     /// weapon set II: an ally gets 40 % of attack rating.
+    #[tag(integration)]
     #[test]
     fn an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary() {
         let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s");
@@ -1124,6 +1136,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn the_defense_of_the_character_names_its_sources_in_the_item_language() {
         let detail = eikar("", FRENCH_ITEMS);
@@ -1147,6 +1160,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_attack_rating_of_the_character_names_its_sources_in_the_item_language() {
         let detail = eikar("", FRENCH_ITEMS);
@@ -1165,6 +1179,7 @@ mod tests {
         assert_eq!(detail.stats.attack_rating, [expected.clone(), expected]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_defense_of_the_character_counts_the_dexterity_of_each_weapon_set() {
         // `dexterity`: 40 on the dagger of the weapon set II, a quarter of it in the defense
@@ -1180,6 +1195,7 @@ mod tests {
         assert_eq!(defense.map(|defense| defense.with_items), [25, 35]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_attack_rating_of_the_character_is_that_of_each_weapon_set() {
         // `tohit`: 10 on the dagger of the weapon set I, 20 on that of the weapon set II
@@ -1199,6 +1215,7 @@ mod tests {
         assert_eq!(second.with_items - second.base, 20);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_damage_of_the_character_is_that_of_the_weapon_of_each_weapon_set() {
         // a dagger in the weapon set I, a club in the weapon set II
@@ -1240,6 +1257,7 @@ mod tests {
         scan(&store, file, "", french_items)
     }
 
+    #[tag(integration)]
     #[test]
     fn the_defense_of_the_mercenary_names_its_sources_in_the_item_language() {
         let detail = ilda_in_french();
@@ -1274,6 +1292,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_attack_rating_of_the_mercenary_names_its_sources_in_the_item_language() {
         let detail = ilda_in_french();
@@ -1294,6 +1313,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_damage_of_the_mercenary_names_its_sources_in_the_item_language() {
         let detail = ilda_in_french();
@@ -1329,6 +1349,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_variant_skill_level_of_the_mercenary_names_its_sources_in_the_item_language() {
         let file = "Ilda.d2s";
@@ -1376,6 +1397,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_auras_of_the_items_of_the_mercenary_are_named_in_the_item_language() {
         let file = "Valhara.d2s";
@@ -1410,6 +1432,7 @@ mod tests {
     }
 
     /// Qarom: a charm and, with the weapon set II, the shield of his left hand raise Resist Fire.
+    #[tag(integration)]
     #[test]
     fn the_items_that_raise_an_aura_of_the_character_have_the_slot_where_they_are_worn() {
         let file = "Qarom.d2s";
@@ -1434,6 +1457,7 @@ mod tests {
 
     /// Valhara: her mercenary has Might and wears Pride, she wields Mania, a weapon with
     /// Fanaticism, with the weapon set II.
+    #[tag(integration)]
     #[test]
     fn by_default_every_aura_counts_in_the_values_with_the_skills() {
         let file = "Valhara.d2s";
@@ -1496,6 +1520,7 @@ mod tests {
         assert_eq!(second.3, [might, concentration, fanaticism]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_readable_save_gives_the_information_of_the_character() {
         assert_eq!(
@@ -1528,6 +1553,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_readable_save_gives_the_statistics_of_the_character_and_of_its_mercenary() {
         let character = read_d2s(EIKAR).expect("reference save");
@@ -1565,6 +1591,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_readable_save_gives_the_experience_of_the_character_and_of_its_level() {
         let character = read_d2s(EIKAR).expect("reference save");
@@ -1580,6 +1607,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_sources_of_the_statistics_name_the_items_in_the_item_language() {
         let detail = eikar(
@@ -1622,6 +1650,7 @@ mod tests {
     /// Reference save of a mule without a Horadric Cube.
     const TOTO_I: &[u8] = include_bytes!("../../../../testdata/saves/TotoI.d2s");
 
+    #[tag(integration)]
     #[test]
     fn a_character_has_a_cube_only_with_a_horadric_cube_in_its_inventory_or_its_stash() {
         let store = FakeStore::new(&[], &[]).with_file("TotoI.d2s", Ok(TOTO_I.to_vec()), 0);
@@ -1646,6 +1675,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn each_item_is_numbered_in_its_file_located_and_described_but_the_hidden_ones() {
         // like the golden `character-Eikar.json`: the belt potions keep their number
@@ -1888,6 +1918,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_item_belongs_to_its_character() {
         let item = &eikar("", ENGLISH).items[0];
@@ -1911,6 +1942,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn labels_and_class_are_in_the_interface_language_and_items_in_their_own() {
         let detail = eikar(
@@ -2003,6 +2035,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn a_level_outside_the_experience_table_gives_no_experience() {
         // a save of level 0 or above 99 is not one the game writes
@@ -2030,6 +2063,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_unusable_items_are_listed_by_their_id_for_each_weapon_set_and_for_the_mercenary() {
         // `item_levelreq` (stat 92): a cap above the level of the character, another one
@@ -2071,6 +2105,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_whole_set_is_named_in_the_item_language_with_its_pieces() {
         // Isenhart's Armory: +10 strength with 2 pieces, worn by a character who can use them
@@ -2115,6 +2150,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_whole_set_raising_a_skill_is_named_in_the_item_language_with_its_pieces() {
         // Bul-Kathos' Children: +2 to all skills with its 2 pieces, in the hands of a Barbarian
@@ -2160,6 +2196,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_sources_of_the_mercenary_are_its_own_items() {
         // `*ID` of the strength in `itemstatcost.txt`.
@@ -2258,6 +2295,7 @@ mod tests {
         items: Language::Fr,
     };
 
+    #[tag(unit)]
     #[test]
     fn the_advanced_statistics_of_each_weapon_set_are_in_the_item_language() {
         // the parts go by slot: a ring, a dagger in the weapon set I, a club in the weapon set II
@@ -2299,6 +2337,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_advanced_statistics_of_the_mercenary_are_those_of_its_own_items() {
         // a desert mercenary of act 2 in Hell, of level 94, with a cap or without item
@@ -2326,6 +2365,7 @@ mod tests {
         assert_eq!(mercenary(Vec::new()), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_the_mercenary_the_corpses_and_the_golem_follow_those_of_the_character() {
         let character = Character {
@@ -2382,6 +2422,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_potions_are_not_listed_but_their_cells_in_the_grids_are_kept() {
         let character = Character {
@@ -2441,6 +2482,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_potions_of_the_grids_are_served_for_the_layouts_with_their_identifier_and_hash() {
         let character = Character {
@@ -2500,6 +2542,7 @@ mod tests {
         assert_eq!(detail.character.item_count, 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hidden_quiver_of_the_equipment_is_served_for_the_layouts_without_cells() {
         let character = Character {
@@ -2534,6 +2577,7 @@ mod tests {
         assert_eq!(detail.character.item_count, 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn with_the_misc_items_listed_nothing_is_hidden() {
         let character = Character {
@@ -2557,6 +2601,7 @@ mod tests {
         assert!(detail.hidden_items.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_limited_uniques_held_more_than_once_in_the_inventory_are_reported() {
         let unique = |row, page| Item {
@@ -2588,6 +2633,7 @@ mod tests {
         assert!(azula(alone, ENGLISH).inventory_carry_conflicts.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_of_level_0_has_its_items_described_at_level_1() {
         let mut cap = item("cap", Mode::Stored, 0, 0, 0, Some(0));
@@ -2612,6 +2658,7 @@ mod tests {
         assert_eq!(detail.character.level, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_a_character_are_described_with_the_tables_of_its_kind_of_game() {
         // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock; a
@@ -2632,6 +2679,7 @@ mod tests {
         assert_eq!(level_req(4), Some(17));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken() {
         // the Crafted Sunder Charm (`cs2`, 1 × 3 in Reign of the Warlock) is unknown to the
@@ -2682,6 +2730,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable() {
         // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn on
@@ -2711,6 +2760,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket() {
         // a Hand Axe in the right hand of the character and of its mercenary, with +10
@@ -2752,6 +2802,7 @@ mod tests {
         assert_eq!(detail.skills, without.skills);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict() {
         // two Annihilus (unique row 381) in the inventory, one of them on a Crafted Sunder
@@ -2769,6 +2820,7 @@ mod tests {
         assert!(detail.inventory_carry_conflicts.is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_of_reign_of_the_warlock_only_is_unknown_to_a_character_of_the_expansion() {
         // +2 to Summon Tainted (376), a skill of the Warlock (`item_nonclassskill`, stat 97),
@@ -2825,6 +2877,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_class_is_a_question_mark_and_the_game_version_is_named_in_the_interface_language()
     {
@@ -2852,6 +2905,7 @@ mod tests {
         assert_eq!(info(8, 4), (8, "?".to_owned(), String::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_error_is_kept_with_the_items_read_before_it() {
         let character = Character {

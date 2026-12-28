@@ -208,6 +208,7 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use serde::Serialize;
     use serde_json::Value;
     use tracing::Level;
@@ -271,6 +272,7 @@ mod tests {
         (ErrorCode::TrophiesUnreadable, 409),
     ];
 
+    #[tag(unit)]
     #[test]
     fn each_code_is_answered_with_its_http_status() {
         for (code, expected) in STATUSES {
@@ -278,6 +280,7 @@ mod tests {
         }
     }
 
+    #[tag(golden)]
     #[test]
     fn the_golden_application_errors_have_the_status_and_the_body_of_their_code() {
         // every golden error of both languages written `{ code, message, timestamp }`: its
@@ -377,11 +380,13 @@ mod tests {
         .concat()
     }
 
+    #[tag(integration)]
     #[test]
     fn the_backend_answers_exactly_the_error_codes_of_the_contract() {
         assert_eq!(code_differences(&contract_text()), [""; 0]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_code_answered_but_missing_from_the_contract_is_a_difference() {
         let text = contract_text();
@@ -403,6 +408,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_code_of_the_contract_never_answered_is_a_difference() {
         let text = edited(
@@ -416,6 +422,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_code_cited_outside_the_error_code_schema_is_a_difference() {
         let text = edited(
@@ -429,6 +436,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_application_error_is_answered_with_its_report_and_the_status_of_its_code() {
         assert_eq!(
@@ -443,6 +451,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_body_of_an_error_is_its_code_its_message_then_the_time_of_the_answer() {
         let error = ApiError::of(&ArchiveError::GameRunning, Language::En);
@@ -453,6 +462,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_input_output_error_is_logged_with_its_cause() {
         let error = ArchiveError::CannotCreateFolder(SaveStoreError::Unlistable {
@@ -471,6 +481,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_server_is_logged_once_after_its_context_with_its_cause() {
         let error = ArchiveError::CannotCreateFolder(SaveStoreError::Unlistable {
@@ -491,6 +502,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refusal_of_the_client_is_answered_without_being_logged() {
         let (answer, logged) = captured(|| {
@@ -504,6 +516,7 @@ mod tests {
         assert!(logged.is_empty(), "{logged:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refusal_is_not_logged() {
         let (_, logged) = captured(|| ApiError::of(&ArchiveError::GameRunning, Language::En));

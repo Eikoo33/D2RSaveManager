@@ -312,6 +312,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::Warlock;
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -400,6 +401,7 @@ mod tests {
         names
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_is_written_with_its_snapshot_sorted_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -412,6 +414,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_dated_collection_keeps_its_end_date() {
         let dir = TempDir::new().expect("temporary folder");
@@ -432,6 +435,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_paused_dated_collection_keeps_its_pauses_in_order() {
         let dir = TempDir::new().expect("temporary folder");
@@ -454,6 +458,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_without_rune_counts_is_read_back_without_them() {
         let dir = TempDir::new().expect("temporary folder");
@@ -475,6 +480,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mode_without_a_dated_collection_has_none() {
         let dir = TempDir::new().expect("temporary folder");
@@ -518,6 +524,7 @@ mod tests {
         reason
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_dated_collection_is_reported_logged_and_kept() {
         assert!(unreadable_dated_reason("{").contains("EOF"));
@@ -542,6 +549,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_in_place_of_the_dated_collection_is_reported_and_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -553,6 +561,7 @@ mod tests {
         assert!(dated_file(&dir).is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_is_deleted_readable_or_not() {
         let dir = TempDir::new().expect("temporary folder");
@@ -566,6 +575,7 @@ mod tests {
         assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_file_of_a_dated_collection_is_set_aside_as_it_is() {
         let dir = TempDir::new().expect("temporary folder");
@@ -587,6 +597,7 @@ mod tests {
         assert_eq!(fs::read_to_string(&to).expect("read"), "{");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_that_cannot_be_deleted_is_refused_and_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -596,6 +607,7 @@ mod tests {
         assert!(dated_file(&dir).is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_dated_collection_waits_for_its_trophies_to_be_repaired() {
         let dir = TempDir::new().expect("temporary folder");
@@ -627,6 +639,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_that_cannot_be_written_is_refused() {
         let dir = TempDir::new().expect("temporary folder");
@@ -660,6 +673,7 @@ mod tests {
         format!(r#"{{"version":1,"trophies":[{}]}}"#, trophies.join(","))
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_are_added_sorted_by_start_date_once_each() {
         let dir = TempDir::new().expect("temporary folder");
@@ -678,6 +692,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_saved_replace_those_kept_sorted_by_start_date() {
         let dir = TempDir::new().expect("temporary folder");
@@ -698,6 +713,7 @@ mod tests {
         assert!(store.save_trophies(WARLOCK, &[trophy(0)]).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_written_out_of_order_are_read_sorted() {
         let dir = TempDir::new().expect("temporary folder");
@@ -744,6 +760,7 @@ mod tests {
         reason
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_trophies_is_reported_logged_and_kept() {
         assert!(unreadable_trophies_reason("[]").contains("not a JSON object"));
@@ -762,6 +779,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_in_place_of_the_trophies_is_reported_and_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -775,6 +793,7 @@ mod tests {
         assert!(trophies_file(&dir).is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn trophies_that_cannot_be_written_are_refused() {
         let dir = TempDir::new().expect("temporary folder");
@@ -783,6 +802,7 @@ mod tests {
         assert!(store.add_trophy(WARLOCK, &trophy(0)).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_dated_collection_is_written_in_its_format_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -805,6 +825,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_dated_collection_that_cannot_be_read_is_reported_without_a_log() {
         let dir = TempDir::new().expect("temporary folder");
@@ -818,6 +839,7 @@ mod tests {
         assert_ne!(loaded, LoadedDatedCollection::Absent);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_trophies_is_written_in_their_format_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -839,6 +861,7 @@ mod tests {
         assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_trophies_that_cannot_be_read_is_reported_without_a_log() {
         let dir = TempDir::new().expect("temporary folder");
@@ -852,6 +875,7 @@ mod tests {
         assert!(loaded.is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn copies_of_a_dated_collection_and_of_trophies_that_cannot_be_written_are_refused() {
         let dir = TempDir::new().expect("temporary folder");
@@ -870,6 +894,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn each_mode_keeps_its_global_dated_collection_and_trophies_apart() {
         let dir = TempDir::new().expect("temporary folder");

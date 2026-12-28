@@ -62,6 +62,8 @@ impl fmt::Display for ItemId {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{ItemId, OwnerId};
 
     fn item(folder: &str, name: &str, number: usize) -> ItemId {
@@ -74,6 +76,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn parses_the_item_identifiers_of_the_api() {
         assert_eq!(ItemId::parse("/Eikar#0"), Some(item("", "Eikar", 0)));
@@ -83,6 +86,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_written_as_the_api_names_it() {
         assert_eq!(item("", "Eikar", 0).to_string(), "/Eikar#0");
@@ -96,6 +100,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn parses_the_owner_identifiers_of_the_api() {
         assert_eq!(OwnerId::parse("/Eikar"), Some(owner("", "Eikar")));
@@ -111,6 +116,7 @@ mod tests {
         assert_eq!(OwnerId::parse("a/b/c"), Some(owner("a/b", "c")));
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_what_is_not_an_owner() {
         for id in ["", "Eikar", "/", "Archive/"] {
@@ -118,6 +124,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_what_is_not_an_item_of_a_character() {
         for id in [

@@ -428,6 +428,7 @@ mod tests {
 
     use d2r_core::game_mode::GameMode;
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{RestoreRequest, RestoreService};
@@ -557,6 +558,7 @@ mod tests {
         texts.iter().map(|text| (*text).to_owned()).collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_absent_from_the_saves_is_copied_to_the_top_like_in_the_backup() {
         let fixture = Fixture::new(disk());
@@ -584,6 +586,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_absent_from_the_saves_goes_to_its_archive_folder_created_if_missing() {
         let fixture = Fixture::new(disk());
@@ -617,6 +620,7 @@ mod tests {
         format!("{SET_ASIDE}\\{file}")
     }
 
+    #[tag(integration)]
     #[test]
     fn the_current_character_is_copied_to_the_data_folder_then_the_backup_takes_its_place() {
         let fixture = Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current"));
@@ -648,6 +652,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_backup_takes_the_place_of_the_current_character_wherever_it_is() {
         // archived now, active in the backup
@@ -702,6 +707,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_restore_is_refused_while_the_game_runs() {
         let fixture = Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current"));
@@ -713,6 +719,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_day_without_a_backup_of_the_mode_is_not_found() {
         let disk = character(disk(), "copies/20261210", "Lydia", LYDIA, "old")
@@ -738,6 +745,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_of_the_backup_of_another_mode_or_unreadable_is_not_restored() {
         let disk = character(disk(), BACKUP, "Hard", HARDCORE, "backup")
@@ -767,6 +775,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_save_of_the_backup_that_cannot_be_read_refuses_the_restore() {
         let fixture = Fixture::new(disk().with_unreadable("copies/20261210-ROTW/Lydia.d2s"));
@@ -781,6 +790,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_invalid_folder_name_is_refused() {
         let fixture = Fixture::new(disk());
@@ -793,6 +803,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_absent_from_its_place_in_the_backup_is_not_found() {
         let disk = disk()
@@ -814,6 +825,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_restore_into_an_absent_saves_folder_is_refused() {
         let fixture = Fixture::new(disk().with_file("saves2", ""));
@@ -846,6 +858,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_named_backup_holding_characters_does_not_stop_a_restore() {
         let disk = character(disk(), "saves/Backup", "Ilda", EIKAR, "archived");
@@ -857,6 +870,7 @@ mod tests {
         assert_eq!(fixture.disk.names("saves/Backup"), ["Ilda.d2s", "Ilda.key"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_archived_in_a_folder_named_backup_is_restored_like_any_other() {
         // absent from the saves: into its folder of the backup, created
@@ -891,6 +905,7 @@ mod tests {
         assert_eq!(fixture.disk.content("saves/Backup/Ilda.key"), "Ilda backup");
     }
 
+    #[tag(integration)]
     #[test]
     fn a_character_in_several_folders_of_the_saves_is_not_restored() {
         let disk = character(disk(), SAVES, "Lydia", EIKAR, "active");
@@ -917,6 +932,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_folders_of_a_character_in_several_ones_are_named_a_ligature_as_its_two_letters() {
         let disk = ["saves/Zed", "saves/Ofir", "saves/Œuf", "saves/Odin"]
@@ -935,6 +951,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_set_aside_folder_already_there_is_never_reused() {
         let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
@@ -951,6 +968,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_stray_file_of_the_name_in_the_target_folder_is_never_overwritten() {
         let file_exists = |file: &str| RestoreError::FileExists {
@@ -1016,6 +1034,7 @@ mod tests {
             .with_folder("data/set-aside/20261216/Eikar-101010")
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_to_the_data_folder_that_fails_removes_the_copies_made_and_deletes_nothing() {
         // an original deleted would have to be put back, which is refused
@@ -1041,6 +1060,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_that_differs_from_its_original_is_removed_and_nothing_is_deleted() {
         // an original deleted would have to be put back, which is refused
@@ -1059,6 +1079,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_deletion_that_fails_puts_back_the_originals_already_deleted() {
         let fixture = Fixture::new(replaced().with_undeletable("saves/Lydia.key"));
@@ -1070,6 +1091,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_copy_of_the_backup_that_fails_puts_back_the_current_character() {
         // the current Lydia has no key file: the one of the backup is refused
@@ -1085,6 +1107,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_that_cannot_be_created_puts_back_what_was_done() {
         let fixture = Fixture::new(disk().with_refused("saves/Mules"));
@@ -1113,6 +1136,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn an_original_that_cannot_be_put_back_keeps_its_set_aside_copy() {
         // both originals deleted, then the copy of the key file of the backup is refused, and
@@ -1143,6 +1167,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_set_aside_copy_is_kept_while_another_file_holds_the_place_of_its_original() {
         // both originals deleted, the save of the backup copied in place of the current one,
@@ -1176,6 +1201,7 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_folder_of_the_day_of_the_set_aside_versions_is_shared_and_each_restore_is_logged() {
         let fixture = Fixture::new(replaced());
@@ -1208,6 +1234,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_saves_are_written_under_the_lock_of_the_writes() {
         let writes = SavesWriteLock::default();

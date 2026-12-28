@@ -73,6 +73,7 @@ pub fn inventory_conflicts(kind: GameKind, character: &Character) -> Vec<Vec<usi
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{inventory_already_holds, inventory_conflicts};
     use crate::game_mode::GameKind;
@@ -110,6 +111,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_a_base_unknown_to_the_tables_holds_no_limited_unique() {
         // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion
@@ -122,6 +124,7 @@ mod tests {
         assert_eq!(inventory_conflicts(GameKind::Warlock, &character), [[0, 1]]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_inventory_holds_one_gheeds_fortune_one_annihilus_and_one_hellfire_torch() {
         for row in [GHEED, ANNIHILUS, TORCH] {
@@ -148,6 +151,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_inventory_holds_one_sunder_charm_whatever_its_kind() {
         for held in SUNDER_CHARMS {
@@ -175,6 +179,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_personal_stash_and_the_cube_are_not_limited() {
         for page in [3, 4] {
@@ -187,6 +192,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn other_items_are_not_limited() {
         // two of the same other unique, a set item of the same row, a charm without quality
@@ -221,6 +227,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_groups_held_more_than_once_in_an_inventory_are_conflicts() {
         let character = holding(vec![
@@ -238,6 +245,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_inventory_with_one_item_per_group_has_no_conflict() {
         let character = holding(vec![

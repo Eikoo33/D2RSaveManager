@@ -12,6 +12,7 @@ use d2r_core::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 
 /// The reference saves of `backend/testdata/saves/`.
 fn reference_saves() -> Vec<PathBuf> {
@@ -55,6 +56,7 @@ fn with_socketed(item: &Item) -> Vec<&Item> {
     items
 }
 
+#[tag(integration)]
 #[test]
 fn the_key_of_each_item_of_the_reference_saves_as_saved_is_the_key_of_its_description() {
     let describer = ItemDescriber::game(GameKind::Warlock);

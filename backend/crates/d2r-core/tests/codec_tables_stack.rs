@@ -10,6 +10,7 @@ use std::thread;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::game_mode::GameKind;
+use d2r_test_tag::tag;
 
 /// Variable telling the child process to build the tables.
 const CHILD: &str = "D2R_CODEC_TABLES_STACK_CHILD";
@@ -17,6 +18,7 @@ const CHILD: &str = "D2R_CODEC_TABLES_STACK_CHILD";
 /// Stack of the thread that builds the tables: an eighth of the Windows main thread.
 const STACK_SIZE: usize = 128 * 1024;
 
+#[tag(integration)]
 #[test]
 fn the_game_tables_are_built_on_a_128_kib_stack() {
     if env::var_os(CHILD).is_some() {
@@ -26,7 +28,10 @@ fn the_game_tables_are_built_on_a_128_kib_stack() {
         return;
     }
     let status = Command::new(env::current_exe().unwrap())
-        .args(["--exact", "the_game_tables_are_built_on_a_128_kib_stack"])
+        .args([
+            "--exact",
+            "the_game_tables_are_built_on_a_128_kib_stack__integration",
+        ])
         .env(CHILD, "1")
         .status()
         .unwrap();

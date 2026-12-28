@@ -40,11 +40,13 @@ fn content<D: Default>(loaded: Result<Option<D>, String>, name: &str) -> D {
 mod tests {
     use std::panic::{AssertUnwindSafe, catch_unwind};
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::Guarded;
     use crate::testing::log_capture::captured;
 
+    #[tag(unit)]
     #[test]
     fn the_content_read_is_kept_and_can_be_changed() {
         let (history, logs) = captured(|| Guarded::loaded(Ok(Some(vec![1, 2])), "scans"));
@@ -52,12 +54,14 @@ mod tests {
         assert_eq!((&*history.lock(), logs), (&vec![1_u32, 2, 3], Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_content_starts_empty_without_log() {
         let (history, logs) = captured(|| Guarded::<Vec<u32>>::loaded(Ok(None), "scans"));
         assert_eq!((&*history.lock(), logs), (&Vec::<u32>::new(), Vec::new()));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_content_is_logged_under_its_name_and_starts_empty() {
         let (history, logs) =
@@ -73,6 +77,7 @@ mod tests {
         assert_eq!(*history.lock(), Vec::<u32>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_content_read_again_replaces_the_one_in_memory() {
         let history = Guarded::loaded(Ok(Some(vec![1_u32])), "scans");
@@ -91,6 +96,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_content_stays_readable_after_a_thread_panicked_while_holding_it() {
         let history = Guarded::loaded(Ok(Some(vec![1])), "scans");

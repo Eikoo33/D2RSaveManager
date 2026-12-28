@@ -22,6 +22,8 @@ impl fmt::Display for ErrorChain<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::ErrorChain;
 
     #[derive(Debug, thiserror::Error)]
@@ -32,6 +34,7 @@ mod tests {
     #[error("move interrupted")]
     struct Wrapping(#[source] Alone);
 
+    #[tag(unit)]
     #[test]
     fn an_error_is_followed_by_its_source() {
         assert_eq!(
@@ -44,6 +47,7 @@ mod tests {
     #[error("archive failed")]
     struct Outer(#[source] Wrapping);
 
+    #[tag(unit)]
     #[test]
     fn every_source_of_the_chain_follows_in_order() {
         assert_eq!(
@@ -52,6 +56,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_error_without_source_is_written_alone() {
         assert_eq!(

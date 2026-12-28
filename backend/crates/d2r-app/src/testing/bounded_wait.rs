@@ -26,8 +26,11 @@ mod tests {
     use std::sync::mpsc;
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
+
     use super::{received, received_within};
 
+    #[tag(unit)]
     #[test]
     fn a_signal_already_sent_is_received() {
         let (sender, receiver) = mpsc::channel();
@@ -35,6 +38,7 @@ mod tests {
         assert_eq!(received(&receiver, "the number"), 7);
     }
 
+    #[tag(unit)]
     #[test]
     #[should_panic(expected = "nothing received within 20ms: the start of the copy")]
     fn a_signal_that_never_comes_fails_with_what_was_awaited() {

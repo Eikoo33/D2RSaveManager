@@ -274,6 +274,7 @@ mod tests {
 
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{
@@ -340,6 +341,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn a_backup_is_scanned_as_a_folder_of_saves_with_its_archive_folders() {
         let snapshot = snapshots(&disk()).snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
@@ -360,6 +362,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_backup_is_read_in_the_mode_asked_only_without_falling_back_on_another_mode() {
         let disk = FakeDisk::default()
@@ -377,6 +380,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_characters_of_a_backup_have_no_homonym_folder() {
         let disk = disk().with_file("copies/20261216/Mules/lydia.d2s", LYDIA);
@@ -390,6 +394,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn reading_a_backup_leaves_the_library_of_the_saves_untouched() {
         let disk = disk();
@@ -419,6 +424,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_snapshot_of_a_backup_is_kept_while_its_files_and_its_settings_do_not_change() {
         let snapshots = snapshots(&disk());
@@ -430,6 +436,7 @@ mod tests {
         assert_each_scanned_again(&snapshots, first, &[DAY, "copies/20261216/Mules"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_absent_backup_is_scanned_again_with_other_settings_despite_its_empty_fingerprint() {
         let snapshots = snapshots(&disk());
@@ -481,6 +488,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn a_backup_whose_files_changed_is_scanned_again() {
         let disk = disk();
@@ -503,6 +511,7 @@ mod tests {
     /// Reign of the Warlock, softcore: the default mode.
     const WARLOCK: GameMode = GameMode::new(GameKind::Warlock, false);
 
+    #[tag(unit)]
     #[test]
     fn the_dated_folders_of_the_mode_are_listed_newest_first_with_their_characters() {
         let disk = FakeDisk::default()
@@ -546,6 +555,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_are_counted_with_one_listing_per_folder_and_no_query_per_entry() {
         let disk = FakeDisk::default()
@@ -578,6 +588,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn there_is_no_copy_without_the_folder_of_the_copies() {
         assert_eq!(
@@ -586,6 +597,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_an_unlistable_folder_of_the_copies_is_an_error() {
         let disk = FakeDisk::default()
@@ -600,6 +612,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unlistable_day_or_archive_folder_counts_no_character_and_the_rest_still_counts() {
         let disk = FakeDisk::default()
@@ -629,6 +642,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folder_of_an_existing_day_of_the_mode_is_found() {
         let disk = FakeDisk::default()
@@ -646,6 +660,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_day_whose_folder_is_absent_a_file_or_of_another_mode_is_not_found() {
         let disk = FakeDisk::default()
@@ -669,6 +684,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_deleted_by_the_user_goes_to_the_recycle_bin_and_is_logged() {
         let disk = FakeDisk::default()
@@ -688,6 +704,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_backup_listed_for_the_mode_shown_can_be_deleted() {
         let disk = FakeDisk::default()
@@ -714,6 +731,7 @@ mod tests {
         assert_eq!(trash.trashed(), Vec::<PathBuf>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_the_recycle_bin_refuses_stays_and_the_failure_is_logged() {
         let disk = FakeDisk::default()
@@ -739,6 +757,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_folder_belongs_to_the_group_of_its_mode_or_to_the_one_without_mode() {
         let expansion_hc = GameMode::new(GameKind::Expansion, true);
@@ -769,6 +788,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_valid_date_of_eight_ascii_digits_and_the_suffix_of_the_mode_is_a_day() {
         let days = [
@@ -832,6 +852,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_deletion_asked_while_a_backup_or_a_work_runs_is_refused_with_what_runs_and_logged() {
         let cases = [

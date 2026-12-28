@@ -10,6 +10,7 @@ use d2r_core::mercenaries::{Mercenaries, MercenaryIdentity};
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::string_table::StringTable;
 use d2r_save::character::{Character, read_d2s};
+use d2r_test_tag::tag;
 
 /// Reads a character of `backend/testdata/saves/`.
 fn read(name: &str) -> Character {
@@ -27,6 +28,7 @@ fn mercenary_level(name: &str) -> Option<u8> {
     Mercenaries::game(GameKind::Warlock).level(mercenary_type, experience)
 }
 
+#[tag(integration)]
 #[test]
 fn levels_of_the_mercenaries_of_the_reference_characters() {
     for (file, level) in [
@@ -75,6 +77,7 @@ fn desert(
 /// Eikar's (type 34, Holy Freeze in Hell, name number 1: `merca202`), Ilda's (12, Prayer in
 /// Hell, 18: `merca219`) and Lydia's (11, Might in Nightmare, 9: `merca210`); `Exp/Lvl` 130,
 /// 130 and 120 at their level, so level `L` is reached at `Exp/Lvl × L² × (L + 1)`.
+#[tag(integration)]
 #[test]
 fn identities_of_the_mercenaries_of_the_reference_characters() {
     assert_eq!(
@@ -107,6 +110,7 @@ fn identities_of_the_mercenaries_of_the_reference_characters() {
     assert_eq!(identity("TotoI.d2s", Language::En), None);
 }
 
+#[tag(integration)]
 #[test]
 fn identity_of_a_mercenary_of_the_reference_characters_in_french() {
     let eikar = identity("Eikar.d2s", Language::Fr).unwrap();

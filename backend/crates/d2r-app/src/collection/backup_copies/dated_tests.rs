@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use d2r_core::game_mode::GameKind::Warlock;
 use d2r_core::game_mode::GameMode;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{CollectionCopyError, CopyRestore};
@@ -140,6 +141,7 @@ fn collection_restored() -> Logged {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collection_and_the_trophies_of_the_backup_are_put_back_when_the_mode_has_none() {
     let stores = Stores::new();
@@ -196,6 +198,7 @@ fn refused(why: &str) -> Logged {
     ))
 }
 
+#[tag(unit)]
 #[test]
 fn another_dated_collection_in_progress_is_neither_replaced_nor_kept_without_a_choice() {
     let mut stores = Stores::new();
@@ -223,6 +226,7 @@ fn another_dated_collection_in_progress_is_neither_replaced_nor_kept_without_a_c
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collection_of_the_backup_replaces_the_one_in_progress_once_set_aside_if_chosen() {
     let mut stores = Stores::new();
@@ -252,6 +256,7 @@ fn the_dated_collection_of_the_backup_replaces_the_one_in_progress_once_set_asid
     ))));
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_set_aside_in_the_same_second_as_another_takes_a_numbered_name() {
     let mut stores = Stores::new();
@@ -285,6 +290,7 @@ fn a_dated_collection_set_aside_in_the_same_second_as_another_takes_a_numbered_n
     ))));
 }
 
+#[tag(unit)]
 #[test]
 fn the_dated_collection_in_progress_is_kept_if_chosen_and_the_rest_is_restored() {
     let mut stores = Stores::new();
@@ -318,6 +324,7 @@ fn the_dated_collection_in_progress_is_kept_if_chosen_and_the_rest_is_restored()
     )));
 }
 
+#[tag(unit)]
 #[test]
 fn the_same_dated_collection_in_progress_is_replaced_without_a_choice() {
     let mut stores = Stores::new();
@@ -335,6 +342,7 @@ fn the_same_dated_collection_in_progress_is_replaced_without_a_choice() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_whose_start_date_is_that_of_a_trophy_is_not_put_back() {
     let mut stores = Stores::new();
@@ -362,6 +370,7 @@ fn a_dated_collection_whose_start_date_is_that_of_a_trophy_is_not_put_back() {
     )));
 }
 
+#[tag(unit)]
 #[test]
 fn trophies_of_the_mode_that_cannot_be_read_refuse_a_restore_that_brings_trophies() {
     let mut stores = Stores::new();
@@ -426,6 +435,7 @@ fn trophies_of_the_mode_that_cannot_be_read_refuse_a_restore_that_brings_trophie
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_or_trophies_of_the_backup_that_cannot_be_read_are_not_put_back() {
     let mut stores = Stores::new();
@@ -465,6 +475,7 @@ fn a_dated_collection_or_trophies_of_the_backup_that_cannot_be_read_are_not_put_
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_of_the_backup_that_cannot_be_read_leaves_the_one_in_progress_alone() {
     let mut stores = Stores::new();
@@ -505,6 +516,7 @@ fn a_dated_collection_of_the_backup_that_cannot_be_read_leaves_the_one_in_progre
     assert_eq!(held(&collections), in_progress(40));
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_in_progress_that_cannot_be_set_aside_is_not_replaced() {
     let mut stores = Stores::new();
@@ -539,6 +551,7 @@ fn a_dated_collection_in_progress_that_cannot_be_set_aside_is_not_replaced() {
     assert_eq!(held(&collections), in_progress(40));
 }
 
+#[tag(unit)]
 #[test]
 fn trophies_or_a_dated_collection_that_cannot_be_written_stop_the_restore() {
     // the trophies, written first
@@ -626,6 +639,7 @@ fn winning(current: i64, brought: LoadedDatedCollection) -> Stores {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_trophy_of_the_backup_ends_the_dated_collection_in_progress_it_already_won() {
     let unreadable = LoadedDatedCollection::Unreadable {
@@ -678,6 +692,7 @@ fn a_trophy_of_the_backup_ends_the_dated_collection_in_progress_it_already_won()
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_of_the_backup_takes_the_place_of_the_one_in_progress_it_ended() {
     let stores = winning(10, LoadedDatedCollection::Kept(dated(50)));
@@ -720,6 +735,7 @@ fn a_dated_collection_of_the_backup_takes_the_place_of_the_one_in_progress_it_en
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_already_won_that_cannot_be_set_aside_stops_the_restore() {
     let mut stores = winning(10, LoadedDatedCollection::Absent);
@@ -743,6 +759,7 @@ fn a_dated_collection_already_won_that_cannot_be_set_aside_stops_the_restore() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_already_won_that_cannot_be_deleted_stops_the_restore() {
     let mut stores = winning(10, LoadedDatedCollection::Absent);

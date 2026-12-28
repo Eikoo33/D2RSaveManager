@@ -62,8 +62,11 @@ impl Language {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::Language::{self, En, Fr};
 
+    #[tag(unit)]
     #[test]
     fn a_language_is_written_in_json_as_its_key_and_read_back() {
         for language in Language::ALL {
@@ -76,6 +79,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_setting_is_read_regardless_of_case_surrounding_spaces_and_region() {
         for language in Language::ALL {
@@ -93,6 +97,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_blank_or_unknown_setting_is_no_language() {
         for value in [
@@ -112,6 +117,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_is_exactly_the_key_of_a_language() {
         for language in Language::ALL {
@@ -133,11 +139,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_accepted_keys_are_those_of_every_language_in_order() {
         assert_eq!(Language::accepted_keys(), "en, fr");
     }
 
+    #[tag(unit)]
     #[test]
     fn english_takes_the_singular_for_one_only_and_french_for_zero_and_one() {
         assert_eq!(
@@ -150,6 +158,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_key_of_a_language_is_its_lower_case_name() {
         assert_eq!(En.key(), "en");

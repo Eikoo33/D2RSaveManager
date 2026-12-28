@@ -112,6 +112,7 @@ fn on_layer(totals: &StatTotals, id: i32, layer: i32) -> i64 {
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{AdvancedLine, character_advanced_lines, mercenary_advanced_lines};
     use crate::codec_tables::CodecTables;
@@ -140,6 +141,7 @@ mod tests {
     const RETURNED: i32 = 1;
 
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -201,6 +203,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_is_the_sum_of_an_advanced_statistic_with_its_text_and_its_sources() {
         let character = amazon(vec![
@@ -231,6 +234,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_whose_sum_is_zero_gives_no_line() {
         let character = amazon(vec![
@@ -254,6 +258,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_with_a_parameter_gives_a_line_for_each_parameter_in_their_order() {
         let (nova, frost_nova) = (48 * 64 + 7, 44 * 64 + 3);
@@ -306,6 +311,7 @@ mod tests {
         assert_eq!(lines[1].detail, detail(&[(Source::Item { index: 0 }, 2)]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_per_level_counts_in_its_target_with_a_part_for_the_rounding() {
         // at level 50, each ring gives 2 / 8 per level, 12.5: 25 together, 12 each alone
@@ -331,6 +337,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
         let flee = |parts: [i32; 2]| {
@@ -364,6 +371,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_shown_with_a_minus_is_negative_like_its_text_with_its_sources() {
         let pierce = [(PHYSICAL_PIERCE, 0, 9)];
@@ -386,6 +394,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_physical_damage_increased_is_positive_like_its_text_and_an_opposite_source_negative() {
         let character = amazon(vec![
@@ -423,6 +432,7 @@ mod tests {
         sign * number.parse::<i64>().expect("digits")
     }
 
+    #[tag(unit)]
     #[test]
     fn the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text() {
         // the parameter names a skill and its level for the chances to cast; the other texts
@@ -457,6 +467,7 @@ mod tests {
         assert_eq!(summary(&checked), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_shown_as_zero_gives_no_line() {
         // 1 / 128 is 0 %
@@ -464,6 +475,7 @@ mod tests {
         assert_eq!(lines(&character), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_statistic_by_time_and_a_statistic_out_of_the_screen_give_no_line() {
         let character = amazon(vec![ring(
@@ -486,6 +498,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonuses_and_the_bonuses_of_the_whole_set_are_sources_of_their_own() {
         // Isenhart's Armory, complete: among others, 30% faster run and walk
@@ -522,6 +535,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lines_of_a_mercenary_are_those_of_the_items_it_wears() {
         // a desert mercenary of act 2 in Hell (type 34) of level 94
@@ -560,6 +574,7 @@ mod tests {
 
     /// Eikar, a Warlock, with its weapon set II: the lines of the Advanced Stats screen of the
     /// game, in their order.
+    #[tag(integration)]
     #[test]
     fn advanced_statistics_of_the_reference_warlock_as_the_game_shows_them() {
         let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
@@ -591,6 +606,7 @@ mod tests {
     /// Valhara, an Amazon, with her weapon set II: her bow (item 40, runeword Hustle) gives
     /// the aura and Burst of Speed, her gloves (38) Enchant, a charm (25) Firestorm, her armour
     /// (33) Chilling Armor and her helm (31) Fade.
+    #[tag(integration)]
     #[test]
     fn auras_and_chances_to_cast_of_the_reference_amazon() {
         let valhara = reference(include_bytes!("../../../../testdata/saves/Valhara.d2s"));
@@ -651,6 +667,7 @@ mod tests {
     /// The mercenary of Ilda: Andariel's Visage (item 0), Treachery (1: Shael gives 20 % faster
     /// hit recovery and Lem 50 % gold) and Insight (2: Tir gives 2 mana per kill). Eikar's
     /// wears nothing.
+    #[tag(integration)]
     #[test]
     fn advanced_statistics_of_the_reference_mercenaries() {
         let of = |bytes| {

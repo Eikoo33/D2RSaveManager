@@ -5,6 +5,7 @@
 //! differ, as the patches 3.3 and 3.4 changed some of them in Reign of the Warlock only.
 
 use d2r_save::txt_table::TxtTable;
+use d2r_test_tag::tag;
 
 /// One table, in the folder of each kind of game.
 struct Table {
@@ -197,6 +198,7 @@ fn separator(table: &TxtTable, row: usize, header: &[String]) -> bool {
         .all(|column| table.get(row, column).is_empty())
 }
 
+#[tag(integration)]
 #[test]
 fn every_table_has_the_columns_read_in_both_kinds_of_game() {
     let mut missing = Vec::new();
@@ -220,6 +222,7 @@ fn every_table_has_the_columns_read_in_both_kinds_of_game() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_row_of_the_expansion_names_the_same_thing_in_reign_of_the_warlock() {
     let mut differences = Vec::new();
@@ -267,6 +270,7 @@ fn a_row_of_the_expansion_names_the_same_thing_in_reign_of_the_warlock() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game() {
     let positional = [
@@ -320,6 +324,7 @@ fn both(name: &str, key: &str, value: &str, columns: &[&str]) -> (Vec<String>, V
     (read(table.expansion), read(table.warlock))
 }
 
+#[tag(integration)]
 #[test]
 fn the_patches_3_3_and_3_4_change_the_required_level_of_two_uniques_in_reign_of_the_warlock_only() {
     // The Battlebranch (`*ID` 51) and The Atlantean (161).
@@ -339,6 +344,7 @@ fn the_patches_3_3_and_3_4_change_the_required_level_of_two_uniques_in_reign_of_
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_patches_3_3_and_3_4_change_the_full_bonuses_of_two_sets_in_reign_of_the_warlock_only() {
     let full = ["FCode5", "FMin5", "FMax5", "FCode6", "FMin6", "FMax6"];
@@ -350,6 +356,7 @@ fn the_patches_3_3_and_3_4_change_the_full_bonuses_of_two_sets_in_reign_of_the_w
     assert_eq!(warlock, ["move2", "30", "30", "balance1", "25", "25"]);
 }
 
+#[tag(integration)]
 #[test]
 fn summon_tainted_and_sigil_death_are_fire_skills_in_reign_of_the_warlock_only() {
     for skill in ["Summon Tainted", "Sigil Death"] {

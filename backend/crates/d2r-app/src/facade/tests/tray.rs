@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 
 use crate::backup::{BackupError, BackupTrigger};
 use crate::inbound::{Application, LastCopy, TrayFacade};
@@ -14,6 +15,7 @@ use crate::time::timestamp::Timestamp;
 
 use super::{Fixture, SAVES, T0, scan_settings};
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_reads_the_last_copy() {
     let fixture = Fixture::new().with_copies(false);
@@ -35,6 +37,7 @@ fn the_menu_of_the_tray_reads_the_last_copy() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_cannot_back_up_without_a_folder() {
     let facade = Fixture::new().facade();
@@ -42,6 +45,7 @@ fn the_menu_of_the_tray_cannot_back_up_without_a_folder() {
     assert_eq!(facade.last_copy(), None);
 }
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
     let mut fixture = Fixture::new();
@@ -51,6 +55,7 @@ fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
     assert_eq!(fixture.facade().interface_language(), Language::En);
 }
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_sees_a_failed_copy() {
     let mut fixture = Fixture::new().with_copies(false);
@@ -64,6 +69,7 @@ fn the_menu_of_the_tray_sees_a_failed_copy() {
     assert!(facade.last_copy().unwrap().failed);
 }
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_rescans_with_the_settings() {
     let mut fixture = Fixture::new();

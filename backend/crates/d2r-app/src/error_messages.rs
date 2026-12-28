@@ -289,6 +289,7 @@ pub(crate) fn owned(language: Language, key: &str) -> String {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use serde_json::Value;
 
     use super::{NoCharacterSelected, ToErrorReport, read_error_message, save_error_message};
@@ -332,6 +333,7 @@ mod tests {
         }
     }
 
+    #[tag(golden)]
     #[test]
     fn a_move_without_character_is_a_bad_request() {
         assert_golden(&NoCharacterSelected, golden!("error-move-no-character"));
@@ -342,6 +344,7 @@ mod tests {
         [En, Fr].map(|language| read_error_message(error, language))
     }
 
+    #[tag(unit)]
     #[test]
     fn the_errors_of_the_bits_and_codes_are_translated() {
         let cases = [
@@ -380,6 +383,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_unknown_stats_and_items_are_translated() {
         assert_eq!(
@@ -395,6 +399,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_item_list_gives_the_bits_read_in_lowercase_hexadecimal() {
         assert_eq!(
@@ -414,6 +419,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_chronicle_marker_gives_the_bits_read_in_lowercase_hexadecimal() {
         assert_eq!(
@@ -425,6 +431,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_missing_sections_are_translated() {
         let cases = [
@@ -477,6 +484,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_item_gives_its_code_its_position_and_its_cause() {
         let error = ReadError::UnreadableItem {
@@ -493,6 +501,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_save_gives_the_path_and_the_reason_of_the_store_or_its_read_error() {
         let messages =

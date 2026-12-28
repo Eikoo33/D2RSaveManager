@@ -61,6 +61,7 @@ fn list_name_message(error: &WindowsNameError, language: Language) -> String {
 mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::WindowsNameError;
+    use d2r_test_tag::tag;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::favourites::favourites_service::FavouritesError;
@@ -79,6 +80,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_already_taken_is_refused_with_its_own_code() {
         assert_eq!(
@@ -93,6 +95,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_list_or_item_is_not_found() {
         assert_eq!(
@@ -115,6 +118,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_cannot_be_a_favourite_is_refused_with_its_own_code() {
         assert_eq!(
@@ -147,6 +151,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_name_is_a_bad_request_naming_the_rule() {
         let name = || "a/b".to_owned();
@@ -175,6 +180,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_disk_is_an_input_output_error_without_its_detail() {
         assert_eq!(
@@ -195,6 +201,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_buffer_is_reported_as_the_buffer_reports_it() {
         assert_eq!(

@@ -156,6 +156,7 @@ fn held_weapon(
 mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{
         AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
@@ -197,6 +198,7 @@ mod tests {
     const LEVEL_REQUIREMENT: i32 = 92;
     const NORMAL_DAMAGE: i32 = 111;
 
+    #[tag(unit)]
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
         let tables = CodecTables::game(GameKind::Warlock);
@@ -329,6 +331,7 @@ mod tests {
     /// The game shows two attack ratings, 1742 and 1742, and two damages, 541-632 and 136-202
     /// (capture of the user, weapon set I): Grief on the right hand, a Phase Blade with six Lem
     /// on the left hand. Blade Mastery at level 6 gives 40 + 5 × 8 = 80 % of attack rating.
+    #[tag(integration)]
     #[test]
     fn the_attack_rating_of_each_sword_of_the_reference_barbarian_as_the_game_shows_it() {
         let shown = held(&picsou()).map(|weapon| {
@@ -351,6 +354,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_damage_of_each_sword_of_the_reference_barbarian_as_the_game_shows_it() {
         let shown = held(&picsou()).map(|weapon| {
@@ -366,6 +370,7 @@ mod tests {
     /// A Phase Blade does 31–35, raised by 48 % for the strength and by 28 + 5 × 5 = 53 % for
     /// Blade Mastery: 62.31 and 70.35. The 400 damage of Grief and the 5–30 fire damage of its
     /// Ral count for it alone, and no percent raises the 400.
+    #[tag(integration)]
     #[test]
     fn the_details_of_the_damage_of_each_sword_of_the_reference_barbarian() {
         let mastery = Source::Skill {
@@ -431,6 +436,7 @@ mod tests {
     /// The weapon set II of Picsou holds two wands, Suicide Branch (8–18). He has no level in
     /// Mace Mastery, the mastery of the wands: 11.84 and 26.64 with his strength of 48. The game
     /// shows 968 and 85–158 for each one.
+    #[tag(integration)]
     #[test]
     fn the_two_wands_of_the_reference_barbarian_have_no_mastery() {
         let weapons = two_weapons(&picsou(), WeaponSet::Second).expect("two weapons");
@@ -449,6 +455,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_without_a_weapon_it_can_use_in_each_hand_has_no_value_per_weapon() {
         let axe = |slot| worn("hax", slot, &[]);
@@ -466,6 +473,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mercenary_without_a_weapon_it_can_use_in_each_hand_has_no_value_per_weapon() {
         assert_eq!(held_by_the_mercenary(&Character::default()), None);
@@ -491,6 +499,7 @@ mod tests {
 
     /// Deduced from `damagerelated` of `itemstatcost.txt`. The capture of Picsou shows it for
     /// the normal damage and for the fire damage alone.
+    #[tag(unit)]
     #[test]
     fn the_stats_of_a_weapon_that_act_on_the_hits_count_for_it_alone_and_its_others_for_both() {
         // the left hand comes first in the save
@@ -509,6 +518,7 @@ mod tests {
     /// Checked in the game on Anjali, an Assassin with a claw in each hand: the game shows 198–454
     /// and 201–463 for 178–377 and 181–386 of physical damage. The rest is the elemental damage
     /// of both claws, 20–77.
+    #[tag(unit)]
     #[test]
     fn the_skill_damage_of_an_element_on_a_weapon_counts_for_both_weapons() {
         let claw = |slot, cold, lightning| {
@@ -558,6 +568,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_own_set_bonus_of_a_weapon_counts_for_it_alone() {
         // Cleglaw's Tooth and Cleglaw's Pincers: two pieces of the set make their own bonuses
@@ -577,6 +588,7 @@ mod tests {
     }
 
     /// Bul-Kathos' Children: its whole set bonuses give +200 attack rating and 200 fire damage.
+    #[tag(unit)]
     #[test]
     fn the_bonuses_of_a_whole_set_made_of_the_two_weapons_count_for_both() {
         let items = vec![set_piece("7gd", 115, 4, &[]), set_piece("7wd", 116, 5, &[])];
@@ -592,6 +604,7 @@ mod tests {
     }
 
     /// Deduced from the game, which keeps this damage beside a shield (`with_skills`).
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand() {
         // Two-Handed Sword: 2–9 in one hand, 8–17 in both; Hand Axe: 3–6; × 300 %
@@ -602,6 +615,7 @@ mod tests {
 
     /// Deduced from the game, which keeps this damage beside a shield he cannot use
     /// (`with_skills`).
+    #[tag(unit)]
     #[test]
     fn a_two_handed_sword_beside_an_unusable_weapon_has_one_damage_in_one_hand() {
         // Two-Handed Sword: 2–9 in one hand, 8–17 in both, × 300 %
@@ -630,6 +644,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_mastery_counts_for_the_weapons_of_its_type() {
         let axe_and_sword = || vec![worn("hax", 4, &[]), worn("ssd", 5, &[])];
@@ -649,6 +664,7 @@ mod tests {
     }
 
     /// Not checked in the game.
+    #[tag(unit)]
     #[test]
     fn the_mastery_of_the_claws_counts_for_two_claws_and_the_block_gives_none_of_these_values() {
         let claws = || vec![worn("ktr", 4, &[]), worn("ktr", 5, &[])];
@@ -661,6 +677,7 @@ mod tests {
         assert_eq!(with_skills(&skilled), [claw, claw]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_passive_skill_that_asks_for_no_weapon_counts_for_both_weapons() {
         let axes = vec![worn("hax", 4, &[]), worn("hax", 5, &[])];
@@ -671,6 +688,7 @@ mod tests {
     }
 
     /// Checked in the game with one weapon, on Ilda (`with_skills`).
+    #[tag(unit)]
     #[test]
     fn an_elemental_mastery_counts_for_both_weapons() {
         let ring = worn("rin", 6, &[(LIGHTNING_MIN, 5), (LIGHTNING_MAX, 9)]);
@@ -683,6 +701,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_poison_damages_of_two_weapons_are_their_sum_over_their_average_length() {
         let poison = |code, slot, (min, max, length)| {
@@ -726,6 +745,7 @@ mod tests {
     }
 
     /// Deduced from the rule of the two weapons of a character, to check in the game.
+    #[tag(unit)]
     #[test]
     fn each_sword_of_a_mercenary_has_its_own_attack_rating_and_damage_without_the_skills() {
         // the left hand comes first in the save: a Colossus Blade held in one hand, 25–65

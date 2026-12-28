@@ -10,6 +10,7 @@ use d2r_core::placement::{Cell, Refusal};
 use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
 use d2r_save::item_position::{Placement, StoragePage};
+use d2r_test_tag::tag;
 
 use crate::archive::CharacterRef;
 use crate::inbound::{
@@ -97,6 +98,7 @@ fn items_of_hash(snapshot: &Snapshot, hash: u64) -> Vec<(String, Location, u16, 
         .collect()
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
     let fixture = with_eikar_and_lydia();
@@ -120,6 +122,7 @@ fn a_move_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
     let fixture = with_eikar_and_lydia();
@@ -156,6 +159,7 @@ fn a_series_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
     assert_eq!(save(&fixture.disk, "Lydia.d2s"), LYDIA);
 }
 
+#[tag(integration)]
 #[test]
 fn an_executed_move_rewrites_the_saves_and_the_next_snapshot_sees_the_item_moved() {
     let fixture = with_eikar_and_lydia();
@@ -186,6 +190,7 @@ fn an_executed_move_rewrites_the_saves_and_the_next_snapshot_sees_the_item_moved
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_waits_for_the_end_of_a_write_of_the_saves() {
     // an archiving holds the lock of the writes while it moves Hero; the move of the charm
@@ -233,6 +238,7 @@ fn a_move_waits_for_the_end_of_a_write_of_the_saves() {
     assert_ne!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
 }
 
+#[tag(integration)]
 #[test]
 fn the_lock_of_the_writes_is_held_during_each_rewrite_of_a_move() {
     // the state of the lock, seen at each safety copy and each temporary write of the move
@@ -269,6 +275,7 @@ fn shared_stash() -> Destination {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_settings_list_them() {
     let mut fixture = with_lydia("en");

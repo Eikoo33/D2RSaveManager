@@ -91,8 +91,10 @@ mod tests {
     use std::io::Write;
 
     use super::RollingFile;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
 
+    #[tag(unit)]
     #[test]
     fn the_lines_are_appended_to_the_file_of_the_folder_created_if_missing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -111,6 +113,7 @@ mod tests {
         assert!(!folder.join("app.1.log").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_is_in_the_file_as_soon_as_written_without_a_flush() {
         let dir = TempDir::new().expect("temporary folder");
@@ -123,6 +126,7 @@ mod tests {
         assert_eq!(read(), "line\n");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_write_beyond_the_size_rolls_the_file_and_keeps_the_most_recent_ones() {
         let dir = TempDir::new().expect("temporary folder");
@@ -138,6 +142,7 @@ mod tests {
         assert_eq!(read("app.3.log"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_longer_than_the_size_is_written_whole_in_a_new_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -157,6 +162,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_refuses_the_file() {
         let dir = TempDir::new().expect("temporary folder");
