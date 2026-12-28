@@ -487,7 +487,20 @@ pub(crate) fn character_hit_totals(
     other: usize,
 ) -> DetailedTotals {
     let raw = character_source_stats(kind, character, weapon_set);
-    hit_totals(kind, raw, other, character.level)
+    hit_totals(kind, raw, &[other], character.level)
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for it when it
+/// hits without its weapons, the items `weapons`: with its shield or with its boots
+/// ([`hit_totals`]).
+pub(crate) fn character_totals_without_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    weapons: &[usize],
+) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    hit_totals(kind, raw, weapons, character.level)
 }
 
 /// The bonuses of the items that count for the mercenary of `character`, of type and level
@@ -500,21 +513,21 @@ pub(crate) fn mercenary_hit_totals(
     other: usize,
 ) -> DetailedTotals {
     let raw = mercenary_source_stats(kind, character, mercenary);
-    hit_totals(kind, raw, other, mercenary.1)
+    hit_totals(kind, raw, &[other], mercenary.1)
 }
 
-/// The bonuses of the stats `raw` by source that count for the hits of a weapon of a wearer of
-/// `level`, its other weapon being the item `other`: the stats of the other weapon that act on
-/// the hits (`damagerelated`, read in the tables of `kind`) are left out.
+/// The bonuses of the stats `raw` by source that count for a hit of a wearer of `level`, its
+/// weapons that do not hit being the items `others`: their stats that act on the hits
+/// (`damagerelated`, read in the tables of `kind`) are left out.
 fn hit_totals(
     kind: GameKind,
     mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
-    other: usize,
+    others: &[usize],
     level: u8,
 ) -> DetailedTotals {
     let tables = CodecTables::game(kind);
     for (source, stats) in &mut raw {
-        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if *index == other)
+        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if others.contains(index))
         {
             stats.retain(|stat| {
                 tables

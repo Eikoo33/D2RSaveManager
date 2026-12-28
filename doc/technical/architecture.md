@@ -196,7 +196,8 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, selected_skill, spell_damage, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
+                              button_choice, selected_skill, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -482,7 +483,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
-| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | nothing yet |
+| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | `button_choice` of `d2r-core` |
 
 Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
@@ -573,6 +574,7 @@ The pure domain.
 | `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
 | `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -625,6 +627,7 @@ Embedded tables of `donnees/`:
 | `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
 | `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
 | `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
+| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
 
 #### skill_effects and skill_formulas
 
@@ -638,19 +641,20 @@ Embedded tables of `donnees/`:
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
-| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, and the two formulas of the damage. `evaluate` calculates these formulas |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that reads the parameters of a skill or of a missile that it names (`Named`). It is internal to `d2r-core` |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, and the first missile of the description. `evaluate` calculates these formulas |
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
 
 #### missiles
 
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. No other module uses it yet.
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
 
 | Function or type | What it does |
 |---|---|
 | `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
-| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage |
+| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
 | `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
 | `MissileDamage::whole_points` | the same damage in whole points |
 | `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
@@ -772,6 +776,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. It leaves out the statistics of the items `weapons` that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
@@ -1036,9 +1041,10 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both.
+- `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
+- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
@@ -1062,16 +1068,51 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character with a skill selected:
 
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::character_selected_skill_in_shape` does the same in a chosen shape of a Druid.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
-- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses.
+- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
+- `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
 It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `d2r-app` does not call it yet. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
 
-**Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. Only `selected_skill` uses it:
+**Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
+
+- `shapes::possible_shapes(kind, character, WeaponSet, skill_id)` gives the shapes in which a character can use a skill.
+- `shapes::shape_bonuses` gives what the shape adds. Only `selected_skill` calls it.
+
+**Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
+
+- `usable_skills::usable_skills(kind, character, WeaponSet)` gives the skills that a character can put on a button, `UsableSkill`. It reads the levels of `skills` and the columns of `skill_buttons`.
+- `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set, from those that the user asks for and those of the save.
+- `ChosenButtons::own_aura(usable)` gives the aura of the character for this weapon set.
+
+`d2r-app` does not call them yet. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
+
+**Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of the skills that hit with the shield (Smite) or with a kick (Dragon Talon, Dragon Flight, Dragon Tail). It reads:
+
+| What | Where |
+|---|---|
+| the shield and the boots that count | `attributes::character_counted_items` |
+| the bonuses of the items, without those of the hits of the weapons | `attributes::character_totals_without_weapons` |
+| the passive skills and the auras | `skill_bonuses::SkillBonuses` |
+| the damage of Holy Shield and the percents of the fire | `spell_damage::Caster` |
+| the values | `attack::character_rating` and `damage::weapon_damage` |
+
+The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
+
+**Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. `selected_skill` and `shield_and_boots` use it:
 
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
+- `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
+
+**Submodule `statistics/lasting_damage.rs`.** It tells which calculations of `descdam` give a damage per second, and how each one counts:
+
+- `Lasting::of` reads the number of the calculation. `Lasting::spell` calculates the values with a `Caster`. Only `selected_skill` uses them.
+- `LastingSpell` is the result.
+
+The details are in [Damage per second of a spell](rules-implementation.md#damage-per-second-of-a-spell).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 

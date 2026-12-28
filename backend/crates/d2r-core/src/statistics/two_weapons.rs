@@ -93,7 +93,7 @@ pub fn mercenary_two_weapons(
     let mercenary = mercenary_level(kind, character)?;
     let weapons = mercenary_weapons(kind, character, mercenary)?;
     let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice);
+    let auras = aura_bonuses(&available, choice, weapon_set);
     Some(with_each(&weapons, |weapon, other| {
         let totals = mercenary_hit_totals(kind, character, mercenary, other);
         held_weapon(

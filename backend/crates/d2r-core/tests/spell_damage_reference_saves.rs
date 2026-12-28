@@ -1,4 +1,4 @@
-//! Damage of the spells and of the arrows of the reference characters (`backend/testdata/saves/`), from their
+//! Damage of the spells, those that last included, and of the arrows of the reference characters (`backend/testdata/saves/`), from their
 //! points and their active items (`d2r_core::statistics::selected_skill`). The values are
 //! calculated from the tables of the game: they are to check in the game.
 
@@ -38,7 +38,7 @@ fn selected(
     aura: Option<&str>,
 ) -> Option<SelectedSkill> {
     let choice = AuraChoice {
-        own: aura.map(id),
+        own: [aura.map(id); 2],
         ..AuraChoice::default()
     };
     character_selected_skill(KIND, character, weapon_set, &choice, id(skill))
@@ -155,4 +155,40 @@ fn the_fire_arrow_of_the_reference_amazon_with_a_bow_that_she_can_use() {
     // 3 + 24 × 2 % of the physical damage
     let converted = hits.converted.expect("a converted part");
     assert_eq!((converted.kind, converted.percent), (DamageKind::Fire, 51));
+}
+
+/// Eikar, Warlock, has Flame Wave on his right button. Ring of Fire 20 and Apocalypse 20 add 10 %
+/// per point to the fire that it leaves, 400 %, and 15 % per point to its own damage, 600 %. His
+/// items give no percent of the fire.
+#[tag(integration)]
+#[test]
+fn flame_wave_of_the_reference_warlock() {
+    let eikar = reference("Eikar");
+    let flame_wave = |weapon_set| {
+        let Some(SelectedSkill::Lasting(spell)) = selected(&eikar, weapon_set, "Flame Wave", None)
+        else {
+            panic!("a spell that lasts");
+        };
+        let hit = spell.hit.expect("a damage at once");
+        (bounds(&[spell.per_second])[0], bounds(&[hit])[0])
+    };
+    // level 29: 7 + 7 × 3 + 8 × 6 + 6 × 9 + 6 × 12 + 15 = 217 and 10 + 7 × 4 + 8 × 8 + 6 × 12 +
+    // 6 × 16 + 20 = 290, × 5. 13 + 7 × 8 + 8 × 12 + 6 × 17 + 6 × 18 + 21 = 396 and 17 + 7 × 9 +
+    // 8 × 14 + 6 × 18 + 6 × 20 + 23 = 443, × 7
+    assert_eq!(
+        flame_wave(WeaponSet::First),
+        (
+            (DamageKind::Fire, 1085, 1450),
+            (DamageKind::Fire, 2772, 3101)
+        )
+    );
+    // level 26: 130 + 4 × 12 = 178 and 174 + 4 × 16 = 238, × 5. 267 + 4 × 18 = 339 and
+    // 300 + 4 × 20 = 380, × 7
+    assert_eq!(
+        flame_wave(WeaponSet::Second),
+        (
+            (DamageKind::Fire, 890, 1190),
+            (DamageKind::Fire, 2373, 2660)
+        )
+    );
 }

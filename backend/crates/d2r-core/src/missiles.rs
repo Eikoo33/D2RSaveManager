@@ -72,6 +72,8 @@ pub struct Missile {
     /// The name of the skill that gives its damage (`Skill`, a `skill` of `skills.txt`), empty
     /// without one. A few missiles have a damage of their own too.
     pub skill: String,
+    /// Its parameters (`Param1` to `Param5`), 0 for an empty cell.
+    pub params: Vec<i64>,
 }
 
 /// The damage of a missile at a level, in 256ths of a point.
@@ -111,6 +113,9 @@ impl Missile {
             range: formula(table, row, "Range"),
             source_damage: table.get_int(row, "SrcDamage"),
             skill: table.get(row, "Skill").to_owned(),
+            params: (1..=5)
+                .map(|number| table.get_number(row, &format!("Param{number}")))
+                .collect(),
         }
     }
 
@@ -373,6 +378,16 @@ mod tests {
         let cloud = missile(GameKind::Warlock, "miasmaboltcloud");
         assert_eq!(cloud.elemental_length(1), Some(50));
         assert_eq!(cloud.elemental_length(30), Some(50));
+    }
+
+    /// `abysscenter` hits every 12 frames.
+    #[tag(unit)]
+    #[test]
+    fn a_missile_has_five_parameters() {
+        let abyss = missile(GameKind::Warlock, "abysscenter");
+        assert_eq!(abyss.params, [12, 50, 7, 9, 5]);
+        let fire = missile(GameKind::Expansion, "meteorfire");
+        assert_eq!(fire.params, [0; 5]);
     }
 
     #[tag(unit)]

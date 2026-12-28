@@ -7,6 +7,7 @@ use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
 use d2r_core::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
 use d2r_save::character::{Character, read_d2s};
+use d2r_save::item::{Item, ItemStat, Mode};
 use d2r_test_tag::tag;
 
 /// Identifiers of skills (`skills.txt`).
@@ -14,8 +15,15 @@ const ATTACK: i32 = 0;
 const MAGIC_ARROW: i32 = 6;
 const COLD_ARROW: i32 = 11;
 const STRAFE: i32 = 26;
+const SMITE: i32 = 97;
 const ZEAL: i32 = 106;
 const BERSERK: i32 = 152;
+const DRAGON_TALON: i32 = 255;
+const DRAGON_TAIL: i32 = 270;
+const DRAGON_FLIGHT: i32 = 275;
+
+/// `item_nonclassskill` (`itemstatcost.txt`).
+const ANY_CLASS_SKILL: i32 = 97;
 
 /// A reference save.
 macro_rules! reference {
@@ -185,4 +193,61 @@ fn zeal_of_the_reference_paladin_with_bare_hands() {
     assert_eq!(alone(&qarom, First, ATTACK), [(Some(1085), 19, 65)]);
     assert_eq!(alone(&qarom, First, ZEAL), [(Some(3580), 21, 71)]);
     assert_eq!(alone(&qarom, Second, ZEAL), [(Some(3797), 21, 71)]);
+}
+
+/// Smite of Qarom, 1 point, with 6 points in Holy Shield. His weapon set II only has his Ancient
+/// Shield, 10–82. His items have 2 of maximum damage. His elements do not count.
+///
+/// Smite is at level 6: 15 + 5 × 15 = 90 %. Holy Shield is at level 11: 3 + 7 × 2 + 3 × 3 = 26 and
+/// 6 + 7 × 2 + 3 × 3 = 29. His strength of 159 gives 159 %. (10 + 26) × 349 / 100 = 125, and
+/// (82 + 2 + 29) × 349 / 100 = 394.
+#[tag(integration)]
+#[test]
+fn smite_of_the_reference_paladin_with_his_shield() {
+    let qarom = reference!("Qarom");
+    assert_eq!(alone(&qarom, Second, SMITE), [(None, 125, 394)]);
+    let without_a_shield = character_selected_skill(
+        GameKind::Warlock,
+        &qarom,
+        First,
+        &AuraChoice::default(),
+        SMITE,
+    );
+    assert_eq!(without_a_shield, Some(SelectedSkill::OtherWeaponNeeded));
+}
+
+/// No reference save has a kick: an amulet added in memory gives the three kicks to Qarom, at
+/// level 10. He wears War Boots, 39–80, and his items have 2 of maximum damage. His strength of 159
+/// gives 159 × 120 / 100 = 190 %. His attack rating is 1085:
+///
+/// - Dragon Talon: 5 + 9 × 7 = 68 % of damage and 20 + 9 × 35 = 335 % of attack rating.
+///   39–82 × 358 / 100 = 139–293, and 1085 × 435 / 100 = 4719.
+/// - Dragon Flight: 100 + 9 × 35 = 415 % and 60 + 9 × 25 = 285 %. 39–82 × 705 / 100 = 274–578, and
+///   1085 × 385 / 100 = 4177.
+/// - Dragon Tail: 50 + 9 × 20 = 230 % of its kick as fire and 20 + 9 × 15 = 155 %. The kick has
+///   39–82 × 290 / 100 = 113–237, and the fire 113–237 × 230 / 100 = 259–545. The attack rating is
+///   1085 × 255 / 100 = 2766.
+#[tag(integration)]
+#[test]
+fn the_kicks_with_the_boots_of_the_reference_paladin() {
+    let mut qarom = reference!("Qarom");
+    let kicks = [DRAGON_TALON, DRAGON_TAIL, DRAGON_FLIGHT];
+    let stats = kicks.map(|skill_id| ItemStat {
+        id: ANY_CLASS_SKILL,
+        layer: skill_id,
+        value: 10,
+    });
+    qarom.items.push(Item {
+        code: "amu".to_owned(),
+        stats: stats.to_vec(),
+        mode: Mode::Equipped,
+        body_location: 2,
+        ..Item::new(0)
+    });
+    assert_eq!(alone(&qarom, First, DRAGON_TALON), [(Some(4719), 139, 293)]);
+    assert_eq!(
+        alone(&qarom, First, DRAGON_FLIGHT),
+        [(Some(4177), 274, 578)]
+    );
+    assert_eq!(alone(&qarom, First, DRAGON_TAIL), [(Some(2766), 372, 782)]);
 }

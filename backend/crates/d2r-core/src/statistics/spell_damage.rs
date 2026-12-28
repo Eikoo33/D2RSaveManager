@@ -9,9 +9,12 @@ use super::damage::{Damage, DamageKind, FRAMES_PER_SECOND, enhance, parts, sums}
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use crate::codec_tables::CodecTables;
+use crate::missiles::Missiles;
 use crate::placement::attributes::StatTotals;
 use crate::skill_effects::SkillEffects;
-use crate::skill_formulas::{DamageByLevel, FormulaLevel, evaluate};
+use crate::skill_formulas::{
+    DamageByLevel, ElementalDamage, FormulaLevel, Named, evaluate, evaluate_with_params,
+};
 use crate::skill_use::OwnDamage;
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
@@ -24,6 +27,7 @@ const CONCENTRATION_SHARE: &str = "clc1";
 /// A character that uses a skill.
 pub(super) struct Caster<'a> {
     skills: &'a SkillsAndClasses,
+    missiles: &'a Missiles,
     tables: &'a CodecTables,
     /// The levels of its skills with its items.
     levels: &'a CharacterSkills,
@@ -38,6 +42,7 @@ impl<'a> Caster<'a> {
     pub(super) fn of(bonuses: &'a SkillBonuses, items: &'a StatTotals) -> Caster<'a> {
         Caster {
             skills: bonuses.skills,
+            missiles: bonuses.missiles,
             tables: bonuses.tables,
             levels: &bonuses.levels,
             items,
@@ -54,22 +59,81 @@ impl<'a> Caster<'a> {
         level: FormulaLevel,
         with_concentration: bool,
     ) -> Option<Vec<Damage>> {
-        let mut cast = Cast {
-            caster: self,
-            skill_id,
-            level,
-            effects: self.skills.skill_effects(skill_id)?,
-            aura: None,
-        };
+        let mut cast = self.cast(skill_id, level)?;
         if with_concentration {
             cast.aura = self.concentration(cast.eighths()?);
         }
         let mut damages = vec![cast.physical(&self.skills.skill_use(skill_id)?.own_damage)?];
         if let Some(element) = self.skills.skill_element(skill_id) {
-            damages.push(cast.elemental(element)?);
+            let count = cast.count(element)?;
+            damages.push(cast.elemental(element, &cast.effects.numbers.damage, count, true)?);
         }
         damages.retain(|damage| damage.min != 0 || damage.max != 0);
         Some(damages)
+    }
+
+    /// The damage of its element that the skill `skill_id` deals by itself at `level` in one
+    /// second, when it hits `hits` times per second. `None` when it is not calculated.
+    pub(super) fn per_second(
+        &self,
+        skill_id: i32,
+        level: FormulaLevel,
+        hits: i64,
+    ) -> Option<Damage> {
+        let cast = self.cast(skill_id, level)?;
+        let element = self.skills.skill_element(skill_id)?;
+        let damage = &cast.effects.numbers.damage;
+        cast.elemental(element, damage, Count::PerSecond(hits), true)
+    }
+
+    /// The damage per second of the missile that the skill `skill_id` leaves at `level`, then the
+    /// damage of its element that the skill deals at once. `None` when one of them is not
+    /// calculated.
+    ///
+    /// The missile has the element and the level of the skill, and its own damage and synergy.
+    /// The first formula of the screen multiplies its whole points, the second one divides them.
+    pub(super) fn missile_per_second(
+        &self,
+        skill_id: i32,
+        level: FormulaLevel,
+    ) -> Option<[Damage; 2]> {
+        let cast = self.cast(skill_id, level)?;
+        let element = self.skills.skill_element(skill_id)?;
+        let screen = self.skills.skill_screen(skill_id)?;
+        let missile = &self.missiles.missile(&screen.missile)?.elemental;
+        let [times, divisor] = &screen.damage_formulas;
+        let count = Count::WholePoints {
+            times: cast.factor(times)?,
+            divisor: cast.factor(divisor)?,
+        };
+        let own = &cast.effects.numbers.damage;
+        Some([
+            cast.elemental(element, missile, count, screen.missile_with_mastery)?,
+            cast.elemental(element, own, Count::Once, true)?,
+        ])
+    }
+
+    /// The parameter `number` of the skill or of the missile `named`.
+    fn param(&self, named: Named, number: usize) -> Option<i64> {
+        let params = match named {
+            Named::Skill(name) => {
+                let skill_id = self.skills.skill_named(name)?.id;
+                &self.skills.skill_effects(skill_id)?.numbers.params
+            }
+            Named::Missile(name) => &self.missiles.missile(name)?.params,
+        };
+        params.get(number.checked_sub(1)?).copied()
+    }
+
+    /// The skill `skill_id` at `level`, `None` when it is unknown.
+    fn cast(&self, skill_id: i32, level: FormulaLevel) -> Option<Cast<'_>> {
+        Some(Cast {
+            caster: self,
+            skill_id,
+            level,
+            effects: self.skills.skill_effects(skill_id)?,
+            aura: None,
+        })
     }
 
     /// Concentration, when it is switched on, with the percent of its damage times `eighths`.
@@ -87,7 +151,7 @@ impl<'a> Caster<'a> {
 
     /// The percents of the damage of an element, read in the statistic `stat`: the one of the
     /// items, then the one of each mastery.
-    fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
+    pub(super) fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
         let id = self.tables.stat_id(stat).expect("a stat of the game");
         let masteries = self.bonuses.iter();
         let masteries = masteries.map(|(source, totals)| (source.clone(), totals.get(id)));
@@ -161,10 +225,45 @@ struct TableDamage<'a> {
     kind: DamageKind,
     min: &'a DamageByLevel,
     max: &'a DamageByLevel,
+    /// The unit of the damage ([`ElementalDamage::hit_shift`]).
+    hit_shift: u32,
     /// The formula of the percentage that other skills add, empty without one.
     synergy: &'a str,
-    /// The frames that the damage lasts, `None` for a damage dealt at once.
-    frames: Option<i64>,
+    count: Count,
+}
+
+/// How many times a damage counts.
+#[derive(Clone, Copy)]
+enum Count {
+    /// Once: it is dealt at once.
+    Once,
+    /// At each frame of its length, the one of a poison.
+    Frames(i64),
+    /// At each hit of a second.
+    PerSecond(i64),
+    /// `times` divided by `divisor`, from the whole points of a single hit.
+    WholePoints { times: i64, divisor: i64 },
+}
+
+impl Count {
+    /// The whole points of `value`, in 256ths of a point.
+    fn whole_points(self, value: i64) -> i64 {
+        match self {
+            Count::Once => value.div_euclid(256),
+            Count::Frames(times) | Count::PerSecond(times) => (value * times).div_euclid(256),
+            Count::WholePoints { times, divisor } => {
+                (value.div_euclid(256) * times).div_euclid(divisor)
+            }
+        }
+    }
+
+    /// The length of the damage in seconds, `None` when it has none.
+    fn seconds(self) -> Option<i64> {
+        match self {
+            Count::Frames(frames) => Some(frames.div_euclid(FRAMES_PER_SECOND)),
+            Count::Once | Count::PerSecond(_) | Count::WholePoints { .. } => None,
+        }
+    }
 }
 
 impl Cast<'_> {
@@ -180,14 +279,52 @@ impl Cast<'_> {
             kind: DamageKind::Physical,
             min: &physical.min,
             max: &physical.max,
+            hit_shift: self.effects.numbers.damage.hit_shift,
             synergy: &physical.synergy,
-            frames: None,
+            count: Count::Once,
         };
         self.raised(&table, Vec::new())
     }
 
-    /// The damage of its element, `element`, at 0 without one.
-    fn elemental(&self, element: SkillElement) -> Option<Damage> {
+    /// The value of `formula`, one of the two of its screen: 1 without a formula, `None` for 0,
+    /// which gives no damage.
+    fn factor(&self, formula: &str) -> Option<i64> {
+        if formula.is_empty() {
+            return Some(1);
+        }
+        self.evaluate(formula, &|_| None)
+            .filter(|&value| value != 0)
+    }
+
+    /// The value of `formula`, `points` giving the levels of the other skills.
+    fn evaluate(
+        &self,
+        formula: &str,
+        points: &dyn Fn(&str) -> Option<FormulaLevel>,
+    ) -> Option<i64> {
+        let param = |named: Named, number| self.caster.param(named, number);
+        evaluate_with_params(formula, &self.effects.numbers, self.level, points, &param)
+    }
+
+    /// How many times the damage of its element `element` counts: a poison at each frame.
+    fn count(&self, element: SkillElement) -> Option<Count> {
+        Some(match element {
+            SkillElement::Poison => {
+                Count::Frames(self.effects.element_length.at(self.level.with_items)?)
+            }
+            _ => Count::Once,
+        })
+    }
+
+    /// The damage `damage` of the element `element`, at 0 without one, that counts `count` times.
+    /// The percents of the element raise it if `with_percents`.
+    fn elemental(
+        &self,
+        element: SkillElement,
+        damage: &ElementalDamage,
+        count: Count,
+        with_percents: bool,
+    ) -> Option<Damage> {
         let stat = match element {
             SkillElement::Fire => "passive_fire_mastery",
             SkillElement::Cold => "passive_cold_mastery",
@@ -195,19 +332,16 @@ impl Cast<'_> {
             SkillElement::Poison => "passive_pois_mastery",
             SkillElement::Magic => "passive_mag_mastery",
         };
-        let frames = match element {
-            SkillElement::Poison => Some(self.effects.element_length.at(self.level.with_items)?),
-            _ => None,
-        };
-        let damage = &self.effects.numbers.damage;
         let table = TableDamage {
             kind: DamageKind::from(element),
             min: &damage.min,
             max: &damage.max,
+            hit_shift: damage.hit_shift,
             synergy: &damage.synergy,
-            frames,
+            count,
         };
-        self.raised(&table, self.caster.percents(stat))
+        let percents = with_percents.then(|| self.caster.percents(stat));
+        self.raised(&table, percents.unwrap_or_default())
     }
 
     /// The damage `table` raised by its synergies, then by the sum of `percents`, then by the
@@ -219,12 +353,11 @@ impl Cast<'_> {
     /// aura is deduced too.
     fn raised(&self, table: &TableDamage, percents: Vec<(Source, i64)>) -> Option<Damage> {
         let level = self.level.with_items;
-        let hit_shift = self.effects.numbers.damage.hit_shift;
         let of_the_table = [
-            table.min.in_256ths(hit_shift, level)?,
-            table.max.in_256ths(hit_shift, level)?,
+            table.min.in_256ths(table.hit_shift, level)?,
+            table.max.in_256ths(table.hit_shift, level)?,
         ];
-        let whole = |value: i64| (value * table.frames.unwrap_or(1)).div_euclid(256);
+        let whole = |value| table.count.whole_points(value);
         // the line of `source`, which gives `percent` hundredths of the bounds `of`
         let line = |source, of: [i64; 2], percent: i64| {
             let [min, max] = of.map(|value| whole((value * percent).div_euclid(100)));
@@ -257,9 +390,7 @@ impl Cast<'_> {
             kind: table.kind,
             min,
             max,
-            seconds: table
-                .frames
-                .map(|frames| frames.div_euclid(FRAMES_PER_SECOND)),
+            seconds: table.count.seconds(),
             detail: parts(lines),
         })
     }
@@ -278,7 +409,7 @@ impl Cast<'_> {
                 let level = character_level(skills, levels, name)?;
                 Some(if counts(name) { level } else { NO_LEVEL })
             };
-            evaluate(formula, &self.effects.numbers, self.level, &points)
+            self.evaluate(formula, &points)
         };
         let without_points = percent(&|_| false)?;
         let parts = levels.class.iter().map(|other| {
@@ -305,6 +436,7 @@ mod tests {
     use super::{Caster, joined};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::missiles::Missiles;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::skill_formulas::FormulaLevel;
     use crate::skills_and_classes::SkillsAndClasses;
@@ -384,7 +516,7 @@ mod tests {
         aura: Option<&str>,
     ) -> Option<Vec<Damage>> {
         let choice = AuraChoice {
-            own: aura.map(id),
+            own: [aura.map(id); 2],
             ..AuraChoice::default()
         };
         let [expansion, warlock] = BOTH.map(|kind| {
@@ -657,10 +789,9 @@ mod tests {
         // an item names a skill that the tables do not have
         let unknown = character(&[("Fire Bolt", 1)], &[(NON_CLASS_SKILL, 400_000, 3)]);
         assert_eq!(value(&unknown, 400_000), None);
-        // other calculations, or none, although Inferno has an elemental damage in the table
-        for name in ["Inferno", "Teleport"] {
-            assert_eq!(value(&character(&[(name, 20)], &[]), id(name)), None);
-        }
+        // no calculation
+        let teleport = character(&[("Teleport", 20)], &[]);
+        assert_eq!(value(&teleport, id("Teleport")), None);
         // the calculation 5, but no damage in the table
         let warlock = character(&[("Enhanced Entropy", 20)], &[]);
         assert_eq!(value(&warlock, id("Enhanced Entropy")), None);
@@ -700,6 +831,12 @@ mod tests {
             synergy = synergy
         );
         let skills = SkillsAndClasses::parse(&table, "skilldesc\tdescdam\nnew\t5\n", "");
+        by_a_caster(&skills, |caster, level| caster.own_damages(1, level, false))
+    }
+
+    /// What `value` gives for a caster of the skills of `skills`, who has 2 points in the skill 1
+    /// and 3 points in the skill 2, at the level of the first one.
+    fn by_a_caster<T>(skills: &SkillsAndClasses, value: impl Fn(&Caster, FormulaLevel) -> T) -> T {
         let of_level = |skill_id, level| CharacterSkill {
             skill_id,
             level: SkillLevel {
@@ -713,7 +850,8 @@ mod tests {
             ..CharacterSkills::default()
         };
         let caster = Caster {
-            skills: &skills,
+            skills,
+            missiles: Missiles::game(GameKind::Warlock),
             tables: CodecTables::game(GameKind::Warlock),
             levels: &levels,
             items: &StatTotals::default(),
@@ -723,7 +861,43 @@ mod tests {
             base: 2,
             with_items: 2,
         };
-        caster.own_damages(1, level, false)
+        value(&caster, level)
+    }
+
+    /// The damage per second of a skill of level 2 that leaves the missile `missile`, whose hits
+    /// the screen multiplies by the formula `times` and divides by `divisor`.
+    fn of_a_missile(missile: &str, times: &str, divisor: &str) -> Option<(i64, i64)> {
+        let table = "skill\t*Id\tskilldesc\tcharclass\tEType\tParam1\n\
+                     Abyss\t1\tnew\twar\tmag\t4\nMiasma Bolt\t2\t\twar\t\t\n\
+                     Miasma Chains\t3\t\twar\t\t\n";
+        let screen = format!(
+            "skilldesc\tdescdam\tddam calc1\tddam calc2\tdescmissile1\n\
+             new\t27\t{times}\t{divisor}\t{missile}\n"
+        );
+        let skills = SkillsAndClasses::parse(table, &screen, "");
+        let damages = by_a_caster(&skills, |caster, level| caster.missile_per_second(1, level));
+        damages.map(|[per_second, _]| (per_second.min, per_second.max))
+    }
+
+    /// `abyssalshattershards` deals 12–15 at level 2, without a synergy. The one of `meteorfire`
+    /// names a skill that these tables do not have.
+    #[tag(unit)]
+    #[test]
+    fn a_formula_of_the_screen_without_a_value_gives_no_damage_per_second() {
+        let shards = |times, divisor| of_a_missile("abyssalshattershards", times, divisor);
+        assert_eq!(shards("", ""), Some((12, 15)));
+        assert_eq!(shards("par1", ""), Some((48, 60)));
+        // 60 / 12 and 75 / 12
+        let every_12_frames = "miss('abysscenter'.par1)";
+        assert_eq!(shards("5", every_12_frames), Some((5, 6)));
+        for left_out in ["0", "new", "miss('nothing'.par1)", "miss('abyss'.par0)"] {
+            assert_eq!(shards("5", left_out), None, "{left_out}");
+            assert_eq!(shards(left_out, ""), None, "{left_out}");
+        }
+        // no such missile, no missile, a synergy that is not evaluated
+        assert_eq!(of_a_missile("nothing", "", ""), None);
+        assert_eq!(of_a_missile("", "", ""), None);
+        assert_eq!(of_a_missile("meteorfire", "", ""), None);
     }
 
     #[tag(unit)]

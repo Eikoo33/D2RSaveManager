@@ -62,7 +62,7 @@ pub(super) const NO_LEVEL: FormulaLevel = FormulaLevel {
 /// Where an aura that acts on a character comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum AuraOrigin {
-    /// A skill of its class with at least one point.
+    /// A skill that it has at level 1 or more, by its points or by the bonuses of its items.
     Own,
     /// Its active items (`item_aura`).
     Item,
@@ -100,8 +100,10 @@ pub struct AvailableAura {
 /// its mercenary: [`AuraOrigin::Own`] is always the character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AuraChoice {
-    /// The aura of the character itself: it has one active at a time.
-    pub own: Option<i32>,
+    /// The aura of the character itself with its weapon set I, then with its weapon set II: it
+    /// has one active at a time, that of one of its two skill buttons
+    /// ([`own_aura`](super::button_choice::ChosenButtons::own_aura)).
+    pub own: [Option<i32>; 2],
     /// The auras of the other origins, by origin and skill.
     pub others: BTreeSet<(AuraOrigin, i32)>,
 }
@@ -114,7 +116,7 @@ impl AuraChoice {
             .iter()
             .filter(|aura| aura.origin != AuraOrigin::Own);
         AuraChoice {
-            own: None,
+            own: [None; 2],
             others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
         }
     }
@@ -163,7 +165,8 @@ fn auras_on(
     let tables = CodecTables::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let level_of = |name: &str| character_level(skills, &levels, name);
-    let own = levels.class.iter().filter(|skill| skill.level.base > 0);
+    let own = levels.class.iter().chain(&levels.items);
+    let own = own.filter(|skill| skill.level.with_items > 0);
     let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
@@ -199,14 +202,20 @@ fn auras_on(
     auras
 }
 
-/// The auras of `available` that `choice` switches on, in their order. The same aura from two
+/// The auras of `available` that `choice` switches on with `weapon_set`, in their order. The same aura from two
 /// origins acts once, at its highest level; at the same level, the first one is kept.
 pub fn active_auras<'a>(
     available: &'a [AvailableAura],
     choice: &AuraChoice,
+    weapon_set: WeaponSet,
 ) -> Vec<&'a AvailableAura> {
+    let [first, second] = choice.own;
+    let own = match weapon_set {
+        WeaponSet::First => first,
+        WeaponSet::Second => second,
+    };
     let is_chosen = |aura: &AvailableAura| match aura.origin {
-        AuraOrigin::Own => choice.own == Some(aura.skill_id),
+        AuraOrigin::Own => own == Some(aura.skill_id),
         origin => choice.others.contains(&(origin, aura.skill_id)),
     };
     let mut active: Vec<&AvailableAura> = Vec::new();
@@ -223,12 +232,14 @@ pub fn active_auras<'a>(
     active
 }
 
-/// What the auras of `available` that `choice` switches on give, a source per aura.
+/// What the auras of `available` that `choice` switches on with `weapon_set` give, a source per
+/// aura.
 pub(super) fn aura_bonuses(
     available: &[AvailableAura],
     choice: &AuraChoice,
+    weapon_set: WeaponSet,
 ) -> Vec<(Source, StatTotals)> {
-    active_auras(available, choice)
+    active_auras(available, choice, weapon_set)
         .into_iter()
         .map(|aura| {
             let source = Source::Aura {
@@ -762,6 +773,45 @@ mod tests {
         );
     }
 
+    /// An aura that goes on a button counts, whoever has the skill: a scepter that raises
+    /// Concentration gives it to a Paladin without a point in it, and an item can give it to
+    /// another class.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_that_items_give_as_a_skill_is_an_aura_of_the_character() {
+        // `item_nonclassskill` and `item_singleskill`
+        const ANY_CLASS_SKILL: i32 = 97;
+        const SINGLE_SKILL: i32 = 107;
+        let with = |class_id, stat, skill_id| {
+            let stat = item::ItemStat {
+                id: stat,
+                layer: skill_id,
+                value: 3,
+            };
+            let ring = item::Item {
+                code: "rin".to_owned(),
+                stats: vec![stat],
+                mode: item::Mode::Equipped,
+                body_location: 6,
+                ..item::Item::new(0)
+            };
+            let character = Character {
+                class_id,
+                level: 90,
+                items: vec![ring],
+                ..Character::default()
+            };
+            available(&character, WeaponSet::First)
+        };
+        // 60 + 2 × 15
+        let concentration = [aura(CONCENTRATION, Own, 3, &[("damagepercent", 90)])];
+        let [amazon, paladin] = [0, 3];
+        assert_eq!(with(paladin, SINGLE_SKILL, CONCENTRATION), concentration);
+        assert_eq!(with(amazon, ANY_CLASS_SKILL, CONCENTRATION), concentration);
+        // the bonus to a skill of another class gives nothing
+        assert_eq!(with(amazon, SINGLE_SKILL, CONCENTRATION), []);
+    }
+
     /// A bearer gets the damage of its Holy aura and the full damage of its Fanaticism. An ally
     /// gets nothing of the first and half of the second.
     #[tag(unit)]
@@ -1012,10 +1062,10 @@ mod tests {
         ];
         let active = |own, others: &[(AuraOrigin, i32)]| {
             let choice = AuraChoice {
-                own,
+                own: [own, None],
                 others: others.iter().copied().collect(),
             };
-            active_auras(&auras, &choice)
+            active_auras(&auras, &choice, WeaponSet::First)
                 .iter()
                 .map(|aura| (aura.origin, aura.skill_id))
                 .collect::<Vec<_>>()
@@ -1035,6 +1085,26 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn each_weapon_set_has_its_own_aura_of_the_character_and_the_same_other_auras() {
+        let auras = [
+            made(MIGHT, Own, 1, 40),
+            made(CONCENTRATION, Own, 1, 60),
+            made(FANATICISM, Item, 1, 50),
+        ];
+        let choice = AuraChoice {
+            own: [Some(CONCENTRATION), Some(MIGHT)],
+            others: [(Item, FANATICISM)].into(),
+        };
+        let active = |weapon_set| {
+            let active = active_auras(&auras, &choice, weapon_set);
+            active.iter().map(|aura| aura.skill_id).collect::<Vec<_>>()
+        };
+        assert_eq!(active(WeaponSet::First), [CONCENTRATION, FANATICISM]);
+        assert_eq!(active(WeaponSet::Second), [MIGHT, FANATICISM]);
+    }
+
+    #[tag(unit)]
+    #[test]
     fn by_default_every_aura_is_active_but_those_of_the_character_itself() {
         let auras = [
             made(MIGHT, Own, 1, 40),
@@ -1043,7 +1113,7 @@ mod tests {
             made(THORNS, MercenaryItem, 1, 1),
         ];
         let choice = AuraChoice {
-            own: None,
+            own: [None; 2],
             others: [
                 (Item, FANATICISM),
                 (Mercenary, MIGHT),
@@ -1065,10 +1135,10 @@ mod tests {
                 made(MIGHT, MercenaryItem, levels[2], 0),
             ];
             let choice = AuraChoice {
-                own: Some(MIGHT),
+                own: [None, Some(MIGHT)],
                 others: [(Mercenary, MIGHT), (MercenaryItem, MIGHT)].into(),
             };
-            active_auras(&auras, &choice)
+            active_auras(&auras, &choice, WeaponSet::Second)
                 .iter()
                 .map(|aura| (aura.origin, aura.level.with_items))
                 .collect::<Vec<_>>()

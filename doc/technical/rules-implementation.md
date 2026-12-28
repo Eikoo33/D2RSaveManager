@@ -1497,6 +1497,7 @@ Names of the bits in the code:
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
 | Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
 | Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
+| Skills of the two buttons | `d2r-core` | `statistics::usable_skills::usable_skills`, `statistics::button_choice::ChosenButtons::of` | the skills that a character can put on a button, and those that its buttons hold ([below](#skills-of-the-two-buttons)) |
 | Values of a selected skill | `d2r-core` | `statistics::selected_skill::character_selected_skill` | the attack rating and the damages of a selected skill, spells included ([below](#values-of-a-selected-skill)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
@@ -1518,10 +1519,12 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
 | Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
 | Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
 | Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right. It calculates on the way, with 64-bit whole numbers |
+| Symbols of a formula | `skill_formulas::evaluate_with_params`, `Named` | the same for a formula that reads a parameter of a skill or of a missile that it names. The caller gives these parameters. `evaluate` gives none |
+| Symbols of a formula | `Reader::operand` | the end of the formula closes a parenthesis left open |
 | Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
 | Symbols of a formula | `Reader::choice`, `Reader::comparison` | `a ? b : c`, then `<` and `>` |
 | Symbols of a formula | `Reader::calc` | `clc1` to `clc9` and `clc0`. It calculates the formula without its own text in the numbers |
-| What the character screen shows for a skill | `skill_screen::SkillScreen` | `attack_rating` (`descatt`), `damage` (`descdam`), `damage_formulas` (`ddam calc1` and `ddam calc2`). The two numbers are `None` for an empty cell |
+| What the character screen shows for a skill | `skill_screen::SkillScreen` | `attack_rating` (`descatt`), `damage` (`descdam`), `damage_formulas` (`ddam calc1` and `ddam calc2`), `missile` (`descmissile1`), `missile_with_mastery` (`m1nm` in one of `desccalca1` to `desccalca6`). The two numbers are `None` for an empty cell |
 | What the character screen shows for a skill | `SkillsAndClasses::skill_screen` | the `SkillScreen` of a skill. It is empty for a skill without a row in `skilldesc.txt` |
 | Elemental damage of a skill | `skill_formulas::DamageByLevel`, `BRACKETS` | the damage at level 1 and the five amounts per level. `BRACKETS` holds the levels of each amount |
 | Elemental damage of a skill | `DamageByLevel::in_256ths` | the damage at a level, in 256ths of a point. The skills, the spells and the missiles use it |
@@ -1563,6 +1566,33 @@ Tests, in the three modules:
 | `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels` | `skill_screen.rs` | the examples of the rule |
 | `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | `skill_screen.rs` | Echoing Strike and Mirrored Blades, whose formulas use `clc5` and `clc6` |
 
+### Skills of the two buttons
+
+Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons). These functions are in `d2r-core`. No code of `d2r-app` calls them yet.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Skills that a character can use | `statistics::usable_skills::usable_skills(kind, character, weapon_set)` | the `UsableSkill` of a weapon set, in the order of the rule |
+| Skills that a character can use | `UsableSkill` | the identifier, the level (`FormulaLevel`: points and level with the items), the place in the skill trees (`SkillTreeCell`), whether it is an aura, and the buttons that accept it |
+| Skills that a character can use | `usable_skills::ATTACK` | the identifier of Attack |
+| Buttons that accept a skill | `skill_buttons::AcceptedButtons`, `SkillsAndClasses::accepted_buttons(id)` | the columns `leftskill` and `rightskill` |
+| Skill that a button holds | `statistics::button_choice::ChosenButtons::of(usable, saved, asked)` | the two skills of a weapon set |
+| Skill that a button holds | `button_choice::AskedButtons` | the skills that the user asks for. `None` stands for the skill of the save |
+| Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
+
+- `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
+- `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
+- Throw and Left Hand Throw are usable when `character_selected_skill` does not give `OtherWeaponNeeded`.
+- `ChosenButtons::of` and `own_aura` are pure. They work on one weapon set. `saved` is an element of `Character.skill_buttons`.
+- The save holds unsigned words. A word that does not fit in an identifier names no skill.
+
+| Test | File | What it checks |
+|---|---|---|
+| the tests of `usable_skills.rs` | `src/statistics/usable_skills.rs` | the skills of the class and of the items, the thrown weapons, the skills left out |
+| the tests of `skill_buttons.rs` | `src/skill_buttons.rs` | the two columns. For every class skill of both kinds of game: no button for a passive skill, no left button for an aura |
+| the tests of `button_choice.rs` | `src/statistics/button_choice.rs` | each branch of the diagram, and the own aura |
+| the four tests of the reference characters | `tests/button_choice_reference_saves.rs` | the examples of the rule, and the aura of Baltazar in every value of his weapon set I alone, his mercenary included |
+
 ### Values of a selected skill
 
 Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. No code of `d2r-app` calls them yet.
@@ -1570,31 +1600,64 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | Function or type | What it does |
 |---|---|
 | `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
-| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages |
+| `selected_skill::SelectedSkill` | the result: `OtherWeaponNeeded` when the weapon condition is not met, `Hits` for a skill that hits with a weapon, `Spell` for a spell, with its damages, `Lasting` for a spell shown per second |
+| `lasting_damage::LastingSpell` | `per_second`, the damage per second, and `hit`, the damage at once of a spell that leaves a missile |
 | `selected_skill::SkillHits` | `weapons` (one `SkillHit` per weapon), `converted` and `own_damage` (Leap Attack) |
-| `selected_skill::SkillHit` | the index of the weapon in the items, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
+| `selected_skill::SkillHit` | the index of the weapon in the items, or the one of the shield or of the boots, `attack_rating` and `damage`. Each value is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
-| `selected_skill::shape_bonuses` | what the shape of a Druid gives |
+| `selected_skill::character_selected_skill_in_shape(…, skill_id, shape)` | the same as `character_selected_skill`, in a chosen `Shape`. `character_selected_skill` calls it without a shape |
+| `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
+| `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
+| `shapes::shape_bonuses` | what the chosen shape gives, or the first possible one when the choice is not possible |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
-| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, and the formula of the converted part (`converted_percent`) |
+| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
+| `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
 
 - The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names: `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
+- `OWN_DAMAGE_ALONE` is the calculation 23. Rabies has a `descatt`, so it gives `Hits`, with its own damage alone. Blood Boil has none, so it gives `Spell`.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
 | Test | File | What it pins |
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
-| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a spell, an attack rating alone or nothing |
+| `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
+| the tests of `shapes.rs` | `src/statistics/shapes.rs` | Fire Claws in each shape and without a choice, the skills of one shape, the possible shapes |
 | the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+
+#### Smite and the kicks
+
+The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the-kicks). The code is in `statistics::shield_and_boots`, private to `statistics`. `character_selected_skill` calls `character_strike` for the numbers `SMITE`, `KICK` and `FIRE_KICK` of `descdam`.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
+| Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
+| A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
+| Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
+| Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon, and keeps the physical damage alone |
+| Damage of Holy Shield | `holy_shield` | its `Caster::own_damages`, given as `mindamage` and `maxdamage` of its own `Source::Skill` |
+| Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
+| Fire of Dragon Tail | `Strike::fire` | the part of the kick, raised by `Caster::percents` of the fire |
+| Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
+
+- `SkillBonuses::without_weapon` gives the passive skills and the auras. The masteries of the weapons are left out.
+- `SkillHit.index` is the index of the shield or of the boots. It is `None` for a kick without boots that count.
+- The damages of the shield and of the boots are `ItemBase.one_hand_damage` (`mindam`, `maxdam` of `armor.txt`), with `strength_bonus` and `dexterity_bonus`.
+
+| Test | File | What it checks |
+|---|---|---|
+| the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the fire of Dragon Tail |
+| `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite |
+| `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
 #### Damage of a selected spell
 
@@ -1621,11 +1684,36 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
-| the four tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia with a bow that she can use |
+| the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and Fire Arrow of Lydia with a bow that she can use |
+
+#### Damage per second of a spell
+
+The rule is in [business-rules.md](../functional/business-rules.md#damage-per-second-of-a-spell). The code is in `statistics::lasting_damage` and in `statistics::spell_damage`.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Damage per second of a spell | `Lasting::of(calculation)` | how a number of `descdam` counts: `Hits` with the times per second (8 and 9), or `Missile` (27). `None` for another number |
+| Damage per second of a spell | `Lasting::spell` | the `LastingSpell` of a skill at a level |
+| Spell that hits with its own damage | `Caster::per_second(skill_id, level, hits)` | the damage of the element of the skill, times `hits` |
+| Spell that leaves a missile | `Caster::missile_per_second(skill_id, level)` | the damage per second of the missile, then the damage at once of the skill |
+| Spell that leaves a missile | `Cast::factor` | the value of `ddam calc1` or `ddam calc2`: 1 without a formula, `None` for 0 |
+| Spell that leaves a missile | `Caster::param` | the parameters of the skills and of the missiles that a formula names |
+| Steps of the calculation | `Count` | how many times a damage counts, and its whole points: `Once`, `Frames` (a poison), `PerSecond`, `WholePoints` (Abyss) |
+
+- The missile gets the element of the skill. A test checks that the table gives the same one.
+- `Damage.seconds` is the length of a poison. It is `None` for a damage per second.
+
+| Test | File | What it checks |
+|---|---|---|
+| `the_descriptions_of_the_skills_give_the_hits_per_second` | `src/statistics/lasting_damage.rs` | the formulas of the descriptions, where 12 and 75 come from |
+| `the_missile_has_its_own_synergy_and_the_percent_of_its_element` | `src/statistics/lasting_damage.rs` | Miasma Bolt and Miasma Chains |
+| `the_formulas_of_the_screen_turn_the_hits_of_abyss_into_a_damage_per_second` | `src/statistics/lasting_damage.rs` | Abyss, and its rounding |
+| `rabies_has_an_attack_rating_and_its_poison_alone` | `src/statistics/lasting_damage.rs` | Rabies, with a poison on the items |
+| `flame_wave_of_the_reference_warlock` | `tests/spell_damage_reference_saves.rs` | Flame Wave of Eikar with each weapon set |
 
 ### Damage of a missile
 
-The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. No other module uses it yet.
+The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1633,6 +1721,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-m
 | Columns of a missile | `Missile.physical_min`, `physical_max` | two `DamageByLevel` of `skill_formulas` (`MinDamage`…, `MaxDamage`…) |
 | Columns of a missile | `Missile.elemental` | an `ElementalDamage` of `skill_formulas`, as for a skill. Its `hit_shift` also counts for the physical damage |
 | Columns of a missile | `Missile.element`, `range`, `source_damage`, `skill` | `EType`, `Range`, `SrcDamage`, `Skill`, as the table writes them, without the double quotes around `Range`. The formula of the range is not calculated |
+| Columns of a missile | `Missile.params` | `Param1` to `Param5` |
 | Damage of a missile at a level | `Missile::physical_damage(level)`, `Missile::elemental_damage(level)` | a `MissileDamage` in 256ths of a point, without the synergy. `None` beyond 64 bits |
 | Damage of a missile at a level | `MissileDamage::whole_points` | the same damage in whole points. A caller that adds a synergy adds it before |
 | Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |
@@ -1729,12 +1818,12 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | What an aura gives | `character_level` | the level of another skill of the character, 0 without a point |
 | Statistics that count | `SHEET_STATS` | the names of the statistics kept |
 | Several auras | `AuraChoice` | the auras switched on |
-| Several auras | `AuraChoice`, field `own` | the aura of the character itself, at most one |
+| Several auras | `AuraChoice`, field `own` | the aura of the character itself with the weapon set I, then with the weapon set II, at most one each |
 | Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
-| Auras counted by default | `AuraChoice::by_default(available)` | the default choice. `own` is `None`. `others` holds the auras of `available` whose origin is not `Own` |
+| Auras counted by default | `AuraChoice::by_default(available)` | the default choice. `own` holds no aura. `others` holds the auras of `available` whose origin is not `Own` |
 | Auras counted by default | `AuraChoice::default()` | the empty choice |
-| Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
-| How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
+| Several auras | `active_auras(available, choice, weapon_set)` | the auras switched on with a weapon set, each skill once, at its highest level |
+| How an active aura changes a value | `aura_bonuses(available, choice, weapon_set)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
 | What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::PassiveAura`. An aura of `active` gives nothing here |
 | What an aura gives when it is not active | `Source::PassiveAura` | the source of a line: the identifier of the skill, its level with the items and the points invested |
@@ -1776,6 +1865,7 @@ Where the values take the auras:
 - `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice` from this text:
   - It keeps the options whose key is in the text. It ignores an unknown key.
   - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
+  - It gives this aura to both weapon sets.
 - `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
@@ -1783,6 +1873,7 @@ Where the values take the auras:
 |---|---|
 | `the_auras_that_help_the_allies_are_these` | the exact list of the auras that help, in both kinds of game, and that `srvdofunc` gives the same list |
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
+| `an_aura_that_items_give_as_a_skill_is_an_aura_of_the_character` | Concentration 3 without a point: for a Paladin by `item_singleskill`, for an Amazon by `item_nonclassskill` |
 | `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura or a passive skill. Iron Skin is the only passive skill |
 | `iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense` (`tests/auras_on_the_sheet.rs`) | the defense of a Barbarian with Iron Skin, without an aura, then with Defiance |
 | `iron_skin_raises_the_defense_of_a_mercenary_like_the_game` (`tests/auras_on_the_sheet.rs`) | the three defenses that the game shows for a Barbarian of level 91: without an item, with one armour, then with a helm too |
@@ -1800,6 +1891,7 @@ Where the values take the auras:
 | `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom, with and without the active aura, and those of Clood without it |
 | `an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Clood with Resist Fire active and two more charms: 81 in Nightmare and 72 in Hell, as in the game |
 | `a_higher_maximum_raises_a_resistance_that_the_maximum_held_back` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Qarom in Normal |
+| `each_weapon_set_has_its_own_aura_of_the_character_and_the_same_other_auras` | the field `own` of `AuraChoice` with each weapon set |
 | `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items` (`auras_dto.rs`) | the options of the API |

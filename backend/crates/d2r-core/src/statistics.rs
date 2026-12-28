@@ -23,14 +23,19 @@ use auras::AuraOrigin;
 pub mod advanced;
 pub mod attack;
 pub mod auras;
+pub mod button_choice;
 pub mod damage;
 pub mod defense;
+pub mod lasting_damage;
 mod passives;
 pub mod selected_skill;
+pub mod shapes;
+mod shield_and_boots;
 mod skill_bonuses;
 pub mod skills;
 mod spell_damage;
 pub mod two_weapons;
+pub mod usable_skills;
 pub mod with_skills;
 
 /// A value for each element of the resistances.

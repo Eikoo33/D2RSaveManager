@@ -686,7 +686,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Where the aura comes from | Before any choice |
     |---|---|
-    | the character: a skill with at least one point | it does not count |
+    | the character: a skill of level 1 or more, by its points or by its items | it does not count |
     | an item of the character | it counts |
     | the mercenary, dead or alive | it counts |
     | an item of the mercenary | it counts |
