@@ -4575,6 +4575,26 @@ The copies of every folder are compared, archive folders included. They are thos
 - An item in a socket of another item is not a copy.
 - A unique item whose base is a quest item, such as the Horadric Staff, is left out. The column `quest` of its base is not 0.
 
+#### An item seen twice
+
+An archive folder can hold an old copy of a character. The scan then sees each item of this character twice. An item seen twice is one item, not two copies.
+
+Two items are the same one when both of these are equal:
+
+- the identifier the game gave to the item;
+- the content of the item in its save, sockets included. Its place does not count.
+
+Only one of them is compared:
+
+1. the one of the active saves, before the one of the archive folders;
+2. then the one in use, before a stored one;
+3. then the first one in the order of the scan.
+
+The others are ignored. They are never spare, kept, worn nor better than a worn copy.
+
+- When only the identifier or only the content is equal, there are two items. They are compared like any others. Example: the archived copy of an item that has changed since.
+- The one compared can lie on a corpse or in another place left out. The item is then not compared at all.
+
 #### Copies in use and stored copies
 
 | Where the copy lies | What it is |
@@ -4630,7 +4650,9 @@ A copy is spare only behind a copy that is itself kept. A stored copy [better th
 
 ```mermaid
 flowchart TD
-    A[Copy of a unique, a set item or a runeword] --> B{In use?}
+    A[Copy of a unique, a set item or a runeword] --> F{Is it an item already seen in a place that comes before?}
+    F -- yes --> I[Ignored]
+    F -- no --> B{In use?}
     B -- yes --> K[Kept]
     B -- no --> E{Is it given as better than a worn copy?}
     E -- yes --> K
