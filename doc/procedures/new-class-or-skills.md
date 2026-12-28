@@ -78,9 +78,12 @@ The columns of the game tables read for a class:
 | `skilldesc.txt` | `SkillPage` | the tree of the skill, 1 to 3 |
 | `skilldesc.txt` | `SkillRow`, `SkillColumn` | its row and column in the tree |
 | `skilldesc.txt` | `str name` | the key of its name |
-| `skilldesc.txt` | `descmissile1` | the missile whose damage per second the character screen shows |
+| `skilldesc.txt` | `descatt` | the number of the calculation of the attack rating on the character screen |
+| `skilldesc.txt` | `descdam` | the number of the calculation of the damage on the character screen |
+| `skilldesc.txt` | `ddam calc1`, `ddam calc2` | the formulas that the calculation of the damage uses |
+| `skilldesc.txt` | `descmissile1` | the first missile of the description of the skill. The character screen shows its damage per second |
 | `skilldesc.txt` | `descmissile2`–`3` | the other missiles of the description of the skill. Only a test reads them |
-| `skilldesc.txt` | `desctexta1`–`6`, `desccalca1`–`6` | the texts of the description and their formulas: the part of the damage that an arrow converts, and whether the damage of the missile has the percent of its element (`m1nm`) |
+| `skilldesc.txt` | `desctexta1`–`6`, `desccalca1`–`6` | the texts of the description and their formulas. They give the part of the damage that an arrow converts. The symbol `m1nm` means that the damage of the missile has the percent of its element |
 | `missiles.txt` | `Missile` | the name of the missile |
 | `missiles.txt` | `HitShift`, `MinDamage`, `MinLevDam1`–`5`, `MaxDamage`, `MaxLevDam1`–`5` | its physical damage by level |
 | `missiles.txt` | `HitShift`, `EType`, `EMin`, `MinELev1`–`5`, `EMax`, `MaxELev1`–`5`, `EDmgSymPerCalc` | its elemental damage by level, its element, its synergy |
@@ -89,8 +92,6 @@ The columns of the game tables read for a class:
 | `missiles.txt` | `SrcDamage` | the share of the damage of the weapon it adds |
 | `missiles.txt` | `Skill` | the skill that gives its damage |
 | `missiles.txt` | `Param1`–`5` | its parameters |
-| `skilldesc.txt` | `descatt`, `descdam` | the numbers of the calculations of the attack rating and of the damage on the character screen |
-| `skilldesc.txt` | `ddam calc1`, `ddam calc2` | the formulas that the calculation of the damage uses |
 | `charstats.txt` | `StrAllSkills` | the key of the "+n to <class> Skill Levels" modifier |
 | `charstats.txt` | `StrSkillTab1`–`3` | the keys of the "+n to <tab> Skills" modifiers |
 | `charstats.txt` | `StrClassOnly` | the key of the "(<class> Only)" suffix |
@@ -126,7 +127,7 @@ The item statistics of a class:
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
 | What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `calc1`–`10`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`, `MinDam…`, `MaxDam…`, `ELen…`, `SrcDam`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
-| Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile`, the columns of the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
+| Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile` and its other columns in the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam…`, `MaxDam…`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
@@ -183,7 +184,7 @@ What the files of `d2r-core` do:
 | `src/skill_use.rs` | how a skill uses the weapons |
 | `src/skill_buttons.rs` | which of the two skill buttons accept a skill |
 | `src/statistics/usable_skills.rs` | the skills that a character can put on a button |
-| `src/statistics/shapes.rs` | the shapes of a Druid, by the state that a skill asks for (`wolf`, `bear`). A new shape needs a new value of `Shape`: the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows it |
+| `src/statistics/shapes.rs` | the shapes of a Druid. A skill asks for a shape by its state (`wolf`, `bear`). When the test `the_skills_of_the_classes_ask_for_no_other_state_than_the_two_shapes` shows a new shape, add a value to `Shape` |
 | `src/statistics/selected_skill.rs` | the attack rating and the damage of a selected skill. It knows the numbers of `descdam` listed in its constants. A new number gives no value |
 | `src/statistics/attacker.rs` | who uses the selected skill: a character or its mercenary |
 | `src/statistics/mercenary_skills.rs` | the skills of a mercenary, and the one whose values are shown |
@@ -196,8 +197,8 @@ What the files of `d2r-core` do:
 | `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
 | `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 | `src/statistics/shield_and_boots.rs` | the attack rating and the damage of Smite and of the kicks, from the shield or the boots |
-| `src/statistics/spell_damage.rs` | the damage that a skill deals by itself: the whole damage of a spell, or what an arrow adds to the bow |
-| `src/statistics/lasting_damage.rs` | the spells whose damage is shown per second. It knows the numbers of `descdam` listed in its constants |
+| `src/statistics/spell_damage.rs` | the damage that a skill deals by itself. It is the whole damage of a spell, or what an arrow adds to the bow |
+| `src/statistics/lasting_damage.rs` | the spells that show a damage per second. It knows the numbers of `descdam` listed in its constants |
 
 ### Front / back interface
 
@@ -373,22 +374,46 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `calc…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…`, `EMaxLev…`, `MinLevDam…`, `MaxLevDam…` or `ELevLen…` columns | for the columns of the damage, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`), and its number to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`). For `ELevLen…`, change the list of `element_length` in `SkillEffects::read`. For the other columns, raise `PARAM_COUNT`, `CALC_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
+| `every_numbered_column_of_the_tables_is_read` | the table has a new numbered column | follow the table of the new columns below |
 | `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
 | `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | an aura of any class, or of no class, has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. The test reads the skill identifiers `0..1000`, not the classes. Raise this range when an identifier reaches 1000. Then set the number of formulas |
 | `every_damage_formula_of_the_active_skills_is_evaluated_but_these` | an active skill has a new damage formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
 | `the_screen_of_a_skill_names_its_calculations_and_gives_the_formulas_of_its_damage`, `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels`, `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | a column of `skilldesc.txt`, a parameter or a formula of one of their skills changed | check the new values by hand from the table |
 | `the_values_of_skills_of_the_game_at_some_levels`, and the tests of Fanaticism, Thorns, Holy Fire, Holy Freeze and Holy Shock | the parameters, the attack rating or the damage of a skill changed | check the new values by hand from the table |
 
+What to do for a new numbered column:
+
+| New column | What to do |
+|---|---|
+| `EMinLev…`, `EMaxLev…`, `MinLevDam…`, `MaxLevDam…` | follow the steps below |
+| `ELevLen…` | change the list of `element_length` in `SkillEffects::read` |
+| `Param…` | raise `PARAM_COUNT` |
+| `calc…` | raise `CALC_COUNT` |
+| `passivestat…`, `passivecalc…` | raise `PASSIVE_STAT_COUNT` |
+| `aurastat…`, `aurastatcalc…` | raise `AURA_STAT_COUNT` |
+
+For a new column of the damage by level:
+
+1. Add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`).
+2. Add the number of the bracket to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`).
+
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
 
-**The selected skills.** The tests of `statistics/selected_skill.rs`, of `statistics/shield_and_boots.rs`, of `statistics/spell_damage.rs` and of `statistics/lasting_damage.rs` read the new tables:
+**The selected skills.** The tests of these files read the new tables:
+
+- `statistics/selected_skill.rs`;
+- `statistics/shield_and_boots.rs`;
+- `statistics/spell_damage.rs`;
+- `statistics/lasting_damage.rs`.
+
+The table also names tests of `skill_screen.rs`, `mercenary_skills.rs` and `attacker.rs`.
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `the_class_skills_that_have_a_value_are_these` of `selected_skill.rs` | a class has a new skill with a `descdam`, or a skill gained or lost a value | check the value of the skill in the game, then change the lists `EXPANSION` and `WARLOCK_KIND` of the test. For a new class, raise the range `0..8`. For a new type of weapon, add it to the weapons of `best_result`, as its javelin. That function also wears a shield and boots |
+| `the_class_skills_that_have_a_value_are_these` of `selected_skill.rs` | a class has a new skill with a `descdam`, or a skill gained or lost a value | check the value of the skill in the game, then change the lists `EXPANSION` and `WARLOCK_KIND` of the test |
 | `the_description_of_a_skill_gives_the_part_of_the_physical_damage_that_it_converts` of `skill_screen.rs` | the converted part of an arrow changed | check the formula in `skilldesc.txt`. For a new text, add its key to `CONVERSION_TEXTS` |
-| `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | the damage per second of a skill of the calculation 8 or 9 has another formula, or a skill has a new one of these calculations | check the formula in `skilldesc.txt`, then change `CHANNELLED_HITS` or `ON_THE_GROUND_HITS`, or the number of skills of the test |
+| `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | the damage per second of a skill of the calculation 8 or 9 has another formula | check the formula in `skilldesc.txt`, then change `CHANNELLED_HITS` (8) or `ON_THE_GROUND_HITS` (9) |
+| `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | another skill has the calculation 8 or 9 | check its formula in `skilldesc.txt`, then change the number of skills of the test |
 | `the_missile_that_a_skill_leaves_has_the_element_of_the_skill` of `lasting_damage.rs` | a skill of the calculation 27 changed | give the missile its own element in `Caster::missile_per_second` |
 | `the_description_of_a_skill_names_a_missile_with_or_without_the_percent_of_its_element` of `skill_screen.rs` | the missile of a skill or its formula changed | check the formula in `skilldesc.txt`, then change the values of the test |
 | `every_skill_of_the_table_is_a_skill_of_the_game` of `mercenary_skills.rs` | a mercenary has a skill that `skills.txt` does not have, or another number of skills | check the columns `Skill1` to `Skill6` of `hireling.txt`, then change the numbers of the test |
@@ -396,12 +421,21 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 | the tests of `attacker.rs` | a skill or a value of a mercenary changed | check the new values by hand from `hireling.txt` and `skills.txt` |
 | the other tests, and those of `tests/selected_skill_reference_saves.rs` and `tests/spell_damage_reference_saves.rs` | the damage, a synergy or a mastery changed | check the new values by hand from the table |
 
-A new choice of the user for a skill, such as Holy Shield for Smite, goes through these places:
+The test `the_class_skills_that_have_a_value_are_these` also needs a change in these cases:
 
-1. a field of `SkillOptions` (`statistics/selected_skill.rs`), and the calculation that reads it;
-2. a parameter of `CharacterParams` (`d2r-http` `router/character.rs`);
-3. a field of `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`), which tells whether the choice makes sense;
-4. both `openapi.yaml`, then [api.md](../technical/api.md#skills-of-the-buttons).
+| Case | What to do |
+|---|---|
+| a new class | raise the range `0..8` |
+| a new type of weapon | add a weapon of this type to the list `weapons` of `best_result`, like the javelin |
+
+`best_result` also tries each skill with a shield and boots.
+
+The user can make a choice for a skill, such as Holy Shield for Smite. To add a new choice:
+
+1. Add a field to `SkillOptions` (`statistics/selected_skill.rs`). Read it in the calculation.
+2. Add a parameter to `CharacterParams` (`d2r-http` `router/character.rs`).
+3. Add a field to `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`). It tells whether the choice makes sense.
+4. Update both `openapi.yaml`, then [api.md](../technical/api.md#skills-of-the-buttons).
 
 Then update [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).
 
@@ -409,8 +443,17 @@ Then update [Values of a selected skill](../functional/business-rules.md#values-
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | a passive skill goes on a button, an active skill does not go on the right one, or the left one accepts an aura | check in the game. If the left button accepts an aura, a character can hold two: ask the user for the rule, then change `ChosenButtons::own_aura` of `statistics/button_choice.rs`. For a new class, raise the range `0..8` |
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | a passive skill goes on a button | check in the game |
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | an active skill does not go on the right button | check in the game |
+| `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura` | the left button accepts an aura | check in the game, then follow the steps below |
 | `a_skill_goes_on_the_buttons_that_the_table_gives_it` | the buttons of one of its skills changed | check in the game, then change the test |
+
+For a new class, raise the range `0..8` of `no_button_accepts_a_passive_skill_and_the_left_one_accepts_no_aura`.
+
+If the left button accepts an aura, a character can hold two auras:
+
+1. Ask the user for the rule.
+2. Change `ChosenButtons::own_aura` of `statistics/button_choice.rs`.
 
 Then update [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons).
 
@@ -419,7 +462,7 @@ Then update [Skills of the two buttons](../functional/business-rules.md#skills-o
 | Test | When it fails | What to do |
 |---|---|---|
 | `every_missile_of_the_description_of_a_skill_is_a_missile_of_the_same_kind_of_game` | a description names a missile that `missiles.txt` does not have, or the number of the names changed | take both tables from the same version of the game. Then set the number of names |
-| `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`, the synergy of its physical damage | read this column in `Missile::read`, and add it to the physical damage |
+| `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`. This column holds the synergy of its physical damage | read this column in `Missile::read`, and add it to the physical damage |
 | the tests of the damage and of the length | the values of a missile changed | check the new values by hand from the table |
 
 Then update [Damage of a missile](../functional/business-rules.md#damage-of-a-missile).
