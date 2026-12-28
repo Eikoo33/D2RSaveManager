@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T16:30:02Z'
+updated_date: '2026-12-28T16:39:54Z'
 labels:
   - backend
   - frontend
@@ -64,9 +64,9 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 2 | 5c | rust-developer | Save of Anjali (assassin) added to the reference saves, golden files, test of the kicks | `c5d4c404` / `608c4bb7` | verify without mutants green, 3856 tests | done |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed. In two steps: 6a data and choices, 6b block and menu |  |  | 6a in progress |
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
-| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` | verify without mutants green, 3862 tests | done, merged with 9 |
-| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38` | with the join of the API: to run | developed, being joined with the API |
-| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
+| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` / `66059aae` | verify without mutants green, 3862 tests | done |
+| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38`, `689eaddd` / `66059aae` | with 8 and the API: verify without mutants green, 3885 tests | done |
+| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab |  |  | 10a in progress |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
 | 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
 
