@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayMules
+title: Mules view of the overlay
 status: stable
 groma:
   id: overlaymules
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayMules.vue
+  technology: Vue
+description: 'Shows one of its three parts: free room, spare copies or better than worn'
 ---

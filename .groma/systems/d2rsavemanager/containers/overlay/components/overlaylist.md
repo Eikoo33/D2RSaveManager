@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayList
+title: Reading of a list of the overlay
 status: stable
 groma:
   id: overlaylist
@@ -11,4 +11,6 @@ groma:
       symbol: useOverlayList
     - scanner: vue
       file: frontend/src/overlayList.ts
+  technology: TypeScript
+description: Reads a list again when the saves change or when the window gets the keyboard, and keeps the reason of a refused action
 ---

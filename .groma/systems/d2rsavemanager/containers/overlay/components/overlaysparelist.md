@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlaySpareList
+title: Frame of the spare copies
 status: stable
 groma:
   id: overlaysparelist
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlaySpareList.vue
+  technology: Vue
+description: Sentence and messages common to the two lists of copies of the overlay
 ---

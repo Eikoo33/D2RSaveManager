@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: AnswerOrder
+title: Order of the answers
 status: stable
 groma:
   id: answerorder
@@ -11,4 +11,6 @@ groma:
       symbol: createAnswerOrder
     - scanner: vue
       file: frontend/src/answerOrder.ts
+  technology: TypeScript
+description: Drops the answer of an older request that arrives after a newer one
 ---

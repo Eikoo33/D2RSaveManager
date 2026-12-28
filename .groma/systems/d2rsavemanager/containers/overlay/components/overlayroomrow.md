@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayRoomRow
+title: Mule row
 status: stable
 groma:
   id: overlayroomrow
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayRoomRow.vue
+  technology: Vue
+description: One mule with the number of items it can still take, and its two grids
 ---

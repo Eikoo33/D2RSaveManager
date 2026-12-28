@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayFavourites
+title: Favourites in the overlay
 status: stable
 groma:
   id: overlayfavourites
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayFavourites.vue
+  technology: Vue
+description: Shows the items of a favourite list, and removes them from it
 ---

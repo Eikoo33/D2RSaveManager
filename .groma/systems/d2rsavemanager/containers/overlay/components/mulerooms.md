@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: MuleRooms
+title: Room of the mules
 status: stable
 groma:
   id: mulerooms
@@ -10,4 +10,6 @@ groma:
       file: frontend/src/muleRooms.ts
     - scanner: vue
       file: frontend/src/muleRooms.ts
+  technology: TypeScript
+description: Reads the sheet of each mule of every folder, and gives the room left in it
 ---

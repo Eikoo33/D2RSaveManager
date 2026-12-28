@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayBuffer
+title: Move buffer in the overlay
 status: stable
 groma:
   id: overlaybuffer
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayBuffer.vue
+  technology: Vue
+description: Shows the items of the move buffer, and takes them out of it
 ---

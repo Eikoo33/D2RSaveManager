@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayCards
+title: Card messages of the panel
 status: stable
 groma:
   id: overlaycards
@@ -10,4 +10,6 @@ groma:
       file: frontend/src/overlayCards.ts
     - scanner: vue
       file: frontend/src/overlayCards.ts
+  technology: TypeScript
+description: Asks the window of the overlay to open or close the card of an item and the list of its copies
 ---

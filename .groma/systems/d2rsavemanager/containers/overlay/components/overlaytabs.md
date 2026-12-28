@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: OverlayTabs
+title: Tabs of the panel
 status: stable
 groma:
   id: overlaytabs
@@ -8,4 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/overlay/OverlayTabs.vue
+  technology: Vue
+description: 'Tab bar of the panel of the overlay: Search, Mules and Lists'
 ---
