@@ -9,14 +9,15 @@
 //! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
 //! being compared, as the replay of `d2r-server` does for every exchange.
 //!
-//! The search of the names that hold a ligature is checked on the same saves, without golden file.
+//! The search of the names that hold a ligature, and the identifiers found by a text compared with
+//! the pages of the item search, are checked on the same saves, without golden file.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use d2r_app::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
-use d2r_app::scan::item_search::search_items;
+use d2r_app::scan::item_search::{found_ids, search_items};
 use d2r_app::scan::library::{SaveLibrary, ScanSettings};
 use d2r_app::scan::read_queries::{
     character, characters, runeword_info, set_info, stash, unique_info,
@@ -330,6 +331,7 @@ fn requests() -> Vec<Request> {
                 ("size", "100"),
             ],
         ),
+        get("items-ids-shako", "/api/items/ids", &[("q", "shako")]),
     ]);
     r
 }
@@ -467,6 +469,7 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
             spare_items(snapshot, &MulePattern::of(DEFAULT_MULE_REGEX)),
         ),
         "/api/items" => golden_text(request, search_items(snapshot, &request.item_query())),
+        "/api/items/ids" => golden_text(request, found_ids(&snapshot.items, request.param("q"))),
         other => panic!("route {other} not compared"),
     }
 }
@@ -589,5 +592,74 @@ fn a_rare_item_is_found_by_the_text_of_its_name_and_not_by_its_key() {
             .map(|item| item.record.item.name.as_str())
             .collect();
         assert_eq!(names, found, "{language:?} {q}");
+    }
+}
+
+/// The identifiers of every item of every page of the item search for the text `q`, sorted.
+fn ids_of_the_pages(snapshot: &Snapshot, q: Option<&str>) -> Vec<String> {
+    let mut ids = Vec::new();
+    for page in 0.. {
+        let answer = search_items(
+            snapshot,
+            &ItemQuery {
+                q: q.map(str::to_owned),
+                page,
+                size: ItemPageSize::new(50).expect("a size from 1 to 1000"),
+                ..ItemQuery::default()
+            },
+        );
+        if answer.entries.is_empty() {
+            break;
+        }
+        ids.extend(
+            answer
+                .entries
+                .into_iter()
+                .flat_map(|entry| entry.items)
+                .map(|item| item.id),
+        );
+    }
+    ids.sort();
+    ids
+}
+
+#[tag(integration)]
+#[test]
+fn the_ids_found_by_a_text_are_those_of_all_the_entries_of_the_item_search() {
+    // a name, a base, a property, a unique that has copies, then a word that no item holds
+    for (language, texts, unknown) in [
+        (
+            Language::En,
+            ["fortitude", "monarch", "\"faster run/walk\"", "shako"],
+            "zzzzzz",
+        ),
+        (
+            Language::Fr,
+            ["force", "monarque", "résistance", "shako"],
+            "zzzzzz",
+        ),
+    ] {
+        let snapshot = reference_snapshot(language);
+        let sorted_ids = |q: Option<&str>| {
+            let mut ids = found_ids(&snapshot.items, q.map(str::to_owned));
+            ids.sort();
+            ids
+        };
+        for q in texts {
+            let ids = sorted_ids(Some(q));
+            assert_eq!(
+                ids,
+                ids_of_the_pages(&snapshot, Some(q)),
+                "{language:?} {q}"
+            );
+            assert!(
+                !ids.is_empty() && ids.len() < snapshot.items.len(),
+                "{language:?} {q}: {} items",
+                ids.len()
+            );
+        }
+        assert_eq!(sorted_ids(Some(unknown)), [""; 0]);
+        assert_eq!(ids_of_the_pages(&snapshot, Some(unknown)), [""; 0]);
+        assert_eq!(sorted_ids(None), ids_of_the_pages(&snapshot, None));
     }
 }
