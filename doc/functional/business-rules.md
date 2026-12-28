@@ -2066,7 +2066,7 @@ The last two columns give the number of set items in `setitems.txt`, for each ki
 
 - **In the save**: the bonus is in the list of the ordinary statistics of the item. This is deduced. The application shows the line among the ordinary properties of a Cudgel and of Claws read in real saves. No reference save holds one of these two items.
 - **Cudgel**: its bonus counts even when the Cudgel is worn alone. This is checked in the game.
-- **Claws**: their bonus counts even when the Claws are worn alone. This is checked in the game. Urdyl wears no other piece of the set, and the Claws raise [his poison damage](#poison-damage) by 25%.
+- **Claws**: their bonus counts even when the Claws are worn alone. This is checked in the game. Urdyl wears no other piece of the set. The Claws raise [his poison damage](#poison-damage) by 25%.
 
 | Item | Column | Bonus |
 | --- | --- | --- |
@@ -2503,7 +2503,7 @@ The values come from the table. The role of the column is deduced from the game.
 - Valhara has 25 lines with weapon set I and 20 lines with weapon set II.
 - Ilda, Urdyl and two mercenaries confirm it too.
 
-In each capture, the application gives the same lines of the items in the same order, once the lines it adds are left out. The other statistics of the table are to check.
+In each capture, the lines of the items are the same in the game and in the application, in the same order. This comparison leaves out the lines that the application adds. The other statistics of the table are to check.
 
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
@@ -3526,10 +3526,10 @@ The same items count as for the statistics of the character ([Active items](#act
 
 Examples on Urdyl, a Druid of level 90. The bonus of his class is 5.
 
-- **Points per point of dexterity**: with no item that gives attack rating, he has 250 with 56 dexterity and 240 with 54 dexterity. Two points of dexterity give 10. So one point gives 5.
+- **Points per point of dexterity**: he wears no item that gives attack rating. He has 250 with 56 dexterity and 240 with 54 dexterity. Two points of dexterity give 10. So one point gives 5.
 - **Points taken away**: with 54 dexterity, 5 × 54 + 5 = 275. The game shows 240. The difference is 35, that is 5 × 7.
 
-The next two examples are with 54 dexterity. His attack rating is 240 without the item of the example:
+In the next two examples, he has 54 dexterity. His attack rating is 240 without the item of the example:
 
 - **Per level**: the crossbow Pus Spitter gives 5 per level. With it, he has 690.
 - **Percent**: Atma's Scarab gives 20 %. With it, he has 288.
@@ -3540,7 +3540,7 @@ The total of Eikar, a Warlock, confirms three terms together. The game shows 209
 - the last 5 is the bonus of his class;
 - 104 is the attack rating of his two rings.
 
-This total confirms the 5 points, the 7 points and the bonus of the class, but only together. The captures of Urdyl separate the 5 points from the two other terms.
+This total confirms the 5 points, the 7 points and the bonus of the class together. It confirms none of them alone. The captures of Urdyl separate the 5 points from the two other terms.
 
 Other rules:
 

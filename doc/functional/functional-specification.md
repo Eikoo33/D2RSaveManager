@@ -409,7 +409,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out those that vary with the time of the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
@@ -821,7 +821,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
   - **Lines left out by the application**: the statistics that vary with the time of the game. This is a choice of the application.
   - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
-  - **Mana regeneration of the mercenary**: the runeword Insight in its weapon gives the mercenary the Meditation aura. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
+  - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
@@ -861,7 +861,14 @@ The interface is a web application, served on the user's machine by the backend,
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The game confirms this value for two masteries: Blade Mastery, with one weapon and with two, and Claw Mastery, with two claws. The other masteries are to check: Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The table gives what the game confirms.
+
+    | Mastery | Value with the skills |
+    |---|---|
+    | Blade Mastery | confirmed by the game, with one weapon and with two |
+    | Claw Mastery | confirmed by the game, with two claws |
+    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery, Levitation Mastery | to check |
+
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
