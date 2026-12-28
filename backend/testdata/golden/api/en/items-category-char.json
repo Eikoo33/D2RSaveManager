@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 142,
-      "entryTotal": 129,
+      "total": 164,
+      "entryTotal": 149,
       "page": 0,
       "size": 5,
       "entries": [
@@ -207,12 +207,12 @@
           ]
         },
         {
-          "key": "item:d327bad9",
+          "key": "item:caeb46e1",
           "items": [
             {
-              "id": "d327bad9",
+              "id": "caeb46e1",
               "item": {
-                "name": "Amber Small Charm of Inertia",
+                "name": "Amber Small Charm of Dexterity",
                 "baseName": "Small Charm",
                 "code": "cm1",
                 "category": "char",
@@ -223,7 +223,7 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 96,
+                "itemLevel": 80,
                 "levelReq": 32,
                 "strengthReq": null,
                 "dexterityReq": null,
@@ -234,76 +234,7 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+3% Faster Run/Walk",
-                  "Lightning Resist +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 5,
-              "y": 0,
-              "contentHash": "41acfb18cf792458",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:a3a95457",
-          "items": [
-            {
-              "id": "a3a95457",
-              "item": {
-                "name": "Amber Small Charm of the Glacier",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Adds 3-5 cold damage",
+                  "+2 to Dexterity",
                   "Lightning Resist +10%"
                 ],
                 "badges": [
@@ -321,19 +252,83 @@
                 "invWidth": 1,
                 "invHeight": 1,
                 "equipSlots": [],
-                "graphic": 0
+                "graphic": 2
               },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
               "folder": "",
               "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 1,
-              "y": 8,
-              "contentHash": "6bcf1cac957cadf0",
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 0,
+              "contentHash": "d53a9c6ca6414c28",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:1893eeaa",
+          "items": [
+            {
+              "id": "1893eeaa",
+              "item": {
+                "name": "Amber Small Charm of Dexterity",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Dexterity",
+                  "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 1,
+              "contentHash": "f1173a0efb46b208",
               "compact": false,
               "duplicateId": false
             }
@@ -359,27 +354,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -389,39 +384,39 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 21
+          "count": 24
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 121
+          "count": 140
         }
       ],
       "owners": [
@@ -429,6 +424,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 29
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 22
         },
         {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
@@ -485,17 +485,17 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 74
+          "count": 90
         },
         {
           "key": "cm2",
           "label": "Large Charm",
-          "count": 6
+          "count": 7
         },
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 62
+          "count": 67
         }
       ]
     }

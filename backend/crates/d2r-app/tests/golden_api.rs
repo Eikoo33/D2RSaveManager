@@ -166,6 +166,7 @@ fn requests() -> Vec<Request> {
         ),
     ];
     for name in [
+        "Anjali",
         "Baltazar",
         "Clood",
         "Eikar",

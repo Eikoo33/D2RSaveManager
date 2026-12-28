@@ -16,6 +16,17 @@
       "baseName": "Ring",
       "owners": [
         {
+          "itemId": "deca34c4",
+          "ownerType": "character",
+          "ownerId": "/Anjali",
+          "ownerName": "Anjali",
+          "ownerClass": "Assassin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Equipped — Left ring"
+        },
+        {
           "itemId": "/Lydia#3be56f6e",
           "ownerType": "character",
           "ownerId": "/Lydia",

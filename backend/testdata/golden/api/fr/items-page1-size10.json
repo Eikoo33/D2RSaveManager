@@ -12,11 +12,302 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 1,
       "size": 10,
       "entries": [
+        {
+          "key": "item:e730ad0e",
+          "items": [
+            {
+              "id": "e730ad0e",
+              "item": {
+                "name": "Amulette d’esprit d’os",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 72,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Niveau 1 Esprit d’os (4/22 charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 3,
+              "contentHash": "38f48c95987de5af",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:007a0dd6",
+          "items": [
+            {
+              "id": "007a0dd6",
+              "item": {
+                "name": "Amulette de l’ombre de flammes",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en disciplines de l’ombre (Assassin uniquement)",
+                  "Ajoute 1 à 3 pts de dégâts de Feu"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 6,
+              "contentHash": "4f2c4a6af816f27d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:f1fb7324",
+          "items": [
+            {
+              "id": "f1fb7324",
+              "item": {
+                "name": "Amulette mécanique",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 84,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 aux compétences de Foudre (Sorcière uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Ilda",
+              "ownerName": "Ilda",
+              "ownerClass": "Sorcière",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 4,
+              "contentHash": "0645b0281259a0ac",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:7b00cb13",
+          "items": [
+            {
+              "id": "7b00cb13",
+              "item": {
+                "name": "Amulette orientale",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en arts martiaux (Assassin uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 6,
+              "contentHash": "02bb76c8cc7d0988",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d9532403",
+          "items": [
+            {
+              "id": "d9532403",
+              "item": {
+                "name": "Amulette subtile",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en pièges (Assassin uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 3,
+              "y": 6,
+              "contentHash": "b0491a73f880595d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "item:392b279b",
           "items": [
@@ -272,6 +563,134 @@
           "key": "unique:120",
           "items": [
             {
+              "id": "272c64b5",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "29% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "28% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
@@ -464,510 +883,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:62",
-          "items": [
-            {
-              "id": "8094509f",
-              "item": {
-                "name": "Arc du rogue",
-                "baseName": "Arc composite",
-                "code": "cbw",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 20,
-                "strengthReq": 25,
-                "dexterityReq": 35,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 21,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+50% à la vitesse d’attaque",
-                  "+51% de dégâts supplémentaires",
-                  "+60 au score d’attaque",
-                  "Dégâts contre les Morts-vivants : +100%",
-                  "+30% de chances de coup mortel",
-                  "+10 à toutes les résistances"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 62,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 5,
-              "y": 5,
-              "contentHash": "67bf53dbaa7fd0a1",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "a38fe6e2",
-              "item": {
-                "name": "Arc du rogue",
-                "baseName": "Arc composite",
-                "code": "cbw",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 74,
-                "levelReq": 20,
-                "strengthReq": 25,
-                "dexterityReq": 35,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 24,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+50% à la vitesse d’attaque",
-                  "+45% de dégâts supplémentaires",
-                  "+60 au score d’attaque",
-                  "Dégâts contre les Morts-vivants : +100%",
-                  "+30% de chances de coup mortel",
-                  "+10 à toutes les résistances"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 62,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 4,
-              "y": 0,
-              "contentHash": "9d86839c102c6da0",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "runeword:arete:weap",
-          "items": [
-            {
-              "id": "94900d8b",
-              "item": {
-                "name": "Arête",
-                "baseName": "Arc court de bataille",
-                "code": "sbb",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Mot runique",
-                "tier": "normal",
-                "runeword": true,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 25,
-                "strengthReq": 30,
-                "dexterityReq": 40,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 25,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [
-                  "Aura de niveau 15 pour Épines quand équipé",
-                  "+35% à la vitesse d’attaque",
-                  "Dégâts contre les démons : +357%",
-                  "Dégâts contre les Morts-vivants : +280%",
-                  "+75 pts de dégâts de Poison en 5 s",
-                  "7% de vie volée à chaque coup",
-                  "Empêche les monstres de guérir",
-                  "+9 à toutes les caractéristiques",
-                  "+2 de mana après chaque victime",
-                  "Réduit les prix des marchands de 15%"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Rune Tir",
-                    "baseName": "Rune Tir",
-                    "code": "r03",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 13,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Rune Tal",
-                    "baseName": "Rune Tal",
-                    "code": "r07",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 17,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Rune Amn",
-                    "baseName": "Rune Amn",
-                    "code": "r11",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 25,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
-              "y": 0,
-              "contentHash": "367ea58580c94ff5",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:b08bb3a6",
-          "items": [
-            {
-              "id": "b08bb3a6",
-              "item": {
-                "name": "Bague du chaos",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 48,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+93 au score d’attaque",
-                  "5% de mana volé à chaque coup",
-                  "+21 au Mana",
-                  "+11 à toutes les résistances",
-                  "Dégâts réduits de 1"
-                ],
-                "badges": [
-                  {
-                    "stat": "mana",
-                    "property": 2,
-                    "value": 21
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 1,
-                    "value": 5
-                  },
-                  {
-                    "stat": "allResist",
-                    "property": 3,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Qarom",
-              "ownerName": "Qarom",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Anneau droit",
-              "x": 6,
-              "y": 0,
-              "contentHash": "f4bef7031245bb05",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "set:17",
-          "items": [
-            {
-              "id": "fcc4f496",
-              "item": {
-                "name": "Barbe de Vidala",
-                "baseName": "Arc long de bataille",
-                "code": "lbb",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "set",
-                "qualityLabel": "Ensemble",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 14,
-                "strengthReq": 40,
-                "dexterityReq": 50,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 24,
-                "maxDurability": 44,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Ajoute 1 à 20 pts de dégâts de Foudre"
-                ],
-                "setBonuses": [
-                  "+8 au score d’attaque (Selon niv. du perso.)"
-                ],
-                "socketed": [],
-                "setKey": "Vidala's Rig",
-                "setItemId": 17,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 8,
-              "y": 6,
-              "contentHash": "7666a6c76d916958",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:48",
-          "items": [
-            {
-              "id": "691820fe",
-              "item": {
-                "name": "Bardiche de Dimoak",
-                "baseName": "Bardiche",
-                "code": "bar",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 8,
-                "strengthReq": 40,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 33,
-                "maxDurability": 50,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20% à la vitesse d’attaque",
-                  "+100% de dégâts supplémentaires",
-                  "-8 à la défense",
-                  "+15 à la Dextérité"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 48,
-                "invWidth": 2,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 0,
-              "y": 0,
-              "contentHash": "701797e716d27629",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -989,27 +904,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -1019,59 +934,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -1081,7 +996,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -1094,6 +1009,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

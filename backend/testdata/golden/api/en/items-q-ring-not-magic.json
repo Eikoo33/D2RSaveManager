@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 33,
+      "total": 34,
       "entryTotal": 20,
       "page": 0,
       "size": 100,
@@ -1562,6 +1562,72 @@
           "key": "unique:275",
           "items": [
             {
+              "id": "deca34c4",
+              "item": {
+                "name": "Raven Frost",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+185 to Attack Rating",
+                  "Adds 15-45 cold damage",
+                  "+15 to Dexterity",
+                  "+40 to Mana",
+                  "Cold Absorb +20%",
+                  "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "9d9804c57b3de83e",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "/Lydia#3be56f6e",
               "item": {
                 "name": "Raven Frost",
@@ -2482,7 +2548,7 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 30
+          "count": 31
         },
         {
           "key": "tors",
@@ -2499,7 +2565,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 19
+          "count": 20
         },
         {
           "key": "set",
@@ -2562,6 +2628,11 @@
           "key": "/Qarom",
           "label": "Qarom",
           "count": 2
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 1
         },
         {
           "key": "/Baltazar",

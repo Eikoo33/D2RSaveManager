@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 62,
-      "entryTotal": 54,
+      "total": 67,
+      "entryTotal": 58,
       "page": 0,
       "size": 100,
       "entries": [
@@ -481,6 +481,58 @@
           "key": "unique:401",
           "items": [
             {
+              "id": "ac52e23b",
+              "item": {
+                "name": "Cold Rupture",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Cold Immunity is Sundered",
+                  "Cold Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 401,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1,
+              "contentHash": "2008fa191f9d3ca5",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "/Lydia#caf0e5f6",
               "item": {
                 "name": "Cold Rupture",
@@ -583,6 +635,63 @@
               "contentHash": "65f44f28d117f787",
               "compact": false,
               "duplicateId": true
+            }
+          ]
+        },
+        {
+          "key": "unique:403",
+          "items": [
+            {
+              "id": "2141a620",
+              "item": {
+                "name": "Crack of the Heavens",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Lightning Immunity is Sundered",
+                  "Lightning Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 403,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 1,
+              "contentHash": "0bf223bd18186533",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -3610,6 +3719,213 @@
           ]
         },
         {
+          "key": "item:2e4d048a",
+          "items": [
+            {
+              "id": "2e4d048a",
+              "item": {
+                "name": "Shogukusha's Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 56,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 to Martial Arts"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 9,
+              "y": 0,
+              "contentHash": "cb36888d2b61e231",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:8ba7115e",
+          "items": [
+            {
+              "id": "8ba7115e",
+              "item": {
+                "name": "Shogukusha's Grand Charm of Balance",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+12% Faster Hit Recovery"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 to Martial Arts"
+                  },
+                  {
+                    "stat": "hitRecovery",
+                    "property": 1,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 1,
+              "contentHash": "795b45191336fb1d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9efbff85",
+          "items": [
+            {
+              "id": "9efbff85",
+              "item": {
+                "name": "Shogukusha's Grand Charm of Sustenance",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 53,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+33 to Life"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 to Martial Arts"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 1,
+              "contentHash": "f9adf1e9082b41fa",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:f5786910",
           "items": [
             {
@@ -4115,27 +4431,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -4145,39 +4461,39 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 21
+          "count": 24
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 121
+          "count": 140
         }
       ],
       "owners": [
@@ -4205,6 +4521,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 6
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 5
         },
         {
           "key": "/Baltazar",
@@ -4241,17 +4562,17 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 74
+          "count": 90
         },
         {
           "key": "cm2",
           "label": "Large Charm",
-          "count": 6
+          "count": 7
         },
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 62
+          "count": 67
         }
       ]
     }

@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 10,
       "entries": [
@@ -149,6 +149,64 @@
         {
           "key": "unique:373",
           "items": [
+            {
+              "id": "3de589c4",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 10,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+103% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0,
+              "contentHash": "e33ccbb3df799d12",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2410c6f1",
               "item": {
@@ -679,6 +737,145 @@
           ]
         },
         {
+          "key": "unique:286",
+          "items": [
+            {
+              "id": "486a92d9",
+              "item": {
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 39,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+192% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 7,
+              "contentHash": "039f893969c98662",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "33aac017",
+              "item": {
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 53,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+198% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 7,
+              "contentHash": "22cdc1c38e7fe289",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:406",
           "items": [
             {
@@ -734,74 +931,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:142",
-          "items": [
-            {
-              "id": "26e353e5",
-              "item": {
-                "name": "Blackhand Key",
-                "baseName": "Grave Wand",
-                "code": "9gw",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 41,
-                "strengthReq": 25,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 12,
-                "maxDurability": 15,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Curses (Necromancer Only)",
-                  "+2 to Necromancer Skill Levels",
-                  "+30% Faster Cast Rate",
-                  "+50 to Life",
-                  "Fire Resist +37%",
-                  "+20% Damage Taken Goes To Mana",
-                  "-2 to Light Radius",
-                  "Level 13 Grim Ward (6/30 Charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 142,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 6,
-              "y": 3,
-              "contentHash": "82234c192f24d98d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -823,27 +952,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -853,59 +982,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -915,7 +1044,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -928,6 +1057,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

@@ -12,14 +12,402 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 10,
       "entries": [
         {
+          "key": "item:caeb46e1",
+          "items": [
+            {
+              "id": "caeb46e1",
+              "item": {
+                "name": "Amber Small Charm of Dexterity",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Dexterity",
+                  "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 0,
+              "contentHash": "d53a9c6ca6414c28",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:1893eeaa",
+          "items": [
+            {
+              "id": "1893eeaa",
+              "item": {
+                "name": "Amber Small Charm of Dexterity",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Dexterity",
+                  "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 1,
+              "contentHash": "f1173a0efb46b208",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:cc4312a9",
+          "items": [
+            {
+              "id": "cc4312a9",
+              "item": {
+                "name": "Amber Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 83,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Lightning Resist +11%",
+                  "6% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 3,
+              "contentHash": "65f07b1b46509dd4",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:2b7c43c3",
+          "items": [
+            {
+              "id": "2b7c43c3",
+              "item": {
+                "name": "Amber Small Charm of Life",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+7 to Life",
+                  "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 7
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 2,
+              "contentHash": "1f1d41346e1b17dd",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:89475e5d",
+          "items": [
+            {
+              "id": "89475e5d",
+              "item": {
+                "name": "Amber Small Charm of Thunder",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Adds 1-12 lightning damage",
+                  "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 3,
+              "contentHash": "528cebd3f6e10bd3",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:373",
           "items": [
+            {
+              "id": "3de589c4",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 10,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+103% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0,
+              "contentHash": "e33ccbb3df799d12",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2410c6f1",
               "item": {
@@ -139,24 +527,225 @@
           ]
         },
         {
-          "key": "item:5de87669",
+          "key": "unique:286",
           "items": [
             {
-              "id": "5de87669",
+              "id": "486a92d9",
               "item": {
-                "name": "Bitter Grip",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 39,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+192% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 7,
+              "contentHash": "039f893969c98662",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "33aac017",
+              "item": {
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 53,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+198% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 7,
+              "contentHash": "22cdc1c38e7fe289",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:7f52f621",
+          "items": [
+            {
+              "id": "7f52f621",
+              "item": {
+                "name": "Bone Knuckle",
+                "baseName": "Demonhide Gloves",
+                "code": "xlg",
+                "category": "glov",
+                "categoryLabel": "Gloves",
                 "quality": "rare",
                 "qualityLabel": "Rare",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 68,
+                "levelReq": 35,
+                "strengthReq": 20,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 35,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Martial Arts (Assassin Only)",
+                  "+20% Increased Attack Speed",
+                  "+14 to Mana",
+                  "Half Freeze Duration",
+                  "Repairs 1 durability in 33 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 8,
+              "contentHash": "f82b4c4cb2a1ccb8",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:93595461",
+          "items": [
+            {
+              "id": "93595461",
+              "item": {
+                "name": "Bronze Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
                 "tier": null,
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 80,
-                "levelReq": 13,
+                "levelReq": 33,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -166,43 +755,14 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+10% Faster Cast Rate",
-                  "4% Life stolen per hit",
-                  "+10 to Life",
-                  "Lightning Resist +15%",
-                  "Fire Resist +15%",
-                  "+1 to Mana after each Kill"
+                  "+11 to Attack Rating",
+                  "7% Better Chance of Getting Magic Items"
                 ],
                 "badges": [
                   {
-                    "stat": "castRate",
-                    "property": 0,
-                    "value": 10
-                  },
-                  {
-                    "stat": "life",
-                    "property": 2,
-                    "value": 10
-                  },
-                  {
-                    "stat": "manaPerKill",
-                    "property": 5,
-                    "value": 1
-                  },
-                  {
-                    "stat": "lifeLeech",
+                    "stat": "magicFind",
                     "property": 1,
-                    "value": 4
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 3,
-                    "value": 15
-                  },
-                  {
-                    "stat": "fireResist",
-                    "property": 4,
-                    "value": 15
+                    "value": 7
                   }
                 ],
                 "setBonuses": [],
@@ -212,941 +772,34 @@
                 "uniqueId": null,
                 "invWidth": 1,
                 "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 3
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Right ring",
-              "x": 6,
-              "y": 0,
-              "contentHash": "eadc0d9c67eab9ec",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:216",
-          "items": [
-            {
-              "id": "40d4f68d",
-              "item": {
-                "name": "Duriel's Shell",
-                "baseName": "Cuirass",
-                "code": "xrs",
-                "category": "tors",
-                "categoryLabel": "Body armor",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 41,
-                "strengthReq": 55,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 304,
-                "durability": 126,
-                "maxDurability": 26,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+171% Enhanced Defense",
-                  "+107 Defense (Based on Character Level)",
-                  "+15 to Strength",
-                  "+86 to Life (Based on Character Level)",
-                  "Cold Resist +50%",
-                  "Lightning Resist +20%",
-                  "Fire Resist +20%",
-                  "Poison Resist +20%",
-                  "Cannot Be Frozen"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 216,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "mercenary",
-              "locationLabel": "Mercenary",
-              "x": 3,
-              "y": 0,
-              "contentHash": "f9b92c16105c4e2f",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "da22f788",
-              "item": {
-                "name": "Duriel's Shell",
-                "baseName": "Cuirass",
-                "code": "xrs",
-                "category": "tors",
-                "categoryLabel": "Body armor",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 81,
-                "levelReq": 41,
-                "strengthReq": 65,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 203,
-                "durability": 39,
-                "maxDurability": 50,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+164% Enhanced Defense",
-                  "+113 Defense (Based on Character Level)",
-                  "+15 to Strength",
-                  "+91 to Life (Based on Character Level)",
-                  "Cold Resist +50%",
-                  "Lightning Resist +20%",
-                  "Fire Resist +20%",
-                  "Poison Resist +20%",
-                  "Cannot Be Frozen"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 216,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Clood",
-              "ownerName": "Clood",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 1,
-              "y": 2,
-              "contentHash": "d6a8545431baf2c1",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:248",
-          "items": [
-            {
-              "id": "a157f237",
-              "item": {
-                "name": "Harlequin Crest",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 140,
-                "durability": 5,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+2 to All Skills",
-                  "+2 to all Attributes",
-                  "+129 to Life (Based on Character Level)",
-                  "+129 to Mana (Based on Character Level)",
-                  "Physical Damage Received Reduced by 10%",
-                  "74% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Perfect Topaz",
-                    "baseName": "Perfect Topaz",
-                    "code": "gpy",
-                    "category": "gem",
-                    "categoryLabel": "Gems",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 18,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Head",
-              "x": 1,
-              "y": 0,
-              "contentHash": "1e01c8de2dc30749",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "2f252ade",
-              "item": {
-                "name": "Harlequin Crest",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 73,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 102,
-                "durability": 8,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+2 to All Skills",
-                  "+2 to all Attributes",
-                  "+142 to Life (Based on Character Level)",
-                  "+142 to Mana (Based on Character Level)",
-                  "Physical Damage Received Reduced by 10%",
-                  "74% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Perfect Topaz",
-                    "baseName": "Perfect Topaz",
-                    "code": "gpy",
-                    "category": "gem",
-                    "categoryLabel": "Gems",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 18,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Head",
-              "x": 1,
-              "y": 0,
-              "contentHash": "b307c91df54e36aa",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "8fb545ff",
-              "item": {
-                "name": "Harlequin Crest",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 141,
-                "durability": 9,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+2 to All Skills",
-                  "+2 to all Attributes",
-                  "+148 to Life (Based on Character Level)",
-                  "+148 to Mana (Based on Character Level)",
-                  "All Resistances +15",
-                  "Physical Damage Received Reduced by 10%",
-                  "50% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Um Rune",
-                    "baseName": "Um Rune",
-                    "code": "r22",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 47,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 4,
-              "y": 0,
-              "contentHash": "b54a13078736f228",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "ba22ab4f",
-              "item": {
-                "name": "Harlequin Crest",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 69,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 112,
-                "durability": 11,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 to All Skills",
-                  "+2 to all Attributes",
-                  "+148 to Life (Based on Character Level)",
-                  "+148 to Mana (Based on Character Level)",
-                  "Physical Damage Received Reduced by 10%",
-                  "50% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Tab 5",
-              "x": 0,
-              "y": 4,
-              "contentHash": "a177cadc3f849992",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "8ad894b5",
-              "item": {
-                "name": "Harlequin Crest",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 123,
-                "durability": 5,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "1% Chance to cast level 15 Fade when struck",
-                  "+2 to All Skills",
-                  "+49% Enhanced Damage",
-                  "Adds 10-30 damage",
-                  "-9% to Enemy Physical Damage Resistance",
-                  "+2 to all Attributes",
-                  "+135 to Life (Based on Character Level)",
-                  "+135 to Mana (Based on Character Level)",
-                  "Physical Damage Received Reduced by 10%",
-                  "+3% to Experience Gained",
-                  "25% Extra Gold from Monsters",
-                  "85% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Protector's Stone",
-                    "baseName": "Jewel",
-                    "code": "cjw",
-                    "category": "jewl",
-                    "categoryLabel": "Jewels",
-                    "quality": "unique",
-                    "qualityLabel": "Unique",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 99,
-                    "levelReq": 75,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [
-                      "1% Chance to cast level 15 Fade when struck",
-                      "+49% Enhanced Damage",
-                      "Adds 10-30 damage",
-                      "-9% to Enemy Physical Damage Resistance",
-                      "+3% to Experience Gained",
-                      "25% Extra Gold from Monsters",
-                      "35% Better Chance of Getting Magic Items"
-                    ],
-                    "badges": [
-                      {
-                        "stat": "enhancedDamage",
-                        "property": 1,
-                        "value": 49
-                      },
-                      {
-                        "stat": "goldFind",
-                        "property": 5,
-                        "value": 25
-                      },
-                      {
-                        "stat": "magicFind",
-                        "property": 6,
-                        "value": 35
-                      }
-                    ],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": 424,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": 4
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Head",
-              "x": 1,
-              "y": 0,
-              "contentHash": "fa2688a0bf5cce52",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:f95c513f",
-          "items": [
-            {
-              "id": "f95c513f",
-              "item": {
-                "name": "Horadric Cube",
-                "baseName": "Horadric Cube",
-                "code": "box",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 13,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 2,
                 "equipSlots": [],
-                "graphic": null
+                "graphic": 2
               },
               "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 0,
-              "y": 0,
-              "contentHash": "4b4c329fb4634e15",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:86c8a40b",
-          "items": [
-            {
-              "id": "86c8a40b",
-              "item": {
-                "name": "Lion Branded Grand Charm",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Combat Skills (Paladin Only)"
-                ],
-                "badges": [
-                  {
-                    "stat": "skillTab",
-                    "property": 0,
-                    "value": 1,
-                    "classId": 3,
-                    "text": "+1 to Combat Skills"
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 6,
-              "y": 1,
-              "contentHash": "eda9c63c1d6e0c31",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:66eac6b1",
-          "items": [
-            {
-              "id": "66eac6b1",
-              "item": {
-                "name": "Lion Branded Grand Charm",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Combat Skills (Paladin Only)"
-                ],
-                "badges": [
-                  {
-                    "stat": "skillTab",
-                    "property": 0,
-                    "value": 1,
-                    "classId": 3,
-                    "text": "+1 to Combat Skills"
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 8,
-              "y": 1,
-              "contentHash": "95ed5f1799a23011",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:25812e5a",
-          "items": [
-            {
-              "id": "25812e5a",
-              "item": {
-                "name": "Lion Branded Grand Charm",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Combat Skills (Paladin Only)"
-                ],
-                "badges": [
-                  {
-                    "stat": "skillTab",
-                    "property": 0,
-                    "value": 1,
-                    "classId": 3,
-                    "text": "+1 to Combat Skills"
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 7,
-              "y": 1,
-              "contentHash": "6d601e8ef3f30d9e",
+              "y": 0,
+              "contentHash": "0514df69c36020ba",
               "compact": false,
               "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:b06022c5",
+          "key": "item:fcf642e9",
           "items": [
             {
-              "id": "b06022c5",
+              "id": "fcf642e9",
               "item": {
-                "name": "Lion Branded Grand Charm",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Combat Skills (Paladin Only)"
-                ],
-                "badges": [
-                  {
-                    "stat": "skillTab",
-                    "property": 0,
-                    "value": 1,
-                    "classId": 3,
-                    "text": "+1 to Combat Skills"
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 5,
-              "y": 1,
-              "contentHash": "a669487bd9d9122e",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:3fd8cbb7",
-          "items": [
-            {
-              "id": "3fd8cbb7",
-              "item": {
-                "name": "Lion Branded Grand Charm of Greed",
-                "baseName": "Grand Charm",
-                "code": "cm3",
+                "name": "Cobalt Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
                 "category": "char",
                 "categoryLabel": "Charms",
                 "quality": "magic",
@@ -1156,7 +809,7 @@
                 "ethereal": false,
                 "identified": true,
                 "itemLevel": 80,
-                "levelReq": 42,
+                "levelReq": 33,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -1166,21 +819,19 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+1 to Combat Skills (Paladin Only)",
-                  "16% Extra Gold from Monsters"
+                  "Cold Resist +8%",
+                  "6% Better Chance of Getting Magic Items"
                 ],
                 "badges": [
                   {
-                    "stat": "skillTab",
-                    "property": 0,
-                    "value": 1,
-                    "classId": 3,
-                    "text": "+1 to Combat Skills"
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 6
                   },
                   {
-                    "stat": "goldFind",
-                    "property": 1,
-                    "value": 16
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 8
                   }
                 ],
                 "setBonuses": [],
@@ -1189,21 +840,21 @@
                 "setItemId": null,
                 "uniqueId": null,
                 "invWidth": 1,
-                "invHeight": 3,
+                "invHeight": 1,
                 "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
-              "ownerId": "/Baltazar",
-              "ownerName": "Baltazar",
-              "ownerClass": "Paladin",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 4,
-              "y": 1,
-              "contentHash": "2be39ce2c82ca2ca",
+              "y": 0,
+              "contentHash": "d541b4bf534cb7d0",
               "compact": false,
               "duplicateId": false
             }
@@ -1229,27 +880,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -1259,59 +910,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -1321,7 +972,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -1334,6 +985,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",
