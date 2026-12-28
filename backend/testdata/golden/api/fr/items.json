@@ -9,11 +9,166 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 100,
       "entries": [
+        {
+          "key": "unique:82",
+          "items": [
+            {
+              "id": "35f5907b",
+              "item": {
+                "name": "Affres de la douleur",
+                "baseName": "Armure en cuir clouté",
+                "code": "stu",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 75,
+                "levelReq": 16,
+                "strengthReq": 27,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 33,
+                "durability": 17,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "25% de chances suppl. de bloquer",
+                  "+25 à la défense",
+                  "+10 à la Force",
+                  "+10 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 82,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Torse",
+              "x": 3,
+              "y": 0,
+              "contentHash": "b53e5c4342ecc37f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:73cc39c4",
+          "items": [
+            {
+              "id": "73cc39c4",
+              "item": {
+                "name": "Aile de la tempête",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 63,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 en arts martiaux (Assassin uniquement)",
+                  "+25 à la Force",
+                  "+40 aux points de vie",
+                  "Résistance au Froid : +17%",
+                  "Résistance à la Foudre : +24%",
+                  "Résistance au Feu : +17%",
+                  "Résistance au Poison : +17%",
+                  "Niveau 4 Trait sacré (28/30 charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 40
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 17
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 5,
+                    "value": 17
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 6,
+                    "value": 17
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 3,
+              "contentHash": "f4fd8d7f26920074",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "item:39b77677",
           "items": [
@@ -571,6 +726,65 @@
           ]
         },
         {
+          "key": "item:007a0dd6",
+          "items": [
+            {
+              "id": "007a0dd6",
+              "item": {
+                "name": "Amulette de l’ombre de flammes",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en disciplines de l’ombre (Assassin uniquement)",
+                  "Ajoute 1 à 3 pts de dégâts de Feu"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 6,
+              "contentHash": "4f2c4a6af816f27d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:f1fb7324",
           "items": [
             {
@@ -623,6 +837,122 @@
               "x": 1,
               "y": 4,
               "contentHash": "0645b0281259a0ac",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:7b00cb13",
+          "items": [
+            {
+              "id": "7b00cb13",
+              "item": {
+                "name": "Amulette orientale",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en arts martiaux (Assassin uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 6,
+              "contentHash": "02bb76c8cc7d0988",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d9532403",
+          "items": [
+            {
+              "id": "d9532403",
+              "item": {
+                "name": "Amulette subtile",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 en pièges (Assassin uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 3,
+              "y": 6,
+              "contentHash": "b0491a73f880595d",
               "compact": false,
               "duplicateId": false
             }
@@ -882,6 +1212,134 @@
         {
           "key": "unique:120",
           "items": [
+            {
+              "id": "272c64b5",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "29% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "28% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "a234c43e",
               "item": {
@@ -5403,6 +5861,213 @@
           ]
         },
         {
+          "key": "item:2e4d048a",
+          "items": [
+            {
+              "id": "2e4d048a",
+              "item": {
+                "name": "Charme majeur exotique",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 56,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 0,
+              "contentHash": "cb36888d2b61e231",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:8ba7115e",
+          "items": [
+            {
+              "id": "8ba7115e",
+              "item": {
+                "name": "Charme majeur exotique d’équilibre",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)",
+                  "Récupération très rapide après un coup : +12%"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  },
+                  {
+                    "stat": "hitRecovery",
+                    "property": 1,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 1,
+              "contentHash": "795b45191336fb1d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9efbff85",
+          "items": [
+            {
+              "id": "9efbff85",
+              "item": {
+                "name": "Charme majeur exotique de subsistance",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 53,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)",
+                  "+33 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "f9adf1e9082b41fa",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:4cb82810",
           "items": [
             {
@@ -6889,517 +7554,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "item:9f2e5d7f",
-          "items": [
-            {
-              "id": "9f2e5d7f",
-              "item": {
-                "name": "Charme mineur d’ambre",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance à la Foudre : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 0,
-              "contentHash": "a8564732a75fa1c9",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:16799bd4",
-          "items": [
-            {
-              "id": "16799bd4",
-              "item": {
-                "name": "Charme mineur d’ambre",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance à la Foudre : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 1,
-              "contentHash": "cf1b9c0452bea020",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:7a55cc6b",
-          "items": [
-            {
-              "id": "7a55cc6b",
-              "item": {
-                "name": "Charme mineur d’ambre",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance à la Foudre : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 7,
-              "y": 5,
-              "contentHash": "a473d55b20be5258",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:d327bad9",
-          "items": [
-            {
-              "id": "d327bad9",
-              "item": {
-                "name": "Charme mineur d’ambre d’inertie",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3% à la Marche/Course",
-                  "Résistance à la Foudre : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 0,
-              "contentHash": "41acfb18cf792458",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:a3a95457",
-          "items": [
-            {
-              "id": "a3a95457",
-              "item": {
-                "name": "Charme mineur d’ambre du glacier",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Ajoute 3 à 5 pts de dégâts de Froid",
-                  "Résistance à la Foudre : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 1,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 1,
-              "y": 8,
-              "contentHash": "6bcf1cac957cadf0",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:193b0e6a",
-          "items": [
-            {
-              "id": "193b0e6a",
-              "item": {
-                "name": "Charme mineur d’anthrax",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 36,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+50 pts de dégâts de Poison en 6 s"
-                ],
-                "badges": [
-                  {
-                    "stat": "poisonDamage",
-                    "property": 0,
-                    "value": 50
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 1,
-              "y": 9,
-              "contentHash": "942bea49cd62b78c",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:1c115723",
-          "items": [
-            {
-              "id": "1c115723",
-              "item": {
-                "name": "Charme mineur d’avidité",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 15,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% d’or suppl. sur les monstres"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Picsou",
-              "ownerName": "Picsou",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 8,
-              "y": 3,
-              "contentHash": "3b2afb085072e916",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:c567f8c2",
-          "items": [
-            {
-              "id": "c567f8c2",
-              "item": {
-                "name": "Charme mineur d’avidité",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 15,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% d’or suppl. sur les monstres"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Picsou",
-              "ownerName": "Picsou",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 7,
-              "y": 3,
-              "contentHash": "a86433ca246e4103",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -7421,27 +7575,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -7451,59 +7605,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -7513,7 +7667,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -7526,6 +7680,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

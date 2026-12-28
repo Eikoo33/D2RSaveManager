@@ -12,11 +12,74 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 221,
-      "entryTotal": 138,
+      "total": 236,
+      "entryTotal": 142,
       "page": 0,
       "size": 20,
       "entries": [
+        {
+          "key": "unique:82",
+          "items": [
+            {
+              "id": "35f5907b",
+              "item": {
+                "name": "Affres de la douleur",
+                "baseName": "Armure en cuir clouté",
+                "code": "stu",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 75,
+                "levelReq": 16,
+                "strengthReq": 27,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 33,
+                "durability": 17,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "25% de chances suppl. de bloquer",
+                  "+25 à la défense",
+                  "+10 à la Force",
+                  "+10 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 82,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Torse",
+              "x": 3,
+              "y": 0,
+              "contentHash": "b53e5c4342ecc37f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "unique:291",
           "items": [
@@ -86,6 +149,134 @@
         {
           "key": "unique:120",
           "items": [
+            {
+              "id": "272c64b5",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "29% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "28% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "a234c43e",
               "item": {
@@ -1365,6 +1556,67 @@
           "key": "unique:369",
           "items": [
             {
+              "id": "9fec3209",
+              "item": {
+                "name": "Chemin des sables",
+                "baseName": "Bottes caparaçonnées",
+                "code": "uvb",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 64,
+                "strengthReq": 91,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 66,
+                "durability": 14,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la Marche/Course",
+                  "Récupération très rapide après un coup : +20%",
+                  "Défense augmentée de +170%",
+                  "+11 à la Force",
+                  "+15 à la Vitalité",
+                  "+97 d’Endurance maximale (Selon niv. du perso.)",
+                  "Drain d’Endurance ralenti de 50%",
+                  "Résistance au Poison : +42%",
+                  "Répare 1 pts de durabilité en 20 s"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 369,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 4,
+              "contentHash": "e3bec7d2e92579be",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "817adb91",
               "item": {
                 "name": "Chemin des sables",
@@ -2195,6 +2447,72 @@
           "key": "unique:275",
           "items": [
             {
+              "id": "deca34c4",
+              "item": {
+                "name": "Corbeau gelé",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+185 au score d’attaque",
+                  "Ajoute 15 à 45 pts de dégâts de Froid",
+                  "+15 à la Dextérité",
+                  "+40 au Mana",
+                  "Absorption du Froid : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "9d9804c57b3de83e",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "3cb77848",
               "item": {
                 "name": "Corbeau gelé",
@@ -2789,142 +3107,23 @@
               "duplicateId": true
             }
           ]
-        },
-        {
-          "key": "unique:84",
-          "items": [
-            {
-              "id": "5a4c98b0",
-              "item": {
-                "name": "Cotte de faucon",
-                "baseName": "Armure en écaille",
-                "code": "scl",
-                "category": "tors",
-                "categoryLabel": "Armures de corps",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 15,
-                "strengthReq": 44,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 61,
-                "durability": 18,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+10% à la Marche/Course",
-                  "Défense augmentée de +83%",
-                  "+15% au max. de résistance au Froid",
-                  "Résistance au Froid : +15%",
-                  "Ne peut pas être gelé"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 84,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 6,
-              "y": 5,
-              "contentHash": "b5b54d992dba64f3",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "dd23ee09",
-              "item": {
-                "name": "Cotte de faucon",
-                "baseName": "Armure en écaille",
-                "code": "scl",
-                "category": "tors",
-                "categoryLabel": "Armures de corps",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 15,
-                "strengthReq": 44,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 61,
-                "durability": 31,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+10% à la Marche/Course",
-                  "Défense augmentée de +99%",
-                  "+15% au max. de résistance au Froid",
-                  "Résistance au Froid : +15%",
-                  "Ne peut pas être gelé"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 84,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 4,
-              "y": 3,
-              "contentHash": "83aef5b48a5e7eb2",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
         {
           "key": "char",
           "label": "Charmes",
-          "count": 21
+          "count": 24
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 28
+          "count": 31
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 13
+          "count": 14
         },
         {
           "key": "helm",
@@ -2934,7 +3133,7 @@
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 12
+          "count": 13
         },
         {
           "key": "shld",
@@ -2944,54 +3143,54 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 13
+          "count": 14
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 12
+          "count": 14
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 11
+          "count": 13
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 85
+          "count": 87
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -3001,7 +3200,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -3034,6 +3233,11 @@
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 16
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 15
         },
         {
           "key": "/TotoI",

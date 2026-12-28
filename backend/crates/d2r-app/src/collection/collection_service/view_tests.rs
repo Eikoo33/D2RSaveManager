@@ -1030,7 +1030,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
     };
     service.record_scan(&reference);
     let shown = service.view(&reference);
-    assert_eq!((shown.found, shown.total, shown.novelties), (559, 676, 0));
+    assert_eq!((shown.found, shown.total, shown.novelties), (560, 676, 0));
     let found: Vec<(&str, usize, usize)> = shown
         .categories
         .iter()
@@ -1042,7 +1042,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
             ("uniques", 371, 409),
             ("setItems", 128, 135),
             ("runes", 33, 33),
-            ("runewords", 27, 99),
+            ("runewords", 28, 99),
         ]
     );
     let mut states: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -1067,9 +1067,9 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
         BTreeMap::from(
             [
                 ("runes", (33, 0)),
-                ("runewords", (17, 10)),
+                ("runewords", (18, 10)),
                 ("setItems", (51, 77)),
-                ("uniques", (136, 235)),
+                ("uniques", (139, 232)),
             ]
             .map(|(key, tally)| (key.to_owned(), tally))
         )
