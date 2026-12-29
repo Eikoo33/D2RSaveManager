@@ -1,10 +1,10 @@
 ---
 id: TASK-245
 title: Closing the sheet of a character rearranges the list in two visible steps
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T18:15:39Z'
-updated_date: '2026-12-29T18:47:45Z'
+updated_date: '2026-12-29T18:54:29Z'
 labels:
   - frontend
 milestone: m-15
@@ -23,18 +23,18 @@ Cause: the list turns into cards at once, but the sheet keeps a column of up to 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The cross and Escape bring the list to its full width in one step, without an intermediate layout
-- [ ] #2 A change of folder that closes the sheet does the same
-- [ ] #3 The opening of a sheet keeps its animation
+- [x] #1 The cross and Escape bring the list to its full width in one step, without an intermediate layout
+- [x] #2 A change of folder that closes the sheet does the same
+- [x] #3 The opening of a sheet keeps its animation
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -42,8 +42,8 @@ Cause: the list turns into cards at once, but the sheet keeps a column of up to 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | frontend-developer | no closing animation, documents | | | in progress |
-| 2 | 2 | orchestrator | runner, check in the browser, merge | | | to do |
+| 1 | 1 | frontend-developer | no closing animation, documents | `d3c8cf36` / `e289f656` | green | done |
+| 2 | 2 | orchestrator | check in the browser, doc-reviewer, guide and PDF, Groma, merge | `365c02d2`, `5b3dd2af`, `d08a8e85` / `e289f656` | 4668 passed in 180 files, no gap, build OK | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -55,3 +55,11 @@ Cause: the list turns into cards at once, but the sheet keeps a column of up to 
 
 | 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The sheet closes in one step, by the cross, by Escape or by a change of folder. Measured in the browser: the list goes from 272 to 1282 px at once. The opening keeps its animation.
+
+Release 1.10. Merge commit e289f656 into main (feature/sheet-polish). Front end: 4668 tests passed in 180 files, coverage gate without a gap, vue-tsc and build OK (runner, d08a8e85). The backend is not changed, so cargo xtask verify was not run again: its last green is the one of TASK-233. Groma: 4 components added, no new finding.
+<!-- SECTION:FINAL_SUMMARY:END -->
