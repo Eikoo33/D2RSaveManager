@@ -4,7 +4,7 @@ title: 'Character tab: a button that simulates the exchange of the two weapons i
 status: To Do
 assignee: []
 created_date: '2026-12-29T20:29:11Z'
-updated_date: '2026-12-29T20:31:58Z'
+updated_date: '2026-12-29T20:34:53Z'
 labels:
   - backend
   - frontend
@@ -33,6 +33,7 @@ Open point: the design of the button and of its notice. Several mockups are show
 - [ ] #5 The simulation lasts as long as the sheet is open: opened again, the sheet shows the real equipment
 - [ ] #6 No file of the saves is written: checked by a test
 - [ ] #7 The design is the one chosen by the user among the mockups
+- [ ] #8 The button has a tooltip that explains what a click does, before and during the simulation, in the language of the interface, and says that the saves are not modified
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,4 +61,11 @@ Design chosen (mockup B):
 - a framed button with the sign ⇄ only, between the left-hand cell of the equipment (right hand) and the armour, with a tooltip;
 - while the simulation is on: the sign is gold, the two weapons have a dashed gold outline, and a notice under the equipment says "Simulation. The two weapons are exchanged. Your saves are not modified.";
 - the weapon of the right hand comes first in the Statistics and Skills blocks, as in the game.
+
+Tooltip of the button (user request, 2026-12-29):
+
+| State | English | French |
+|---|---|---|
+| before the click | Simulate the exchange of the two weapons: the values of this tab are computed again. Your saves are not modified. | Simuler l’échange des deux armes : les valeurs de cet onglet sont recalculées. Vos sauvegardes ne sont pas modifiées. |
+| during the simulation (proposed by the orchestrator) | Stop the simulation: put the two weapons back in place. | Arrêter la simulation : remettre les deux armes à leur place. |
 <!-- SECTION:NOTES:END -->
