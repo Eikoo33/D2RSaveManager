@@ -310,6 +310,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 *The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The last two skills, Blaze and Venom, come from items. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
+![The exchange of the two weapons](images/user-guide/weapon-exchange.png)
+
+*The simulation of the exchange. The sign of the button **⇄** is yellow, and the two weapons have a dashed outline. The message under the equipment says that the saves are not modified. Phase Blade is now in the right hand, so its values come first.*
+
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
 *In the **Character** tab, a click on an underlined value shows where it comes from, and keeps the detail open. Here, the stamina with the skills: the base, each item, then the passive skill Increased Stamina with its level.*
