@@ -1481,7 +1481,7 @@ From top to bottom:
    - the `BackButton` "Show every list" (`favourites.itemFilterClear`);
    - the box `.asked-item`, which holds two elements:
      - the picture of the item, an `ItemTypeIcon` with the class `picture`. It is `aria-hidden`: the name is beside it. It comes from the request and not from the lists. So it stays when the item leaves its last list;
-     - `.asked-text`, two lines. The first one is `favourites.itemFilter`, a `SlottedText` whose name of item is in a `<b>`. The second one, `.holding`, tells how many lists hold the item (`favourites.holding`), or `favourites.itemInNoList`;
+     - `.asked-text`, two lines. The first one is `favourites.itemFilter`, written by a `SlottedText`. The name of the item is in a `<b>`. The second one, `.holding`, tells how many lists hold the item (`favourites.holding`). When no list holds it, this line is `favourites.itemInNoList`;
 3. `ul.lists`, one `li` per list. The open one has the class `on`, which gives it the gold bar (`--selection-bar`). Each `li` holds:
    - its name;
    - its number of items (`itemCount`), then `favourites.notFoundCount` when an item is not found;
@@ -1493,7 +1493,7 @@ From top to bottom:
    - the field `favourites.newList`;
    - the button `favourites.create`, disabled while the field is blank.
 
-"Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first list. The keyboard sees a gold outline inside this part.
+"Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first button of the first list. With the keyboard, this part then has a gold outline on its inside.
 
 `ListRename` has the prop `name`. It holds, in order:
 

@@ -1138,7 +1138,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
-- **Back button.** A small text button that goes back to what was shown before starts with an arrow with two right angles: SVG of 15 px, 7 px before the text (`BackButton`). These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
+- **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
   - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
@@ -2708,7 +2708,10 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 1. when the filter of an item is on, two elements that do not scroll:
    - the back button "Show every list", at its own width, on the left;
-   - 8 px under it, a box in a `--gold-dim` line, padding 7 × 10. On its left, the picture of the item (`ItemTypeIcon`), without a frame nor a background. The picture is whole in an area of 40 × 52 px. The two lines are 10 px on its right, centred on it. "Lists of {item}" is `--gold-pale`, the name in semi-bold. Under it, "2 of 5 lists hold this item." (muted, 12.5 px). A long name wraps inside the box;
+   - 8 px under it, a box in a `--gold-dim` line, padding 7 × 10:
+     - on the left, the picture of the item (`ItemTypeIcon`), without a frame nor a background. The picture is whole in an area of 40 × 52 px;
+     - 10 px on its right, two lines, centred on the picture. The first one is "Lists of {item}", in `--gold-pale`, the name in semi-bold. The second one is "2 of 5 lists hold this item." (muted, 12.5 px);
+     - a long name wraps inside the box;
 2. one line per list (below);
 3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
 

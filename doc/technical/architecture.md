@@ -2541,7 +2541,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
 | Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
-| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
+| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete. Filtered on an item, it names this item and offers to show every list |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
 | Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
 | Favourite lists | `FavouriteAddItems` | `transfer/favourites/` | window "Add items". It searches items and adds them to the open list |

@@ -1279,7 +1279,7 @@ Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest
 
 **Detail** (a skill chosen). One block, built like the detail of a quest:
 
-1. The back button "Summary" / « Résumé », as for a quest. For an aura of the mercenary, a plain small button "Close" / « Fermer ».
+1. The back button "Summary" / « Résumé », as for a quest. For an aura of the mercenary, it is a plain small button "Close" / « Fermer ».
 2. The skill icon at 64 px, in a square 1 px `--border` frame. Without an image, its name is written in the frame. Next to it, its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its origin (muted):
    - the tree name;
    - or "Given by items" / « Donnée par les objets »;
