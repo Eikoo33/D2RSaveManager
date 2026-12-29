@@ -1595,7 +1595,7 @@ The rows of the values follow. Each value is a [`SourcedValue`](#sourcedvalue), 
 |---|---|
 | `hits` | the attack rating and the damage of each hit. A row without a value is left out. With two hits, the name of the weapon stands above its rows, as a link |
 | `converted` | "Physical damage → Magic damage" and the percent, without a detail |
-| `ownDamage` | "Damage of the skill itself" (`stats.damage.own`) |
+| `ownDamage` | "Damage of the skill itself" (`stats.damage.own`), in the colour of its type. Examples: the lightning of Charged Strike, the poison of Plague Javelin. The detail of a poison gives its duration, as for a weapon |
 | `perSecond` | "Fire damage per second" (`stats.damage.perSecond`) |
 | `damage` | one row per type, named by the type. With `perSecond`, the name says "at once" (`stats.damage.atOnce`) |
 
