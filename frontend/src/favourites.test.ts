@@ -20,6 +20,7 @@ import {
   favourites,
   favouritesToBuffer,
   followFavourites,
+  itemCount,
   listNames,
   listsOf,
   outcomeParts,
@@ -119,6 +120,16 @@ describe('reading of the favourites by the views that show them', { tags: ['comp
     expect(toasts()).toEqual([['error', 'Unreadable folder']])
     expect(favourites.lists).toEqual(VIEW.lists)
     view.unmount()
+  })
+})
+
+describe('number of items of a list', { tags: ['unit'] }, () => {
+  it.each([
+    ['en', ['2 items', '1 item', '0 items']],
+    ['fr', ['2 objets', '1 objet', '0 objet']],
+  ])('is written with its word, singular or plural, in %s', (language, texts) => {
+    store.status = { language } as Status
+    expect(VIEW.lists.map(itemCount)).toEqual(texts)
   })
 })
 

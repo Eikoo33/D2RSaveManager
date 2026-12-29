@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import type { FavouriteList } from '../../../api'
+import { itemCount } from '../../../favourites'
 import { trapFocus } from '../../../focusTrap'
-import { t, tCount } from '../../../i18n'
+import { t } from '../../../i18n'
 
 /**
  * Menu of the favourite lists, opened under a button (star of an item row, "Add to a list…" of the selection bar); the
@@ -37,8 +38,6 @@ onMounted(() => {
   box.scrollIntoView({ block: 'nearest' })
 })
 onUnmounted(() => release())
-
-const size = ({ entries }: FavouriteList) => tCount('count.items', entries.length, { n: entries.length })
 
 /** Tab goes on to the page, where trapFocus listens to it. An arrow would scroll the list behind */
 function onKey(e: KeyboardEvent) {
@@ -82,7 +81,7 @@ function create() {
             @change="emit('toggle', list.name, ($event.target as HTMLInputElement).checked)"
           />
           <span class="name">{{ list.name }}</span>
-          <span class="size">{{ size(list) }}</span>
+          <span class="size">{{ itemCount(list) }}</span>
         </label>
       </template>
       <template v-else>
@@ -95,7 +94,7 @@ function create() {
           @click="emit('add', list.name)"
         >
           <span class="name">{{ list.name }}</span>
-          <span class="size">{{ size(list) }}</span>
+          <span class="size">{{ itemCount(list) }}</span>
         </button>
       </template>
     </div>

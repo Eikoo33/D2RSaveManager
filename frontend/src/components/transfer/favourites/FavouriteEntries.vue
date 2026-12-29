@@ -5,6 +5,7 @@ import { confirmDialog } from '../../../dialogs'
 import {
   type BufferOutcome,
   favouritesToBuffer,
+  itemCount,
   outcomeParts,
   putBackInList,
   removeFromList,
@@ -120,7 +121,7 @@ watch(
       <p v-else-if="list.entries.length === 0" class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       <template v-else>
         <p class="summary">
-          <strong>{{ tCount('count.items', list.entries.length, { n: list.entries.length }) }}</strong> ·
+          <strong>{{ itemCount(list) }}</strong> ·
           {{ tCount('favourites.foundCount', found, { n: found }) }} ·
           <template v-if="missing > 0">
             <span class="not-found">{{ tCount('favourites.notFoundCount', missing, { n: missing }) }}</span> ·

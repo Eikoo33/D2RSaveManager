@@ -4766,8 +4766,9 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 | `StashStacks.vue` | the total of its stacks | `stash.stackSummary` |
 | `CharacterCard.vue` | the number of items of a character card | `count.items` |
 | `BackupRestore.vue` | the row of a dated backup | `count.characters` |
-| `FavouriteLists.vue` | the row of a favourite list | `count.items`, `favourites.notFoundCount` |
-| `FavouriteEntries.vue` | the summary of the open list | `count.items`, `favourites.foundCount`, `favourites.notFoundCount` |
+| `FavouriteLists.vue` | the row of a favourite list | `count.items` (`itemCount` of `favourites.ts`), `favourites.notFoundCount` |
+| `ItemFavouriteLists.vue`, `FavouriteListMenu.vue` | the line of a favourite list, in the card of an item and in the menu of the star | `count.items` (`itemCount`) |
+| `FavouriteEntries.vue` | the summary of the open list | `count.items` (`itemCount`), `favourites.foundCount`, `favourites.notFoundCount` |
 
 ### Character status badges
 

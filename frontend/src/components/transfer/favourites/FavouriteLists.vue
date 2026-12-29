@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import type { FavouriteList } from '../../../api'
 import { confirmDialog } from '../../../dialogs'
-import { createList, deleteList, renameList } from '../../../favourites'
+import { createList, deleteList, itemCount, renameList } from '../../../favourites'
 import { t, tCount } from '../../../i18n'
 import { keepRefusal } from '../../../refusal'
 import BinIcon from '../../common/BinIcon.vue'
@@ -92,7 +92,7 @@ async function remove(l: FavouriteList) {
             <span class="list-text">
               <span class="list-name">{{ l.name }}</span>
               <span class="count">
-                {{ tCount('count.items', l.entries.length, { n: l.entries.length }) }}
+                {{ itemCount(l) }}
                 <span v-if="missing(l) > 0" class="not-found"
                   >· {{ tCount('favourites.notFoundCount', missing(l), { n: missing(l) }) }}</span
                 >
