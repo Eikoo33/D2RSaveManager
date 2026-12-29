@@ -831,6 +831,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes(kind, character, WeaponSet)`, `mercenary_attributes` | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `character_sheet_totals(kind, character, WeaponSet, left)`, `mercenary_sheet_totals(kind, character, mercenary, left)` | crate-internal | the statistics of the items for the values that the sheet gives once with two weapons. `left` is the index of the weapon of the left hand. Its statistics that act on the hits are left out, but its chances to cast and its reanimations (`StatDef::acts_by_itself`). Read by `statistics::damage` |
 | `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. `weapons` gives the weapons in hand. The function leaves out their statistics that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
@@ -967,8 +968,8 @@ Values of a wearer:
 
 | Function or type | What it gives |
 |---|---|
-| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
-| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears). None without a mercenary of known type and experience |
+| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `damage::sheet_totals`) |
+| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears, from `damage::sheet_totals_of_the_mercenary`). None without a mercenary of known type and experience |
 | `StatValues` | the values (below) |
 | `character_breakdown(kind, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
 | `mercenary_breakdown` | `Option<Breakdown>`, the same for the mercenary |

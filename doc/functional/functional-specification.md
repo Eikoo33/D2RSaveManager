@@ -858,6 +858,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
+  - **Two weapons in hand**: some statistics of a weapon act on its hits only, such as the attack speed and the life stolen. They count for the weapon of the right hand only, as in the game. The other statistics of the two weapons add up. The chances to cast a spell and the reanimations of both weapons stay too. The two swords of a mercenary follow the same rule. This is deduced from the character ([details](business-rules.md#what-the-sheet-gives-once)).
   - **With the skills**: a passive skill, an aura or an active skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
@@ -869,8 +870,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
-    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
-    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is to check in the game.
+    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. The game shows no total with the skills, so this rule cannot be read there.
+    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is deduced: the game shows no total with the skills.
     - The chances to pierce add up, at most 100 %.
     - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
@@ -961,7 +962,7 @@ The interface is a web application, served on the user's machine by the backend,
     | poison damage | an item with several poisons, worn with another poison |
     | damage and attack rating with two weapons | the other bonuses of a weapon, such as the strength. They count for both weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
-    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
+    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the enhanced damage, the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 

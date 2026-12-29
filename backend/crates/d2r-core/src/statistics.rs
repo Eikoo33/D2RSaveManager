@@ -13,11 +13,11 @@ use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, EIGHTHS, ItemSource, StatTotals, WeaponSet, character_detailed_totals,
-    character_totals, mercenary_items_detailed_totals, mercenary_items_totals, mercenary_level,
+    DetailedTotals, EIGHTHS, ItemSource, StatTotals, WeaponSet, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
+use damage::{sheet_totals, sheet_totals_of_the_mercenary};
 use shares::{Steps, shared, shared_lines};
 
 pub mod advanced;
@@ -367,19 +367,15 @@ impl Bonuses {
 pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown; 2] {
     let tables = CodecTables::game(kind);
     let base = character_base(kind, character);
-    [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        base.breakdown(
-            tables,
-            &character_detailed_totals(kind, character, weapon_set).into(),
-        )
-    })
+    [WeaponSet::First, WeaponSet::Second]
+        .map(|weapon_set| base.breakdown(tables, &sheet_totals(kind, character, weapon_set).into()))
 }
 
 /// The parts of the statistics of the mercenary of `character` with the items it wears;
 /// `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_breakdown(kind: GameKind, character: &Character) -> Option<Breakdown> {
     let (mercenary, base) = mercenary_base(kind, character)?;
-    let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
+    let detailed = sheet_totals_of_the_mercenary(kind, character, mercenary);
     Some(base.breakdown(CodecTables::game(kind), &detailed.into()))
 }
 
@@ -397,7 +393,7 @@ impl From<ItemSource> for Source {
 pub fn character_statistics(kind: GameKind, character: &Character) -> CharacterStatistics {
     let tables = CodecTables::game(kind);
     let base = character_base(kind, character);
-    let equipped = |weapon_set| base.with(tables, &character_totals(kind, character, weapon_set));
+    let equipped = |weapon_set| base.with(tables, &sheet_totals(kind, character, weapon_set).total);
     CharacterStatistics {
         unused_stat_points: character.unused_stat_points,
         unused_skill_points: character.unused_skill_points,
@@ -436,7 +432,10 @@ pub fn mercenary_statistics(kind: GameKind, character: &Character) -> Option<Mer
     Some(MercenaryStatistics {
         level: mercenary.1,
         base: base.with(tables, &StatTotals::default()),
-        equipped: base.with(tables, &mercenary_items_totals(kind, character, mercenary)),
+        equipped: base.with(
+            tables,
+            &sheet_totals_of_the_mercenary(kind, character, mercenary).total,
+        ),
     })
 }
 
@@ -2161,6 +2160,45 @@ mod tests {
             second.attack_speed,
             detail(&[(Source::Item { index: 1 }, 30)])
         );
+    }
+
+    /// The attack speed of a weapon only acts on its hits (`damagerelated`), the cast rate does not.
+    #[tag(unit)]
+    #[test]
+    fn with_two_weapons_the_attack_speed_counts_that_of_the_right_hand() {
+        let items = vec![
+            worn("hax", 5, &[(ATTACK_SPEED, 30), (CAST_RATE, 5)]),
+            worn("hax", 4, &[(ATTACK_SPEED, 20), (CAST_RATE, 10)]),
+            worn("lgl", 10, &[(ATTACK_SPEED, 7)]),
+        ];
+        let character = amazon(items);
+        let [first, _] = of(&character).equipped;
+        assert_eq!((first.attack_speed, first.cast_rate), (27, 15));
+        let [first, _] = character_breakdown(GameKind::Warlock, &character);
+        let part = |index, value| (Source::Item { index }, value);
+        assert_eq!(first.attack_speed, detail(&[part(1, 20), part(2, 7)]));
+        assert_eq!(first.cast_rate, detail(&[part(1, 10), part(0, 5)]));
+    }
+
+    /// The same for the two swords of a barbarian mercenary (type 38).
+    #[tag(unit)]
+    #[test]
+    fn with_two_swords_the_attack_speed_of_a_mercenary_counts_that_of_the_right_hand() {
+        let items = vec![
+            worn("flc", 5, &[(ATTACK_SPEED, 30), (CAST_RATE, 5)]),
+            worn("flc", 4, &[(ATTACK_SPEED, 20), (CAST_RATE, 10)]),
+        ];
+        let character = Character {
+            mercenary_type: Some(38),
+            ..hiring(items, vec![])
+        };
+        let statistics = mercenary_statistics(GameKind::Warlock, &character);
+        let equipped = statistics.expect("a known mercenary").equipped;
+        assert_eq!((equipped.attack_speed, equipped.cast_rate), (20, 15));
+        let parts = mercenary_breakdown(GameKind::Warlock, &character).expect("a known mercenary");
+        let part = |index, value| (Source::Item { index }, value);
+        assert_eq!(parts.attack_speed, detail(&[part(1, 20)]));
+        assert_eq!(parts.cast_rate, detail(&[part(1, 10), part(0, 5)]));
     }
 
     /// The sum of the parts `detail`, after checking that none is 0.

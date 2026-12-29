@@ -2646,6 +2646,8 @@ The other statistics of the table are to check.
 
 **Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too. The game confirms it on Ilda, with the whole set of Tal Rasha. An item whose requirements are not met gives nothing.
 
+<a id="advanced-statistics-with-two-weapons"></a>**Two weapons in hand.** The statistics of a weapon that act on the hits count for the right hand only. The other statistics of the two weapons add up. The rule, its captures and its exceptions are in [What the sheet gives once](#what-the-sheet-gives-once).
+
 **Kinds of statistic.**
 
 | Kind | Statistics | Lines | Source of the rule |
@@ -3241,9 +3243,42 @@ Only the colour changes. The value of Vengeance and its detail keep all its dama
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
+A character holds two weapons when it can use the weapon of each hand. This section gathers what is known about two weapons. Each table gives the source of a fact. A report of a player is not a proof: the table then says "reported".
 
-The rules come from two captures of the Character screen. Both show Picsou with the plain Attack:
+**Who can hold two weapons.**
+
+| Wearer | Weapons | Source |
+|---|---|---|
+| Barbarian | two weapons that he can hold in one hand | behaviour of the game ([Hands](#hands)) |
+| Assassin | two claws | behaviour of the game ([Hands](#hands)) |
+| mercenary of act 5, a Barbarian | two swords | [What each kind wears](#what-each-kind-wears) |
+
+**The hands on the screen.** The character faces the player. So its right hand is on the left of the screen.
+
+| Hand | Cell of the equipment | Slot, weapon set I | Slot, weapon set II | Source |
+|---|---|---|---|---|
+| right | the left one | 4 | 11 | captures of Picsou, whose two weapons were exchanged. The [captures of a mercenary](#what-the-game-confirms-for-the-two-swords) agree |
+| left | the right one | 5 | 12 | the same captures |
+
+**What the Character screen of the game shows.**
+
+| Skill | Attack rating | Damage | Source |
+|---|---|---|---|
+| Attack | one per weapon, the right hand first | one per weapon, the right hand first | captures of Picsou, below. The order is also checked [for a mercenary](#what-the-game-confirms-for-the-two-swords) |
+| Berserk | one per weapon, the right hand first | the right hand only | captures of Picsou, below |
+| Tiger Strike, Royal Strike | one value | the right hand only | captures of [Anjali](#charges-of-the-assassin) |
+| Fists of Fire, Claws of Thunder, Blades of Ice, Dragon Claw | one per weapon | one per weapon | captures of [Anjali](#charges-of-the-assassin) |
+
+The application shows the damage of each weapon that the skill can use. This is a choice of the application.
+
+Two captures of Picsou show Berserk 26, with Shadowfang and Suicide Branch. The weapons are exchanged between them:
+
+| Right hand | Left hand | Damage shown | Attack ratings shown |
+|---|---|---|---|
+| Shadowfang | Suicide Branch | 127–356 | 6417, then 5566 |
+| Suicide Branch | Shadowfang | 155–316 | 5566, then 6417 |
+
+The rules of the plain Attack come from two other captures of the Character screen. Both show Picsou:
 
 - **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. In this section, "the capture" is this one.
 - **Weapon set II.** He holds two wands Suicide Branch. The game shows 85–158 and an attack rating of 968, twice.
@@ -3252,12 +3287,26 @@ The rules come from two captures of the Character screen. Both show Picsou with 
 
 | Bonus | Counts for | Source |
 |---|---|---|
-| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating. The others are to check |
+| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating and for the enhanced damage. The others are to check |
 | the percents of a weapon for the damage of an element, such as "+x% to Cold Skill Damage" | both weapons | `damagerelated` is empty for them. [Confirmed by a capture of Anjali](#percent-of-an-element) for the cold and the lightning |
 | the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
 | the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
 
 The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
+
+The enhanced damage is checked on the two Mosaic of Anjali. Both are Scissors Quhab, so they have the same base damage. Their enhanced damages are 223 % and 230 %. The game shows two damages, 198–454 and 201–463.
+
+The table applies to these statistics of the hits:
+
+| Statistic of a weapon | Counts for | Source |
+|---|---|---|
+| damage and attack rating | the hits of this weapon | the table above |
+| life and mana stolen, Open Wounds, slow | the hits of this weapon | deduced from the column `damagerelated`. The application shows no value per weapon for them |
+| Deadly Strike, pierce | the hits of this weapon | the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. Not checked in the game |
+| chances to cast a spell when the wearer attacks, kills or strikes | the hits of this weapon: each weapon casts its own | reported by players, not proven: [first discussion](https://us.forums.blizzard.com/en/d2r/t/how-does-dual-wielding-work-in-d2r/66063), [second discussion](https://diablo2.io/forums/chance-to-cast-stacking-t1208085.html) |
+| reanimations | each weapon its own | no source. Choice of the application |
+
+**Skills that strike several times.** A [report of a player](https://us.forums.blizzard.com/en/d2r/t/dual-wielded-sequence-skills-only-use-primary-hands-chance-to-hit/137434) describes a bug. With a skill that strikes in sequence, both weapons would use the chance to hit of the right hand. This is not checked. The application does not apply it: each weapon keeps its own attack rating.
 
 The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
 
@@ -3274,6 +3323,13 @@ The value with the items alone leaves the mastery out. The value with the skills
 | Picsou, weapon set II | right hand: Suicide Branch | 968 | none | 85–158 | none | yes |
 | | left hand: Suicide Branch | 968 | none | 85–158 | none | yes |
 
+A third capture of the plain Attack shows two different weapons with weapon set I. Picsou has one more level of mastery than in the reference save:
+
+| Weapon | Attack rating | Damage |
+|---|---|---|
+| right hand: Shadowfang | 1819 | 92–199 |
+| left hand: Suicide Branch | 968 | 85–158 |
+
 The damages with the skills of weapon set I:
 
 | Kind | Grief | Phase Blade |
@@ -3287,6 +3343,30 @@ The damages with the skills of weapon set I:
 
 Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has no level in it. So no skill changes the values of weapon set II.
 
+###### What the sheet gives once
+
+The advanced statistics and the attack speed have one value for the two weapons. The statistics of a weapon that act on the hits (`damagerelated` = 1) then count for the right hand only. Examples: the attack speed, the life and the mana stolen, the crushing blow, the open wounds, the Deadly Strike and the pierce. The other statistics of the two weapons add up.
+
+Captures of the Advanced Stats screen:
+
+| Character | Right hand | Left hand | Shown by the game |
+|---|---|---|---|
+| Anjali, weapon set II | Mosaic: 20 % of attack speed, 7 % of life stolen, 50 % for the charges | Mosaic: the same | attack speed 60 %, of which 40 from two other items. Life stolen 7 %. Charges 100 % |
+| Picsou, weapon set I | Shadowfang: 9 % of life and of mana stolen | Suicide Branch: cast rate 50 % | life and mana stolen 9 %, cast rate 50 %, light radius +12 |
+| Picsou, weapon set I | Suicide Branch | Shadowfang | no life nor mana stolen, cast rate 50 %, light radius +12 |
+
+| Rule | Source |
+|---|---|
+| the life and the mana stolen are those of the right hand | the captures above |
+| the attack speed is that of the right hand | the capture of Anjali. [Players](https://diablo2.io/forums/question-about-attack-speed-with-frenzy-t662818.html) say it too |
+| the attack speed of the statistics and its detail follow the same rule | it is the same statistic |
+| the other statistics with `damagerelated` at 1 follow the same rule | deduced from the column |
+| the chances to cast and the reanimations of both weapons stay, although their `damagerelated` is 1 | choice of the application. Each weapon casts its own, and the game shows none of these lines |
+| a weapon alone gives all its statistics, in either hand, with or without a shield | deduced: no other weapon hits |
+| a mercenary with two swords follows the same rules | deduced from the character. No capture and no source |
+
+The [chances of critical strike and of pierce](#two-weapons-and-critical-strike) of the skills have their own rules.
+
 ###### Two weapons of a mercenary
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
@@ -3294,6 +3374,7 @@ The Barbarian is the only mercenary that can hold two swords ([What each kind we
 These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The normal damage of a sword is to check in the game. The game does not show the [attack rating of a mercenary](#attack-rating-of-the-mercenary). So the attack rating of each sword cannot be checked in the game.
 
 - The table "What counts for each weapon" applies to each sword, except the row of the percents of an element. These percents [do not count for a mercenary](#elements-of-a-mercenary).
+- The advanced statistics and the attack speed follow the [rule of the right hand](#what-the-sheet-gives-once).
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
 - The normal damage of a sword counts for this sword alone. It is added after the percents.
 - The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.
@@ -4877,12 +4958,12 @@ The items can add two different damages:
 | flat damage (`mindamage`, `maxdamage`, and the maximum damage per level) | "+10 to Maximum Damage" | before the percents, which raise it |
 | normal damage (`item_normaldamage`) | "+400 Damage" of Grief | after the percents, which [do not raise it](#computation) |
 
-1. Take the damage of the weapon with the flat damage of the items. Some skills, such as Multiple Shot, keep [a part of it](#part-of-the-damage-of-the-weapon).
+1. Take the damage of the weapon with the flat damage of the items.
 2. Add the flat damage of the skill. Only Bash has one.
 3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
 4. Apply the sum of the percents once. Drop the remainder.
 5. Add the normal damage of the items.
-6. Add the elemental damages of the items and of the auras. The skill does not change them.
+6. Add the elemental damages of the items and of the auras. The skill does not change them. Some skills, such as Multiple Shot, then keep [a part of the whole](#part-of-the-damage-of-the-weapon).
 7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 24. For the calculations 17, 22 and 26, it is a second value.
 
 - **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
@@ -5015,7 +5096,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 - Captures confirm the bare hands for Attack (`weap`) and for Berserk (`mele`). Picsou without his wands has 75–134 for Attack and 84–152 for Berserk. The other skills that ask for `mele` follow Berserk. This is deduced.
 - The game shows no value for Charged Strike when the character cannot use her javelin. It shows no value for Poison Dagger without a dagger. The other skills that ask for `spea` follow Charged Strike. This is deduced.
 - The types of the table do not bind a mercenary. It uses Jab with any weapon and with bare hands. This is a choice of the application.
-- **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. A capture of Picsou shows it. Shadowfang, in the right hand, has 6417 and 127–356. Suicide Branch, in the left hand, has 5566 and no damage. For Attack, the game shows the two damages.
+- **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. What the game shows, with its captures, is in [Two weapons in hand](#two-weapons-in-hand).
 - Throw looks at the right hand, or at the only weapon. This is to check.
 - Blade Fury accepts every weapon and is ranged. So the application refuses bare hands for it. This is to check.
 - With an empty `itypeb1`, the table names no type for the other hand. The single claw is deduced from it. Dragon Claw fills this column and asks for two claws. This is to check.
@@ -5206,7 +5287,7 @@ Royal Strike is the name in the tables. The game and the application show "Phoen
 | Dragon Claw 15 | 19 | 4596, each claw | 357–790 and 362–806 |
 | Tiger Strike 15 | 5 | 2872 | 198–454 |
 
-With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike. The application also gives the damage of the left hand, 201–463. This is a choice of the application.
+With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike ([Two weapons in hand](#two-weapons-in-hand)). The application also gives the damage of the left hand, 201–463.
 
 #### Part of the physical damage turned into another damage
 
@@ -6131,7 +6212,7 @@ The mana regeneration of Warmth (`manarecoverybonus`) comes from the invested po
 | without an invested point, Warmth gives nothing, even when the items raise its level | deduced. To check |
 | Battle Command does not raise the mana regeneration of Warmth | deduced: it adds levels, not points. To check |
 
-- **Reason.** No column of `skills.txt` tells this difference. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
+- **Reason.** It is not known. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`. The column `InTown` of `skills.txt` is 1 for Warmth. It is 1 for Pierce too, among the passive skills. Nothing shows that this column plays a part.
 - **Detail.** The line of Warmth shows the invested points as its level.
 - **Skills tab.** It shows the full level of Warmth, with the items.
 - **Synergies.** They do not change. The other skills already count the invested points of Warmth.
@@ -6245,7 +6326,9 @@ Examples, with the items of each weapon set:
 
 A passive skill and an item can give the same chance. The application then groups them in one line, for each weapon set of the character. The line also exists when only the skill gives the chance. It replaces the line of the skill. It replaces the line of the items too, with one exception: see **No double** below.
 
-These rules are a choice of the application. No table gives them. **To check in the game**: the successive rolls, the sum of the pierce, and the lines of two weapons.
+These rules are a choice of the application. No table gives them.
+
+**What the game shows.** Its Advanced Stats screen gives the part of the items only. A capture of Valhara shows Deadly Strike 33 % and Piercing Attack 33 %. The screen gives no total with the skills. So the successive rolls and the sum of the pierce cannot be read in the game.
 
 **The lines.** Their order is that of the table. Both kinds of game have the same rules.
 
@@ -6300,7 +6383,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 ###### Two weapons and critical strike
 
-A hit uses one weapon. So the masteries of two weapons never add up. This is to check in the game.
+A hit uses one weapon. So the masteries of two weapons never add up. This is deduced: the game shows no total with the skills.
 
 | Weapons in the hands | Lines of critical strike |
 |---|---|
@@ -6314,7 +6397,7 @@ The throws have a single line because Throwing Mastery is a single skill.
 
 A mastery that the character does not have counts as no mastery.
 
-Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items.
+Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items. With two weapons, this Deadly Strike leaves out that of the left hand, as in the [advanced statistics](#advanced-statistics-with-two-weapons).
 
 Example: a Barbarian holds a sword in the right hand and an axe in the left hand. His items give 20 % of Deadly Strike.
 
@@ -6323,7 +6406,7 @@ Example: a Barbarian holds a sword in the right hand and an axe in the left hand
 | sword | Blade Mastery 6: 19 % | 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 | 35 % |
 | axe | Axe Mastery 12: 25 % | 25 %, then 20 % of the 75 % left: 40. The parts are 25 and 15 | 40 % |
 
-**To check.** The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. The column `damagerelated` of `itemstatcost.txt` marks both statistics. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
+**To check.** The Deadly Strike and the pierce of the items come from the advanced statistics. The column `damagerelated` of `itemstatcost.txt` marks both statistics. So those of the weapon of the left hand do not count. The line of the left hand may need its own Deadly Strike in place of that of the right hand. Example: the sword Grief gives 20 % to Picsou in his right hand. In his left hand, it gives nothing. His critical strike is then 19 % in place of 35 %.
 
 #### What the passive skills do not change
 

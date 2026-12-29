@@ -1285,6 +1285,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Weapon.alone` | whether the other hand holds nothing. An item that does not count still fills this hand |
 | `held_weapons` | the usable weapon of each hand of the character |
 | `character_weapons` | the weapons of `held_weapons` when there are two |
+| `sheet_totals` | the bonuses of the items for the values that the sheet gives once. With two weapons, it calls `character_sheet_totals`. Otherwise it calls `character_detailed_totals` ([Two weapons in hand](#two-weapons-in-hand)) |
+| `sheet_totals_of_the_mercenary` | the same for the mercenary, with `mercenary_sheet_totals` and `mercenary_items_detailed_totals` |
 | `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
 | `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
@@ -1442,6 +1444,9 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
 | `damage::character_weapons` | the usable weapon of each hand of the character |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
+| `damage::sheet_totals`, `damage::sheet_totals_of_the_mercenary` | the statistics of the items for [what the sheet gives once](../functional/business-rules.md#what-the-sheet-gives-once): the advanced statistics and the attack speed |
+| `placement::attributes::character_sheet_totals`, `mercenary_sheet_totals` | the statistics of the items without those of the left weapon that act on the hits. The left weapon keeps those that `StatDef::acts_by_itself` finds |
+| `StatDef::acts_by_itself` of `codec_tables` | whether a statistic is a chance to cast (`descfunc` 15) or a reanimation (`descfunc` 23). The column `descfunc` of `itemstatcost.txt` chooses the form of the text |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
 | `damage::weapon_damage` | the damages of a weapon: without the skills, then with them |
@@ -1449,9 +1454,12 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
 - `character_hit_totals` keeps the percents of an element of the other weapon. Their `damagerelated` is empty.
+- `totals_without` of `placement::attributes` does the work of the two rules, that of the hits and that of the sheet. Its last argument tells which statistics leave.
+- `character_with_skills` and `mercenary_with_skills` keep the statistics of both weapons for their single attack rating.
 - `held_weapon` keeps the damages with the skills only when they differ from the damages without them.
 - With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
+- `both_weapons_give_their_chances_to_cast_and_their_reanimations` of `advanced.rs` checks the exception, for a character and for a mercenary.
 
 ### Two weapons of a mercenary
 
@@ -1477,6 +1485,7 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 - The test `an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary` of `character_scan.rs` checks this difference.
 - With two swords, `damage::mercenary_damage` returns `None`.
 - With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
+- Three tests check the rule of the right hand: `the_right_sword_of_a_mercenary_alone_gives_what_acts_on_the_hits`, `with_two_swords_the_attack_speed_of_a_mercenary_counts_that_of_the_right_hand` and `a_skill_of_a_mercenary_adds_to_what_its_right_sword_gives_to_the_hits`.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
 ### Defense of the character
@@ -1534,12 +1543,14 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `shares::shared_lines`, `statistics::detail` | the first shares the points of the sum between the parts ([Whole points of the parts](#whole-points-of-the-parts)). The second leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
-- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
+- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. For a character, `damage::sheet_totals` gives these totals. `character_statistics`, `character_breakdown` and `character_with_skills` read it too, so the attack speed is the same everywhere.
+- For a mercenary, `damage::sheet_totals_of_the_mercenary` gives them. `mercenary_statistics`, `mercenary_breakdown` and `mercenary_with_skills` read it too. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
 - `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
 - `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
   - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
   - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- The tests `the_right_claw_alone_gives_what_acts_on_the_hits_of_the_reference_assassin` and `a_weapon_gives_what_acts_on_the_hits_in_the_right_hand_only` check the captures of Anjali and of Picsou. `a_weapon_alone_gives_what_acts_on_the_hits_in_either_hand` checks a single weapon.
 - The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers the advanced statistics whose text shows a number, both kinds of game and both languages.
 
 ### Resistances

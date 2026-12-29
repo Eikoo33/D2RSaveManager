@@ -90,6 +90,25 @@ fn the_mastery_of_a_barbarian_counts_with_his_swords_alone() {
     assert!(shown("Picsou.d2s", WeaponSet::Second).is_empty());
 }
 
+/// The Deadly Strike of Grief comes from the advanced statistics, which count the right hand only.
+/// To check in the game.
+#[tag(integration)]
+#[test]
+fn the_deadly_strike_of_the_sword_of_the_left_hand_does_not_count() {
+    let mut picsou = character(&saves().join("Picsou.d2s"));
+    for item in &mut picsou.items {
+        item.body_location = match item.body_location {
+            4 => 5,
+            5 => 4,
+            other => other,
+        };
+    }
+    let (chances, advanced) = chances(&picsou, WeaponSet::First);
+    let values: Vec<i64> = chances.iter().map(|chance| chance.value).collect();
+    assert_eq!(values, [19]);
+    assert!(!advanced.contains(&"item_deadlystrike"));
+}
+
 #[tag(integration)]
 #[test]
 fn the_mastery_of_an_assassin_counts_with_her_claws_alone() {
