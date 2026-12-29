@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T23:25:12Z'
-updated_date: '2026-12-29T23:28:19Z'
+updated_date: '2026-12-29T23:32:02Z'
 labels:
   - frontend
 milestone: m-15
@@ -30,13 +30,13 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 <!-- AC:BEGIN -->
 - [ ] #1 The button Show every list and the box Lists of the item are at the top of the window of the favourite lists, no longer in the strip under the header
 - [ ] #2 The button is above the box, at its natural width, with an arrow with two right angles that points back to the left
-- [ ] #3 The box holds the name of the item and the sentence that counts the lists that hold it, and nothing else
-- [ ] #4 An item that is in no list any more still shows the button and the box, with a sentence that says so
-- [ ] #5 A long name of item stays inside the box, and the button and the box stay in place while the lists scroll
-- [ ] #6 Without the lists of an item, the window of the lists is as today
-- [ ] #7 The result is compared with the mockup on a screenshot shown to the user
-- [ ] #8 The four back buttons (Show every list, All backups, Summary of the quests, Summary of the skills) have the same arrow with two right angles, from one shared component
-- [ ] #9 The buttons that reset, undo, close, move a character or change page keep their own sign
+- [ ] #3 An item that is in no list any more still shows the button and the box, with a sentence that says so
+- [ ] #4 A long name of item stays inside the box, and the button and the box stay in place while the lists scroll
+- [ ] #5 Without the lists of an item, the window of the lists is as today
+- [ ] #6 The result is compared with the mockup on a screenshot shown to the user
+- [ ] #7 The four back buttons (Show every list, All backups, Summary of the quests, Summary of the skills) have the same arrow with two right angles, from one shared component
+- [ ] #8 The buttons that reset, undo, close, move a character or change page keep their own sign
+- [ ] #9 The box holds the picture of the item without a frame, its name and the sentence that counts the lists that hold it, and nothing else
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,4 +71,6 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 
 | 2026-12-30 | The same arrow replaces the sign ← of the three other back buttons (All backups, Summary of the quests, Summary of the skills), in this task | user |
 | 2026-12-30 | The signs of reset (↺), Undo, Close, the pages of the histories and the return of an archived character do not change | user |
+
+| 2026-12-30 | The picture of the item is on the left of the two lines of the box, without a frame. The picture of this task shows two boxes only to compare a long item and a square one | user |
 <!-- SECTION:NOTES:END -->
