@@ -8,4 +8,5 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/common/SelectAllButton.vue
+description: Button Select all or Unselect all with its box, used by the Characters tab and by the bar of the picked items.
 ---

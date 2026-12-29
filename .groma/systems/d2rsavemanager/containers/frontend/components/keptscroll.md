@@ -11,4 +11,5 @@ groma:
       symbol: useKeptScroll
     - scanner: vue
       file: frontend/src/keptScroll.ts
+description: Keeps the scroll position of a list while its view is behind another tab.
 ---

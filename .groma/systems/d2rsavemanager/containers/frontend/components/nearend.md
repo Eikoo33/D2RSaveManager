@@ -11,4 +11,5 @@ groma:
       symbol: useNearEnd
     - scanner: vue
       file: frontend/src/nearEnd.ts
+description: Loads the next rows of a list a little before the user reaches its end.
 ---
