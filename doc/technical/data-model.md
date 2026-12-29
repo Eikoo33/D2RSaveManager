@@ -801,8 +801,8 @@ SkillButtons    { usable: UsableSkill[], left: SkillButton, right: SkillButton }
 UsableSkill     { id, name, icon, element, base, level: number | null, cell: TreePlace | null, aura: boolean,
                   buttons: { left: boolean, right: boolean } }
 TreePlace       { tree: 1–3, row: 1–6, column: 1–3 }
-SkillButton     { skillId, savedSkillId, shapes: Shape[], shape: Shape | null, holyShield: boolean | null,
-                  values: SkillValues }
+SkillButton     { skillId, savedSkillId, level: number | null, shapes: Shape[], shape: Shape | null,
+                  holyShield: boolean | null, values: SkillValues }
 Shape           = "werewolf" | "werebear"
 SkillValues     { kind: "hits" | "spell" | "damagePerSecond" | "otherWeapon" | "none", hits: SkillHit[],
                   converted: ConvertedPart | null, ownDamage: DamageLine | null, damage: DamageLine[],
@@ -817,12 +817,13 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | Type | Field | Meaning |
 |---|---|---|
 | `UsableSkill` | `id`, `name`, `icon`, `element`, `base` | as in `SkillCell`. The skills of the character that are not in its trees, such as Attack (id 0), have them too |
-| `UsableSkill` | `level` | its level with the items of the weapon set. Null for Attack, Throw and Left Hand Throw |
+| `UsableSkill` | `level` | its level with the items of the weapon set. Battle Command does not count here. Null for Attack, Throw and Left Hand Throw |
 | `UsableSkill` | `cell` | its place in the skill trees. `tree` is the index in `SkillTrees.trees` plus 1. Null for a skill that is not of the class |
 | `UsableSkill` | `aura` | whether it is an aura |
 | `UsableSkill` | `buttons` | the buttons that accept it |
 | `SkillButton` | `skillId` | the skill that the button holds. It is always in `usable` |
 | `SkillButton` | `savedSkillId` | the skill that the button holds without a choice: the one of the save, or 0 (Attack) when the character cannot use it any more |
+| `SkillButton` | `level` | the level of the skill in `values`: the one of `usable`, raised by an active Battle Command. Null for Attack, Throw and Left Hand Throw |
 | `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the shape that the values count. This one is the active shape, or the first element of `shapes`. `[]` and null for a skill that asks for no shape |
 | `SkillButton` | `holyShield` | whether the values count the damage of an active Holy Shield. Null when the skill is not Smite, or when Holy Shield is not in `timedSkills` of the weapon set |
 | `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
@@ -835,8 +836,8 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 ```ts
 MercenarySkills { usable: MercenarySkill[], attack: MercenaryAttack, aura: MercenaryAuraSkill | null }
 MercenarySkill  { id, name, icon, element, base, level, aura: boolean }
-MercenaryAttack { skillId, defaultSkillId, values: SkillValues[] }
-MercenaryAuraSkill { skillId, values: SkillValues }
+MercenaryAttack { skillId, defaultSkillId, level, values: SkillValues[] }
+MercenaryAuraSkill { skillId, level, values: SkillValues }
 ```
 
 The field `skills` of `MercenaryStats`. `SkillValues` is the type of the [skills of the buttons](#skills-of-the-buttons). Rules: [Skills of the mercenary](../functional/business-rules.md#skills-of-the-mercenary).
@@ -847,10 +848,11 @@ The field `skills` of `MercenaryStats`. `SkillValues` is the type of the [skills
 | `MercenarySkills` | `aura` | its aura. Null for a mercenary of another act than 2 |
 | `MercenarySkill` | `id`, `name`, `icon`, `element` | as in `UsableSkill` |
 | `MercenarySkill` | `base` | its level at the level of the mercenary, without the items. It is not a number of points |
-| `MercenarySkill` | `level` | its level with the items that the mercenary wears |
+| `MercenarySkill` | `level` | its level with the items that the mercenary wears. Battle Command does not count here |
 | `MercenarySkill` | `aura` | whether it is the aura of the mercenary. It is then never in `attack` |
 | `MercenaryAttack` | `skillId` | the skill of the values. The parameter `mercenarySkill` [chooses it](api.md#skill-of-the-mercenary) |
 | `MercenaryAttack` | `defaultSkillId` | the skill without a choice: the first one that deals damage, whatever the weapon and the items |
+| `MercenaryAttack`, `MercenaryAuraSkill` | `level` | the level of the skill in `values`: the one of `usable`, raised by an active Battle Command of the character |
 | `MercenaryAttack` | `values` | one element per weapon set of the character (I, then II), like `withSkills` |
 | `MercenaryAuraSkill` | `values` | `spell` for Holy Freeze, `none` for the other auras |
 

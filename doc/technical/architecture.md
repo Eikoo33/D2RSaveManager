@@ -1093,7 +1093,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
 - `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
-- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
+- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
 `character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).

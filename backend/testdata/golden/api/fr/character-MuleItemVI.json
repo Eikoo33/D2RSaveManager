@@ -2565,6 +2565,7 @@
             "left": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -2623,6 +2624,7 @@
             "right": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -2699,6 +2701,7 @@
             "left": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -2749,6 +2752,7 @@
             "right": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,

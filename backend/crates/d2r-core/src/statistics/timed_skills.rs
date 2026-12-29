@@ -17,6 +17,7 @@ use super::auras::{AuraChoice, character_level};
 use super::damage::{hands, held_weapons};
 use super::mercenary_skills::mercenary_skills;
 use super::passive_lines::has_both_weapons;
+use super::selected_skill::learned_level;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
@@ -396,6 +397,33 @@ pub(super) fn mercenary_skills_with(
     skills
 }
 
+/// The level at which the skill `skill_id` of `character` counts with the items of `weapon_set`: an
+/// active Battle Command of `choice` raises it. `None` without a level, as for Attack.
+pub fn counted_level(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<i64> {
+    let levels = levels_with(kind, character, weapon_set, choice);
+    learned_level(&levels, skill_id).map(|level| level.with_items)
+}
+
+/// The same for a skill of the mercenary of `character`, `weapon_set` being the set shown of the
+/// character. `None` for a skill that it does not have.
+pub fn counted_level_of_the_mercenary(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<i64> {
+    let hired = mercenary_skills_with(kind, character, weapon_set, choice);
+    let skill = hired.into_iter().find(|skill| skill.skill_id == skill_id);
+    skill.map(|skill| skill.level.with_items)
+}
+
 /// The levels of `level`, as the formulas read them.
 fn formula_level(level: &SkillLevel) -> FormulaLevel {
     FormulaLevel {
@@ -538,11 +566,13 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, levels_with,
+        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, counted_level,
+        counted_level_of_the_mercenary, levels_with,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
+    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::advanced::AdvancedLine;
@@ -1679,6 +1709,55 @@ mod tests {
             let [with, without] = [choice, AuraChoice::default()]
                 .map(|choice| levels_with(kind, &without, WeaponSet::First, &choice));
             assert_eq!(with, without);
+        }
+    }
+
+    /// The points give the level of Berserk, a ring gives Teleport. Attack has none, nor has a skill
+    /// without a point. The staff of the weapon set II gives 2 more levels to Berserk.
+    #[tag(unit)]
+    #[test]
+    fn the_level_that_counts_is_the_one_that_battle_command_raises() {
+        let points = [("Battle Command", 5), ("Berserk", 3)];
+        let ring = worn("rin", RING, &[(OTHER_SKILL, id("Teleport"), 1)]);
+        let staff = worn("ssd", SECOND_RIGHT, &[(OTHER_SKILL, id("Berserk"), 2)]);
+        let barbarian = character(BARBARIAN, &points, vec![ring, staff]);
+        let command = ["Battle Command"];
+        for kind in BOTH {
+            let level = |name: &str, set, timed: &[&str]| {
+                counted_level(kind, &barbarian, set, &choice(timed), id(name))
+            };
+            let [first, second] = [WeaponSet::First, WeaponSet::Second];
+            assert_eq!(level("Berserk", first, &[]), Some(3));
+            assert_eq!(level("Berserk", first, &command), Some(4));
+            assert_eq!(level("Berserk", second, &command), Some(6));
+            assert_eq!(level("Teleport", first, &command), Some(2));
+            assert_eq!(level("Battle Command", first, &command), Some(5));
+            assert_eq!(level("Attack", first, &command), None);
+            assert_eq!(level("Whirlwind", first, &command), None);
+        }
+    }
+
+    /// A desert mercenary with Jab and Holy Freeze.
+    #[tag(unit)]
+    #[test]
+    fn battle_command_raises_the_level_that_counts_of_a_skill_of_the_mercenary() {
+        const HOLY_FREEZE_OF_HELL: u16 = 34;
+        for kind in BOTH {
+            let experience = Mercenaries::game(kind).level_experience(HOLY_FREEZE_OF_HELL, 80);
+            let barbarian = Character {
+                has_mercenary: true,
+                mercenary_type: Some(HOLY_FREEZE_OF_HELL),
+                mercenary_experience: experience.and_then(|points| u32::try_from(points).ok()),
+                ..character(BARBARIAN, &[("Battle Command", 1)], Vec::new())
+            };
+            let level = |name: &str, timed: &[&str]| {
+                let set = WeaponSet::First;
+                counted_level_of_the_mercenary(kind, &barbarian, set, &choice(timed), id(name))
+            };
+            assert_eq!(level("Holy Freeze", &[]), Some(16));
+            assert_eq!(level("Holy Freeze", &["Battle Command"]), Some(17));
+            assert_eq!(level("Jab", &["Battle Command"]), Some(24));
+            assert_eq!(level("Battle Command", &["Battle Command"]), None);
         }
     }
 

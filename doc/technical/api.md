@@ -511,15 +511,15 @@ With two weapons, the interface shows the values of `twoWeapons` instead of `att
 **`skills`** gives the skills of the mercenary and their values ([`RG-PERS-09`](../functional/functional-specification.md#rg-pers-09)). It is a `MercenarySkills { usable, attack, aura }`:
 
 - `usable` is the list of its skills, in the order of `hireling.txt`. Each one has its name, its icon and its levels. `aura` tells which one is its aura.
-- `attack` is a `MercenaryAttack { skillId, defaultSkillId, values }`. `values` is an array of two [`SkillValues`](#skillbuttons-of-stats), one per weapon set of the character. The parameter `mercenarySkill` [chooses the skill](#skill-of-the-mercenary).
-- `aura` is a `MercenaryAuraSkill { skillId, values }`. It is null for a mercenary without an aura. The `kind` of its `values` is `spell` for Holy Freeze and `none` for the other auras.
+- `attack` is a `MercenaryAttack { skillId, defaultSkillId, level, values }`. `level` is the level of the skill in its values. An active Battle Command of the character raises it, unlike the level of `usable`. `values` is an array of two [`SkillValues`](#skillbuttons-of-stats), one per weapon set of the character. The parameter `mercenarySkill` [chooses the skill](#skill-of-the-mercenary).
+- `aura` is a `MercenaryAuraSkill { skillId, level, values }`. Its `level` has the same meaning as the one of `attack`. It is null for a mercenary without an aura. The `kind` of its `values` is `spell` for Holy Freeze and `none` for the other auras.
 
 Example: the mercenary of the reference character Eikar. The values come from the golden file `character-Eikar`. This mercenary has bare hands. Its skills are Jab and Holy Freeze. The example leaves out `usable`, the values of the weapon set II and the sources.
 
 ```json
 {
   "attack": {
-    "skillId": 10, "defaultSkillId": 10,
+    "skillId": 10, "defaultSkillId": 10, "level": 23,
     "values": [{
       "kind": "hits",
       "hits": [{
@@ -534,7 +534,7 @@ Example: the mercenary of the reference character Eikar. The values come from th
     }]
   },
   "aura": {
-    "skillId": 114,
+    "skillId": 114, "level": 16,
     "values": {
       "kind": "spell", "hits": [], "converted": null, "ownDamage": null,
       "damage": [{ "kind": "cold", "min": 25, "max": 52, "seconds": null }],
@@ -871,8 +871,9 @@ This field gives the skills of the two buttons and their values ([`RG-PERS-08`](
 Each element is a `SkillButtons { usable, left, right }`:
 
 - `usable` is the list of the skills that the character can put on a button. Each one has its name, its icon, its level, its place in the skill trees and the buttons that accept it.
-- `left` and `right` are each a `SkillButton { skillId, savedSkillId, shapes, shape, holyShield, values }`.
+- `left` and `right` are each a `SkillButton { skillId, savedSkillId, level, shapes, shape, holyShield, values }`.
   - `skillId` is the skill that the button holds. `savedSkillId` is the one that it holds without a choice of the user. They differ when the user chose another skill.
+  - `level` is the level of the skill in its values. An active Battle Command of [`timedSkills`](#active-skills-with-a-duration) raises it. The `level` of `usable` does not count Battle Command. Both are null for Attack and the throws.
   - `shapes` holds the possible shapes of the skill. `shape` is the shape that the values count. It is the active shape of [`timedSkills`](#active-skills-with-a-duration). Without an active one, it is the first element of `shapes`.
   - `holyShield` tells whether the values count the damage of Holy Shield. It is true when Holy Shield is active in [`timedSkills`](#active-skills-with-a-duration). It is null for a skill other than Smite. It is null too when Holy Shield is not in `stats.timedSkills` of the weapon set.
 
@@ -899,7 +900,7 @@ Example: Smite of the reference character Qarom, with the weapon set II. The val
 
 ```json
 "left": {
-  "skillId": 97, "savedSkillId": 0, "shapes": [], "shape": null, "holyShield": true,
+  "skillId": 97, "savedSkillId": 0, "level": 6, "shapes": [], "shape": null, "holyShield": true,
   "values": {
     "kind": "hits",
     "hits": [

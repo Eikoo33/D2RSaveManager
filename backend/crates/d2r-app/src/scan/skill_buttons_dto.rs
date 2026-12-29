@@ -11,7 +11,7 @@ use d2r_core::statistics::selected_skill::{
     SelectedSkill, SkillHit as CoreHit, SkillHits, character_selected_skill, holy_shield_changes,
 };
 use d2r_core::statistics::shapes::{Shape, active_shape_of, possible_shapes};
-use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill};
+use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill, counted_level};
 use d2r_core::statistics::usable_skills::{UsableSkill as CoreUsable, usable_skills};
 use d2r_save::character::Character;
 use serde::Serialize;
@@ -84,6 +84,9 @@ pub struct SkillButton {
     /// Identifier of the skill that the button holds without a choice of the user: the one of the
     /// save, or Attack when the character cannot use that one any more.
     pub saved_skill_id: i32,
+    /// Its level in the values: the one of [`SkillButtons::usable`], raised by Battle Command when it
+    /// is active. Null for a skill without a level, such as Attack.
+    pub level: Option<i64>,
     /// The shapes of a Druid in which the character can use the skill, the default one first; empty
     /// for a skill that asks for no shape.
     pub shapes: Vec<Shape>,
@@ -234,6 +237,7 @@ impl<'a> HeldSkills<'a> {
             SkillButton {
                 skill_id,
                 saved_skill_id,
+                level: counted_level(kind, character, weapon_set, auras, skill_id),
                 shape: active_shape.or_else(|| shapes.first().copied()),
                 shapes,
                 holy_shield: holy_shield
@@ -354,6 +358,7 @@ mod tests {
     use crate::scan::statistics_dto::tests::NAMES;
 
     const PALADIN: u8 = 3;
+    const BARBARIAN: u8 = 4;
     const DRUID: u8 = 5;
 
     /// A damage of `kind` that a skill gives.
@@ -609,6 +614,17 @@ mod tests {
         };
         assert_eq!(left(None), (holy_bolt, holy_bolt));
         assert_eq!(left(Some("Smite")), (smite, holy_bolt));
+    }
+
+    /// The level is the one of the source of the skill in its values.
+    #[tag(unit)]
+    #[test]
+    fn a_button_tells_the_level_that_counts() {
+        let barbarian = character(BARBARIAN, &[("Berserk", 3), ("Battle Command", 1)]);
+        let level = |asked, active: &[&str]| buttons(&barbarian, asked, active).left.level;
+        assert_eq!(level(None, &[]), Some(3));
+        assert_eq!(level(None, &["Battle Command"]), Some(4));
+        assert_eq!(level(Some("Attack"), &["Battle Command"]), None);
     }
 
     /// The shape of the values is the active one, or the first one that the Druid has.

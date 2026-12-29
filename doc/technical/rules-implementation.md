@@ -2106,7 +2106,8 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 - `shapes::active_shape_of` gives the active shape, when the selected skill asks for it. `HeldSkills::with_values` uses it for `SkillButton.shape`.
 - `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
-- The levels of the skill trees and of the skill buttons (`skills::character_skills`, `usable_skills`) do not count Battle Command.
+- `counted_level` and `counted_level_of_the_mercenary` give the level of a selected skill with an active Battle Command. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
+- These lists do not count Battle Command: the skill trees (`skills::character_skills`), the skills to choose for a button (`usable_skills`) and the skills of the mercenary (`mercenary_skills`).
 
 | Test | Where | What it checks |
 |---|---|---|

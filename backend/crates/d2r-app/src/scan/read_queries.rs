@@ -1000,10 +1000,13 @@ mod tests {
             let damage = values.damage.as_ref().expect("the cold of Holy Freeze");
             let mut lines = damage.iter().flat_map(|damage| &damage.sources);
             let line = lines.find(|line| line.origin.is_some()).expect("the aura");
-            (aura.levels, line.level)
+            let skills = mercenary.skills;
+            let of_the_card = skills.aura.expect("Holy Freeze").level;
+            assert_eq!(skills.usable[1].level, 16);
+            (aura.levels, line.level, of_the_card, skills.attack.level)
         };
-        assert_eq!(levels(SHOUT), ([Some(16); 2], Some(16)));
-        assert_eq!(levels(BATTLE_COMMAND), ([Some(17); 2], Some(17)));
+        assert_eq!(levels(SHOUT), ([Some(16); 2], Some(16), 16, 23));
+        assert_eq!(levels(BATTLE_COMMAND), ([Some(17); 2], Some(17), 17, 24));
     }
 
     /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the

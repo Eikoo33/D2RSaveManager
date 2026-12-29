@@ -8,6 +8,7 @@ use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::mercenary_skills::{ShownMercenarySkills, mercenary_skills};
 use d2r_core::statistics::selected_skill::mercenary_selected_skill;
 use d2r_core::statistics::skills::CharacterSkill;
+use d2r_core::statistics::timed_skills::counted_level_of_the_mercenary;
 use d2r_save::character::Character;
 use serde::Serialize;
 
@@ -52,6 +53,9 @@ pub struct MercenaryAttack {
     pub skill_id: i32,
     /// Identifier of the skill shown without a choice of the user.
     pub default_skill_id: i32,
+    /// Its level in the values: the one of [`MercenarySkills::usable`], raised by Battle Command of the
+    /// character when it is active.
+    pub level: i64,
     /// The values of the skill with the weapon set I of the character, then II: the auras that act
     /// on the mercenary differ.
     pub values: [SkillValues; 2],
@@ -63,6 +67,8 @@ pub struct MercenaryAttack {
 pub struct MercenaryAuraSkill {
     /// Identifier of the aura, one of [`MercenarySkills::usable`].
     pub skill_id: i32,
+    /// Its level in the values, as [`MercenaryAttack::level`].
+    pub level: i64,
     /// The values of the aura.
     pub values: SkillValues,
 }
@@ -81,6 +87,12 @@ impl MercenarySkills {
             let values = mercenary_selected_skill(kind, character, weapon_set, auras, skill_id);
             SkillValues::new(values, names.sources)
         };
+        // Battle Command raises the levels whatever the weapon set
+        let level = |skill_id| {
+            let set = WeaponSet::First;
+            let level = counted_level_of_the_mercenary(kind, character, set, auras, skill_id);
+            level.unwrap_or_default()
+        };
         let usable = mercenary_skills(kind, character);
         MercenarySkills {
             usable: usable
@@ -90,12 +102,14 @@ impl MercenarySkills {
             attack: MercenaryAttack {
                 skill_id: shown.attack,
                 default_skill_id: shown.default_attack,
+                level: level(shown.attack),
                 values: [WeaponSet::First, WeaponSet::Second]
                     .map(|weapon_set| values(weapon_set, shown.attack)),
             },
             // no aura changes the damage of another one
             aura: shown.aura.map(|skill_id| MercenaryAuraSkill {
                 skill_id,
+                level: level(skill_id),
                 values: values(WeaponSet::First, skill_id),
             }),
         }

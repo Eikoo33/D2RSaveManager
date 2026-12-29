@@ -5539,6 +5539,7 @@
             "left": {
               "skillId": 31,
               "savedSkillId": 31,
+              "level": 25,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5554,6 +5555,7 @@
             "right": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5931,6 +5933,7 @@
             "left": {
               "skillId": 31,
               "savedSkillId": 31,
+              "level": 25,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5946,6 +5949,7 @@
             "right": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -6668,6 +6672,7 @@
           "attack": {
             "skillId": 10,
             "defaultSkillId": 10,
+            "level": 23,
             "values": [
               {
                 "kind": "hits",
@@ -6829,6 +6834,7 @@
           },
           "aura": {
             "skillId": 98,
+            "level": 19,
             "values": {
               "kind": "none",
               "hits": [],
