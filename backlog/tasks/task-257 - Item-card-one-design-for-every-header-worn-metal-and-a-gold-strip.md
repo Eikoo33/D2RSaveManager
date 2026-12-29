@@ -4,7 +4,7 @@ title: 'Item card: one design for every header, worn metal and a gold strip'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:12:44Z'
-updated_date: '2026-12-29T22:19:39Z'
+updated_date: '2026-12-29T22:32:01Z'
 labels:
   - frontend
 milestone: m-15
@@ -48,10 +48,10 @@ Design B chosen by the user on a mockup: a plate of worn metal closed by a gold 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | `ItemRecord.ownerClassId`: the class identifier of the owner, null for a shared stash. Contract, golden files, `data-model.md` | | | in progress |
-| 1 | 2 | frontend-developer | One header design (worn metal, gold strip) for the favourites, the copies and the set. Title "Copies" with its number | | | in progress |
-| 2 | 3 | frontend-developer | First band: portrait, Item, Owner, Location, Size in inventory, then the folder on its own line. Shared stash, buttons, folded card, narrow card | | | to do |
-| 2 | 4 | frontend-developer | Favourite lists in lines: a star, the name of the list, its number of items on the right | | | to do |
+| 1 | 1 | rust-developer | `ItemRecord.ownerClassId`: the class identifier of the owner, null for a shared stash. Contract, golden files, `data-model.md` | 5b3332fce / 5fae8d1bc | GATES OK, 4148 tests | done |
+| 1 | 2 | frontend-developer | One header design (worn metal, gold strip) for the favourites, the copies and the set. Title "Copies" with its number | dfbe4608d | 4743 tests, 100 %, build OK | done |
+| 2 | 3 | frontend-developer | First band: portrait, Item, Owner, Location, Size in inventory, then the folder on its own line. Shared stash, buttons, folded card, narrow card | | | in progress |
+| 2 | 4 | frontend-developer | Favourite lists in lines: a star, the name of the list, its number of items on the right | dfbe4608d | the same run | done |
 | 3 | 5 | orchestrator | Mockup kept in `doc/design/item-card-mockup/`, user guide, its pictures and its PDF | | | to do |
 <!-- SECTION:PLAN:END -->
 
