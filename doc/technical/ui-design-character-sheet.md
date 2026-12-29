@@ -85,7 +85,7 @@ The sheet uses the two fonts of the application: the display font (`--display`, 
 | the name of the mercenary | mercenary card |
 | the name of a skill, of an aura or of a quest | its detail in the side window |
 | the small titles of the side window: a difficulty, "Level composition" | Skills and Quests tabs |
-| the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | docked card, floating cards |
+| the headers of the item card: the name of a set, "Copies", "Favourite lists" | docked card, floating cards |
 
 Everything else is in the body font:
 
@@ -1309,7 +1309,7 @@ On the Overview, Character and Mercenary tabs, the card of an item floats over t
 - **Width**: 300 px. In a window of 1300 px or less, 268 px.
 - **Blocks**: the description, the favourite lists, then the set or the copies. They are rounded and 6 px apart. An item in no list has no block of favourite lists.
 - **Description**: it is never cut. It has no scroll bar of its own.
-- **Band**: it shows the owner, the place and the size of the item. The pin then ✕, both `ghost`, are at its right end.
+- **Band**: it shows the portrait of the owner, the item, the owner, the place and the size. For an archived owner, it also shows the folder. The fold button, the pin and ✕, all `ghost`, are at the right end of its first line.
 - **Highlight**: only the tile of the card focused last is highlighted.
 - **From one tab to the next**: an open card stays open. It opens beside the doll or the grid of the new tab, unless the user has moved it.
 
@@ -1334,34 +1334,34 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 
 - **Width**: 336 px. It is 306 px when the tab is 1002 px wide or less. The card stays beside the list at every width.
 - **Height**: the one of the tab. The card scrolls on its own.
-- **✕**: at the right end of the band. It closes the card. The list then takes the whole width.
+- **✕**: at the right end of the first line of the band. It closes the card. The list then takes the whole width.
 - Without a chosen item there is no card.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description | a band with the owner, the place and the size of the item, then the description of the item (`ItemTooltip`) | never |
-| 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`). The name in a chip is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
+| 1. description | a band without a portrait, with the item, its owner, its place and its size. For an archived owner, it also shows the folder. Then the description of the item (`ItemTooltip`) | never |
+| 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-The chips of the favourite lists take three lines at most.
+In the block of the favourite lists, a line gives the name of the list and its number of items. The name is a link to this list in Transfer › Favourites. The block shows four lines at most. Beyond four, the lines scroll.
 
 **Frame of a block** (`.card-block`). The card is docked in its page. So its blocks are square:
 
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
 
-**Title band** of the second and third blocks (`.card-band`):
+**Header** of the second and third blocks (`.card-band`). It is a plate of worn metal closed by a gold strip:
 
-- the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
-- the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
-- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For a unique or a runeword, the number of copies;
-- a 1 px `--gold-deep` line under the band.
+- the title is on the left: "Favourite lists", the name of the set, or "Copies";
+- the count is on the right. For a runeword, the family of the bases comes before it ("Shields · 2").
 
-**Copies** (`CopyList`). Under the band of a unique or of a runeword, and under each piece of a set:
+The sizes are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
+
+**Copies** (`CopyList`). Under the header of the copies of a unique or of a runeword, and under each piece of a set:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;
-- the folder badge of an archived owner;
+- the folder badge of an archived owner. It takes 50 % of the line at most. A longer name is cut with an ellipsis;
 - a line never wraps: a long place is cut with an ellipsis;
 - the copy whose card is shown is bold, in `--gold-pale`.
 

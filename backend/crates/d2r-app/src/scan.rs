@@ -165,6 +165,8 @@ pub(crate) struct Owner<'a> {
     pub(crate) name: &'a str,
     /// Class of a character, none for a stash.
     pub(crate) class_name: Option<&'a str>,
+    /// Identifier of the class of a character, none for a stash.
+    pub(crate) class_id: Option<i32>,
     /// Archive folder, empty for the active owners.
     pub(crate) folder: &'a str,
     /// Name of the owner in its identifier: the name of a character, the file name of a
@@ -209,6 +211,7 @@ impl Owner<'_> {
             owner_id: self.id.to_owned(),
             owner_name: self.name.to_owned(),
             owner_class: self.class_name.map(str::to_owned),
+            owner_class_id: self.class_id,
             folder: self.folder.to_owned(),
             archived: !self.folder.is_empty(),
             location,
@@ -257,6 +260,7 @@ mod tests {
             id: "/Lydia",
             name: "Lydia",
             class_name: None,
+            class_id: None,
             folder: "",
             key_name: "Lydia",
             keys: &ItemKeys::default(),
@@ -313,6 +317,7 @@ mod tests {
             id: "/Lydia",
             name: "Lydia",
             class_name: None,
+            class_id: None,
             folder: "",
             key_name: "Lydia",
             keys: &keys,

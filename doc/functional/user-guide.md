@@ -113,11 +113,11 @@ The full, numbered list of requirements is in the [functional specification](fun
   - It shows the attack speed, the cast rate, the run/walk speed and the chance of magic items that the items give.
   - The values are those of the **Character** tab. They follow the weapon set, the auras and the skills that you choose.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.
-  - Drag the card by its top band to move it.
-  - The buttons of the band fold it, pin it or close it. A folded card only keeps the picture, the name and the type of the item.
+  - Drag the card by its header to move it.
+  - The buttons of the header fold it, pin it or close it. A folded card only keeps the picture, the name and the type of the item.
   - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most. When an eleventh card opens, the oldest one closes, even pinned.
   - A click outside the cards closes those that are not pinned. Escape closes them all, even pinned.
-- **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. ✕ or Escape closes it. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
+- **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. It shows no portrait, because the sheet already shows the character. ✕ or Escape closes it. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
 - **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, this window goes under the tab. Scroll down the sheet to see it. The Skills tab needs the most width, so its window is the first to go under.
 - **Statistics of the character**, in three blocks:
 
@@ -406,7 +406,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Full-text search** with filters (saves, quality, type, ethereal, in the move buffer, sockets, owner) and sorting. Copies of the same unique or set item are grouped on one row. So are the copies of a runeword made in the same kind of base: weapon, body armour, helm or shield.
 - **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card. Each icon shows its number. Its meaning is written beside it when the row is wide enough, and always shows when you hover it. These words are in the item language.
-- **Card of an item:** its owner, its place and its size at the top, then its description. The favourite lists that hold it come next, then its set or its copies.
+- **Card of an item:** its header shows the portrait of the owner. Beside it are the name of the item, its owner, its location and its size in the inventory. An archived owner also has the name of the archive folder. For an item of the shared stash, a chest replaces the portrait. The description comes under the header. The favourite lists that hold the item come next, then its set or its copies.
 - **Sets, uniques and runewords:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are. Under a runeword, all its copies made in the same kind of base: a Phoenix made in a shield lists the other Phoenix shields, not a Phoenix made in a weapon.
 - **Navigation:** the underlined name of a character or of a stash is a link. It opens the sheet on the item concerned.
 
@@ -633,7 +633,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, For Ilda and Magic find. The last box lists where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row. The header of the card shows the portrait of the owner. It also gives the item, its owner, its location and its size in the inventory. The description follows. The box **Favourite lists** names the two lists that hold the item: For Ilda and Magic find. The box **Copies** lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -723,7 +723,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 **Where the favourites show.**
 
-- **Box "★ Favourite lists"** on the card of an item: it names all the lists of the item, right after its description. A click on a name opens that list in the Favourites sub-tab.
+- **Box "Favourite lists"** on the card of an item: it comes right after the description. Its header gives the number of lists that hold the item. Each list has its own line. This line has a gold ★, the name of the list and its number of items. A click on a name opens that list in the Favourites sub-tab.
 - **Gold ★ on an item:** an item in at least one list also carries a small gold ★. In the layouts of the sheets and of the Transfer tab, it is in the bottom right corner of the image. In the rows, it is after the name and the buffer mark. The row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
 - **Favourites panel**, at the bottom of the **Move** sub-tab: ▸ opens it. It shows the items of the list you choose, each with the owner and the place of its first copy.
 

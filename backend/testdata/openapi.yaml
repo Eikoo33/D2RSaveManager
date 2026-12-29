@@ -3628,8 +3628,8 @@ components:
     ItemRecord:
       type: object
       additionalProperties: false
-      required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
-                 x, y, contentHash, compact, duplicateId]
+      required: [id, item, ownerType, ownerId, ownerName, ownerClass, ownerClassId, folder, archived, location,
+                 locationLabel, x, y, contentHash, compact, duplicateId]
       properties:
         id: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: 'key of the item: its game identifier in 8 lower-case hexadecimal digits; `<ownerId>#<game identifier>` when several items of the scan hold that identifier (duplicateId); `<ownerId>#<n>` (number of the item in its file, stable within a single scan) for a compact item, without game identifier, and for each copy of an identifier held several times by its own save (duplicateId, not compact)' }
         item: { $ref: '#/components/schemas/DescribedItem' }
@@ -3637,6 +3637,7 @@ components:
         ownerId: { $ref: '#/components/schemas/OwnerId' }
         ownerName: { type: string }
         ownerClass: { type: [string, 'null'], description: "null for a shared stash" }
+        ownerClassId: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 255, description: "class identifier of the owner, as CharacterInfo.classId; null for a shared stash" }
         folder: { type: string, description: '"" = active' }
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }

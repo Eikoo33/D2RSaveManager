@@ -550,6 +550,7 @@ fn a_found_entry_is_owned_while_the_scan_sees_a_copy_and_each_copy_says_where_it
     let mut stash = held("/Shared.d2i", 4, Location::StashTab(2), set_item(0, "lrg"));
     stash.record.owner_type = OwnerKind::Stash;
     stash.record.owner_class = None;
+    stash.record.owner_class_id = None;
     let copies = HashMap::from([
         ("runeword:spirit", vec![copy(&spirit, None)]),
         ("rune:r07", vec![copy(&spirit, Some("Spirit"))]),

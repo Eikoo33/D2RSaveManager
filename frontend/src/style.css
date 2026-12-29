@@ -730,29 +730,38 @@ input::placeholder {
 .card-block:empty {
   display: none;
 }
-/* title band of a block: its name on the left, its count or its content on the right */
+/* header of a block: its title on the left, its count on the right. A long title wraps, the count never moves. The
+   metal and the gold strip, which lies in the bottom padding, are in textures.css */
 .card-band {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 5px 10px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--gold-deep);
-  background: linear-gradient(#17130f, #0c0a09);
-  font-size: 14px;
-  letter-spacing: 0.06em;
+  gap: 10px;
+  padding: 7px 13px 9px;
+  font-size: 14.5px;
+  letter-spacing: 0.05em;
   color: var(--gold-pale);
 }
-.card-band:last-child {
-  border-bottom: 0;
+.card-band > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .card-band .faint {
-  font-size: 12px;
-  font-weight: normal;
+  flex: none;
+  font: 600 13px var(--body);
+  letter-spacing: normal;
   color: var(--muted);
 }
-/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
+/* a text for a screen reader alone, off the screen */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* images of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
    on a tall item (inline, hence !important) */
 .card-block .type-icon.small {
   height: 26px !important;
@@ -788,9 +797,6 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
-.card-column.floating .chip-list > li {
-  border-radius: var(--radius-float);
-}
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
    The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the
@@ -815,14 +821,14 @@ input::placeholder {
   overflow-y: auto;
 }
 /* the copies give their height first, down to their band and two lines; only then the description scrolls. The
-   favourite lists, three lines at most, keep their height */
+   favourite lists, four lines at most, keep their height */
 .card-beside > .card-column > .card-block {
   flex: 0 1000 auto;
-  min-height: 38px;
+  min-height: 39px;
   overflow-y: auto;
 }
 .card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
-  min-height: 93px;
+  min-height: 94px;
 }
 .card-beside > .card-column > .item-favourite-lists {
   flex: none;

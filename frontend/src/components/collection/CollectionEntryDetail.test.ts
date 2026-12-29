@@ -115,7 +115,7 @@ describe('detail of a found entry of the collection', () => {
     expect(lines[0].get('.class').text()).toBe('(Sorceress)')
     expect(lines[0].findComponent(FolderBadge).exists()).toBe(false)
     expect(lines[1].find('.class').exists()).toBe(false)
-    expect(lines[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(lines[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
   })
 
   it.each([

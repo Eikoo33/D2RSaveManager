@@ -922,8 +922,8 @@ describe('Transfer tab: drop on its own place', () => {
 const itemCard = (w: VueWrapper) => w.get('.move-view > .item-cards > .item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
-/** lines of the band at the top of the card */
-const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
+/** lines of the band at the top of the card, after the name of the item */
+const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip .lines > div + div').map((d) => d.text())
 /** translation of the card */
 const cardMove = (w: VueWrapper) => (itemCard(w).element as HTMLElement).style.transform
 /** moves the card by its band, 20 px to the right and 15 px down: it follows */
@@ -1009,7 +1009,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('Lydia (Old)')
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
     expect(bandLines(w)[0]).toBe('Owner: Lydia (Amazon)')
-    expect(itemCard(w).get('.where .badge.archived').text()).toBe('Archived in “Old”')
+    expect(itemCard(w).get('.where .badge.archived').attributes('title')).toBe('Archived in “Old”')
   })
 
   it('names the shared stash of an item of the buffer in the band, and opens it', async () => {
@@ -1226,7 +1226,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Harlequin Crest')
     expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Azula (Sorceress)', 'Location: Personal stash'])
     const lists = itemCard(w).get('.item-favourite-lists')
-    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(lists.findAll('li button').map((b) => b.text())).toEqual(['Build'])
     expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++

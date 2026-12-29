@@ -2473,12 +2473,14 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the portrait of the owner, the item, the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
+| Items | `BandCount` | `common/item-card/` | the count on the right of the header of a block of an item card: the number alone, the whole text for a screen reader |
 | Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique or a runeword |
 | Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
+| Items | `OwnerPortrait` | `common/owner/` | portrait of the owner of an item, in the band of its card: image of the class, its two letters, or a chest for a shared stash |
 | Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | `common/item-list/` | status icons of an item |
 | Items | `ItemTypeIcon` | `common/item-list/` | icon of an item type |

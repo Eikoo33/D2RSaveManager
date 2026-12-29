@@ -426,6 +426,7 @@ describe('sheet of the shared stash', () => {
       expect([...tabPanel(w).element.children].map((e) => e.classList[0])).toEqual(['filtered-list', 'card-column'])
       expect(w.get('.list .item.sel').text()).toContain('Épée')
       expect(w.get('.card-column .where').text()).toContain('Location: Tab 1')
+      expect(w.find('.card-column .where .owner-portrait').exists()).toBe(true)
       for (const name of ['ItemTooltip', 'SetPanel', 'UniquePanel', 'RunewordPanel'])
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Épée' })
     })

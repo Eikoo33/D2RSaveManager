@@ -445,6 +445,20 @@ describe('elements that float', () => {
   })
 })
 
+describe('badge of an archive folder', () => {
+  it('is never wider than its place: a long text is shortened, on one line', () => {
+    // the sentence for a screen reader is out of the flow: it stays with its badge when a list scrolls
+    expect(rule('FolderBadge', '.badge')).toMatch(/position: relative;\s*box-sizing: border-box;\s*max-width: 100%;/)
+    expect(rule('FolderBadge', '.folder-name')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+  })
+
+  it('takes a part of the line of a copy at most: the owner stays readable before a long folder', () => {
+    expect(rule('CopyList', '.owners .badge')).toMatch(/flex: none;\s*max-width: 50%;/)
+    // less in a collection entry, whose line also has the class of the owner
+    expect(rule('CollectionEntryDetail', '.copies .badge')).toContain('max-width: 40%;')
+  })
+})
+
 describe('card of an item, a column of blocks', () => {
   /** body of a rule of style.css; its selector is at the start of a line */
   const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
@@ -454,11 +468,10 @@ describe('card of an item, a column of blocks', () => {
     expect(shared('.card-block')).not.toContain('radius')
   })
 
-  it('rounds its blocks and the chips of its lists only when it floats', () => {
+  it('rounds its blocks only when it floats', () => {
     const floating = shared('.card-column.floating > .card-block')
     expect(floating).toContain('border-radius: var(--radius-float);')
     expect(floating).toContain('box-shadow: var(--shadow-float);')
-    expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
   })
 
   it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
@@ -468,22 +481,60 @@ describe('card of an item, a column of blocks', () => {
     },
   )
 
-  it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
+  it('shows four favourite lists at most, then scrolls, never cutting a line', () => {
     const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
     const lists = rule('ItemFavouriteLists', '.lists')
-    const chip = rule('ItemFavouriteLists', '.lists > li')
-    expect(lists).toMatch(/box-sizing: content-box;[^}]*overflow-y: auto;/)
-    expect(px(lists, 'max-height')).toBe(3 * px(chip, 'height') + 2 * px(shared('.chip-list'), 'gap'))
-    expect(chip).toContain('white-space: nowrap;')
+    const line = rule('ItemFavouriteLists', '.lists > li')
+    expect(lists).toContain('overflow-y: auto;')
+    expect(px(lists, 'max-height')).toBe(4 * px(line, 'height'))
+    expect(line).toContain('white-space: nowrap;')
   })
 
-  it('keeps its close button in the corner of its band, docked or floating', () => {
-    expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
+  it('shortens a long name of a favourite list, never over its number of items', () => {
+    expect(rule('ItemFavouriteLists', '.link')).toMatch(/min-width: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;/)
+    expect(rule('ItemFavouriteLists', '.size')).toMatch(/flex: none;\s*margin-left: auto;/)
+  })
+
+  it('draws the lines of the favourite lists behind the gold line of the copies', () => {
+    const line = 'border-left: 2px solid var(--gold-deep);'
+    expect(rule('CopyList', '.owners')).toContain(line)
+    expect(rule('ItemFavouriteLists', '.lists')).toContain(line)
+  })
+
+  it('keeps its buttons in the corner of its band, docked or floating, over the shared plate', () => {
+    const band = rule('ItemCardColumn', '.where')
+    expect(band).toContain('position: relative;')
+    // the metal and its gold strip are in textures.css: a background or a border here would hide them
+    expect(band).not.toMatch(/background|border/)
+  })
+
+  it('leaves the room of its buttons to the first line alone: the next ones take the whole width', () => {
+    expect(rule('ItemCardColumn', '.where.closable')).toContain('--tools: 26px;')
+    expect(rule('ItemCardColumn', '.where.pinnable')).toContain('--tools: 54px;')
+    expect(rule('ItemCardColumn', '.where.foldable')).toContain('--tools: 82px;')
+    const room = rule('ItemCardColumn', '.lines::before')
+    // the buttons end where the second line starts (padding of 9 px, line of 20 px): no text runs under them
+    expect(rule('CardTools', '.tools')).toMatch(/top: 8px;[^}]*height: 21px;/)
+    expect(room).toMatch(/float: right;\s*width: var\(--tools, 0\);\s*height: 20px;/)
+    expect(source('ItemCardColumn')).not.toContain('padding-right')
+  })
+
+  it('draws a smaller portrait in a narrow card, for its lines to keep their room', () => {
+    expect(source('ItemCardColumn')).toMatch(/\.where \{[^}]*container: item-band \/ inline-size;/)
+    expect(rule('OwnerPortrait', '.owner-portrait')).toMatch(/width: 64px;\s*height: 84px;/)
+    const narrow = source('OwnerPortrait').split('@container item-band (width <= 290px) {')[1]
+    expect(narrow).toMatch(/\.owner-portrait \{\s*width: 52px;\s*height: 68px;/)
+  })
+
+  it('wraps a long name of item or of owner inside its band, and shortens the one of a folder', () => {
+    expect(rule('ItemCardColumn', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(source('ItemCardColumn')).toMatch(/<FolderBadge class="folder" :folder="place\.folder" \/>/)
   })
 
   it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
+    const styles = [source('ItemCardColumn'), source('ItemTooltip')].join()
+    expect(styles).not.toMatch(/overflow(-[xy])?:/)
   })
 
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
@@ -510,8 +561,8 @@ describe('card of an item docked beside a list', () => {
 
   it('takes the height of the copies before the one of the description', () => {
     const block = body(css, '.card-beside > .card-column > .card-block')
-    // a title band alone is 38 px high: lower, the block would scroll for nothing
-    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 38px;\s*overflow-y: auto;/)
+    // a header alone is 39 px high: lower, the block would scroll for nothing
+    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 39px;\s*overflow-y: auto;/)
     expect(body(css, '.card-beside > .card-column > .description')).toMatch(/flex-shrink: 1;\s*min-height: 160px;/)
     // the copies scroll under their title
     expect(body(css, '.card-beside > .card-column > .card-block > ul')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
@@ -520,7 +571,8 @@ describe('card of an item docked beside a list', () => {
 
   it('keeps the favourite lists whole beside a list, without the height kept for two copies', () => {
     expect(body(css, '.card-beside > .card-column > .item-favourite-lists')).toMatch(/flex: none;\s*min-height: 0;/)
-    expect(css).toContain('.card-block:not(.item-favourite-lists):has(> .card-band + *)')
+    const copies = '.card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *)'
+    expect(body(css, copies)).toContain('min-height: 94px;')
   })
 
   it('hides the status marks of the rows in a narrow window, only while a card is open', () => {

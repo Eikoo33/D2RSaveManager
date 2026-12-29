@@ -121,6 +121,10 @@ const ratio = (text: string, background: string) => {
 /** contrast ratio of two colours of `:root` */
 const contrast = (text: string, background: string) => ratio(root(text)!, root(background)!)
 
+/** lightest pixel of metal-worn.webp, under a black veil of this opacity */
+const metalUnder = (veil: string) =>
+  `#${[43, 45, 46].map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
+
 describe('contrast of the texts', { tags: ['integration'] }, () => {
   const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
 
@@ -135,14 +139,32 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
   })
 
   it('keeps the names of the characters and their texts at 4.5:1 or more on the metal of a card and of a row', () => {
-    // lightest pixel of metal-worn.webp, under the lightest end of the veil of textures.css
+    // the lightest end of the veil of textures.css
     const veil = /:is\(\.character-card, \.character-row\)[^{]*\{[^}]*?rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
-    const metal = `#${[43, 45, 46].map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
+    const metal = metalUnder(veil)
     const colours = [...CLASS_COLOR, 'var(--muted)', 'var(--faint)', 'var(--gold)']
     for (const colour of colours) {
       const text = /^var\((.*)\)$/.exec(colour)
       expect(ratio(text ? root(text[1])! : colour, metal), colour).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('keeps the title and the count of a header of the item card at 4.5:1 or more on its metal', () => {
+    // the lightest end of the veil of the header
+    const veil = /\.card-band,[^{]*\{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const metal = metalUnder(veil)
+    expect(ratio(root('--gold-pale')!, metal)).toBeGreaterThanOrEqual(7)
+    expect(ratio(root('--muted')!, metal)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('keeps the name of an item, whatever its quality, at 4.5:1 or more on the metal of the band of its card', () => {
+    const veil = /\.description > \.where \{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
+    expect(qualities.length).toBeGreaterThan(5)
+    const low = qualities.filter((name) => ratio(root(name)!, metalUnder(veil)) < 4.5)
+    // the grey of the inferior items is a colour of the game
+    expect(low).toEqual(['--q-inferior'])
+    expect(ratio(root('--q-inferior')!, metalUnder(veil))).toBeGreaterThanOrEqual(4.4)
   })
 
   it('keeps the three ranks of the text in their order', () => {
@@ -288,7 +310,6 @@ describe('fonts', { tags: ['integration'] }, () => {
     ['CharacterCard', 'character.name', '.character-name'],
     ['CharacterDetail', 'character.name', '.sheet-name'],
     ['CharacterRow', 'character.name', '.character-name'],
-    ['CopiesPanel', 'info.name', '.card-band'],
     ['MercenaryCard', 'mercenary.name', '.detail-name'],
     ['QuestDetails', 'chosen.q.name', '.detail-name'],
     ['SetPanel', 'info.name', '.card-band'],
@@ -314,6 +335,35 @@ describe('fonts', { tags: ['integration'] }, () => {
 
   it('draws the chevron of a foldable title in the body font: Cinzel has no "▾"', () => {
     expect(rule(css, '.group-title .chevron')).toContain('font-family: var(--body);')
+  })
+})
+
+describe('header of a block of the item card', { tags: ['integration'] }, () => {
+  it('wraps a long title at the left of its count, which keeps its place on one line', () => {
+    expect(rule(css, '.card-band')).not.toContain('flex-wrap')
+    expect(rule(css, '.card-band > :first-child')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(rule(css, '.card-band .faint')).toMatch(/flex: none;/)
+  })
+
+  it('writes the count in the body font, beside the title in the display font', () => {
+    const count = rule(css, '.card-band .faint')
+    expect(count).toContain('font: 600 13px var(--body);')
+    expect(count).toContain('letter-spacing: normal;')
+    expect(rule(css, '.card-band')).toMatch(/font-size: 14\.5px;\s*letter-spacing: 0\.05em;/)
+  })
+
+  it('has no line under its gold strip, which is inside its padding', () => {
+    expect(rule(css, '.card-band')).toContain('padding: 7px 13px 9px;')
+    expect(css).not.toMatch(/\.card-band[^{}]*\{[^}]*border-bottom/)
+  })
+
+  it('has a class that takes a text off the screen, still read by a screen reader', () => {
+    const hidden = rule(css, '.sr-only')
+    expect(hidden).toContain('position: absolute;')
+    expect(hidden).toContain('width: 1px;')
+    expect(hidden).toContain('clip-path: inset(50%);')
+    // inside its header: it does not lengthen what scrolls around it
+    expect(rule(css, '.card-band')).toContain('position: relative;')
   })
 })
 

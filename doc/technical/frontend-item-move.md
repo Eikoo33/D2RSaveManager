@@ -879,14 +879,15 @@ The top band shows the same lines for every item:
 | an entry of the buffer | those that `bufferPlace` gives: [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets) |
 | an entry of the favourites panel | those of its first copy |
 
-The band holds, in order:
+The band holds the portrait of the owner (`OwnerPortrait`) on the left. On its right, in order:
 
-1. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
-2. the place (`locationLabel`);
-3. the inventory size of the item (`ItemSize`), when it has one;
-4. a `FolderBadge`, for an archived owner.
+1. the name of the item;
+2. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
+3. the place (`locationLabel`);
+4. the inventory size of the item (`ItemSize`), when it has one;
+5. a `FolderBadge` with the name of the folder, for an archived owner.
 
-Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
+Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its portrait nor its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
 #### Mark of the item shown
 
@@ -1094,7 +1095,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `characters` | the characters read by the page (`CharacterInfo[]`) |
 | `stashes` | the shared stashes read by the page (`StashInfo[]`) |
 
-`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
+`ItemPlace` is a type of the same module. It holds nine fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
 
 | Field of the result | Value for a buffer entry |
 |---|---|
@@ -1103,6 +1104,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `ownerId` | `entry.ownerId` |
 | `ownerName` | the name of the character or of the shared stash with that id. The id itself until the owners are read |
 | `ownerClass` | the `className` of the character. Null for a shared stash, and until the owners are read |
+| `ownerClassId` | the `classId` of the character, for its portrait. Null in the same cases |
 | `folder` | `entry.folder` |
 | `archived` | the `archived` of the character. False for a shared stash, and until the owners are read |
 | `locationLabel` | `entry.locationLabel` |
@@ -1319,13 +1321,15 @@ In the first three rows, the set or the copies of the item come after it (`SetPa
 Its content:
 
 - a `section.card-block.item-favourite-lists` (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
-- a title band (`.card-band`), which holds two elements:
-  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
-  - the number of lists, `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
-- under the band, a `ul.chip-list.lists`, which shows the lists as chips:
-  - one `li` per list of `listsOf(itemId)`, in the order of the lists. It holds a `button.link` with the name of the list. A click calls `openFavourites({ id: itemId, name }, list)`;
-  - a long name is cut with "…". The `title` of its chip gives the whole name;
-  - the chips take three lines at most. Beyond, they scroll.
+- a header (`.card-band`), which holds two elements:
+  - a `h4.title`: `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
+  - the number of lists (`BandCount`): the number alone. A screen reader reads `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
+- under the header, a `ul.lists`:
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists;
+  - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`count.items`);
+  - a click on the name calls `openFavourites({ id: itemId, name }, list)`;
+  - a long name is cut with "…". The `title` of its line gives the whole name;
+  - the block shows four lines at most. Beyond four, the lines scroll.
 
 The block changes no list. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 
@@ -1420,7 +1424,7 @@ The keyboard:
 | Caller | Request |
 |---|---|
 | "Manage the lists" of the menu of the star (`ItemFavourites`) | the item |
-| a chip of the lists box of a card (`ItemFavouriteLists`) | the item and the list |
+| a name in the lists box of a card (`ItemFavouriteLists`) | the item and the list |
 
 Then:
 

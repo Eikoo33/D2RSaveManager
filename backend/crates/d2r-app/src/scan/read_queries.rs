@@ -394,6 +394,7 @@ mod tests {
             owner_id: owner_id.to_owned(),
             owner_name: owner_name.to_owned(),
             owner_class: Some("Warlock".to_owned()),
+            owner_class_id: Some(7),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
             location: Location::Inventory,
@@ -1337,6 +1338,7 @@ mod tests {
             record.item.unique_id = Some(10);
             record.owner_type = OwnerKind::Stash;
             record.owner_class = None;
+            record.owner_class_id = None;
             record.location = Location::StashTab(1);
             record.location_label = "Tab 1".to_owned();
         });

@@ -33,6 +33,7 @@ const record = (over: Partial<ItemRecord>): ItemRecord =>
     ownerId: '/Eikar',
     ownerName: 'Eikar',
     ownerClass: 'Sorceress',
+    ownerClassId: 1,
     folder: '',
     archived: false,
     location: 'stash',

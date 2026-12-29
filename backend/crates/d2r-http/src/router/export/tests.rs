@@ -98,6 +98,7 @@ fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
         owner_id: "/Aaron".to_owned(),
         owner_name: "Aaron".to_owned(),
         owner_class: Some("Warlock".to_owned()),
+        owner_class_id: Some(7),
         folder: String::new(),
         archived: false,
         location: Location::Inventory,

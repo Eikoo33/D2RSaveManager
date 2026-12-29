@@ -6,6 +6,7 @@ import { api, type DescribedItem, type FavouriteList, type ItemRecord, type Stat
 import { favourites } from '../../../favourites'
 import { store } from '../../../store'
 import FolderBadge from '../owner/FolderBadge.vue'
+import OwnerPortrait from '../owner/OwnerPortrait.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 
 const described = (over: Partial<DescribedItem> = {}) =>
@@ -37,6 +38,7 @@ const record = (over: Partial<ItemRecord> = {}) =>
     ownerId: 'Lydia',
     ownerName: 'Lydia',
     ownerClass: 'Sorceress',
+    ownerClassId: 1,
     locationLabel: 'Personal stash',
     archived: false,
     folder: '',
@@ -52,7 +54,7 @@ type Column = ReturnType<typeof column>
 const blocks = (w: Column) =>
   w.findAll('.card-column > .card-block').map((b) => b.classes().filter((c) => c !== 'card-block'))
 /** lines of the top band */
-const band = (w: Column) => w.findAll('.where > div').map((d) => d.text())
+const band = (w: Column) => w.findAll('.where .lines > div').map((d) => d.text())
 
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
@@ -118,10 +120,36 @@ describe('card of an item, a column of blocks', () => {
 })
 
 describe('top band of the card of an item', () => {
-  it('names the owner, the place and the size of the item, above its description', () => {
+  it('names the item in the colour of its quality, its owner, its place and its size, above its description', () => {
     const w = column({ place: record() })
-    expect(band(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Personal stash', 'Inventory size: 2 × 2 cells'])
+    expect(band(w)).toEqual([
+      'Item: Harlequin Crest',
+      'Owner: Lydia (Sorceress)',
+      'Location: Personal stash',
+      'Inventory size: 2 × 2 cells',
+    ])
+    expect(w.get('.where .item-name').classes()).toContain('q-unique')
     expect(w.get('.description').element.firstElementChild).toBe(w.get('.where').element)
+  })
+
+  it.each([
+    ['of the class of its owner', {}, { stash: false, classId: 1, className: 'Sorceress' }],
+    [
+      'of a shared stash',
+      { ownerType: 'stash' as const, ownerClass: null, ownerClassId: null },
+      { stash: true, classId: null, className: null },
+    ],
+  ])('starts with the portrait %s, beside the lines', (_, owner, props) => {
+    const w = column({ place: record(owner) })
+    const portrait = w.getComponent(OwnerPortrait)
+    expect(portrait.props()).toEqual(props)
+    expect(portrait.element.nextElementSibling).toBe(w.get('.lines').element)
+  })
+
+  it('has no portrait when its page does not want it, all its lines staying', () => {
+    const w = column({ place: record(), portrait: false })
+    expect(w.findComponent(OwnerPortrait).exists()).toBe(false)
+    expect(band(w)).toHaveLength(4)
   })
 
   it('opens the sheet of the owner on the item', async () => {
@@ -132,14 +160,17 @@ describe('top band of the card of an item', () => {
 
   it('names the owner without a link on a read-only sheet', () => {
     const w = column({ place: record(), readOnly: true })
-    expect(band(w)[0]).toBe('Owner: Lydia (Sorceress)')
+    expect(band(w)[1]).toBe('Owner: Lydia (Sorceress)')
     expect(w.find('.where .owner-link').exists()).toBe(false)
   })
 
-  it('names the folder of an archived owner, and no class for a stash', () => {
+  it('names the folder of an archived owner alone, its sentence on hover and for a screen reader', () => {
     const w = column({ place: record({ ownerClass: null, archived: true, folder: 'old' }) })
-    expect(band(w)[0]).toBe('Owner: Lydia')
-    expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+    expect(band(w)[1]).toBe('Owner: Lydia')
+    const badge = w.get('.where').getComponent(FolderBadge)
+    expect(badge.get('[aria-hidden="true"]:not(svg)').text()).toBe('old')
+    expect(badge.get('.sr-only').text()).toBe('Archived in “old”')
+    expect(badge.attributes('title')).toBe('Archived in “old”')
   })
 
   it.each([
@@ -286,6 +317,15 @@ describe('floating card of an item moved by its band', () => {
     vi.unstubAllGlobals()
   })
 
+  it('follows the pointer from the portrait too, whose image is not dragged by itself', async () => {
+    const w = column({ place: record(), floating: true })
+    const img = w.get('.where img')
+    expect(img.attributes('draggable')).toBe('false')
+    await img.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await w.get('.where').trigger('pointermove', { clientX: 30, clientY: 25 })
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
   it('stays in its place, without a grip, when it is docked', async () => {
     const w = column({ place: record() })
     expect(w.get('.where').classes()).not.toContain('grip')
@@ -341,17 +381,18 @@ describe('floating card of an item folded to a compact card', () => {
   it('shows only the description, reduced, and the buttons of its band when it is folded', async () => {
     const w = foldable()
     expect(blocks(w)).toHaveLength(3)
-    expect(band(w)).toHaveLength(4)
+    expect(band(w)).toHaveLength(5)
     await w.setProps({ folded: true })
     expect(blocks(w)).toEqual([['description']])
     expect(band(w)).toEqual([])
     expect(w.get('.where').text()).toBe('✕')
+    expect(w.findComponent(OwnerPortrait).exists()).toBe(false)
     expect(w.get('.where').classes()).toContain('grip')
     expect(w.findAll('.where button')).toHaveLength(3)
     expect(w.get('.tooltip').text()).toBe('Harlequin CrestShakoUnique · Helm')
     await w.setProps({ folded: false })
     expect(blocks(w)).toHaveLength(3)
-    expect(band(w)).toHaveLength(4)
+    expect(band(w)).toHaveLength(5)
   })
 
   it('keeps its button, with the focus, from one state to the other', async () => {

@@ -4,20 +4,23 @@ import type { DescribedItem } from '../../../api'
 import type { ItemPlace } from '../../../bufferPlace'
 import { useDraggableCard, type Offset } from '../../../draggableCard'
 import { t } from '../../../i18n'
+import { qualityClass } from '../../../store'
 import CardTools from './CardTools.vue'
 import FolderBadge from '../owner/FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemSize from './ItemSize.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import OwnerLink from '../owner/OwnerLink.vue'
+import OwnerPortrait from '../owner/OwnerPortrait.vue'
 import RunewordPanel from './RunewordPanel.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
 
 /**
  * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
- * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
- *    (`place`), or no band. On a read-only sheet, the owner is not a link;
+ * 1. the description, the last block to scroll; above it a band (`place`), or no band. The band has the portrait of the
+ *    owner, unless `portrait` is false, then the item, its owner, its place, its size and the folder of an archived
+ *    owner. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
@@ -35,6 +38,8 @@ const props = withDefaults(
     readOnly?: boolean
     place?: ItemPlace
     copies?: boolean
+    /** portrait of the owner in the band; false on the Items tab of a character sheet, which already shows it */
+    portrait?: boolean
     floating?: boolean
     /** listener of `close`, declared as a prop to know whether the page can close the card */
     onClose?: () => void
@@ -49,7 +54,7 @@ const props = withDefaults(
     /** move of the card, kept by a page that shows it again later */
     offset?: Ref<Offset>
   }>(),
-  { copies: true },
+  { copies: true, portrait: true },
 )
 const emit = defineEmits<{ close: []; pin: []; fold: [] }>()
 
@@ -91,7 +96,20 @@ watch(() => props.item, keepInside, { flush: 'post' })
           @pin="emit('pin')"
           @close="emit('close')"
         />
-        <template v-if="!folded">
+        <OwnerPortrait
+          v-if="portrait && !folded"
+          :stash="place.ownerType === 'stash'"
+          :class-id="place.ownerClassId"
+          :class-name="place.ownerClass"
+        />
+        <div v-if="!folded" class="lines">
+          <div>
+            <span class="muted">{{ t('items.itemLabel') }}</span>{{ ' ' }}<span
+              class="item-name"
+              :class="qualityClass(item.quality, item.runeword, item.category)"
+              >{{ item.name }}</span
+            >
+          </div>
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
               class="owner"
@@ -101,14 +119,18 @@ watch(() => props.item, keepInside, { flush: 'post' })
               :item-id="place.id"
               :plain="readOnly"
             />
-            <span v-if="place.ownerClass" class="faint">{{ ' ' }}({{ place.ownerClass }})</span>
+            <span v-if="place.ownerClass" class="muted">{{ ' ' }}({{ place.ownerClass }})</span>
           </div>
-          <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ place.locationLabel }}</div>
+          <div>
+            <span class="muted">{{ t('items.locationLabel') }}</span>{{ ' ' }}<span
+              class="place"
+            >{{ place.locationLabel }}</span>
+          </div>
           <ItemSize :item="item" />
           <div v-if="place.archived">
-            <FolderBadge>{{ t('items.archivedIn', { folder: place.folder }) }}</FolderBadge>
+            <FolderBadge class="folder" :folder="place.folder" />
           </div>
-        </template>
+        </div>
       </div>
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
@@ -140,31 +162,50 @@ watch(() => props.item, keepInside, { flush: 'post' })
 .description {
   flex: none;
 }
+/* the metal plate and its gold strip, which lies in the bottom padding: textures.css */
 .where {
-  display: grid;
-  gap: 1px;
-  padding: 9px 14px 8px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
+  position: relative;
+  display: flex;
+  gap: 11px;
+  container: item-band / inline-size;
+  padding: 9px 14px 11px;
   font-size: 13.5px;
 }
-/* room for the close button, in the corner of the band, then for the pin on its left, then for the fold button */
+/* room for the close button, in the corner of the band, then for the pin on its left, then for the fold button: beside
+   the first line only, whose end wraps under them */
 .where.closable {
-  position: relative;
-  padding-right: 40px;
+  --tools: 26px;
 }
 .where.pinnable {
-  padding-right: 68px;
+  --tools: 54px;
 }
 .where.foldable {
-  padding-right: 96px;
+  --tools: 82px;
+}
+.lines {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.lines::before {
+  content: '';
+  float: right;
+  width: var(--tools, 0);
+  height: 20px;
 }
 /* folded: the band has no line of text left, and keeps the height of its buttons */
 .where.folded {
   min-height: 35px;
   padding-block: 0;
 }
-.owner {
+.owner,
+.item-name,
+.place,
+.item-size :deep(.size) {
   font-weight: 600;
+}
+.folder {
+  margin-top: 4px;
 }
 </style>

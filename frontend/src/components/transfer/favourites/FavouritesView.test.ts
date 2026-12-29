@@ -80,7 +80,7 @@ describe('FavouritesView, lists and items', () => {
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     const lists = w.get('.item-card .item-favourite-lists')
-    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(lists.findAll('li button').map((b) => b.text())).toEqual(['Build'])
     expect(w.get('.item-card .description').element.nextElementSibling).toBe(lists.element)
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
     store.revision++
@@ -92,7 +92,7 @@ describe('FavouritesView, lists and items', () => {
     const w = await view()
     await entries(w)[0].trigger('mouseenter')
     const band = w.get('.item-card .where.grip')
-    expect(band.findAll(':scope > div').map((d) => d.text())).toEqual([
+    expect(band.findAll('.lines > div + div').map((d) => d.text())).toEqual([
       'Owner: Eikar (Sorceress)',
       'Location: Personal stash',
       'Inventory size: 1 × 1 cells',
@@ -457,7 +457,7 @@ describe('FavouritesView, adding from the search', () => {
     await results(w)[2].trigger('focusin')
     await results(w)[2].trigger('focusout')
     expect(card()).toEqual(['Harlequin Crest'])
-    expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
+    expect(w.findAll('.item-card .item-favourite-lists li button').map((b) => b.text())).toEqual(['Build'])
   })
 })
 

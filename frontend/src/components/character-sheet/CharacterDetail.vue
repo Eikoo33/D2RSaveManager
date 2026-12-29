@@ -556,7 +556,9 @@ async function restore() {
           <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
-          <FolderBadge v-if="character.archived">{{ t('detail.archived', { folder: character.folder }) }}</FolderBadge>
+          <FolderBadge v-if="character.archived" :title="t('detail.archived', { folder: character.folder })">
+            {{ t('detail.archived', { folder: character.folder }) }}
+          </FolderBadge>
           <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
           <slot name="marks" />
         </div>
@@ -655,6 +657,7 @@ async function restore() {
           :is-collapsed="isCollapsed"
           :selected="docked"
           :wearer="docked ? wearerOf(docked) : undefined"
+          :portrait="false"
           :read-only="readOnly"
           @select="selected = $event"
           @close="closeDocked"

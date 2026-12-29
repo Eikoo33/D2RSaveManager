@@ -22,7 +22,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
         :detail="o.locationLabel"
         :plain="readOnly"
       />
-      <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
+      <FolderBadge v-if="o.archived" :folder="o.folder" />
     </li>
   </ul>
 </template>
@@ -35,7 +35,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
   border-left: 2px solid var(--gold-deep);
   font-size: 13px;
 }
-/* never more than one line: a long place is shortened, before the folder */
+/* never more than one line: a long place is shortened, before the folder; a long folder takes half of the line */
 .owners li {
   display: flex;
   align-items: baseline;
@@ -51,8 +51,9 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
 .owner :deep(.detail) {
   color: var(--muted);
 }
-.badge {
+.owners .badge {
   flex: none;
+  max-width: 50%;
 }
 /* the copy whose card is shown */
 .self .owner,

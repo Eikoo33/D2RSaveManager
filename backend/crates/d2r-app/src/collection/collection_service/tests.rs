@@ -135,6 +135,7 @@ pub(super) fn held(
         owner_id: owner_id.to_owned(),
         owner_name: owner_name.to_owned(),
         owner_class: Some("Warlock".to_owned()),
+        owner_class_id: Some(7),
         folder: folder.to_owned(),
         archived: !folder.is_empty(),
         location,

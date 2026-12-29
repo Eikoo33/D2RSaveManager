@@ -784,24 +784,24 @@ Only the last request started counts. The composable drops the answer or the fai
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
-1. the title band (`.card-band`): the item type icon, the name in the quality colour `tone`, and the count, faint;
+1. the header (`.card-band`): the title `copies.title` ("Copies"), then the count (`BandCount`). The description of the item, above, already gives its name and its image;
 2. the "only copy" sentence, when there is a single copy;
 3. the copies, as a `CopyList` (see [List of copies](#list-of-copies-copylist)).
 
 | Prop of `CopiesPanel` | Type | What it does |
 |---|---|---|
 | `loading` | `boolean` | shows "Loading…" while there is no answer yet |
-| `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
-| `count` | `string` | the text of the count, on the right of the band |
+| `info` | `{ owners }` or null | the copies; null before the answer |
+| `count` | `string` | the whole text of the count, read by a screen reader |
+| `note` | optional `string` | a discreet word before the number. `RunewordPanel` gives the family of the bases (`categoryLabel`) |
 | `only` | `string` | the sentence shown when there is one copy |
-| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
 | `itemId`, `readOnly` | optional | given to `CopyList` |
 
-- Its default slot holds the picture of the item, before the name.
-- The global class `card-band` of `style.css` gives the band the display font.
+- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists` uses it too.
+- The global class `card-band` of `style.css` gives the header the display font.
 - `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
 
-`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
+`SetPanel` is built the same way: a `section.card-block`, a header with the name of the set and `set.owned`, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
 
 - It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
 - Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
@@ -1562,7 +1562,7 @@ A line of `.copies` holds:
 1. `OwnerLink`: the owner name, then its place. It gets the `itemId`, so the click opens the sheet on the item. A long line is shortened with an ellipsis. Its `title` gives the owner and the place whole;
 2. `.times` "×2" (faint, real text), when the line holds several copies;
 3. the class of the owner in parentheses, when known;
-4. `FolderBadge` with the folder of an archived owner.
+4. `FolderBadge` with the folder of an archived owner, shortened when it is long.
 
 The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
 
@@ -2889,18 +2889,35 @@ Every badge that names an archive folder is a `FolderBadge`. It renders:
 
 1. the `span.badge.archived`;
 2. the folder pictogram `FolderIcon` (`aria-hidden`, 1em, stroke `currentColor`, 4 px before the text through the `gap` of `.badge`);
-3. its text (default slot, unchanged, so `.text()` reads the same).
+3. its text (`span.folder-name`).
 
-A `title` passes through.
+Its text comes from one of two places:
+
+| Given by the parent | Text shown | Tooltip |
+|---|---|---|
+| the prop `folder` | the name of the folder alone | the sentence `items.archivedIn` ("Archived in “x”"). A `.sr-only` text gives it to a screen reader too |
+| the default slot | the slot | the `title` of the parent, if any |
+
+The badge is never wider than its place. A text that is too long ends with "…". In a line of copies, the badge has a maximum width:
+
+| List of copies | Maximum width of the badge |
+|---|---|
+| `CopyList` | 50 % of the line |
+| `CollectionEntryDetail` | 40 % of the line, which also holds the class of the owner |
+
+So the owner stays readable beside the badge.
 
 It is used by:
 
-- the header of `CharacterDetail` ("Archived in {folder}" / « Archivé dans {folder} »);
-- the hidden-folder badge of `CharactersView`;
+- the header of `CharacterDetail`, with the slot: "Archived in {folder}" / « Archivé dans {folder} », and the same text as `title`;
+- the hidden-folder badge of `CharactersView`, with the slot;
+- the sheet of a backup (`BackupSheet`), with the slot: "Backup of {date}";
 - the result rows of the Items tab (`ItemResultRow`);
 - the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
 - the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
 - the copies of a collection entry (`CollectionEntryDetail`).
+
+The other places give the prop `folder`.
 
 `FolderIcon` (the closed folder, `viewBox 0 0 20 20`) is the single drawing of an archive folder. `FolderSidebar` also uses it for its archive entries (class `icon`).
 
@@ -3144,6 +3161,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `PickMark.vue` | the tick of an item picked for a move, on its tile |
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
+| `OwnerPortrait.vue` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
@@ -3427,6 +3445,7 @@ It emits no event.
 | `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
+| `portrait` | `boolean`, true by default | false leaves the portrait of the owner out of the band. All the lines stay |
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
@@ -3444,23 +3463,39 @@ It emits no event.
 - The title of the pin is `itemCard.pin` ("Pin this card" / « Épingler cette fiche »). On a pinned card, it is `itemCard.unpin` ("Unpin this card" / « Détacher cette fiche »).
 - The title of the fold button is `itemCard.fold` ("Fold the card" / « Replier la fiche »). On a folded card, it is `itemCard.unfold` ("Unfold the card" / « Déplier la fiche »).
 - A floating card has `role="dialog"` and the name `itemCard.label` ("Item card" / « Carte de l'objet »).
-- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
+- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `ownerClassId`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
 The top band:
 
 | Case | Band |
 |---|---|
-| `place` given | the owner, the place, the size and the archive folder (see below) |
+| `place` given | the portrait, the item, the owner, the place, the size and the archive folder (see below) |
 | otherwise | no band, even on a floating card |
 
 A floating card without a band has no grip, no fold button, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
 
-With `place`, the band shows:
+With `place`, the band shows the portrait of the owner on the left (`OwnerPortrait`, below). On the right, `div.lines` holds one line each:
 
-1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
-2. the place (`items.locationLabel`, `locationLabel`);
-3. the size (`ItemSize`);
-4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
+1. the item (`items.itemLabel`), its name in the colour of its quality (`qualityClass`);
+2. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
+3. the place (`items.locationLabel`, `locationLabel`);
+4. the size (`ItemSize`);
+5. for an archived owner, a `FolderBadge` with the prop `folder` (see [Archive badges](#archive-badges)): the name of the folder alone.
+
+The buttons lie over the end of the first line. A floated box, `.lines::before`, keeps their room on this line. The variable `--tools` gives its width, the one of the buttons. The next lines take the whole width.
+
+`OwnerPortrait` (`common/owner/`) is decorative: `aria-hidden`, or an empty `alt`. The first case that applies counts:
+
+| Props | What it draws |
+|---|---|
+| `stash` true | a gold chest, an inline SVG |
+| `classId` with an image | the image of the class (`CLASS_IMAGE`), its border in the colour of the class (`classColor`). `draggable="false"`: a drag moves the card |
+| `classId` without an image | the first two letters of `className`, in the colour of the class |
+| `classId` null | an empty frame |
+
+The class of the owner of a buffer entry is not known until the page has read the characters. The empty frame keeps the place of the portrait. So the lines do not move when the class comes.
+
+The component recognises the class by its identifier (`ownerClassId`), never by its text.
 
 The two looks:
 
@@ -3475,7 +3510,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
 | `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
-| `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
+| `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `portrait`, `onClose`. `CharacterDetail` gives `portrait` false: the portrait is already at the top of its sheet. `StashDetail` keeps the chest |
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
@@ -3486,7 +3521,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 
 | Part | Folded |
 |---|---|
-| the band | keeps `CardTools` and the grip, without its lines |
+| the band | keeps `CardTools`, the grip and the metal plate, without its portrait nor its lines |
 | `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
 | `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
 
@@ -3515,7 +3550,7 @@ The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
-1. the third block (set or copies), down to 93 px: its band and two lines. Its list scrolls;
+1. the third block (set or copies), down to 94 px: its header and two lines. Its list scrolls;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
@@ -3550,7 +3585,7 @@ It emits no event.
 A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
-2. a `FolderBadge` with the folder of an archived owner.
+2. a `FolderBadge` with the folder of an archived owner, shortened when it is long.
 
 ### Floating card moved by its band (`useDraggableCard`)
 
@@ -4152,8 +4187,9 @@ Seven of these windows are side windows:
 | `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
-| `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
-| `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.card-band` | the header of a `.card-block`, and of the menu of the favourite lists (`FavouriteListMenu`): its title on the left, its count on the right. A long title wraps. The count never moves nor wraps |
+| `.sr-only` | a text for a screen reader alone, off the screen |
+| `.chip-list` | names shown as chips: the active filters of the Items tab |
 | `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
@@ -4205,7 +4241,8 @@ What the file holds:
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
-| `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
+| `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title` | the ornament band of the title strips |
+| `.card-band`, `.description > .where` | the headers of an item card, its first band included, and the header of the menu of the favourite lists: worn metal closed by a gold strip. The rule only paints |
 | the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |

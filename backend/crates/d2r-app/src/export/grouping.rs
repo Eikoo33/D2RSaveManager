@@ -91,6 +91,7 @@ mod tests {
             owner_id: "/Lydia".to_owned(),
             owner_name: "Lydia".to_owned(),
             owner_class: Some("Amazon".to_owned()),
+            owner_class_id: Some(0),
             folder: String::new(),
             archived: false,
             location: Location::Inventory,

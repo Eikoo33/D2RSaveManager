@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import type { SetOwner } from '../../../api'
 import { t } from '../../../i18n'
+import BandCount from './BandCount.vue'
 import CopyList from './CopyList.vue'
 
 /**
- * Block of the copies of an item (unique, runeword) under its card: the title band (the icon in the default slot, the
- * name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one, then the copies
- * (`CopyList`). `info` is null as long as the answer is not there.
+ * Block of the copies of an item (unique, runeword) under its card: the header (its title, the number of copies,
+ * `count` for a screen reader), the sentence `only` when it is the only one, then the copies (`CopyList`). `note` goes
+ * before the number. `info` is null as long as the answer is not there.
  */
 defineProps<{
   loading: boolean
-  info: { name: string; owners: SetOwner[] } | null
+  info: { owners: SetOwner[] } | null
   count: string
   only: string
-  tone: 'unique' | 'runeword'
+  note?: string
   itemId?: string
   readOnly?: boolean
 }>()
@@ -24,11 +25,8 @@ defineProps<{
     <div v-if="loading && !info" class="note faint">{{ t('loading') }}</div>
     <template v-else-if="info">
       <div class="title card-band">
-        <span class="name">
-          <slot />
-          <span :class="`q-${tone}`">{{ info.name }}</span>
-        </span>
-        <span class="faint">{{ count }}</span>
+        <span>{{ t('copies.title') }}</span>
+        <BandCount :n="info.owners.length" :label="count" :note="note" />
       </div>
       <div v-if="info.owners.length === 1" class="note faint">{{ only }}</div>
       <CopyList :owners="info.owners" :item-id="itemId" :read-only="readOnly" />
@@ -37,11 +35,6 @@ defineProps<{
 </template>
 
 <style scoped>
-.name {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
 /* loading, or the only copy */
 .note {
   padding: 7px 12px 0;

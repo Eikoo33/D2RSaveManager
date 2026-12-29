@@ -171,6 +171,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     ownerId: 'c1',
     ownerName: 'Lydia',
     ownerClass: null,
+    ownerClassId: null,
     folder: '',
     archived: false,
     location: 'inventory',
@@ -239,7 +240,8 @@ describe('search', () => {
   const rows = (w: W) => w.findAll('.list .row').map(names)
   /** owner and location (or number of copies and owners), separated by “|” */
   const owner = (row: ReturnType<W['get']>) => row.findAll('.col-owner > div').map((d) => text(d.text())).join(' | ')
-  const preview = (w: W) => w.findAll('.results .card-column .where > div').map((d) => text(d.text()))
+  /** lines of the band of the card, after the name of the item */
+  const preview = (w: W) => w.findAll('.results .card-column .where .lines > div + div').map((d) => text(d.text()))
 
   describe('when it opens', () => {
     it('runs the default search and puts the cursor in the search field', async () => {
@@ -691,8 +693,8 @@ describe('search', () => {
         ['q-runeword', 'item-name'],
       ])
       expect(owner(r[2])).toBe('Shared | Tab 1')
-      expect(owner(r[3])).toBe('Lydia old | Inventory')
-      expect(r[3].getComponent(FolderBadge).text()).toBe('old')
+      expect(owner(r[3])).toBe('Lydia oldArchived in “old” | Inventory')
+      expect(r[3].getComponent(FolderBadge).attributes('title')).toBe('Archived in “old”')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
       expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')
@@ -736,8 +738,13 @@ describe('search', () => {
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
 
       await r[1].trigger('click')
-      expect(preview(w)).toEqual(['Owner: Lydia', 'Location: Cube', 'Inventory size: 1 × 1 cells', 'Archived in “old”'])
-      expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+      expect(preview(w)).toEqual([
+        'Owner: Lydia',
+        'Location: Cube',
+        'Inventory size: 1 × 1 cells',
+        'oldArchived in “old”',
+      ])
+      expect(w.get('.where').getComponent(FolderBadge).attributes('title')).toBe('Archived in “old”')
     })
 
     it('keeps the selected item after a new search if it is still found, otherwise clears it', async () => {
