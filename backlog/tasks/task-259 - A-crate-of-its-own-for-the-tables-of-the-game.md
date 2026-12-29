@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-29T22:43:00Z'
+updated_date: '2026-12-29T22:54:04Z'
 labels:
   - backend
   - game-data
@@ -116,4 +116,18 @@ The widths depend on the version of the save. An old save is read with the table
 | 2026-12-29 | A crate of the tables at the bottom of the workspace, below `d2r-save` | user |
 | 2026-12-29 | It is done before the crate of the engine (TASK-258) | user |
 | 2026-12-29 | After release 1.10 and once the overlay is merged, like TASK-258 | orchestrator |
+
+**Order of the overlay and of the two crates (analysis of 2026-12-29, not decided).** The user decides when release 1.10 is out.
+
+Measured on 2026-12-29: `feature/overlay` has 740 commits that `main` does not have, and `main` has 540 that it does not have. A trial merge gives 51 files in conflict, of which 7 Rust files and 7 of the front end. The overlay changes the tables of the uniques and sets (about 400 lines) and only two files of the engine. The program `d2r-overlay` uses neither the tables nor the engine directly.
+
+The durations are estimates of the orchestrator, drawn from the past waves. They are not measures.
+
+| Way | Order after 1.10 | Before new features | For | Against |
+|---|---|---|---|---|
+| A (advice) | `main` into the overlay, overlay into `main`, tables, engine, then waves 5 to 8 | 1.5 to 3 days | conflicts settled once, one branch | `main` holds an unfinished overlay. Only `1.10.x` fixes until 2.0 |
+| B | `main` into the overlay, crates on `main`, carried over to the overlay | 2 to 3.5 days, then 0.25 to 0.5 day for each synchronisation | a release 1.11 stays possible | two branches to test and document |
+| C | `main` into the overlay, waves 5 to 8, overlay into `main`, then the crates | 0.5 to 1 day, then 6 to 12 days of waves | new features sooner, order of today in TASK-186 | more code to move, 0.5 to 1 day of rework |
+
+In every way, the two branches are brought together before the crates. The other way round, the conflicts would fall on moved files.
 <!-- SECTION:NOTES:END -->

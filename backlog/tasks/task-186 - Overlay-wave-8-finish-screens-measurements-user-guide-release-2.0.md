@@ -4,6 +4,7 @@ title: 'Overlay wave 8: finish (screens, measurements, user guide, release 2.0)'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:11:06Z'
+updated_date: '2026-12-29T22:54:05Z'
 labels:
   - backend
   - frontend
@@ -42,3 +43,12 @@ Last wave before the merge of feature/overlay into main for 2.0. Part of the ove
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | Release 2.0 holds the waves 1 to 8 | user |
+| 2026-12-29 | The moment of the merge of the overlay into main, before or after the waves 5 to 8, is decided when release 1.10 is out. The three ways are compared in the notes of TASK-258 and TASK-259 | user |
+<!-- SECTION:NOTES:END -->
