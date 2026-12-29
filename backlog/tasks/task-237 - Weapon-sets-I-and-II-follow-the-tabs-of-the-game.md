@@ -4,6 +4,7 @@ title: Weapon sets I and II follow the tabs of the game
 status: To Do
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
+updated_date: '2026-12-29T09:10:30Z'
 labels:
   - backend
   - frontend
@@ -69,3 +70,15 @@ Only Azula confirms its meaning so far.
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Meaning of the field, checked on 2026-12-29:
+
+| Character | Field | Tab in hand in the game | By |
+| --- | --- | --- | --- |
+| Azula | 1 | II, at the last save (her two Dream are on the tab I) | the user |
+| Anjali | 1 | II (capture, two Mosaic claws) | capture of the user |
+| a character with 0 | 0 | to check | |
+<!-- SECTION:NOTES:END -->

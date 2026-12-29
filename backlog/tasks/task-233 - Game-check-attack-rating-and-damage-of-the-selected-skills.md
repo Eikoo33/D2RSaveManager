@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-28T20:45:42Z'
+updated_date: '2026-12-29T09:10:30Z'
 labels:
   - game-data
   - backend
@@ -87,4 +87,26 @@ Points of rule to settle, when a capture allows it:
 - with two weapons, the Deadly Strike and the pierce of both weapons count together, or those of the weapon that hits alone (Picsou: his 20 % come from one of his two swords);
 - two weapons of different masteries: each hit has the mastery of its own weapon;
 - the chance of Throwing Mastery only counts for the throws.
+
+Capture of the user, 2026-12-29: Anjali in town, tab II of the game, two Mosaic claws, no active skill.
+
+| Value | Game | Application | Result |
+| --- | --- | --- | --- |
+| Attack damage, two claws | 198-454, 201-463 | the same | confirmed |
+| Attack rating, two claws | 1608, 1608 | the same | confirmed |
+| Dragon Talon 17, attack rating | 5362 | 5208 | wrong |
+| Dragon Talon 17, damage | 98-146 | 12-31 | wrong |
+
+Rules that give the values of the game exactly:
+
+| Value | Rule found | Computation |
+| --- | --- | --- |
+| attack rating of a kick | the percent of attack rating of ONE Mosaic claw (20 %) counts too. The application leaves out the two claws | 766 x (100 + 580 + 20) % = 5362 |
+| damage of a kick | strength and dexterity give a base damage: from (strength + dexterity - 20) / 4 to (strength + dexterity - 20) / 3. The percent of the skill raises it, the percent of the strength does not. The damage of the boots, as calculated today, is added | 160 / 4 = 40, 160 / 3 = 53; x 217 % = 86 and 115; + 12-31 of the boots = 98-146 |
+
+- A kick without boots would then have a damage: the application gives none today.
+- The formula of the base comes from this capture and from what is known of the older versions of the game. No table gives it. A second capture (Dragon Tail, or other attributes) would confirm it.
+- The elemental damages do not count, as the application says. The game still draws the damage of the kick in blue, the colour of a cold damage. The application draws it without a colour: to check.
+- Which claw gives its 20 % is not known: both give the same.
+- The damage of Dragon Tail and Dragon Flight follows the same rule, so it is to correct too.
 <!-- SECTION:NOTES:END -->
