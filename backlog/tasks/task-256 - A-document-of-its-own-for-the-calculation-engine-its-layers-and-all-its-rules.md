@@ -4,6 +4,7 @@ title: 'A document of its own for the calculation engine: its layers and all its
 status: To Do
 assignee: []
 created_date: '2026-12-29T20:51:04Z'
+updated_date: '2026-12-29T20:51:46Z'
 labels:
   - docs
 milestone: m-15
@@ -33,6 +34,9 @@ The work starts when the corrections of the two weapons and the results of the g
 - [ ] #5 business-rules.md keeps the rules on the items and links to the new document; every link and anchor of the repository works (doc_links.py: 0 problem)
 - [ ] #6 The names of the code stay in rules-implementation.md, linked from the new document
 - [ ] #7 llm.md, doc/index.md, documentation.md and CLAUDE.md say which rule goes into which document
+- [ ] #8 business-rules.md links to the new document wherever it held or uses a rule of calculation, at the place where a reader looks for it
+- [ ] #9 Diagrams (Mermaid) make the engine easy to follow: the layers, the order of the damage of a hit, the attack rating, the defense, the resistances with their maximum, the two weapons in hand, and where the auras and the active skills enter
+- [ ] #10 The document also explains what helps to understand the engine: a glossary of the words and columns of the game, the units (256ths, frames), the roundings, the two kinds of game, what the engine does not compute, the known limits, and how a rule is proven and corrected with a capture
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,4 +55,6 @@ The work starts when the corrections of the two weapons and the results of the g
 |---|---|---|
 | 2026-12-29 | Every rule of calculation moves to the new document, instead of a shorter guide with links | user |
 | 2026-12-29 | Release 1.10, after TASK-254 and the documents of TASK-226 | user |
+
+| 2026-12-29 | Links from business-rules.md to the new document; diagrams wherever they make a calculation easier to follow; every useful detail to understand the engine, chosen by the orchestrator | user |
 <!-- SECTION:NOTES:END -->
