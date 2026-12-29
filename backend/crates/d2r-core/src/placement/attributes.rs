@@ -29,7 +29,7 @@ use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
 use crate::codec_tables::{Category, CodecTables};
 use crate::describe::item_describer::ItemDescriber;
-use crate::describe::required_attributes::required_attributes;
+use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;
 use crate::game_mode::GameKind;
 use crate::gems::Socketed;
@@ -399,19 +399,30 @@ impl WearerProfile {
     }
 
     /// Whether the wearer, its base values raised by the items `others`, has the complete
-    /// strength and dexterity `item` requires, read in the tables of `kind`.
+    /// strength and dexterity `candidate` requires, the set bonuses read in the tables of `kind`.
     fn is_strong_enough<'a>(
         &self,
         kind: GameKind,
-        item: &Item,
-        others: impl Iterator<Item = (usize, &'a Item)>,
+        candidate: &Candidate,
+        others: impl Iterator<Item = &'a Candidate<'a>>,
     ) -> bool {
-        let required = required_attributes(ItemDescriber::game(kind), item);
+        let required = &candidate.required;
         if required.strength.or(required.dexterity).is_none() {
             return true;
         }
-        let raw = source_stats(kind, others);
-        let totals = resolve(kind, raw.iter().flat_map(|(_, stats)| stats), self.level);
+        let others: Vec<&Candidate> = others.collect();
+        let items: Vec<&Item> = others.iter().map(|other| other.item).collect();
+        let worn_pieces = set_pieces(&items);
+        let of_the_items = others.iter().flat_map(|other| &other.raises);
+        let of_the_pieces = items
+            .iter()
+            .flat_map(|item| own_set_bonuses(kind, item, &worn_pieces));
+        let of_the_sets = whole_set_bonuses(kind, &items, &worn_pieces).into_iter();
+        let of_the_sets: Vec<ItemStat> = of_the_sets
+            .flat_map(|(_, _, properties)| property_stats(ItemDescriber::game(kind), properties))
+            .collect();
+        let stats = of_the_items.chain(of_the_pieces).chain(&of_the_sets);
+        let totals = resolve(kind, stats, self.level);
         let Attributes {
             strength,
             dexterity,
@@ -421,6 +432,39 @@ impl WearerProfile {
         };
         meets(required.strength, strength.effective)
             && meets(required.dexterity, dexterity.effective)
+    }
+}
+
+/// An active item whose requirements are checked against what the other ones give.
+struct Candidate<'a> {
+    /// Its index in the items of its owner.
+    index: usize,
+    item: &'a Item,
+    /// The strength and the dexterity it requires.
+    required: RequiredAttributes,
+    /// Those of its stats that raise the strength or the dexterity, set bonuses excepted.
+    raises: Vec<ItemStat>,
+}
+
+impl<'a> Candidate<'a> {
+    /// The item `item` at `index`, read with `describer`.
+    fn new(describer: ItemDescriber<'_>, index: usize, item: &'a Item) -> Candidate<'a> {
+        let is_one = |id: i32| id == STRENGTH || id == DEXTERITY;
+        let raises_one_by_level = |stat: &ItemStat| {
+            let definition = describer.codec.stat(stat.id);
+            definition
+                .filter(|definition| definition.op == PER_LEVEL_OP)
+                .and_then(|definition| describer.codec.stat_id(&definition.op_stat1))
+                .is_some_and(is_one)
+        };
+        Candidate {
+            index,
+            item,
+            required: required_attributes(describer, item),
+            raises: given_stats(describer, item)
+                .filter(|stat| is_one(stat.id) || raises_one_by_level(stat))
+                .collect(),
+        }
     }
 }
 
@@ -434,25 +478,30 @@ fn counted<'a>(
 ) -> Vec<(usize, &'a Item)> {
     // the required level is read in the tables of the kind of game, as the move reads it
     let describer = ItemDescriber::game(kind);
-    let mut counted: Vec<(usize, &Item)> = active
+    let mut counted: Vec<Candidate> = active
         .filter(|(_, item)| wearer.has_level_and_class(&describer, item))
+        .map(|(index, item)| Candidate::new(describer, index, item))
         .collect();
     // each round but the last drops an item: as many rounds as items reach the fixed point
     for _ in 0..counted.len() {
-        let kept: Vec<(usize, &Item)> = counted
+        let kept: Vec<bool> = counted
             .iter()
-            .copied()
-            .filter(|&(index, item)| {
-                let others = counted.iter().copied().filter(|&(other, _)| other != index);
-                wearer.is_strong_enough(kind, item, others)
+            .map(|candidate| {
+                let others = counted.iter();
+                let others = others.filter(|other| other.index != candidate.index);
+                wearer.is_strong_enough(kind, candidate, others)
             })
             .collect();
-        if kept.len() == counted.len() {
+        if kept.iter().all(|&kept| kept) {
             break;
         }
-        counted = kept;
+        let mut kept = kept.into_iter();
+        counted.retain(|_| kept.next().unwrap_or_default());
     }
+    let counted = counted.into_iter();
     counted
+        .map(|candidate| (candidate.index, candidate.item))
+        .collect()
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -1485,6 +1534,18 @@ mod tests {
         // the other items make the 125 strength the boots require
         let items = vec![boots(), worn("amu", 2, &[(STRENGTH, 43)])];
         assert_eq!(of(&character(items)), attributes((82, 175), (40, 40)));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_bonus_per_level_counts_for_the_requirements_of_the_other_items() {
+        // 7/8 per level at level 50: 43, which make the 125 strength of the War Boots
+        let boots = || worn("xhb", 9, &[(DEXTERITY, 5)]);
+        let items = |eighths| vec![boots(), worn("amu", 2, &[(STRENGTH_PER_LEVEL, eighths)])];
+        let of_items = |eighths| of(&character(items(eighths)));
+        assert_eq!(of_items(7), attributes((82, 125), (40, 45)));
+        // 37 with 6/8
+        assert_eq!(of_items(6), attributes((82, 119), (40, 40)));
     }
 
     #[tag(unit)]

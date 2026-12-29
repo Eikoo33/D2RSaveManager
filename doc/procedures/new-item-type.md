@@ -31,7 +31,7 @@ This file covers only what is specific to types and categories.
 |---|---|---|
 | **base code** | the 3–4 letter code of an item saved in the file (`cap`, `amu`, `cm3`) | `code` column of `weapons.txt` / `armor.txt` / `misc.txt` |
 | **item type** | the `type` column of a base (`helm`, `swor`, `scha`…), a row of `itemtypes.txt` | `ItemBase.type_code` (`d2r-core`) |
-| **type tree** | each type of `itemtypes.txt` has up to two parents (`Equiv1`, `Equiv2`). A type "descends from" a root when a chain of parents reaches it | `ItemTypes::descendants` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)), which lists the types under a root |
+| **type tree** | each type of `itemtypes.txt` has up to two parents (`Equiv1`, `Equiv2`). A type "descends from" a root when a chain of parents reaches it | `ItemTypes::descendants` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)), which lists the types under a root. `ItemTypes::descends_from` answers for one type and one root |
 | **family** | the set of types descending from a root type (`weap`, `h2h`, `bowq`…), used by a rule | computed when the tables are parsed |
 | **category** | the grouping the application shows. 15 values: `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` | `Category` enum ([`d2r-core/src/codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs)), serialized as its root type code |
 

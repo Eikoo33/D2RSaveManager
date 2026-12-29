@@ -536,6 +536,30 @@ fn used_weapons(
     }
 }
 
+/// Whether `character` holds with `weapon_set` the weapon that the skill `skill_id`, one that throws,
+/// asks for.
+pub(super) fn holds_a_weapon_to_throw(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    skill_id: i32,
+) -> bool {
+    let attacker = Attacker {
+        kind,
+        character,
+        weapon_set,
+        mercenary: None,
+    };
+    let skills = SkillsAndClasses::game(kind);
+    let first_only = skills
+        .skill_screen(skill_id)
+        .is_some_and(|screen| screen.damage == Some(THROW));
+    skills.skill_use(skill_id).is_some_and(|skill_use| {
+        let hands = Held::by(&attacker, true);
+        used_weapons(CodecTables::game(kind), skill_use, hands, first_only).is_some()
+    })
+}
+
 /// The level of the skill `skill_id` among `levels`, those of a character: `None` for a skill that
 /// it does not have.
 pub(super) fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
@@ -566,7 +590,8 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        ConvertedPart, SelectedSkill, SkillHits, character_item_auras, character_selected_skill,
+        ConvertedPart, SelectedSkill, SkillHit, SkillHits, character_item_auras,
+        character_selected_skill,
     };
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
@@ -596,6 +621,11 @@ mod tests {
     const FIRE_MAX: i32 = 49;
     const LIGHTNING_MIN: i32 = 50;
     const LIGHTNING_MAX: i32 = 51;
+    const POISON_MIN: i32 = 57;
+    const POISON_MAX: i32 = 58;
+    const POISON_LENGTH: i32 = 59;
+    const ATTACK_RATING: i32 = 19;
+    const NORMAL_DAMAGE: i32 = 111;
     const FIRE_PERCENT: i32 = 329;
     const LIGHTNING_PERCENT: i32 = 330;
     const COLD_PERCENT: i32 = 331;
@@ -1639,35 +1669,23 @@ mod tests {
         );
     }
 
-    /// The damages of `character` for a skill `name` that hits once, its weapon set II shown.
-    fn damages_with_auras(character: &Character, name: &str, choice: &AuraChoice) -> Vec<Damage> {
+    /// The hit of `character` with a skill `name` that hits once, its weapon set II shown.
+    fn hit_with_the_second_set(character: &Character, name: &str, choice: &AuraChoice) -> SkillHit {
         let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
             let set = WeaponSet::Second;
-            hits_of(character_selected_skill(
-                kind,
-                character,
-                set,
-                choice,
-                id(name),
-            ))
-            .expect("a skill that hits")
+            let selected = character_selected_skill(kind, character, set, choice, id(name));
+            hits_of(selected).expect("a skill that hits")
         });
         assert_eq!(expansion, warlock);
         assert_eq!(expansion.weapons.len(), 1);
-        expansion.weapons[0].damage.clone().expect("a damage")
+        expansion.weapons[0].clone()
     }
 
-    /// The damage that the game shows for a Sorceress who throws a knife, 580 to 48K, but for its
-    /// 280–509 of physical damage and its 50 of poison.
-    ///
-    /// Lightning Mastery 32 gives 422 % and the ring 6 %. Holy Shock 30 adds 1 and 278 × 5.28 × 6 =
-    /// 8807. With the 1–75 of the ring, 2 × 5.28 = 10.56 and 8882 × 5.28 = 46896.96. The fire of the ring
-    /// has the 72 % of Fire Mastery 7: 140 × 1.72 = 240.8 and 270 × 1.72 = 464.4.
-    ///
-    /// 280 + 240 + 10 + 50 = 580, and 509 + 464 + 46896 + 50 = 47919.
-    #[tag(unit)]
-    #[test]
-    fn the_percent_of_the_element_counts_twice_in_the_damage_that_holy_shock_adds() {
+    /// The Sorceress of two captures of the game, who throws a knife with Holy Shock 30 of her items.
+    /// Lightning Mastery 32 gives 422 % and her ring 6 %. Fire Mastery 7 gives 72 %. The flat bonuses
+    /// of the ring and of the knife, made up, give the physical damage and the attack rating of the
+    /// first capture.
+    fn sorceress_of_the_captures() -> Character {
         let ring = worn(
             "rin",
             6,
@@ -1677,20 +1695,69 @@ mod tests {
                 (LIGHTNING_MIN, 0, 1),
                 (LIGHTNING_MAX, 0, 75),
                 (LIGHTNING_PERCENT, 0, 6),
+                // 128 / 256 per frame over 100 frames
+                (POISON_MIN, 0, 128),
+                (POISON_MAX, 0, 128),
+                (POISON_LENGTH, 0, 100),
+                (ATTACK_RATING, 0, 721),
+                (NORMAL_DAMAGE, 0, 2),
             ],
         );
-        let knife = weapon("tkf", 11, (0, 0));
-        let points = [("Lightning Mastery", 30), ("Fire Mastery", 5)];
-        let sorceress = with_holy_shock(&points, vec![ring, knife]);
+        // the strength and the dexterity give 151 %: 4 + 107 and 9 + 193, × 2.51, then 2 more
+        let knife = weapon("tkf", 11, (107, 193));
+        let points = [
+            ("Lightning Mastery", 30),
+            ("Fire Mastery", 5),
+            ("Enchant", 7),
+            ("Warmth", 5),
+        ];
+        Character {
+            strength: 102,
+            ..with_holy_shock(&points, vec![ring, knife])
+        }
+    }
+
+    /// The attack rating and the damages of a throw of [`sorceress_of_the_captures`], `timed` being
+    /// active.
+    fn thrown_by_the_sorceress(timed: &[&str]) -> (i64, Vec<Damage>) {
         let choice = AuraChoice {
             others: [(AuraOrigin::Item, id("Holy Shock"))].into(),
+            timed: timed.iter().map(|name| id(name)).collect(),
             ..AuraChoice::default()
         };
-        let damages = damages_with_auras(&sorceress, "Throw", &choice);
-        assert_eq!(damages.len(), 3);
-        let [fire, lightning] = [1, 2].map(|index| damages[index].clone());
-        let bounds = (DamageKind::Fire, 240, 464);
-        assert_eq!((fire.kind, fire.min, fire.max), bounds);
+        let sorceress = sorceress_of_the_captures();
+        let hit = hit_with_the_second_set(&sorceress, "Throw", &choice);
+        let rating = hit.attack_rating.expect("an attack rating");
+        (rating.value, hit.damage.expect("a damage"))
+    }
+
+    /// The kind and the bounds of each damage.
+    fn bounds_of_each(damages: &[Damage]) -> Vec<Bounds> {
+        let damages = damages.iter();
+        damages
+            .map(|damage| (damage.kind, damage.min, damage.max))
+            .collect()
+    }
+
+    /// The game shows an attack rating of 1171 and a damage of 580 to 48K.
+    ///
+    /// Holy Shock 30 adds 1 and 278 × 5.28 × 6 = 8807. With the 1–75 of the ring, 2 × 5.28 = 10.56 and
+    /// 8882 × 5.28 = 46896.96. The fire of the ring: 140 × 1.72 = 240.8 and 270 × 1.72 = 464.4.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_element_counts_twice_in_the_damage_that_holy_shock_adds() {
+        let (rating, damages) = thrown_by_the_sorceress(&[]);
+        assert_eq!(rating, 1171);
+        assert_eq!(
+            bounds_of_each(&damages),
+            [
+                (DamageKind::Physical, 280, 509),
+                (DamageKind::Fire, 240, 464),
+                (DamageKind::Lightning, 10, 46896),
+                (DamageKind::Poison, 50, 50),
+            ]
+        );
+        assert_eq!(totals(&damages), (580, 47919));
         let part = |source, min, max| DamagePart { source, min, max };
         let of_the_aura = Source::Aura {
             skill_id: id("Holy Shock"),
@@ -1701,19 +1768,53 @@ mod tests {
             skill_id: id("Lightning Mastery"),
             level: 32,
         };
-        let expected = Damage {
-            kind: DamageKind::Lightning,
-            min: 10,
-            max: 46896,
-            frames: None,
-            detail: vec![
+        assert_eq!(
+            damages[2].detail,
+            [
                 part(Source::Item { index: 2 }, 1, 75),
                 part(Source::Percent, 0, 532),
                 part(of_the_mastery, 8, 37482),
                 part(of_the_aura, 1, 8807),
-            ],
+            ]
+        );
+    }
+
+    /// The sum of the damages, as the line of the game shows it.
+    fn totals(damages: &[Damage]) -> (i64, i64) {
+        let damages = damages.iter();
+        damages.fold((0, 0), |(min, max), damage| {
+            (min + damage.min, max + damage.max)
+        })
+    }
+
+    /// With Enchant 9, the game shows an attack rating of 2248 and a damage of 673 to 48K. The tooltip
+    /// of the skill gives 92 % of attack rating and 54–79 of fire: 22 and 32, with 45 % for the 5 points
+    /// of Warmth, then 72 %: 54.87 and 79.8.
+    ///
+    /// (140 + 54) × 1.72 = 333.68 and (270 + 79) × 1.72 = 600.28.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_element_counts_twice_in_the_damage_of_enchant() {
+        let (rating, damages) = thrown_by_the_sorceress(&["Enchant"]);
+        assert_eq!(rating, 2248);
+        assert_eq!(bounds_of_each(&damages)[1], (DamageKind::Fire, 333, 600));
+        assert_eq!(totals(&damages), (673, 48055));
+        // the mastery raises the sum: 194 × 0.72 = 139.68 and 349 × 0.72 = 251.28
+        let of_the_skill = |name, level, min, max| DamagePart {
+            source: Source::Skill {
+                skill_id: id(name),
+                level,
+            },
+            min,
+            max,
         };
-        assert_eq!(lightning, expected);
+        assert_eq!(
+            damages[1].detail[1..],
+            [
+                of_the_skill("Fire Mastery", 7, 139, 251),
+                of_the_skill("Enchant", 9, 54, 79),
+            ]
+        );
     }
 
     /// Holy Fire 5, with a synergy of 52 %: 1167 and 2723 256ths. With 50 %, 1750 and 4084, six times:
@@ -1737,7 +1838,8 @@ mod tests {
                 own: [None, Some(id(aura))],
                 ..AuraChoice::default()
             };
-            let damages = damages_with_auras(&with_a_percent(stat), "Attack", &choice);
+            let hit = hit_with_the_second_set(&with_a_percent(stat), "Attack", &choice);
+            let damages = hit.damage.expect("a damage");
             assert_eq!(damages.len(), 2);
             (damages[1].kind, damages[1].min, damages[1].max)
         };

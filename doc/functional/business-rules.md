@@ -2776,13 +2776,12 @@ The maximums per level of these damages (`op` 2) are resolved as for the other s
 
 The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
-1. Add the damages of the element that the active items give. In the values with the skills, also add the one that an active [elemental aura](#percent-of-the-element-of-an-aura) gives to its bearer.
+1. Add the damages of the element that the active items give. In the values with the skills, also add the one that an active [elemental aura](#percent-of-the-element-of-an-aura), [Enchant or Venom](#percent-of-the-element-of-enchant-and-of-venom) gives.
 2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These masteries are the skills Fire Mastery and Lightning Mastery.
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
 - A percent raises its own element only. It gives nothing without a damage of this element.
 - The percents of a weapon count for [both weapons](#two-weapons-in-hand).
-- An active skill with a duration, such as [Enchant](#how-an-active-skill-changes-a-value), can give a damage of the element. This damage is added after step 3.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
 Captures of the game confirm this computation, with one kind of percent and with both. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. Azula shows the two kinds together, with an [aura](#percent-of-the-element-of-an-aura). Another character shows the percent of the items for the [poison](#poison-damage).
@@ -2850,8 +2849,30 @@ The game shows 580–48K. The capture confirms these points:
 
 To check in the game:
 
-- the same rule for Holy Fire and Holy Freeze. Their formulas are the same, so the application applies it;
-- the same rule for [Enchant and Venom](#how-an-active-skill-changes-a-value). The application counts their percent once.
+- the same rule for Holy Fire and Holy Freeze. Their formulas are the same, so the application applies it.
+
+###### Percent of the element of Enchant and of Venom
+
+Enchant adds a fire damage to the attacks, and Venom a poison damage. Their formulas also use the damage "with Elemental Mastery": `enma` and `exma` for Enchant, `enms` and `exms` for Venom. The percent of the element counts twice, as for an [aura](#percent-of-the-element-of-an-aura):
+
+1. **In the damage of the skill.** The percent raises it. The damage of Enchant is then in whole points. That of Venom is in 256ths of a point per frame.
+2. **In the damage of the attack.** The damage of the skill is added to that of the items. The percent raises the sum.
+
+**Azula** has the same equipment as above. She casts Enchant 9 in town. The tooltip of the skill shows +92 % of attack rating and 54–79 of fire. Each line of the sheet is the value that the game shows:
+
+| Value | Without Enchant | With Enchant | Calculation |
+|---|---|---|---|
+| damage of Throw | 580–48K | 673–48K | fire: (140 + 54) × 1.72 = 333.68, so 280 + 333 + 10 + 50 |
+| attack rating of Throw | 1171 | 2248 | 1171 × 1.92 |
+
+The capture confirms these points:
+
+- **Damage of the tooltip.** The table gives 22–32. The 5 points in Warmth raise it by 45 %, then Fire Mastery by 72 %: 54.87–79.8.
+- **Second percent.** With a percent that counts once, the minimum of the total would be 634.
+- **Whole points before the second percent.** With 54.87 in place of 54, the minimum would be 675.
+- **Percent of attack rating** of Enchant.
+
+The rule is applied to Venom because the two pairs of symbols follow it. For the poison, it is to check in the game. Example: Venom 10 with 25 % of the items gives 320–351 of poison. With a percent that counts once, it would give 256–281.
 
 ###### Elements of a mercenary
 
@@ -3118,11 +3139,12 @@ A damage line of the game includes the elemental damages:
 
 The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary. The first case that applies gives the colour:
 
-1. a poison damage counts: green;
-2. a cold damage counts: blue;
-3. a lightning damage counts: yellow;
-4. a fire damage counts: red;
-5. the damage is physical only: the usual colour of the text.
+1. the skill Enchant is active on the character: red;
+2. a poison damage counts: green;
+3. a cold damage counts: blue;
+4. a lightning damage counts: yellow;
+5. a fire damage counts: red;
+6. the damage is physical only: the usual colour of the text.
 
 The largest element does not decide. Examples:
 
@@ -3132,7 +3154,10 @@ The largest element does not decide. Examples:
 | Valhara | fire 13–46, lightning 1–30, cold 3–7 | blue |
 | the mercenary of Valhara | lightning 50–280 | yellow |
 
-Source: deduced from the game, on six captures of Valhara and of her mercenary.
+| Azula | poison 50, fire 240–464, lightning 10–46896 | green |
+| Azula, with Enchant active | poison 50, fire 333–600, lightning 10–46896 | red |
+
+Source: deduced from the game, on six captures of Valhara and of her mercenary, and on two of Azula. A single capture shows the colour with Enchant.
 
 ##### Two weapons in hand
 
@@ -6410,7 +6435,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
 - **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
 - **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
-- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. To check in the game.
+- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The rule is in [Percent of the element of Enchant and of Venom](#percent-of-the-element-of-enchant-and-of-venom). The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. To check in the game.
 - **Battle Command.** It is active when one set gives it. It then adds 1 to the level of the skills of both sets.
 - **Mercenary.** The same rule gives the level of the skills that reach it.
 
@@ -6503,7 +6528,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 #### Skills with a duration that reach the mercenary
 
-Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone.
+Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So Enchant changes nothing for the mercenary.
 
 The sheet of the mercenary shows no mana and no stamina. So Battle Orders only changes its life.
 
@@ -6516,17 +6541,11 @@ The sheet of the mercenary shows no mana and no stamina. So Battle Orders only c
 | resistances | the points are added before the penalty and the maximum |
 | defense | the percents of the skills and of the auras are added. They apply to the whole defense. Berserk then lowers it to 0 (`armor_override_percent` = −100) |
 | attack rating, damage | the percents are added to the others |
-| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it [once](#percent-counted-once) |
-| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it [once](#percent-counted-once) |
+| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it [twice](#percent-of-the-element-of-enchant-and-of-venom) |
+| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it [twice](#percent-of-the-element-of-enchant-and-of-venom) |
 | advanced statistics | the value is added to the sum of the items |
 | speeds | [lines of their own](#speeds-of-the-skills) |
 
-- <a id="percent-counted-once"></a>**Percent of the element of Enchant and of Venom.** Their formulas use the symbols "with Elemental Mastery", like the [elemental auras](#percent-of-the-element-of-an-aura). For these auras, the percent counts a second time in the damage of the attack. The tables do not tell whether it does for Enchant and Venom. The application counts it once. To check in the game:
-
-  | Case | Percent | Counted once (application) | Counted twice |
-  |---|---|---|---|
-  | Enchant 10, with 5 points in Warmth | Fire Mastery 3 and 20 % of an item: 64 % | 60–86 of fire | 98–141 of fire |
-  | Venom 10 | 25 % of the items | 256–281 of poison | 320–351 of poison |
 - **Length of the poison.** Venom replaces the length of every poison by its own length, 10 frames (`skill_poison_override_length`). So the poison of the items deals less damage in total while Venom is active. This rule is deduced from the name of the statistic. To check in the game.
 - **Length shown.** 10 frames are 0.4 second. A length under one second is in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
 - **Detail.** Each active skill has its own line, with its name and its level. The lines add up to the value.
