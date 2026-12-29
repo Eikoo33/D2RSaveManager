@@ -167,7 +167,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     | a sentence | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura |
 
     - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
-    - The level is blue when items raise it.
+    - The level is blue when items raise it. The active skill Battle Command raises it too. The menu does not count Battle Command.
     - With two weapons, each weapon has its own values.
     - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
@@ -176,7 +176,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It shows only after you changed a skill. It keeps the ticks of **Active skills**.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows after you changed a skill or ticked an active skill. It does not change the auras.
     - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 

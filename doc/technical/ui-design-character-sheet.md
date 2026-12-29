@@ -750,7 +750,7 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 - the icon, 44 px;
 - the name of the card, in `--muted`;
 - the name of the skill, in semi-bold;
-- the level;
+- the level that the values count, Battle Command included;
 - a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number;
 - a ▾ at the right. It tells that the head opens a menu.
 
@@ -758,13 +758,13 @@ The border of the icon turns `--gold` on hover and while the menu is open. The a
 
 **Values and colours of the card.**
 
-- The level is `--blue` when the items raise it, as in the skill trees.
+- The level is `--blue` when the items or Battle Command raise it, as in the skill trees.
 - An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics.
 - With two weapons, the name of each weapon is a link. Its rows are set back by 14 px, as in the statistics.
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.
 
-**Way back.** A gold link under the cards. It is there only when a skill was changed. For a character, a change in either weapon set counts. The link does not change the active skills.
+**Way back.** A gold link under the cards. It is there only when there is something to go back to. For a character, this is a skill changed in either weapon set, or a ticked active skill. The link then also unticks the active skills at once, and its tooltip says it. For a mercenary, this is a changed attack skill. Its link has no tooltip.
 
 | Wearer | Link |
 |---|---|

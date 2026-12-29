@@ -1454,10 +1454,12 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 |---|---|
 | `timedSkillChoice(mode, characterId)` | gives the skills remembered for the character |
 | `switchTimedSkill(mode, characterId, skill, on)` | makes a skill active or not. An active skill takes away those that it excludes (`excludes`) |
+| `forgetTimedSkills(mode, characterId)` | makes every skill inactive |
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
 
 - A skill of the choice can be missing from the sheet. Example: its item was moved. The skill stays in the choice, and the API ignores it. It counts again when it is back.
 - A stored value that is not a list of integers gives an empty choice.
+- `timedSkillChoice` is reactive. A computed value that reads it changes with each choice made on the page. So the boxes follow the link "Back to the skills of the game" at once.
 
 #### `SelectedSkills`
 
@@ -1468,6 +1470,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | prop `cards: SkillCard[]` | the cards, in their order |
 | prop `back: string \| null` | the text of the link back. Null hides the link |
 | event `choose: [key, skillId]` | a skill was chosen on the card `key` |
+| prop `backHint: string` (optional) | the tooltip of the link back |
 | event `reset` | the link was clicked |
 | event `pick: [itemId]` | an item was clicked in the values |
 
@@ -1483,7 +1486,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `key` | the button and its weapon set, as `skillChoice.ts` names them: `leftSkill1`… | `attack` or `aura` |
 | `side` | `selectedSkills.left` or `selectedSkills.right` | `selectedSkills.attack` or `selectedSkills.auraCard` |
 | `skill` | the skill of the button, taken from `SkillButtons.usable` | the skill, taken from `MercenarySkills.usable` |
-| `button` | its `SkillButton`. The card reads its `values` | its values |
+| `button` | its `SkillButton`. The card reads its `values` and its `level` | its values and its level |
 | `counted` | the sentence above the values, see the next table | none |
 | `baseHint` | the title of the number in parentheses: the points invested (`selectedSkills.points`) | `selectedSkills.withoutItems`: "Level without its items" |
 | `groups` | the skills that this button accepts, in the groups of the [menu](#skillmenu) | its attack skills, in one group without a name. None for the aura |
@@ -1498,20 +1501,24 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `shapes` holds more than one shape | `selectedSkills.inShape` | "Values with Werewolf. The shape is chosen in “Active skills”." |
 | any other | none | none |
 
-`holyShield` is null when the skill is not Smite, or when the character cannot use Holy Shield.
+`holyShield` is null when the skill is not Smite, or when the weapon set does not offer Holy Shield.
 
 `CharacterDetail` fills the slot `skills` of the two tabs:
 
 | Tab | When there is no block | Text of the link back | When the link shows |
 |---|---|---|---|
-| Character | `stats.skillButtons[weaponSet]` is null | `selectedSkills.reset`: "Back to the skills of the game" | a button of either weapon set was changed (`hasChosenSkills`) |
+| Character | `stats.skillButtons[weaponSet]` is null | `selectedSkills.reset`: "Back to the skills of the game" | a button of either weapon set was changed (`hasChosenSkills`), or an active skill is ticked |
 | Mercenary | `mercenaryStats` is null | `selectedSkills.resetMercenary`: "Back to the default skill" | `skillId` of `MercenaryAttack` is not `defaultSkillId` |
 
-The API ignores a remembered skill that the mercenary does not have. This happens after another mercenary was hired. The default skill is then shown, without the link. Each link only forgets the choices of its own tab.
+The API ignores a remembered skill that the mercenary does not have. This happens after another mercenary was hired. The default skill is then shown, without the link.
+
+The link of the Character tab also unticks the active skills (`forgetTimedSkills`). Its tooltip says it: `selectedSkills.resetHint`, "This also unticks all the active skills." The auras do not change. The link of the Mercenary tab only forgets the attack skill of the mercenary. It has no tooltip.
 
 #### `SelectedSkillCard`
 
 `SelectedSkillCard` draws one card. Its head holds the picture, the side, the name, the level and the number in parentheses. With `groups`, the head is a button that opens the menu (`useDropdown`). Without them, it is a plain element without the ▾. A choice, Escape or a press outside closes the menu. The focus then goes back to the head.
+
+The level is `button.level`, the one that the values count. An active Battle Command raises it. The level of `skill` does not count Battle Command, and only the menu shows it. The level has the class `raised` when it is above the number in parentheses.
 
 The sentence `counted` follows the head, when the card has one. The card has no control for it. The user changes the active skills in [`TimedSkillChoice`](#timedskillchoice).
 

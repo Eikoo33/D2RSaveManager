@@ -951,11 +951,11 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the values are those of the active shape ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, it is the werewolf.
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
-    - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. The level is the one that the values count. An active Battle Command raises it ([`RG-PERS-10`](#rg-pers-10)). A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
     - **Active skill that changes the values**: a sentence above the values of Smite tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
-    - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items.
+    - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.
     - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
-    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It shows only when a skill was changed. The active skills do not change.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also unticks all the active skills ([`RG-PERS-10`](#rg-pers-10)). It shows when a skill was changed or when an active skill is ticked. A tooltip tells that it also unticks the active skills. The choice of the auras does not change.
     - **Memory**: the browser remembers the choices for each character.
     - **Mule**: its sheet has no such block.
     - **Sheet of a backup**: the block is there too, with the same choices.
@@ -971,8 +971,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Interface**: the block "Skills" / « Compétences » of the Mercenary tab, under the equipment doll. It looks like the one of the character ([`RG-PERS-08`](#rg-pers-08)). Its values follow the weapon set of the character shown.
     - **Card "Attack" / « Attaque »**: the attack skill. A click on it opens the attack skills of the mercenary.
     - **Card "Aura"**: the aura, without a menu. A sentence says that it is always active. A mercenary without an aura has no such card.
-    - **Level**: the level with its items, then the level without them in parentheses.
-    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It does not change the skills of the character.
+    - **Level**: the level that the values count, then the level without the items in parentheses. The first one counts the items and an active Battle Command of the character.
+    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It changes neither the skills of the character nor its active skills.
     - **Memory**: the browser remembers the choice with those of the character. Another mercenary may not have the chosen skill. The card then shows the default skill.
     - **Mule**: its sheet has no such block.
   - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
@@ -1007,6 +1007,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
     - **Change**: the values are computed again. The former values stay until the new ones are there.
     - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).
+    - **Untick them all**: the link "Back to the skills of the game" of the Character tab does it ([`RG-PERS-08`](#rg-pers-08)).
     - **Skill that disappears**: it leaves the list, for example with its item. It is ticked again when it comes back.
     - **Nothing to choose**: without a skill in the list, there is no block.
   - **To check in the game**: these rules come from the game data.

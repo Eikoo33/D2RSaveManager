@@ -287,8 +287,8 @@ frontend/src/
                     The browser remembers them:
                     skillChoice(), chooseSkill(), hasChosenSkills(), backToSavedSkills(), chooseMercenarySkill()
   timedSkillChoice.ts skills with a duration that the user says are active, remembered in the browser per game mode and
-                    per character: timedSkillChoice(), switchTimedSkill(). timedSkillsParameter() writes them for the
-                    request. Used by TimedSkillChoice and CharacterDetail
+                    per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
+                    timedSkillsParameter() writes them for the request. Used by TimedSkillChoice and CharacterDetail
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
                     groups of their menu. mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
