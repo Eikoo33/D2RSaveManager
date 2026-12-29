@@ -15,6 +15,7 @@ const BUTTONS: SkillButtons = {
   usable: [TELEPORT, ATTACK, MIGHT, ZEAL, CHARGE, SMITE, THROW],
   left: skillButton(97),
   right: skillButton(98),
+  auras: [],
 }
 
 beforeEach(() => {

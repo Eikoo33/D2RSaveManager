@@ -420,14 +420,14 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 40 screenshots weigh about 15 MB as palette PNG. As Edge writes them, they would weigh about four times more.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 40 screenshots weigh about 24 MB as palette PNG. As Edge writes them, they would weigh much more.
    - Convert each file with the Node library `sharp`:
      ```js
-     await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
+     await sharp(file).png({ palette: true, quality: 90, effort: 10 }).toFile(output)
      ```
    - `sharp` is not a dependency of the project. Install it in a temporary folder outside the repository.
    - Look at the converted screenshot: the colours must stay those of the interface.
-   - The conversion can change a colour, for example the red of the legend. In that case, convert the screenshot again with `quality: 90`. The file is then about twice as large.
+   - A lower quality changes colours, for example the red of the legend.
 6. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
@@ -472,7 +472,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 70 pages, 21 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 70 pages, 33 MB.
 
 ## Updating the game data after a D2R patch
 

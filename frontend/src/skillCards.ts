@@ -19,14 +19,16 @@ export interface SkillCard<K extends string> {
   /** its name on the card, in the language of the interface */
   side: string
   skill: CardSkill
-  /** values of the skill, and the choices that act on them */
-  button: Pick<SkillButton, 'shapes' | 'shape' | 'holyShield' | 'values'>
-  /** what the number in parentheses after the level is */
-  baseHint: string
+  /** values of the skill, and the level that they count: Battle Command raises it, unlike the one of `skill` */
+  button: Pick<SkillButton, 'level' | 'values'>
+  /** what the number in parentheses after the level is; no number without it */
+  baseHint?: string
   /** skills that can take its place, itself included; none for a skill that cannot be changed */
   groups?: SkillGroup[]
   /** sentence under its values */
   note?: string
+  /** sentence above its values: what they count of the active skills */
+  counted?: string
 }
 
 /** Attack and the throws, then each tree of the class, then the skills that only the items give */
@@ -41,6 +43,21 @@ const treeGroups = (skills: UsableSkill[], trees: string[]): SkillGroup[] =>
     })),
     { name: tItem('skills.fromItems'), skills: skills.filter((s) => s.level !== null && !s.cell) },
   ].filter((group) => group.skills.length)
+
+/**
+ * what the values of a skill count of the active skills: Holy Shield for Smite, the shape for a skill possible in both
+ * (Fire Claws); nothing for the others
+ */
+const counted = ({ holyShield, shapes, shape }: SkillButton): string | undefined => {
+  const block = t('timedSkills.title')
+  if (holyShield !== null) {
+    const skill = tItem('selectedSkills.holyShield')
+    return t(holyShield ? 'selectedSkills.withSkill' : 'selectedSkills.withoutSkill', { skill, block })
+  }
+  return shapes.length > 1
+    ? t('selectedSkills.inShape', { skill: tItem(`selectedSkills.shape.${shape!}`), block })
+    : undefined
+}
 
 /**
  * cards of the left and of the right button of a character, with the weapon set `set` (0 = I, 1 = II); `trees`: names
@@ -65,9 +82,24 @@ export const characterSkillCards = (
         trees,
       ),
       // only the right button accepts an aura: it is then the active aura of the character
+      counted: counted(button),
       note: skill.aura ? t('selectedSkills.activeAura') : undefined,
     }
   })
+
+/**
+ * cards of the auras that the items of a character give and that deal a damage around it: nothing to choose there, the
+ * user switches them off with the other auras (`AuraChoice`)
+ */
+export const itemAuraCards = ({ auras }: SkillButtons): SkillCard<`aura${number}`>[] =>
+  auras.map(({ skillId, name, icon, level, values }) => ({
+    key: `aura${skillId}`,
+    side: t('selectedSkills.auraCard'),
+    // no point is invested in it: its level comes from the items
+    skill: { id: skillId, name, icon, base: 0, level, aura: true },
+    button: { level, values },
+    note: t('selectedSkills.around'),
+  }))
 
 /**
  * cards of a mercenary: its attack skill, with the weapon set `set` of the character, then its aura, which nothing
@@ -77,23 +109,23 @@ export function mercenarySkillCards(
   { usable, attack, aura }: MercenarySkills,
   set: number,
 ): SkillCard<'attack' | 'aura'>[] {
-  const card = <K extends string>(key: K, side: string, skillId: number, values: SkillValues) => ({
+  const card = <K extends string>(key: K, side: string, skillId: number, level: number, values: SkillValues) => ({
     key,
     side,
     skill: usable.find((s) => s.id === skillId)!,
-    button: { shapes: [], shape: null, holyShield: null, values },
+    button: { level, values },
     baseHint: t('selectedSkills.withoutItems'),
   })
   const attacks = usable.filter((s) => !s.aura)
   return [
     {
-      ...card('attack', t('selectedSkills.attack'), attack.skillId, attack.values[set]!),
+      ...card('attack', t('selectedSkills.attack'), attack.skillId, attack.level, attack.values[set]!),
       groups: [{ name: null, skills: attacks }],
     },
     ...(aura
       ? [
           {
-            ...card('aura', t('selectedSkills.auraCard'), aura.skillId, aura.values),
+            ...card('aura', t('selectedSkills.auraCard'), aura.skillId, aura.level, aura.values),
             note: t('selectedSkills.alwaysActive'),
           },
         ]

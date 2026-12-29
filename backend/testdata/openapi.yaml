@@ -309,8 +309,6 @@ paths:
         - $ref: '#/components/parameters/RightSkill1'
         - $ref: '#/components/parameters/LeftSkill2'
         - $ref: '#/components/parameters/RightSkill2'
-        - $ref: '#/components/parameters/DruidShape'
-        - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
       responses:
@@ -519,8 +517,6 @@ paths:
         - $ref: '#/components/parameters/RightSkill1'
         - $ref: '#/components/parameters/LeftSkill2'
         - $ref: '#/components/parameters/RightSkill2'
-        - $ref: '#/components/parameters/DruidShape'
-        - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
       responses:
@@ -1724,25 +1720,6 @@ components:
         ignored: the button keeps the skill of the save. An aura goes on this button only: it is then the active aura of the character itself with this weapon set. Not
         an integer: 400 `BAD_REQUEST`
       schema: { type: integer, format: int32 }
-    DruidShape:
-      name: shape
-      in: query
-      required: false
-      description: |
-        shape of a Druid for the skills that it can use in both shapes. Absent, empty or not possible
-        for the skill: the shape of the active skills (`timedSkills`), or the first shape of
-        `SkillButton.shapes`. Another value: 400 `BAD_REQUEST`. Kept until the interface uses
-        `timedSkills`
-      schema: { type: string, enum: [werewolf, werebear] }
-    HolyShield:
-      name: holyShield
-      in: query
-      required: false
-      description: |
-        whether Holy Shield is active: its damage then counts for Smite (`SkillButton.holyShield`).
-        Absent or empty: `false`. Another value than `true` or `false`: 400 `BAD_REQUEST`. Kept until
-        the interface uses `timedSkills`, where Holy Shield also raises the defense
-      schema: { type: boolean, default: false }
     MercenarySkill:
       name: mercenarySkill
       in: query
@@ -2427,17 +2404,19 @@ components:
       description: 'an aura of an item or of the mercenary, that acts on the character or on its mercenary with one of the two weapon sets at least'
       type: object
       additionalProperties: false
-      required: [key, skillId, name, origin, levels, sources, levelSources]
+      required: [key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources]
       properties:
         key: { type: string, pattern: '^(item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
         name: { type: string, description: 'name of the skill, in the item language' }
         origin: { type: string, enum: [item, mercenary, mercenaryItem], description: 'where the aura comes from (see AuraOrigin); never own: the aura of the character itself is that of its right button' }
         levels:
-          description: 'level of the aura with the weapon set I, then II, of the character; null for a weapon set without the aura; one of the two is a number'
+          description: 'level of the aura with the weapon set I, then II, of the character; null for a weapon set without the aura; one of the two is a number; an active Battle Command raises that of the aura of the mercenary'
           type: array
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
+        reachesCharacter: { type: boolean, description: 'whether the aura changes a value of the sheet of the character, with one of the two weapon sets at least; still true when the same aura of another origin acts in its place' }
+        reachesMercenary: { type: boolean, description: 'the same for the sheet of the mercenary; false without a known mercenary' }
         sources:
           description: 'the items that give the aura (item, mercenaryItem), each item once; empty for mercenary'
           type: array
@@ -2555,7 +2534,7 @@ components:
             type: array
             items: { type: string }
         withSkills:
-          description: 'the values that the passive skills of the character and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
+          description: 'the values that the passive skills of the character, the auras that count (parameter auras, and the aura of the right button) and its active skills with a duration (parameter timedSkills) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2573,7 +2552,7 @@ components:
                 items: { $ref: '#/components/schemas/WeaponStats' }
               - type: 'null'
         skillButtons:
-          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2, timedSkills, shape and holyShield change them; both elements are null when the save could not be read'
+          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2 and timedSkills change them; both elements are null when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2628,7 +2607,7 @@ components:
       description: 'the skills of the two buttons of a character with the items of a weapon set'
       type: object
       additionalProperties: false
-      required: [usable, left, right]
+      required: [usable, left, right, auras]
       properties:
         usable:
           description: 'the skills that it can put on a button: Attack, Throw and Left Hand Throw when it holds a weapon to throw, the skills of its class of level 1 or more in the order of the save, then the other skills that its items give, by identifier; a skill that asks for another weapon is there; the passive skills are not'
@@ -2636,6 +2615,21 @@ components:
           items: { $ref: '#/components/schemas/UsableSkill' }
         left: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the left button' }
         right: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the right button; when it is an aura, it is the active aura of the character itself with this weapon set' }
+        auras:
+          description: 'the auras that its items give and that deal damage around it, those that act, by identifier: neither one that the parameter auras switches off, nor one that the right button holds at the same level or a higher one; an aura that no choice offers (Sanctuary) always acts; empty without any'
+          type: array
+          items: { $ref: '#/components/schemas/ItemAura' }
+    ItemAura:
+      description: 'an aura that the items of a character give, with the damage that it deals around the character'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, icon, level, values]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language' }
+        icon: { type: string, description: 'key of its icon (see SkillCell.icon)' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level, those of several items added up; Battle Command does not raise it' }
+        values: { $ref: '#/components/schemas/SkillValues', description: 'its damage around the character; its kind is spell' }
     UsableSkill:
       description: 'a skill that a character can put on a button'
       type: object
@@ -2675,20 +2669,21 @@ components:
       description: 'the skill that a button holds, and its values'
       type: object
       additionalProperties: false
-      required: [skillId, savedSkillId, shapes, shape, holyShield, values]
+      required: [skillId, savedSkillId, level, shapes, shape, holyShield, values]
       properties:
         skillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill, among those of SkillButtons.usable' }
         savedSkillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill that the button holds without a choice of the user: the one of the save, or 0 (Attack) when the character cannot use that one there any more' }
+        level: { type: [integer, 'null'], format: int64, minimum: 1, description: 'level of the skill in the values: that of UsableSkill, raised by Battle Command when it is active (timedSkills); null for a skill without a level, such as Attack' }
         shapes:
           description: 'the shapes of a Druid in which the character can use the skill, the default one first; empty for a skill that asks for no shape'
           type: array
           items: { $ref: '#/components/schemas/Shape' }
         shape:
-          description: 'the shape of the values; null when shapes is empty'
+          description: 'the shape that the values count: the active one of timedSkills, or the first one of shapes; null when shapes is empty'
           oneOf:
             - $ref: '#/components/schemas/Shape'
             - type: 'null'
-        holyShield: { type: [boolean, 'null'], description: 'whether the damage of Holy Shield is counted (parameter holyShield, or Holy Shield among those of timedSkills); null when the choice makes no sense: the skill is not Smite, or the character cannot use Holy Shield' }
+        holyShield: { type: [boolean, 'null'], description: 'whether the values count the damage of an active Holy Shield (timedSkills); null when the skill is not Smite, or when Holy Shield is not in CharacterStats.timedSkills of this weapon set' }
         values: { $ref: '#/components/schemas/SkillValues' }
     Shape:
       description: 'a shape of a Druid'
@@ -2768,7 +2763,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the passive skills and the auras change, the mastery of the weapon among them; null when they change none'
+          description: 'the values that the passive skills, the auras and the active skills with a duration change, the mastery of the weapon among them; null when they change none'
           oneOf:
             - $ref: '#/components/schemas/WeaponStatsWithSkills'
             - type: 'null'
@@ -2786,7 +2781,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the auras change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          description: 'the values that the auras and the active skills of the character that reach the mercenary change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -2953,7 +2948,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the passive skill of the mercenary (Iron Skin) and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -3000,10 +2995,11 @@ components:
       description: 'the attack skill of a mercenary, and its values; the save holds no choice for a mercenary'
       type: object
       additionalProperties: false
-      required: [skillId, defaultSkillId, values]
+      required: [skillId, defaultSkillId, level, values]
       properties:
         skillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill, among those of MercenarySkills.usable that are not an aura' }
         defaultSkillId: { type: integer, format: int32, minimum: 0, description: 'id of the skill without the parameter mercenarySkill: the first attack skill of usable that deals damage, even when its kind is otherWeapon or none, otherwise the first one' }
+        level: { type: integer, format: int64, minimum: 0, description: 'level of the skill in the values: that of MercenarySkill, raised by Battle Command of the character when it is active' }
         values:
           description: 'the values of the skill, one element per weapon set of the character (I, then II), parallel to withSkills: the auras that act on the mercenary can differ'
           type: array
@@ -3013,9 +3009,10 @@ components:
       description: 'the aura of a mercenary, and the damage that it deals around the mercenary'
       type: object
       additionalProperties: false
-      required: [skillId, values]
+      required: [skillId, level, values]
       properties:
         skillId: { type: integer, format: int32, minimum: 0, description: 'id of the aura, among those of MercenarySkills.usable' }
+        level: { type: integer, format: int64, minimum: 0, description: 'level of the aura in the values, as MercenaryAttack.level' }
         values: { $ref: '#/components/schemas/SkillValues', description: 'spell for Holy Freeze, none for the other auras; it does not depend on the auras that count' }
     AdvancedStatLines:
       type: array

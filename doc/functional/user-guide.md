@@ -123,49 +123,64 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items, the passive skills of the character and the auras you choose (see **Choice of the auras** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. The skills you cast are not counted here. A block shows these values only when a passive skill or an aura changes one of them. The words **With skills** mark them:
+  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you tick as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
 
     | Block | Where the values with the skills are |
     |---|---|
     | **Statistics** | in a third column |
-    | **Resistances** | in a row under each resistance that a passive skill or an aura changes |
-    | **Advanced statistics** | under the title **With skills**: the lines that a passive skill or an aura changes or adds |
+    | **Resistances** | in a row under each resistance that a skill or an aura changes |
+    | **Advanced statistics** | under the title **With skills**: the lines that a skill or an aura changes or adds |
 
     The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an active aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
     - The list **Other auras** holds the auras of the items, of the mercenary and of the items of the mercenary.
+    - Each tab lists only the auras that have an effect there. For example, the Holy Shock of a character does nothing for its mercenary. So the **Mercenary** tab does not list it.
     - The active aura of the character is not in this list. It is the aura on its right button (see **Skills of the two buttons** below).
     - At the start, all the auras are ticked. Untick those that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
-    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
+    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
     - The level of an aura is blue when an item gives it.
-    - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept. The aura is not greyed when another item gives it with the set shown.
+    - The line gives the level of the aura with the weapon set displayed. It names this set when the other set gives another level or does not give the aura.
+    - A weapon can give an aura with its own weapon set only. Display this set to see the aura in the list. It keeps its tick when you display the other set.
     - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
       - The Paladin needs at least one point in the aura.
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
       - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
+  - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Tick them in the list **Active skills**, under the auras.
+
+    - The list holds the skills that your character can cast on itself. They come from its points or from its items. The list leaves out the skills that change no value of the sheet.
+    - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand. The hexes of a Warlock need a weapon.
+    - At the start, no skill is ticked.
+    - The values **With skills** change as soon as you tick a skill. So do the values of the block **Skills**.
+    - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
+    - Some skills cannot be active together, such as Fade and Burst of Speed. When you tick one, the other loses its tick.
+    - Feral Rage needs the shape of a werewolf. Maul needs the shape of a werebear. Tick the shape too. Without it, the line of the skill is greyed and says what is missing.
+    - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
+    - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
 
     | Part of a card | What it shows |
     |---|---|
     | the top | the skill, its level, then the points you invested, in brackets |
     | the values | the attack rating and the damage of the skill |
-    | a sentence | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura |
+    | a sentence above the values | for Smite, whether Holy Shield counts. For a skill that a Druid can use in both shapes, the shape that counts |
+    | a sentence under the values | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura. On a card **Aura**, it says that the damage is around the character |
 
     - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
-    - The level is blue when items raise it.
+    - The level is blue when items raise it. Battle Command raises it too when you tick it in **Active skills**. The levels in the menu do not count Battle Command.
     - With two weapons, each weapon has its own values.
     - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
-    - A Druid can use some skills both as a werewolf and as a werebear. Choose the shape on the card. At the start, it is the werewolf.
-    - For Smite, tick **Holy Shield** when it is active. Your save does not tell whether it is active. The box shows only when the character can use Holy Shield.
+    - A Druid can use some skills both as a werewolf and as a werebear. Tick the shape in **Active skills**. Without a tick, the values are those of the werewolf.
+    - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
+    - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**. Sanctuary changes no other value of the sheet, so it has no checkbox there. Its card always shows.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It shows only after you changed a skill. It keeps the shape and the box **Holy Shield**.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows only after you changed a skill or ticked an active skill. It does not change your choice of the auras.
     - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
@@ -181,7 +196,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     | Colour | When |
     |---|---|
     | blue | the items, the skills or the auras raise the value |
-    | red | the items lower the value |
+    | red | the items or the skills lower the value |
     | gold | a resistance is at its maximum |
 
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
@@ -203,11 +218,11 @@ The full, numbered list of requirements is in the [functional specification](fun
     - **Two weapons:** a Barbarian with a sword and an axe has one line per weapon. Each line names the mastery of its weapon.
     - **Thrown weapons:** Throwing Mastery gives a line of its own, with the words "thrown weapons".
     - **Lines of the items:** Deadly Strike and Piercing Attack then leave the lines of the items, so that they show once only. Deadly Strike stays there beside a line for thrown weapons alone, because it also counts in melee.
-  - **Passive skills:** the last group of this block, for a character only. After these chances, it gives the passive skills whose effect no other value shows, such as Dodge or Increased Speed. Each row gives the skill, its level with the items and its effect. Example: "Dodge (level 7)", then "42% chance". A skill that needs a type of weapon shows only when the character holds this weapon. Example: Claw Mastery needs a claw. So the group can change with the weapon set.
+  - **Passive skills:** the last group of this block, for a character only. After these chances, it gives the passive skills whose effect no other value shows, such as Dodge. Each row gives the skill, its level with the items and its effect. Example: "Dodge (level 7)", then "42% chance". A skill that needs a type of weapon shows only when the character holds this weapon. Example: Claw Mastery needs a claw. So the group can change with the weapon set.
   - **Lines without a number:** some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items.
   - **Lines left out:** a statistic whose total is 0 has no line. The lines that change with the time of day in the game are left out too.
   - **Lines added:** the application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not show them on its Advanced Stats screen. The effect of these auras counts only in the values with the skills.
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. For a Barbarian with two swords, they also count Iron Skin.
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. They also count the Shout, the Battle Orders and the Battle Command of your character when you tick them. For a Barbarian with two swords, they also count Iron Skin.
   - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
 - **Skills of the mercenary:** the block **Skills** is under the equipment of the **Mercenary** tab.
   - The card **Attack** shows one attack skill, with its attack rating and its damage. At the start, it is the first skill that deals damage. Click it to choose another one.
@@ -225,12 +240,13 @@ The full, numbered list of requirements is in the [functional specification](fun
   | fire | red |
   | physical damage only | the usual colour of the text |
 
+  - **Enchant:** tick it in **Active skills**, and the damage of the character with the skills turns red, whatever its other elements. The damage of the skills that hit with the weapon turns red too. The damage of the spells and of the auras keeps its colour.
   - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
   - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. The item names of this detail are not links. Under each type come, in this order:
     1. The items that give it.
     2. For a character, the line "% to Fire Skill Damage". It shows when items raise the damage of the element, with a bonus such as "+10% to Fire Skill Damage". The other elements and the poison have the same kind of line.
     3. In a value with the skills, Fire Mastery or Lightning Mastery, under its element.
-    4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)".
+    4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Might (level 18, mercenary)".
 
     The physical damage has more lines. They come in this order:
     1. **Base**: the damage of the bare hands, or the mercenary's own damage.
@@ -275,7 +291,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -287,11 +303,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The mercenary of a character](images/user-guide/mercenary-sheet.png)
 
-*The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics.*
+*The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics. Under them are the other auras and the active skills of the character.*
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
-*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism: it is greyed, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
@@ -1283,9 +1299,8 @@ The application writes what it does to a log file: the scans, the backups, each 
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character leave out some skills and some effects:
   - the auras that only act on the enemies, such as Conviction;
-  - the speeds that the auras Vigor and Fanaticism give;
   - the effects of an aura that no value of the sheet shows, such as the life that Prayer gives back;
-  - the skills you cast, even when their effect lasts, such as Battle Orders;
+  - the skills you cast whose effect has no value on the sheet, such as Bone Armor;
   - the passive skills that only act on summoned monsters, on a shape or on other skills, such as Skeleton Mastery, Lycanthropy or Enhanced Entropy.
 - The statistics of a mercenary leave out:
   - the skills it casts;

@@ -1250,7 +1250,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries and of the active auras |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries, of the active auras and of the active skills with a duration |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
 | `ELEMENTS` | the fire, the cold and the lightning, with the names of their statistics: minimum, maximum and percent |
@@ -1330,21 +1330,30 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 
 - `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
-- `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
+- `Wearer.skills` holds what the passive skills, the masteries, the active auras and the active skills with a duration give. `elemental` reads two things in it:
   - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
-  - The elemental damage of the auras. Their lines are `Source::Aura`. No percent raises this damage.
-- `poison` reads the percent of the items only. It does not read `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
+  - The elemental damage of the auras and of the active skills, such as Enchant. Their lines are `Source::Aura` and `Source::Skill`. The percents raise this damage together with the damage of the items.
+- `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/business-rules.md#percent-of-the-element-of-an-aura)):
+  - `skill_bonuses::percent_of(kind, character, weapon_set, levels, stat)` adds up the percents of the items and of the passive skills. The percent is 0 for an aura that a mercenary bears.
+  - `skill_formulas::evaluate_with_percent` gives this percent to the symbols `enms` and `exms`.
+- `poison` reads the percent of the items only. This percent raises the poison of the items and the poison of Venom. `poison` reads the poison of Venom in `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
   - In `skills.txt`, only Blade Sentinel (Assassin) names this statistic. The name is in the column `passivestat10`. The formula is `stat('passive_pois_mastery'.accr)`.
   - Blade Sentinel is not a passive skill. Its column `passive` is empty. It summons a `bladecreeper` (column `summon`).
   - `passives::passive_bonuses` keeps only the skills whose `passive` is 1. So it leaves Blade Sentinel out.
   - The row of Blade Sentinel also names the statistics of the fire, the lightning and the cold. They do not count either.
 
-These tests of `src/statistics/damage.rs` pin the rule:
+These tests pin the rule. A test without a file name is in `src/statistics/damage.rs`.
 
 | Test | What it pins |
 |---|---|
 | `the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it` | the fire damage of Eikrud: 23–73 |
 | `the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it` | the poison damage of Urdyl: 218 |
+| `the_percent_of_the_element_counts_twice_in_the_damage_that_holy_shock_adds` (`selected_skill.rs`) | the first capture of Azula: the attack rating, each damage and the total. The flat bonuses that give her physical damage are made up |
+| `the_percent_of_the_element_counts_twice_in_the_damage_of_enchant` (`selected_skill.rs`) | her capture with Enchant |
+| `venom_adds_its_poison_and_gives_its_length_to_the_poison_of_the_items` (`timed_skills.rs`) | the poison of Venom with a percent of the items |
+| `the_percent_of_the_element_counts_twice_for_the_other_elemental_auras` (`selected_skill.rs`) | Holy Fire and Holy Freeze |
+| `the_skill_damage_of_an_element_raises_the_damage_of_an_aura_twice` (`tests/auras_on_the_sheet.rs`) | Clood with a charm added in memory |
+| `the_skill_damage_of_the_character_does_not_raise_the_aura_of_its_mercenary` (`tests/auras_on_the_sheet.rs`) | the Holy Freeze of a mercenary |
 | `the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary` | the four elemental damages of a mercenary, without the percents |
 
 In the last test, the fire and the lightning are those of Durga, as the game shows them. The cold and the poison have made-up values. Their rule is deduced, not seen in the game.
@@ -1632,12 +1641,13 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
 | Skills of the buttons in the API | `d2r-app` `skill_buttons_dto::HeldSkills::of_each_set(kind, character, asked)` | the usable skills and the skills of the buttons for each weapon set, without their values |
 | Skills of the buttons in the API | `HeldSkills::own_aura` | the active aura of the character |
-| Skills of the buttons in the API | `HeldSkills::with_values(auras, options, names)` | the `SkillButtons` of the API with their values |
-| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary |
+| Skills of the buttons in the API | `HeldSkills::with_values(auras, timed, names)` | the `SkillButtons` of the API with their values. `timed` holds the `TimedSkill`s of the weapon set. They give the state of Holy Shield for Smite, and the active shape |
+| Auras of the items in the API | `SkillButtons.auras` | the `ItemAura`s of the API: the [auras of the items](#values-of-a-selected-skill) that `character_item_auras` gives, with their name and their icon |
+| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration |
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
-- Throw and Left Hand Throw are usable when `character_selected_skill` does not give `OtherWeaponNeeded`.
+- Throw and Left Hand Throw are usable when `selected_skill::holds_a_weapon_to_throw` is true. This function checks that the character holds the weapon that the skill asks for. It reads the weapons only, not the damage.
 - `ChosenButtons::of` and `own_aura` are pure. They work on one weapon set. `saved` is an element of `Character.skill_buttons`.
 - `character_scan::wearers` calls `HeldSkills::own_aura`, then `HeldSkills::with_values`. The aura of the buttons comes first, because it changes the values of the skills themselves.
 - The save holds unsigned words. A word that does not fit in an identifier names no skill.
@@ -1655,8 +1665,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 
 | Function or type | What it does |
 |---|---|
-| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id, options)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
-| `selected_skill::selected_skill(attacker, choice, skill_id, shape)` | the calculation itself. A character and its mercenary share it. `attacker::Attacker` gives what differs. The function is private |
+| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::selected_skill(attacker, choice, skill_id)` | the calculation itself. A character and its mercenary share it. `attacker::Attacker` gives what differs. The function is private |
+| `selected_skill::character_item_auras(kind, character, weapon_set, choice)` | the active auras of the items, when they deal damage around the character. The result is a list of `ItemAura`, with `skill_id`, `level` and `values` |
 | `selected_skill::SelectedSkill` | the result. Its variants are in the next four rows |
 | `SelectedSkill::OtherWeaponNeeded` | the weapon condition is not met |
 | `SelectedSkill::Hits` | a skill that hits with a weapon |
@@ -1670,10 +1681,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `SkillHit.attack_rating`, `SkillHit.damage` | the two values. Each one is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
-| `selected_skill::SkillOptions` | what the user tells about a skill. `shape` is its shape. `holy_shield` tells whether Holy Shield is active. The default has neither. The active skills of the `AuraChoice` count too: see [Skills with a duration](#skills-with-a-duration) |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
-| `shapes::shape_bonuses` | what the chosen shape gives. When the choice is not possible, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
+| `shapes::shape_bonuses` | what the active shape gives. Without an active shape that the skill accepts, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
 | `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
@@ -1682,7 +1692,10 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
 | `d2r-app` `skill_buttons_dto::SkillValues::new(selected, names)` | the `SkillValues` of the API. Each variant of `SelectedSkill` has its `SkillValuesKind`. The kind is `None` without a value |
 
-- The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
+- `character_item_auras` keeps the auras of `CharacterSkills.auras` whose `descdam` is `AROUND_THE_BEARER`. It then calls `Caster::around` at the level of the items. The detail names the aura with `Source::Skill`.
+- `auras::auras_at` gives `character_item_auras` the auras that the choice offers. An aura that is not offered, such as Sanctuary, always acts.
+- `AuraChoice::own_with` gives the aura of the right button. When it is the same aura, `character_item_auras` compares the two levels.
+- The selected skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
@@ -1719,6 +1732,8 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
+| `an_aura_of_the_items_has_its_damage_around_the_character_with_each_weapon_set`, `the_highest_level_of_an_aura_of_the_items_and_of_the_right_button_acts`, `sanctuary_of_an_item_always_acts` | `src/statistics/selected_skill.rs` | the auras of the items: their level, the choice, the button |
+| `holy_shock_of_the_items_around_the_reference_sorceress` | `tests/spell_damage_reference_saves.rs` | the example of Ilda |
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`. It is a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `shapes.rs` | `src/statistics/shapes.rs` | every class skill that asks for a shape, with and without it, Fire Claws in each shape and without a choice, the skills of one shape, Shock Wave, the possible shapes |
@@ -1730,13 +1745,13 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 
 | Rule | Function or type | What it does |
 |---|---|---|
-| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id, holy_shield)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
+| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
 | Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
 | A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
 | Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
-| Holy Shield is a choice of the user | `selected_skill::holy_shield_can_count(kind, character, weapon_set, skill_id)` | true when the calculation of the skill is `SMITE` and the character has a level in Holy Shield. It gives `SkillButton.holyShield` of the API |
-| Damage of Holy Shield | `holy_shield` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` calls it only when the user says that Holy Shield is active |
+| Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
+| Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield is not active |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
 | Fire of Dragon Tail | `Strike::fire` | the part of the kick, given by `Caster::part_of` |
 | Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
@@ -1796,7 +1811,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 | Steps of the calculation | `Count` | how many times a damage counts, and its whole points: `Once`, `Frames` (a poison), `PerSecond`, `WholePoints` (Abyss) |
 
 - The missile gets the element of the skill. A test checks that the table gives the same one.
-- `Damage.frames` is the length of a poison, and `Damage::seconds` gives it in whole seconds. It is `None` for a damage per second.
+- `Damage.frames` is the length of a poison. It is `None` for a damage per second. `Damage::seconds` gives this length in whole seconds.
 
 | Test | File | What it checks |
 |---|---|---|
@@ -1863,7 +1878,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `with_skills::WithSkills` | the result: `life`, `mana`, `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
 | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
-| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items. For a mercenary, it reads the skill given by `skills::mercenary_skill` |
+| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `timed_skills::levels_with`: first the skills of the class, then those of the items. For a mercenary, it reads those of `timed_skills::mercenary_skills_with`. These levels count an active Battle Command |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
@@ -1901,7 +1916,7 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
 - No passive skill and no aura gives `item_deadlystrike` or `item_pierce`. So the advanced lines of `WithSkills` never hold them.
-- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance. It does not name `velocitypercent` either: `advanced::speed_lines` shows Increased Speed.
+- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance. It does not name `velocitypercent` (speed of movement) either. `advanced::speed_lines` shows the speed of Increased Speed.
 
 What `WithSkills` holds when no skill changes a value:
 
@@ -1966,11 +1981,11 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 
 | Rule | Function or type | What it does |
 |---|---|---|
-| Where the auras come from | `available_auras(kind, character, weapon_set)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
+| Where the auras come from | `available_auras(kind, character, weapon_set, choice)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
 | Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
 | Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
 | Where the auras come from | `skills::mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
-| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
+| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set, choice)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
 | Auras that act on the mercenary | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras and its passive skill change |
 | Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword. `HeldWeapon.with_skills` holds the values with the auras |
 | Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
@@ -2008,8 +2023,9 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of the skills. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
-- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
+- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of `levels_with` and `mercenary_skills_with`. `SkillBonuses` calls it with the same levels. So a list and the detail of a value show the same level when Battle Command is active. An `AuraOrigin` has the same meaning in the two functions. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary. An `AuraOption` reaches the character when `available_auras` returns its aura. It reaches the mercenary when `available_mercenary_auras` returns its aura.
+- `available_mercenary_auras` leaves out an aura whose statistics are all in `NOT_FOR_A_MERCENARY` of `with_skills`, such as Meditation. Without a known mercenary, it returns no aura. The test `an_aura_is_available_to_a_wearer_when_it_changes_a_value_of_its_sheet` compares both functions with the values of the sheets, for every aura of the game.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
@@ -2021,15 +2037,15 @@ Where the values take the auras:
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
-- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. `auras_dto::aura_choice` builds the `AuraChoice` from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
+- `wearers` keeps the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets in an `AvailableAuras`. `auras_dto::aura_choice` builds the `AuraChoice` from all these lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
-- `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`.
+- `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`. This function gives the statistics, and the auras with their levels.
 - `auras_dto::aura_choice(available, keys, own, timed)` makes the `AuraChoice`:
   - `keys` is the text of the parameter `auras`. The function keeps the auras whose key is in the text.
   - The function ignores an unknown key. `own:<skill>` is one of them.
   - Without a text, the function keeps the default choice.
   - `own` is the aura of the buttons, `HeldSkills::own_aura`, for each weapon set.
-  - `timed` holds the [skills with a duration](#skills-with-a-duration) that are active.
+  - `timed` holds the [skills with a duration](#skills-with-a-duration) that the user chose.
 - `character_scan::statistics_with` computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
@@ -2072,53 +2088,54 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The active skills are the field `timed` of `AuraChoice`. It holds their identifiers. It is empty by default. The parameter `timedSkills` of the request fills it.
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds their identifiers. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it.
 
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
-| Which skills can be active | `available_timed_skills(kind, character, choice)` | the `TimedSkill`s of the character while it shows its weapon set I, then II: `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `asks_for` and `active` |
+| Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `asks_for` and `active` |
 | Which skills can be active | `TimedSkillOption` of `timed_skills_dto` (`d2r-app`), field `timedSkills` of `CharacterStats` | the same for the API, with the name, the icon and `chosen` |
+| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon that the skill asks for. The weapon set shown counts. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
 | Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the identifiers of the text. A text that is not an integer is ignored. `aura_choice` puts them in `AuraChoice.timed` |
-| Weapon set that gives the level | `of_both_sets`, `highest_levels` | the levels with each weapon set, then the highest one of each skill. `TimedSkill.weapon_set` is the set that gives it, the one shown when both give the same |
-| Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` holds the percents of the set shown |
-| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon of the skill, with the weapon set shown. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
+| Weapon set that gives the level | `of_both_sets`, `highest_levels` | the levels with each weapon set, then the highest level of each skill. `TimedSkill.weapon_set` is the set that gives this level. When both sets give the same level, it is the set shown |
+| Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` gives the percents of a damage, with the set shown |
 | What each skill gives | `SHEET_STATS` | the statistics that the sheet has a value for |
-| What each skill gives | `TimedCaster::bonuses` | what each active skill gives to the character, one `Source::Skill` per skill |
-| What each skill gives | `own_statistics` | `aurastat…`, or `passivestat…` when the state goes to the enemies or gives no `aurastat…` (Blaze). `SkillEffects.aura_target_state` holds `auratargetstate` |
+| What each skill gives | `TimedCaster::bonuses` | what each active skill gives to the character. Each skill has its own `Source::Skill` |
+| What each skill gives | `own_statistics` | the `aurastat…` of the skill. The `passivestat…` replace them when the state goes to the enemies, or when there is no `aurastat…` (Blaze). `SkillEffects.aura_target_state` holds `auratargetstate` |
+| What each skill gives | `spell_damage::param_of` | the parameters of another skill or of a missile, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt` |
-| Exclusions | `active` | the skills of the choice that count: the first one of those that exclude each other |
-| What each skill gives | `spell_damage::param_of` | the parameters of another skill, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
-| Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character and of its mercenary, raised when Battle Command is active |
+| Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts |
+| Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character, and those of its mercenary. An active Battle Command raises them |
 | Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |
 | How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
 | Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
 | Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |
-| Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill, and takes its length for every poison |
+| Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill. Every poison then takes the length of this one |
 | Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. `DamageLine` serves them as `seconds` and `tenths` |
-| Speeds of the skills | `advanced::speed_lines`, `SPEEDS` | the two lines, from the passive skills, the active auras and the active skills. `character_with_skills` and `mercenary_with_skills` add them to `WithSkills.advanced` |
-| Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level, and the skills of the other shape do not count |
-| Selected skill | `holy_shield_damage` of `shield_and_boots` | Holy Shield counts for Smite when the skill is active, at its own level, or when `SkillOptions.holy_shield` is true |
+| Speeds of the skills | `advanced::speed_lines`, `SPEEDS` | the two lines of the speeds. They count the passive skills, the active auras and the active skills. `character_with_skills` and `mercenary_with_skills` add them to `WithSkills.advanced` |
+| Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level. The skills of the other shape do not count |
+| Selected skill | `holy_shield_damage` of `shield_and_boots` | an active Holy Shield counts for Smite at its own level |
 
 - `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` serves them as `life` and `mana`.
-- `available_timed_skills` gives the levels with Battle Command when it is active. They are those of the sources.
+- `available_timed_skills` counts an active Battle Command in the levels. The sources of the values hold the same levels.
 - `holds_what_it_asks_for` reads the items only for a skill that asks for one. The scan of every save calls it.
-- `shapes::active_shape_of` gives the shape of the active skills that a selected skill asks for. `HeldSkills::with_values` uses it for `SkillButton.shape`.
+- `shapes::active_shape_of` gives the active shape, when the selected skill asks for it. `HeldSkills::with_values` uses it for `SkillButton.shape`.
 - `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
-- The levels of the skill trees and of the skill buttons (`skills::character_skills`, `usable_skills`) do not count Battle Command either.
+- `counted_level` and `counted_level_of_the_mercenary` give the level at which a skill counts. An active Battle Command raises this level. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
+- These lists do not count Battle Command: the skill trees (`skills::character_skills`), the skills to choose for a button (`usable_skills`) and the skills of the mercenary (`mercenary_skills`).
 
 | Test | Where | What it checks |
 |---|---|---|
-| `the_skills_of_a_state_that_do_not_count_are_these` | `timed_skills.rs` | the exact list of the skills of a class that put a state and are left out, in both kinds of game |
+| `the_skills_of_a_state_that_do_not_count_are_these` | `timed_skills.rs` | the exact list of the class skills that put a state but are left out, in both kinds of game |
 | `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
 | `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | `timed_skills.rs` | the exact statistics of each skill of the list, in both kinds of game |
-| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
 | `the_list_tells_which_skills_count_at_their_levels`, `a_chosen_skill_without_its_shape_or_excluded_does_not_count` | `timed_skills.rs` | the levels and the field `active` of the list |
+| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
 | `the_values_with_the_skills_count_the_skills_with_a_duration_chosen` | `read_queries.rs` (`d2r-app`) | the choice of a request changes the values of the character and of its mercenary |
 | the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
-| the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up with each active skill, then with all of them, on every reference save |
+| the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up on every reference save, with each active skill, then with all of them |
 
 ## Collection
 

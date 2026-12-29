@@ -211,6 +211,7 @@ export const WEARER_STATS: CharacterStats = {
   withSkills: [null, null],
   passiveChances: [[], []],
   passiveSkills: [[], []],
+  timedSkills: [[], []],
   skillButtons: [null, null],
 }
 export const MERC: MercenaryStats = {

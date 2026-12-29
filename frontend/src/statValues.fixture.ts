@@ -109,8 +109,10 @@ export const PIERCE: PassiveChance = {
   rolls: [{ chance: 98, value: 98, sources: [skillLine('Pierce', 8, 65), itemLine('Razortail', 33)] }],
 }
 
-/** values that the passive skills and the auras change, none here; `over` replaces the given fields */
+/** values that the skills change, none here; `over` replaces the given fields */
 export const statsWithSkills = (over: Partial<StatsWithSkills> = {}): StatsWithSkills => ({
+  life: null,
+  mana: null,
   stamina: null,
   resistances: { fire: null, cold: null, lightning: null, poison: null },
   maxResistances: { fire: null, cold: null, lightning: null, poison: null },
@@ -171,5 +173,6 @@ export const characterStats = (damage: CharacterStats['damage'] = [[], []]): Cha
   withSkills: [null, null],
   passiveChances: [[], []],
   passiveSkills: [[], []],
+  timedSkills: [[], []],
   skillButtons: [null, null],
 })

@@ -57,6 +57,20 @@ describe('head of the card', () => {
     expect(w.get('.levels .level').classes('raised')).toBe(false)
   })
 
+  it('gives the level that the values count, raised by Battle Command, and not the one of the menu', () => {
+    const w = card(MIGHT, { level: 13 })
+    expect(text(w.get('.levels').text())).toBe('lvl 13 (12)')
+    expect(w.get('.levels .level').classes('raised')).toBe(true)
+  })
+
+  it('has no number after the level of a skill without points, given by an item', () => {
+    const { baseHint, ...props } = card(usableSkill(118, 'Holy Shock', { base: 0 }), { level: 15 }).props()
+    expect(baseHint).toBe('Points invested')
+    const w = mount(SelectedSkillCard, { props })
+    expect(text(w.get('.levels').text())).toBe('lvl 15')
+    expect(w.get('.levels .level').classes('raised')).toBe(true)
+  })
+
   it('has no level for Attack', () => {
     expect(card(ATTACK).find('.levels').exists()).toBe(false)
   })
@@ -140,6 +154,32 @@ describe('values of the skill', () => {
     ])
   })
 
+  describe('with Enchant active, as in the game', () => {
+    const colors = (over: Partial<SkillValues>) => {
+      const w = mount(SelectedSkillCard, {
+        props: { side: 'Left', skill: SMITE, button: skillButton(97, { values: skillValues(over) }), enchanted: true },
+      })
+      return w.findAll('.values tr:not(.weapon)').map((tr) => [tr.get('th').text(), tr.get('td').classes().at(-1)])
+    }
+    const DAMAGE = [damageLine('physical', 10, 20), damageLine('fire', 5, 6), poisonLine(5, 9)]
+
+    it('shows in red the damage of each weapon that hits, whatever the other elements', () => {
+      const hits = ['grief', 'other'].map((itemId) => skillHit({ itemId, attackRating: null, damage: DAMAGE }))
+      expect(colors({ kind: 'hits', hits })).toEqual([
+        ['Damage', 'fire'],
+        ['Damage', 'fire'],
+      ])
+    })
+
+    it('keeps the colour of a spell and of the damage of the skill itself', () => {
+      const over = { ownDamage: damageLine('lightning', 1, 40), damage: [poisonLine(5, 9)] }
+      expect(colors({ kind: 'spell', ...over })).toEqual([
+        ['Damage of the skill itself', 'lightning'],
+        ['Poison damage (3 s)', 'poison'],
+      ])
+    })
+  })
+
   it('pins the detail of a value, whose items open their card', async () => {
     const sources = [{ kind: 'item' as const, name: 'Raven Frost', pieces: null, itemId: 'ring', value: 1500 }]
     const w = withValues({ kind: 'hits', hits: [skillHit({ attackRating: { value: 1500, sources } })] })
@@ -179,30 +219,18 @@ describe('sentence in place of the values', () => {
   })
 })
 
-describe('choices of the card', () => {
-  it('offers the shape only when there are two', async () => {
-    expect(card(SMITE, { shapes: ['werewolf'], shape: 'werewolf' }).find('.shape').exists()).toBe(false)
-    store.status = { language: 'en', itemLanguage: 'fr' } as Status
-    const w = card(SMITE, { shapes: ['werewolf', 'werebear'], shape: 'werewolf' })
-    const buttons = w.findAll('.shape button')
-    expect(buttons.map((b) => [b.text(), b.attributes('aria-pressed')])).toEqual([
-      ['Hurleur nocturne', 'true'],
-      ['Kodiak', 'false'],
-    ])
-    await buttons[1]!.trigger('click')
-    expect(w.emitted('shape')).toEqual([['werebear']])
+describe('active skill that acts on the values', () => {
+  it('is told above the values, without a box nor a button, beside the sentence of a skill without any', () => {
+    const w = mount(SelectedSkillCard, {
+      props: { ...card(SMITE, { holyShield: true }).props(), counted: 'With Holy Shield.' },
+    })
+    expect(notes(w)).toEqual(['With Holy Shield.', 'No damage to show for this skill.'])
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.findAll('button')).toHaveLength(1)
   })
 
-  it('has the box of Holy Shield only when its damage can count', async () => {
-    expect(card(SMITE).find('input').exists()).toBe(false)
-    const w = card(SMITE, { holyShield: false })
-    const box = w.get<HTMLInputElement>('input[type="checkbox"]')
-    expect(w.get('label').text()).toBe('Holy Shield')
-    expect(box.element.checked).toBe(false)
-    await box.setValue(true)
-    await box.setValue(false)
-    expect(w.emitted('holyShield')).toEqual([[true], [false]])
-    expect(card(SMITE, { holyShield: true }).get<HTMLInputElement>('input').element.checked).toBe(true)
+  it('has no sentence when no active skill acts on it', () => {
+    expect(notes(withValues({ kind: 'spell', damage: [damageLine('fire', 1, 2)] }))).toEqual([])
   })
 })
 

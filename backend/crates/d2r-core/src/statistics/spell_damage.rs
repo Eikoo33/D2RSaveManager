@@ -478,9 +478,7 @@ mod tests {
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, DamageSteps, in_whole_points};
-    use crate::statistics::selected_skill::{
-        SelectedSkill, SkillOptions, character_selected_skill, level_of,
-    };
+    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill, level_of};
     use crate::statistics::skills::{CharacterSkill, CharacterSkills};
     use crate::statistics::{SkillLevel, Source};
 
@@ -540,14 +538,7 @@ mod tests {
         choice: &AuraChoice,
         skill_id: i32,
     ) -> Option<Vec<Damage>> {
-        match character_selected_skill(
-            kind,
-            character,
-            WeaponSet::First,
-            choice,
-            skill_id,
-            SkillOptions::default(),
-        ) {
+        match character_selected_skill(kind, character, WeaponSet::First, choice, skill_id) {
             Some(SelectedSkill::Spell(damages)) => Some(damages),
             _ => None,
         }

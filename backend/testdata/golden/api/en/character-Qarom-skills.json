@@ -7,7 +7,7 @@
       "auras": "",
       "leftSkill2": "97",
       "rightSkill2": "98",
-      "holyShield": "true"
+      "timedSkills": "117"
     },
     "body": null
   },
@@ -4398,8 +4398,8 @@
               "reachesMercenary": false,
               "excludes": [],
               "asksFor": null,
-              "chosen": false,
-              "active": false
+              "chosen": true,
+              "active": true
             }
           ]
         ],
@@ -4938,7 +4938,61 @@
               "lightning": null,
               "poison": null
             },
-            "defense": null,
+            "defense": {
+              "value": 1661,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "String of Ears",
+                  "itemId": "2fc120a3",
+                  "pieces": null,
+                  "value": 109
+                },
+                {
+                  "kind": "item",
+                  "name": "Gore Rider",
+                  "itemId": "90a7ead3",
+                  "pieces": null,
+                  "value": 159
+                },
+                {
+                  "kind": "item",
+                  "name": "Dracul's Grasp",
+                  "itemId": "46186a40",
+                  "pieces": null,
+                  "value": 130
+                },
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "ab4205e8",
+                  "pieces": null,
+                  "value": 168
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "skill",
+                  "name": "Holy Shield",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 11,
+                  "value": 1057
+                }
+              ]
+            },
             "attackRating": null,
             "damage": [
               {
@@ -5246,6 +5300,7 @@
             "left": {
               "skillId": 106,
               "savedSkillId": 106,
+              "level": 23,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5390,6 +5445,7 @@
             "right": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5513,7 +5569,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -5733,6 +5790,7 @@
             "left": {
               "skillId": 97,
               "savedSkillId": 0,
+              "level": 6,
               "shapes": [],
               "shape": null,
               "holyShield": true,
@@ -5816,6 +5874,7 @@
             "right": {
               "skillId": 98,
               "savedSkillId": 0,
+              "level": 12,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -5827,7 +5886,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -6468,6 +6528,7 @@
           "attack": {
             "skillId": 10,
             "defaultSkillId": 10,
+            "level": 23,
             "values": [
               {
                 "kind": "hits",
@@ -6619,6 +6680,7 @@
           },
           "aura": {
             "skillId": 98,
+            "level": 16,
             "values": {
               "kind": "none",
               "hits": [],
@@ -8848,6 +8910,8 @@
             16,
             16
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

@@ -32,7 +32,6 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::statistics::button_choice::AskedButtons;
-use d2r_core::statistics::selected_skill::SkillOptions;
 use d2r_test_tag::tag;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
@@ -215,7 +214,7 @@ fn requests() -> Vec<Request> {
                 ("auras", ""),
                 ("leftSkill2", "97"),
                 ("rightSkill2", "98"),
-                ("holyShield", "true"),
+                ("timedSkills", "117"),
             ],
         ),
         get(
@@ -454,10 +453,6 @@ fn sheet_choice(request: &Request) -> SheetChoice {
             asked("leftSkill1", "rightSkill1"),
             asked("leftSkill2", "rightSkill2"),
         ],
-        skills: SkillOptions {
-            holy_shield: request.param("holyShield").as_deref() == Some("true"),
-            ..SkillOptions::default()
-        },
         mercenary_skill: skill("mercenarySkill"),
         timed_skills: SheetChoice::timed_skills_of(
             &request.param("timedSkills").unwrap_or_default(),

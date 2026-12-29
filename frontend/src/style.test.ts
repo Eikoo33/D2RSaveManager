@@ -149,6 +149,12 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
   })
 
+  it('dims a ticked skill that does not count by its colour, which stays readable, not by its opacity', () => {
+    const style = components['./components/character-sheet/statistics/TimedSkillChoice.vue'].split('<style scoped>')[1]
+    expect(rule(style, '.inactive')!.trim()).toBe('color: var(--muted);')
+    expect(style).not.toContain('opacity')
+  })
+
   // floors of the coloured texts: the blue of the charm sources is dark, to stay distinct from the other blues
   it.each([
     ['--error', 5.6],

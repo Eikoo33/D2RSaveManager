@@ -501,6 +501,10 @@ export interface AuraOption {
   sources: AuraSource[]
   /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
   levelSources: AuraSource[]
+  /** it has an effect on the character */
+  reachesCharacter: boolean
+  /** it has an effect on its mercenary */
+  reachesMercenary: boolean
 }
 
 /** item, or bonuses of a whole set, that gives an aura or raises its level */
@@ -734,7 +738,7 @@ export interface CharacterStats {
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
-  /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
+  /** values that the skills change (`StatsWithSkills`), parallel to `equipped`; null: none with this weapon set */
   withSkills: (StatsWithSkills | null)[]
   /**
    * chances of critical strike and of pierce of the passive skills, with those of the items, always two lists: weapon
@@ -748,8 +752,34 @@ export interface CharacterStats {
    * weapons, absent when neither weapon set has them
    */
   twoWeapons?: (WeaponStats[] | null)[]
+  /** skills with a duration that can be active, always two lists: weapon set shown I, II */
+  timedSkills: TimedSkillOption[][]
   /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
   skillButtons: (SkillButtons | null)[]
+}
+
+/** skill with a duration that the user can make active, such as Battle Orders */
+export interface TimedSkillOption {
+  /** `*Id` of skills.txt, its name in a choice (`timedSkillChoice.ts`) */
+  skillId: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  /** level with the items of `weaponSet` */
+  level: number
+  /** weapon set that gives the highest level (1 or 2); the one shown when both give the same */
+  weaponSet: number
+  /** it changes the values of the mercenary too */
+  reachesMercenary: boolean
+  /** `skillId` of the skills of the list that cannot be active with it */
+  excludes: number[]
+  /** `skillId` of the skill of the list that gives the shape it asks for, null when it asks for none */
+  asksFor: number | null
+  /** the request names it */
+  chosen: boolean
+  /** it counts: a chosen skill does not without its shape, nor after a chosen skill that excludes it */
+  active: boolean
 }
 
 /** chance that a passive skill of a character gives, with what its items add to it */
@@ -792,6 +822,21 @@ export interface SkillButtons {
   left: SkillButton
   /** when its skill is an aura, it is the active aura of the character itself with this weapon set */
   right: SkillButton
+  /** active auras of the items of the character that deal a damage around it; [] when there is none */
+  auras: ItemAura[]
+}
+
+/** aura that an item gives to the character, with the damage that it deals around it */
+export interface ItemAura {
+  /** `*Id` of skills.txt */
+  skillId: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  /** with the weapon set */
+  level: number
+  values: SkillValues
 }
 
 /** skill that a character can put on a button */
@@ -833,16 +878,18 @@ export interface SkillButton {
   skillId: number
   /** skill that the button holds without a choice of the user */
   savedSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command; null like it */
+  level: number | null
   /** shapes in which the character can use the skill, the default one first; [] for a skill that asks for none */
   shapes: Shape[]
   /** shape of the values; null when `shapes` is empty */
   shape: Shape | null
-  /** whether the damage of Holy Shield counts; null when the choice makes no sense (not Smite, no Holy Shield) */
+  /** whether the damage of Holy Shield counts; null for a skill other than Smite, or without Holy Shield in `timedSkills` */
   holyShield: boolean | null
   values: SkillValues
 }
 
-/** values of a skill, the passive skills and the auras that count included; a field without a value is [] or null */
+/** values of a skill, the passive skills, the auras and the active skills included; a field without a value is [] or null */
 export interface SkillValues {
   /**
    * hits: with a weapon, bare hands, the shield or a kick; spell; damagePerSecond: a spell whose damage lasts;
@@ -880,16 +927,21 @@ export interface ConvertedPart {
   percent: number
 }
 
-/** value with the items, the passive skills and the auras; `sources` add up to `value` */
+/** value with the items, the passive skills, the auras and the active skills; `sources` add up to `value` */
 export interface ValueWithSkills {
   value: number
   sources: SourceLine[]
 }
 
 /**
- * values of a wearer that its passive skills (character only) and the auras change; null for a value that none changes
+ * values of a wearer that its passive skills, the auras and the active skills with a duration change; null for a value
+ * that none changes
  */
 export interface StatsWithSkills {
+  /** only an active skill changes the life and the mana */
+  life: ValueWithSkills | null
+  /** always null for a mercenary, like the stamina */
+  mana: ValueWithSkills | null
   stamina: ValueWithSkills | null
   /** [normal, nightmare, hell] */
   resistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills[] | null>
@@ -910,7 +962,7 @@ export interface WeaponStats {
   itemId: string
   attackRating: DetailedValue
   damage: DamageLine[]
-  /** null: no passive skill nor aura changes a value */
+  /** null: no skill changes a value */
   withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
 }
 
@@ -937,8 +989,9 @@ export interface MercenaryStats {
   /** advanced statistics; [] when its items give none */
   advanced: AdvancedStatLine[]
   /**
-   * values that its passive skill (Iron Skin of a Barbarian) and the auras change, one element per weapon set of the
-   * character (I, II), whose auras depend on it; null: they change none. The skills that it casts do not count
+   * values that its passive skill (Iron Skin of a Barbarian), the auras and the active skills of the character change,
+   * one element per weapon set of the character (I, II), whose auras depend on it; null: they change none. The skills
+   * that it casts do not count
    */
   withSkills: (StatsWithSkills | null)[]
   /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
@@ -972,6 +1025,8 @@ export interface MercenaryAttack {
   skillId: number
   /** skill without a choice of the user */
   defaultSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command of the character */
+  level: number
   /** one element per weapon set of the character (I, II), whose auras depend on it */
   values: SkillValues[]
 }
@@ -979,6 +1034,8 @@ export interface MercenaryAttack {
 export interface MercenaryAuraSkill {
   /** among those of `MercenarySkills.usable` */
   skillId: number
+  /** like the one of `MercenaryAttack` */
+  level: number
   /** what it deals around the mercenary, whether it counts in the statistics or not */
   values: SkillValues
 }
@@ -998,8 +1055,10 @@ export type DamageLine = {
 } & (
   | {
       kind: 'poison'
-      /** duration, in seconds */
+      /** duration, in whole seconds */
       seconds: number
+      /** only for less than a second, `seconds` being 0: duration in tenths of a second */
+      tenths?: number
     }
   | { kind: Exclude<DamageKind, 'poison'>; seconds: null }
 )
@@ -1815,10 +1874,8 @@ export interface SheetChoice {
   rightSkill1?: number
   leftSkill2?: number
   rightSkill2?: number
-  /** shape of a Druid for the skills possible in both; default: the first one of `SkillButton.shapes` */
-  shape?: Shape
-  /** whether Holy Shield counts for Smite; default: no */
-  holyShield?: boolean
+  /** active skills with a duration (`timedSkillsParameter`); default: none */
+  timedSkills?: string
   /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
   mercenarySkill?: number
 }

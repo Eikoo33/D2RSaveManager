@@ -41,6 +41,14 @@ groma:
       file: frontend/src/storedChoice.ts
     - scanner: vue
       file: frontend/src/storedChoice.ts
+    - scanner: vue
+      file: frontend/src/components/character-sheet/statistics/ChoiceList.vue
+    - scanner: typescript
+      file: frontend/src/timedSkillChoice.ts
+    - scanner: vue
+      file: frontend/src/timedSkillChoice.ts
+    - scanner: vue
+      file: frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue
   technology: Vue
 description: Statistics with their sources, mercenary card and experience
 ---
@@ -51,5 +59,8 @@ The statistics of the character and its mercenary, base and with items, with the
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
+| [frontend/src/components/character-sheet/statistics/ChoiceList.vue](../../../../../../frontend/src/components/character-sheet/statistics/ChoiceList.vue) | [frontend/src/components/character-sheet/statistics/AuraChoice.vue](../../../../../../frontend/src/components/character-sheet/statistics/AuraChoice.vue) | Invokes supplied callback: switch | vue |
+| [frontend/src/components/character-sheet/statistics/ChoiceList.vue](../../../../../../frontend/src/components/character-sheet/statistics/ChoiceList.vue) | [frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue](../../../../../../frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue) | Invokes supplied callback: switch | vue |
 | [frontend/src/components/character-sheet/MercenaryAuras.vue](../../../../../../frontend/src/components/character-sheet/MercenaryAuras.vue) | [frontend/src/components/character-sheet/CharacterDetail.vue](../../../../../../frontend/src/components/character-sheet/CharacterDetail.vue) | Invokes supplied callback: pick | vue |
 | [frontend/src/components/character-sheet/statistics/AuraChoice.vue](../../../../../../frontend/src/components/character-sheet/statistics/AuraChoice.vue) | [frontend/src/components/character-sheet/CharacterDetail.vue](../../../../../../frontend/src/components/character-sheet/CharacterDetail.vue) | Invokes supplied callback: change | vue |
+| [frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue](../../../../../../frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue) | [frontend/src/components/character-sheet/CharacterDetail.vue](../../../../../../frontend/src/components/character-sheet/CharacterDetail.vue) | Invokes supplied callback: change | vue |

@@ -2776,16 +2776,15 @@ The maximums per level of these damages (`op` 2) are resolved as for the other s
 
 The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
-1. Add the damages of the element that the active items give.
+1. Add the damages of the element that the active items give. An active [elemental aura](#percent-of-the-element-of-an-aura) also gives a damage. So does [Enchant or Venom](#percent-of-the-element-of-enchant-and-of-venom). In the values with the skills, add these damages too.
 2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These masteries are the skills Fire Mastery and Lightning Mastery.
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
 - A percent raises its own element only. It gives nothing without a damage of this element.
 - The percents of a weapon count for [both weapons](#two-weapons-in-hand).
-- An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. In the application, no percent raises it. This last point is to check in the game.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
-Captures of the game confirm this computation with one kind of percent at a time. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. No capture shows the two kinds together on the same element. A fourth character shows the percent of the items for the [poison](#poison-damage). The cases still to check are at the end of this section.
+Captures of the game confirm this computation, with one kind of percent and with both. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. Azula shows the two kinds together, with an [aura](#percent-of-the-element-of-an-aura). Another character shows the percent of the items for the [poison](#poison-damage).
 
 **Anjali**, an Assassin of level 97, holds a Mosaic claw in each hand. Only her items give percents:
 
@@ -2815,10 +2814,63 @@ Her physical damage is 48–112. The total is 74–449, as the game shows.
 | without the percent | 22–68 | 264–360 |
 | with the percent | 23.76–73.44, so 23–73 | 265–365, as the game shows |
 
-Two cases are to check in the game:
+###### Percent of the element of an aura
 
-- the percents of the items and of a mastery together, on the same element;
-- the damage of an aura together with a percent, on the same element. The percent can come from the items or from a mastery. Example: Holy Fire with Fire Mastery.
+Holy Fire, Holy Freeze and Holy Shock add a damage of their element to the attacks of their bearer. The percent of the element counts twice in this damage:
+
+1. **In the damage of the aura.** The [formulas](#elemental-damage-of-a-skill) of the auras use `enms` and `exms`, the damage "with Elemental Mastery". The percent raises these two symbols, in 256ths of a point, before the rest of the formula.
+2. **In the damage of the attack.** The damage of the aura is added to that of the items. The percent raises the sum.
+
+- The percent is the same both times: the items and the masteries added up.
+- The origin of the aura does not matter: a skill of the character, or one of its items.
+- The minimum of Holy Shock is the formula `1`. So the percent raises it the second time only.
+- The rule is for a character. No percent counts for a [mercenary](#elements-of-a-mercenary).
+- In the detail, the line of the aura holds the first percent. The lines of the percents and of the masteries hold the second one. They count what they add to the items and to the aura.
+- The [damage around the bearer](#damage-of-an-aura-around-its-bearer) is another damage. The percent counts once in it.
+
+**Azula**, a Sorceress of level 91, throws a Warshrike in town, with the skill Throw. Two items with the runeword Dream give her Holy Shock 30. Fire Mastery 7 gives 72 %. Lightning Mastery 32 gives 422 %. An item gives 6 % for the lightning.
+
+| Damage | Calculation of the maximum | Damage |
+|---|---|---|
+| physical | | 280–509 |
+| fire | 270 of the items × 1.72 | 240–464 |
+| lightning of the aura | 278 × 5.28 × 6 = 8807 | 1–8807 |
+| lightning | (75 of the items + 8807) × 5.28 | 10–46896 |
+| poison | | 50 |
+| total | | 580–47919 |
+
+The game shows 580–48K. The capture confirms these points:
+
+- The minimum is exact: (1 + 1) × 5.28 = 10.56. So the percent raises the minimum of the aura once.
+- If the percent counted once, the maximum would be 9203 for the lightning and 10226 for the total.
+- The 6 % of the item count in the first percent. Without them, the maximum of the total would be 47386. The game would show 47K.
+- The aura of an item of the character acts in town.
+- The damage of Throw adds up the physical damage, the fire, the lightning and the poison.
+
+For Holy Fire and Holy Freeze, the rule is to check in the game. Their formulas are the same. So the application applies the rule to them too.
+
+###### Percent of the element of Enchant and of Venom
+
+Enchant adds a fire damage to the attacks. Venom adds a poison damage. Their formulas also use the damage "with Elemental Mastery". The symbols are `enma` and `exma` for Enchant, `enms` and `exms` for Venom. The percent of the element counts twice, as for an [aura](#percent-of-the-element-of-an-aura):
+
+1. **In the damage of the skill.** The percent raises it. The damage of Enchant is then in whole points. That of Venom is in 256ths of a point per frame.
+2. **In the damage of the attack.** The damage of the skill is added to that of the items. The percent raises the sum.
+
+**Azula** has the same equipment as above. She casts Enchant 9 in town. The tooltip of the skill shows +92 % of attack rating and 54–79 of fire. The game shows the values of the columns "Without Enchant" and "With Enchant":
+
+| Value | Without Enchant | With Enchant | Calculation |
+|---|---|---|---|
+| damage of Throw | 580–48K | 673–48K | fire: (140 + 54) × 1.72 = 333.68, so 280 + 333 + 10 + 50 |
+| attack rating of Throw | 1171 | 2248 | 1171 × 1.92 |
+
+The capture confirms these points:
+
+- **Damage of the tooltip.** The table gives 22–32. The 5 points in Warmth raise it by 45 %. Fire Mastery then raises it by 72 %. The result is 54.87–79.8.
+- **Second percent.** If the percent counted once, the minimum of the total would be 634.
+- **Whole points before the second percent.** With 54.87 in place of 54, the minimum of the total would be 675.
+- **Attack rating.** The 92 % of Enchant raise it.
+
+The two pairs of symbols follow the rule. So the application applies it to Venom too. For the poison, it is to check in the game. Example: Venom 10 with 25 % of the items gives 320–351 of poison. If the percent counted once, it would give 256–281.
 
 ###### Elements of a mercenary
 
@@ -3083,13 +3135,14 @@ A damage line of the game includes the elemental damages:
 
 ##### Colour of the damage
 
-The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary. The first case that applies gives the colour:
+The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary, but for Enchant. The first case that applies gives the colour:
 
-1. a poison damage counts: green;
-2. a cold damage counts: blue;
-3. a lightning damage counts: yellow;
-4. a fire damage counts: red;
-5. the damage is physical only: the usual colour of the text.
+1. the damage of the character counts an active Enchant: red. [Enchant does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary), so this case is for the character only;
+2. a poison damage counts: green;
+3. a cold damage counts: blue;
+4. a lightning damage counts: yellow;
+5. a fire damage counts: red;
+6. the damage is physical only: the usual colour of the text.
 
 The largest element does not decide. Examples:
 
@@ -3098,8 +3151,10 @@ The largest element does not decide. Examples:
 | Valhara, with one more poison charm | poison 25, fire 13–46, lightning 1–30, cold 3–7 | green |
 | Valhara | fire 13–46, lightning 1–30, cold 3–7 | blue |
 | the mercenary of Valhara | lightning 50–280 | yellow |
+| Azula | poison 50, fire 240–464, lightning 10–46896 | green |
+| Azula, with Enchant active | poison 50, fire 333–600, lightning 10–46896 | red |
 
-Source: deduced from the game, on six captures of Valhara and of her mercenary.
+Source: deduced from the game. Six captures show Valhara and her mercenary. Two show Azula. A single capture shows the colour with Enchant.
 
 ##### Two weapons in hand
 
@@ -4298,7 +4353,7 @@ Source: `skills.txt`. Each kind of game has its own table. The kinds are the Exp
 - Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
 - Blade Mastery, Axe Mastery and Mace Mastery of the Barbarian have `aura` at 1 too. So do some skills of no class.
 - A formula has the number of its statistic: `passivecalc2` is the formula of `passivestat2`.
-- A formula without a statistic is left out. Example: `aurastatcalc2` of Holy Shield.
+- A formula without a statistic is left out. Example: `aurastatcalc2` of Holy Shield. The [skills with a duration](#skills-with-a-duration) count this defense with `calc1`.
 - The table puts some formulas between double quotes. The quotes are not part of the formula. Example: `"-1*min(ln78,50)"` of Levitate.
 - An aura of the Paladin can also have passive statistics. Examples: Blessed Aim, Fanaticism, Resist Fire.
 
@@ -4318,7 +4373,7 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
 | `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
-| `skill('Name'.ln34)` | what two parameters of the skill named give at its level with the items, as `lnXY`. It is 0 for a skill of level 0. Example: `skill('Shape Shifting'.ln34)` of Werewolf, the life that Lycanthropy gives | the formulas of `skills.txt`. The 0 is deduced from the game, to check |
+| `skill('Name'.ln34)` | the value `lnXY` of the skill named, with its own parameters and its level with the items. It is 0 for a skill of level 0. Example: `skill('Shape Shifting'.ln34)` of Werewolf, the life that Lycanthropy gives | the formulas of `skills.txt`. The 0 is deduced from the game, to check |
 | `skill('Name'.par8)` | a parameter of the skill named. Example: `skill('Abyss'.par8)` | the formulas of `skills.txt` and `missiles.txt` |
 | `miss('name'.par1)` | a parameter of the missile named (`Param1` to `Param5` of `missiles.txt`). Example: `miss('abysscenter'.par1)` of Abyss | `misscalc.txt` of the game, which describes each symbol of a missile |
 | `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
@@ -4410,16 +4465,14 @@ No column gives these levels. They are deduced from the game. The damage of Holy
 - Holy Fire and Holy Freeze divide `enms` and `exms` by 256 to give a damage. Holy Shock divides only `exms`. Its minimum is the formula `1` (`passivecalc1`).
 - Prayer gives `edns` to the life. `edns` is the minimum elemental damage of the skill, in 256ths of a point, like `enms`. For Prayer, the columns `EMin…` hold a life, not a damage. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
 
-Two points are to check in the game.
+**Where the synergy applies.** The synergy applies to the 256ths, before the last division. This is to check in the game. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
 
-**Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
-
-**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage may also count this percent. The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
+**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage that the aura adds to the attacks [counts it](#percent-of-the-element-of-an-aura). The game confirms it for Holy Shock. For Holy Fire and Holy Freeze, it is to check in the game. The values of the examples below do not count it. Two symbols stand for the damage that Holy Fire adds:
 
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.
 
-So the two symbols may differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
+So the two symbols differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
 
 #### Examples
 
@@ -4681,7 +4734,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4990,7 +5043,7 @@ flowchart TD
 
 1. Take the damage of the shield or of the boots.
 2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
-3. For Smite, add the damage of Holy Shield when the user says that it is active. Take its level with the items.
+3. For Smite, add the damage of Holy Shield when it is active. Take the level of the active skill.
 4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
 5. Apply the sum of the percents once. Drop the remainder.
 6. Add the normal damage of the items other than the weapons in hand.
@@ -5005,12 +5058,7 @@ flowchart TD
 
 **Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. It has its own line in the detail.
 
-In the game, this damage counts only while Holy Shield lasts. The save does not tell whether it is active. So the user tells it:
-
-- Without a choice, it does not count.
-- The choice makes sense when the selected skill is Smite and the character can use Holy Shield.
-- Otherwise the choice changes nothing.
-- Holy Shield counts too when it is one of the [active skills](#active-skill-and-selected-skill).
+In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell whether it is active. So the user tells it.
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
@@ -5067,9 +5115,9 @@ Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul and Shock Wa
 - Shock Wave is a spell. It asks for its shape like the others. The percent of damage of the werebear does not raise its damage. The [other percents of damage](#percent-of-the-element-of-a-spell), such as the one of Might, do not raise a physical spell either.
 - A shape is possible for a skill when the skill accepts it and the character has the skill of this shape.
 - Fire Claws asks for Feral Rage and Maul. These two skills ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes.
-- The values depend on the shape. The save does not tell which one is used. So the user chooses the shape.
-- Without a choice, the shape is the [active one](#active-skill-and-selected-skill). When none is active and both are possible, it is the werewolf. This is a choice of the application.
-- When a single shape is possible, the skill has the values of this shape. The choice of the user does not count.
+- The values depend on the shape. The save does not tell which one is used. So the user makes the skill of a shape active.
+- The shape is the [active one](#active-skill-and-selected-skill). When none is active and both are possible, it is the werewolf. This is a choice of the application.
+- When a single shape is possible, the skill has the values of this shape. The other shape does not count, even when it is active.
 - Maul has the value without a charge. Each charge adds damage in the game. The application counts the charges only when Maul [is active](#active-skill-and-selected-skill).
 - These rules are to check.
 
@@ -5324,7 +5372,7 @@ Steps:
 - The game doubles the damage for the closest enemies. So the minimum is the damage to the farthest enemies. The maximum is the damage to the closest ones.
 - The damage of Sanctuary is magic. The points in Cleansing raise it.
 - An item can give one of these auras to a character of another class, as a skill. The rule is the same. The synergies count the points that this character has invested. A character of another class has none.
-- An aura that an item gives when equipped is not a skill that the character can select. It has no value here.
+- An [aura that an item gives](#aura-that-an-item-gives) when equipped has this damage too.
 
 | Rule | Source |
 |---|---|
@@ -5333,6 +5381,27 @@ Steps:
 | the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
 | the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
 | the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+
+##### Aura that an item gives
+
+The character cannot select an aura that an item gives when equipped. The aura still deals its damage around the character. The application gives this damage, with the steps above.
+
+- **Level.** It is the [level of the aura of the items](#item-auras) with the weapon set. The levels of several items add up. Battle Command and the bonuses to the skills do not raise it.
+- **Synergies.** They count the points that the character has invested.
+- **Percent of the element.** It adds up the percents of the items and those of the masteries. It counts once. No active skill gives such a percent. Only Battle Command changes it, because it raises the level of the masteries.
+- **Aura switched off.** An aura that the user leaves out of the [current choice](#auras-counted-by-default) has no value.
+- **Sanctuary.** It changes no value of the sheet, so the choice does not offer it. So the user cannot leave it out. The Azurewrath and the runeword Lawbringer have it.
+- **Same aura on the right button.** One aura acts, at its [highest level](#several-auras). At the same level, it is the one of the button.
+- **Mercenary.** The auras of the items of a mercenary have no value around it.
+
+Example: the reference character Ilda, a Sorceress. Holy Shock 15 is added to two of her items, as the runeword Dream gives it. Her save does not have it. One item counts with each weapon set. The other one counts with the weapon set II alone.
+
+| Weapon set | Level | Maximum of the table | Lightning Mastery | Calculation | Damage |
+|---|---|---|---|---|---|
+| I | 15 | 108 | 29: 386 % | 108 × 4.86 = 524.88, then 2 × 524 | 4–1048 |
+| II | 30 | 278 | 22: 302 % | 278 × 4.02 = 1117.56, then 2 × 1117 | 4–2234 |
+
+The percent of the element counts once here. It counts twice in the damage that the aura [adds to the attacks](#percent-of-the-element-of-an-aura). No capture shows the damage around the character with such a percent. It is to check in the game.
 
 ##### Captures of the damage around the bearer
 
@@ -5445,9 +5514,9 @@ Calculation of the minimum of Flame Wave 29 of Eikar, per second:
 | `edmn`, `edmx`, `edns`, `edxs` | the elemental damage |
 | `enma`, `exma`, `enms`, `exms` | the elemental damage "with Elemental Mastery" |
 
-The [formulas](#elemental-damage-of-a-skill) of the application give `enms` and `exms` without the mastery. The auras Holy Fire, Holy Freeze and Holy Shock use these two symbols for the damage they add to the attacks. The sheet does not raise this damage by the percent of the element.
+The mastery is the percent of the element. It adds up the percents of the items and of the elemental masteries. The auras Holy Fire, Holy Freeze and Holy Shock use `enms` and `exms` for the damage they add to the attacks. The application counts the percent in these symbols. Then the percent raises the damage of the attack [a second time](#percent-of-the-element-of-an-aura).
 
-One question is to check in the game. Does this damage count the percent of the element? To answer it, a character needs one of these auras and a percent of the same element. Example: Holy Fire with "+x% to Fire Skill Damage" on an item. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer it, because he has no percent of the fire.
+The capture of [Azula](#percent-of-the-element-of-an-aura) confirms it for Holy Shock. For Holy Fire and Holy Freeze, it is to check in the game. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer, because he has no percent of the fire.
 
 ### Skills of the mercenary
 
@@ -5614,7 +5683,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
 | advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
-| fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is to check |
+| fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is confirmed for the lightning by the [capture of Azula](#percent-of-the-element-of-an-aura). It is to check for the fire |
 
 - **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
@@ -5837,7 +5906,7 @@ These skills change no value of the sheet. The first two rows have [lines of the
 | Left out | Why |
 |---|---|
 | Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances. The attack rating and the damage do not count these chances |
-| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement), which has a [line of its own](#speeds-of-the-skills). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement), not `item_fastermovevelocity` (faster run/walk of the items). This speed has a [line of its own](#speeds-of-the-skills) |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them. They act on the summoned monsters, on a shape or on other skills |
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
@@ -5924,6 +5993,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 - The [other skills of a mercenary](#skills-of-the-mercenary) are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
 - The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
 - An aura that only an item gives as a skill counts too, without an invested point. Example: a scepter with +3 to Concentration gives Concentration at level 3 to a Paladin who has no point in it. This is a choice of the application.
+- Some auras change nothing on one of the two sheets. See [On whom an aura has an effect](#on-whom-an-aura-has-an-effect).
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
 #### Auras that help
@@ -6123,7 +6193,7 @@ In town, the game shows lower values:
 | the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
 | an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
 
-Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. What the auras of a character do in town was not checked.
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). What the own aura of a character does in town was not checked.
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 
@@ -6162,7 +6232,7 @@ Particular cases:
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
-- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
+- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). They also raise the damage of Holy Fire, Holy Shock and Holy Freeze, [twice](#percent-of-the-element-of-an-aura). They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
 
@@ -6204,6 +6274,24 @@ Where these rules come from:
 | an aura changes the values of the mercenary as those of the character | the same statistics of the tables. Checked in the game for the damage. The other values are to check |
 | an aura counts for each of two swords | deduced from the game, to check |
 | the auras [counted by default](#auras-counted-by-default) | a choice of the application |
+
+#### On whom an aura has an effect
+
+An aura of the items or of the mercenary has an effect on the character when it changes a value of its sheet. It has an effect on the mercenary when it changes a value of the sheet of the mercenary. A change with one of the two weapon sets is enough. The application can then leave out an aura that changes nothing on the sheet shown.
+
+| Aura | Who bears it | Effect on the character | Effect on the mercenary |
+|---|---|---|---|
+| Holy Fire, Holy Freeze, Holy Shock | the character | yes | no: only the bearer gets the damage |
+| Holy Fire, Holy Freeze, Holy Shock | the mercenary | no | yes |
+| Meditation | either one | yes | no: the sheet of a mercenary has no mana |
+| every other aura of the list | either one | yes | yes |
+
+- Vigor has an effect on the mercenary. It gives it the [speed of movement](#speeds-of-the-skills).
+- The game has a second row for Holy Fire, Holy Freeze and Holy Shock. The name of this row starts with `Mon`. These rows follow the same rule.
+- An aura that changes nothing on either sheet is not in the list. Example: Conviction.
+- Two origins can give the same aura. Only one acts. The other one still has an effect: it acts as soon as the first one is switched off.
+- A character without a known mercenary has no sheet for it. No aura then has an effect on the mercenary.
+- The choice of auras stays the same for both. An aura without an effect on a sheet changes no value of it.
 
 #### What the game confirms for the auras
 
@@ -6309,9 +6397,9 @@ Some skills change the values of the one who uses them for some time. Shout is a
 
 - None is active at first.
 - Several can be active together, unless [they exclude each other](#skills-that-exclude-each-other).
-- An active skill changes every value that it touches: the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
+- An active skill changes every value that it touches. These values are the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
 
-The rules of this section come from the tables. They are all to check in the game. The sections below add what is less certain.
+The rules of this section come from the tables. A capture confirms three points for Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage. The other rules are to check in the game. The sections below add what is less certain.
 
 #### Which skills can be active
 
@@ -6322,11 +6410,12 @@ The rules of this section come from the tables. They are all to check in the gam
 | shield | Holy Shield asks for a shield in hand (`itypea1` = `shld`) |
 | weapon | the three hexes ask for a weapon in hand (`itypea1` = `weap`). A claw is refused (`etypea1`) |
 | two weapons | Frenzy asks for a melee weapon in each hand (`itypea1` and `itypeb1` = `mele`) |
-| shape | Feral Rage asks for the werewolf and Maul for the werebear (`State1`). They count only when the skill of this shape is active too |
+| shape | Feral Rage asks for the werewolf and Maul for the werebear (`State1`) |
 
-- The shield and the weapons are those of the weapon set shown. The table asks for them to use the skill. It does not tell whether the skill ends when the character no longer holds them. To check in the game.
+- Feral Rage and Maul count only when the skill of their shape is active too.
+- The shield and the weapons are those of the weapon set shown. The character needs them to use the skill, as the table says. The table does not tell whether the skill ends when the character no longer holds them. To check in the game.
 - Concentrate and Berserk hit with one weapon. Their bonus stays after the hit. So the application does not look at the weapon for them.
-- Frenzy hits too, but with both weapons. The application counts it only with the two weapons in hand. To check in the game.
+- Frenzy hits with both weapons. So the application counts it only with the two weapons in hand. To check in the game.
 
 #### Weapon set that gives the level
 
@@ -6339,9 +6428,9 @@ In the game, a skill stays active after a change of weapons. So its level does n
 | both sets give it at the same level | this level. The set shown gives it |
 
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
-- **Values of the skill.** They are calculated with the set that gives the level. This includes the levels of the other skills that a formula reads. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
+- **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
 - **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
-- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. These percents are not in the formulas of the two skills. The application takes those of the set shown. To check in the game.
+- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The rule is in [Percent of the element of Enchant and of Venom](#percent-of-the-element-of-enchant-and-of-venom). The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. This choice of the set is to check in the game.
 - **Battle Command.** It is active when one set gives it. It then adds 1 to the level of the skills of both sets.
 - **Mercenary.** The same rule gives the level of the skills that reach it.
 
@@ -6377,11 +6466,11 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 | Maul | Druid | damage in percent | 30 for each charge | 90 | 390 |
 | Maul | Druid | attack speed in percent | 3 for each charge | 9 | 39 |
 | Cloak of Shadows | Assassin | defense in percent | 10 + 3 × (L − 1) | 10 | 67 |
-| Quickness | Assassin | speed of movement in percent | from 15 towards 70 (`dm12`) | 23 | 61 |
-| Quickness | Assassin | attack speed in percent | from 15 towards 60 (`dm34`) | 21 | 52 |
+| Burst of Speed (`Quickness`) | Assassin | speed of movement in percent | from 15 towards 70 (`dm12`) | 23 | 61 |
+| Burst of Speed | Assassin | attack speed in percent | from 15 towards 60 (`dm34`) | 21 | 52 |
 | Fade | Assassin | the four resistances | from 10 towards 75 (`dm12`) | 19 | 64 |
 | Fade | Assassin | physical damage reduced in percent | L | 1 | 20 |
-| Venom | Assassin | poison damage | the [damage of its element](#elemental-damage-of-a-skill) per frame, during 10 frames | 60–80 | 425–445 |
+| Venom | Assassin | poison damage | the [damage of its element](#elemental-damage-of-a-skill) per frame, during 10 frames. The two values are the total of the 10 frames | 60–80 | 425–445 |
 | Consume | Warlock | maximum life in percent | 5 + L − 1 | 5 | 24 |
 | Consume | Warlock | speed of movement in percent | from 10 towards 46 (`dm56`) | 15 | 40 |
 | Hex Bane, Hex Siphon, Hex Purge | Warlock | attack rating in percent | 20 + 9 × (L − 1) | 20 | 191 |
@@ -6392,7 +6481,7 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 - **Source.** The statistics are `aurastat1` to `aurastat6` of `skills.txt`. Their formulas are `aurastatcalc1` to `aurastatcalc6`.
 - **Skills that also act on the enemies.** Cloak of Shadows and the hexes put a state on the enemies (`auratargetstate`). Their `aurastat…` go to the enemies. The one who uses them gets `passivestat1` to `passivestat14`.
 - **Blaze.** Its speed is `passivestat1`. The row has no `aurastat…`.
-- **Frenzy.** Its description gives two bounds for each speed: the speeds grow with the hits. The table above gives the highest bound. The application counts it. The row holds no number of charges.
+- **Frenzy.** Its description gives two bounds for each speed. The speeds grow with the hits. The table above gives the highest bound. The application counts this bound. The row holds no number of charges.
 - **Cloak of Shadows.** Its statistic is `item_armor_percent`, the percent of an armour. The description of the skill writes "Defense". So the application counts it as a percent of the whole defense.
 - **Lycanthropy.** It gives 20 + 5 × (L − 1) % of life to the two shapes, `L` being its own level. It gives nothing at level 0. Example: at level 5, Werewolf gives 65 % and Werebear 115 %.
 - **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense.
@@ -6402,7 +6491,7 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 These two skills grow with their charges. The application counts the highest number of charges. This is a choice of the application.
 
 - The highest number of charges is `calc2`: half the level, rounded down, and 3. It is 3 at level 1 and 13 at level 20.
-- The level `lvl` of the formulas of the statistics is the number of charges. This is deduced from the description of Maul. It gives 30 × (L / 2 + 3) as the highest percent.
+- The level `lvl` of the formulas of the statistics is the number of charges. This is deduced from the description of Maul. This description gives 30 × (L / 2 + 3) as the highest percent.
 - The description of Feral Rage gives another highest value for the life stolen: 4 × L + 8. It is 88 % at level 20. The charges give 52 %. The application counts the charges. To check in the game.
 
 #### Skills that exclude each other
@@ -6412,7 +6501,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 | Group | Skills of the list |
 |---|---|
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
-| 2 | Quickness, Fade |
+| 2 | Burst of Speed, Fade |
 | 3 | Werewolf, Werebear, Feral Rage, Maul |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
 | 9 | Consume, alone |
@@ -6425,17 +6514,18 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 - It adds 1 to the level of every other skill that has a level of 1 or more.
 - It does not raise its own level. To check in the game.
-- It raises the other active skills too. In the game, this depends on the order in which they are cast. The application counts Battle Command as cast first. To check in the game.
-- It raises the skills of the mercenary and the auras.
-- It raises the passive skills, so the chances and the lines that they give.
+- It raises the other active skills too. In the game, this depends on the order of the casts. The application counts Battle Command as the first one. To check in the game.
+- It raises the skills of the mercenary and the auras that come from a skill. It does not raise an aura that an item gives.
+- It raises the passive skills. So it raises the chances and the lines that they give.
+- It raises the selected skill. The level shown with its values counts Battle Command. The lists to choose a skill show the level without it. So do the skill trees.
 - It adds no invested point. So the [synergies](#symbols-of-a-formula) do not change.
 - The table gives the same number at every level (`Param3`).
 
 #### Skills with a duration that reach the mercenary
 
-Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too, at [their level](#weapon-set-that-gives-the-level) for the character. The other skills act on the character alone.
+Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So Enchant changes nothing for the mercenary.
 
-The mercenary has no mana nor stamina on its sheet. So Battle Orders only changes its life.
+The sheet of the mercenary shows no mana and no stamina. So Battle Orders only changes its life.
 
 #### How an active skill changes a value
 
@@ -6446,13 +6536,13 @@ The mercenary has no mana nor stamina on its sheet. So Battle Orders only change
 | resistances | the points are added before the penalty and the maximum |
 | defense | the percents of the skills and of the auras are added. They apply to the whole defense. Berserk then lowers it to 0 (`armor_override_percent` = −100) |
 | attack rating, damage | the percents are added to the others |
-| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it once |
-| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it |
+| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it [twice](#percent-of-the-element-of-enchant-and-of-venom) |
+| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it [twice](#percent-of-the-element-of-enchant-and-of-venom) |
 | advanced statistics | the value is added to the sum of the items |
 | speeds | [lines of their own](#speeds-of-the-skills) |
 
 - **Length of the poison.** Venom replaces the length of every poison by its own length, 10 frames (`skill_poison_override_length`). So the poison of the items deals less damage in total while Venom is active. This rule is deduced from the name of the statistic. To check in the game.
-- **Length shown.** 10 frames are 0.4 second. The length of a poison under one second is known in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
+- **Length shown.** 10 frames are 0.4 second. A length under one second is in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
 - **Detail.** Each active skill has its own line, with its name and its level. The lines add up to the value.
 
 #### Speeds of the skills
@@ -6461,24 +6551,31 @@ The speeds that the skills give have two lines, after the other [advanced statis
 
 | Statistic | Text of the game | Passive skill | Auras | Skills with a duration |
 |---|---|---|---|---|
-| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Quickness, Werewolf, Maul, Hex Purge |
-| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Quickness, Blaze, Feral Rage, Consume |
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume |
 
 - A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
 - Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
 - The formula of Vigor goes from 7 towards 50 (`dm56`). It gives 43 % at level 20. The formula of Fanaticism goes from 10 towards 40 (`dm34`). It gives 14 % at level 1.
 - **Mercenary.** The auras that act on it give it the same two lines. The skills with a duration that reach it give no speed.
 - **Enemies.** Holy Freeze lowers these two statistics on the enemies. It gives no line.
-- They are not the speeds of the items, `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The lines do not count the items.
-- The values of several sources are added. No table says it. To check in the game.
+- These two statistics are not the speeds of the items. The items give `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The two lines do not count them.
+- The application adds the values of several sources. No table gives this rule. To check in the game.
+
+Examples of Increased Speed, on a reference save. They are to check in the game:
+
+| Character | Level of Increased Speed | Speed of movement |
+|---|---|---|
+| Picsou, weapon set I | 6 | 30 % |
+| Picsou, weapon set II | 8 | 33 % |
 
 #### Active skill and selected skill
 
 An active skill also counts for the [selected skill](#values-of-a-selected-skill). No bonus counts twice:
 
-- **Shape.** A skill that asks for a shape already has the bonus of this shape. So the active shape gives nothing more to it. The shape then counts at the level of the active skill. An active skill of the other shape gives nothing to it either. Example: Fury ignores Werebear and Maul.
-- **Choice of the shape.** Fire Claws works in both shapes. Without a choice for the skill, it takes the active shape.
-- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks), as the choice of Smite does. It is added once, at the level of the active skill.
+- **Shape.** A skill that asks for a shape already has the bonus of this shape. So the bonus of the active shape counts once, at the level of the active skill. An active skill of the other shape gives nothing to the selected skill. Example: Fury ignores Werebear and Maul.
+- **Two shapes.** Fire Claws works in both shapes. It takes the active shape. Without an active shape, it takes [the default one](#skills-of-a-shape).
+- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks). It is added once, at the level of the active skill.
 - **Concentrate and Berserk.** Their own percents of damage and of attack rating belong to their hit. The active skill only changes the defense.
 - **Maul.** The hit of Maul has no charge. An active Maul adds the damage of its charges to it.
 
@@ -6506,7 +6603,7 @@ The skills that an item casts by itself or by its charges are not in the list. E
 
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So it gives the level of his skills.
+The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|
@@ -6520,11 +6617,9 @@ The values follow from the tables, on the reference saves. They are to check in 
 | the mercenary of Picsou | Shout 13: 220 % | defense 1521 | 1521 × 320 % = 4867 |
 | Anjali, weapon set I | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
 | Anjali, weapon set I | Cloak of Shadows 8: 31 % | defense 308 | 403 |
-| Anjali, weapon set I | Quickness 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
+| Anjali, weapon set I | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
-| Picsou, weapon set I | none: Increased Speed 6 is a passive skill | no line of speed | speed of movement 30 % |
-| Picsou, weapon set II | none: Increased Speed 8 | no line of speed | speed of movement 33 % |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 

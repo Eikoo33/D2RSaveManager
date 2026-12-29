@@ -31,3 +31,4 @@ backend/crates/d2r-core/src/skill_formulas.rs sum + backend/crates/d2r-core/src/
 backend/crates/d2r-core/src/statistics/damage.rs character_damage + backend/crates/d2r-core/src/statistics/damage.rs mercenary_damage_with | two wearers described before the same computation
 backend/crates/d2r-core/src/statistics/damage.rs held_weapons + backend/crates/d2r-core/src/statistics/damage.rs mercenary_held_weapons | two wearers, each with its own items and its own counted items
 backend/crates/d2r-http/src/router.rs character + backend/crates/d2r-http/src/router/restore.rs backup_character | two routes with the same parameters: the sheet of a character, and that of a backup
+backend/crates/d2r-core/src/missiles.rs parse + backend/crates/d2r-core/src/states.rs parse + backend/crates/d2r-save/src/codec_tables.rs parse | three tables of the game, each with its own file, columns and row

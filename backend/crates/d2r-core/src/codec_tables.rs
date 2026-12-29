@@ -319,7 +319,7 @@ impl CodecTables {
 
     /// Whether the item type `item_type` is `root` or descends from it (`itemtypes.txt`).
     pub fn is_type(&self, item_type: &str, root: &str) -> bool {
-        self.types.descendants(root).contains(item_type)
+        self.types.descends_from(item_type, root)
     }
 
     /// Base items of the category `category`, by code.

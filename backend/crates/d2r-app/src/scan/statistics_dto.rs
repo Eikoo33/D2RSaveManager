@@ -1374,7 +1374,7 @@ pub(crate) mod tests {
     }
 
     /// The JSON of the skills of a mercenary, before they are given.
-    const NO_SKILLS: &str = r#"{"usable":[],"attack":{"skillId":0,"defaultSkillId":0,"values":[{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null},{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null}]},"aura":null}"#;
+    const NO_SKILLS: &str = r#"{"usable":[],"attack":{"skillId":0,"defaultSkillId":0,"level":0,"values":[{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null},{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null}]},"aura":null}"#;
 
     #[tag(unit)]
     #[test]

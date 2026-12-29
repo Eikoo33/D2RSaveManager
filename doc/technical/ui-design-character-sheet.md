@@ -26,6 +26,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Statistics](#statistics)
   - [Skills of the buttons](#skills-of-the-buttons)
   - [Choice of the auras](#choice-of-the-auras)
+  - [Choice of the active skills](#choice-of-the-active-skills)
   - [Detail of a value](#detail-of-a-value)
   - [Auras of the mercenary](#auras-of-the-mercenary)
   - [Skills tab](#skills-tab)
@@ -322,7 +323,7 @@ A legend is a line of samples that starts with the word "Legend" (`LegendRow`, [
 | Colour | Words |
 |---|---|
 | `--blue` | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
-| `--red` | "Lowered by items" / « Diminué par les objets » |
+| `--red` | "Lowered by items or skills" / « Diminué par les objets ou les compétences » |
 | `--gold` | "At its maximum" / « À son maximum » |
 
 The marks of the quests have their legend in the side window (see "Side window of the Quests tab").
@@ -635,6 +636,16 @@ The colour of a damage follows a fixed order. The first line that applies gives 
 
 The size of each element does not matter. Example: fire 13–46 with lightning 1–30 is yellow. With cold 3–7 added, it is blue.
 
+**Enchant active.** The fire then comes first in this order. So the damage is red, even with poison. The game does the same. This only applies to the damages of a character that count Enchant:
+
+| Damage | Colour with Enchant active |
+|---|---|
+| the column "With skills" | red |
+| the card of a skill that hits with the weapon | red |
+| the column "With items" | the order of the table above |
+| a spell, the own damage of a skill, the aura of an item | the order of the table above |
+| the mercenary, which Enchant does not reach | the order of the table above |
+
 **The defense and the attack rating** open the detail block of the statistics (see "Detail of a value").
 
 **The damage** opens the same block, in two value columns with "Min" and "Max" headers:
@@ -673,7 +684,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a third column "With skills" / « Avec compétences », only when a passive skill or an aura changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
+- a third column "With skills" / « Avec compétences », only when a skill or an aura changes a value. The value is in this table or in the table of the defense, the attack rating and the damage. A cell without such a value is empty;
 - a fixed layout. Each value column takes 27 % of the width. With the third column, the value columns take 19, 22 and 26 %. So the columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
@@ -685,7 +696,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
 - under a resistance, a row "With skills" / « Avec compétences »:
-  - it shows when a passive skill or an aura changes the resistance in at least one difficulty;
+  - it shows when a skill or an aura changes the resistance in at least one difficulty;
   - it also shows when only the detail changes. Example: the resistance was already at its maximum;
   - the other resistances have no such row;
   - its label is in `--muted`, indented 14 px;
@@ -697,7 +708,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - one line per statistic and parameter, in one column. So each aura, each skill cast at a level and each reanimated monster has its own line. The text of a line is the text of the game;
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because a line has no base to compare with;
-- after the lines of the items, the lines that a passive skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
+- after the lines of the items, the lines that a skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
 - then the passive skills of a character. Their title is "Passive skills" / « Compétences passives », in the same style. Without any row, there is no title;
 - in this group, first the chances of critical strike and of pierce, one row per chance:
   - the text is the text of the game, underlined with muted dots. The row opens its detail;
@@ -717,7 +728,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 | Value | Colour |
 |---|---|
 | raised by the items, or by the skills | `--blue` |
-| lowered by the items | `--red` |
+| lowered by the items or by a skill | `--red` |
 | a resistance at its maximum | `--gold`, semi-bold |
 | points still to spend | `--gold`, semi-bold |
 
@@ -732,7 +743,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 | Wearer | Cards |
 |---|---|
-| a character | "Left", "Right" |
+| a character | "Left", "Right", then one "Aura" per aura of an item with damage around the character |
 | a mercenary | "Attack", "Aura" |
 
 The [mockup](../design/selected-skills-mockup/README.md) is its model.
@@ -740,35 +751,52 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 **Card** (`SelectedSkillCard`). A block inside the block: a thin border, a darker background and no gold strip. Its padding is 7 × 8 px. From top to bottom:
 
 1. the head;
-2. the shape of a Druid or the checkbox of Holy Shield, when the skill has this choice;
+2. a sentence in `--muted`, when the values depend on an [active skill](#choice-of-the-active-skills). Its forms are in the table below;
 3. the values, 12.5 px, one row per value. The name is at the left, the value at the right;
 4. a sentence in `--muted`, for an aura or for a skill without a value.
+
+The sentence above the values has three forms:
+
+| Skill of the card | Sentence |
+|---|---|
+| Smite, Holy Shield ticked | "With Holy Shield, ticked in “Active skills”." |
+| Smite, Holy Shield not ticked | "Without Holy Shield. To count it, tick it in “Active skills”." |
+| a skill that a Druid can use in both shapes | "Values with Werewolf. The shape is chosen in “Active skills”." |
 
 **Head of the card.** It holds, in this order:
 
 - the icon, 44 px;
 - the name of the card, in `--muted`;
 - the name of the skill, in semi-bold;
-- the level;
-- a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number;
+- the level that the values count. It includes Battle Command;
+- a number in parentheses;
 - a ▾ at the right. It tells that the head opens a menu.
 
-The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary has no menu. Its head has no ▾ and does not react.
+| Skill of the card | Level | Number in parentheses |
+|---|---|---|
+| a skill of a character | yes | the points invested |
+| a skill of a mercenary | yes | the level without its items |
+| the aura of an item | yes | none |
+| Attack and the throws | none | none |
+
+The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary and the aura of an item have no menu. Their head has no ▾ and does not react.
 
 **Values and colours of the card.**
 
-- The level is `--blue` when the items raise it, as in the skill trees.
-- An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics.
+- The level is `--blue` when the items or Battle Command raise it, as in the skill trees.
+- An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics. With Enchant active, the damage of a hit with the weapon is red.
 - With two weapons, the name of each weapon is a link. Its rows are set back by 14 px, as in the statistics.
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.
 
-**Way back.** A gold link under the cards. It is there only when a skill was changed. For a character, a change in either weapon set counts. The link changes neither the shape nor Holy Shield.
+**Way back.** A gold link under the cards. It is there only when there is something to go back to.
 
-| Wearer | Link |
-|---|---|
-| a character | "Back to the skills of the game" |
-| a mercenary | "Back to the default skill" |
+| Wearer | Link | Shown when |
+|---|---|---|
+| a character | "Back to the skills of the game" | a skill is changed in either weapon set, or an active skill is ticked |
+| a mercenary | "Back to the default skill" | the attack skill is changed |
+
+The link of a character also unticks the active skills at once. Its tooltip says it. The link of a mercenary has no tooltip.
 
 **Menu** (`SkillMenu`). It floats under the head of the card, 330 px wide at most, with the look of a menu. It is never higher than the sheet. Its icons scroll, and its last line stays in view.
 
@@ -789,11 +817,12 @@ The icons of a mercenary are in one group without a title.
 
 `AuraChoice`. A compact block for the box of the main statistics. It is under the tables, on the Character and Mercenary tabs. The user chooses there the auras that count in the values with the skills. When the choice changes, the former values stay until the new ones are there. So the sheet does not flicker.
 
-The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button.
+The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button. Sanctuary is not there either, because it changes no value of the sheet. An item that gives it still adds its card "Aura" to the [skills](#skills-of-the-buttons).
 
 - The block has no frame, because it goes inside a box that has one.
 - Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
-- Without any of these auras, the block is absent.
+- A tab lists only the auras that act on its wearer with the weapon set shown. Example: the Holy Shock of a character is not on the Mercenary tab.
+- Without any aura to list, the block is absent.
 
 **One line per aura**, 12.5 px, like the statistics:
 
@@ -804,32 +833,48 @@ The block is 10 px under the tables. Its title is "Other auras" / « Autres aura
 
 The parts are separated by " · ", in `--muted`.
 
-Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
+Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
 - A long line wraps under the name, not under the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
-**Aura of the other weapon set.** An item or the bonus of a whole set can give an aura with one weapon set only. While the sheet shows the other set:
+**Weapon set.** A line gives only the level of the weapon set shown. It names this set in two cases: the other set gives another level, or it does not have the aura. Example: "lvl 30 (weapon set II)". The origin leaves out the items in the hands of the other set.
 
-- the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
-- a click and the keyboard do nothing on it;
-- the checkbox keeps its tick, so the choice stays visible;
-- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it."
+Example of an aura that two items give:
 
-What the origin of a greyed line shows:
+| Weapon set shown | Line |
+|---|---|
+| I | "Holy Shock · lvl 15 (weapon set I) · Dream (Azula, head)" |
+| II | "Holy Shock · lvl 30 (weapon set II) · Dream (Azula, head), Dream (Azula, left hand)" |
 
-| What gives the aura | Origin | Weapon set in the origin |
-|---|---|---|
-| a weapon or a shield | "Mania (Valhara, right hand, weapon set II)" | yes |
-| another item | "Dream (Valhara, head)" | no |
-| the bonus of a whole set | "Warlord's Glory (Valhara)" | no |
+The list leaves out an aura that the set shown does not have. The aura comes back with the other set. Its box keeps its state.
 
-In the last two cases, only the tooltip names the weapon set. Examples of these cases:
+### Choice of the active skills
 
-- another item: a helm that is usable only with the strength of the weapon of set II;
-- the bonus of a whole set: a set that is complete only with the weapon of set II.
+`TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user ticks there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame, the same style of title, the same lines and the same checkboxes.
+
+- Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
+- A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
+- The Mercenary tab lists only the skills that change the values of the mercenary: Shout, Battle Orders and Battle Command.
+- No box is ticked at first.
+- Without any skill to offer, the block is absent.
+
+**One line per skill**: the checkbox, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
+
+The lines are in one column, without icons. So a long list stays easy to read in a narrow column.
+
+**Skills that exclude each other.** Some skills cannot be active together. A tick on one unticks the others at once, without a question.
+
+**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics:
+
+| Why it does not count | Reason |
+|---|---|
+| its shape is not active | "Needs Werewolf active" |
+| another ticked skill excludes it | "Cannot be active with Fade" |
+
+The box stays ticked and can be clicked. So the line is not faded like a disabled control.
 
 ### Detail of a value
 

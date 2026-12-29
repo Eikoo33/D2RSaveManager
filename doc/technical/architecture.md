@@ -283,15 +283,20 @@ frontend/src/
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
                     auraChoice(), switchAura(). countedAuras() and aurasParameter() give the auras
                     that count, as a set then as a text. Used by AuraChoice
-  skillChoice.ts    the choices of a user for a character: skills of the two buttons, shape, Holy Shield, attack skill of the
-                    mercenary. The browser remembers them:
-                    skillChoice(), chooseSkill(), chooseShape(), switchHolyShield(), hasChosenSkills(),
-                    backToSavedSkills(), chooseMercenarySkill()
+  skillChoice.ts    the choices of a user for a character: skills of the two buttons, attack skill of the mercenary.
+                    The browser remembers them:
+                    skillChoice(), chooseSkill(), hasChosenSkills(), backToSavedSkills(), chooseMercenarySkill()
+  timedSkillChoice.ts skills with a duration that the user says are active, remembered in the browser per game mode and
+                    per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
+                    timedSkillsParameter() writes them for the request. Used by TimedSkillChoice and CharacterDetail
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
-                    groups of their menu. mercenarySkillCards() makes those of a mercenary
+                    groups of their menu. itemAuraCards() makes those of the auras of its items.
+                    mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
-                    StatSources and SelectedSkillCard
-  storedChoice.ts   reads and writes the choices of auraChoice.ts and skillChoice.ts in the browser, per game mode and per character
+                    StatSources and SelectedSkillCard. isEnchanted() tells whether Enchant is active, which gives its
+                    colour to the damages that count it
+  storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
+                    mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -345,7 +350,8 @@ frontend/src/
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
-                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions()
+                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions().
+                    levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
@@ -463,7 +469,7 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
+| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
 | `character` | `read_d2s`, v97 to v105: the character, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
@@ -674,6 +680,7 @@ These submodules of `statistics` use them:
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. It is internal to `d2r-core` |
 | `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
 | `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
@@ -842,6 +849,11 @@ The order of the sources (`ItemSource`):
 3. then the strength and dexterity, through `describe::required_attributes`, with the other items counted.
 
 Items are dropped in rounds, until none drops.
+
+The scan calls `counted` for each value of each weapon set, so a round is kept short:
+
+- the private `Candidate` holds what each item requires, and the statistics that it gives to the strength and to the dexterity. Both are read once per item;
+- a round adds up these statistics and the bonuses of the sets. It does not calculate the other statistics.
 
 #### move_buffer
 
@@ -1082,11 +1094,11 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
-- `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
+- `auras::available_auras(kind, character, WeaponSet, AuraChoice)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that are active.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that the user chose.
 - `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
-- `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
+- `auras::available_mercenary_auras(kind, character, WeaponSet, AuraChoice)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
 - `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `SkillBonuses::of_the_mercenary` calls it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
@@ -1095,7 +1107,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
 - `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
-- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
+- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
 `character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
@@ -1118,10 +1130,10 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character, or of its mercenary, with a skill selected:
 
-- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
-- `selected_skill::SkillOptions` holds what the save does not tell. This is the shape of a Druid and the state of Holy Shield, active or not.
-- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character. The function is in `shield_and_boots`, and `selected_skill` exports it.
+- `selected_skill::character_item_auras(kind, character, WeaponSet, AuraChoice)` gives the auras of the items that deal damage around the character, with this damage.
+- `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
@@ -1528,7 +1540,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics for the choices of a user (`SheetChoice`) |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics and the levels of its auras for the choices of a user (`SheetChoice`) |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1552,7 +1564,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield, the skill of the mercenary and the active skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -1601,7 +1613,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 `auras_dto`:
 
 - `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
-- Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- Made by `AuraOption::all` from an `AvailableAuras`: the `AvailableAura`s of the two weapon sets, those of the character and those of its mercenary. This tells which sheet the aura reaches. It names the items of the character or those of its mercenary, by the origin of the aura.
 - `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
 - The auras of the character itself are left out. They are on its buttons.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
@@ -2257,7 +2269,7 @@ The inbound HTTP adapter (axum `Router`).
 |---|---|
 | `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
 | `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit; `zip_body`, the body of an import: missing, not `application/zip`, or larger than its own limit of 64 MiB |
-| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice`, or refuses the shape |
+| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice` |
 | `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
@@ -2326,7 +2338,7 @@ Every list is answered after each command, even while D2R runs. Missing body fie
   - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
 - `one_of` reads a text that must be one of a few words, and gives the value of the word. An absent or empty text gives none.
   - It refuses another word with the same `InvalidParameter`, of the type given by the route.
-  - The shape of a Druid (`shape`) and the choice of an import (`dated`) go through it.
+  - The choice of an import (`dated`) goes through it.
 
 **`views/`.**
 
@@ -2472,8 +2484,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
 | Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: each aura of the items and of the mercenary, on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `TimedSkillChoice` | `character-sheet/statistics/` | choice of the skills with a duration that are active, such as Battle Orders. Used by CharacterDetail, on the Character and Mercenary tabs |
+| Statistics and skills of the wearer tabs | `ChoiceList` | `character-sheet/statistics/` | list of checkboxes under the statistics. Used by AuraChoice and TimedSkillChoice |
 | Statistics and skills of the wearer tabs | `SelectedSkills` | `character-sheet/statistics/` | Skills block: one card per selected skill, and the link back to the first skills. Used by CharacterDetail, on the Character and Mercenary tabs |
-| Statistics and skills of the wearer tabs | `SelectedSkillCard` | `character-sheet/statistics/` | card of a selected skill: its level, its values, the choice of the shape and of Holy Shield. It opens SkillMenu |
+| Statistics and skills of the wearer tabs | `SelectedSkillCard` | `character-sheet/statistics/` | card of a selected skill: its level, its values, and what they count of the active skills. It opens SkillMenu |
 | Statistics and skills of the wearer tabs | `SkillMenu` | `character-sheet/statistics/` | menu of the skills that can take the place of the one of a card, in groups |
 | Statistics and skills of the wearer tabs | `SkillPicture` | `character-sheet/statistics/` | picture of a skill: its image, its pictogram or its name. Used by SelectedSkillCard and SkillMenu |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |

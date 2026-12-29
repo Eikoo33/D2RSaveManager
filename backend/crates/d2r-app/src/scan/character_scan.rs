@@ -18,7 +18,7 @@ use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
 use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
-use d2r_core::statistics::auras::{available_auras, available_mercenary_auras};
+use d2r_core::statistics::auras::{AuraChoice, available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
@@ -37,7 +37,7 @@ use d2r_save::item::Item;
 
 use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{FileMetadata, SaveError};
-use crate::scan::auras_dto::{AuraOption, aura_choice};
+use crate::scan::auras_dto::{AuraOption, AvailableAuras, aura_choice};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::mercenary_skills_dto::MercenarySkills;
@@ -343,7 +343,7 @@ fn with_names<T>(
 }
 
 /// The statistics of `character` and of its mercenary, if known, with the auras and the skills of
-/// `choice`. `info` is the information of that character, read from its save
+/// `choice`, and the auras that act on them, at the levels that this choice gives. `info` is the information of that character, read from its save
 /// `bytes` by a scan whose item keys were `keys`.
 pub(crate) fn statistics_with(
     info: &CharacterInfo,
@@ -352,7 +352,7 @@ pub(crate) fn statistics_with(
     keys: &ItemKeys,
     languages: Languages,
     choice: &SheetChoice,
-) -> (CharacterStats, Option<MercenaryStats>) {
+) -> (CharacterStats, Option<MercenaryStats>, Vec<AuraOption>) {
     let kind = GameKind::describing(character.game_version);
     let owner = Owner {
         kind: OwnerKind::Character,
@@ -368,7 +368,7 @@ pub(crate) fn statistics_with(
     let values = with_names(kind, &items, languages.items, |names| {
         wearers(kind, character, &items, names, languages, choice)
     });
-    (values.stats, values.mercenary_stats)
+    (values.stats, values.mercenary_stats, values.auras)
 }
 
 /// The experience of `character` and the experience that reaches its level and the next one,
@@ -421,11 +421,16 @@ fn wearers(
         let defense = character_defense(kind, character, weapon_set, dexterity);
         DetailedValue::of_defense(defense, character_names)
     });
-    let available = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        let mut auras = available_auras(kind, character, weapon_set);
-        auras.extend(available_mercenary_auras(kind, character, weapon_set));
-        auras
-    });
+    // Battle Command alone changes the levels of the auras: the auras chosen are not known yet
+    let chosen = AuraChoice {
+        timed: choice.timed_skills.clone(),
+        ..AuraChoice::default()
+    };
+    let sets = [WeaponSet::First, WeaponSet::Second];
+    let available = AvailableAuras {
+        character: sets.map(|set| available_auras(kind, character, set, &chosen)),
+        mercenary: sets.map(|set| available_mercenary_auras(kind, character, set, &chosen)),
+    };
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
     let own = held.each_ref().map(HeldSkills::own_aura);
     let auras = aura_choice(
@@ -443,7 +448,7 @@ fn wearers(
     };
     let [first, second] = held;
     let skill_buttons = [(first, &timed_skills[0]), (second, &timed_skills[1])]
-        .map(|(held, timed)| Some(held.with_values(&auras, choice.skills, timed, &skill_names)));
+        .map(|(held, timed)| Some(held.with_values(&auras, timed, &skill_names)));
     let timed_skills = timed_skills.map(|skills| {
         let options = skills.into_iter();
         options
@@ -1731,7 +1736,8 @@ mod tests {
             };
             let keys = ItemKeys::default();
             let info = &detail.character;
-            let (_, mercenary) = statistics_with(info, &character, EIKAR, &keys, ENGLISH, &choice);
+            let (_, mercenary, _) =
+                statistics_with(info, &character, EIKAR, &keys, ENGLISH, &choice);
             mercenary.expect("known").skills.attack
         };
         assert_eq!(attack(34, Some(EXPLODING_ARROW)), of_the_save.attack);

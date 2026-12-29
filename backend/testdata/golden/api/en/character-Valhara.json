@@ -8419,6 +8419,7 @@
             "left": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -8719,6 +8720,7 @@
             "right": {
               "skillId": 26,
               "savedSkillId": 26,
+              "level": 29,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -9032,7 +9034,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -9216,6 +9219,7 @@
             "left": {
               "skillId": 0,
               "savedSkillId": 0,
+              "level": null,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -9535,6 +9539,7 @@
             "right": {
               "skillId": 26,
               "savedSkillId": 26,
+              "level": 26,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -9867,7 +9872,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -10833,6 +10839,7 @@
           "attack": {
             "skillId": 10,
             "defaultSkillId": 10,
+            "level": 23,
             "values": [
               {
                 "kind": "hits",
@@ -11095,6 +11102,7 @@
           },
           "aura": {
             "skillId": 98,
+            "level": 18,
             "values": {
               "kind": "none",
               "hits": [],
@@ -13683,6 +13691,8 @@
             null,
             1
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Mania",
@@ -13701,6 +13711,8 @@
             18,
             18
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         },
@@ -13713,6 +13725,8 @@
             20,
             20
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Pride",

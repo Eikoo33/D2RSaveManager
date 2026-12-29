@@ -926,14 +926,17 @@ const messages = {
   'selectedSkills.pointsOne': '{n} point invested',
   'selectedSkills.aura': 'aura',
   'selectedSkills.activeAura': 'Active aura: it counts in the column “With skills”.',
+  'selectedSkills.around': 'Damage around the character. The maximum is for the closest enemies.',
   'selectedSkills.otherWeapon': 'This skill needs another weapon or a shield.',
   'selectedSkills.noDamage': 'No damage to show for this skill.',
-  'selectedSkills.shape': 'Shape',
   'selectedSkills.shape.werewolf': 'Werewolf',
   'selectedSkills.shape.werebear': 'Werebear',
   'selectedSkills.holyShield': 'Holy Shield',
-  'selectedSkills.holyShieldHint': 'The save does not tell whether it is active. Tick it to count its damage.',
+  'selectedSkills.withSkill': 'With {skill}, ticked in “{block}”.',
+  'selectedSkills.withoutSkill': 'Without {skill}. To count it, tick it in “{block}”.',
+  'selectedSkills.inShape': 'Values with {skill}. The shape is chosen in “{block}”.',
   'selectedSkills.reset': 'Back to the skills of the game',
+  'selectedSkills.resetHint': 'This also unticks all the active skills.',
   // skills of a mercenary, in the same block of the Mercenary tab
   'selectedSkills.attack': 'Attack',
   'selectedSkills.auraCard': 'Aura',
@@ -943,7 +946,12 @@ const messages = {
   // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Other auras',
   'auras.mercenary': 'mercenary',
-  'auras.otherSet': 'This aura comes from weapon set {set}. Show this set to choose it.',
+  // skills with a duration that the user says are active on a character
+  'timedSkills.title': 'Active skills',
+  'timedSkills.titleMercenary': 'Active skills of the character',
+  'timedSkills.hint': 'The save does not tell which skills are active. Tick the ones to count.',
+  'timedSkills.needs': 'Needs {skill} active',
+  'timedSkills.excluded': 'Cannot be active with {skill}',
 
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',
@@ -957,7 +965,7 @@ const messages = {
   'stats.withItemsBase': 'with items (base)',
   'stats.help': 'Click an underlined value to see where it comes from.',
   'stats.legend.raised': 'Raised by items or skills',
-  'stats.legend.lowered': 'Lowered by items',
+  'stats.legend.lowered': 'Lowered by items or skills',
   'stats.legend.capped': 'At its maximum',
   'stats.strength': 'Strength',
   'stats.dexterity': 'Dexterity',

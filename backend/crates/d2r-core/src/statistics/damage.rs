@@ -326,13 +326,16 @@ const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
 /// stats `(min, max, percent)`, read in `tables`. The sum of the sources is raised once by the sum
 /// of their percents and of those of the skills (the elemental masteries), each bound rounded down
-/// once. The damage that a skill gives (an aura) is then added: no percent raises it.
+/// once. The damage that a skill gives, an aura or Enchant, is raised with that of the items,
+/// although the percents already count in it.
 ///
 /// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
 /// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one. Verified
 /// for the masteries on Ilda: 1–6 of fire and 5–67 of lightning, with 100 % and 386 %, count for
 /// 2–12 and 24–325. Verified for the fire of the items on Eikrud: 22–68 with 8 % count for 23–73.
-/// The two kinds of percent together are to check.
+/// Verified for the two kinds of percent and an aura together on a Sorceress who throws: 1–75 of
+/// lightning, 6 % of the items, 422 % of the mastery and Holy Shock 30 count for 10–46896. Her
+/// 140–270 of fire and the 54–79 of Enchant, with 72 % of the mastery, count for 333 at least.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
@@ -347,14 +350,16 @@ fn elemental(
     let items: Vec<(Source, i64, i64)> = items
         .map(|source| line(Source::from(source.source.clone()), &source.totals))
         .collect();
-    let (sum_min, sum_max) = sums(&items);
+    let of_the_skills = wearer.skills.iter();
+    let of_the_skills = of_the_skills.map(|(source, totals)| line(source.clone(), totals));
+    let raised: Vec<(Source, i64, i64)> = items.iter().cloned().chain(of_the_skills).collect();
+    let (sum_min, sum_max) = sums(&raised);
     let percent_id = id(percent);
     // the lines in hundredths of a point
     let mut lines = times(items, 100);
     let percent = wearer.percent_of_items(detailed, percent_id);
     lines.push((Source::Percent, sum_min * percent, sum_max * percent));
     for (source, totals) in wearer.skills {
-        // what the skill gives of its own, that no percent raises
         let (source, own_min, own_max) = line(source.clone(), totals);
         let percent = totals.get(percent_id);
         lines.push((
@@ -662,9 +667,10 @@ pub(super) fn times(lines: Vec<(Source, i64, i64)>, factor: i64) -> Vec<(Source,
 /// over 179 give 176. Verified with a percent, with bare hands: 175 over 6 seconds and 25 % give
 /// 218.
 ///
-/// A skill (Venom) then adds its own damage per frame, that no percent raises here, and gives its
-/// length to every poison in the place of the average: this rule comes from the name of its
-/// statistic, to check in the game.
+/// A skill (Venom) adds its own damage per frame to that of the items: the percents raise the sum,
+/// although they already count in it. This is the rule of the other elements, to check in the game
+/// for the poison. The skill gives its length to every poison in the place of the average: this
+/// rule comes from the name of its statistic, to check in the game.
 fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> DamageSteps {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("poisonmindam"), id("poisonmaxdam"));
@@ -687,15 +693,18 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
             )
         })
         .collect();
-    let (min, max) = sums(&items);
+    let of_the_skills = wearer.skills.iter().map(|(source, totals)| {
+        let bound = |id| totals.get(id) * frames;
+        (source.clone(), bound(min_id), bound(max_id))
+    });
+    let of_the_skills: Vec<(Source, i64, i64)> = of_the_skills.collect();
+    let raised: Vec<(Source, i64, i64)> = items.iter().chain(&of_the_skills).cloned().collect();
+    let (min, max) = sums(&raised);
     let percent = wearer.percent_of_items(detailed, id("passive_pois_mastery"));
     // the lines in hundredths of a 256th of a point
     let mut lines = times(items, 100);
     lines.push((Source::Percent, min * percent, max * percent));
-    for (source, totals) in wearer.skills {
-        let bound = |id| totals.get(id) * frames * 100;
-        lines.push((source.clone(), bound(min_id), bound(max_id)));
-    }
+    lines.extend(times(of_the_skills, 100));
     DamageSteps {
         frames: average,
         ..DamageSteps::of(DamageKind::Poison, lines, 256 * 100)

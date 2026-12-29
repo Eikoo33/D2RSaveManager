@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="K extends string">
-import type { Shape } from '../../../api'
 import type { SkillCard } from '../../../skillCards'
 import { t } from '../../../i18n'
 import SelectedSkillCard from './SelectedSkillCard.vue'
@@ -12,12 +11,14 @@ defineProps<{
   cards: SkillCard<K>[]
   /** words of the way back, null when no skill was changed */
   back: string | null
+  /** tooltip of the way back: what else it does */
+  backHint?: string
+  /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
+  enchanted?: boolean
 }>()
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
   choose: [key: K, skillId: number]
-  shape: [shape: Shape]
-  holyShield: [on: boolean]
   reset: []
   pick: [itemId: string]
 }>()
@@ -36,13 +37,13 @@ const emit = defineEmits<{
         :base-hint="card.baseHint"
         :groups="card.groups"
         :note="card.note"
+        :counted="card.counted"
+        :enchanted="enchanted"
         @choose="emit('choose', card.key, $event)"
-        @shape="emit('shape', $event)"
-        @holy-shield="emit('holyShield', $event)"
         @pick="emit('pick', $event)"
       />
     </div>
-    <button v-if="back" type="button" class="link reset" @click="emit('reset')">
+    <button v-if="back" type="button" class="link reset" :title="backHint" @click="emit('reset')">
       <span aria-hidden="true">↺</span>{{ ' ' }}{{ back }}
     </button>
   </section>

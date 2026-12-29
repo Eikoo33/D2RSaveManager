@@ -146,7 +146,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
-| `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items; "Unidentified". Never for the text of an error message |
+| `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items or by a skill; "Unidentified". Never for the text of an error message |
 | `--game-red` | `#ff4d4d` | the red of the texts of the game |
 | `--error` | `#ff6b5e` | text of an error message only |
 | `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge |
@@ -181,7 +181,7 @@ Where each one is used:
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
-  - a statistic lowered by the items: `.lowered` of `StatsPanel`;
+  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel`;
   - the faint background of a scan of the history with an error (6 % of `--red`).
 - **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
@@ -389,7 +389,7 @@ Other backgrounds a text sits on:
 | `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
-| `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
+| `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items or by a skill | the red of the game for these two lines |
 | `--blue` | `--panel` 5.81, `--panel-3` 4.91 | a statistic or a level raised by the items | the blue of the game's character screen |
 | `--charm` | `--panel` 3.88, `--panel-2` 3.59, the composition of a value 4.08 | the line of a charm source in a composition | a dark blue, kept distinct from `--blue` and from `--q-magic` |
 | `--q-magic` | `--panel` 5.98, item card 6.50 | names of magic items, the properties of an item card, the text of the status icon of a skill tab bonus on a row of a list | a colour of the game |
@@ -1282,6 +1282,8 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
 | `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character and Mercenary tabs, and its card of a skill |
 | `SkillMenu`, `SkillPicture` | the menu of a card of the Skills block, the picture of a skill |
+| `AuraChoice`, `TimedSkillChoice` | the choice of the auras and of the active skills that count, under the statistics |
+| `ChoiceList` | their list of checkboxes |
 | `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |

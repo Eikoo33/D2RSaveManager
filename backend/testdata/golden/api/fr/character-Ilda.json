@@ -6276,6 +6276,7 @@
             "left": {
               "skillId": 53,
               "savedSkillId": 53,
+              "level": 28,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -6345,6 +6346,7 @@
             "right": {
               "skillId": 43,
               "savedSkillId": 43,
+              "level": 9,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -6383,7 +6385,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -6567,6 +6570,7 @@
             "left": {
               "skillId": 53,
               "savedSkillId": 53,
+              "level": 22,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -6636,6 +6640,7 @@
             "right": {
               "skillId": 43,
               "savedSkillId": 43,
+              "level": 3,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -6674,7 +6679,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -7533,6 +7539,7 @@
           "attack": {
             "skillId": 10,
             "defaultSkillId": 10,
+            "level": 30,
             "values": [
               {
                 "kind": "hits",
@@ -7782,6 +7789,7 @@
           },
           "aura": {
             "skillId": 99,
+            "level": 20,
             "values": {
               "kind": "none",
               "hits": [],
@@ -10075,6 +10083,8 @@
             12,
             12
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": false,
           "sources": [
             {
               "name": "Spiritualité",

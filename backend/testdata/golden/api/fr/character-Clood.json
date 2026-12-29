@@ -3703,6 +3703,7 @@
             "left": {
               "skillId": 121,
               "savedSkillId": 121,
+              "level": 22,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -3745,6 +3746,7 @@
             "right": {
               "skillId": 117,
               "savedSkillId": 117,
+              "level": 3,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -3756,7 +3758,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -4210,6 +4213,7 @@
             "left": {
               "skillId": 121,
               "savedSkillId": 121,
+              "level": 22,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -4252,6 +4256,7 @@
             "right": {
               "skillId": 117,
               "savedSkillId": 117,
+              "level": 3,
               "shapes": [],
               "shape": null,
               "holyShield": null,
@@ -4263,7 +4268,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -4844,6 +4850,7 @@
           "attack": {
             "skillId": 10,
             "defaultSkillId": 10,
+            "level": 23,
             "values": [
               {
                 "kind": "hits",
@@ -5021,6 +5028,7 @@
           },
           "aura": {
             "skillId": 114,
+            "level": 16,
             "values": {
               "kind": "spell",
               "hits": [],
@@ -7296,6 +7304,8 @@
             16,
             16
           ],
+          "reachesCharacter": false,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }
