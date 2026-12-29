@@ -40,6 +40,9 @@ pub(super) struct CharacterParams {
     /// Attack skill of the mercenary; its default one without it.
     #[serde(default, deserialize_with = "number")]
     mercenary_skill: Option<i32>,
+    /// Identifiers of the skills with a duration that are active, separated by commas; none
+    /// without it.
+    timed_skills: Option<String>,
 }
 
 /// The sheet of a character that a request asks for.
@@ -78,6 +81,7 @@ impl CharacterParams {
                     holy_shield: self.holy_shield.unwrap_or(false),
                 },
                 mercenary_skill: self.mercenary_skill,
+                timed_skills: SheetChoice::timed_skills_of(&self.timed_skills.unwrap_or_default()),
             },
         })
     }

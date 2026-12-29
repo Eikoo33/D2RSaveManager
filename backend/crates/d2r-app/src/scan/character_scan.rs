@@ -25,6 +25,7 @@ use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
 use d2r_core::statistics::passive_chances::character_passive_chances;
 use d2r_core::statistics::passive_lines::character_passive_lines;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
+use d2r_core::statistics::timed_skills::available_timed_skills;
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
 use d2r_core::statistics::{
@@ -53,6 +54,7 @@ use crate::scan::statistics_dto::{
     AdvancedStatLine, CharacterStats, DetailedValue, MercenaryStats, MercenaryWeaponStats,
     SourceNames, StatBreakdown, StatsWithSkills, WeaponStats,
 };
+use crate::scan::timed_skills_dto::TimedSkillOption;
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
     position,
@@ -426,15 +428,28 @@ fn wearers(
     });
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
     let own = held.each_ref().map(HeldSkills::own_aura);
-    let auras = aura_choice(&available, choice.auras.as_deref(), own);
+    let auras = aura_choice(
+        &available,
+        choice.auras.as_deref(),
+        own,
+        &choice.timed_skills,
+    );
+    let timed_skills = available_timed_skills(kind, character, &auras);
     let skill_names = SkillNames {
         skills: describer.skills_and_classes,
         strings: describer.strings,
         language: languages.items,
         sources: character_names,
     };
-    let skill_buttons =
-        held.map(|held| Some(held.with_values(&auras, choice.skills, &skill_names)));
+    let [first, second] = held;
+    let skill_buttons = [(first, &timed_skills[0]), (second, &timed_skills[1])]
+        .map(|(held, timed)| Some(held.with_values(&auras, choice.skills, timed, &skill_names)));
+    let timed_skills = timed_skills.map(|skills| {
+        let options = skills.into_iter();
+        options
+            .map(|skill| TimedSkillOption::new(skill, &choice.timed_skills, &skill_names))
+            .collect()
+    });
     let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         character_with_skills(kind, character, weapon_set, &auras, languages.items)
             .map(|values| StatsWithSkills::new(values, character_names))
@@ -468,6 +483,7 @@ fn wearers(
     let stats = CharacterStats {
         passive_chances: [first.0, second.0],
         passive_skills,
+        timed_skills,
         with_skills,
         two_weapons: (two_weapons != [None, None]).then_some(two_weapons),
         skill_buttons,
@@ -1661,6 +1677,7 @@ mod tests {
             detail.stats,
             CharacterStats {
                 skill_buttons: detail.stats.skill_buttons.clone(),
+                timed_skills: detail.stats.timed_skills.clone(),
                 ..CharacterStats::new(
                     character_statistics(GameKind::Warlock, &character),
                     detail.stats.equipped_sources.clone(),

@@ -366,6 +366,15 @@ fn choices(available: &[AvailableAura], timed: &[TimedSkill]) -> Vec<AuraChoice>
         .collect()
 }
 
+/// The skills with a duration that `character` can have active while it shows `weapon_set`.
+fn timed_skills(character: &Character, weapon_set: WeaponSet) -> Vec<TimedSkill> {
+    let [first, second] = available_timed_skills(KIND, character, &AuraChoice::default());
+    match weapon_set {
+        WeaponSet::First => first,
+        WeaponSet::Second => second,
+    }
+}
+
 /// Walks through the details of `character` with `weapon_set`, `index` in its values.
 fn walk_the_character(
     walk: &mut Walk,
@@ -393,7 +402,7 @@ fn walk_the_character(
         .chain(basic_attacks)
         .chain([(SMITE, true)])
         .collect();
-    let timed = available_timed_skills(KIND, character, weapon_set);
+    let timed = timed_skills(character, weapon_set);
     for choice in choices(&available_auras(KIND, character, weapon_set), &timed) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
@@ -432,7 +441,7 @@ fn walk_the_mercenary(walk: &mut Walk, character: &Character, weapon_set: Weapon
     let skills = mercenary_skills(KIND, character);
     let skills: Vec<i32> = skills.iter().map(|skill| skill.skill_id).collect();
     let auras = available_mercenary_auras(KIND, character, weapon_set);
-    let timed = available_timed_skills(KIND, character, weapon_set);
+    let timed = timed_skills(character, weapon_set);
     for choice in choices(&auras, &timed) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");

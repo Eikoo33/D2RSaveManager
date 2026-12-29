@@ -114,7 +114,11 @@ fn shout_and_battle_orders_reach_the_mercenary() {
 #[tag(integration)]
 #[test]
 fn the_list_names_the_weapon_set_that_gives_the_level() {
-    let skills = available_timed_skills(GameKind::Warlock, &reference!("Picsou"), WeaponSet::First);
+    let [skills, _] = available_timed_skills(
+        GameKind::Warlock,
+        &reference!("Picsou"),
+        &AuraChoice::default(),
+    );
     let of = |name: &str| {
         let mut skills = skills.iter();
         let skill = skills.find(|skill| skill.skill_id == id(name));

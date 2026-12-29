@@ -59,6 +59,17 @@ pub fn possible_shapes(
     possible.map(|(shape, ..)| shape).collect()
 }
 
+/// The shape that one of the active skills `active` gives, among those that the skill `skill_id`
+/// asks for; `None` without one.
+pub fn active_shape_of(kind: GameKind, skill_id: i32, active: &[i32]) -> Option<Shape> {
+    let skills = SkillsAndClasses::game(kind);
+    let asked = &skills.skill_use(skill_id)?.states;
+    active.iter().find_map(|&id| {
+        let given = &skills.skill_effects(id)?.aura_state;
+        Shape::of_state(given).filter(|_| asked.contains(given))
+    })
+}
+
 /// The shapes that a skill of states `states` asks for and that a character of skills `levels`
 /// has, the default one first, each one with the skill that gives it.
 fn learned_shapes<'a>(
@@ -161,7 +172,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::Shape::{self, Werebear, Werewolf};
-    use super::possible_shapes;
+    use super::{active_shape_of, possible_shapes};
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
@@ -384,5 +395,19 @@ mod tests {
         assert_eq!(possible(&bear, "Fire Claws"), [Werebear]);
         let unknown = possible_shapes(GameKind::Warlock, &both, WeaponSet::First, -1);
         assert_eq!(unknown, []);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_active_shape_is_one_that_the_skill_asks_for() {
+        let of = |skill: &str, active: &[&str]| {
+            let active: Vec<i32> = active.iter().map(|name| id(name)).collect();
+            active_shape_of(GameKind::Warlock, id(skill), &active)
+        };
+        assert_eq!(of("Fire Claws", &["Consume", "Wearbear"]), Some(Werebear));
+        assert_eq!(of("Fury", &["Wearwolf"]), Some(Werewolf));
+        assert_eq!(of("Fury", &["Wearbear"]), None);
+        assert_eq!(of("Tornado", &["Wearwolf"]), None);
+        assert_eq!(of("Fire Claws", &[]), None);
     }
 }

@@ -736,17 +736,17 @@ The interface is a web application, served on the user's machine by the backend,
     - A chosen aura can disappear, for example with an item. It is then ignored. It counts again when it comes back.
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
+  - **Skills with a duration**: the skills that are cast, such as Battle Orders, count when the user says that they are active ([`RG-PERS-10`](#rg-pers-10)).
   - **Left out** (limits of the application, see § 7):
     - The attack rating and the damage of Throwing Mastery. The statistics do not give the values of a thrown weapon. They count only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
     - The lower requirements that Levitation Mastery gives a Warlock. A line gives their percent, but the application does not apply it. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
     - The effects of an aura that no value of the sheet shows, such as the life that Prayer gives back.
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
-    - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
-  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
+  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count. Some skills that its master casts do ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
@@ -757,7 +757,7 @@ The interface is a web application, served on the user's machine by the backend,
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
     - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina));
     - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](business-rules.md#percent-of-the-life-and-of-the-mana)).
-  - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana.
+  - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana. Some [skills with a duration](#rg-pers-10) do.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
@@ -975,6 +975,30 @@ The interface is a web application, served on the user's machine by the backend,
     - **Mule**: its sheet has no such block.
   - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
   - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
+
+- <a id="rg-pers-10"></a>**RG-PERS-10** Skills with a duration. A character can cast some skills on itself, such as Battle Orders or Fade. They change its values for some time. The save does not tell which ones are active.
+  - **List**: the skills that the character can have active and that change a value of the sheet. They come from its points or from its items.
+
+    | Skill | Condition to be in the list |
+    |---|---|
+    | any skill | it has a level of 1 or more with one of the two weapon sets |
+    | Holy Shield | the character holds a shield with the weapon set shown |
+    | a hex of the Warlock | the character holds a weapon with this set |
+    | Frenzy | the character holds a melee weapon in each hand with this set |
+    | Feral Rage, Maul | the character has the skill of the shape that they ask for |
+
+  - **Before any choice**: none is active.
+  - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
+  - **Level**: a skill stays active after a change of weapons. So its level is the one of the weapon set that gives the highest level. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
+  - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
+  - **Shape**: Feral Rage and Maul have no effect without their shape. The application tells that they do not count.
+  - **What they change**: every value with the skills ([`RG-PERS-03`](#rg-pers-03)). They also change the maximum life and the maximum mana, the speeds of the advanced statistics ([`RG-PERS-06`](#rg-pers-06)) and the values of the selected skills ([`RG-PERS-08`](#rg-pers-08)).
+  - **Mercenary**: Shout, Battle Orders and Battle Command also change its values. The other skills do not.
+  - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
+  - **Length of a poison**: the active skill Venom makes a poison last 0.4 second. A length under one second is given in tenths of a second.
+  - **Left out**: the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value)).
+  - **To check in the game**: these rules come from the game data.
+  - **Rules**: [Skills with a duration](business-rules.md#skills-with-a-duration).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:

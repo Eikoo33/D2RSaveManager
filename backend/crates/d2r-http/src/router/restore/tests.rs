@@ -174,7 +174,7 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
         &app,
         "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia&auras=item:122,item:98\
          &leftSkill1=97&rightSkill1=98&leftSkill2=112&rightSkill2=113&shape=werebear&holyShield=true\
-         &mercenarySkill=16",
+         &mercenarySkill=16&timedSkills=149,138",
     )
     .await;
     assert_eq!(status, 200);
@@ -201,6 +201,7 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
                         holy_shield: true,
                     },
                     mercenary_skill: Some(16),
+                    timed_skills: [138, 149].into(),
                 },
             },
             RestoreCommand::Character {

@@ -7589,6 +7589,132 @@
           [],
           []
         ],
+        "timedSkills": [
+          [
+            {
+              "skillId": 138,
+              "name": "Shout",
+              "icon": "shout",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 144,
+              "name": "Concentrate",
+              "icon": "concentrate",
+              "level": 8,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 149,
+              "name": "Battle Orders",
+              "icon": "battleorders",
+              "level": 32,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 152,
+              "name": "Berserk",
+              "icon": "berserk",
+              "level": 27,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 155,
+              "name": "Battle Command",
+              "icon": "battlecommand",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "skillId": 138,
+              "name": "Shout",
+              "icon": "shout",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 144,
+              "name": "Concentrate",
+              "icon": "concentrate",
+              "level": 8,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 149,
+              "name": "Battle Orders",
+              "icon": "battleorders",
+              "level": 32,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 152,
+              "name": "Berserk",
+              "icon": "berserk",
+              "level": 27,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 155,
+              "name": "Battle Command",
+              "icon": "battlecommand",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 25,
@@ -7757,6 +7883,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": {
               "value": 1059,
               "sources": [
@@ -8475,6 +8603,8 @@
             ]
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": {
               "value": 1211,
               "sources": [
@@ -12038,6 +12168,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -12108,6 +12240,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

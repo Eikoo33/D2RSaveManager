@@ -312,6 +312,7 @@ paths:
         - $ref: '#/components/parameters/DruidShape'
         - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
+        - $ref: '#/components/parameters/TimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -521,6 +522,7 @@ paths:
         - $ref: '#/components/parameters/DruidShape'
         - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
+        - $ref: '#/components/parameters/TimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -1728,7 +1730,9 @@ components:
       required: false
       description: |
         shape of a Druid for the skills that it can use in both shapes. Absent, empty or not possible
-        for the skill: the first shape of `SkillButton.shapes`. Another value: 400 `BAD_REQUEST`
+        for the skill: the shape of the active skills (`timedSkills`), or the first shape of
+        `SkillButton.shapes`. Another value: 400 `BAD_REQUEST`. Kept until the interface uses
+        `timedSkills`
       schema: { type: string, enum: [werewolf, werebear] }
     HolyShield:
       name: holyShield
@@ -1736,7 +1740,8 @@ components:
       required: false
       description: |
         whether Holy Shield is active: its damage then counts for Smite (`SkillButton.holyShield`).
-        Absent or empty: `false`. Another value than `true` or `false`: 400 `BAD_REQUEST`
+        Absent or empty: `false`. Another value than `true` or `false`: 400 `BAD_REQUEST`. Kept until
+        the interface uses `timedSkills`, where Holy Shield also raises the defense
       schema: { type: boolean, default: false }
     MercenarySkill:
       name: mercenarySkill
@@ -1747,6 +1752,18 @@ components:
         (`MercenaryAttack.defaultSkillId`). A skill that the mercenary does not have, or its aura, is
         ignored. Not an integer: 400 `BAD_REQUEST`
       schema: { type: integer, format: int32 }
+    TimedSkills:
+      name: timedSkills
+      in: query
+      required: false
+      description: |
+        skills with a duration that are active, separated by commas (`TimedSkillOption.skillId`).
+        They hold for the two weapon sets, for the character and for its mercenary. Absent or empty:
+        none. A skill that is not in the list of the character is ignored, and so is a text that is
+        not an integer. Among the skills that exclude each other, the first one of the list
+        `CharacterStats.timedSkills` counts, whatever their order here
+      schema: { type: string, default: '' }
+      example: '149,138'
     BackupDay:
       name: day
       in: path
@@ -2429,6 +2446,25 @@ components:
           description: 'the items that only raise the level of the aura, each item once (mercenary: bonuses to all skills, or to the skill for any class); empty for item and mercenaryItem'
           type: array
           items: { $ref: '#/components/schemas/AuraSource' }
+    TimedSkillOption:
+      description: 'a skill with a duration that the character can have active, with what a client needs to offer the choice'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, icon, level, weaponSet, reachesMercenary, excludes, asksFor, chosen, active]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt): it names the skill in the parameter timedSkills' }
+        name: { type: string, description: 'name of the skill, in the item language' }
+        icon: { type: string, description: 'key of its icon, as UsableSkill.icon' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level with the items of weaponSet, raised by Battle Command when it is active: the level of its line in the details' }
+        weaponSet: { type: integer, format: int32, minimum: 1, maximum: 2, description: 'the weapon set whose items give this level, the highest one of the two sets; the set shown when both give the same' }
+        reachesMercenary: { type: boolean, description: 'whether it changes the values of the mercenary too' }
+        excludes:
+          description: 'the skillId of the other skills of the list that cannot be active with it'
+          type: array
+          items: { type: integer, format: int32 }
+        asksFor: { type: [integer, 'null'], format: int32, description: 'the skillId of the skill of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul); null for a skill that asks for no shape' }
+        chosen: { type: boolean, description: 'whether the parameter timedSkills names it' }
+        active: { type: boolean, description: 'whether it counts in the values; a chosen skill does not count when the one of asksFor is not active, nor when a chosen skill before it in the list excludes it' }
     AuraSource:
       description: 'an item, or the bonuses of a whole set, that gives an aura or raises its level'
       type: object
@@ -2451,7 +2487,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, timedSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2485,6 +2521,13 @@ components:
           items:
             type: array
             items: { $ref: '#/components/schemas/PassiveSkill' }
+        timedSkills:
+          description: 'the skills with a duration that the character can have active (RG-PERS-10), one list per weapon set shown, parallel to equipped (weapon set I, then II): the skills of its class in the order of the save, then those that its items give; the parameter timedSkills changes level, chosen and active only; every list empty when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/TimedSkillOption' }
         defense:
           description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
           type: array
@@ -2530,7 +2573,7 @@ components:
                 items: { $ref: '#/components/schemas/WeaponStats' }
               - type: 'null'
         skillButtons:
-          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2, shape and holyShield change them; both elements are null when the save could not be read'
+          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2, timedSkills, shape and holyShield change them; both elements are null when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2645,7 +2688,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Shape'
             - type: 'null'
-        holyShield: { type: [boolean, 'null'], description: 'whether the damage of Holy Shield is counted (parameter holyShield); null when the choice makes no sense: the skill is not Smite, or the character cannot use Holy Shield' }
+        holyShield: { type: [boolean, 'null'], description: 'whether the damage of Holy Shield is counted (parameter holyShield, or Holy Shield among those of timedSkills); null when the choice makes no sense: the skill is not Smite, or the character cannot use Holy Shield' }
         values: { $ref: '#/components/schemas/SkillValues' }
     Shape:
       description: 'a shape of a Druid'
@@ -2768,11 +2811,21 @@ components:
               items: { $ref: '#/components/schemas/DamageLine' }
             - type: 'null'
     StatsWithSkills:
-      description: 'the values of a wearer that the passive skills of the wearer and the auras change, with the items of a weapon set of the character; each one replaces the value with the items on the sheet; a value that no skill changes is null'
+      description: 'the values of a wearer that the passive skills of the wearer, the auras and the active skills with a duration change, with the items of a weapon set of the character; each one replaces the value with the items on the sheet; a value that no skill changes is null'
       type: object
       additionalProperties: false
-      required: [stamina, resistances, maxResistances, defense, attackRating, damage, advanced]
+      required: [life, mana, stamina, resistances, maxResistances, defense, attackRating, damage, advanced]
       properties:
+        life:
+          description: 'the maximum life; its sources are those of StatBreakdown, then one skill line per skill'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        mana:
+          description: 'the maximum mana, always null for a mercenary; its sources are those of StatBreakdown, then one skill line per skill'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
         stamina:
           description: 'the maximum stamina, always null for a mercenary; its sources are those of StatBreakdown, then one skill line per skill'
           oneOf:
@@ -3010,6 +3063,7 @@ components:
           description: 'poison only: its length in seconds (the average of the lengths of its sources); null for the other kinds'
           type: [integer, 'null']
           format: int64
+        tenths: { type: integer, format: int64, minimum: 0, maximum: 9, description: 'poison of less than a second only (seconds is then 0): its length in tenths of a second, rounded down; absent otherwise' }
         sources:
           description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength and dexterity, then percent, the passive skills and the auras (withSkills only); a part at 0 on both bounds is left out'
           type: array

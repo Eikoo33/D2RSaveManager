@@ -61,7 +61,7 @@ const TIMED_SKILLS: [&str; 24] = [
 const BATTLE_COMMAND: &str = "Battle Command";
 /// Its defense is not among its statistics, and its damage only counts for Smite (`skill` of
 /// `skills.txt`).
-pub(super) const HOLY_SHIELD: &str = "Holy Shield";
+pub const HOLY_SHIELD: &str = "Holy Shield";
 /// The formula of the defense of Holy Shield, "Defense" in its description (`skilldesc.txt`).
 const HOLY_SHIELD_DEFENSE: &str = "clc1";
 
@@ -104,7 +104,7 @@ const SHEET_STATS: [&str; 22] = [
 pub struct TimedSkill {
     /// Identifier of the skill (`*Id` of `skills.txt`).
     pub skill_id: i32,
-    /// Its level with the items.
+    /// Its level with the items, raised by Battle Command when it is active.
     pub level: SkillLevel,
     /// The weapon set whose items give this level: the one shown when both give the same.
     pub weapon_set: WeaponSet,
@@ -114,6 +114,9 @@ pub struct TimedSkill {
     pub excludes: Vec<i32>,
     /// The skill that gives the shape it asks for: it only counts when that one is active too.
     pub asks_for: Option<i32>,
+    /// Whether it counts, in the list of [`available_timed_skills`]: it is chosen, with the skill
+    /// it asks for, and no chosen skill before it in the list excludes it.
+    pub active: bool,
 }
 
 /// The skills of a character with the items of each weapon set, those of the set shown first.
@@ -170,19 +173,34 @@ fn highest_levels(sets: &LevelsOfTheSets) -> Vec<(WeaponSet, &CharacterSkill)> {
         .collect()
 }
 
-/// The skills with a duration that `character` can have active with its items of `weapon_set`:
-/// those of its class in the order of the save, then those that its items give. A skill stays
-/// active after a change of weapons, so one weapon set that gives it is enough, and its level is
+/// The skills with a duration that `character` can have active while it shows its weapon set I,
+/// then II: those of its class in the order of the save, then those that its items give. A skill
+/// stays active after a change of weapons, so one weapon set that gives it is enough, and its level is
 /// that of the set that gives the highest one. One that asks for a shield or for a weapon is there
-/// only when the character holds it with `weapon_set`, and one that asks for a shape only with the
-/// skill of this shape. The level is the one without any of them active.
+/// only when the character holds it with the set shown, and one that asks for a shape only with the
+/// skill of this shape. Those that `choice` makes active are marked.
 pub fn available_timed_skills(
     kind: GameKind,
     character: &Character,
-    weapon_set: WeaponSet,
-) -> Vec<TimedSkill> {
-    let sets = without_timed_skills(kind, character, weapon_set);
-    timed_skills(kind, character, &sets, &|_| true)
+    choice: &AuraChoice,
+) -> [Vec<TimedSkill>; 2] {
+    let of_the_set_shown = |sets: &LevelsOfTheSets| {
+        let counted: BTreeSet<i32> = active(kind, character, sets, choice)
+            .into_iter()
+            .map(|skill| skill.skill_id)
+            .collect();
+        let mut listed = timed_skills(kind, character, sets, &|_| true);
+        for skill in &mut listed {
+            skill.active = counted.contains(&skill.skill_id);
+        }
+        listed
+    };
+    let mut sets = of_both_sets(WeaponSet::First, &|set| {
+        levels_with(kind, character, set, choice)
+    });
+    let first = of_the_set_shown(&sets);
+    sets.reverse();
+    [first, of_the_set_shown(&sets)]
 }
 
 /// The skills with a duration of `character` among its skills `sets`, as if it only had those that
@@ -234,6 +252,7 @@ fn timed_skills(
                 reaches_the_mercenary: effects.aura_target_state == effects.aura_state,
                 excludes: excluded.map(|(_, other, ..)| other.skill_id).collect(),
                 asks_for: shape.map(|(_, shape, ..)| shape.skill_id),
+                active: false,
             };
             (timed, asked.is_empty())
         })
@@ -261,20 +280,25 @@ fn holds_what_it_asks_for(
     SkillsAndClasses::game(kind)
         .skill_use(skill_id)
         .is_some_and(|skill_use| {
-            let [asked, _] = &skill_use.weapon_types;
-            let counted = character_counted_items(kind, character, weapon_set);
-            let mut held = counted
-                .iter()
-                .filter(|(_, item)| hands(weapon_set).contains(&item.body_location))
-                .filter_map(|(_, item)| tables.item(&item.code));
-            let holds_one = asked.allowed.is_empty()
-                || skill_use.weapon_share.is_some()
-                || held.any(|base| {
+            let [asked, other_hand] = &skill_use.weapon_types;
+            // most skills ask for nothing: the items are not read for them
+            let holds_one = || {
+                let counted = character_counted_items(kind, character, weapon_set);
+                let mut held = counted
+                    .iter()
+                    .filter(|(_, item)| hands(weapon_set).contains(&item.body_location))
+                    .filter_map(|(_, item)| tables.item(&item.code));
+                held.any(|base| {
                     let is = |root: &String| tables.is_type(&base.type_code, root);
                     asked.allowed.iter().any(is) && !asked.refused.iter().any(is)
-                });
-            let weapons = held_weapons(kind, character, weapon_set);
-            holds_one && has_both_weapons(tables, &weapons, skill_use)
+                })
+            };
+            let asks_for_one = !asked.allowed.is_empty() && skill_use.weapon_share.is_none();
+            let holds_both = || {
+                let weapons = held_weapons(kind, character, weapon_set);
+                has_both_weapons(tables, &weapons, skill_use)
+            };
+            (!asks_for_one || holds_one()) && (other_hand.allowed.is_empty() || holds_both())
         })
 }
 
@@ -619,7 +643,8 @@ mod tests {
 
     /// The skills with a duration of `character` in the kind of game `kind`.
     fn available(kind: GameKind, character: &Character) -> Vec<TimedSkill> {
-        available_timed_skills(kind, character, WeaponSet::First)
+        let [first, _] = available_timed_skills(kind, character, &AuraChoice::default());
+        first
     }
 
     /// The values of `character` in the kind of game `kind`, the skills `names` active.
@@ -999,17 +1024,75 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn frenzy_asks_for_a_weapon_in_each_hand() {
-        let of = |items: Vec<Item>, set| {
+        let of = |items: Vec<Item>| {
             let barbarian = character(BARBARIAN, &[("Frenzy", 1)], items);
-            BOTH.map(|kind| !available_timed_skills(kind, &barbarian, set).is_empty())
+            BOTH.map(|kind| {
+                available_timed_skills(kind, &barbarian, &AuraChoice::default())
+                    .map(|skills| !skills.is_empty())
+            })
         };
-        let (first, second) = (WeaponSet::First, WeaponSet::Second);
-        let both = || vec![worn("ssd", RIGHT, &[]), worn("hax", LEFT, &[])];
-        assert_eq!(of(both(), first), [true; 2]);
-        assert_eq!(of(both(), second), [false; 2]);
-        assert_eq!(of(vec![worn("ssd", RIGHT, &[])], first), [false; 2]);
+        let both = vec![worn("ssd", RIGHT, &[]), worn("hax", LEFT, &[])];
+        assert_eq!(of(both), [[true, false]; 2]);
+        assert_eq!(of(vec![worn("ssd", RIGHT, &[])]), [[false; 2]; 2]);
         let with_a_shield = vec![worn("ssd", RIGHT, &[]), worn("buc", LEFT, &[])];
-        assert_eq!(of(with_a_shield, first), [false; 2]);
+        assert_eq!(of(with_a_shield), [[false; 2]; 2]);
+    }
+
+    /// The levels and the names of the active skills of `character` with its weapon set I, the skills
+    /// `chosen` active, then the names of the others.
+    type Listed = (Vec<(&'static str, i64)>, Vec<&'static str>);
+    fn listed(kind: GameKind, character: &Character, chosen: &[&str]) -> Listed {
+        let [first, _] = available_timed_skills(kind, character, &choice(chosen));
+        let (active, others): (Vec<_>, Vec<_>) = first.into_iter().partition(|skill| skill.active);
+        let active = active.into_iter();
+        let active = active.map(|skill| (names([skill.skill_id])[0], skill.level.with_items));
+        (
+            active.collect(),
+            names(others.into_iter().map(|skill| skill.skill_id)),
+        )
+    }
+
+    /// The levels of the list are those of the details: Battle Command raises them.
+    #[tag(unit)]
+    #[test]
+    fn the_list_tells_which_skills_count_at_their_levels() {
+        let points = [("Shout", 2), ("Battle Orders", 5), ("Battle Command", 1)];
+        let barbarian = character(BARBARIAN, &points, Vec::new());
+        for kind in BOTH {
+            let of = |chosen: &[&str]| listed(kind, &barbarian, chosen);
+            let all = vec!["Shout", "Battle Orders", "Battle Command"];
+            assert_eq!(of(&[]), (vec![], all));
+            assert_eq!(
+                of(&["Battle Orders", "Fade"]),
+                (vec![("Battle Orders", 5)], vec!["Shout", "Battle Command"])
+            );
+            assert_eq!(
+                of(&["Battle Command", "Battle Orders"]),
+                (
+                    vec![("Battle Orders", 6), ("Battle Command", 1)],
+                    vec!["Shout"]
+                )
+            );
+        }
+    }
+
+    /// Feral Rage asks for Wearwolf, and the first hex excludes the second one.
+    #[tag(unit)]
+    #[test]
+    fn a_chosen_skill_without_its_shape_or_excluded_does_not_count() {
+        let points = [("Wearwolf", 1), ("Feral Rage", 1)];
+        let druid = character(DRUID, &points, Vec::new());
+        for kind in BOTH {
+            let of = |chosen: &[&str]| listed(kind, &druid, chosen);
+            assert_eq!(of(&["Feral Rage"]).0, []);
+            let both = vec![("Wearwolf", 1), ("Feral Rage", 1)];
+            assert_eq!(of(&["Feral Rage", "Wearwolf"]).0, both);
+        }
+        let points = [("Hex Bane", 1), ("Hex Siphon", 1)];
+        let weapon = vec![worn("ssd", RIGHT, &[])];
+        let warlock = character(WARLOCK, &points, weapon);
+        let of = listed(GameKind::Warlock, &warlock, &["Hex Siphon", "Hex Bane"]);
+        assert_eq!(of, (vec![("Hex Bane", 1)], vec!["Hex Siphon"]));
     }
 
     /// Quickness and Fade have the same group.
@@ -1073,9 +1156,8 @@ mod tests {
         kind: GameKind,
         character: &Character,
     ) -> [Vec<(&'static str, i64, WeaponSet)>; 2] {
-        [WeaponSet::First, WeaponSet::Second].map(|set| {
-            let skills = available_timed_skills(kind, character, set).into_iter();
-            let shown = skills.map(|skill| {
+        available_timed_skills(kind, character, &AuraChoice::default()).map(|skills| {
+            let shown = skills.into_iter().map(|skill| {
                 let name = names([skill.skill_id])[0];
                 (name, skill.level.with_items, skill.weapon_set)
             });
