@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:52:48Z'
+updated_date: '2026-12-29T12:55:54Z'
 labels:
   - game-data
   - backend
@@ -225,4 +225,15 @@ Rule of Multiple Shot: the part of 96/128 applies to the total, elemental damage
 | Eikrop, I | Echoing Strike 27 | 1892, 1609-2397 | 1892, no damage | rule found |
 
 Echoing Strike: ((own damage 127-194 with 200 % of synergies) + base of the weapon 80-102 x 116/128 rounded down) x 355 % + elements. (381 + 72) x 3.55 + 1 = 1609 and (582 + 92) x 3.55 + 5 = 2397. The "Damage %" of its tooltip does not count on the character screen.
+
+| Character, tab | What | Game | Application | Result |
+| --- | --- | --- | --- | --- |
+| Tanya, I | strength, dexterity, vitality, energy | 62, 106, 473, 33 | the same | confirmed |
+| Tanya, I | life, mana, stamina, defense | 1655, 237, 630, 324 | the same | confirmed |
+| Tanya, I | resistances in Hell: fire, cold, lightning, poison | -28, -5, -61, -23 | the same | confirmed |
+| Tanya, I | Titan's Revenge (dexterity 109 asked, she has 106) and Spirit | red background | unusable | confirmed |
+| Tanya, I | Charged Strike 32 with the unusable javelin | name of the skill, no value, red button | values of the bare hands: physical 1-19, cold 19-54, lightning 1-90, and 10-6191 apart | to correct |
+| Tanya, I | Lightning Bolt 24 with the unusable javelin | name of the skill, no value, red button | no value (damage not known) | the rule of its damage is still to find, with a usable javelin |
+
+Cause: a melee skill accepts the bare hands whatever its `itypea1` (section "Weapon of a selected skill" of business-rules.md, confirmed for Attack only). Charged Strike asks for `spea`: the capture shows that the bare hands do not suit it. Still to check before the correction: a skill whose `itypea1` is `mele` (Berserk, Zeal) with bare hands.
 <!-- SECTION:NOTES:END -->
