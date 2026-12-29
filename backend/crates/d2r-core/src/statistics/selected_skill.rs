@@ -109,10 +109,10 @@ const PARTS: [(SkillElement, &str); 3] = [
 /// releases: that of Royal Strike. The value is the one without a charge.
 const CHARGES_APART: u32 = 18;
 
-/// The number of `descdam` whose calculation is the physical damage of each weapon, without any
-/// elemental damage: that of the charges of fire, of lightning and of cold. The value is the one
-/// without a charge.
-const PHYSICAL_ONLY: u32 = 20;
+/// The number of `descdam` whose calculation is the damage of each weapon, then what each charge
+/// releases: that of the charges of fire, of lightning and of cold. The value is the one without a
+/// charge.
+const CHARGES_OF_EACH_WEAPON: u32 = 20;
 
 /// The numbers of `descdam` whose calculation is the damage of a thrown weapon: that of Throw, of
 /// Left Hand Throw and of Double Throw.
@@ -275,7 +275,7 @@ fn selected_skill(
         | ELEMENTAL_PARTS
         | CHARGES_APART
         | ELEMENT_APART
-        | PHYSICAL_ONLY
+        | CHARGES_OF_EACH_WEAPON
         | WEAPON_PART
         | WEAPON_PART_OF_THE_WARLOCK
         | OWN_DAMAGE_APART
@@ -394,10 +394,8 @@ fn selected_skill(
                 ("maxdamage", flat),
             ]);
             let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
-            let mut damages = attacker.damage(weapon, &totals, &hits);
-            if calculation == PHYSICAL_ONLY {
-                damages.retain(|damage| damage.kind == DamageKind::Physical);
-            } else if calculation == ELEMENTAL_PARTS {
+            let damages = attacker.damage(weapon, &totals, &hits);
+            if calculation == ELEMENTAL_PARTS {
                 let parts = elemental_parts(&caster, &damages, &added_by, &value)?;
                 return joined(damages, &parts);
             }
@@ -772,6 +770,11 @@ mod tests {
             let sums = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
             assert_eq!(sums, (damage.min, damage.max), "{name} {:?}", damage.kind);
         }
+        rating_and_damages(hit)
+    }
+
+    /// The attack rating of `hit` and its damages, with their kinds.
+    fn rating_and_damages(hit: SkillHit) -> (Option<i64>, Option<Vec<Bounds>>) {
         let bounds = |damage: Damage| (damage.kind, damage.min, damage.max);
         let damages = hit.damage.map(|all| all.into_iter().map(bounds).collect());
         (hit.attack_rating.map(|rating| rating.value), damages)
@@ -1445,19 +1448,26 @@ mod tests {
     /// Without a charge. Level 5: 25 + 4 × 10 = 65 %. The attributes give 75 % each.
     #[tag(unit)]
     #[test]
-    fn the_elemental_charges_hit_with_the_physical_damage_of_one_or_two_claws() {
+    fn the_elemental_charges_hit_with_the_whole_damage_of_one_or_two_claws() {
         let names = ["Fists of Fire", "Claws of Thunder", "Blades of Ice"];
         let points = names.map(|name| (name, 3));
-        // 10–20 of fire, that the screen does not add
+        // 10–20 of fire, that count too
         let ring = || worn("rin", 6, &[(48, 0, 10), (49, 0, 20)]);
         let assassin =
             |weapons: Vec<Item>| character(ASSASSIN, &points, [weapons, vec![ring()]].concat());
-        let each = (Some(792), Some((50, 250)));
+        let physical = (DamageKind::Physical, 50, 250);
+        let whole = vec![physical, (DamageKind::Fire, 10, 20)];
+        let each = (Some(792), Some(whole));
+        let of_the_claws = |weapons: Vec<Item>, name: &str| -> Vec<_> {
+            let weapons = hits(&assassin(weapons), name).weapons.into_iter();
+            weapons.map(rating_and_damages).collect()
+        };
         for name in names {
-            let two = assassin(vec![claw(RIGHT), claw(LEFT)]);
-            assert_eq!(shown(&two, name), [each, each], "{name}");
+            let two = of_the_claws(vec![claw(RIGHT), claw(LEFT)], name);
+            assert_eq!(two, [each.clone(), each.clone()], "{name}");
             for hand in [RIGHT, LEFT] {
-                assert_eq!(shown(&assassin(vec![claw(hand)]), name), [each], "{name}");
+                let one = of_the_claws(vec![claw(hand)], name);
+                assert_eq!(one, std::slice::from_ref(&each), "{name}");
             }
             for weapons in [vec![], vec![axe(RIGHT)]] {
                 let needed = Some(SelectedSkill::OtherWeaponNeeded);

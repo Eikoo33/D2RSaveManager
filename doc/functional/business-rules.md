@@ -4779,7 +4779,7 @@ flowchart TD
     E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury"| O["No attack rating"]
     R --> D{"Is every part of the damage known?"}
     O --> D
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart"]
     D -->|no| X["No damage. The attack rating<br/>stays when there is one"]
 ```
 
@@ -4806,7 +4806,7 @@ flowchart TD
 | 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
-| 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
+| 20 | the damage of each weapon, elemental damages included. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
 | 24, 28 | a part of the damage of the weapon, then the physical damage of the skill | Blade Fury, Echoing Strike |
@@ -4861,7 +4861,7 @@ The items can add two different damages:
 |---|---|
 | the percent of the skill adds to the other percents | deduced from the auras and the masteries, which add up this way. To check |
 | the percents raise the flat damage of Bash | deduced from the flat damage of the items. To check. The game may add it after the percents |
-| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. To check |
+| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. A [capture of Anjali](#charges-of-the-assassin) confirms it. She has a point in Claw Mastery |
 | the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. To check |
 | Whirlwind has the percent of its `ddam calc1` | `skilldesc.txt`. To check |
 
@@ -4999,19 +4999,31 @@ These rules are to check in the game. The empty `SrcDam` can have another meanin
 
 Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike build up charges. A finishing move releases them. The application gives the value of the hit without a charge, as for Tiger Strike.
 
+Royal Strike is the name in the tables. The game and the application show "Phoenix Strike".
+
 | Skill | Value |
 |---|---|
 | Royal Strike | the damage of the weapon, elemental damages included |
-| Fists of Fire, Claws of Thunder, Blades of Ice | the physical damage of each claw |
+| Fists of Fire, Claws of Thunder, Blades of Ice | the damage of each claw, elemental damages included |
 
 | Rule | Source |
 |---|---|
-| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128 |
-| the three others have the calculation of the two weapons, without the elemental damages | the guide, for the calculation 20 |
-| the elemental damages of the items do not count for them | deduced from the same sentence of the guide |
+| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128. A capture of the game confirms it |
+| Fists of Fire has the damage of each of the two weapons | the guide, for the calculation 20. A capture of the game confirms it |
+| the elemental damages of the items count for Fists of Fire | a capture of the game. The guide names a calculation without elemental damages. This sentence is about the damage of the skill |
+| Claws of Thunder and Blades of Ice follow the same rules | deduced from Fists of Fire, which has the same calculation. To check in the game |
 | the damages of the charges are not counted | choice of the application. `p1dmmin` to `p3dmmax` of `skilldesc.txt` give them |
 
-These rules are to check in the game for the four skills. The sentence of the guide may only speak of the damage of the skill. The screen would then show the elemental damages of the items.
+**What the game confirms.** Four captures of Anjali show skills of the claws, with her weapon set II. She has a claw in each hand, no charge and no active skill. Her items add 18–54 of cold and 2–23 of lightning.
+
+| Skill | Calculation | Attack rating | Damage shown by the game |
+|---|---|---|---|
+| Fists of Fire 34 | 20 | 4327, each claw | 198–454 and 201–463 |
+| Royal Strike 34 | 18 | 4327 | 198–454 |
+| Dragon Claw 15 | 19 | 4596, each claw | 357–790 and 362–806 |
+| Tiger Strike 15 | 5 | 2872 | 198–454 |
+
+With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike. The application also gives the damage of the left hand, 201–463. This is a choice of the application.
 
 #### Part of the physical damage turned into another damage
 
@@ -5259,7 +5271,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite), of four [skills of the claws](#charges-of-the-assassin) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5286,10 +5298,12 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5362 | 98–146 | yes |
 | Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2681 | 222–386: 47–72 physical, 155–237 of fire, 18–54 of cold, 2–23 of lightning | yes |
 | Anjali, I, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
-| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
+| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | yes |
+| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 198–454 and 201–463, with the same elements | not checked |
+| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 198–454 and 201–463, with the same elements | not checked |
+| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, with the same elements | yes, for the [first claw](#charges-of-the-assassin) |
+| Anjali, II | Dragon Claw 15 | 390 %, 260 % | 4596, each claw | 357–790 and 362–806 | yes |
+| Anjali, II | Tiger Strike 15 | 165 %, none | 2872, first claw only | 198–454 and 201–463 | yes, for the [first claw](#charges-of-the-assassin) |
 
 Anjali has no claw in her weapon set I. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
 

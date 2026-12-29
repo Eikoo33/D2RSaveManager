@@ -1756,7 +1756,7 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `EXPLOSION_ADDED` | 6 | the damage of the weapon and that of the explosion of the missile |
 | `ELEMENT_APART` | 17 | the own damage goes into `SkillHits.own_damage`, as for `OWN_DAMAGE_APART` |
 | `CHARGES_APART` | 18 | the damage of the weapon, without a charge |
-| `PHYSICAL_ONLY` | 20 | the physical damage. The other kinds of damage are taken out |
+| `CHARGES_OF_EACH_WEAPON` | 20 | the damage of each weapon, without a charge |
 | `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon and the own damage |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
 | `WEAPON_PART` | 24 | no damage: the part of the weapon that counts is not known |
@@ -1774,6 +1774,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
+| `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
