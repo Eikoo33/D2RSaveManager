@@ -1749,7 +1749,7 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 | untick a box | removes the skill, with its `dependents` |
 | pick "None" | removes every skill of the group, with their `dependents` |
 
-**Older choice.** The browser can hold several skills of a group. The radio button selected is then the first one in the order of the options. The API counts the same one.
+**Several skills of a group.** The browser can hold several of them. Example: a skill leaves the list, the user picks another one, then the first one comes back. The radio button selected is then the first one in the order of the options. The API counts the same one.
 
 **Skill that does not count.** The API decides it. A line is greyed when all these conditions are true:
 
@@ -1764,17 +1764,20 @@ The text of the line then has the class `inactive`. A reason (`span.reason`) sta
 | the shape that the skill asks for (`asksFor`) is not active | `timedSkills.needs` | "Needs Werewolf active" |
 | another chosen skill excludes it | `timedSkills.excluded` | "Cannot be active with Fade" |
 
-The groups prevent these two cases. Only an older choice of the browser can still show them:
+The controls do not lead to these cases. They depend on what the browser holds:
 
-- the first case, when this choice holds a skill without its shape;
-- the second case, when it holds two skills that exclude each other and the user picks the second one. The reason then shows until the answer of the API.
+- the first case shows when the choice holds a skill without its shape;
+- the second case shows when the choice holds two skills that exclude each other, and the user picks the second one. The reason then shows until the answer of the API.
 
 ```mermaid
 flowchart TD
   tick["The user clicks a box or a radio button"] --> kind{"What does the click do?"}
   kind -- "makes a skill active" --> store["switchTimedSkill: adds the skill and its shape, removes the excluded skills"]
-  kind -- "None, or unticks a skill" --> leave["switchTimedSkill: removes the skills of the group and their dependents"]
+  kind -- "unticks a skill" --> untick["switchTimedSkill: removes the skill and its dependents"]
+  kind -- "None" --> leave["switchTimedSkill: removes the skills of the group and their dependents"]
   store --> box["The lines change at once"]
+  untick --> box
+  untick --> change
   leave --> box
   leave --> change
   store --> change["Event change"]

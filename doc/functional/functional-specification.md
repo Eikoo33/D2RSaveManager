@@ -1024,7 +1024,8 @@ The interface is a web application, served on the user's machine by the backend,
 
     - **Group**: the skills that exclude each other are together in a frame, under the checkboxes. Its heading is "Only one at a time" / « Une seule à la fois ». Its first choice is "None" / « Aucune ». It makes every skill of the group inactive.
     - **Shape in the block**: ticking Feral Rage or Maul also chooses its shape. Leaving the shape unticks the skill. When the character has only one of the two shapes, this shape has a checkbox. The rules are the same.
-    - **Older choice**: the browser can hold a choice made before the groups. When it holds two skills of a group, the first one of the list is selected. When it holds Feral Rage or Maul without its shape, the line of the skill stays ticked and greyed. It gives the reason: "Needs Werewolf active" / « Demande Hurleur nocturne actif ».
+    - **Two skills of a group in the choice**: this happens when a skill leaves the list, the user picks another one of its group, then the first one comes back. The first one of the list is selected.
+    - **Skill without its shape in the choice**: when the choice of the browser holds Feral Rage or Maul without its shape, the line of the skill is ticked and greyed. It gives the reason: "Needs Werewolf active" / « Demande Hurleur nocturne actif ».
     - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
     - **Change**: the application computes the values again. The former values stay until the new ones are there.
     - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).

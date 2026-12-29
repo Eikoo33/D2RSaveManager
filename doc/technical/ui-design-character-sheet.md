@@ -877,7 +877,7 @@ A skill alone in its group keeps its checkbox, without a frame.
 
 **Skill that needs a shape.** Feral Rage and Maul have a checkbox under the line of their shape. The checkbox starts under the name of the shape. So the eye reads the skill as a part of the shape. A tick on the skill also selects its shape. Another shape or "None" unticks the skill. When a single shape is offered, the shape has a checkbox and its skill stays under it.
 
-**Ticked skill that does not count.** This happens with an older choice of the browser, which holds Feral Rage without its shape. The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active".
+**Ticked skill that does not count.** This happens when the choice of the browser holds Feral Rage without its shape. The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active".
 
 The box stays ticked and can be clicked. So the line is not faded like a disabled control.
 
