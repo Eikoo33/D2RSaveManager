@@ -4917,10 +4917,17 @@ The own damage follows the [steps of a spell](#steps-of-the-calculation): synerg
 
 | Rule | Source |
 |---|---|
-| the own damage adds to the damage of the weapon | the guide, for the calculation 5. To check |
-| the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. To check. The flat damage of Bash is raised |
+| the own damage adds to the damage of the weapon | the guide, for the calculation 5. The game confirms it for Magic Arrow and Cold Arrow. To check for the others |
+| the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. The game confirms it. The flat damage of Bash is raised |
 | the percent of the element of the items raises the damage of the items and the own damage | deduced from the damage of the items and from the damage of the spells. To check |
 | Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
+
+**What the game confirms.** Two captures of Valhara, with her weapon set I, show an attack rating of 7864 for both arrows. Her plain attack has 919–6302.
+
+| Skill | Own damage | Damage shown by the game |
+|---|---|---|
+| Magic Arrow 10 | 10 | 929–6312 |
+| Cold Arrow 10 | 22–23 of cold | 941–6325 |
 
 - **Rounding.** The two damages are whole points before their sum. The game may round once. The sum can then be 1 below the value of the game.
 - **Poison Dagger, Poison Javelin and Plague Javelin.** Their damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
@@ -5285,7 +5292,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [four auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite), of four [skills of the claws](#charges-of-the-assassin) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [four auras](#captures-of-the-damage-around-the-bearer), of [five spells](#examples-of-spells), of two [arrows](#own-damage-of-a-skill-that-uses-the-weapon), of [Smite](#flat-damage-of-the-items-and-smite), of four [skills of the claws](#charges-of-the-assassin) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5295,8 +5302,8 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Picsou, II | Berserk 27 | 490 %, 890 % | 5711, each weapon | 157–318, each weapon | not checked |
 | Valhara, I | Attack | none | 5446 | 919–6302 | yes |
 | Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | not checked |
-| Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | not checked |
-| Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | not checked |
+| Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | yes, without the magic part |
+| Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | yes, without the cold part |
 | Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |
 | Valhara, II | Cold Arrow 7 | 64 %, none | 7281 | 311–1249. 15 % of the physical damage is cold | not checked |
 | Valhara, I, with Might 18 and Concentration 20 of her mercenary | Strafe 29 | 282 %, 445 % | 12939 | 1999–13742 | not checked |
@@ -5387,7 +5394,7 @@ A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and it
 
 The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
-The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [four auras](#captures-of-the-damage-around-the-bearer) and for [three spells](#examples-of-spells). The percent of the element is not in these captures. The values of the other spells are to check in the game.
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [four auras](#captures-of-the-damage-around-the-bearer) and for [five spells](#examples-of-spells). The percent of the element is not in these captures. The values of the other spells are to check in the game.
 
 ##### Blade Warp
 
@@ -5523,6 +5530,8 @@ These values come from the tables. The last column names those that a capture of
 | Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, [Concentration](#blessed-hammer-and-concentration) 172 % | 4648–4719 | yes |
 | Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 | to check |
 | Eikar, weapon set I | Ring of Fire 29 | synergies 400 % | 1250–1450 | yes |
+| Yzurt, weapon set I | Tornado 24, physical | synergies 540 % | 2310–2476 | yes |
+| Urdyl, weapon set II | Armageddon 17, physical and fire | synergies 360 % for the physical damage, 560 % for the fire | 2994–3599: 915–1025 physical, 2079–2574 of fire | yes, the sum |
 | Eikar, weapon set I | Flame Wave 29, its [damage at once](#examples-of-damages-per-second) | synergies 600 % | 2772–3101 | yes |
 
 Calculation of the maximum of Chain Lightning 28 of Ilda:
@@ -5611,7 +5620,7 @@ This value comes from the application alone. It is to check in the game:
 
 Some spells hit again and again. Their description shows an "average" damage "per second". The application gives this damage, and says that it is per second. It is not a total.
 
-The meaning of the calculations is deduced from the tables. A capture of the game confirms the values of [Flame Wave](#examples-of-damages-per-second). The others are to check in the game.
+The meaning of the calculations is deduced from the tables. Captures of the game confirm the values of [Flame Wave, Arctic Blast and Firestorm](#examples-of-damages-per-second). They confirm the × 12 of the calculation 8 and the × 75 of the calculation 9. The other values are to check in the game.
 
 | `descdam` | Skills | Damage that counts | Times per second | Formula of the description (`skilldesc.txt`) |
 |---|---|---|---|---|
@@ -5639,7 +5648,7 @@ This is the case of the calculations 8 and 9.
 - `descmissile1` of Blaze and of Fire Wall names a missile without a damage. The damage comes from the skill.
 - The length of the cold of Arctic Blast does not count.
 - **Calculation 9.** The guide gives the same calculation as the descriptions: 25 frames, then × 3.
-- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty. So the value of the guide would be 25 / 12 of the one here. The application follows the descriptions. This is to check in the game first.
+- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty. So the value of the guide would be 25 / 12 of the one here. The application follows the descriptions. The game confirms it with Arctic Blast 5: 168–222 per second. The value of the guide would be 350–462.
 
 ##### Spell that leaves a missile
 
@@ -5666,12 +5675,14 @@ The damage per second has these steps:
 
 ##### Examples of damages per second
 
-These values come from the tables. A capture of the game confirms both damages of Flame Wave 29. The other values are to check in the game.
+These values come from the tables. Captures of the game confirm both damages of Flame Wave 29, and the values of Arctic Blast 5 and Firestorm 21. The other values are to check in the game.
 
 | Character | Skill and level | What raises it | Damage per second | Damage at once |
 |---|---|---|---|---|
 | Eikar, weapon set I | Flame Wave 29 | synergies 400 % for the missile, 600 % for the skill | 1085–1450 | 2772–3101 |
 | Eikar, weapon set II | Flame Wave 26 | the same | 890–1190 | 2373–2660 |
+| Yzurt, weapon set I | Arctic Blast 5 | synergy 300 % | 168–222 | none |
+| Urdyl, weapon set II | Firestorm 21 | synergies 920 % | 1183–1374 | none |
 | any | Inferno 20 | nothing | 217–238 | none |
 | any | Blaze 20 | nothing | 435–510 | none |
 | any | Fire Wall 20 | nothing | 1284–1307 | none |
