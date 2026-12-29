@@ -113,6 +113,7 @@ mod tests {
             owner_id: "Mules/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
+            owner_class_id: Some(7),
             folder: "Mules".to_owned(),
             archived: true,
             location: Location::Inventory,

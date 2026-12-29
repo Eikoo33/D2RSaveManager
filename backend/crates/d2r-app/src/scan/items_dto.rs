@@ -32,6 +32,8 @@ pub struct ItemRecord {
     pub owner_name: String,
     /// Class of the owner, none for a stash.
     pub owner_class: Option<String>,
+    /// Identifier of the class of the owner, as `CharacterInfo::class_id`; none for a stash.
+    pub owner_class_id: Option<i32>,
     /// Archive folder of the owner, empty for the active ones.
     pub folder: String,
     /// The owner lies in an archive folder.
@@ -144,6 +146,7 @@ pub(crate) mod tests {
             owner_id: "Mules/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
+            owner_class_id: Some(7),
             folder: "Mules".to_owned(),
             archived: true,
             location: Location::Inventory,
@@ -164,7 +167,7 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&record).expect("serializable"),
             format!(
-                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3,"contentHash":"0123456789abcdef","compact":true,"duplicateId":false}}"#
+                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","ownerClassId":7,"folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3,"contentHash":"0123456789abcdef","compact":true,"duplicateId":false}}"#
             )
         );
     }

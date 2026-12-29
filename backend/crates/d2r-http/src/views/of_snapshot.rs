@@ -197,6 +197,7 @@ mod tests {
             owner_id: owner_id.to_owned(),
             owner_name: "Shared".to_owned(),
             owner_class: None,
+            owner_class_id: None,
             folder: String::new(),
             archived: false,
             location: Location::Inventory,

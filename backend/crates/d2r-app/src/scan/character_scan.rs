@@ -189,6 +189,7 @@ fn readable(
         id: &source.id,
         name: &source.name,
         class_name: Some(&class_name),
+        class_id: Some(i32::from(character.class_id)),
         folder: &source.folder,
         key_name: &source.name,
         keys,
@@ -365,6 +366,7 @@ pub(crate) fn statistics_with(
         id: &info.id,
         name: &info.name,
         class_name: Some(&info.class_name),
+        class_id: Some(info.class_id),
         folder: &info.folder,
         key_name: &info.name,
         keys,
@@ -2126,6 +2128,7 @@ mod tests {
                 item.owner_id.as_str(),
                 item.owner_name.as_str(),
                 item.owner_class.as_deref(),
+                item.owner_class_id,
                 item.folder.as_str(),
                 item.archived,
             ),
@@ -2134,6 +2137,7 @@ mod tests {
                 "/Eikar",
                 "Eikar",
                 Some("Warlock"),
+                Some(7),
                 "",
                 false
             )
