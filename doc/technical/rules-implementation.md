@@ -1815,6 +1815,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the damage of the attributes, the fire of Dragon Tail and the elements of the items, the two captures with a character in memory |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
 | `the_flat_damage_of_the_items_does_not_count_for_smite` | `src/statistics/shield_and_boots.rs` | the two captures of Smite, with and without the charm |
+| `the_percents_of_smite_raise_the_damage_of_holy_shield` | `src/statistics/shield_and_boots.rs` | the capture of Smite with Holy Shield active |
 | `the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm` | `tests/selected_skill_reference_saves.rs` | Holy Fire 28 of the second capture |
 | `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set. The captures of the game show those of the set II |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |

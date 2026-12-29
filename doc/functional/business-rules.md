@@ -4974,7 +4974,9 @@ Each percent is 70 % at level 1, then 6 % per level. Salvation adds 2 % per poin
 | the base is the physical damage alone, after its percents | deduced, as for [Dragon Tail](#smite-and-the-kicks) |
 | the percent of the element raises the three damages | deduced from the own damage of the other skills |
 
-These rules are to check in the game:
+**What the game confirms.** Clood has Vengeance 3 with bare hands. The game shows an attack rating of 798 and a damage of 4–14, seen in the game with his present items. The rule gives the same. His reference save has other items. It gives 4–13.
+
+These numbers are small. So these two rules are still to check in the game, with a weapon:
 
 - **Base.** The three percents may instead apply to the damage of the weapon before the other percents. The three damages are then lower.
 - **Rounding.** The physical damage is in whole points before step 2. The game may round once. Each damage can then be lower than the value of the game.
@@ -5185,13 +5187,11 @@ The other rules of this section are to check in the game:
 
 | Rule | Source |
 |---|---|
-| the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
 | the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
 | the flat damage of the items counts for a kick | deduced from the damage of a weapon. It [does not count for Smite](#flat-damage-of-the-items-and-smite). No capture shows it for a kick |
 | the normal damage of the items counts for Smite and for a kick | deduced from the damage of a weapon |
 | the percents of the items, of the auras and of the active skills raise the damage of the attributes | deduced from the percent of the skill, which raises it |
 | without boots, the flat damage of the items counts, without the percent of the strength | deduced. `StrBonus` comes from the boots |
-| the percents raise the damage of Holy Shield | deduced from the flat damage of the items with a weapon |
 | the elemental damages of the items and of the auras do not count for Smite | deduced. The guide names no elemental damage for this calculation. The `SrcDam` of Smite is empty |
 | Dragon Flight shows no elemental damage | deduced from Dragon Talon. The `EType` of both is empty |
 | the poison and the fire of the items, and the elements of the auras and of the active skills, count for Dragon Tail | deduced from the cold and the lightning of the items |
@@ -5209,7 +5209,7 @@ The other rules of this section are to check in the game:
 
 ##### Flat damage of the items and Smite
 
-Two captures of the game show that the flat damage of the items does not count for Smite. Qarom has 159 strength, Smite 4 and a Tower Shield (1–5) without a damage statistic. He holds no weapon. Holy Shield is not active.
+Captures of the game show that the flat damage of the items does not count for Smite. Qarom has 159 strength, Smite 4 and a Tower Shield (1–5) without a damage statistic. He holds no weapon. Holy Shield is not active.
 
 In his inventory, he has a charm with "+2 to Maximum Damage" and "+1 to Offensive Auras". The second capture is taken without this charm:
 
@@ -5223,6 +5223,20 @@ In his inventory, he has a charm with "+2 to Maximum Damage" and "+1 to Offensiv
 - With the 2 points of the charm, the maximum would be 7 × 319 / 100 = 22.
 
 The captures show the maximum damage alone. For the minimum damage and the maximum damage per level, the rule is deduced from it.
+
+##### Holy Shield and Smite
+
+The game confirms two rules, with the same shield and Smite 4:
+
+- the shield, Holy Shield and the percent of the skill give the damage of Smite. The guide gives this rule for the calculation 10;
+- the percents raise the damage of Holy Shield.
+
+| Holy Shield | Smite 4 | Calculation |
+|---|---|---|
+| not active | 3–15 | 1–5 × 319 % |
+| level 9, 20–23 of damage | 66–89 | (1–5 + 20–23) × 319 % |
+
+The same captures show the [defense of Holy Shield](#skills-with-a-duration). On the right button, Holy Shield itself shows no value.
 
 #### Skills of a shape
 
@@ -5271,7 +5285,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite), of four [skills of the claws](#charges-of-the-assassin) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [four auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite), of four [skills of the claws](#charges-of-the-assassin) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5290,7 +5304,9 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, II, bare hands | Attack | none | 570 | 2–8 | yes |
-| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
+| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | yes, [with his present items](#vengeance) |
+| Qarom, I, with a Tower Shield | Smite 4, without Holy Shield | none, 60 % | none | 3–15 | [yes](#flat-damage-of-the-items-and-smite) |
+| Qarom, I, with a Tower Shield | Smite 4, with Holy Shield 9 | none, 60 % | none | 66–89 | [yes](#holy-shield-and-smite) |
 | Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–286 | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–387 | not checked |
 | Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 86–128 | not checked |
@@ -5371,7 +5387,7 @@ A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and it
 
 The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
-The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer) and for [three spells](#examples-of-spells). The percent of the element is not in these captures. The values of the other spells are to check in the game.
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [four auras](#captures-of-the-damage-around-the-bearer) and for [three spells](#examples-of-spells). The percent of the element is not in these captures. The values of the other spells are to check in the game.
 
 ##### Blade Warp
 
@@ -5539,9 +5555,9 @@ Steps:
 |---|---|
 | the percents of the minimum and of the maximum | `ddam calc1` and `ddam calc2` of `skilldesc.txt`: `0` and `par6`, or `par7` for Sanctuary. The parameter is 100 |
 | the damage depends on the distance of the enemy | the description of `Param6`, or `Param7` for Sanctuary, in `skills.txt`: from 100 % to 200 %, by how close the enemy is |
-| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
+| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock and Sanctuary |
 | the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
-| the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+| the damage of Sanctuary | the same columns and the same formulas. A [capture of the game](#captures-of-the-damage-around-the-bearer) confirms it |
 
 ##### Aura that an item gives
 
@@ -5573,6 +5589,7 @@ Clood has bare hands. The two lines of the screen are read with the aura active.
 | Clood | Holy Freeze 3 | none | 4–10 | 4–10 |
 | Clood | Holy Shock 22 | 72 %: 6 points in Resist Lightning | 1–604 | 1–604 |
 | Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
+| Clood | Sanctuary 3 | 7 %: 1 point in Cleansing | 17–50 | 17–50 |
 | Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
 | Qarom, weapon set I, [without a charm](#flat-damage-of-the-items-and-smite) | Holy Fire 28 | 620 % | 428–1080 | 428–1080 |
 
@@ -5584,11 +5601,10 @@ Calculation of the maximum of Holy Shock 22:
 2. The whole points are 302.
 3. 302 × 2 = 604. Without the step 2, the value would be 605.
 
-These values come from the application alone. They are to check in the game:
+This value comes from the application alone. It is to check in the game:
 
 | Character | Aura and level | Damage |
 |---|---|---|
-| Clood | Sanctuary 3 | 17–50 |
 | Qarom, weapon set II | Holy Fire 31 | 514–1274 |
 
 #### Damage per second of a spell
@@ -6698,7 +6714,7 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 - **Frenzy.** Its description gives two bounds for each speed. The speeds grow with the hits. The table above gives the highest bound. The application counts this bound. The row holds no number of charges.
 - **Cloak of Shadows.** Its statistic is `item_armor_percent`, the percent of an armour. The description of the skill writes "Defense". So the application counts it as a percent of the whole defense.
 - **Lycanthropy.** It gives 20 + 5 × (L − 1) % of life to the two shapes, `L` being its own level. It gives nothing at level 0. Example: at level 5, Werewolf gives 65 % and Werebear 115 %.
-- **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense.
+- **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense. A capture of the game confirms it: Holy Shield 9 gives 145 %, and the defense of Qarom goes from 471 to 1153.
 
 #### Charges of Feral Rage and of Maul
 
@@ -6877,7 +6893,7 @@ Some skills of the list also give a statistic without a value:
 
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. A capture of the game confirms the defense of Valhara. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
+The values follow from the tables, on the reference saves. Captures of the game confirm the defense of Valhara, and that of Qarom with a Tower Shield. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|
@@ -6896,6 +6912,7 @@ The values follow from the tables, on the reference saves. A capture of the game
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
 | Valhara, weapon set I | Chilling Armor 15 of Fortitude: 186 % | defense 2132 | 2132 × 286 % = 6097 |
+| Qarom, weapon set I, with a Tower Shield | Holy Shield 9: 145 % | defense 471 | 471 × 245 % = 1153 |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 
 Source: `skills.txt`, `states.txt` and `skilldesc.txt`.
