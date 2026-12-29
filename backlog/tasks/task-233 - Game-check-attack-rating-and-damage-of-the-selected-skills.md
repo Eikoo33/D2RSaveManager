@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:55:54Z'
+updated_date: '2026-12-29T13:00:45Z'
 labels:
   - game-data
   - backend
@@ -236,4 +236,21 @@ Echoing Strike: ((own damage 127-194 with 200 % of synergies) + base of the weap
 | Tanya, I | Lightning Bolt 24 with the unusable javelin | name of the skill, no value, red button | no value (damage not known) | the rule of its damage is still to find, with a usable javelin |
 
 Cause: a melee skill accepts the bare hands whatever its `itypea1` (section "Weapon of a selected skill" of business-rules.md, confirmed for Attack only). Charged Strike asks for `spea`: the capture shows that the bare hands do not suit it. Still to check before the correction: a skill whose `itypea1` is `mele` (Berserk, Zeal) with bare hands.
+
+Second capture of Tanya, weapon set I: Superior Short Spear (one hand 2-14, thrown 10-23), the rest unchanged. The two skills show a damage and no attack rating.
+
+| Skill | Game | Calculation | Result |
+| --- | --- | --- | --- |
+| Charged Strike 32, first value | 24-198 | physical 4-54 (2-24 x 226 %), cold 19-54, lightning 1-90: 24-198, computed by hand | the rule is confirmed: the elements of the items are in the hit |
+| Charged Strike 32, second value | 1-6191 | 10-6191 | maximum confirmed, apart from the hit. The minimum is not raised by the synergies nor by the percent of the element: to correct |
+| Lightning Bolt 24 | 18-1752 | own lightning 1-532, 240 % of synergies, 21 % of the items: maximum 2188 | rule not settled, see below |
+
+Lightning Bolt: the maximum is 3/4 of 2336 = 2188 + 148. Two readings of the 148:
+
+| Reading | Maximum | Minimum | Without the belt (Razortail) |
+| --- | --- | --- | --- |
+| 3/4 of the hit of the spear (198), then 3/4 of the total | 1752 | 14, does not fit | maximum about 1739 |
+| 4 + the elements 54 + 90 (the physical part is nearly absent) | 1752 | 18 | maximum about 1752 |
+
+The capture without the belt decides. Another one is needed to know whether the minimum of every lightning spell stays at 1: Chain Lightning of Ilda (application: 15-6314).
 <!-- SECTION:NOTES:END -->
