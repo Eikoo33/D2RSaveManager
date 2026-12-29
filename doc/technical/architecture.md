@@ -1082,7 +1082,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that are active.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that the user chose.
 - `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
 - `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `SkillBonuses::of_the_mercenary` calls it for its mercenary.

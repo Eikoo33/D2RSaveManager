@@ -107,8 +107,8 @@ pub struct AuraChoice {
     pub own: [Option<i32>; 2],
     /// The auras of the other origins, by origin and skill.
     pub others: BTreeSet<(AuraOrigin, i32)>,
-    /// The skills with a duration that are active, by skill
-    /// ([`timed_skills`](super::timed_skills)).
+    /// The skills with a duration that the user chose, by skill: one can have no effect, as when
+    /// another one excludes it ([`timed_skills`](super::timed_skills)).
     pub timed: BTreeSet<i32>,
 }
 

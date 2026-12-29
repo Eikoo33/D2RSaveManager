@@ -430,7 +430,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 `withSkills` holds the values that the passive skills, the auras and the active skills with a duration change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03), [`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). It has one element per weapon set, parallel to `equipped`.
 
 - The aura of the character itself is that of its right button. The other auras are those that the parameter `auras` of the request [chooses](api.md#auras-that-count). Without it, they are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
-- In `CharacterStats`, only `withSkills`, the `withSkills` of each weapon of `twoWeapons` and `skillButtons` count the skills.
+- In `CharacterStats`, `withSkills`, the `withSkills` of each weapon of `twoWeapons` and `skillButtons` count the skills. `passiveChances` and `passiveSkills` show the passive skills. An active Battle Command raises their levels too.
 - Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 - `statistics::with_skills` of `d2r-core` computes the values.
 
@@ -439,7 +439,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill changes. A skill that raises the maximum can change it without a line of its own |
 | `maxResistances` | the maximum resistances with the skills, capped as in `StatValues`. Null for an element when no skill raises its maximum. Only an aura raises a maximum, active or not |
-| `life`, `mana`, `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. The first three are the maximums. Only a skill with a duration changes `life` and `mana`. `mana` and `stamina` are always null for a mercenary. `attackRating` counts the mastery of the only weapon that the character can use |
+| `life`, `mana`, `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `life`, `mana` and `stamina` are the maximum values. Only a skill with a duration changes `life` and `mana`. `mana` and `stamina` are always null for a mercenary. `attackRating` counts the mastery of the only weapon that the character can use |
 | `damage` | every damage that is not 0, with the skills. See below |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of the field `advanced` of the wearer (`CharacterStats` or `MercenaryStats`) with the same `stat` and `layer`. When that field has no such line, the line comes from the skills alone |
 | `value`, `sources` | the value and its detail. See below |
@@ -449,7 +449,7 @@ The lines of the detail, in `sources` of `ValueWithSkills`:
 - They add up to the value.
 - Each passive skill that counts has its own `skill` line.
 - Each active aura has one too. The same aura from two origins has one line.
-- Each active skill with a duration has one too, after the auras, without `origin`.
+- Each active skill with a duration has one too. Its line comes after those of the auras. It has no `origin`.
 - These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`. Its `passiveAuraPoints` holds the points invested in the aura.
 
 The field `damage` of `StatsWithSkills`:
@@ -457,7 +457,7 @@ The field `damage` of `StatsWithSkills`:
 - It counts the auras and the active skills with a duration.
 - It counts the mastery of the only weapon that the character can use.
 - It counts Fire Mastery and Lightning Mastery. They raise the damage of their element.
-- It is null when no mastery, no aura and no active skill changes the damages.
+- It is null when no mastery, no aura and no active skill with a duration changes the damages.
 - It is null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons`.
 
 In `CharacterStats`, the `damage` of a weapon set is null in two cases:
@@ -479,7 +479,7 @@ WeaponStatsWithSkills { attackRating: ValueWithSkills | null, damage: DamageLine
 | an element of `twoWeapons` | the weapon of the right hand, then the one of the left hand. Null for a weapon set without two usable weapons |
 | `name`, `itemId` | the name of the weapon in the item language and its `ItemRecord.id` |
 | `attackRating`, `damage` | the values with this weapon, without the skills |
-| `withSkills` | the values that the passive skills and the auras change. The mastery of the weapon counts. Null when they change none |
+| `withSkills` | the values that the passive skills, the auras and the active skills with a duration change. The mastery of the weapon counts. Null when they change none |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
@@ -595,7 +595,7 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 | a chance to cast | the skill × 64 + the level |
 | a reanimation | the monster |
 
-- **Speeds of the skills.** Only the `advanced` of `withSkills` holds them: `attackrate`, then `velocitypercent`, after the other lines. Their `sources` are of kind `skill` alone. Rules: [Speeds of the skills](../functional/business-rules.md#speeds-of-the-skills).
+- **Speeds of the skills.** Only the `advanced` of `withSkills` holds them. Their two lines come after the other lines: `attackrate`, then `velocitypercent`. Their `sources` are all of kind `skill`. Rules: [Speeds of the skills](../functional/business-rules.md#speeds-of-the-skills).
 - **Order.** The other lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
@@ -647,12 +647,12 @@ A skill with a duration that the character can have active, such as Battle Order
 | `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it once |
 | `name`, `icon` | as in `UsableSkill` |
 | `level` | its level with the items of `weaponSet`, 1 or more. Battle Command raises it when it is active. The `skill` lines of the details have the same level |
-| `weaponSet` | the weapon set whose items give the highest level. The set shown when both give the same |
+| `weaponSet` | the weapon set whose items give the highest level. When both sets give the same level, it is the set shown |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
 | `excludes` | the skills of the list that cannot be active with it |
 | `asksFor` | the skill that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. Null for the others |
 | `chosen` | whether the request names it |
-| `active` | whether it counts. A chosen skill does not count when the one of `asksFor` is not active, nor when a chosen skill before it in the list excludes it |
+| `active` | whether it counts. A chosen skill does not count when the skill of `asksFor` is not active. It does not count either when a chosen skill before it in the list excludes it |
 
 ```ts
 DetailedValue   { base, withItems, sources: SourceLine[] }
@@ -734,7 +734,7 @@ One part of a value.
 |---|---|
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
-| `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill does not have it. Neither does the line of an aura that is not active |
+| `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill or of a skill with a duration does not have it. Neither does the line of an aura that is not active |
 | `passiveAuraPoints` | the points invested in the aura, without the items. Only the `skill` line of an aura that is not active has this field. The bonus of the aura depends on these points, not on `level` ([rule](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active)) |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
@@ -823,8 +823,8 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `UsableSkill` | `buttons` | the buttons that accept it |
 | `SkillButton` | `skillId` | the skill that the button holds. It is always in `usable` |
 | `SkillButton` | `savedSkillId` | the skill that the button holds without a choice: the one of the save, or 0 (Attack) when the character cannot use it any more |
-| `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the one of the values: the active one, unless the parameter `shape` asks for another one. `[]` and null for a skill that asks for no shape |
-| `SkillButton` | `holyShield` | whether the damage of Holy Shield counts, by the parameter `holyShield` or because the skill is active. Null when the skill is not Smite, or when the character cannot use Holy Shield |
+| `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the shape of the values. The shape of the values is the active one, unless the parameter `shape` asks for another one. `[]` and null for a skill that asks for no shape |
+| `SkillButton` | `holyShield` | whether the damage of Holy Shield counts. The parameter `holyShield` makes it count, and so does an active Holy Shield. Null when the skill is not Smite, or when the character cannot use Holy Shield |
 | `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
