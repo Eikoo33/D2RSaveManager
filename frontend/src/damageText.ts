@@ -22,8 +22,12 @@ export const damageValue = (lines: DamageLine[]) => {
   }
 }
 
+/** duration of a poison, in seconds: whole ones, or tenths under one second */
+const poisonSeconds = ({ seconds, tenths }: DamageLine & { kind: 'poison' }) =>
+  tenths === undefined ? seconds : tenths / 10
+
 /** name of a damage type, in the language of the items, with the duration of the poison */
 export const damageName = (d: DamageLine) =>
   d.kind === 'poison'
-    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(poisonSeconds(d)) })
     : tItem(`stats.damage.${d.kind}`)

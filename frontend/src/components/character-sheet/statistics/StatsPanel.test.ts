@@ -782,6 +782,8 @@ describe('statistics of a wearer', () => {
       const w = main(
         statsWithSkills({
           stamina: { value: 1059, sources: [] },
+          life: { value: 3708, sources: [] },
+          mana: { value: 300, sources: [] },
           defense: { value: 354, sources: [] },
           attackRating: { value: 1742, sources: [] },
           damage: physical(1541, 1632),
@@ -802,8 +804,8 @@ describe('statistics of a wearer', () => {
         ['Stat points remaining', '0', ''],
         ['Skill points remaining', '0', ''],
         ['Stamina', '84', '84', '1,059'],
-        ['Life', '55', '1,234', ''],
-        ['Mana', '10', '10', ''],
+        ['Life', '55', '1,234', '3,708'],
+        ['Mana', '10', '10', '300'],
         ['Defense', '132', '197', '354'],
         ['Attack rating', '500', '968', '1,742'],
         // the damage with the items keeps the two columns that it takes, for want of a base
@@ -814,6 +816,8 @@ describe('statistics of a wearer', () => {
 
     it.each([
       ['stamina', { stamina: { value: 1059, sources: [] } }],
+      ['life', { life: { value: 3708, sources: [] } }],
+      ['mana', { mana: { value: 300, sources: [] } }],
       ['defense', { defense: { value: 354, sources: [] } }],
       ['attack rating', { attackRating: { value: 1742, sources: [] } }],
       ['damage', { damage: physical(1, 2) }],

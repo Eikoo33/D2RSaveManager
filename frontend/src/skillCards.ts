@@ -19,14 +19,15 @@ export interface SkillCard<K extends string> {
   /** its name on the card, in the language of the interface */
   side: string
   skill: CardSkill
-  /** values of the skill, and the choices that act on them */
-  button: Pick<SkillButton, 'shapes' | 'shape' | 'holyShield' | 'values'>
+  button: Pick<SkillButton, 'values'>
   /** what the number in parentheses after the level is */
   baseHint: string
   /** skills that can take its place, itself included; none for a skill that cannot be changed */
   groups?: SkillGroup[]
   /** sentence under its values */
   note?: string
+  /** sentence above its values: what they count of the active skills */
+  counted?: string
 }
 
 /** Attack and the throws, then each tree of the class, then the skills that only the items give */
@@ -41,6 +42,21 @@ const treeGroups = (skills: UsableSkill[], trees: string[]): SkillGroup[] =>
     })),
     { name: tItem('skills.fromItems'), skills: skills.filter((s) => s.level !== null && !s.cell) },
   ].filter((group) => group.skills.length)
+
+/**
+ * what the values of a skill count of the active skills: Holy Shield for Smite, the shape for a skill possible in both
+ * (Fire Claws); nothing for the others
+ */
+const counted = ({ holyShield, shapes, shape }: SkillButton): string | undefined => {
+  const block = t('timedSkills.title')
+  if (holyShield !== null) {
+    const skill = tItem('selectedSkills.holyShield')
+    return t(holyShield ? 'selectedSkills.withSkill' : 'selectedSkills.withoutSkill', { skill, block })
+  }
+  return shapes.length > 1
+    ? t('selectedSkills.inShape', { skill: tItem(`selectedSkills.shape.${shape!}`), block })
+    : undefined
+}
 
 /**
  * cards of the left and of the right button of a character, with the weapon set `set` (0 = I, 1 = II); `trees`: names
@@ -65,6 +81,7 @@ export const characterSkillCards = (
         trees,
       ),
       // only the right button accepts an aura: it is then the active aura of the character
+      counted: counted(button),
       note: skill.aura ? t('selectedSkills.activeAura') : undefined,
     }
   })
@@ -81,7 +98,7 @@ export function mercenarySkillCards(
     key,
     side,
     skill: usable.find((s) => s.id === skillId)!,
-    button: { shapes: [], shape: null, holyShield: null, values },
+    button: { values },
     baseHint: t('selectedSkills.withoutItems'),
   })
   const attacks = usable.filter((s) => !s.aura)

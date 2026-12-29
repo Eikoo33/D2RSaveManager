@@ -186,6 +186,17 @@ describe('StatSources', () => {
     ])
   })
 
+  it.each([
+    ['en', 4, 'Poison damage (0.4 s)'],
+    ['fr', 4, 'Dégâts de poison (0,4 s)'],
+    ['en', 0, 'Poison damage (0 s)'],
+  ] as const)('gives a poison of less than a second in tenths, in the format of the language: %s, %i', (lang, tenths, name) => {
+    store.status = { language: lang, itemLanguage: lang } as Status
+    const damage: DamageLine[] = [{ kind: 'poison', min: 60, max: 80, seconds: 0, tenths, sources: [] }]
+    const w = mount(StatSources, { props: { damage, total: { min: 60, max: 80 } } })
+    expect(w.get('tr.section th').text()).toBe(name)
+  })
+
   it('names the percent of an element as the items do, in the language of the interface', () => {
     const percent = { kind: 'percent', name: null, pieces: null, itemId: null, min: 1, max: 4 } as const
     const part = { min: 1, max: 4, sources: [percent] }

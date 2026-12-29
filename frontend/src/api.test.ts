@@ -213,12 +213,16 @@ describe('routes', { tags: ['unit'] }, () => {
           rightSkill1: 98,
           leftSkill2: 97,
           rightSkill2: 113,
-          shape: 'werebear',
-          holyShield: true,
         }),
       'GET',
-      '/api/character?folder=&name=Azula&leftSkill1=0&rightSkill1=98&leftSkill2=97&rightSkill2=113' +
-        '&shape=werebear&holyShield=true',
+      '/api/character?folder=&name=Azula&leftSkill1=0&rightSkill1=98&leftSkill2=97&rightSkill2=113',
+      undefined,
+    ],
+    [
+      'character (active skills chosen)',
+      () => api.character('', 'Azula', { timedSkills: '149,138' }),
+      'GET',
+      '/api/character?folder=&name=Azula&timedSkills=149%2C138',
       undefined,
     ],
     [

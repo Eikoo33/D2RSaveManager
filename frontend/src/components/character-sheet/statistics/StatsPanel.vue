@@ -16,7 +16,8 @@ import SourcedValue from './SourcedValue.vue'
 
 /**
  * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
- * and with its items, then with its passive skills and the auras when they change one of the values shown. A raised
+ * and with its items, then with the skills that count when they change one of the values shown: its passive skills, the
+ * auras and the active skills. A raised
  * value is blue, a lowered one red, as in the game: the value with the items against the base, the value with the
  * skills against the value with the items. A resistance at its maximum is gold. The resistances, in their own table,
  * show the three difficulties side by side: "with items (base)", words written over their labels.
@@ -39,7 +40,7 @@ const props = withDefaults(
     attackRating?: DetailedValue
     /** damage, under them; no row without damage */
     damage?: DamageLine[]
-    /** values that the passive skills and the auras change; null when they change none */
+    /** values that the passive skills, the auras and the active skills change; null when they change none */
     withSkills?: StatsWithSkills | null
     /** each of the two weapons in hand, whose values replace `attackRating` and `damage`; null or absent without
      *  two weapons */
@@ -136,8 +137,8 @@ const head = computed(() => [
   ...simple('energy'),
   ...(props.points ? [points('statPoints', props.points.stat), points('skillPoints', props.points.skill)] : []),
   ...simple('stamina', props.withSkills?.stamina),
-  ...simple('life'),
-  ...simple('mana'),
+  ...simple('life', props.withSkills?.life),
+  ...simple('mana', props.withSkills?.mana),
 ])
 
 /** row of the damage; none without damage */

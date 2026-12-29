@@ -36,9 +36,9 @@ const emit = defineEmits<{
 }>()
 /**
  * - `skills`: its skills, under the doll, so not for a mule;
- * - `auras`: the choice of the auras that count, under the main statistics.
+ * - `counted`: the choices of what counts, the auras and the active skills, under the main statistics.
  */
-defineSlots<{ skills?(): unknown; auras?(): unknown }>()
+defineSlots<{ skills?(): unknown; counted?(): unknown }>()
 
 /** values that its passive skill and the auras change, with the weapon set shown */
 const withSkills = computed(() => props.stats?.withSkills[props.weaponSet])
@@ -83,7 +83,7 @@ const weapons = computed(() =>
                 :weapons="weapons"
                 @pick="emit('pick', $event)"
               />
-              <slot name="auras" />
+              <slot name="counted" />
             </div>
           </div>
         </div>

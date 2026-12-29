@@ -38,9 +38,9 @@ const emit = defineEmits<{
 
 /**
  * - `skills`: the skills of the two buttons, under the doll, so not for a mule;
- * - `auras`: the choice of the auras that count, under the main statistics.
+ * - `counted`: the choices of what counts, the auras and the active skills, under the main statistics.
  */
-defineSlots<{ skills?(): unknown; auras?(): unknown }>()
+defineSlots<{ skills?(): unknown; counted?(): unknown }>()
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
@@ -89,7 +89,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
-            <slot name="auras" />
+            <slot name="counted" />
           </div>
           <div class="stats-side">
             <div class="stats-column panel stats-resistances">

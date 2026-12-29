@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="K extends string">
-import type { Shape } from '../../../api'
 import type { SkillCard } from '../../../skillCards'
 import { t } from '../../../i18n'
 import SelectedSkillCard from './SelectedSkillCard.vue'
@@ -16,8 +15,6 @@ defineProps<{
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
   choose: [key: K, skillId: number]
-  shape: [shape: Shape]
-  holyShield: [on: boolean]
   reset: []
   pick: [itemId: string]
 }>()
@@ -36,9 +33,8 @@ const emit = defineEmits<{
         :base-hint="card.baseHint"
         :groups="card.groups"
         :note="card.note"
+        :counted="card.counted"
         @choose="emit('choose', card.key, $event)"
-        @shape="emit('shape', $event)"
-        @holy-shield="emit('holyShield', $event)"
         @pick="emit('pick', $event)"
       />
     </div>

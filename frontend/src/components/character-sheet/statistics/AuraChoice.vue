@@ -3,7 +3,9 @@ import { computed, ref, watch } from 'vue'
 import type { AuraOption, AuraSource, GameMode } from '../../../api'
 import { auraChoice, chosenAuras, countedAuras, switchAura } from '../../../auraChoice'
 import { SLOTS } from '../../../dollSlots'
-import { formatNumber, locale, t } from '../../../i18n'
+import { inLine, levelText, t } from '../../../i18n'
+import { levelInSet, WEAPON_SETS, weaponSetName } from '../../../weaponSets'
+import ChoiceList from './ChoiceList.vue'
 
 /**
  * Choice of the auras that count in the values with the skills of a character: a box per aura of its items, of its
@@ -46,22 +48,16 @@ watch(
   { immediate: true },
 )
 
-function switchTo(key: string, event: Event) {
-  switchAura(props.mode, props.characterId, key, (event.target as HTMLInputElement).checked)
+function switchTo(key: string, on: boolean) {
+  switchAura(props.mode, props.characterId, key, on)
   writes.value++
 }
 
-const SETS = ['I', 'II']
-/** a text of the equipment inside a line: its first letter only is lowered, the number of a weapon set keeps its own */
-const inLine = (text: string) => text[0]!.toLocaleLowerCase(locale.value) + text.slice(1)
-/** weapon set I (0) or II (1), named as in the rest of the interface */
-const setName = (set: number) => inLine(t('layout.weaponSet', { n: SETS[set]! }))
-const levelText = (n: number) => t('chars.level', { n: formatNumber(n) })
 /** level of an aura: one per weapon set when they give two levels, otherwise a single one */
 const level = (o: AuraOption): string => {
   const [first, second] = o.levels
   return first && second && first !== second
-    ? [first, second].map((n, i) => `${levelText(n)} (${setName(i)})`).join(' · ')
+    ? [first, second].map(levelInSet).join(' · ')
     : levelText((first ?? second)!)
 }
 /** only the other weapon set gives this aura: no value shown counts it */
@@ -71,7 +67,7 @@ const away = (o: AuraOption) => o.levels[props.weaponSet] === null
 const place = (slot: number, ofCharacter: boolean): string[] => {
   const { key, locations } = SLOTS.find((s) => s.locations.includes(slot))!
   const name = inLine(t(`layout.slot.${key}` as Parameters<typeof t>[0]))
-  return ofCharacter && locations.length > 1 ? [name, setName(locations.indexOf(slot))] : [name]
+  return ofCharacter && locations.length > 1 ? [name, weaponSetName(locations.indexOf(slot))] : [name]
 }
 /** item that gives an aura: its name, then who wears it and where */
 const item = ({ name, slot }: AuraSource, carrier: string | undefined, ofCharacter: boolean) =>
@@ -83,70 +79,33 @@ const source = (o: AuraOption): string => {
   const carrier = ofCharacter ? props.characterName : props.mercenaryName
   return o.sources.map((s) => item(s, carrier, ofCharacter)).join(', ')
 }
+
+const rows = computed(() =>
+  props.options.map((option) => ({
+    key: option.key,
+    checked: counted.value.has(option.key),
+    disabled: away(option),
+    title: away(option) ? t('auras.otherSet', { set: WEAPON_SETS[1 - props.weaponSet]! }) : undefined,
+    option,
+  })),
+)
 </script>
 
 <template>
-  <fieldset v-if="options.length" class="aura-choice">
-    <legend>{{ t('auras.others') }}</legend>
-    <label
-      v-for="o in options"
-      :key="o.key"
-      :class="{ away: away(o) }"
-      :title="away(o) ? t('auras.otherSet', { set: SETS[1 - weaponSet] }) : undefined"
+  <ChoiceList class="aura-choice" :title="t('auras.others')" :rows="rows" @switch="switchTo">
+    <template #default="{ row: { option: o } }"
+      >{{ o.name
+      }}<span class="muted">
+        · <span class="level" :class="{ 'from-item': o.origin !== 'mercenary' }">{{ level(o) }}</span> ·
+        {{ source(o) }}</span
+      ></template
     >
-      <input
-        type="checkbox"
-        :checked="counted.has(o.key)"
-        :disabled="away(o)"
-        @change="switchTo(o.key, $event)"
-      />
-      <span
-        >{{ o.name
-        }}<span class="muted">
-          · <span class="level" :class="{ 'from-item': o.origin !== 'mercenary' }">{{ level(o) }}</span> ·
-          {{ source(o) }}</span
-        ></span
-      >
-    </label>
-  </fieldset>
+  </ChoiceList>
 </template>
 
 <style scoped>
-.aura-choice {
-  min-width: 0;
-  margin: 10px 0 0;
-  padding: 0;
-  border: 0;
-  font-size: 12.5px;
-}
-/* title, like the header of a table of statistics */
-legend {
-  padding: 0 4px 2px;
-  font-size: 11px;
-  color: var(--muted);
-}
 /* level given by an item: blue, like a level that the items raise */
 .from-item {
   color: var(--blue);
-}
-/* a long line goes on under its name, not under its box */
-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 2px 4px;
-  cursor: pointer;
-}
-/* greyed like a button that cannot be clicked */
-.away {
-  opacity: 0.45;
-  cursor: default;
-}
-input {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin: 2px 0 0;
-  accent-color: var(--gold);
 }
 </style>

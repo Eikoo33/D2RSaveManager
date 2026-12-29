@@ -13,6 +13,7 @@ import {
   type MercenaryInfo,
   type MercenarySkills,
   type MercenaryStats,
+  type SheetChoice,
   type Status,
 } from '../../api'
 import {
@@ -56,8 +57,10 @@ import {
   strength,
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
+import { switchTimedSkill, timedSkillChoice } from '../../timedSkillChoice'
+import { BATTLE_ORDERS, CONCENTRATE, SHOUT } from '../../timedSkills.fixture'
 import { ATTACK, mercenarySkill, mercenarySkills, MIGHT, skillButton, skillValues, SMITE } from '../../selectedSkills.fixture'
-import { chooseMercenarySkill, chooseShape, chooseSkill, skillChoice, switchHolyShield } from '../../skillChoice'
+import { chooseMercenarySkill, chooseSkill, skillChoice } from '../../skillChoice'
 import {
   advancedLine,
   breakdown,
@@ -1556,7 +1559,7 @@ describe('sheet of the character', () => {
       expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
       expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
         'Augmenté par les objets ou les compétences',
-        'Diminué par les objets',
+        'Diminué par les objets ou les compétences',
         'À son maximum',
       ])
       await openTab(w, 'Mercenaire')
@@ -2665,6 +2668,124 @@ describe('auras that count in the values with the skills', () => {
   })
 })
 
+describe('active skills chosen for a character', () => {
+  const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
+  const life = (value: number) => statsWithSkills({ life: { value, sources: [] } })
+  /** sheet that the API gives for the active skills asked: each one adds 100 to the life with the skills */
+  const answerOf = (choice?: SheetChoice) => {
+    const ids = choice?.timedSkills?.split(',').map(Number) ?? []
+    const offered = [SHOUT, CONCENTRATE, BATTLE_ORDERS].map((o) => {
+      const chosen = ids.includes(o.skillId)
+      return { ...o, chosen, active: chosen }
+    })
+    const values = (from: number) => (ids.length ? [life(from + 100 * ids.length), life(from)] : [null, null])
+    return {
+      ...EMPTY_SHEET,
+      items: ITEMS,
+      // Concentrate is offered with the weapon set I only
+      stats: { ...WEARER_STATS, withSkills: values(1000), timedSkills: [offered, offered.filter((_, i) => i !== 1)] },
+      mercenary: INFO,
+      mercenaryStats: { ...MERC, withSkills: values(5000) },
+    } as unknown as Sheet
+  }
+  const asked = () => vi.mocked(api.character).mock.calls.map((call) => call[2])
+  /** life with the skills, '' when none changes it */
+  const skilledLife = (w: W) => tabPanel(w).find('table.stats td.skilled')
+  const offered = (w: W) =>
+    tabPanel(w)
+      .findAll('.stats-main .timed-skill-choice label')
+      .map((l) => `${l.get('input').element.checked ? '[x]' : '[ ]'} ${l.text().split(' ·')[0]}`)
+  const tick = (w: W, name: string, on = true) =>
+    tabPanel(w)
+      .findAll('.timed-skill-choice label')
+      .find((label) => label.text().startsWith(name))!
+      .get('input')
+      .setValue(on)
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(api, 'character').mockImplementation(async (_folder, _name, choice) => answerOf(choice))
+  })
+  afterEach(() => localStorage.clear())
+
+  it('are offered under the statistics, for the weapon set shown; none is active at first', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    expect(offered(w)).toEqual(['[ ] Shout', '[ ] Concentrate', '[ ] Battle Orders'])
+    await chooseWeaponSet(w, 'II')
+    expect(offered(w)).toEqual(['[ ] Shout', '[ ] Battle Orders'])
+    expect(tabPanel(w).get('.timed-skill-choice').text()).not.toContain('weapon set')
+    expect(asked()).toEqual([{}])
+    expect(skilledLife(w).exists()).toBe(false)
+  })
+
+  it('are asked with a single request, the auras counted staying in it, the former values shown until the answer', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    let give = () => {}
+    vi.mocked(api.character).mockImplementationOnce(
+      (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(answerOf(choice)))),
+    )
+    await tick(w, 'Battle Orders')
+    expect(offered(w)[2]).toBe('[x] Battle Orders')
+    expect(skilledLife(w).exists()).toBe(false)
+    give()
+    await flushPromises()
+    expect(skilledLife(w).text()).toBe('1,100')
+    expect(asked()).toEqual([{}, { timedSkills: '149', auras: '' }])
+  })
+
+  it('keep the values of the last choice, whatever the order of the answers', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    let give = () => {}
+    vi.mocked(api.character).mockImplementationOnce(
+      (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(answerOf(choice)))),
+    )
+    await tick(w, 'Battle Orders')
+    await tick(w, 'Shout')
+    await flushPromises()
+    give()
+    await flushPromises()
+    expect(skilledLife(w).text()).toBe('1,200')
+    expect(asked()).toHaveLength(3)
+  })
+
+  it('are in the first request of the sheet once remembered, which is the only one', async () => {
+    switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    expect(asked()).toEqual([{ timedSkills: '149' }])
+    expect(offered(w)[2]).toBe('[x] Battle Orders')
+    expect(skilledLife(w).text()).toBe('1,100')
+  })
+
+  it('are the same choice in the Mercenary tab, which offers those that change its values', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(tabPanel(w).get('.timed-skill-choice legend').text()).toBe('Active skills of the character')
+    expect(offered(w)).toEqual(['[ ] Shout', '[ ] Battle Orders'])
+    await tick(w, 'Shout')
+    await flushPromises()
+    expect(skilledLife(w).text()).toBe('5,100')
+    await openTab(w, 'Character')
+    expect(offered(w)).toEqual(['[x] Shout', '[ ] Concentrate', '[ ] Battle Orders'])
+    expect(skilledLife(w).text()).toBe('1,100')
+    expect(asked()).toHaveLength(2)
+  })
+
+  it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {
+    switchTimedSkill(MODE, '/Azula', SHOUT, true)
+    const read = vi.spyOn(api, 'backupCharacter')
+    read.mockImplementation(async (_day, _folder, _name, choice) => answerOf(choice))
+    const w = await sheet(WITH_MERC, { backupDay: '20261216-ROTW' }, 'Character')
+    expect(skilledLife(w).text()).toBe('1,100')
+    await tick(w, 'Battle Orders')
+    await flushPromises()
+    expect(skilledLife(w).text()).toBe('1,200')
+    expect(read.mock.calls.map((call) => call[3])).toEqual([
+      { timedSkills: '138' },
+      { timedSkills: '138,149', auras: '' },
+    ])
+    expect(api.character).not.toHaveBeenCalled()
+  })
+})
+
 describe('skills chosen for the buttons', () => {
   const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
   /** answer whose defense tells the request that it answers */
@@ -2691,14 +2812,13 @@ describe('skills chosen for the buttons', () => {
   })
   afterEach(() => localStorage.clear())
 
-  it('are in the first request of the sheet, with the shape and Holy Shield', async () => {
+  it('are in the first request of the sheet, with the active skills', async () => {
     chooseSkill(MODE, '/Azula', 'leftSkill1', 0, 97)
     chooseSkill(MODE, '/Azula', 'rightSkill2', 98, 0)
-    chooseShape(MODE, '/Azula', 'werebear')
-    switchHolyShield(MODE, '/Azula', true)
+    switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
     await sheet(CHARACTER)
     expect(vi.mocked(api.character).mock.calls).toEqual([
-      ['', 'Azula', { leftSkill1: 0, rightSkill2: 98, shape: 'werebear', holyShield: true }],
+      ['', 'Azula', { leftSkill1: 0, rightSkill2: 98, timedSkills: '149' }],
     ])
   })
 
@@ -2793,6 +2913,28 @@ describe('skills chosen for the buttons', () => {
       ])
     })
 
+    it('tell what they count of the active skills, and that the choice is in their block', async () => {
+      const counted = async (over: object) => shown(await opened([buttons(97, 0, over), null]))[0]![2][0]
+      expect(await counted({ holyShield: false })).toBe(
+        'Without Holy Shield. To count it, tick it in “Active skills”.',
+      )
+      expect(await counted({ holyShield: true })).toBe('With Holy Shield, ticked in “Active skills”.')
+      const BOTH = ['werewolf', 'werebear']
+      expect(await counted({ shapes: BOTH, shape: 'werebear' })).toBe(
+        'Values with Werebear. The shape is chosen in “Active skills”.',
+      )
+      expect(await counted({ shapes: ['werewolf'], shape: 'werewolf' })).toBe(NO_DAMAGE)
+    })
+
+    it('tell it in the language of the interface, the skills named in the one of the items', async () => {
+      const w = await opened([buttons(97, 0, { holyShield: false }), null])
+      store.status = { language: 'fr', itemLanguage: 'en' } as Status
+      await flushPromises()
+      expect(shown(w)[0]![2][0]).toBe(
+        'Sans Holy Shield. Pour le compter, cochez-le dans «\u00a0Compétences actives\u00a0».',
+      )
+    })
+
     it('offer to each button the skills that it accepts, under the trees of the class', async () => {
       const w = await opened()
       const combat = [
@@ -2850,24 +2992,20 @@ describe('skills chosen for the buttons', () => {
       expect(requests().slice(1)).toEqual([{ leftSkill1: 0, auras: '' }, {}])
     })
 
-    it('go back to those of the game, the shape and Holy Shield staying', async () => {
+    it('go back to those of the game, the active skills staying', async () => {
+      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
       const w = await opened()
       const back = () => w.find('.selected-skills .reset')
-      expect(back().exists()).toBe(false)
-      cards(w)[0]!.vm.$emit('shape', 'werebear')
-      await flushPromises()
-      cards(w)[0]!.vm.$emit('holyShield', true)
-      await flushPromises()
-      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
       expect(back().exists()).toBe(false)
       cards(w)[0]!.vm.$emit('choose', 0)
       await flushPromises()
       expect(requests().at(-1)).toMatchObject({ leftSkill1: 0 })
       await back().trigger('click')
       await flushPromises()
-      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
+      expect(requests().at(-1)).toEqual({ timedSkills: '149', auras: '' })
       expect(back().exists()).toBe(false)
-      expect(skillChoice(MODE, '/Azula')).toEqual({ shape: 'werebear', holyShield: true })
+      expect(skillChoice(MODE, '/Azula')).toEqual({})
+      expect(timedSkillChoice(MODE, '/Azula')).toEqual([149])
     })
 
     it('show the card of an item named in the detail of their values', async () => {

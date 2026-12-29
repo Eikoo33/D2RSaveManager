@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { DamageKind, DamageLine, Shape, SkillHit } from '../../../api'
+import type { DamageKind, DamageLine, SkillHit } from '../../../api'
 import { damageColor, damageName, damageValue } from '../../../damageText'
 import { useDropdown } from '../../../dropdown'
-import { formatNumber, t, tItem } from '../../../i18n'
+import { formatNumber, levelText, t, tItem } from '../../../i18n'
 import type { CardSkill, SkillCard, SkillGroup } from '../../../skillCards'
-import ViewSelector from '../../common/ViewSelector.vue'
 import SkillMenu from './SkillMenu.vue'
 import SkillPicture from './SkillPicture.vue'
 import SourcedValue from './SourcedValue.vue'
 
 /**
  * Card of a selected skill. Its head (picture, side, name, level, level without the items) opens the menu of the
- * skills (`SkillMenu`), unless the skill cannot be changed. Under it, the choices that act on the values: the shape of
- * a Druid and Holy Shield. Then the values of the skill by its kind, each with its detail by source (`SourcedValue`):
+ * skills (`SkillMenu`), unless the skill cannot be changed. Under it, what the values count of the active skills that
+ * act on them. Then the values of the skill by its kind, each with its detail by source (`SourcedValue`):
  * the attack rating and the damage of each hit, named by its weapon when there are two; the damage of a spell by type;
  * the damage per second. A sentence replaces them when there is none. The rows are named in the language of the items,
  * the sentences in the one of the interface. Pure component: the values come from the props, the choices go to the
@@ -24,6 +23,8 @@ const props = defineProps<{
   side: string
   skill: CardSkill
   button: SkillCard<string>['button']
+  /** sentence above the values: what they count of the active skills */
+  counted?: string
   /** what the number in parentheses after the level is */
   baseHint: string
   /** skills of the menu, this one included; no menu without them */
@@ -33,8 +34,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   choose: [skillId: number]
-  shape: [shape: Shape]
-  holyShield: [on: boolean]
   /** item clicked, by its `ItemRecord.id`: a weapon or the source of a value */
   pick: [itemId: string]
 }>()
@@ -121,9 +120,6 @@ const sentence = computed(() => {
   if (props.button.values.kind === 'otherWeapon') return t('selectedSkills.otherWeapon')
   return sections.value.length ? null : t('selectedSkills.noDamage')
 })
-const shapes = computed(() =>
-  props.button.shapes.map((shape) => ({ value: shape, label: tItem(`selectedSkills.shape.${shape}`) })),
-)
 </script>
 
 <template>
@@ -135,9 +131,7 @@ const shapes = computed(() =>
           <span class="side muted">{{ side }}</span>
           <span class="name">{{ skill.name }}</span>
           <span v-if="skill.level !== null" class="levels muted"
-            ><span class="level" :class="{ raised: skill.level > skill.base }">{{
-              t('chars.level', { n: formatNumber(skill.level) })
-            }}</span
+            ><span class="level" :class="{ raised: skill.level > skill.base }">{{ levelText(skill.level) }}</span
             >{{ ' '
             }}<span class="points" :title="baseHint"
               >({{ formatNumber(skill.base) }})</span
@@ -155,24 +149,7 @@ const shapes = computed(() =>
         @escape="close"
       />
     </div>
-    <ViewSelector
-      v-if="shapes.length > 1"
-      class="shape"
-      :label="t('selectedSkills.shape')"
-      wide
-      compact
-      :options="shapes"
-      :model-value="button.shape!"
-      @update:model-value="emit('shape', $event)"
-    />
-    <label v-if="button.holyShield !== null" class="holy-shield" :title="t('selectedSkills.holyShieldHint')">
-      <input
-        type="checkbox"
-        :checked="button.holyShield"
-        @change="emit('holyShield', ($event.target as HTMLInputElement).checked)"
-      />
-      {{ tItem('selectedSkills.holyShield') }}
-    </label>
+    <p v-if="counted" class="note muted">{{ counted }}</p>
     <table v-if="sections.length" class="values">
       <!-- by its index: two weapons can have the same name -->
       <tbody v-for="(section, i) in sections" :key="i">
@@ -247,25 +224,10 @@ const shapes = computed(() =>
 .raised {
   color: var(--blue);
 }
-.shape,
-.holy-shield,
 .values,
 .note {
   margin: 7px 0 0;
   font-size: 12.5px;
-}
-.holy-shield {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.holy-shield input {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: var(--gold);
 }
 .values {
   width: 100%;

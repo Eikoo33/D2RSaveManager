@@ -179,30 +179,18 @@ describe('sentence in place of the values', () => {
   })
 })
 
-describe('choices of the card', () => {
-  it('offers the shape only when there are two', async () => {
-    expect(card(SMITE, { shapes: ['werewolf'], shape: 'werewolf' }).find('.shape').exists()).toBe(false)
-    store.status = { language: 'en', itemLanguage: 'fr' } as Status
-    const w = card(SMITE, { shapes: ['werewolf', 'werebear'], shape: 'werewolf' })
-    const buttons = w.findAll('.shape button')
-    expect(buttons.map((b) => [b.text(), b.attributes('aria-pressed')])).toEqual([
-      ['Hurleur nocturne', 'true'],
-      ['Kodiak', 'false'],
-    ])
-    await buttons[1]!.trigger('click')
-    expect(w.emitted('shape')).toEqual([['werebear']])
+describe('active skill that acts on the values', () => {
+  it('is told above the values, without a box nor a button, beside the sentence of a skill without any', () => {
+    const w = mount(SelectedSkillCard, {
+      props: { ...card(SMITE, { holyShield: true }).props(), counted: 'With Holy Shield.' },
+    })
+    expect(notes(w)).toEqual(['With Holy Shield.', 'No damage to show for this skill.'])
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.findAll('button')).toHaveLength(1)
   })
 
-  it('has the box of Holy Shield only when its damage can count', async () => {
-    expect(card(SMITE).find('input').exists()).toBe(false)
-    const w = card(SMITE, { holyShield: false })
-    const box = w.get<HTMLInputElement>('input[type="checkbox"]')
-    expect(w.get('label').text()).toBe('Holy Shield')
-    expect(box.element.checked).toBe(false)
-    await box.setValue(true)
-    await box.setValue(false)
-    expect(w.emitted('holyShield')).toEqual([[true], [false]])
-    expect(card(SMITE, { holyShield: true }).get<HTMLInputElement>('input').element.checked).toBe(true)
+  it('has no sentence when no active skill acts on it', () => {
+    expect(notes(withValues({ kind: 'spell', damage: [damageLine('fire', 1, 2)] }))).toEqual([])
   })
 })
 

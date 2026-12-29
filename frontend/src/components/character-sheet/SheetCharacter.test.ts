@@ -210,7 +210,7 @@ describe('Character tab', () => {
     expect(legend.element.nextElementSibling).toBe(wearer(w, 'character').element)
     expect(legend.findAll('.sample').map((s) => [s.classes()[1], s.element.parentElement!.textContent])).toEqual([
       ['raised', 'Raised by items or skills'],
-      ['lowered', 'Lowered by items'],
+      ['lowered', 'Lowered by items or skills'],
       ['capped', 'At its maximum'],
     ])
     expect(legend.get('.help').text()).toBe('Click an underlined value to see where it comes from.')
