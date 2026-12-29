@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:51:02Z'
+updated_date: '2026-12-29T13:53:10Z'
 labels:
   - game-data
   - backend
@@ -481,4 +481,13 @@ Blade Warp without a weapon: the game shows nothing (said by the user). The appl
 Blade Warp with a weapon in red (its requirements are not met): the game shows nothing either (said by the user). The application does the same: a weapon that cannot be used counts as no weapon, as for Lydia with her bow, whose arrows ask for another weapon.
 
 Capture 25, Eikrop, weapon set I (Ondal's Wisdom): Blade Warp 27 gives 1664-1685, blue, equal to the application. His plain attack in the same capture is 285-367, yellow, attack rating 882: the damage of the weapon does not count in Blade Warp.
+
+Capture 29, Urdyl, weapon set II (bare hands), every value equal to the one of the application:
+
+| Skill | Attack rating | Damage |
+| --- | --- | --- |
+| Attack | 170 | 220-223, green: physical 2-5 and poison 218 |
+| Volcano 21 | none | 798-818, red: physical 352-361 and fire 446-457. The game shows one sum |
+
+Capture 25, correction of the reading of the plain attack: 285-367 and 882 count Levitation Mastery 10 (+61 % of damage, +85 % of attack rating). The application gives the same.
 <!-- SECTION:NOTES:END -->
