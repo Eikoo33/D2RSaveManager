@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T08:23:30Z'
+updated_date: '2026-12-29T08:26:52Z'
 labels:
   - backend
   - frontend
@@ -57,6 +57,7 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #5 The values are compared with captures of the game, or marked to check
 - [ ] #6 Each tab lists in Other auras only the auras that change a value of its sheet
 - [ ] #7 In Other auras, the level and the items of an aura are those of the weapon set shown
+- [ ] #8 The Character tab shows the damage around the character of an aura given by an item, with the masteries and the percents of the items in its detail
 <!-- AC:END -->
 
 ## Definition of Done
@@ -81,7 +82,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | in progress |
 | 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | | | in progress |
 | 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | | | in progress |
-| 6 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | | | to do |
+| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -112,4 +114,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | This correction is made in this task: it touches the same files | orchestrator |
 | 2026-12-29 | In Other auras, an aura shows only the level of the weapon set shown, with the mention of that set | user |
 | 2026-12-29 | Its items are those that count with the weapon set shown. An aura that this set does not have is not listed, and keeps its ticked state | orchestrator |
+| 2026-12-29 | The Character tab shows the damage that an aura given by an item deals around the character, masteries and percents of the items included | user |
+| 2026-12-29 | This damage is a third card "Aura" of the block Skills, after Left and Right | user |
+| 2026-12-29 | This addition is made in this task, before its merge | user |
+| 2026-12-29 | The card is there only for an aura ticked in Other auras. The auras of the items of the mercenary have no such card | orchestrator |
 <!-- SECTION:NOTES:END -->
