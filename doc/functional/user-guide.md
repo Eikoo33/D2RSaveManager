@@ -102,7 +102,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
-- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. **I** and **II** are the two weapon tabs of the game. The Mercenary tab has it too when an aura can act on the mercenary. These tabs share the choice. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on the set it had in hand at the last save.
+- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when an aura can act on the mercenary. These tabs share the choice. **I** and **II** are the two weapon tabs of the game. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on the set it had in hand at the last save.
 - **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
@@ -419,7 +419,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
 - **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
-- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even when it is no longer in the saves. The tab carries a badge with the number of new finds.
+- **Kept up to date by the scans:** a scan records each item it sees for the first time, with its date. An item found stays found, even when it is no longer in the saves. The tab carries a badge with the number of new finds.
 - **Dated collections:** a dated collection counts only what you find after its start. When it is complete at 100 %, it becomes a trophy. A new one can then start.
 - **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
@@ -632,7 +632,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 - **Choosing the owners:** each side has a list of the characters, a list of the mules and the button of the shared stash. The application remembers the two owners of each game mode.
 - **Free room:** above the grids of a character, the free cells and how many items of each size still fit. Hover a size to see where.
-- **Weapon set:** a choice **I** / **II** is beside the title of the equipment of a character. It opens on the set the character had in hand at the last save. A weapon dropped in a hand goes to the set displayed. You can display set **II** when it is empty, and drop a first weapon there.
+- **Weapon set:** a choice **I** / **II**, beside the title of the equipment of a character. It opens on the set the character had in hand at the last save. A weapon dropped in a hand goes to the set displayed. You can display set **II** even when it is empty. You can then drop a first weapon there.
 - **Shared stash:** it opens on **Overview**, with all its tabs together. A click on a tab shows this tab alone. An item dragged over a tab opens it too.
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
@@ -668,7 +668,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ### Favourite lists
 
-A favourite list is a named list of items: the items you are collecting for a character, the runewords you want to keep together… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
+A favourite list is a named list of items. It can hold the items you are collecting for a character, or the runewords you want to keep together. Each entry is a precise item. The list finds it again wherever you move it. So a list helps you find items and gather them for a move.
 
 **The Favourites sub-tab** of the Transfer tab has three windows.
 
@@ -712,7 +712,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 **What to know about the lists.**
 
 - **Always up to date:** each scan updates the name, quality and image of the items of the lists, and where each one is. A scan runs at start-up, at the scan interval, continuously while the game runs, or with ⟳. So a list always knows where its items are, even when you move them in the game.
-- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It was dropped or destroyed in the game, or it is a miscellaneous item hidden by the settings.
+- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It can be an item dropped or destroyed in the game, an item of a deleted character, or a miscellaneous item hidden by the settings.
   - Its row gives the last place a scan saw it in: **Not found — last seen: Eikar · Inventory**. It says just **Not found** if no scan ever found it.
   - Only **Remove from the list** removes it, after a confirmation that this cannot be undone.
   - An item moved outside the application is found at the next scan.
@@ -757,7 +757,7 @@ You never start the global collection. It starts by itself at the first scan tha
 
 - **After each scan** (at start-up, at the scan interval, continuously while the game runs, or ⟳), every item of the catalogue seen for the first time is recorded, with the date of the scan. Items worn by a mercenary, kept by a mule or an archived character, and items set in sockets count too.
 - **In Reign of the Warlock,** the game's Chronicle is read at each scan: a find it holds takes its date and what dropped it (a monster, a chest…).
-- **A find is never removed:** an item that is no longer in your saves stays found.
+- **A find is never removed:** an item stays found, even when it is no longer in your saves.
 - **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes your saves hold when the global collection starts all count.
 - **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
 - **Every game mode is followed:** each scan records the finds of every game mode whose collection is started, whichever mode is shown. A find made in another mode is dated the scan that saw it, and shows as new when you switch to that mode.

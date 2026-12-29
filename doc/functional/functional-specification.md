@@ -280,8 +280,8 @@ The interface is a web application, served on the user's machine by the backend,
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
     - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)).
-    - A place in a hand of set II is named with its set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». A place in a hand of set I has no such mention: "Right hand" / « Main droite ».
-    - The sheet opens on the set in hand at the last save, under its number in the game. It does the same when another character is opened.
+    - The name of a hand of set II gives the set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». The name of a hand of set I does not: "Right hand" / « Main droite ».
+    - The sheet opens on the set in hand at the last save. This set has the same number as in the game. The sheet does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
@@ -646,7 +646,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
-    - the items it wears, with the weapon set displayed: set I is the tab I of the game, set II its tab II;
+    - the items it wears, with the weapon set displayed. Set I is the tab I of the game, and set II its tab II;
     - the charms of its inventory;
     - the own set bonuses, and those of the whole set by the pieces active in that set;
     - the runeword bonuses;
@@ -2080,7 +2080,8 @@ Moving items between saves, and inside one save.
     - A click on a tile excludes it, or includes it again.
     - An excluded item is not moved and stays picked. It gives back to the others the cell or the slot it took.
   - **Preview of the series** ([RG-DEP-12](#rg-dep-12)), as soon as a place is chosen:
-    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary (weapon set II when an arriving slot is 11 or 12);
+    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary;
+    - the doll of the character shows one weapon set. It is set II when an item arrives in a hand of set II, otherwise set I when an item arrives in a hand of set I, otherwise the set in hand at the last save;
     - it shows the items already there, and the arriving items at their cells or slots of arrival, outlined in cyan;
     - an arriving item can be dragged to another cell or slot of the preview: the preview is then asked again with that choice, and the next items are placed after it;
     - the real moves use the cell or slot of each item's preview, so that each item lands where shown.
@@ -2132,6 +2133,7 @@ Moving items between saves, and inside one save.
   - **Grids of a character** ([RG-DEP-04](#rg-dep-04)), in two columns:
     1. the equipment, with the mercenary below it;
     2. the inventory, the personal stash below it, then the cube.
+  - **Weapon set of a character**: a choice I / II beside the title of the equipment. It is always there, even when set II is empty, so that a first weapon can be dropped there. A character opens on the set in hand at the last save. A mule shows no equipment here, so it has no choice.
   - **Grids of a shared stash**: a bar of tabs. The first one is **Overview** ("Overview" / "Vue d'ensemble"). Then comes one tab per normal tab of the stash, empty ones included.
     - A stash opens on Overview.
     - Overview shows the 10 × 10 grids of all the normal tabs together. It does not show the tabs of the gems, of the runes and of the materials.
@@ -2476,8 +2478,12 @@ Moving items between saves, and inside one save.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
   - **Active items of the character**: the items it wears, with one weapon set, and the charms of its inventory. They do not include the other weapon set, the charms of its personal stash or cube, nor the items of its mercenary.
   - **Weapon set of the check** ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)):
-    - the item goes to a hand: the weapon set of this hand;
-    - the item goes to another slot: the weapon set in hand at the last save.
+
+    | The item goes to | Weapon set of the check |
+    |---|---|
+    | a hand | the weapon set of this hand |
+    | another slot | the weapon set in hand at the last save |
+
   - **What an active item gives**:
     - its own strength and dexterity, and "+all attributes";
     - the bonuses per character level;
@@ -2960,7 +2966,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
   | hidden item while the setting hides them ([RG-OBJ-01](#rg-obj-01)) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
 
-- <a id="rg-fav-03"></a>**RG-FAV-03** An item no longer in the saves, or hidden by the setting, stays in its list.
+- <a id="rg-fav-03"></a>**RG-FAV-03** An item stays in its list when it is no longer in the saves. It also stays when the setting hides it.
   - It is marked "Not found", with its name, its dimmed image and the last place it was seen in. That place is unknown when no scan has found the entry since it was kept.
   - Only the user removes it, after a confirmation ([EF-FAV-07](#ef-fav-07)). It cannot be put back: an addition needs an item of the saves.
   - The copies are those of the last scan: an item moved since is found again at the next scan.
