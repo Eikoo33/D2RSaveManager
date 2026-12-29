@@ -149,25 +149,24 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   max-width: 1030px;
 }
 /* three trees of the same width side by side, wrapping when the tab is too narrow: 182 px at least for each one, three
-   columns of 60 px and its transparent border, which two neighbours share */
+   columns of 60 px and its transparent border. Two neighbours share a border: a column has 1 px less than its tree, which
+   goes past it, the last one into the padding. A row of trees is two rows of the grid, the titles then the skills */
 .trees {
   flex: 1 0 auto;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(181px, 1fr));
+  grid-auto-rows: auto 1fr;
+  padding-right: 1px;
   max-height: 722px;
 }
 .tree {
   position: relative;
-  flex: 1 1 0;
-  min-width: 182px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin-right: -1px;
   --side: 6px;
   padding-inline: var(--side);
-}
-/* the transparent borders of two neighbours overlap */
-.tree + .tree {
-  margin-left: -1px;
 }
 /* gold line between two neighbours, over the border they share: from their gold strip, it fades out at the bottom */
 .tree + .tree::before {
@@ -199,10 +198,8 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
     max-width: 363px;
   }
   .trees {
+    grid-template-columns: repeat(2, 181px);
     max-height: none;
-  }
-  .tree {
-    flex: 0 0 182px;
   }
   /* two trees on a row: the third one starts the next row */
   .tree:nth-child(3)::before {
@@ -213,13 +210,18 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   .trees-block {
     max-width: 182px;
   }
+  .trees {
+    grid-template-columns: 181px;
+  }
   .tree + .tree::before {
     content: none;
   }
 }
 /* title on a band as wide as the tree: a light gold gradient on a dark veil, closed by a thin line. It starts under the
-   gold strip of the block */
+   gold strip of the block. The bands of a row have the height of the highest one, their title in the middle */
 .tree .panel-title {
+  display: grid;
+  align-content: center;
   margin: -10px calc(-1 * var(--side)) 10px;
   padding: 9px 4px 8px;
   background:
@@ -232,7 +234,6 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 /* grid of 6 rows × 3 columns, over the whole tree; the arrows under it */
 .grid {
   position: relative;
-  flex: 1 0 auto;
   display: grid;
   grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));
 }

@@ -457,14 +457,15 @@ Their props and events:
 
 #### Trees
 
-- The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
-- Each tree is a `.panel` titled with the tree name. The transparent borders of two neighbours overlap (`margin-left: -1px`).
+- The three trees (`skills.trees`) stand in the CSS grid `.trees`: three equal columns of 181 px at least. The container queries give it two columns under 544 px of tab, one under 363 px.
+- A row of trees is two rows of this grid (`grid-auto-rows: auto 1fr`): the titles, then the skills. Each tree takes both through `subgrid`. So the bands of a row have the same height, and the first icons are aligned.
+- Each tree is a `.panel` titled with the tree name. It is 1 px wider than its column (`margin-right: -1px`), so the transparent borders of two neighbours overlap. The last tree goes over the 1 px padding of `.trees`.
 - The gold line between two neighbours is `.tree + .tree::before`. It lies over the border they share. The container queries remove it from a tree that starts a row.
 - `--side` of `.tree` is its side padding: 6 px, or 0 under 580 px of tab. The title takes it back with a negative margin, so its band is as wide as the tree.
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
-- `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width of the tab, and its free height when the body has two columns.
-- The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). `min-width: 182px` of `.tree` keeps the columns at 60 px at least.
-- Under 544 px of tab, the container query gives each tree a fixed width of 182 px, and the trees wrap.
+- `.skill-trees`, `.trees-block` and `.trees` are flex children that grow (`flex: 1 0 auto`). The row of the skills takes the free height of `.trees` (`1fr`). So the trees fill the free width of the tab, and its free height when the body has two columns.
+- The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). The 181 px of the columns of `.trees` keep them at 60 px at least.
+- Under 544 px of tab, the columns of `.trees` have a fixed width of 181 px, so each tree is 182 px wide, and the trees wrap.
 - Each skill is placed by `grid-area: row / column`.
 
 A cell (`.skill`) holds, in order:

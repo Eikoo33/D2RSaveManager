@@ -253,9 +253,12 @@ describe('Skills tab and its summary, 250 px wide', () => {
     // three columns of 60 px in each tree
     const trees = 3 * 182 - 2
     expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
-    expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
+    // columns of 181 px: each tree is 1 px wider, over the border of the next one
+    expect(rule('SkillTreesPanel', '.trees')).toContain('padding-right: 1px;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('margin-right: -1px;')
     // narrower, they wrap, all three of the same width
-    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*grid-template-columns: repeat\(2, 181px\);/)
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 363px\) \{[^@]*?grid-template-columns: 181px;/)
     // width of the sheet at 1100 px, without its scroll bar
     expect(552).toBeGreaterThanOrEqual(trees)
   })
@@ -290,6 +293,13 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(rule('SkillTreesPanel', '.item-skills .panel-title')).toMatch(/^\s*text-align: center;\s*$/)
   })
 
+  it('gives the bands of a row the height of the highest one, its title centred, so that the first icons align', () => {
+    // each tree takes its two rows, title and skills, from the grid that the trees share
+    expect(rule('SkillTreesPanel', '.trees')).toMatch(/display: grid;[^}]*grid-auto-rows: auto 1fr;/)
+    expect(rule('SkillTreesPanel', '.tree')).toMatch(/display: grid;\s*grid-row: span 2;\s*grid-template-rows: subgrid;/)
+    expect(rule('SkillTreesPanel', '.tree .panel-title')).toMatch(/display: grid;\s*align-content: center;/)
+  })
+
   it('lightens the background of the middle tree a little, under the veil of its block', () => {
     expect(rule('SkillTreesPanel', '.tree:nth-child(2)')).toMatch(
       /^\s*background-color: color-mix\(in srgb, var\(--gold\) 4\.5%, transparent\);\s*$/,
@@ -304,8 +314,7 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(rule('SkillTreesPanel', '.skill-trees')).toContain('flex: 1 0 auto;')
     expect(rule('SkillTreesPanel', '.trees-block')).toContain('flex: 1 0 auto;')
     expect(rule('SkillTreesPanel', '.trees')).toContain('flex: 1 0 auto;')
-    expect(rule('SkillTreesPanel', '.tree')).toContain('flex: 1 1 0;')
-    expect(rule('SkillTreesPanel', '.tree')).toContain('min-width: 182px;')
+    expect(rule('SkillTreesPanel', '.trees')).toContain('grid-template-columns: repeat(3, minmax(181px, 1fr));')
     expect(rule('SkillTreesPanel', '.grid')).toContain(
       'grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));',
     )

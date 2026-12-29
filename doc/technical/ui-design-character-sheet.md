@@ -975,6 +975,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
   | band of the title | as wide as the tree: a light gold gradient on a dark veil, closed by a 1 px `--gold-dim` line. The title is centred, in `--gold-pale` |
   | middle tree | a very slightly lighter background, tinted with gold |
 
+- A long title takes two lines in a narrow tab. The bands of its row then take its height, with their titles centred in height. So the first icons of the row stay aligned.
 - A tree that starts a row has no line at its left. So there is no line at all when the trees stand one per row.
 - The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
