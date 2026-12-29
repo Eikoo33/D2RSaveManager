@@ -4,6 +4,7 @@ title: A crate of its own for the tables of the game
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
+updated_date: '2026-12-29T22:43:00Z'
 labels:
   - backend
   - game-data
@@ -48,6 +49,32 @@ Links to cut:
 | `mercenaries` | `statistics::Elements` | the type moves with the tables |
 | `codec_tables`, `mercenaries` | `translations`, the texts of the application | these functions stay in `d2r-core`, or the caller gives the text |
 
+**What the save reader does with its tables.** A save is a run of bits, without the length of each field. The tables tell how to cut it. One wrong width, and all that follows in the item is misread.
+
+| Table | What it tells the reader |
+|---|---|
+| `itemstatcost.txt` | the bits of each statistic and of its parameter (`Save Bits`, `Save Param Bits`, `CSvBits`), and what to subtract from the value (`Save Add`) |
+| `weapons.txt`, `armor.txt`, `misc.txt` | whether the item is stackable or tied to a quest, which changes the bits that follow |
+| `itemtypes.txt` | the family of the item: armour, weapon, charm, scroll… An armour has a field for its defense |
+
+The widths depend on the version of the save. An old save is read with the tables of its time. So the four sets stay.
+
+**What the crate brings.**
+
+- One folder for the files of the game, and one place for a patch. The rules of calculation can still change elsewhere.
+- Dependencies in one direction. The two links that block the crate of the engine go away.
+- The raw files are out of reach. Today this is a convention only.
+- Reuse by the overlay or by a tool that does not need the rest.
+
+**What it does not bring.** Little gain in the time of a build when the tables change, since nearly everything depends on them. The gain comes when only the engine changes. Alone, without TASK-258, this crate mostly brings order: the advice was not to do it if the engine never gets its crate.
+
+**Place of the crate: the two ways looked at.**
+
+| Way | Result | Decision |
+|---|---|---|
+| above `d2r-save` | `d2r-save` keeps its 1.3 MB of tables. The files of the game stay in two folders | left out, after a question of the user |
+| at the bottom, below `d2r-save` | one folder. `d2r-save` depends on it | chosen |
+
 **Drawbacks accepted.** `d2r-save` is no longer independent. A change of the tables builds nearly everything again. Many internal functions become public.
 
 **Open points, to ask the user when the task starts.**
@@ -80,3 +107,13 @@ Links to cut:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | A crate of the tables at the bottom of the workspace, below `d2r-save` | user |
+| 2026-12-29 | It is done before the crate of the engine (TASK-258) | user |
+| 2026-12-29 | After release 1.10 and once the overlay is merged, like TASK-258 | orchestrator |
+<!-- SECTION:NOTES:END -->

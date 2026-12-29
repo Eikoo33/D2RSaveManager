@@ -4,7 +4,7 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
-updated_date: '2026-12-29T22:42:33Z'
+updated_date: '2026-12-29T22:42:59Z'
 labels:
   - backend
 dependencies:
@@ -37,6 +37,36 @@ User request of 2026-12-29. The code that computes the numbers of the character 
 - Two files of `d2r-core` use the engine: `mercenaries.rs` (`statistics::Elements`) and `skills_and_classes.rs` (`skill_effects::SkillEffects`, `skill_screen::SkillScreen`). These links must be cut first, otherwise the two crates would depend on each other.
 - 16 files of the other crates name these modules.
 
+**What the crate brings.**
+
+| Advantage | Detail |
+|---|---|
+| a border kept by the compiler | today nothing stops another module of `d2r-core` from calling an internal function of the engine |
+| one input and one output | trying an item and the runeword workshop compute a character again with other equipment |
+| a shorter cycle of work on the rules | the tests and the mutations of the engine run alone. `d2r-core` is not built again when only the engine changes. Not measured |
+| the code follows the documentation | `doc/functional/calculation-engine.md` describes one crate |
+| reuse | for example in a command line tool |
+
+**What it does not bring.** No value is more exact, no calculation is faster, nothing is seen on the screen. The overlay does not need it to use the engine: it can already go through `d2r-core`.
+
+**What it costs.** About 28,000 lines to move. Internal functions to make public. Possible conflicts with `feature/overlay`: only two files of the engine differ there on 2026-12-29. The documents of the architecture and the procedures to update.
+
+**What the engine is today.** It reads no file and knows neither the API nor the screen. It receives a character already read and returns numbers. It also uses the description of the items (`describe`) for the names of its lines, and the placement. That is why it stays above `d2r-core`.
+
+**Other crates looked at, and the advice given to the user.**
+
+| Candidate | Lines | Advice | Why |
+|---|---|---|---|
+| tables of the game | about 9,400 | yes, before the engine: TASK-259 | the engine and the description of the items both depend on them |
+| item move (`item_move` of `d2r-app`) | 12,600 | later, only if the measures of this task show a real gain | the most sensitive code, it writes to the saves. Only the favourites, the API and the facade use it, but it depends on the scan |
+| collection | 12,100 | no | the backup and the export of the data use it |
+| scan | 21,500 | no | nearly everything depends on it |
+| description of the items (`describe`) | 5,300 | no | small, and the engine uses its texts |
+| adapters (`d2r-infra`) | 8,800 | no | small modules, already in a crate of their own |
+| cut `d2r-app` (83,000 lines) | | no | the layers gate already keeps the borders between its modules. A crate would mostly bring shorter builds, not measured |
+
+More crates than these two are not advised: each one adds configuration, public functions and documents to keep up to date.
+
 **Open points, to ask the user when the task starts.**
 
 1. Name of the crate. Proposal: `d2r-engine`.
@@ -66,3 +96,13 @@ User request of 2026-12-29. The code that computes the numbers of the character 
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 architecture.md (tree, diagram, table of the crates), rules-implementation.md, testing.md, CLAUDE.md and the procedures that name the moved modules are up to date
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | A task for a crate of the engine, without a version, before TASK-249 and TASK-250 | user |
+| 2026-12-29 | The crate of the tables comes first (TASK-259) | user |
+| 2026-12-29 | After release 1.10 and once the overlay is merged | orchestrator, told to the user |
+<!-- SECTION:NOTES:END -->
