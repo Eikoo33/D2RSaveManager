@@ -569,7 +569,7 @@ Then update [Auras that act on a character](../functional/business-rules.md#aura
 | `the_three_warcries_reach_the_mercenary` | another skill has the same `aurastate` and `auratargetstate` | check in the game that the mercenary gets it, then add it to the list of the test |
 | `the_skills_of_a_same_group_exclude_each_other`, `a_skill_of_a_shape_goes_with_this_shape_alone` | a group of `states.txt` changed | check in the game which skills go together |
 | the tests of `tests/timed_skills_on_the_sheet.rs` | the values of a skill changed | check the new values by hand from the table |
-| `a_mark_of_an_item_counts_in_its_shape_alone` | the row of a mark of Metamorphosis changed | check the new values by hand from the table |
+| `a_mark_of_an_item_counts_in_its_shape_alone`, `delirium_gives_two_speeds_and_excludes_the_shapes` | the row of a skill of Metamorphosis or of Delirium changed | check the new values by hand from the table |
 
 A skill that no class has and that an item casts does not show in these tests. Look for it in `skills.txt`: its `charclass` is empty and its `aurastat…` are filled. The items that cast it name it in `runes.txt`, `uniqueitems.txt` and `setitems.txt`.
 

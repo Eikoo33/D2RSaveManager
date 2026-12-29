@@ -33,7 +33,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 use crate::states::States;
 
 /// The skills with a duration that change a value of the sheet (`skill` of `skills.txt`).
-const TIMED_SKILLS: [&str; 26] = [
+const TIMED_SKILLS: [&str; 27] = [
     "Blaze",
     "Frozen Armor",
     "Shiver Armor",
@@ -58,7 +58,8 @@ const TIMED_SKILLS: [&str; 26] = [
     "Hex Bane",
     "Hex Siphon",
     "Hex Purge",
-    // no class has these two: Metamorphosis casts them
+    // no class has these three: Delirium casts the first one, Metamorphosis the two others
+    "Delerium Change",
     "Mark of the Bear",
     "Mark of the Wolf",
 ];
@@ -1647,6 +1648,28 @@ mod tests {
             assert_eq!(resist.map(|line| line.value), Some(20));
             // without a shape, no mark
             assert_eq!(available(kind, &character(DRUID, &[], vec![helm()])), []);
+        }
+    }
+
+    /// Delirium changes the shape: its state has the group of the shapes of the Druid.
+    #[tag(unit)]
+    #[test]
+    fn delirium_gives_two_speeds_and_excludes_the_shapes() {
+        let helm = [(WHEN_STRUCK, cast("Delerium Change", 1), 1)];
+        let helm = worn("cap", HEAD, &helm);
+        let druid = character(DRUID, &[("Wearwolf", 1), ("Feral Rage", 1)], vec![helm]);
+        let delirium = of_an_item("Delerium Change");
+        for kind in BOTH {
+            let skills = available(kind, &druid);
+            let last = skills.last().expect("Delirium");
+            assert_eq!((last.id(), last.group), (delirium, Some(3)));
+            let shapes = ["Wearwolf", "Feral Rage"].map(|name| TimedSkillId::from(id(name)));
+            assert_eq!(last.excludes, shapes);
+            let set = WeaponSet::First;
+            let with = character_with_skills(kind, &druid, set, &chosen(&[delirium]), Language::En);
+            let lines = with.expect("two speeds").advanced;
+            let lines: Vec<_> = lines.iter().map(|line| (line.stat, line.value)).collect();
+            assert_eq!(lines, [("attackrate", 33), ("velocitypercent", 33)]);
         }
     }
 

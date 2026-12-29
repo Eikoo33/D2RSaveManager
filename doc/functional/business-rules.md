@@ -6497,14 +6497,16 @@ A skill can have two lines in the list: the one of the character and the one of 
 - **Synergies and masteries.** The formulas are those of the skill of the character. So the invested points of the other skills count. Example: Warmth raises the Enchant of an item. The percents of the element count too, such as Fire Mastery. To check in the game.
 - **Mercenary.** The skills that its own items cast do not count.
 
-Metamorphosis casts two skills that no class has (`skills.txt`). They have the same values at every level:
+Two runewords cast three skills that no class has (`skills.txt`). These skills have the same values at every level:
 
-| Skill | Shape | What it gives |
-|---|---|---|
-| Mark of the Wolf | werewolf | attack rating 30 %, maximum life 40 % |
-| Mark of the Bear | werebear | attack speed 25 %, physical damage reduced 20 % |
+| Skill | Runeword | Shape that it asks for | What it gives |
+|---|---|---|---|
+| Mark of the Wolf | Metamorphosis | werewolf | attack rating 30 %, maximum life 40 % |
+| Mark of the Bear | Metamorphosis | werebear | attack speed 25 %, physical damage reduced 20 % |
+| Delirium (`Delerium Change`) | Delirium | none | speed of movement 33 %, attack speed 33 % |
 
-Delirium casts Delerium Change. It is not in the list. It gives 33 % of speed of movement and 33 % of attack speed for 60 seconds (`aurastatcalc1`, `aurastatcalc2`). It changes the shape of the character. Its state has the group of the shapes of the Druid.
+- **Delirium.** The skill changes the shape of the character for 60 seconds (`auralencalc` = 1500 frames). So it excludes the shapes of the Druid: its state has their group. The game gives it the name of the runeword (`skilldesc.txt`).
+- The values of the three skills come from the tables. They are to check in the game.
 
 #### Weapon set that gives the level
 
@@ -6592,7 +6594,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 |---|---|
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
 | 2 | Burst of Speed, Fade |
-| 3 | Werewolf, Werebear, Feral Rage, Maul |
+| 3 | Werewolf, Werebear, Feral Rage, Maul, Delirium |
 | 4 | Mark of the Bear, alone |
 | 5 | Mark of the Wolf, alone |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
@@ -6645,8 +6647,8 @@ The speeds that the skills give have two lines, after the other [advanced statis
 
 | Statistic | Text of the game | Passive skill | Auras | Skills with a duration |
 |---|---|---|---|---|
-| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge |
-| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume |
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge, Mark of the Bear, Delirium |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume, Delirium |
 
 - A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
 - Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
