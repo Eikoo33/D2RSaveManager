@@ -2509,6 +2509,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Skills and Quests tabs | `QuestDetails` | `character-sheet/` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
 | Skills and Quests tabs | `QuestsPanel` | `character-sheet/` | Quests tab: the quests or the waypoints, one block per act |
 | Skills and Quests tabs | `ExperienceBar` | `character-sheet/` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
+| Item move | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Item move | `MoveSelectionBar` | `common/item-move/` | bar of the picked items |
 | Item move | `ItemMoveDialog` | `common/item-move/` | "Move to…" window, on PopWindow |
 | Item move | `MoveView` | `transfer/move/` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |

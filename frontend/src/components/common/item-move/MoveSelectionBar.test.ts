@@ -5,6 +5,7 @@ import { api, ApiError, type ItemRecord, type Status } from '../../../api'
 import { favourites } from '../../../favourites'
 import { store } from '../../../store'
 import { clearPicks, pickCount, togglePick } from '../../../selection'
+import SelectAllButton from '../SelectAllButton.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 
@@ -186,6 +187,15 @@ describe('buttons of the selection bar', () => {
       'Déplacer vers…',
       'Ajouter à une liste…',
     ])
+  })
+})
+
+describe('icons of the buttons of the selection bar', () => {
+  it('are the empty box of "Unselect all" only, the button of the list of the characters', () => {
+    togglePick(rec('/Azula#1'))
+    const w = mount(MoveSelectionBar)
+    expect(w.findAll('.move-selection button').map((b) => b.findAll('svg').length)).toEqual([1, 0, 0])
+    expect(w.getComponent(SelectAllButton).text()).toBe('Unselect all')
   })
 })
 

@@ -108,7 +108,7 @@ On the character sheet:
 The bar holds, in order:
 
 1. the count, `pick.count` or `pick.countOne`. `tCount` of `i18n.ts` chooses between them;
-2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
+2. the button "Unselect all" (`SelectAllButton`, see [frontend.md](frontend.md#selectallbutton)), which calls `clearPicks`. Its `title` is `pick.clearHint`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
 4. a framed `small` button "Move to {owner}" (`pick.moveToOwner`), in the case below. It opens `ItemMoveDialog` with the picked items and this owner already chosen;
 5. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06)). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
@@ -131,6 +131,13 @@ Otherwise the button is not rendered.
 - the selection stays.
 
 The bar calls `followFavourites()` to get the names of the lists.
+
+Layout of the bar:
+
+- The other buttons have the padding of `SelectAllButton`, so every button has the same height.
+- The bar wraps (`flex-wrap`) when it has no room for one line.
+- `.add-to-list-place` holds "Add to a list…" and its menu. It takes the rest of the line.
+- The menu starts at the left of this place. When the place is narrower than the menu (264 px), the menu ends at its right. So the menu stays inside the bar, wherever the button wraps.
 
 ## "Move to…" window
 

@@ -344,7 +344,7 @@ The toolbar always carries two buttons, gathered in `.select-actions` so that li
 | "Select all" | `selectAll()`: ticks the cards of `ordered`, so the filters are respected | everything is already selected, or the list is empty |
 | "Unselect all" | `unselectAll()` | the selection is empty |
 
-- They are `small` buttons, preceded by a decorative SVG icon (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
+- Both are a [`SelectAllButton`](#selectallbutton): a `small` button, with a decorative SVG icon before its label (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
 - They have the height of the neighbouring drop-down lists, with the label on a single line (`white-space: nowrap`).
 - When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned. The two buttons have tighter paddings. They wrap one under the other when their labels are too long.
 
@@ -3094,7 +3094,20 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
+| `SelectAllButton.vue` | the button "Select all" or "Unselect all" of a selection. See [`SelectAllButton`](#selectallbutton) |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
+
+### `SelectAllButton`
+
+`SelectAllButton` is the button "Select all" or "Unselect all" of a selection. It holds the drawing of the box, the label and the style.
+
+| Prop | Without it | With it |
+|---|---|---|
+| `ticked` | "Unselect all" (`chars.unselectAll`), with an empty box | "Select all" (`chars.selectAll`), with a ticked box |
+
+- The parent gives the `title`, the `disabled` state and the click.
+- `CharactersView` uses both forms. `MoveSelectionBar` uses "Unselect all".
+- `CharactersView` tightens the sides of the button in its narrow list.
 
 ### Text with elements inside it (`SlottedText`)
 
