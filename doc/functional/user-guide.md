@@ -109,7 +109,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - Removing an item that gave strength can make another one turn red.
 - **Summary of the Overview tab:** the key values of the character, under the inventory and the personal stash. A mule has none.
   - It shows the life, the mana, the defense and the resistances in Hell. A negative resistance is red. A resistance at its maximum is gold.
-  - It shows the skill of each mouse button, with its level, its attack rating and its damage.
+  - It shows the skill of each mouse button, with its level. The attack rating and the damage follow when the skill has them.
   - It shows the attack speed, the cast rate, the run/walk speed and the chance of magic items that the items give.
   - The values are those of the **Character** tab. They follow the weapon set, the auras and the skills that you choose.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.

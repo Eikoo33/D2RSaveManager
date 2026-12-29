@@ -137,7 +137,7 @@ Layout of the bar:
 - The other buttons have the padding of `SelectAllButton`, so every button has the same height.
 - The bar wraps (`flex-wrap`) when it has no room for one line.
 - `.add-to-list-place` holds "Add to a list…" and its menu. It takes the rest of the line.
-- The menu starts at the left of this place. When the place is narrower than the menu (264 px), the menu ends at its right. So the menu stays inside the bar, wherever the button wraps.
+- The menu is 264 px wide. It starts at the left edge of this place. When the place is narrower than the menu, the menu ends at the right edge of the place. So the menu stays inside the bar, even when the button wraps.
 
 ## "Move to…" window
 

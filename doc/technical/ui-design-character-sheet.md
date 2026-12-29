@@ -236,7 +236,7 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
-| Overview / Vue d'ensemble | — | free-space strip of a mule, the layout, then the summary of the key values |
+| Overview / Vue d'ensemble | — | free-space strip of a mule, the legend of the marks, the layout, then the summary of the key values |
 | Character / Personnage | — | level and experience, doll, statistics |
 | Mercenary / Mercenaire | no mercenary | identity card, doll, statistics, auras |
 | Skills / Compétences | a mule | skill trees (below) |
@@ -464,7 +464,7 @@ Each corner of a tile holds one mark:
 
 ### Summary of the Overview
 
-`OverviewSummary`, the last block of the Overview tab. It is a `.panel` with its gold strip. It has no title of its own. Screen readers name it "Key values" / « Valeurs clés ». A mule and a save that cannot be read have none.
+`OverviewSummary` is the last block of the Overview tab. It is a `.panel` with its gold strip. It has no title of its own. Screen readers name it "Key values" / « Valeurs clés ». A mule has no summary. A save that cannot be read has none either.
 
 **Place.** The width of the tab chooses it, through a container query:
 
@@ -607,7 +607,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 2. Statistics;
 3. Resistances, then Advanced statistics.
 
-The Mercenary tab has the identity card and the help sentence above them. The widths of the blocks and the gaps are the same on both tabs (see "Character tab" above). A block of statistics is never stretched. It only shrinks when the tab itself is narrower than it.
+The Mercenary tab has the identity card and the help sentence above them. The widths of the blocks of statistics and the gaps are the same on both tabs (see "Character tab" above). A block of statistics is never stretched. It only shrinks when the tab itself is narrower than it.
 
 **The doll of the mercenary** has a width of its own. It is 272 px wide, as on the Character tab. It shrinks to 204 px before another block goes to the next row. The Skills block follows its width.
 
@@ -621,7 +621,7 @@ The Mercenary tab has the identity card and the help sentence above them. The wi
 | from 560 to 796 px | the doll and Statistics, then Resistances, then Advanced statistics |
 | under 560 px | one block per row (204 + 16 + 340 = 560) |
 
-**Windows with a single row.** In the Characters tab, the width of the browser window decides. The page is enlarged in a large window, so it holds fewer pixels of the sheet:
+**Windows with a single row.** In the Characters tab, the width of the browser window decides. The page is enlarged in a large window. It then holds fewer pixels of the sheet:
 
 | Enlargement of the page | Character | Mercenary without auras | Mercenary with the side window of the auras |
 |---|---|---|---|
@@ -1026,7 +1026,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
   | band of the title | as wide as the tree: a light gold gradient on a dark veil, closed by a 1 px `--gold-dim` line. The title is centred, in `--gold-pale` |
   | middle tree | a very slightly lighter background, tinted with gold |
 
-- A long title takes two lines in a narrow tab. The bands of its row then take its height, with their titles centred in height. So the first icons of the row stay aligned.
+- A long title takes two lines in a narrow tab. All the bands of its row then take the same height. Their titles are centred in height. So the first icons of the row stay aligned.
 - A tree that starts a row has no line at its left. So there is no line at all when the trees stand one per row.
 - The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
@@ -1131,7 +1131,7 @@ The pointer on the level turns the frame of the icon `--gold-dim`, like the poin
 
 A block below the three trees, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
 
-- In a block (`.panel`), with a centred `--gold` title, without the band of a tree: "Skills from items" / « Compétences des objets ».
+- It is a block (`.panel`). Its title is "Skills from items" / « Compétences des objets ». The title is centred, in `--gold`, without the band of a tree.
 - Shown only when items give skills outside the class with a level for the shown weapon set.
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.

@@ -71,7 +71,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - `focus` is the item that another screen asks for. A change of location clears it.
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
-- `aside.drawer` is in a `<Transition name="slide">`, which animates its opening only. Its `@leave` hook calls `done` at once. Vue then removes the sheet in the render that brings the cards back.
+- `aside.drawer` is in a `<Transition name="slide">`. This transition animates the opening only. Its `@leave` hook calls `done` at once. Vue then removes the sheet in the render that brings the cards back.
 
 ### Reading of the lists
 
@@ -345,7 +345,7 @@ The toolbar always carries two buttons, gathered in `.select-actions` so that li
 | "Select all" | `selectAll()`: ticks the cards of `ordered`, so the filters are respected | everything is already selected, or the list is empty |
 | "Unselect all" | `unselectAll()` | the selection is empty |
 
-- Both are a [`SelectAllButton`](#selectallbutton): a `small` button, with a decorative SVG icon before its label (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
+- Each one is a [`SelectAllButton`](#selectallbutton). It is a `small` button, with a decorative SVG icon before its label (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
 - They have the height of the neighbouring drop-down lists, with the label on a single line (`white-space: nowrap`).
 - When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned. The two buttons have tighter paddings. They wrap one under the other when their labels are too long.
 

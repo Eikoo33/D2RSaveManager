@@ -2514,7 +2514,6 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Skills and Quests tabs | `QuestDetails` | `character-sheet/` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
 | Skills and Quests tabs | `QuestsPanel` | `character-sheet/` | Quests tab: the quests or the waypoints, one block per act |
 | Skills and Quests tabs | `ExperienceBar` | `character-sheet/` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
-| Item move | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Item move | `MoveSelectionBar` | `common/item-move/` | bar of the picked items |
 | Item move | `ItemMoveDialog` | `common/item-move/` | "Move to…" window, on PopWindow |
 | Item move | `MoveView` | `transfer/move/` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
@@ -2564,6 +2563,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Shared controls | `ViewLoading` | `common/` | "Loading…", in place of a view whose file loads |
 | Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
 | Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |

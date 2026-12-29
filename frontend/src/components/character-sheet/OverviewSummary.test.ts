@@ -26,6 +26,7 @@ import { characterStats, detailedValue, statsWithSkills, statValues } from '../.
 import { store } from '../../store'
 import { ENCHANT } from '../../timedSkills.fixture'
 import OverviewSummary from './OverviewSummary.vue'
+import SelectedSkillCard from './statistics/SelectedSkillCard.vue'
 
 const STRAFE = usableSkill(26, 'Strafe', { base: 20, level: 27 })
 const TALON = usableSkill(255, 'Dragon Talon', { base: 20, level: 30 })
@@ -223,19 +224,35 @@ describe('skills of the buttons', () => {
     expect(rows(leftSkill(SMITE, values({ damage: null })), 'Left button')).toEqual([['Attack rating', '1,500']])
   })
 
-  it('tells the part of the damage dealt as another type, and the damage of the skill itself', () => {
+  it('leaves to the card of Berserk the part of its damage dealt as magic', () => {
+    const berserk = usableSkill(152, 'Berserk')
+    const values = {
+      kind: 'hits' as const,
+      hits: [skillHit(), skillHit(other)],
+      converted: { kind: 'magic' as const, percent: 100 },
+    }
+    const usable = [ATTACK, berserk]
+    const left = skillButton(152, { level: 25, values: skillValues(values) })
+    expect(rows(summary({ skillButtons: [{ ...ATTACKS, usable, left }, null] }), 'Left button')).toEqual([
+      ['Attack rating', '1,500'],
+      ['Grief', '10–20'],
+      ['Phase Blade', '5–7'],
+    ])
+    const card = mount(SelectedSkillCard, { props: { side: 'Left', skill: berserk, button: left } })
+    expect(text(card.text())).toContain('Physical damage → Magic damage100%')
+  })
+
+  it('shows the damage of the skill itself after the one of the hit', () => {
     const w = leftSkill(STRAFE, {
       kind: 'hits',
       hits: [skillHit({ attackRating: null })],
-      converted: { kind: 'magic', percent: 100 },
       ownDamage: damageLine('lightning', 1, 90),
     })
     expect(rows(w, 'Left button')).toEqual([
       ['Damage', '10–20'],
-      ['→ Magic damage', '100%'],
       ['Damage of the skill itself', '1–90'],
     ])
-    expect(tones(w, 'Left button')).toEqual(['', 'damage magic', 'damage lightning'])
+    expect(tones(w, 'Left button')).toEqual(['', 'damage lightning'])
   })
 
   it('shows the damage of a spell in the colour of its element, without an attack rating', () => {

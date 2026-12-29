@@ -157,7 +157,7 @@ flowchart TD
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
 ```
 
-`SheetCharacter` and `SheetMercenary` both load `components/character-sheet/wearer.css` in their scope. It is the layout of their doll and of their blocks of statistics.
+`SheetCharacter` and `SheetMercenary` both load `components/character-sheet/wearer.css` in their scope. This file places their doll and their blocks of statistics.
 
 The sheet stands in a window of its page. The parent gives the frame, with the global class `window` of `style.css`:
 
@@ -420,12 +420,13 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 | `weaponSet` | the weapon set shown |
 | `cards` | the cards of the two buttons (`characterSkillCards`), those that the Character tab shows |
 
-`CharacterDetail` computes the cards (`skillCards`) and passes them to `SheetOverview`. They are null for a save that could not be read. `SheetOverview` fills the slot only with cards, and never for a mule.
+`CharacterDetail` computes the cards (`skillCards`) and passes them to `SheetOverview`. The cards are null for a save that could not be read. `SheetOverview` fills the slot only when it has cards. It never fills it for a mule.
 
 | Part | Where its values come from |
 |---|---|
-| survival | `withSkills[set]`, otherwise `equipped[set]`. For the defense, otherwise `defense[set].withItems` |
-| resistances | the third value of each resistance, Hell, and its maximum: `withSkills[set]`, otherwise `equipped[set]` |
+| life and mana | `withSkills[set]`, otherwise `equipped[set]` |
+| defense | `withSkills[set]`, otherwise `defense[set].withItems` |
+| resistances | `withSkills[set]`, otherwise `equipped[set]`. The summary reads the third value of each resistance, the one of Hell, and its maximum |
 | buttons | `summaryRows` of `skillRows.ts` |
 | speeds and luck | `attackSpeed`, `castRate`, `runWalk` and `magicFind` of `equipped[set]` |
 
@@ -433,7 +434,7 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 - A new choice of an aura or of a skill reads the sheet again. The summary then shows the values of the new answer.
 - `change` and `capped` of `statTone.ts` give the classes `raised`, `lowered` and `capped`. `StatsPanel` uses them too.
 - The block is a named `section`. Each part has an `h4`. Its rows are a `dl`: the name in a `dt`, the value in a `dd`.
-- Its keys are `overview.*`. The names of the resistances are the keys `skills.element.*`.
+- The keys `overview.*` hold its titles and the names of the speeds. The names of the resistances are the keys `skills.element.*`. The other names are the keys `stats.*`, shared with the Character tab.
 
 **Rows of a skill.** `skillRows.ts` makes the rows of the card (`cardSections`) and those of the summary (`summaryRows`) from the same functions. So the values and the colours are the same. The summary has fewer words:
 
@@ -442,13 +443,13 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 | two hits with the same attack rating | one row "Attack rating" |
 | two hits with different ones | one row per weapon: "Attack rating (Grief)" |
 | damage of two hits | one row per weapon, named by the weapon |
-| `converted` | "→ Magic damage" |
+| `converted` | no row |
 | a single `damage`, without `perSecond` | "Damage", in the colour of its type |
 
 **Place.** `CharacterLayout` gets the class `with-summary` when its slot `summary` is filled. The tab panel of `SheetOverview` is the query container `overview`.
 
 - From 536 px, the layout is a grid. Its columns are 8, 10 and 10 cells wide. A cell is `min(34px, (100% - 32px) / 28)`: the size that the flex rules give.
-- The dolls span the two rows of the grid. The second row (`1fr`) takes the height that they add. So no gap opens above the summary.
+- The dolls span the two rows of the grid. When they are higher than the other columns, the second row (`1fr`) takes the extra height. So no gap opens above the summary.
 - Under 536 px, the layout keeps its flex rules. The summary takes a full row.
 
 Without the slot, the layout does not change. The Transfer tab never fills it.
@@ -503,15 +504,15 @@ Their props and events:
 
 #### Trees
 
-- The three trees (`skills.trees`) stand in the CSS grid `.trees`: three equal columns of 181 px at least. The container queries give it two columns under 544 px of tab, one under 363 px.
+- The three trees (`skills.trees`) stand in the CSS grid `.trees`: three equal columns of 181 px at least. The container queries give it two columns under 544 px of tab, and one column under 363 px.
 - A row of trees is two rows of this grid (`grid-auto-rows: auto 1fr`): the titles, then the skills. Each tree takes both through `subgrid`. So the bands of a row have the same height, and the first icons are aligned.
 - Each tree is a `.panel` titled with the tree name. It is 1 px wider than its column (`margin-right: -1px`), so the transparent borders of two neighbours overlap. The last tree goes over the 1 px padding of `.trees`.
 - The gold line between two neighbours is `.tree + .tree::before`. It lies over the border they share. The container queries remove it from a tree that starts a row.
-- `--side` of `.tree` is its side padding: 6 px, or 0 under 580 px of tab. The title takes it back with a negative margin, so its band is as wide as the tree.
+- `--side` of `.tree` is its side padding: 6 px, or 0 under 580 px of tab. The title cancels this padding with a negative margin. So its band is as wide as the tree.
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
 - `.skill-trees`, `.trees-block` and `.trees` are flex children that grow (`flex: 1 0 auto`). The row of the skills takes the free height of `.trees` (`1fr`). So the trees fill the free width of the tab, and its free height when the body has two columns.
-- The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). The 181 px of the columns of `.trees` keep them at 60 px at least.
-- Under 544 px of tab, the columns of `.trees` have a fixed width of 181 px, so each tree is 182 px wide, and the trees wrap.
+- The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). A column of `.trees` has 181 px at least, so a column of this grid has 60 px at least.
+- Under 544 px of tab, the columns of `.trees` have a fixed width of 181 px. So each tree is 182 px wide. The trees wrap.
 - Each skill is placed by `grid-area: row / column`.
 
 A cell (`.skill`) holds, in order:
@@ -1267,7 +1268,7 @@ The layout comes from `components/character-sheet/wearer.css`, which both tabs l
 | Character | `0 1 272px` | the doll keeps its width while another block is beside it |
 | Mercenary | `999 1 204px`, 272 px at most | the doll shrinks to 204 px before a block goes to the next row |
 
-The large `999` gives the free room of the row to the doll first. `.stats-side`, which also grows, takes the rest.
+The large `999` gives the free room of the row to the doll first. `.stats-side` grows too. It takes the rest.
 
 The rows by width are in [ui-design-character-sheet.md, Wearer blocks](ui-design-character-sheet.md#wearer-blocks).
 
@@ -1662,7 +1663,7 @@ With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](
 The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour of the normal attack](../functional/business-rules.md#colour-of-the-damage) when this attack has an element:
 
 - `COLORED_BY_ATTACK` of `damageText.ts` holds the ids of these three skills: 255, 275 and 111.
-- `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`.
+- `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`. `OverviewSummary` calls it too.
 - For these three skills, `skillRows.ts` calls `damageColor` with the lines of `attack`. When it gives no colour, the damage keeps the colour of the lines of the hit. The two kicks then have no colour, and Vengeance is blue. The text and the detail always come from the hit.
 
 `attackDamage` reads the statistics that the sheet already has:
