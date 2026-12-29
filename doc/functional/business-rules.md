@@ -5374,7 +5374,7 @@ The character cannot select an aura that an item gives when equipped. The aura s
 - **Same aura on the right button.** One aura acts, at its [highest level](#several-auras). At the same level, it is the one of the button.
 - **Mercenary.** The auras of the items of a mercenary have no value around it.
 
-Example: Ilda, a Sorceress, with Holy Shock 15 on two items (runeword Dream). One counts with each weapon set, the other one with the weapon set II alone.
+Example: the reference character Ilda, a Sorceress, with Holy Shock 15 added to two items, as the runeword Dream gives it. She does not have it in her save. One item counts with each weapon set, the other one with the weapon set II alone.
 
 | Weapon set | Level | Maximum of the table | Lightning Mastery | Calculation | Damage |
 |---|---|---|---|---|---|
@@ -6410,7 +6410,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
 - **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
 - **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
-- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. These percents are not in the formulas of the two skills. The application takes those of the set shown. To check in the game.
+- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. To check in the game.
 - **Battle Command.** It is active when one set gives it. It then adds 1 to the level of the skills of both sets.
 - **Mercenary.** The same rule gives the level of the skills that reach it.
 

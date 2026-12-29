@@ -2534,7 +2534,7 @@ components:
             type: array
             items: { type: string }
         withSkills:
-          description: 'the values that the passive skills of the character and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
+          description: 'the values that the passive skills of the character, the auras that count (parameter auras, and the aura of the right button) and its active skills with a duration (parameter timedSkills) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2763,7 +2763,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the passive skills and the auras change, the mastery of the weapon among them; null when they change none'
+          description: 'the values that the passive skills, the auras and the active skills with a duration change, the mastery of the weapon among them; null when they change none'
           oneOf:
             - $ref: '#/components/schemas/WeaponStatsWithSkills'
             - type: 'null'
@@ -2781,7 +2781,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the auras change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          description: 'the values that the auras and the active skills of the character that reach the mercenary change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -2948,7 +2948,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the passive skill of the mercenary (Iron Skin) and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
