@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:39:03Z'
+updated_date: '2026-12-29T13:45:27Z'
 labels:
   - game-data
   - backend
@@ -444,4 +444,14 @@ So the first line of the calculation 23 is the damage of the weapon, and the sec
 Capture 21 bis, tooltip of Blood Boil 43 of Eikrud, weapon set I: Damage 3070-4500, Fire Damage 3315-4860. Both parts are equal to the ones of the application, so its total of 6385-9360 is confirmed.
 
 Capture 22, tooltips of the passive skills of Valhara, every value equal to the one of the application: Critical Strike 15, 63 %; Dodge 7, 42 %; Avoid 7, 50 %; Evade 7, 42 %. Pierce 8 (65 % in the application) was not captured.
+
+Captures 26, 27 and 30, Tanya, weapon set I (Superior Short Spear), every value equal to the one of the application:
+
+| Skill | Attack rating | First line of the game | Second line of the game | Application |
+| --- | --- | --- | --- | --- |
+| Plague Javelin 13 | 2457 | 41-193, the thrown weapon | 711-740, green | one total, 752-933 |
+| Lightning Fury 32 | none | 41-193, the thrown weapon | 1-2414, yellow | one total, 42-2607 |
+| Lightning Strike 32 | none | 24-173, the weapon | 1-4919, yellow | the same two values |
+
+So the calculation 22 has two lines in the game, the thrown weapon then the own damage of the skill. The application adds them. The minimum of 1 of Lightning Fury and of Lightning Strike confirms the rule of the minimum.
 <!-- SECTION:NOTES:END -->
