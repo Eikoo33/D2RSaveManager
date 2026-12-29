@@ -271,7 +271,13 @@ A hardcore character has no HC badge: its `HardcoreBanner` shows it, see [Charac
 
 The title of `CharacterDetail` uses the same class colour.
 
-**Long name.** A name is never cut on a card nor on a row. A name that is too long wraps (`overflow-wrap: anywhere`), and the card or the row grows.
+**Long name.** The card and the row share one rule, so that a long name keeps one line:
+
+1. `nameSize(name)` of `characterName.ts` gives a class by the length of the name: `long` from 12 characters, `longest` from 14. A name of the game has 15 characters at most.
+2. `.character-name` of `style.css` reads the size of each step in a variable: `--name`, `--name-long`, `--name-longest`.
+3. `CharacterCard` and `CharacterRow` set these variables. A hardcore card gives smaller values, because its banner takes room. So does a row in the list of 236 px (container query `character-row`, under 210 px).
+
+Nothing measures the text in JavaScript. A name that still does not fit wraps (`overflow-wrap: anywhere`), and the card or the row grows. A name is never cut. The sizes are in [ui-design.md](ui-design.md#columns-of-the-characters-tab).
 
 ### Character row (`CharacterRow`)
 

@@ -268,6 +268,8 @@ frontend/src/
   copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
   classIcons.ts     images and tints of the classes, by class identifier
+  characterName.ts  nameSize(): step of the size of a character name, by its length. Used by CharacterCard and
+                    CharacterRow
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card. skillPaths(): pictogram of a skill without an image
                     (Attack and the throws). Used by SkillPicture

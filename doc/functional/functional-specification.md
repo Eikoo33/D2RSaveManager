@@ -172,7 +172,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-pers-01"></a>**EF-PERS-01** List of characters. Without an open character sheet, the list has the full width and shows cards. Beside an open character sheet, it is narrow and shows one row per character ([`EF-PERS-07`](#ef-pers-07)). Each card shows:
   - the class portrait, with the level on it;
-  - the name in the class colour. A long name wraps, it is never cut;
+  - the name in the class colour. A name of 12 characters or more is written smaller, to keep one line. A name that still does not fit wraps. It is never cut;
   - the class;
   - the badges Dead (hardcore character), Ladder and Mule. A hardcore character has a banner ([`EF-MOD-04`](#ef-mod-04));
   - a "⚠ partial read" badge ([EF-SCAN-03](#ef-scan-03));
@@ -374,7 +374,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Characters**: each character takes one row, with a small portrait of the class on its left and the checkbox ([`EF-PERS-04`](#ef-pers-04)) on its right. Between them, two lines:
     1. the name in the class colour;
     2. the class and the level, then the alert marks listed below, then the free spots of a mule during a room search ([`EF-MULE-04`](#ef-mule-04)).
-  - **Long name**: nothing is cut. The name wraps, the marks go on one more line, and the row grows.
+  - **Long name**: a name of 12 characters or more is written smaller, to keep one line.
+  - **Nothing is cut**: a name that still does not fit wraps. The marks that do not fit go on one more line. The row then grows.
   - **Alert marks**: each one is a sign, explained by its tooltip.
 
     | Sign | Meaning |

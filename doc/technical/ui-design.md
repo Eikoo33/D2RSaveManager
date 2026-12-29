@@ -395,7 +395,7 @@ Other backgrounds a text sits on:
 | `--q-magic` | `--panel` 5.98, item card 6.50 | names of magic items, the properties of an item card, the text of the status icon of a skill tab bonus on a row of a list | a colour of the game |
 | `--q-inferior` | `--panel` 5.63, item card 6.11 | names of inferior items, the base name of a runeword or of a normal item on its card | a colour of the game |
 | `--dmg-fire`, `--dmg-cold` | `--panel` 6.06 and 6.11 | a fire or cold damage value | colours of the game |
-| class colours of the Barbarian, of the Assassin, of the Sorceress and of the Warlock | the metal of a character card or row, then a ticked one (below) | the name of a character on its card and on its row | one hue per class. The name is in the display font, semi-bold, 15.5 px on a card and 14 px on a row |
+| class colours of the Barbarian, of the Assassin, of the Sorceress and of the Warlock | the metal of a character card or row, then a ticked one (below) | the name of a character on its card and on its row | one hue per class. The name is in the display font, semi-bold, 12 to 15.5 px |
 | text of the main button, `#f6ecd4` | its hovered plate, `#57524b` at its lightest: 6.58 | the label of a hovered main button | the lightest stop is the top edge of the plate. Behind the label, in the middle, the ratio is 10.04 |
 
 **Pairs under 7:1 on the row of the item shown.** The background is the gold highlight of the row, over `--panel`. The highlight is a mark laid over the panel, not a panel. It is a passing state. It tints one row at a time, the one whose card is open beside it.
@@ -1533,11 +1533,26 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
 
 **Grid of cards**: `repeat(auto-fill, minmax(270px, 1fr))`, gap 10.
 
+The card and the row of a character follow their [mockup](../design/character-card-mockup/README.md).
+
+**Long names.** A name of 12 characters or more is written smaller, on a card and on a row, to keep one line. A name of the game has 15 characters at most.
+
+| Place | Up to 11 characters | 12 or 13 | 14 or 15 |
+|---|---|---|---|
+| card | 15.5 px | 14 px | 13 px |
+| card of a hardcore character, whose banner takes room | 15.5 px | 13 px | 12 px |
+| row, in the list of 264 px and in the Restore window | 14 px | 13 px | 13 px |
+| row, in the list of 236 px | 14 px | 13 px | 12 px |
+
+- The letter spacing is 0.02em. It is -0.01em from 14 characters on.
+- The line keeps its height, whatever the size of the name.
+- A name of very wide letters may still not fit. It wraps, and the card or the row grows. It is never cut.
+
 **Character row** (`CharacterRow`), beside an open character sheet. Two lines, 46 px high at least, 3 px between two rows. Worn metal ([Textures](#textures)), a 1 px `--border` frame, a dark groove inside it. Left → right:
 
-1. **Class portrait**, 65 px wide, on the whole height. A 3 px bar in the class colour runs on its left edge. The portrait melts into the metal on its right. When there is no image, the class abbreviation. Its tooltip is the class;
+1. **Class portrait**, 65 px wide, on the whole height. A 3 px bar in the class colour runs on its left edge. The portrait melts into the metal on its right. It is 56 px wide in the list of 236 px, with tighter gaps. When there is no image, the class abbreviation. Its tooltip is the class;
 2. **Texts**, on two lines:
-   - the name: display font, 14 px, semi-bold, class colour;
+   - the name: display font, 14 px, smaller when it is long (below), semi-bold, class colour;
    - "class · level" (12 px, `--muted`), then the alert marks and the free room of a mule during a room search;
 3. **Checkbox**, 16 px, centred on the height. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
 
@@ -1551,7 +1566,7 @@ The alert marks are small badges with a sign and a tooltip:
 
 The free room is the shape of the size and the number, in the `space` badge.
 
-Nothing is cut on a row. A long name wraps. The marks that do not fit beside the class go under it. The row then grows, and its portrait with it.
+Nothing is cut on a row. A name that does not fit at its smaller size wraps. The marks that do not fit beside the class go under it. The row then grows, and its portrait with it.
 
 A row has no hardcore banner, no mark of Ladder nor Mule, no item count and no date. Only the alerts have a mark.
 
@@ -1570,7 +1585,7 @@ A row has no hardcore banner, no mark of Ladder nor Mule, no item count and no d
    - When there is no image, the class abbreviation takes its place, 28 px, in the colour of the name.
    - The **level** lies at the bottom left of the portrait, over a black veil of 70 %: its word at 11 px, then its number at 20 px, bold, in white.
 2. **Info column**, top → bottom:
-   - the name: display font, 15.5 px, semi-bold, class colour. It keeps 20 px on the right for the checkbox. A long name wraps, and the card grows. It is never cut;
+   - the name: display font, 15.5 px, semi-bold, class colour. It is smaller when it is long (below). It keeps 20 px on the right for the checkbox;
    - the class (`--muted`), then the badges beside it. They wrap. In order: mule, free-room count with the item shape, dead, ladder, partial, copies in several folders;
    - the number of items, then the date, on a line each (12 px, `--faint`). They stay at the bottom of the card.
 3. **Checkbox**, in the top right corner, 10 px from the edges. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
