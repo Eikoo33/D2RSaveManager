@@ -3187,8 +3187,8 @@
                 "damage": [
                   {
                     "kind": "magic",
-                    "min": 4658,
-                    "max": 4730,
+                    "min": 4648,
+                    "max": 4719,
                     "seconds": null,
                     "sources": [
                       {
@@ -3207,7 +3207,7 @@
                         "pieces": null,
                         "points": 20,
                         "min": 725,
-                        "max": 737
+                        "max": 736
                       },
                       {
                         "kind": "synergy",
@@ -3225,8 +3225,8 @@
                         "pieces": null,
                         "level": 20,
                         "origin": "own",
-                        "min": 2949,
-                        "max": 2994
+                        "min": 2939,
+                        "max": 2984
                       }
                     ]
                   }

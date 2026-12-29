@@ -236,11 +236,11 @@ fn vengeance_of_a_reference_paladin_with_bare_hands() {
 }
 
 /// Smite of Qarom, 1 point, with 6 points in Holy Shield. His weapon set II only has his Ancient
-/// Shield, 10–82. His items have 2 of maximum damage. His elements do not count.
+/// Shield, 10–82. His charm of 2 of maximum damage does not count, nor do his elements.
 ///
 /// Smite is at level 6: 15 + 5 × 15 = 90 %. Holy Shield is at level 11: 3 + 7 × 2 + 3 × 3 = 26 and
 /// 6 + 7 × 2 + 3 × 3 = 29. His strength of 159 gives 159 %. (10 + 26) × 349 / 100 = 125, and
-/// (82 + 2 + 29) × 349 / 100 = 394.
+/// (82 + 29) × 349 / 100 = 387.
 #[tag(integration)]
 #[test]
 fn smite_of_the_reference_paladin_with_his_shield() {
@@ -255,9 +255,9 @@ fn smite_of_the_reference_paladin_with_his_shield() {
             kind, &qarom, Second, &choice, SMITE,
         )))
     };
-    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 394)]);
-    // 10 × 349 / 100, and 84 × 349 / 100
-    assert_eq!(smite(&[]), [(None, 34, 293)]);
+    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 387)]);
+    // 10 × 349 / 100, and 82 × 349 / 100
+    assert_eq!(smite(&[]), [(None, 34, 286)]);
     let without_a_shield = character_selected_skill(
         GameKind::Warlock,
         &qarom,
@@ -317,6 +317,24 @@ fn the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fir
 fn the_damage_of_holy_fire_that_its_tooltip_shows() {
     let [_, around] = with_the_aura(&reference!("Qarom"), HOLY_FIRE);
     assert_eq!(around, (457, 1144));
+}
+
+/// The same capture without his charm of 1 level of the offensive auras and of 2 of maximum
+/// damage: Holy Fire is at level 28. 119 and 150 half points × 720 % are 428.4 and 540.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm() {
+    let mut qarom = reference!("Qarom");
+    let count = qarom.items.len();
+    let is_the_charm = |item: &Item| {
+        item.stats
+            .iter()
+            .any(|stat| (stat.id, stat.value) == (22, 2))
+    };
+    qarom.items.retain(|item| !is_the_charm(item));
+    assert_eq!(qarom.items.len(), count - 1);
+    let [_, around] = with_the_aura(&qarom, HOLY_FIRE);
+    assert_eq!(around, (428, 1080));
 }
 
 /// The charges of Anjali, without a charge. The values are those of the application: they are not

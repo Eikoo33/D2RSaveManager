@@ -155,14 +155,15 @@ impl<'a> Caster<'a> {
         })
     }
 
-    /// Concentration, when it is switched on, with the percent of its damage times `eighths`.
+    /// Concentration, when it is switched on, with `eighths` eighths of the percent of its damage,
+    /// rounded down.
     fn concentration(&self, eighths: i64) -> Option<(Source, i64)> {
         let concentration = self.skills.skill_named(CONCENTRATION)?.id;
         let percent = self.tables.stat_id("damagepercent")?;
         let mut bonuses = self.bonuses.iter();
         bonuses.find_map(|(source, totals)| match source {
             Source::Aura { skill_id, .. } if *skill_id == concentration => {
-                Some((source.clone(), totals.get(percent) * eighths))
+                Some((source.clone(), totals.get(percent) * eighths / 8))
             }
             _ => None,
         })
@@ -225,7 +226,7 @@ struct Cast<'a> {
     /// Its level.
     level: FormulaLevel,
     effects: &'a SkillEffects,
-    /// The aura that raises its damage, with its percent in eighths.
+    /// The aura that raises its damage, with its percent.
     aura: Option<(Source, i64)>,
 }
 
@@ -396,10 +397,11 @@ impl Cast<'_> {
     /// The damage `table` raised by its synergies, then by the sum of `percents`, then by the
     /// aura of the skill.
     ///
-    /// Each step is rounded down in 256ths of a point, and the whole points come last. The order
-    /// is deduced from `skilldesc.txt`, which writes `m1eo*25*3*(mael+100)/100/256` for the fire
-    /// of Meteor: the mastery multiplies the 256ths, before the last division. The place of the
-    /// aura is deduced too.
+    /// The synergies and the percents are rounded down in 256ths of a point, then to whole points.
+    /// This order is deduced from `skilldesc.txt`, which writes `m1eo*25*3*(mael+100)/100/256` for
+    /// the fire of Meteor: the mastery multiplies the 256ths, before the last division. The percent
+    /// of the aura applies to the whole points: the game shows 4648 for Blessed Hammer, 1709.4
+    /// before Concentration.
     fn raised(&self, table: &TableDamage, percents: Vec<(Source, i64)>) -> Option<DamageSteps> {
         let level = self.level.with_items;
         let of_the_table = [
@@ -408,14 +410,15 @@ impl Cast<'_> {
         ];
         let lines = self.synergies(table.synergy)?.into_iter();
         let lines = lines.map(|(source, percent)| (source, of_the_table.map(|of| of * percent)));
-        let mut steps = Steps::of(lines.collect(), 100).raised([100; 2], percents, 100);
+        let steps = Steps::of(lines.collect(), 100).raised([100; 2], percents, 100);
+        let mut steps = table.count.whole_points(steps);
         if let Some(aura) = self.aura.clone() {
-            steps = steps.raised([800; 2], vec![aura], 800);
+            steps = steps.raised([100; 2], vec![aura], 100);
         }
         Some(DamageSteps {
             kind: table.kind,
             frames: table.count.frames(),
-            steps: table.count.whole_points(steps),
+            steps,
         })
     }
 
@@ -765,8 +768,8 @@ mod tests {
     }
 
     /// Blessed Hammer 20: 12 + 7 × 8 + 8 × 10 + 4 × 12 = 196, and 200. Vigor 20, 14 % per
-    /// point: 280 %, 190668–194560 in 256ths. Concentration 10: 60 + 9 × 15 = 195 %, of which
-    /// the hammer takes 4 eighths: 185901–189696 more.
+    /// point: 280 %, 744.8 and 760. Concentration 10: 60 + 9 × 15 = 195 %, of which the hammer
+    /// takes 4 eighths, 97 %: 744 × 1.97 = 1465.7 and 760 × 1.97 = 1497.2.
     #[tag(unit)]
     #[test]
     fn concentration_raises_blessed_hammer_by_half_its_percent() {
@@ -788,13 +791,13 @@ mod tests {
             hammer("Concentration"),
             [Damage {
                 kind: DamageKind::Magic,
-                min: 1470,
-                max: 1501,
+                min: 1465,
+                max: 1497,
                 frames: None,
                 detail: vec![
                     part(skill("Blessed Hammer", 20), 196, 200),
                     part(synergy("Vigor", 20), 548, 560),
-                    part(concentration, 726, 741),
+                    part(concentration, 721, 737),
                 ],
             }]
         );
@@ -806,6 +809,17 @@ mod tests {
             with_aura(&bolt, &[], Some("Concentration")),
             with_aura(&bolt, &[], None)
         );
+    }
+
+    /// Blessed Hammer 20 and Vigor 20, 744.8 and 760. Concentration 11: 60 + 10 × 15 = 210 %, an
+    /// even percent, whose half has nothing to round down: 105 %.
+    #[tag(unit)]
+    #[test]
+    fn an_even_percent_of_concentration_raises_the_whole_points_of_blessed_hammer() {
+        let points = [("Blessed Hammer", 20), ("Vigor", 20), ("Concentration", 11)];
+        let hammer = with_aura(&points, &[], Some("Concentration")).expect("a damage");
+        // 744 × 2.05 = 1525.2, when 744.8 × 2.05 = 1526.8
+        assert_eq!((hammer[0].min, hammer[0].max), (1525, 1558));
     }
 
     #[tag(unit)]

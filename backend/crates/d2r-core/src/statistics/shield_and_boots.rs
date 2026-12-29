@@ -4,8 +4,9 @@
 //! percents that strength and dexterity give with them, are in `armor.txt`. The strength and the
 //! dexterity give a base damage to a kick too.
 //!
-//! Two captures of the game give the rules of the kicks. The others are deduced from the tables and
-//! from a public guide to the files of the game: they are to check in the game.
+//! Two captures of the game give the rules of the kicks. Two captures show that the flat damage of
+//! the items does not count for Smite. The other rules are deduced from the tables and from a public
+//! guide to the files of the game: they are to check in the game.
 
 use d2r_save::character::Character;
 
@@ -13,7 +14,7 @@ use super::attack::character_rating;
 use super::auras::{AuraChoice, character_level};
 use super::damage::{
     Damage, DamageKind, DamageSteps, Weapon, hands, held_weapons, in_whole_points, kick_damage,
-    weapon_damage,
+    shield_damage,
 };
 use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
@@ -226,8 +227,9 @@ impl Strike<'_> {
     }
 
     /// The physical damage of `striker`, that the skill raises by `percent` %, with the flat damage
-    /// of the skill `other`. `None` with an ethereal item: whether it deals more damage is not
-    /// known. The elemental damages of the items and of the auras do not count.
+    /// of the skill `other`. The flat damage of the items and the elemental damages do not count.
+    /// `None` with an ethereal item, since it is not known whether it deals more damage, and with
+    /// one that has no damage.
     fn physical(
         &self,
         striker: &Striker,
@@ -238,11 +240,8 @@ impl Strike<'_> {
         raises.extend(other);
         raises.push(self.of_the_skill("damagepercent", percent));
         let hit = (!striker.ethereal).then_some(&striker.hit)?;
-        let damages = weapon_damage(self.kind, self.character, Some(hit), &self.totals, &raises);
-        let mut damages = damages.into_iter();
-        damages
-            .find(|damage| damage.kind == DamageKind::Physical)
-            .map(Damage::from)
+        let damage = shield_damage(self.kind, self.character, hit, &self.totals, &raises);
+        (!damage.is_empty()).then(|| Damage::from(damage))
     }
 }
 
@@ -260,7 +259,7 @@ struct Striker {
 }
 
 /// The damage that Holy Shield adds to that of the shield, for a character of skills `bonuses`
-/// whose items give `items`. It is a flat damage, that the percents raise like that of the items.
+/// whose items give `items`. It is a flat damage, that the percents raise.
 /// It counts at its own level, that of the weapon set that gives it; `None` when it is not active.
 fn holy_shield_damage(bonuses: &SkillBonuses, items: &StatTotals) -> Option<(Source, StatTotals)> {
     let skill_id = bonuses.skills.skill_named(HOLY_SHIELD)?.id;
@@ -325,6 +324,7 @@ mod tests {
     use crate::statistics::{Contribution, Source};
 
     /// Classes (`Character.class_id`).
+    const NECROMANCER: u8 = 2;
     const PALADIN: u8 = 3;
     const ASSASSIN: u8 = 6;
 
@@ -517,6 +517,34 @@ mod tests {
         assert_eq!(bounds(&without), physical(55, 77));
     }
 
+    /// A capture of the game: 3–15 for Smite of level 4 with a Tower Shield (1–5) and 159 strength.
+    /// The charm gives 2 of maximum damage. The game shows the same damage without it.
+    #[tag(unit)]
+    #[test]
+    fn the_flat_damage_of_the_items_does_not_count_for_smite() {
+        let charm = |stats: &[(i32, i32)]| Item {
+            mode: Mode::Stored,
+            page: Some(0),
+            ..worn("cm3", 0, stats)
+        };
+        let with = |item: Item, skill| {
+            let shield = worn("tow", LEFT, &[]);
+            let paladin = Character {
+                level: 83,
+                strength: 159,
+                ..character(PALADIN, &[("Smite", 4)], vec![shield, item])
+            };
+            bounds(&hit(&paladin, skill))
+        };
+        // 1–5 × (100 + 159 + 60) %
+        assert_eq!(with(charm(&[]), "Smite"), physical(3, 15));
+        let flat = [(MAX_DAMAGE, 2)];
+        assert_eq!(with(charm(&flat), "Smite"), physical(3, 15));
+        // the charm counts for the bare hands: 1–2, then 1–4, × 259 %
+        assert_eq!(with(charm(&[]), "Attack"), physical(2, 5));
+        assert_eq!(with(charm(&flat), "Attack"), physical(2, 10));
+    }
+
     #[tag(unit)]
     #[test]
     fn holy_shield_changes_smite_alone() {
@@ -531,16 +559,26 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn the_damage_of_the_other_items_and_the_auras_count_for_smite_but_the_elements_do_not() {
+    fn the_percents_and_the_auras_count_for_smite_but_the_flat_damage_and_the_elements_do_not() {
         let smite = |item: Item| {
             let points = [("Smite", 5), ("Might", 1)];
             character(PALADIN, &points, vec![shield(), item])
         };
         let elements = [(FIRE_MIN, 10), (FIRE_MAX, 20)];
-        let flat = [&[(MIN_DAMAGE, 3), (MAX_DAMAGE, 5)], &elements[..]].concat();
-        // (20–28 + 3–5) × 275 %
-        let with_ring = smite(worn("rin", RING, &flat));
-        assert_eq!(bounds(&hit(&with_ring, "Smite")), physical(63, 90));
+        let mut flat = [&[(MIN_DAMAGE, 3), (MAX_DAMAGE, 5)], &elements[..]].concat();
+        // neither the flat damage of the items nor that per level: 20–28 × 275 %
+        let per_level = (MAX_DAMAGE_PER_LEVEL, 8);
+        for ring in [&flat[..], &[per_level]] {
+            let with_ring = smite(worn("rin", RING, ring));
+            assert_eq!(bounds(&hit(&with_ring, "Smite")), physical(55, 77));
+        }
+        // their normal damage counts after the percents
+        let normal = smite(worn("rin", RING, &[(NORMAL_DAMAGE, 7)]));
+        assert_eq!(bounds(&hit(&normal, "Smite")), physical(62, 84));
+        // an item that gives a flat damage loses its percents
+        flat.extend([(MIN_PERCENT, 50), (MAX_PERCENT, 50)]);
+        let lost = smite(worn("rin", RING, &flat));
+        assert_eq!(bounds(&hit(&lost, "Smite")), physical(55, 77));
         // 20–28 × (275 + 50) %
         let armour = smite(worn("qui", 3, &[(MIN_PERCENT, 50), (MAX_PERCENT, 50)]));
         assert_eq!(bounds(&hit(&armour, "Smite")), physical(65, 91));
@@ -598,6 +636,21 @@ mod tests {
         for stat in [MIN_DAMAGE, MAX_DAMAGE, NORMAL_DAMAGE, MAX_DAMAGE_PER_LEVEL] {
             assert_eq!(smite(&[(stat, 8)]), None, "{stat}");
         }
+    }
+
+    /// Preserved Head (0–0), a shield of the Necromancer, whose ring gives Smite.
+    #[tag(unit)]
+    #[test]
+    fn smite_has_no_damage_with_a_shield_without_one() {
+        let mut ring = worn("rin", RING, &[(MAX_DAMAGE, 5)]);
+        ring.stats.push(ItemStat {
+            id: ANY_CLASS_SKILL,
+            layer: id("Smite"),
+            value: 3,
+        });
+        let necromancer = character(NECROMANCER, &[], vec![worn("ne1", LEFT, &[]), ring]);
+        let smite = hit(&necromancer, "Smite");
+        assert_eq!((smite.index, smite.damage), (Some(0), None));
     }
 
     /// Whether an ethereal shield or ethereal boots deal more damage is not known.

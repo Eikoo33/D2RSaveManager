@@ -151,14 +151,14 @@ fn the_aura_of_a_button_counts_in_every_value_of_its_weapon_set_alone() {
     });
     assert_eq!(sheet, [Some((4, 9, true)), None]);
 
-    // 1709 and 1735 × 272.5 %, half of the percent of Concentration
+    // 1709 and 1735 × 272 %, half of the percent of Concentration, rounded down
     let hammer = both.map(|weapon_set| {
         match character_selected_skill(KIND, &baltazar, weapon_set, &choice, BLESSED_HAMMER) {
             Some(SelectedSkill::Spell(damages)) => (damages[0].min, damages[0].max),
             other => panic!("{other:?}"),
         }
     });
-    assert_eq!(hammer, [(4658, 4730), (1709, 1735)]);
+    assert_eq!(hammer, [(4648, 4719), (1709, 1735)]);
 
     let mercenary = both.map(|weapon_set| {
         let values = mercenary_with_skills(KIND, &baltazar, weapon_set, &choice, Language::En);
