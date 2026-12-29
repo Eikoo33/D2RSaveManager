@@ -82,9 +82,9 @@ describe('copies of a runeword', () => {
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([
       ['Azula · Inventory', []],
-      ['MuleRw · StashMules', ['self']],
+      ['MuleRw · StashMulesArchived in “Mules”', ['self']],
     ])
-    expect(rows[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(rows[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
     expect(rows[0].find('.badge').exists()).toBe(false)
   })
 
@@ -100,7 +100,10 @@ describe('copies of a runeword', () => {
     vi.spyOn(api, 'runeword').mockResolvedValue(TWO)
     const w = mount(RunewordPanel, { props: { item: item(true), readOnly: true } })
     await flushPromises()
-    expect(w.findAll('.owners li').map((o) => o.text())).toEqual(['Azula · Inventory', 'MuleRw · StashMules'])
+    expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
+      'Azula · Inventory',
+      'MuleRw · StashMulesArchived in “Mules”',
+    ])
     expect(w.find('.owner-link').exists()).toBe(false)
     await w.findAll('.owner')[1].trigger('click')
     expect(store.navigate).toBeNull()

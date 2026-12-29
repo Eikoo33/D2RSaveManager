@@ -128,10 +128,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
           </div>
           <ItemSize :item="item" />
           <div v-if="place.archived">
-            <FolderBadge class="folder" :title="t('items.archivedIn', { folder: place.folder })">
-              <span class="folder-name" aria-hidden="true">{{ place.folder }}</span>
-              <span class="sr-only">{{ t('items.archivedIn', { folder: place.folder }) }}</span>
-            </FolderBadge>
+            <FolderBadge class="folder" :folder="place.folder" />
           </div>
         </div>
       </div>
@@ -208,14 +205,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
 .item-size :deep(.size) {
   font-weight: 600;
 }
-/* the folder keeps one line: its whole name is in its tooltip */
 .folder {
-  box-sizing: border-box;
-  max-width: 100%;
   margin-top: 4px;
-}
-.folder-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 </style>

@@ -797,9 +797,6 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
-.card-column.floating .chip-list > li {
-  border-radius: var(--radius-float);
-}
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
    The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the

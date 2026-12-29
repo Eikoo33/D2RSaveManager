@@ -1015,6 +1015,12 @@ describe('sheet of the character', () => {
       expect(w.getComponent(FolderBadge).text()).toBe('Archived in old')
     })
 
+    it('gives on hover the whole text of the badge, which is shortened when its folder has a long name', async () => {
+      store.status = { language: 'en', muleRegex: '' } as Status
+      const w = await overview(ARCHIVED)
+      expect(w.getComponent(FolderBadge).attributes('title')).toBe('Archived in old')
+    })
+
     it('in French', async () => {
       store.status = { language: 'fr', muleRegex: '^Mule' } as Status
       for (const name of ['Azula', 'MuleA']) {

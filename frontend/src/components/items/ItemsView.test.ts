@@ -693,8 +693,8 @@ describe('search', () => {
         ['q-runeword', 'item-name'],
       ])
       expect(owner(r[2])).toBe('Shared | Tab 1')
-      expect(owner(r[3])).toBe('Lydia old | Inventory')
-      expect(r[3].getComponent(FolderBadge).text()).toBe('old')
+      expect(owner(r[3])).toBe('Lydia oldArchived in “old” | Inventory')
+      expect(r[3].getComponent(FolderBadge).attributes('title')).toBe('Archived in “old”')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
       expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')

@@ -96,9 +96,9 @@ describe('items of a set', () => {
     const owners = members[0].findAll('.owners li')
     expect(owners.map((o) => [o.text(), o.classes()])).toEqual([
       ['Azula · Inventory', []],
-      ['MuleSet · Tab 2Mules', ['self']],
+      ['MuleSet · Tab 2MulesArchived in “Mules”', ['self']],
     ])
-    expect(owners[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(owners[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
     expect(owners[0].find('.badge').exists()).toBe(false)
     expect(members[1].find('.owners').exists()).toBe(false)
     expect(members[1].get('.none').text()).toBe('Not owned')
@@ -146,7 +146,7 @@ describe('items of a set', () => {
     ])
     expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
       'Azula · Inventory',
-      'MuleSet · Tab 2Mules',
+      'MuleSet · Tab 2MulesArchived in “Mules”',
       'Kara · Equipped',
     ])
     expect(w.find('.owner-link').exists()).toBe(false)

@@ -1562,7 +1562,7 @@ A line of `.copies` holds:
 1. `OwnerLink`: the owner name, then its place. It gets the `itemId`, so the click opens the sheet on the item. A long line is shortened with an ellipsis. Its `title` gives the owner and the place whole;
 2. `.times` "×2" (faint, real text), when the line holds several copies;
 3. the class of the owner in parentheses, when known;
-4. `FolderBadge` with the folder of an archived owner.
+4. `FolderBadge` with the folder of an archived owner, shortened when it is long.
 
 The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
 
@@ -2889,18 +2889,28 @@ Every badge that names an archive folder is a `FolderBadge`. It renders:
 
 1. the `span.badge.archived`;
 2. the folder pictogram `FolderIcon` (`aria-hidden`, 1em, stroke `currentColor`, 4 px before the text through the `gap` of `.badge`);
-3. its text (default slot, unchanged, so `.text()` reads the same).
+3. its text (`span.folder-name`).
 
-A `title` passes through.
+Its text comes from one of two places:
+
+| Given by the parent | Text shown | Tooltip |
+|---|---|---|
+| the prop `folder` | the name of the folder alone | the sentence `items.archivedIn` ("Archived in “x”"). A `.sr-only` text gives it to a screen reader too |
+| the default slot | the slot | the `title` of the parent, if any |
+
+The badge is never wider than its place. A text that is too long ends with "…". In a line of copies, the badge takes a part of the line at most: 50 % in `CopyList`, 40 % in `CollectionEntryDetail`, whose line also has the class of the owner. The owner stays readable beside it.
 
 It is used by:
 
-- the header of `CharacterDetail` ("Archived in {folder}" / « Archivé dans {folder} »);
-- the hidden-folder badge of `CharactersView`;
+- the header of `CharacterDetail`, with the slot: "Archived in {folder}" / « Archivé dans {folder} », and the same text as `title`;
+- the hidden-folder badge of `CharactersView`, with the slot;
+- the sheet of a backup (`BackupSheet`), with the slot: "Backup of {date}";
 - the result rows of the Items tab (`ItemResultRow`);
-- the top band of an item card (`ItemCardColumn`), for an item of an archived owner. It shows the name of the folder alone, and gives the sentence in its `title` and to a screen reader;
+- the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
 - the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
 - the copies of a collection entry (`CollectionEntryDetail`).
+
+The other places give the prop `folder`.
 
 `FolderIcon` (the closed folder, `viewBox 0 0 20 20`) is the single drawing of an archive folder. `FolderSidebar` also uses it for its archive entries (class `icon`).
 
@@ -3463,7 +3473,7 @@ With `place`, the band shows the portrait of the owner on the left (`OwnerPortra
 2. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
 3. the place (`items.locationLabel`, `locationLabel`);
 4. the size (`ItemSize`);
-5. for an archived owner, a `FolderBadge` with the name of the folder alone. The sentence `items.archivedIn` ("Archived in “x”") is its `title`, and its `.sr-only` text for a screen reader.
+5. for an archived owner, a `FolderBadge` with the prop `folder` (see [Archive badges](#archive-badges)): the name of the folder alone.
 
 The buttons lie over the end of the first line. A floated box (`.lines::before`, as wide as the buttons, `--tools`) keeps their room on this line. The next lines take the whole width.
 
@@ -3566,7 +3576,7 @@ It emits no event.
 A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
-2. a `FolderBadge` with the folder of an archived owner.
+2. a `FolderBadge` with the folder of an archived owner, shortened when it is long.
 
 ### Floating card moved by its band (`useDraggableCard`)
 

@@ -1669,6 +1669,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. for an archived owner, the name of the folder. Its tooltip is "Archived in “x”" / "Archivé dans « x »".
 
     A shared stash has a drawing of a chest in place of the portrait.
+  - **Long folder name**: wherever the application shows the badge of an archive folder, a name that is too long ends with "…". Its tooltip gives it whole.
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;

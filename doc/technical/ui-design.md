@@ -1224,6 +1224,9 @@ Badges are small square boxes `.badge`: 11.5 px, padding 1 × 7, `--panel-2` bac
 
 A badge that names an archive folder (`FolderBadge`) starts with the folder pictogram of the folder sidebar: 1em high, in the colour of its text, 4 px before the text.
 
+- It is never wider than its place. A name that is too long ends with "…", and its tooltip gives it whole. So it never goes out of a card nor under the buttons of a row.
+- In a line of copies, it takes 50 % of the line at most, and 40 % in the card of a collection entry. The name of the owner stays readable.
+
 ### Variants scoped to their component
 
 | Variant | Component | Use | Look |

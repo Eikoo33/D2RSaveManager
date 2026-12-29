@@ -445,6 +445,20 @@ describe('elements that float', () => {
   })
 })
 
+describe('badge of an archive folder', () => {
+  it('is never wider than its place: a long text is shortened, on one line', () => {
+    // the sentence for a screen reader is out of the flow: it stays with its badge when a list scrolls
+    expect(rule('FolderBadge', '.badge')).toMatch(/position: relative;\s*box-sizing: border-box;\s*max-width: 100%;/)
+    expect(rule('FolderBadge', '.folder-name')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+  })
+
+  it('takes a part of the line of a copy at most: the owner stays readable before a long folder', () => {
+    expect(rule('CopyList', '.owners .badge')).toMatch(/flex: none;\s*max-width: 50%;/)
+    // less in a collection entry, whose line also has the class of the owner
+    expect(rule('CollectionEntryDetail', '.copies .badge')).toContain('max-width: 40%;')
+  })
+})
+
 describe('card of an item, a column of blocks', () => {
   /** body of a rule of style.css; its selector is at the start of a line */
   const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
@@ -454,11 +468,10 @@ describe('card of an item, a column of blocks', () => {
     expect(shared('.card-block')).not.toContain('radius')
   })
 
-  it('rounds its blocks and the chips of its lists only when it floats', () => {
+  it('rounds its blocks only when it floats', () => {
     const floating = shared('.card-column.floating > .card-block')
     expect(floating).toContain('border-radius: var(--radius-float);')
     expect(floating).toContain('box-shadow: var(--shadow-float);')
-    expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
   })
 
   it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
@@ -515,13 +528,12 @@ describe('card of an item, a column of blocks', () => {
 
   it('wraps a long name of item or of owner inside its band, and shortens the one of a folder', () => {
     expect(rule('ItemCardColumn', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
-    expect(rule('ItemCardColumn', '.folder')).toContain('max-width: 100%;')
-    expect(rule('ItemCardColumn', '.folder-name')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+    expect(source('ItemCardColumn')).toMatch(/<FolderBadge class="folder" :folder="place\.folder" \/>/)
   })
 
   it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    const styles = [source('ItemCardColumn'), source('ItemTooltip')].join().replace(/\.folder-name \{[^}]*\}/, '')
+    const styles = [source('ItemCardColumn'), source('ItemTooltip')].join()
     expect(styles).not.toMatch(/overflow(-[xy])?:/)
   })
 

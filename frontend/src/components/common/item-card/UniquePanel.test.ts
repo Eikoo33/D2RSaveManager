@@ -72,7 +72,10 @@ describe('copies of a unique', () => {
     const row = w.get('.owners li').element
     store.revision++
     await flushPromises()
-    expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Azula · Inventory', 'MuleRing · StashMules'])
+    expect(w.findAll('.owners li').map((r) => r.text())).toEqual([
+      'Azula · Inventory',
+      'MuleRing · StashMulesArchived in “Mules”',
+    ])
     reread.resolve(info([owner('i1', 'Azula', { locationLabel: 'Cube' })]))
     await flushPromises()
     expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Azula · Cube'])
@@ -96,9 +99,9 @@ describe('copies of a unique', () => {
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([
       ['Azula · Inventory', []],
-      ['MuleRing · StashMules', ['self']],
+      ['MuleRing · StashMulesArchived in “Mules”', ['self']],
     ])
-    expect(rows[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(rows[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
     expect(rows[0].find('.badge').exists()).toBe(false)
   })
 
@@ -114,7 +117,10 @@ describe('copies of a unique', () => {
     vi.spyOn(api, 'unique').mockResolvedValue(TWO)
     const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
     await flushPromises()
-    expect(w.findAll('.owners li').map((o) => o.text())).toEqual(['Azula · Inventory', 'MuleRing · StashMules'])
+    expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
+      'Azula · Inventory',
+      'MuleRing · StashMulesArchived in “Mules”',
+    ])
     expect(w.find('.owner-link').exists()).toBe(false)
     await w.findAll('.owner')[1].trigger('click')
     expect(store.navigate).toBeNull()
