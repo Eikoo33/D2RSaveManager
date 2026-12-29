@@ -1947,15 +1947,22 @@ The shares and the total of a line have no percent sign. The API does not give t
 
 Each `PassiveChance` is one `li`. It is a [`SourcedValue`](#sourcedvalue) that shows the `text` as received. Its `rolls` give the detail ([Rolls of a chance](#rolls-of-a-chance)).
 
-Two chances can have the same text. Words in parentheses then follow the text, in `.precision`. They are not underlined.
+With two weapons whose chances differ, the API gives one chance per weapon, the right hand first. Each one then has the field `weapon`: the `name` of the weapon in the item language, and its `itemId`. Without this field, the chance holds for every hit.
+
+Two chances can have the same text. Words in parentheses then follow the text, in `.precision`:
 
 | Chance | Words | Example |
 |---|---|---|
+| with `weapon` | the name of the weapon | "98% Chance to Pierce (Grief)" |
+| `thrownCriticalStrike` with `weapon` | the key `stats.thrownWeapons`, then the name of the weapon | "19% Chance of Critical Strike (thrown weapons, Grief)" |
 | `thrownCriticalStrike` | the key `stats.thrownWeapons` | "19% Chance of Critical Strike (thrown weapons)" / « (armes lancées) » |
-| `criticalStrike`, twice in the list: one per weapon | the names of its skills that the other chance does not have, so its mastery | "19% Chance of Critical Strike (Blade Mastery)" |
+| `criticalStrike`, twice in the list without `weapon` | the names of its skills that the other chance does not have, so its mastery | "19% Chance of Critical Strike (Blade Mastery)" |
 | any other | none | "98% Chance to Pierce" |
 
-The key of a chance is its place in the list, because `criticalStrike` can come twice.
+- The name of a weapon is a `button.link`. A click emits `pick` with its `itemId`, so `CharacterDetail` opens the card of the weapon.
+- Its click and its focus do not reach the `SourcedValue` of the row. So they do not pin the detail of the chance.
+- The detail names the weapon too: `SourcedValue` gives the prop `weapon` to `StatSources`, which writes it in a `caption` above the lines.
+- The key of a chance is its place in the list, because the same `kind` can come twice.
 
 #### Formats and labels
 
@@ -2082,6 +2089,7 @@ A value and its detail by source. Four components use it:
 | `rolls` | the rolls of a chance, in percent. They replace `lines` |
 | `total` | the value, or `{ min, max }` for damage. Null for a text without a number |
 | `enhanced: 'defense' \| 'attackRating' \| 'damage'` | chooses the label of the `percent` line, see [Lines of `StatSources`](#lines-of-statsources) |
+| `weapon: string` | the name of the weapon that has this value, written above the lines of the detail. Only for a [chance of one of two weapons](#chances-of-critical-strike-and-of-pierce) |
 | default slot | the value |
 | slot `after` | what follows the value in the cell: the base of a resistance |
 | event `pick: [itemId]` | an item was clicked in the detail |

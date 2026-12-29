@@ -547,7 +547,8 @@ const contractNames = (schema: string, key: string) =>
 describe('chances of the passive skills', { tags: ['integration'] }, () => {
   it('the front end knows exactly the fields and the kinds of the contract openapi.yaml', () => {
     // vue-tsc checks that these lists hold every field and every kind of the types
-    const chance: Record<keyof PassiveChance, true> = { kind: true, value: true, text: true, rolls: true }
+    // `weapon` is optional, so it is not in the required fields of the contract
+    const chance: Record<Exclude<keyof PassiveChance, 'weapon'>, true> = { kind: true, value: true, text: true, rolls: true }
     const roll: Record<keyof ChanceRoll, true> = { chance: true, value: true, sources: true }
     const kinds: Record<PassiveChance['kind'], true> = {
       criticalStrike: true,

@@ -55,6 +55,6 @@ const hint = computed(() => t(props.exchanged ? 'exchange.stop' : 'exchange.star
 }
 /* the simulation is on: the sign alone changes */
 .exchange[aria-pressed='true'] svg {
-  color: var(--gold);
+  color: var(--gold-bright);
 }
 </style>

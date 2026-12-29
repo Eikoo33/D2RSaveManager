@@ -805,7 +805,7 @@ export interface TimedSkillOption {
 
 /** chance that a passive skill of a character gives, with what its items add to it */
 export interface PassiveChance {
-  /** a list can hold `criticalStrike` twice: one per weapon, each with its own mastery */
+  /** a list can hold a kind twice: one chance per weapon */
   kind: 'criticalStrike' | 'thrownCriticalStrike' | 'pierce'
   /** whole chance, in percent */
   value: number
@@ -813,6 +813,11 @@ export interface PassiveChance {
   text: string
   /** at least one; a roll only counts when the ones before it failed */
   rolls: ChanceRoll[]
+  /**
+   * weapon whose hits have this chance, only when the chances of the two weapons differ: one line per weapon, the one
+   * of the right hand first
+   */
+  weapon?: Pick<WeaponStats, 'name' | 'itemId'>
 }
 
 /** roll of a chance */

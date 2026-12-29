@@ -82,6 +82,7 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
     ['--muted', '#bcb09a'],
     ['--faint', '#b4ac9e'],
     ['--gold', '#c9a45c'],
+    ['--gold-bright', '#ffc433'],
     ['--gold-pale', '#e3c98a'],
     ['--gold-dim', '#8a6d3b'],
     ['--gold-deep', '#6e5630'],
@@ -1185,7 +1186,7 @@ describe('recessed grids', { tags: ['integration'] }, () => {
     expect(button).toContain('grid-area: 2 / 3 / span 4 / span 1;')
     expect(button).toMatch(/width: 100%;\s*min-width: 0;/)
     expect(button).toContain('padding: 0;')
-    expect(rule(style, ".exchange[aria-pressed='true'] svg")).toContain('color: var(--gold);')
+    expect(rule(style, ".exchange[aria-pressed='true'] svg")).toContain('color: var(--gold-bright);')
     expect(style).not.toContain('background')
   })
 

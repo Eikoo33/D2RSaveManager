@@ -305,6 +305,50 @@ describe('advanced statistics of a wearer', () => {
       ])
     })
 
+    describe('of each of two weapons', () => {
+      const GRIEF = { name: 'Grief', itemId: 'grief' }
+      const BLADE = { name: 'Phase Blade', itemId: 'phase-blade' }
+      const thrown: PassiveChance = { ...critical(roll('Throwing Mastery', 19)), kind: 'thrownCriticalStrike' }
+
+      it('are named by their weapon, in the order received, whatever their skills', () => {
+        const w = chances([
+          { ...critical(roll('Blade Mastery', 19)), weapon: GRIEF },
+          { ...critical(roll('Axe Mastery', 25)), weapon: BLADE },
+          { ...thrown, weapon: GRIEF },
+          { ...PIERCE, weapon: BLADE },
+        ])
+        expect(shown(w).slice(1)).toEqual([
+          '75% Chance of Critical Strike (Grief)',
+          '75% Chance of Critical Strike (Phase Blade)',
+          '75% Chance of Critical Strike (thrown weapons, Grief)',
+          '98% Chance to Pierce (Phase Blade)',
+        ])
+      })
+
+      it('ask to show the weapon clicked, a click that does not open their detail', async () => {
+        const w = chances([{ ...PIERCE, weapon: BLADE }])
+        const name = w.get('.precision button.link')
+        ;(name.element as HTMLElement).focus()
+        await name.trigger('click')
+        expect(w.emitted('pick')).toEqual([['phase-blade']])
+        expect(w.find('.sources').exists()).toBe(false)
+        // the row still opens its detail beside the name
+        await w.get('li button.value').trigger('click')
+        expect(w.find('.sources').exists()).toBe(true)
+      })
+
+      it('say in their detail which weapon has the chance, and only then', async () => {
+        const w = chances([{ ...PIERCE, weapon: BLADE }, CRITICAL_STRIKE])
+        const [pierce, strike] = w.findAll('li > *')
+        await pierce!.trigger('mouseenter')
+        expect(w.get('.sources caption').text()).toBe('Phase Blade')
+        expect(detail(w).at(-1)).toEqual(['Total', '98%'])
+        await pierce!.trigger('mouseleave')
+        await strike!.trigger('mouseenter')
+        expect(w.get('.sources').find('caption').exists()).toBe(false)
+      })
+    })
+
     it('name the game words in the language of the items, the sentences in the one of the interface', async () => {
       const chance: PassiveChance = { ...CRITICAL_STRIKE, kind: 'thrownCriticalStrike' }
       store.status = { language: 'fr', itemLanguage: 'en' } as Status

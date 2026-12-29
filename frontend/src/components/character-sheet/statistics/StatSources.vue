@@ -33,6 +33,8 @@ const props = withDefaults(
     /** the `percent` line is the enhanced defense or damage, or the bonus of the attack rating, not a percentage of the
      *  maximum; under an element, it is always the percent of this element */
     enhanced?: 'defense' | 'attackRating' | 'damage'
+    /** name of the weapon whose hits have the value, above the lines */
+    weapon?: string
     /** labels in the language of the items (`tItem`) instead of the one of the interface */
     itemTexts?: boolean
     /** clickable item names: `pick` asks to show the item */
@@ -115,6 +117,9 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone(l.itemId)
 <template>
   <div class="sources" role="tooltip">
     <table>
+      <caption v-if="weapon">
+        {{ weapon }}
+      </caption>
       <thead v-if="ranged">
         <tr>
           <th />
@@ -187,6 +192,12 @@ th {
 }
 td {
   text-align: right;
+}
+/* weapon of the value, above its sources */
+caption {
+  padding-bottom: 3px;
+  font-weight: 600;
+  text-align: left;
 }
 /* clickable item name: underlined at rest, like an owner name (OwnerLink) */
 .link {
