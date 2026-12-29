@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:19:07Z'
+updated_date: '2026-12-29T13:20:32Z'
 labels:
   - game-data
   - backend
@@ -369,4 +369,14 @@ Two captures of Anjali, weapon set II (two Mosaic), in town, without a charge.
 - The calculation 20 (Fists of Fire, Claws of Thunder, Blades of Ice) keeps the elemental damages. Seen for Fists of Fire, deduced for the two others.
 - The calculations 5 and 18 show the damage of the right hand only, as the calculation 7. The application keeps both (user decision, 2026-12-29).
 - Defense 308, stamina 788, life 1764, mana 249.
+
+Increments of the corrections, on `feature/game-checks`:
+
+| Increment | Work | Merge | Runner | State |
+| --- | --- | --- | --- | --- |
+| Colour of the kicks | `d219a55f` | `0f2f6215` | front end: 4602 passed, coverage and build OK | merged |
+| Blessed Hammer with Concentration | `24b2448d` | see the branch, merge of `wt/hammer` | verify without mutants: GATES OK, 4098 passed, 2 ignored | merged |
+| Smite without the flat damage of the items | `84478585` | the same merge | the same run | merged |
+| Multiple Shot, blades, Echoing Strike, Lightning Bolt, minimum of the lightning, bare hands | `wt/multiple-shot` | | | in progress |
+| Fists of Fire with the elemental damages | `wt/charges` | | | in progress |
 <!-- SECTION:NOTES:END -->
