@@ -871,9 +871,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
     - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. The game shows no total with the skills, so this rule cannot be read there.
-    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is deduced: the game shows no total with the skills.
+    - A hit uses one weapon. With two weapons, each one counts its own mastery, its own Deadly Strike and its own pierce. When their chances differ, each weapon has its line, with its name. The right hand comes first. When they are the same, there is one line. The game shows no total with the skills, so this cannot be read there.
     - The chances to pierce add up, at most 100 %.
-    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. With two weapons, these two lines are those of the right hand. They stay when the right hand has no such chance. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
     - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.

@@ -7581,7 +7581,36 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "weapon": {
+                "name": "Grand chagrin",
+                "itemId": "044c2505"
+              }
+            },
+            {
+              "kind": "criticalStrike",
+              "value": 19,
+              "text": "19% de chances d’infliger un coup critique",
+              "rolls": [
+                {
+                  "chance": 19,
+                  "value": 19,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Maîtrise de l'épée",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 19
+                    }
+                  ]
+                }
+              ],
+              "weapon": {
+                "name": "Épée de phase",
+                "itemId": "f6382abc"
+              }
             }
           ],
           []

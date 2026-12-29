@@ -1998,14 +1998,18 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 
 | Function or type | What it does |
 |---|---|
-| `passive_chances::character_passive_chances(kind, character, weapon_set, choice, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `passive_chances::character_passive_chances(kind, character, weapon_set, choice, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls, weapon }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `Hits` | the hits with one of two weapons, or all the hits of the character: the Deadly Strike and the pierce of the items that count for them |
+| `passive_chances::lines_of` | the lines of a kind: one per `Hits`, or a single one when both have the same value by the same skills |
 | `passive_chances::chance` | a chance from its rolls: the whole value, the part of each roll and the text |
 | `passive_chances::capped` | the chance of a roll: the sum of its sources, at most 100, closed by a line `Source::Cap` |
 | `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
 | `d2r-app` `PassiveChance::new` | the chance of the API, its sources named. Served as `CharacterStats.passiveChances`, one list per weapon set |
 
-- `character_passive_chances` reads the weapons with `damage::held_weapons`, the right hand first. It keeps the masteries of each weapon by their `passiveitype`. The same masteries in both hands give one line.
-- Only a `CriticalStrike` or a `Pierce` takes the line of the items away. A `ThrownCriticalStrike` does not.
+- `character_passive_chances` reads the two weapons with `damage::character_weapons`, the right hand first. It keeps the skills of each weapon by their `passiveitype`.
+- The items of the right hand come from the lines `advanced`. Those of the left hand come from `character_hit_totals`, without the right weapon.
+- `weapon` is the index of the item. It is `None` without two weapons, and on a single line for both. `PassiveChance::new` makes a `ChanceWeapon { name, itemId }` of it.
+- Only a `CriticalStrike` or a `Pierce` of the right hand takes the line of the items away. A `ThrownCriticalStrike` does not.
 - The computation only uses integers. `chance` keeps the product of the failed chances and the matching power of 100.
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.

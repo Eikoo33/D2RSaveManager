@@ -6334,7 +6334,7 @@ These rules are a choice of the application. No table gives them.
 
 | Line | When it exists | Text of the game |
 |---|---|---|
-| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons of different masteries [have one line each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
+| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons whose chances differ [have one line each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
 | critical strike of a thrown weapon | a skill gives `passive_mastery_throw_crit` (Throwing Mastery) | the same text |
 | pierce | a skill gives `skill_pierce` | "98% Chance to Pierce" |
 
@@ -6350,7 +6350,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 - A roll that nothing gives is left out.
 - The chance of a roll is the sum of its sources, at most 100. The line of the cap takes off what is above 100.
-- The chance of the items is the value of their [advanced statistic](#advanced-statistics). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
+- The chance of the items is the value of their [advanced statistic](#advanced-statistics). With two weapons, each weapon [has its own](#two-weapons-and-critical-strike). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
 - Throwing Mastery only counts for the throws. Its chance is never in the same line as the mastery of the weapon in the hand. The Deadly Strike of the items is in both lines.
 
 **Computation:**
@@ -6365,11 +6365,11 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | Valhara | I and II | pierce 98 % | Pierce 65 + items 33 |
 | Lydia | I and II | critical strike 51 % | Critical Strike 25 %, then 35 % of the 75 % left: 51.25. The parts are 25 and 26 |
 | Lydia | I and II | pierce 75 % | Pierce 42 + items 33 |
-| Picsou | I, two swords | critical strike 35 % | Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
+| Picsou | I, two swords | critical strike 35 % for Grief, 19 % for the [other sword](#two-weapons-and-critical-strike) | Grief: Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
 | Picsou | II, two wands | none | Blade Mastery does not count without a blade |
 | Anjali | II, two claws | critical strike 14 % | Claw Mastery alone |
 
-**No double.** A line that exists replaces the others for this weapon set:
+**No double.** A line that exists replaces the others for this weapon set. With two weapons, the line [of the right hand](#two-weapons-and-critical-strike) does it:
 
 | Line | What leaves the sheet |
 |---|---|
@@ -6383,30 +6383,51 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 ###### Two weapons and critical strike
 
-A hit uses one weapon. So the masteries of two weapons never add up. This is deduced: the game shows no total with the skills.
+A hit uses one weapon. So each weapon has its own chances. The masteries of two weapons never add up. This is deduced: the game shows no total with the skills.
 
-| Weapons in the hands | Lines of critical strike |
+Each weapon counts:
+
+- the skills that ask for no weapon, such as Critical Strike;
+- its own mastery;
+- its own Deadly Strike or pierce;
+- the Deadly Strike or the pierce of the other items, the charms and the sets. The other weapon is left out.
+
+The source of the last two points is the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. This is not checked in the game.
+
+| Chances of the two weapons | Lines |
 |---|---|
-| two weapons of different masteries, such as a sword and an axe | one per weapon: the right hand, then the left hand |
-| two weapons of the same mastery, such as two swords | one |
-| one weapon with a mastery, the other without | one, that of the mastery. The hits of the other weapon do not have this chance |
-| two weapons without a mastery | one if the character has the skill Critical Strike, otherwise none |
-| two weapons that can be thrown | the rows above for the hits in the hand. With Throwing Mastery, one more line for the throws |
+| different values | one per weapon: the right hand, then the left hand. Each line names its weapon |
+| the same value, by different masteries, such as a sword and an axe | one per weapon |
+| the same value, by the same skills | one, without the name of a weapon. Its detail shows the items of the right hand |
+| only one weapon has the chance | one, with the name of this weapon |
 
-The throws have a single line because Throwing Mastery is a single skill.
+The four cases apply to the critical strike, to the critical strike of a thrown weapon and to the pierce. When a weapon has the chance:
+
+| Line | The weapon has it when |
+|---|---|
+| critical strike | the character has Critical Strike, or a mastery of this weapon |
+| critical strike of a thrown weapon | the character has Throwing Mastery, and this weapon can be thrown |
+| pierce | a skill gives a pierce that counts for this weapon. That of Throwing Mastery only counts for a weapon that can be thrown |
 
 A mastery that the character does not have counts as no mastery.
 
-Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items. With two weapons, this Deadly Strike leaves out that of the left hand, as in the [advanced statistics](#advanced-statistics-with-two-weapons).
+**Lines of the items.** The lines Deadly Strike and Piercing Attack of the advanced statistics are [those of the right hand](#what-the-sheet-gives-once). They only leave when a chance of the right hand counts them. Example: a mace in the right hand and a sword in the left hand, with Blade Mastery. The chance is that of the sword. The Deadly Strike of the mace keeps its line. This is a choice of the application.
 
-Example: a Barbarian holds a sword in the right hand and an axe in the left hand. His items give 20 % of Deadly Strike.
+**Limit.** A weapon of the left hand without such a skill has no line. Its own Deadly Strike is then not on the sheet.
+
+Example: a Barbarian holds a sword in the right hand and an axe in the left hand. An amulet gives 20 % of Deadly Strike.
 
 | Weapon | Mastery | Computation | Line |
 |---|---|---|---|
 | sword | Blade Mastery 6: 19 % | 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 | 35 % |
 | axe | Axe Mastery 12: 25 % | 25 %, then 20 % of the 75 % left: 40. The parts are 25 and 15 | 40 % |
 
-**To check.** The Deadly Strike and the pierce of the items come from the advanced statistics. The column `damagerelated` of `itemstatcost.txt` marks both statistics. So those of the weapon of the left hand do not count. The line of the left hand may need its own Deadly Strike in place of that of the right hand. Example: the sword Grief gives 20 % to Picsou in his right hand. In his left hand, it gives nothing. His critical strike is then 19 % in place of 35 %.
+Example with one mastery: Picsou holds two swords with weapon set I. Grief gives 20 % of Deadly Strike. The Phase Blade gives none.
+
+| Weapon | Computation | Line |
+|---|---|---|
+| right hand: Grief | 19 %, then 20 % of the 81 % left: 35.2 | 35 % |
+| left hand: Phase Blade | 19 % | 19 % |
 
 #### What the passive skills do not change
 
