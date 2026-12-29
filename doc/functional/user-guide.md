@@ -309,6 +309,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 *The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics. Under them are the other auras and the active skills of the character.*
 
+![The active skills of a mercenary](images/user-guide/mercenary-skills.png)
+
+*The block **Active skills of the mercenary**, for the mercenary of a sorceress. Its armor, Treachery, can cast Fade and Venom. Both are ticked. Venom raises the damage **With skills**. Fade raises the resistances. In Hell, the fire resistance goes from 27 to 75, its maximum.*
+
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
 *The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two. Under the auras are the active skills that her items cast. Burst of Speed and Fade are in a group, because only one of them can be active.*
