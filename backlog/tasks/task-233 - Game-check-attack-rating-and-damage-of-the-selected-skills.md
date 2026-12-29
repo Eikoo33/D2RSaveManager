@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:02:37Z'
+updated_date: '2026-12-29T13:03:59Z'
 labels:
   - game-data
   - backend
@@ -264,4 +264,11 @@ Capture of Qarom, weapon set I: Strong Tower Shield alone (Smite damage 1-5), no
 | Smite without a shield | no line (said by the user) | no value | confirmed |
 
 Correction given to the agent of `wt/hammer`. The flat damage of the items in the kicks stays to check.
+
+Second capture of Qarom, weapon set I: the same, with Captain's Grand Charm of Quality (+2 maximum damage, +1 to Offensive Auras) out of the inventory.
+
+| What | Game | Conclusion |
+| --- | --- | --- |
+| Smite 4 | 3-15, unchanged | the flat damage of the charm does not count in Smite: proved by the comparison |
+| Holy Fire, one level less (28) | 428-1080 | the charm did count before. (The rule gives the same value) |
 <!-- SECTION:NOTES:END -->
