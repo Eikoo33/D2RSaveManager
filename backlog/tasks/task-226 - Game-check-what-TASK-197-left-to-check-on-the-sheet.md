@@ -1,10 +1,10 @@
 ---
 id: TASK-226
 title: 'Game check: what TASK-197 left to check on the sheet'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T14:11:34Z'
+updated_date: '2026-12-29T19:45:13Z'
 labels:
   - game-data
   - docs
@@ -191,4 +191,10 @@ These points stay "deduced" in the documents. They are not tests.
 Correction of section 3, set bonuses read in `setitems.txt`: the own enhanced defense comes with 2 pieces for Milabrega's Robe (+100 %), 3 for Milabrega's Orb (+50 %), 4 for Immortal King's Detail (+100 %) and 6 for Immortal King's Soul Cage (+50 %). Milabrega's Robe with one other piece is the easiest test. The user has a French copy of this list, to tick while playing.
 
 Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the shape must not raise it), and the rounding of the diminishing values (Natural Resistance 2 gives 21 or 22), with a Barbarian who has this skill. The passive skills of Valhara are already confirmed by their tooltips: Critical Strike, Dodge, Avoid, Evade.
+
+**Results of the checks in the game**
+
+| Date | # | Result | Seen in the game |
+| --- | --- | --- | --- |
+| 2026-12-29 | 34 | right, confirmed by the user | Picsou, set I, Battle Orders: life, mana and stamina 1707 / 181 / 1135, then 3750 / 368 / 1770 |
 <!-- SECTION:NOTES:END -->
