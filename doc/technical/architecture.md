@@ -228,7 +228,8 @@ backend/
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
-  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
+  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css.
+                    It also starts followLastInput()
                     (global styles, see ui-design.md)
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
@@ -318,6 +319,8 @@ frontend/src/
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow,
                     FavouriteListMenu and SkillMenu
+  lastInput.ts      followLastInput(): marks the page with data-pointer-focus while a press of the pointer moved the focus
+                    last, until Tab. The checkboxes shown on hover read this mark in style.css. Called by main.ts
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
                     The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.

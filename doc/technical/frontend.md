@@ -331,7 +331,7 @@ Checkboxes select several characters (`selection`). The cards and the rows follo
 
 | Action | Effect |
 |---|---|
-| hover a card | its checkbox shows (the card is a `.hover-check-host`, its `label.check` a `.hover-check`) |
+| hover a card, or reach its checkbox with Tab | its checkbox shows (the card is a `.hover-check-host`, its `label.check` a `.hover-check`) |
 | at least one card ticked | the `.grid-wrap` of the characters gets `.checking`; the `.selection-bar` shows, with the counter and `MoveMenu` |
 | click on a card with Ctrl | `toggle` (through `onCardClick`) |
 | click on a card with Shift | `toggle`, extending the range |
@@ -3073,6 +3073,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 |---|---|
 | `PopWindow.vue` | the window that opens over the page |
 | `focusTrap.ts` | the keyboard focus kept in the window on top |
+| `lastInput.ts` | what moved the focus last, the pointer or Tab, for the checkboxes shown on hover |
 | `escape.ts` | what Escape may have to close first: an open window, a floating element that has the focus. The search field that Escape empties. Escape on a tab. The parts of a sheet that Escape closes together |
 | `DialogHost.vue` | the window of a question: confirmation, warning, question with a field |
 | `ViewSelector.vue` | the choice among a few views, with their counts |
@@ -4087,7 +4088,7 @@ Seven of these windows are side windows:
 | `.history-row` | a row of a history. With `.error`, a run that failed: a red tint and a red bar on its left (`--game-red`) |
 | `.history-cause` | why a run failed: a line of its own in the grid of the row, from the third column, in `--game-red` |
 | `.trigger-badge` | the badge of what started a backup or a scan, see below |
-| `.hover-check`, `.hover-check-host`, `.checking` | the checkboxes shown on hover |
+| `.hover-check`, `.hover-check-host`, `.checking` | the checkboxes shown on hover (see [ui-design.md](ui-design.md#checkboxes-shown-on-hover)) |
 | `.error-text` | the text of an error (see [Error messages](#error-messages)) |
 
 A floating card being moved has the class `dragging`, on `.floats` or on `.card-column`.
