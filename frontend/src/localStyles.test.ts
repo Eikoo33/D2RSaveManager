@@ -236,7 +236,7 @@ describe('Skills tab and its summary, 250 px wide', () => {
 
   it('keeps the summary beside the trees only where their columns have 76 px, otherwise puts it under them', () => {
     // three trees of three columns of 76 px, with their margins and their frame, the borders shared
-    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', 'padding-inline') + 2) - 2
+    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', '--side') + 2) - 2
     const summary = px('CharacterDetail', '.body', '--preview-width')
     const gap = px('CharacterDetail', '.body.beside-trees', '--column-gap')
     // the query counts the 10 px of the scroll bar
@@ -258,6 +258,46 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
     // width of the sheet at 1100 px, without its scroll bar
     expect(552).toBeGreaterThanOrEqual(trees)
+  })
+
+  it('draws a gold line between two trees side by side, from their gold strip, fading out at the very bottom', () => {
+    const line = rule('SkillTreesPanel', '.tree + .tree::before')
+    // over the border that the two trees share
+    expect(line).toMatch(/position: absolute;\s*inset: 0 auto 0 -1px;\s*width: 2px;/)
+    expect(line).toContain('background: linear-gradient(var(--gold) 85%, transparent);')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('position: relative;')
+  })
+
+  it('draws no line at the left of a tree that starts a row', () => {
+    const css = source('SkillTreesPanel')
+    // two trees on a row, then one; at the same specificity, the query wins by coming after the line
+    const two = css.indexOf('(width < 544px)')
+    const one = css.indexOf('(width < 363px)')
+    expect(css.slice(two, one)).toMatch(/\.tree:nth-child\(3\)::before \{\s*content: none;/)
+    expect(css.slice(one)).toMatch(/^[^@]*?\.tree \+ \.tree::before \{\s*content: none;/)
+    expect(css.indexOf('.tree + .tree::before')).toBeLessThan(two)
+  })
+
+  it('puts the title of a tree on a band as wide as the tree, whatever its side padding, closed by a thin line', () => {
+    const band = rule('SkillTreesPanel', '.tree .panel-title')
+    // 2 px of the 12 px of padding of a block stay above it, for the gold strip
+    expect(rule('SkillTreesPanel', '.tree')).toContain('padding-inline: var(--side);')
+    expect(band).toContain('margin: -10px calc(-1 * var(--side)) 10px;')
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 580px\) \{\s*\.tree \{\s*--side: 0px;/)
+    expect(band).toContain('border-bottom: 1px solid var(--gold-dim);')
+    expect(band).toContain('color: var(--gold-pale);')
+    // the frame of the skills of the items keeps the plain title of a block
+    expect(rule('SkillTreesPanel', '.item-skills .panel-title')).toMatch(/^\s*text-align: center;\s*$/)
+  })
+
+  it('lightens the background of the middle tree a little, under the veil of its block', () => {
+    expect(rule('SkillTreesPanel', '.tree:nth-child(2)')).toMatch(
+      /^\s*background-color: color-mix\(in srgb, var\(--gold\) 4\.5%, transparent\);\s*$/,
+    )
+  })
+
+  it('stops the trees at rows of about 110 px, under the band of their title', () => {
+    expect(rule('SkillTreesPanel', '.trees')).toContain('max-height: 722px;')
   })
 
   it('spreads the trees over the free width and height of the tab, never narrower nor lower than their cells', () => {

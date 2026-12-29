@@ -459,6 +459,8 @@ Their props and events:
 
 - The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
 - Each tree is a `.panel` titled with the tree name. The transparent borders of two neighbours overlap (`margin-left: -1px`).
+- The gold line between two neighbours is `.tree + .tree::before`. It lies over the border they share. The container queries remove it from a tree that starts a row.
+- `--side` of `.tree` is its side padding: 6 px, or 0 under 580 px of tab. The title takes it back with a negative margin, so its band is as wide as the tree.
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
 - `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width of the tab, and its free height when the body has two columns.
 - The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). `min-width: 182px` of `.tree` keeps the columns at 60 px at least.

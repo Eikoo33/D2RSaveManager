@@ -143,7 +143,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | Variable | Value | Meaning |
 |---|---|---|
 | `--gold` | `#c9a45c` | chosen, open, shown or picked; the frame of a window |
-| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the current copy of an item |
+| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the title of a skill tree, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
 | `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items or by a skill; "Unidentified". Never for the text of an error message |
@@ -171,12 +171,12 @@ Where each one is used:
   - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables), semi-bold. It wins over the blue.
   - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
-  - the title of a window in its strip, and the title band of a block of an item card;
+  - the title of a window in its strip, the title band of a block of an item card, and the title band of a skill tree;
   - the open tab, a hovered tab, the application name;
   - the open view of a view selector, the hovered line of a floating menu;
   - the copy whose card is shown, in a list of copies;
   - the amount of a gold line, the plate of the pick mark.
-- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees.
+- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees, the line under the title of a skill tree.
 - **`--gold-deep`**: the hairline of a text button, the frame and the bands of an item card, the left rule of a list of copies, the thumb of the scroll bars, the lower line of the header.
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
