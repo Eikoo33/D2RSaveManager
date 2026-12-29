@@ -2434,7 +2434,7 @@ components:
         name: { type: string, description: 'name of the skill, in the item language' }
         origin: { type: string, enum: [item, mercenary, mercenaryItem], description: 'where the aura comes from (see AuraOrigin); never own: the aura of the character itself is that of its right button' }
         levels:
-          description: 'level of the aura with the weapon set I, then II, of the character; null for a weapon set without the aura; one of the two is a number'
+          description: 'level of the aura with the weapon set I, then II, of the character; null for a weapon set without the aura; one of the two is a number; an active Battle Command raises that of the aura of the mercenary'
           type: array
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }

@@ -2008,7 +2008,7 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of the skills. `SkillBonuses` calls it too, with the levels that an active Battle Command raises. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of `levels_with` and `mercenary_skills_with`. `SkillBonuses` calls it with the same levels. So a list and the detail of a value show the same level when Battle Command is active. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
@@ -2023,7 +2023,7 @@ Where the values take the auras:
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
 - `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. `auras_dto::aura_choice` builds the `AuraChoice` from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
-- `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`.
+- `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`. This function gives the statistics, and the auras with their levels.
 - `auras_dto::aura_choice(available, keys, own, timed)` makes the `AuraChoice`:
   - `keys` is the text of the parameter `auras`. The function keeps the auras whose key is in the text.
   - The function ignores an unknown key. `own:<skill>` is one of them.

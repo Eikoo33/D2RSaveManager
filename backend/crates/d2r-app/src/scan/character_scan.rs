@@ -18,7 +18,7 @@ use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
 use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
-use d2r_core::statistics::auras::{available_auras, available_mercenary_auras};
+use d2r_core::statistics::auras::{AuraChoice, available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
@@ -343,7 +343,7 @@ fn with_names<T>(
 }
 
 /// The statistics of `character` and of its mercenary, if known, with the auras and the skills of
-/// `choice`. `info` is the information of that character, read from its save
+/// `choice`, and the auras that act on them, at the levels that this choice gives. `info` is the information of that character, read from its save
 /// `bytes` by a scan whose item keys were `keys`.
 pub(crate) fn statistics_with(
     info: &CharacterInfo,
@@ -352,7 +352,7 @@ pub(crate) fn statistics_with(
     keys: &ItemKeys,
     languages: Languages,
     choice: &SheetChoice,
-) -> (CharacterStats, Option<MercenaryStats>) {
+) -> (CharacterStats, Option<MercenaryStats>, Vec<AuraOption>) {
     let kind = GameKind::describing(character.game_version);
     let owner = Owner {
         kind: OwnerKind::Character,
@@ -368,7 +368,7 @@ pub(crate) fn statistics_with(
     let values = with_names(kind, &items, languages.items, |names| {
         wearers(kind, character, &items, names, languages, choice)
     });
-    (values.stats, values.mercenary_stats)
+    (values.stats, values.mercenary_stats, values.auras)
 }
 
 /// The experience of `character` and the experience that reaches its level and the next one,
@@ -421,9 +421,16 @@ fn wearers(
         let defense = character_defense(kind, character, weapon_set, dexterity);
         DetailedValue::of_defense(defense, character_names)
     });
+    // Battle Command alone changes the levels of the auras: the auras chosen are not known yet
+    let chosen = AuraChoice {
+        timed: choice.timed_skills.clone(),
+        ..AuraChoice::default()
+    };
     let available = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        let mut auras = available_auras(kind, character, weapon_set);
-        auras.extend(available_mercenary_auras(kind, character, weapon_set));
+        let mut auras = available_auras(kind, character, weapon_set, &chosen);
+        auras.extend(available_mercenary_auras(
+            kind, character, weapon_set, &chosen,
+        ));
         auras
     });
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
@@ -1731,7 +1738,8 @@ mod tests {
             };
             let keys = ItemKeys::default();
             let info = &detail.character;
-            let (_, mercenary) = statistics_with(info, &character, EIKAR, &keys, ENGLISH, &choice);
+            let (_, mercenary, _) =
+                statistics_with(info, &character, EIKAR, &keys, ENGLISH, &choice);
             mercenary.expect("known").skills.attack
         };
         assert_eq!(attack(34, Some(EXPLODING_ARROW)), of_the_save.attack);

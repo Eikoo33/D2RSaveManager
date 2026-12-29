@@ -11,8 +11,8 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::mercenary_skills::mercenary_skills;
-use super::skills::{CharacterSkill, CharacterSkills, character_skills, mercenary_item_auras};
+use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
+use super::timed_skills::{levels_with, mercenary_skills_with};
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -139,14 +139,16 @@ pub(super) enum Wearer {
 /// The auras that can act on `character` with its items of `weapon_set`, those of the items of
 /// the other set left out: first its own ones, then those of its items, of its mercenary and of
 /// the items of its mercenary. An aura that changes no value of the sheet is left out. The aura
-/// of a dead mercenary is among them.
+/// of a dead mercenary is among them. The levels are those that count: Battle Command raises them
+/// when `choice` makes it active.
 pub fn available_auras(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Vec<AvailableAura> {
-    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
-    let hired = mercenary_skills(kind, character);
+    let levels = levels_with(kind, character, weapon_set, choice);
+    let hired = mercenary_skills_with(kind, character, weapon_set, choice);
     auras_at(Wearer::Character, kind, character, &levels, &hired)
 }
 
@@ -157,9 +159,10 @@ pub fn available_mercenary_auras(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Vec<AvailableAura> {
-    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
-    let hired = mercenary_skills(kind, character);
+    let levels = levels_with(kind, character, weapon_set, choice);
+    let hired = mercenary_skills_with(kind, character, weapon_set, choice);
     auras_at(Wearer::Mercenary, kind, character, &levels, &hired)
 }
 
@@ -376,7 +379,7 @@ pub(super) fn character_level(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
 
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item;
@@ -386,7 +389,7 @@ mod tests {
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
     use super::{
         AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, active_auras, available_auras,
-        character_level, helps_allies, permanent_bonuses, totals_of,
+        available_mercenary_auras, character_level, helps_allies, permanent_bonuses, totals_of,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
@@ -457,9 +460,20 @@ mod tests {
     /// The auras that can act on `character` with `weapon_set`, the same in both kinds of
     /// game.
     fn available(character: &Character, weapon_set: WeaponSet) -> Vec<Shown> {
-        let auras = shown(&available_auras(GameKind::Warlock, character, weapon_set));
+        let choice = AuraChoice::default();
+        let auras = shown(&available_auras(
+            GameKind::Warlock,
+            character,
+            weapon_set,
+            &choice,
+        ));
         assert_eq!(
-            shown(&available_auras(GameKind::Expansion, character, weapon_set)),
+            shown(&available_auras(
+                GameKind::Expansion,
+                character,
+                weapon_set,
+                &choice
+            )),
             auras
         );
         auras
@@ -773,7 +787,9 @@ mod tests {
     #[tag(integration)]
     #[test]
     fn the_level_of_an_aura_names_the_items_that_give_it() {
-        let auras = available_auras(GameKind::Warlock, &reference!("Valhara"), WeaponSet::Second);
+        let choice = AuraChoice::default();
+        let valhara = reference!("Valhara");
+        let auras = available_auras(GameKind::Warlock, &valhara, WeaponSet::Second, &choice);
         let sources: Vec<Vec<Source>> = auras
             .iter()
             .map(|aura| {
@@ -789,6 +805,56 @@ mod tests {
                 vec![Source::Item { index: 1 }]
             ]
         );
+    }
+
+    /// The Might of the mercenary of Lydia, level 19, and the one that a ring gives to her: an active
+    /// Battle Command raises both, on her list and on that of her mercenary. It does not raise the
+    /// aura of an item.
+    #[tag(integration)]
+    #[test]
+    fn battle_command_raises_the_auras_that_come_from_a_skill() {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        let command = skills.skill_named("Battle Command").expect("a skill").id;
+        // `item_nonclassskill`
+        const OTHER_SKILL: i32 = 97;
+        let stat = |(id, layer, value)| item::ItemStat { id, layer, value };
+        let given = [
+            (OTHER_SKILL, command, 1),
+            (OTHER_SKILL, MIGHT, 3),
+            (ITEM_AURA, DEFIANCE, 5),
+        ];
+        let mut lydia = reference!("Lydia");
+        lydia.items.push(item::Item {
+            code: "rin".to_owned(),
+            stats: given.map(stat).to_vec(),
+            mode: item::Mode::Equipped,
+            body_location: 6,
+            ..item::Item::new(0)
+        });
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let levels = |timed: &[i32]| {
+                let choice = AuraChoice {
+                    timed: timed.iter().copied().collect(),
+                    ..AuraChoice::default()
+                };
+                [
+                    available_auras(kind, &lydia, WeaponSet::First, &choice),
+                    available_mercenary_auras(kind, &lydia, WeaponSet::First, &choice),
+                ]
+                .map(|auras| {
+                    let auras = auras.into_iter();
+                    let levels = auras.map(|aura| (aura.origin, aura.level.with_items));
+                    BTreeMap::from_iter(levels)
+                })
+            };
+            let of = |own, item, mercenary| {
+                let levels = [(Own, own), (Item, item), (Mercenary, mercenary)];
+                [BTreeMap::from(levels), BTreeMap::from(levels)]
+            };
+            // the ring gives 3 levels, another of her items one
+            assert_eq!(levels(&[]), of(4, 5, 19));
+            assert_eq!(levels(&[command]), of(5, 5, 20));
+        }
     }
 
     /// An aura that goes on a button counts, whoever has the skill: a scepter that raises

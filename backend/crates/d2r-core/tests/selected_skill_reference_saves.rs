@@ -172,7 +172,12 @@ fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() 
     let valhara = reference!("Valhara");
     assert_eq!(alone(&valhara, First, STRAFE), [(Some(12939), 1400, 9613)]);
     assert_eq!(alone(&valhara, Second, STRAFE), [(Some(12452), 438, 1818)]);
-    let choice = AuraChoice::by_default(&available_auras(GameKind::Warlock, &valhara, First));
+    let choice = AuraChoice::by_default(&available_auras(
+        GameKind::Warlock,
+        &valhara,
+        First,
+        &AuraChoice::default(),
+    ));
     assert_eq!(
         screen(&hits(&valhara, First, &choice, STRAFE)),
         [(Some(12939), 1999, 13742)]
@@ -440,7 +445,7 @@ fn jab_of_the_reference_mercenaries() {
         (reference!("Qarom"), 6646, (188, 215), (294, 336)),
         (reference!("Valhara"), 15211, (480, 1123), (1163, 2461)),
     ] {
-        let auras = available_mercenary_auras(kind, &character, First);
+        let auras = available_mercenary_auras(kind, &character, First, &AuraChoice::default());
         for (choice, (min, max)) in [
             (AuraChoice::default(), alone),
             (AuraChoice::by_default(&auras), with_auras),

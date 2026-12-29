@@ -596,7 +596,7 @@ The auras that act on the character or on its mercenary ([rule](../functional/bu
 - `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
 - An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
 - The aura of the character itself is not in the list. It is [the skill of its right button](#skills-of-the-buttons).
-- The list does not depend on the parameters of the request.
+- The auras of the list do not depend on the parameters of the request. Only `levels` can change: an active Battle Command of [`timedSkills`](#active-skills-with-a-duration) raises the level of the aura of the mercenary. This skill is no item, so it is not in `levelSources`.
 
 Example: the reference character Valhara.
 
@@ -681,7 +681,8 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
   - every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`;
   - `passiveChances` and `passiveSkills` of `stats`, when Battle Command raises the levels;
   - the values of [`skillButtons`](#skillbuttons-of-stats) and of the skills of the mercenary;
-  - `level`, `chosen` and `active` of [`stats.timedSkills`](#timedskills-of-stats).
+  - `level`, `chosen` and `active` of [`stats.timedSkills`](#timedskills-of-stats);
+  - `levels` of [`auras`](#auras), when Battle Command raises the level of the aura of the mercenary.
 - A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an integer is ignored too.
 - Some skills exclude each other. Among them, the first chosen one in the order of `stats.timedSkills` counts. The order of the parameter changes nothing.
 - A skill that asks for a shape counts only when the skill of this shape is active too.

@@ -48,11 +48,12 @@ pub struct AuraSource {
 }
 
 impl AuraSource {
-    /// `source` as `names` names it, `None` for the base level of a skill. The own set bonuses of
-    /// an item are that item.
+    /// `source` as `names` names it, `None` for what is no item: the base level of a skill, and a
+    /// skill that raises the level (Battle Command). The own set bonuses of an item are that item.
     fn of(source: &Source, names: &SourceNames<'_>) -> Option<AuraSource> {
         let slot = match source {
             Source::Item { index } | Source::OwnSetBonus { index } => (names.item_slot)(*index),
+            Source::Skill { .. } => return None,
             _ => None,
         };
         let named = names.name(source.clone());
@@ -299,6 +300,26 @@ mod tests {
         ];
         let options = AuraOption::all(&available, &NAMES, &mercenary);
         assert_eq!(json_of(&options), format!("[{}]", expected.join(",")));
+    }
+
+    /// Battle Command raises the level: a skill is no item.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_raises_the_level_of_an_aura_is_not_among_its_items() {
+        let command = Source::Skill {
+            skill_id: 155,
+            level: 13,
+        };
+        let raised = aura(
+            AuraOrigin::Mercenary,
+            98,
+            &[(Source::Base, 18), (command, 1)],
+        );
+        let [option] = &AuraOption::all(&[vec![raised], Vec::new()], &NAMES, &NAMES)[..] else {
+            panic!("one aura");
+        };
+        assert_eq!(option.levels, [Some(19), None]);
+        assert_eq!(option.level_sources, []);
     }
 
     /// An item is there once, with its own set bonuses; two items of the same name are two sources.

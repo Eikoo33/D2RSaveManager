@@ -537,7 +537,7 @@ An `AuraOption` is an aura that a user can switch on. Those of the character its
 | `skillId` | the skill (`*Id` of `skills.txt`) |
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
-| `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
+| `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number. An active Battle Command raises the level of the aura of the mercenary |
 | `sources` | the items that give the aura. See below |
 | `levelSources` | the items that only raise its level. See below |
 
@@ -556,7 +556,7 @@ The `origin` tells which list is filled. The other one is always `[]`:
 | `mercenary` | `[]` | the items of the mercenary that raise its level |
 | `mercenaryItem` | the items of the mercenary that give the aura (`item_aura`) | `[]` |
 
-- `levelSources` is `[]` too when no item raises the level.
+- `levelSources` is `[]` too when no item raises the level. Battle Command is not an item, so it is not there.
 - A bonus to the skills does not raise an aura that an item gives.
 
 The bonuses that raise the level of the aura of the mercenary are only a bonus to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`).

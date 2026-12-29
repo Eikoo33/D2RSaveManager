@@ -6427,7 +6427,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 - It adds 1 to the level of every other skill that has a level of 1 or more.
 - It does not raise its own level. To check in the game.
 - It raises the other active skills too. In the game, this depends on the order of the casts. The application counts Battle Command as the first one. To check in the game.
-- It raises the skills of the mercenary and the auras.
+- It raises the skills of the mercenary and the auras that come from a skill. It does not raise an aura that an item gives.
 - It raises the passive skills. So it raises the chances and the lines that they give.
 - It adds no invested point. So the [synergies](#symbols-of-a-formula) do not change.
 - The table gives the same number at every level (`Param3`).

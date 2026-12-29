@@ -403,7 +403,10 @@ fn walk_the_character(
         .chain([(SMITE, true)])
         .collect();
     let timed = timed_skills(character, weapon_set);
-    for choice in choices(&available_auras(KIND, character, weapon_set), &timed) {
+    for choice in choices(
+        &available_auras(KIND, character, weapon_set, &AuraChoice::default()),
+        &timed,
+    ) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
         let with_skills = character_with_skills(KIND, character, weapon_set, &choice, Language::En);
@@ -440,7 +443,7 @@ fn walk_the_mercenary(walk: &mut Walk, character: &Character, weapon_set: Weapon
     walk.damages("damage", damage.as_ref());
     let skills = mercenary_skills(KIND, character);
     let skills: Vec<i32> = skills.iter().map(|skill| skill.skill_id).collect();
-    let auras = available_mercenary_auras(KIND, character, weapon_set);
+    let auras = available_mercenary_auras(KIND, character, weapon_set, &AuraChoice::default());
     let timed = timed_skills(character, weapon_set);
     for choice in choices(&auras, &timed) {
         let place = walk.place.clone();

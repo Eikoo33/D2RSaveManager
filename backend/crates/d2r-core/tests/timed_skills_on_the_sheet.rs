@@ -302,7 +302,12 @@ fn no_skill_with_a_duration_is_active_by_default() {
     for character in &characters {
         for set in [WeaponSet::First, WeaponSet::Second] {
             for kind in [GameKind::Expansion, GameKind::Warlock] {
-                let choice = AuraChoice::by_default(&available_auras(kind, character, set));
+                let choice = AuraChoice::by_default(&available_auras(
+                    kind,
+                    character,
+                    set,
+                    &AuraChoice::default(),
+                ));
                 assert!(choice.timed.is_empty());
                 let own = character_with_skills(kind, character, set, &choice, Language::En);
                 let ally = mercenary_with_skills(kind, character, set, &choice, Language::En);
