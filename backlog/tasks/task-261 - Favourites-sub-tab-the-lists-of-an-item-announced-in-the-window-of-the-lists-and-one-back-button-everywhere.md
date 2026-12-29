@@ -1,11 +1,12 @@
 ---
 id: TASK-261
 title: >-
-  Favourites sub-tab: the lists of an item are announced in the window of the
-  lists
+  Favourites sub-tab: the lists of an item announced in the window of the lists,
+  and one back button everywhere
 status: In Progress
 assignee: []
 created_date: '2026-12-29T23:25:12Z'
+updated_date: '2026-12-29T23:28:19Z'
 labels:
   - frontend
 milestone: m-15
@@ -34,6 +35,8 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 - [ ] #5 A long name of item stays inside the box, and the button and the box stay in place while the lists scroll
 - [ ] #6 Without the lists of an item, the window of the lists is as today
 - [ ] #7 The result is compared with the mockup on a screenshot shown to the user
+- [ ] #8 The four back buttons (Show every list, All backups, Summary of the quests, Summary of the skills) have the same arrow with two right angles, from one shared component
+- [ ] #9 The buttons that reset, undo, close, move a character or change page keep their own sign
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,7 +54,8 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
 | 1 | 1 | frontend-developer | The button and the box in the window of the lists, removed from the strip. Documents | | | in progress |
-| 2 | 2 | orchestrator | User guide, its pictures and its PDF when they show it, documents reviewed, merge | | | to do |
+| 1 | 2 | frontend-developer | One shared back button, used by the favourites, the backups, the quests and the skills | | | in progress |
+| 2 | 3 | orchestrator | User guide, its pictures and its PDF when they show it, documents reviewed, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -64,4 +68,7 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 | 2026-12-30 | The sign is an arrow with two right angles (variant 1c) | user |
 | 2026-12-30 | Release 1.10, at once | user |
 | 2026-12-30 | An item in no list any more keeps the button and the box | orchestrator, told to the user |
+
+| 2026-12-30 | The same arrow replaces the sign ← of the three other back buttons (All backups, Summary of the quests, Summary of the skills), in this task | user |
+| 2026-12-30 | The signs of reset (↺), Undo, Close, the pages of the histories and the return of an archived character do not change | user |
 <!-- SECTION:NOTES:END -->
