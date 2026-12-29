@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T08:22:33Z'
+updated_date: '2026-12-29T08:23:30Z'
 labels:
   - backend
   - frontend
@@ -56,6 +56,7 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #4 business-rules.md gives the rule of each skill and its source
 - [ ] #5 The values are compared with captures of the game, or marked to check
 - [ ] #6 Each tab lists in Other auras only the auras that change a value of its sheet
+- [ ] #7 In Other auras, the level and the items of an aura are those of the weapon set shown
 <!-- AC:END -->
 
 ## Definition of Done
@@ -109,4 +110,6 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | The Mercenary tab does not list an aura that has no effect on the mercenary (Holy Shock of Azula, from Dream). Same for every aura without an effect | user |
 | 2026-12-29 | The Character tab follows the same rule (Holy Freeze of the mercenary). An aura that only gives mana, stamina or speed is not listed for the mercenary, whose sheet shows none of them. The choice stays common to both tabs | orchestrator |
 | 2026-12-29 | This correction is made in this task: it touches the same files | orchestrator |
+| 2026-12-29 | In Other auras, an aura shows only the level of the weapon set shown, with the mention of that set | user |
+| 2026-12-29 | Its items are those that count with the weapon set shown. An aura that this set does not have is not listed, and keeps its ticked state | orchestrator |
 <!-- SECTION:NOTES:END -->
