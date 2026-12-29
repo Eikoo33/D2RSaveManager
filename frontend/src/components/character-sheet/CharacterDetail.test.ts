@@ -73,6 +73,7 @@ import {
   skillHit,
   skillValues,
   SMITE,
+  usableSkill,
 } from '../../selectedSkills.fixture'
 import { chooseMercenarySkill, chooseSkill, skillChoice } from '../../skillChoice'
 import {
@@ -3092,6 +3093,20 @@ describe('skills chosen for the buttons', () => {
         const w = await enchanted([[{ ...ENCHANT, chosen: true }, active(BATTLE_ORDERS)], []])
         expect(colors(w)).toEqual(['poison', 'poison'])
       })
+    })
+
+    it('draw the damage of Dragon Talon in the colour of the normal attack of the weapon set shown', async () => {
+      const talon = usableSkill(255, 'Dragon Talon')
+      const kick = skillButton(255, { values: skillValues({ kind: 'hits', hits: [skillHit({ attackRating: null })] }) })
+      const both = { usable: [talon], left: kick, right: kick, auras: [] }
+      const answer = withTrees(100, [both, both])
+      Object.assign(answer.stats, { damage: [[damageLine('cold', 15, 45)], [damageLine('lightning', 2, 18)]] })
+      vi.mocked(api.character).mockResolvedValue(answer)
+      const w = await sheet(CHARACTER, {}, 'Character')
+      const color = () => tabPanel(w).get('.skill-card .values td').classes().at(-1)
+      expect(color()).toBe('cold')
+      await chooseWeaponSet(w, 'II')
+      expect(color()).toBe('lightning')
     })
 
     describe('with the auras of the items that deal a damage around the character', () => {

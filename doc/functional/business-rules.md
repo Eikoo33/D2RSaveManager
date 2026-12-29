@@ -3207,6 +3207,22 @@ The largest element does not decide. Examples:
 
 Source: deduced from the game. Six captures show Valhara and her mercenary. Two show Azula. A single capture shows the colour with Enchant.
 
+**Dragon Talon and Dragon Flight.** These two [kicks](#smite-and-the-kicks) are an exception. Their damage is physical only, but it is not in the usual colour of the text. It takes the colour of the damage of the normal attack:
+
+- The normal attack is the one of the same weapon set. It counts the items, the auras and the active skills. An active Enchant makes it red, and the kick too.
+- With two weapons in hand, the elements of both weapons count. The first case above that applies to one of them gives the colour.
+- When the normal attack is physical only, the kick has the usual colour of the text.
+- Only the colour changes. The value of the kick and its detail stay physical.
+
+| Rule | Source |
+|---|---|
+| Dragon Talon has the colour of the normal attack | deduced from a capture of Anjali with her weapon set II. Dragon Talon shows 98–146 in blue. This value is physical only. Her normal attack counts cold and lightning, so it is blue |
+| Dragon Flight has the colour of the normal attack | deduced from Dragon Talon, to check in the game |
+| the elements of both weapons count | choice of the application. The two claws of the capture have the same elements |
+| an active Enchant makes the kick red | deduced from the colour of the normal attack, to check in the game |
+
+Dragon Tail follows the general rule. Its own damage counts elements. The game shows it in blue for Anjali, whose items give cold.
+
 ##### Two weapons in hand
 
 A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
@@ -5113,7 +5129,7 @@ flowchart TD
    2. Divide it by 4 for the minimum and by 3 for the maximum. Drop the remainder.
    3. Apply the percents of step 1, except the strength. Drop the remainder.
 3. Add the two damages. The sum is the physical damage of the kick.
-4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage.
+4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage. Their [colour](#colour-of-the-damage) is the one of the normal attack.
 5. For Dragon Tail, add the fire of the skill. It is the percent of the skill, applied to the sum of step 3. Drop the remainder. The percent of fire skill damage does not raise it.
 6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. Calculate them as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
 
