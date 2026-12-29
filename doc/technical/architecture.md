@@ -290,7 +290,8 @@ frontend/src/
                     per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
                     timedSkillsParameter() writes them for the request. Used by TimedSkillChoice and CharacterDetail
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
-                    groups of their menu. mercenarySkillCards() makes those of a mercenary
+                    groups of their menu. damageAuraCards() makes those of the auras of its items.
+                    mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game

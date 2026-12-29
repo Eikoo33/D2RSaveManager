@@ -934,6 +934,7 @@ const messages: Record<Key, string> = {
   'selectedSkills.pointsOne': '{n} point investi',
   'selectedSkills.aura': 'aura',
   'selectedSkills.activeAura': 'Aura active : elle compte dans la colonne «\u00a0Avec compétences\u00a0».',
+  'selectedSkills.around': 'Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches.',
   'selectedSkills.otherWeapon': 'Cette compétence demande une autre arme ou un bouclier.',
   'selectedSkills.noDamage': 'Pas de dégâts à afficher pour cette compétence.',
   'selectedSkills.shape.werewolf': 'Hurleur nocturne',

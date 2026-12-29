@@ -7,6 +7,7 @@ import {
   type AuraOption,
   type CharacterDetail as Sheet,
   type CharacterInfo,
+  type DamageAura,
   type FolderInfo,
   type GameMode,
   type ItemRecord,
@@ -59,7 +60,16 @@ import {
 import { auraChoice, switchAura } from '../../auraChoice'
 import { switchTimedSkill, timedSkillChoice } from '../../timedSkillChoice'
 import { BATTLE_ORDERS, CONCENTRATE, SHOUT } from '../../timedSkills.fixture'
-import { ATTACK, mercenarySkill, mercenarySkills, MIGHT, skillButton, skillValues, SMITE } from '../../selectedSkills.fixture'
+import {
+  ATTACK,
+  HOLY_SHOCK,
+  mercenarySkill,
+  mercenarySkills,
+  MIGHT,
+  skillButton,
+  skillValues,
+  SMITE,
+} from '../../selectedSkills.fixture'
 import { chooseMercenarySkill, chooseSkill, skillChoice } from '../../skillChoice'
 import {
   advancedLine,
@@ -2827,7 +2837,7 @@ describe('skills chosen for the buttons', () => {
       { id: 0, name: 'Attack', aura: false },
       { id: 98, name: 'Might', aura: true },
     ]
-    return { usable, left: { skillId: 0 }, right: { skillId } }
+    return { usable, left: { skillId: 0 }, right: { skillId }, auras: [] }
   }
 
   beforeEach(() => {
@@ -2899,6 +2909,7 @@ describe('skills chosen for the buttons', () => {
       usable: [ATTACK, SMITE, MIGHT],
       left: skillButton(left, over),
       right: skillButton(right),
+      auras: [] as DamageAura[],
     })
     const TREES = [
       { name: 'Combat Skills', skills: [] },
@@ -2935,6 +2946,59 @@ describe('skills chosen for the buttons', () => {
         ['Left', 'Attack', [NO_DAMAGE]],
         ['Right', 'Attack', [NO_DAMAGE]],
       ])
+    })
+
+    describe('with the auras of the items that deal a damage around the character', () => {
+      const AROUND = 'Damage around the character. The maximum is for the closest enemies.'
+      const withAuras = (first: DamageAura[], second: DamageAura[] = []) => [
+        { ...buttons(97, 98), auras: first },
+        { ...buttons(0, 0), auras: second },
+      ]
+
+      it('have a card each after the two buttons, for the weapon set shown, with nothing to choose', async () => {
+        const w = await opened(withAuras([HOLY_SHOCK], [{ ...HOLY_SHOCK, level: 30 }]))
+        expect(shown(w).map(([side, name]) => [side, name])).toEqual([
+          ['Left', 'Smite'],
+          ['Right', 'Might'],
+          ['Aura', 'Holy Shock'],
+        ])
+        const last = () => tabPanel(w).findAll('.skill-card').at(-1)!
+        expect(last().findAll('.note').map((note) => note.text())).toEqual([AROUND])
+        expect(last().find('.trigger').exists()).toBe(false)
+        expect(last().get('.levels').text()).toBe('lvl 15')
+        expect(last().findAll('.values tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+          ['Lightning damage', '1–450'],
+        ])
+        expect(w.find('.selected-skills .reset').exists()).toBe(false)
+        await chooseWeaponSet(w, 'II')
+        expect(last().get('.levels').text()).toBe('lvl 30')
+      })
+
+      it('open the card of the item named in the detail of the damage', async () => {
+        const w = await opened(withAuras([HOLY_SHOCK]))
+        cards(w)[2]!.vm.$emit('pick', 'Shako')
+        await flushPromises()
+        expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
+      })
+
+      it('lose the card with the aura, once the answer no longer holds it', async () => {
+        const w = await opened(withAuras([HOLY_SHOCK]))
+        vi.mocked(api.character).mockResolvedValue(withTrees(100, withAuras([])))
+        await w.setProps({ character: { ...CHARACTER } })
+        await flushPromises()
+        expect(cards(w)).toHaveLength(2)
+      })
+
+      it('say what the damage is in French, the aura named in the language of the items', async () => {
+        const w = await opened(withAuras([HOLY_SHOCK]))
+        store.status = { language: 'fr', itemLanguage: 'en' } as Status
+        await flushPromises()
+        expect(shown(w)[2]).toEqual([
+          'Aura',
+          'Holy Shock',
+          ['Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches.'],
+        ])
+      })
     })
 
     it('tell what they count of the active skills, and that the choice is in their block', async () => {
@@ -3173,7 +3237,9 @@ describe('skills chosen for the buttons', () => {
     it('do not make the Character tab offer the skills of the game', async () => {
       chooseMercenarySkill(MODE, '/Azula', 47, 36)
       vi.mocked(api.character).mockResolvedValue(
-        answerOf(100, { skillButtons: [{ usable: [ATTACK], left: skillButton(0), right: skillButton(0) }, null] }),
+        answerOf(100, {
+          skillButtons: [{ usable: [ATTACK], left: skillButton(0), right: skillButton(0), auras: [] }, null],
+        }),
       )
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).find('.selected-skills').exists()).toBe(true)

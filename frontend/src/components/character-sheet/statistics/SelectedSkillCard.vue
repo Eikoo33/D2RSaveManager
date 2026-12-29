@@ -25,8 +25,8 @@ const props = defineProps<{
   button: SkillCard<string>['button']
   /** sentence above the values: what they count of the active skills */
   counted?: string
-  /** what the number in parentheses after the level is */
-  baseHint: string
+  /** what the number in parentheses after the level is; no number without it */
+  baseHint?: string
   /** skills of the menu, this one included; no menu without them */
   groups?: SkillGroup[]
   /** sentence under the values; it also replaces the one of a skill without a value */
@@ -132,9 +132,8 @@ const sentence = computed(() => {
           <span class="name">{{ skill.name }}</span>
           <span v-if="button.level !== null" class="levels muted"
             ><span class="level" :class="{ raised: button.level > skill.base }">{{ levelText(button.level) }}</span
-            >{{ ' '
-            }}<span class="points" :title="baseHint"
-              >({{ formatNumber(skill.base) }})</span
+            ><template v-if="baseHint"
+              >{{ ' ' }}<span class="points" :title="baseHint">({{ formatNumber(skill.base) }})</span></template
             ></span
           >
         </span>

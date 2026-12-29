@@ -1,4 +1,5 @@
 import type {
+  DamageAura,
   DamageKind,
   DamageLine,
   MercenarySkill,
@@ -85,6 +86,15 @@ export const skillButton = (skillId: number, over: Partial<SkillButton> = {}): S
   values: skillValues(),
   ...over,
 })
+
+/** aura of an item that deals a damage around the character */
+export const HOLY_SHOCK: DamageAura = {
+  skillId: 118,
+  name: 'Holy Shock',
+  icon: 'holyshock',
+  level: 15,
+  values: skillValues({ kind: 'spell', damage: [damageLine('lightning', 1, 450)] }),
+}
 
 export const mercenarySkill = (id: number, name: string, over: Partial<MercenarySkill> = {}): MercenarySkill => ({
   id,

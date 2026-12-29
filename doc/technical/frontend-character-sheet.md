@@ -1477,6 +1477,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 `skillCards.ts` holds the type `SkillCard` and makes the cards:
 
 - `characterSkillCards(buttons, set, trees)` gives one card for the left button and one for the right button. `trees` are the names of the trees of the class;
+- `damageAuraCards(buttons)` gives one card per aura of `SkillButtons.auras`. These are the auras of the items that deal a damage around the character. `CharacterDetail` puts them after the two buttons;
 - `mercenarySkillCards(skills, set)` gives the card of the attack skill, then the card of the aura. A mercenary without an aura has one card.
 
 `set` is the weapon set of the character shown, 0 or 1. It chooses the values of the attack skill of the mercenary too.
@@ -1491,6 +1492,17 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `baseHint` | the title of the number in parentheses: the points invested (`selectedSkills.points`) | `selectedSkills.withoutItems`: "Level without its items" |
 | `groups` | the skills that this button accepts, in the groups of the [menu](#skillmenu) | its attack skills, in one group without a name. None for the aura |
 | `note` | for an aura, `selectedSkills.activeAura` | for the aura, `selectedSkills.alwaysActive`: "It is always active." |
+
+A card of `damageAuraCards` differs from the two others of the character:
+
+| Field | Value |
+|---|---|
+| `key` | `aura` and the id of the skill: `aura118` |
+| `side` | `selectedSkills.auraCard`: "Aura" |
+| `skill` | made from the aura. Its `base` is 0, because no point is invested in it |
+| `button` | the level and the values of the aura |
+| `baseHint`, `groups`, `counted` | none. So the card has no number after the level and no menu |
+| `note` | `selectedSkills.around`: "Damage around the character. The maximum is for the closest enemies." |
 
 `counted` tells what the values count of the [active skills](#timedskillchoice). `{block}` is the title of their block, `timedSkills.title`. The first case that applies gives the sentence:
 
@@ -1518,7 +1530,7 @@ The link of the Character tab also unticks the active skills (`forgetTimedSkills
 
 `SelectedSkillCard` draws one card. Its head holds the picture, the side, the name, the level and the number in parentheses. With `groups`, the head is a button that opens the menu (`useDropdown`). Without them, it is a plain element without the ▾. A choice, Escape or a press outside closes the menu. The focus then goes back to the head.
 
-The level is `button.level`, the one that the values count. An active Battle Command raises it. The level of `skill` does not count Battle Command, and only the menu shows it. The level has the class `raised` when it is above the number in parentheses.
+The level is `button.level`, the one that the values count. An active Battle Command raises it. The level of `skill` does not count Battle Command, and only the menu shows it. The level has the class `raised` when it is above `skill.base`, the number in parentheses. Without `baseHint`, the card does not write this number.
 
 The sentence `counted` follows the head, when the card has one. The card has no control for it. The user changes the active skills in [`TimedSkillChoice`](#timedskillchoice).
 

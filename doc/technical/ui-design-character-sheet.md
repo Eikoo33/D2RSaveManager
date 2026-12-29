@@ -733,7 +733,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 | Wearer | Cards |
 |---|---|
-| a character | "Left", "Right" |
+| a character | "Left", "Right", then "Aura" for each aura of an item that deals a damage around the character |
 | a mercenary | "Attack", "Aura" |
 
 The [mockup](../design/selected-skills-mockup/README.md) is its model.
@@ -751,10 +751,10 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 - the name of the card, in `--muted`;
 - the name of the skill, in semi-bold;
 - the level that the values count, Battle Command included;
-- a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number;
+- a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number. The aura of an item has a level but no number;
 - a ▾ at the right. It tells that the head opens a menu.
 
-The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary has no menu. Its head has no ▾ and does not react.
+The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary and the aura of an item have no menu. Their head has no ▾ and does not react.
 
 **Values and colours of the card.**
 

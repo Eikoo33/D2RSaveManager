@@ -822,6 +822,21 @@ export interface SkillButtons {
   left: SkillButton
   /** when its skill is an aura, it is the active aura of the character itself with this weapon set */
   right: SkillButton
+  /** active auras of the items of the character that deal a damage around it; [] when there is none */
+  auras: DamageAura[]
+}
+
+/** aura that an item gives to the character, with the damage that it deals around it */
+export interface DamageAura {
+  /** `*Id` of skills.txt */
+  skillId: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  /** with the weapon set */
+  level: number
+  values: SkillValues
 }
 
 /** skill that a character can put on a button */

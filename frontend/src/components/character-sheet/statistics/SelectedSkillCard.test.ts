@@ -63,6 +63,14 @@ describe('head of the card', () => {
     expect(w.get('.levels .level').classes('raised')).toBe(true)
   })
 
+  it('has no number after the level of a skill without points, given by an item', () => {
+    const { baseHint, ...props } = card(usableSkill(118, 'Holy Shock', { base: 0 }), { level: 15 }).props()
+    expect(baseHint).toBe('Points invested')
+    const w = mount(SelectedSkillCard, { props })
+    expect(text(w.get('.levels').text())).toBe('lvl 15')
+    expect(w.get('.levels .level').classes('raised')).toBe(true)
+  })
+
   it('has no level for Attack', () => {
     expect(card(ATTACK).find('.levels').exists()).toBe(false)
   })

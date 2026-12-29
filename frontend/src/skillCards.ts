@@ -21,8 +21,8 @@ export interface SkillCard<K extends string> {
   skill: CardSkill
   /** values of the skill, and the level that they count: Battle Command raises it, unlike the one of `skill` */
   button: Pick<SkillButton, 'level' | 'values'>
-  /** what the number in parentheses after the level is */
-  baseHint: string
+  /** what the number in parentheses after the level is; no number without it */
+  baseHint?: string
   /** skills that can take its place, itself included; none for a skill that cannot be changed */
   groups?: SkillGroup[]
   /** sentence under its values */
@@ -86,6 +86,20 @@ export const characterSkillCards = (
       note: skill.aura ? t('selectedSkills.activeAura') : undefined,
     }
   })
+
+/**
+ * cards of the auras that the items of a character give and that deal a damage around it: nothing to choose there, the
+ * user switches them off with the other auras (`AuraChoice`)
+ */
+export const damageAuraCards = ({ auras }: SkillButtons): SkillCard<`aura${number}`>[] =>
+  auras.map(({ skillId, name, icon, level, values }) => ({
+    key: `aura${skillId}`,
+    side: t('selectedSkills.auraCard'),
+    // no point is invested in it: its level comes from the items
+    skill: { id: skillId, name, icon, base: 0, level, aura: true },
+    button: { level, values },
+    note: t('selectedSkills.around'),
+  }))
 
 /**
  * cards of a mercenary: its attack skill, with the weapon set `set` of the character, then its aura, which nothing

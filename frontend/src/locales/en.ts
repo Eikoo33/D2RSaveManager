@@ -926,6 +926,7 @@ const messages = {
   'selectedSkills.pointsOne': '{n} point invested',
   'selectedSkills.aura': 'aura',
   'selectedSkills.activeAura': 'Active aura: it counts in the column “With skills”.',
+  'selectedSkills.around': 'Damage around the character. The maximum is for the closest enemies.',
   'selectedSkills.otherWeapon': 'This skill needs another weapon or a shield.',
   'selectedSkills.noDamage': 'No damage to show for this skill.',
   'selectedSkills.shape.werewolf': 'Werewolf',

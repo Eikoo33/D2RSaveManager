@@ -951,10 +951,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
     - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. The level is the one that the values count. An active Battle Command raises it ([`RG-PERS-10`](#rg-pers-10)). A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Auras of the items**: an item can give an aura that deals a damage around the character, such as Holy Shock. Such an aura has its own card "Aura", after those of the two buttons. The card gives the name of the aura, its level and its damage, one line per type, with their sources.
+      - A sentence says what the damage is: "Damage around the character. The maximum is for the closest enemies." / « Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches. »
+      - The card shows only an aura that counts with the weapon set shown. The user removes it by unticking the aura in "Other auras" ([`RG-PERS-03`](#rg-pers-03)).
+      - There is no other skill to choose on this card.
     - **Active skill that changes the values**: a sentence above the values of Smite tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.
     - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
-    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also unticks all the active skills ([`RG-PERS-10`](#rg-pers-10)). It shows when a skill was changed or when an active skill is ticked. A tooltip tells that it also unticks the active skills. The choice of the auras does not change.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also unticks all the active skills ([`RG-PERS-10`](#rg-pers-10)). It shows when a skill was changed or when an active skill is ticked. A tooltip tells that it also unticks the active skills. The choice of the auras does not change, nor do the cards of the auras of the items.
     - **Memory**: the browser remembers the choices for each character.
     - **Mule**: its sheet has no such block.
     - **Sheet of a backup**: the block is there too, with the same choices.

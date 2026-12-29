@@ -22,14 +22,13 @@ import { isMule, toastError } from '../../store'
 import { formatDate, t } from '../../i18n'
 import { moveCharacters } from '../../dialogs'
 import { auraChoice, chosenAuras } from '../../auraChoice'
-import { characterSkillCards, mercenarySkillCards } from '../../skillCards'
+import { characterSkillCards, damageAuraCards, mercenarySkillCards } from '../../skillCards'
 import {
   backToSavedSkills,
   chooseMercenarySkill,
   chooseSkill,
   hasChosenSkills,
   skillChoice,
-  type SkillButtonKey,
 } from '../../skillChoice'
 import { forgetTimedSkills, timedSkillChoice, timedSkillsParameter } from '../../timedSkillChoice'
 import AuraChoice from './statistics/AuraChoice.vue'
@@ -258,9 +257,11 @@ function chooseAuras(chosen: string) {
   void load(chosen)
 }
 
-/** cards of the two buttons with the weapon set shown, none for a save that could not be read */
+/** skills of the two buttons with the weapon set shown, none for a save that could not be read */
+const skillButtons = computed(() => stats.value?.skillButtons[weaponSet.value])
+/** their cards */
 const skillCards = computed(() => {
-  const buttons = stats.value?.skillButtons[weaponSet.value]
+  const buttons = skillButtons.value
   const trees = skills.value.trees.map((tree) => tree.name)
   return buttons && characterSkillCards(buttons, weaponSet.value, trees)
 })
@@ -271,8 +272,8 @@ const skillCards = computed(() => {
 const mercenarySkills = computed(() => mercenaryStats.value?.skills)
 /** a choice of the skills, selected or active, is remembered: the sheet is read again, with the same auras */
 const readSkills = () => load(countedAuras ?? undefined)
-function chooseSkillOf(key: SkillButtonKey, skillId: number) {
-  const { button } = skillCards.value!.find((card) => card.key === key)!
+function chooseSkillOf(chosen: string, skillId: number) {
+  const { key, button } = skillCards.value!.find((card) => card.key === chosen)!
   chooseSkill(mode.value, props.character.id, key, skillId, button.savedSkillId)
   void readSkills()
 }
@@ -641,7 +642,7 @@ async function restore() {
         >
           <template v-if="skillCards" #skills>
             <SelectedSkills
-              :cards="skillCards"
+              :cards="[...skillCards, ...damageAuraCards(skillButtons!)]"
               :back="skillsChanged ? t('selectedSkills.reset') : null"
               :back-hint="t('selectedSkills.resetHint')"
               @choose="chooseSkillOf"
