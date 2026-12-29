@@ -1695,7 +1695,7 @@ The block is a [`ChoiceList`](#choicelist), with one checkbox per skill. Without
 
 ```mermaid
 flowchart TD
-  click["The user ticks or unticks a skill"] --> store["switchTimedSkill: the browser keeps the choice, without the excluded skills"]
+  tick["The user ticks or unticks a skill"] --> store["switchTimedSkill: the browser keeps the choice, without the excluded skills"]
   store --> box["The box changes at once"]
   store --> change["Event change"]
   change --> load["CharacterDetail reads the sheet with timedSkills"]

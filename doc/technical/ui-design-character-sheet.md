@@ -718,7 +718,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 | Value | Colour |
 |---|---|
 | raised by the items, or by the skills | `--blue` |
-| lowered by the items | `--red` |
+| lowered by the items or by a skill | `--red` |
 | a resistance at its maximum | `--gold`, semi-bold |
 | points still to spend | `--gold`, semi-bold |
 

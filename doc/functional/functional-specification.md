@@ -828,7 +828,7 @@ The interface is a web application, served on the user's machine by the backend,
     - A skill that gives nothing is not listed.
     - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
     - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
-  - **Speeds of the skills**: the passive skills and the auras that act on the wearer can give an attack speed and a speed of movement. Each one has its line, with its detail. These speeds are not those of the items, so they are not added to them. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
+  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each one has its line, with its detail. These speeds are not those of the items, so they are not added to them. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
     - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
