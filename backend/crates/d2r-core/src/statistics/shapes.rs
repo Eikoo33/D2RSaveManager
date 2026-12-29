@@ -258,7 +258,7 @@ mod tests {
             Werebear => id("Wearbear"),
         });
         let choice = AuraChoice {
-            timed: active.into_iter().collect(),
+            timed: active.into_iter().map(Into::into).collect(),
             ..AuraChoice::default()
         };
         let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {

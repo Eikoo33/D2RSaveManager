@@ -347,12 +347,10 @@ fn choices(available: &[AvailableAura], timed: &[TimedSkill]) -> Vec<AuraChoice>
             ..of_the_others.clone()
         });
     // each skill with a duration, with the shape it asks for, then all of them
-    let one = timed.iter().map(|skill| {
-        std::iter::once(skill.skill_id)
-            .chain(skill.asks_for)
-            .collect()
-    });
-    let all = timed.iter().map(|skill| skill.skill_id).collect();
+    let one = timed
+        .iter()
+        .map(|skill| std::iter::once(skill.id()).chain(skill.asks_for).collect());
+    let all = timed.iter().map(TimedSkill::id).collect();
     let timed = one.chain([all]).map(|timed| AuraChoice {
         timed,
         ..AuraChoice::default()

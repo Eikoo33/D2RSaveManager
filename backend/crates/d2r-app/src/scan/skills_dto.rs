@@ -445,6 +445,7 @@ mod tests {
             items,
             bonuses: Vec::new(),
             auras: Vec::new(),
+            casts: Vec::new(),
         }
     }
 

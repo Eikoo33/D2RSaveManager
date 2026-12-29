@@ -1722,7 +1722,7 @@ mod tests {
     fn thrown_by_the_sorceress(timed: &[&str]) -> (i64, Vec<Damage>) {
         let choice = AuraChoice {
             others: [(AuraOrigin::Item, id("Holy Shock"))].into(),
-            timed: timed.iter().map(|name| id(name)).collect(),
+            timed: timed.iter().map(|name| id(name).into()).collect(),
             ..AuraChoice::default()
         };
         let sorceress = sorceress_of_the_captures();

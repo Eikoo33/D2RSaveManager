@@ -7133,14 +7133,16 @@
         "timedSkills": [
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Burst of Speed",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
               "group": 2,
               "asksFor": null,
@@ -7148,11 +7150,13 @@
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Cloak of Shadows",
               "icon": "cloakofshadows",
               "level": 8,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7161,16 +7165,37 @@
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Fade",
               "icon": "fade",
               "level": 24,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
               "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 1,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7178,14 +7203,16 @@
           ],
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Burst of Speed",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
               "group": 2,
               "asksFor": null,
@@ -7193,11 +7220,13 @@
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Cloak of Shadows",
               "icon": "cloakofshadows",
               "level": 8,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7206,16 +7235,37 @@
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Fade",
               "icon": "fade",
               "level": 24,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
               "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 2,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false

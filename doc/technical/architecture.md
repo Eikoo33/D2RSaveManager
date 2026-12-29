@@ -991,6 +991,7 @@ Values of a wearer:
 | `items` | the skills outside the class that an `item_nonclassskill` gives, with a level above 0, by identifier. `item_allskills` and `item_elemskill` of their element raise them too |
 | `bonuses` | a `SkillBonus { kind: SkillBonusKind, value, source: Source }` per source and kind that counts for the class (below) |
 | `auras` | the auras its active items give when equipped (`item_aura`), by identifier, served as the `ItemSkillLine`s with `aura` true (below) |
+| `casts` | the skills that its active items cast by themselves or hold in charges, an `ItemCast` per statistic. `timed_skills` reads them |
 
 A skill of `class`:
 
@@ -1106,7 +1107,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
-- `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the group of its state, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
+- `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the item that casts it, the lines that it excludes, the group of its state, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
 - `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
@@ -1562,7 +1563,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
-| `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
+| `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`, with its `TimedSkillItem`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |

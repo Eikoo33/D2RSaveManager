@@ -195,7 +195,7 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
                         right: Some(right),
                     }),
                     mercenary_skill: Some(16),
-                    timed_skills: [138, 149].into(),
+                    timed_skills: [138, 149].map(Into::into).into(),
                 },
             },
             RestoreCommand::Character {

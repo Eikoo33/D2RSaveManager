@@ -6955,8 +6955,170 @@
           ]
         ],
         "timedSkills": [
-          [],
-          []
+          [
+            {
+              "id": "52i",
+              "skillId": 52,
+              "name": "Enchant",
+              "icon": "enchant",
+              "level": 10,
+              "weaponSet": 1,
+              "item": {
+                "name": "Lava Gout",
+                "trigger": "striking",
+                "chance": 2
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "60i",
+              "skillId": 60,
+              "name": "Chilling Armor",
+              "icon": "chillingarmor",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Fortitude",
+                "trigger": "struck",
+                "chance": 20
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "258i",
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 1,
+              "weaponSet": 2,
+              "item": {
+                "name": "Mania",
+                "trigger": "striking",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "267i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "267i",
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Harlequin Crest",
+                "trigger": "struck",
+                "chance": 1
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "258i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "id": "52i",
+              "skillId": 52,
+              "name": "Enchant",
+              "icon": "enchant",
+              "level": 10,
+              "weaponSet": 2,
+              "item": {
+                "name": "Lava Gout",
+                "trigger": "striking",
+                "chance": 2
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "60i",
+              "skillId": 60,
+              "name": "Chilling Armor",
+              "icon": "chillingarmor",
+              "level": 15,
+              "weaponSet": 2,
+              "item": {
+                "name": "Fortitude",
+                "trigger": "struck",
+                "chance": 20
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "258i",
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 1,
+              "weaponSet": 2,
+              "item": {
+                "name": "Mania",
+                "trigger": "striking",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "267i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "267i",
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 15,
+              "weaponSet": 2,
+              "item": {
+                "name": "Harlequin Crest",
+                "trigger": "struck",
+                "chance": 1
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "258i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
         ],
         "defense": [
           {

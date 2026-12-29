@@ -2088,16 +2088,21 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds their identifiers. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it.
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds a `TimedSkillId` per line of the list. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it.
 
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
-| Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `group`, `asks_for` and `active` |
+| Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `item`, `reaches_the_mercenary`, `excludes`, `group`, `asks_for` and `active` |
 | Which skills can be active | `TimedSkillOption` of `timed_skills_dto` (`d2r-app`), field `timedSkills` of `CharacterStats` | the same for the API, with the name, the icon and `chosen` |
+| Skills that the items cast or hold in charges | `CharacterSkills.casts` of `statistics::skills` | an `ItemCast` per statistic of an item that counts: `skill_id`, `level`, `trigger`, `chance` and `source`. `item_casts` reads them in the statistics that already give the levels of the skills |
+| Skills that the items cast or hold in charges | `CastTrigger::of_stat` | the statistics that count, and what casts the skill |
+| Skills that the items cast or hold in charges | `TimedSkillId`, `TimedSkill::id` | the name of a line: `skill_id` and `of_an_item`. It is written `60` or `60i` |
+| Skills that the items cast or hold in charges | `of_the_character`, `of_the_items` | the line of the character and the line of the items for a skill |
+| Skills that the items cast or hold in charges | `TimedSkillItem` of `timed_skills_dto` | the item for the API |
 | Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon that the skill asks for. The weapon set shown counts. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
-| Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the identifiers of the text. A text that is not an integer is ignored. `aura_choice` puts them in `AuraChoice.timed` |
-| Weapon set that gives the level | `of_both_sets`, `highest_levels` | the levels with each weapon set, then the highest level of each skill. `TimedSkill.weapon_set` is the set that gives this level. When both sets give the same level, it is the set shown |
+| Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the `TimedSkillId`s of the text. A text that is not one is ignored. `aura_choice` puts them in `AuraChoice.timed` |
+| Weapon set that gives the level | `of_both_sets`, `given_skills` | the levels with each weapon set, then the lines at their highest level, in the order of the list. `TimedSkill.weapon_set` is the set that gives this level. When both sets give the same level, it is the set shown |
 | Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` gives the percents of a damage, with the set shown |
 | What each skill gives | `SHEET_STATS` | the statistics that the sheet has a value for |
 | What each skill gives | `TimedCaster::bonuses` | what each active skill gives to the character. Each skill has its own `Source::Skill` |
@@ -2105,7 +2110,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | What each skill gives | `spell_damage::param_of` | the parameters of another skill or of a missile, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt`. `TimedSkill.group` holds it. The API serves it as `group` of `TimedSkillOption` |
-| Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts |
+| Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts. One whose shape is not active does not count |
 | Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character, and those of its mercenary. An active Battle Command raises them |
 | Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |
 | How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
@@ -2121,7 +2126,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 - `available_timed_skills` counts an active Battle Command in the levels. The sources of the values hold the same levels.
 - `holds_what_it_asks_for` reads the items only for a skill that asks for one. The scan of every save calls it.
 - `shapes::active_shape_of` gives the active shape, when the selected skill asks for it. `HeldSkills::with_values` uses it for `SkillButton.shape`.
-- `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
+- `Source::Skill` does not hold the weapon set nor the item. A reader finds them in the active `TimedSkill` of the same `skill_id`.
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
 - `counted_level` and `counted_level_of_the_mercenary` give the level at which a skill counts. An active Battle Command raises this level. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
 - These lists do not count Battle Command: the skill trees (`skills::character_skills`), the skills to choose for a button (`usable_skills`) and the skills of the mercenary (`mercenary_skills`).
@@ -2132,7 +2137,9 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
 | `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | `timed_skills.rs` | the exact statistics of each skill of the list, in both kinds of game |
 | `the_list_tells_which_skills_count_at_their_levels`, `a_chosen_skill_without_its_shape_or_excluded_does_not_count` | `timed_skills.rs` | the levels and the field `active` of the list |
-| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
+| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the skills of the items, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
+| `the_items_give_the_skills_that_they_cast_or_hold_in_charges` | `skills.rs` | the statistics that count, the charges left and the fixed level |
+| `the_skills_that_the_items_cast_are_offered_and_count` | `read_queries.rs` (`d2r-app`) | the lines of the items of a reference save, and the value of one of them |
 | `the_values_with_the_skills_count_the_skills_with_a_duration_chosen` | `read_queries.rs` (`d2r-app`) | the choice of a request changes the values of the character and of its mercenary |
 | the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
 | the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up on every reference save, with each active skill, then with all of them |

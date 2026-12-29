@@ -7593,11 +7593,13 @@
         "timedSkills": [
           [
             {
+              "id": "138",
               "skillId": 138,
               "name": "Cri",
               "icon": "shout",
               "level": 13,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
               "excludes": [],
               "group": null,
@@ -7606,11 +7608,13 @@
               "active": true
             },
             {
+              "id": "144",
               "skillId": 144,
               "name": "Concentration",
               "icon": "concentrate",
               "level": 8,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7619,11 +7623,13 @@
               "active": false
             },
             {
+              "id": "149",
               "skillId": 149,
               "name": "Ordres de combat",
               "icon": "battleorders",
               "level": 32,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
               "excludes": [],
               "group": null,
@@ -7632,11 +7638,13 @@
               "active": true
             },
             {
+              "id": "152",
               "skillId": 152,
               "name": "Berserk",
               "icon": "berserk",
               "level": 27,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7645,12 +7653,52 @@
               "active": false
             },
             {
+              "id": "155",
               "skillId": 155,
               "name": "Commande de bataille",
               "icon": "battlecommand",
               "level": 13,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "46i",
+              "skillId": 46,
+              "name": "Flamboiement",
+              "icon": "blaze",
+              "level": 8,
+              "weaponSet": 1,
+              "item": {
+                "name": "Marche infernale",
+                "trigger": "struck",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venin",
+              "icon": "venom",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Grand chagrin",
+                "trigger": "striking",
+                "chance": 35
+              },
+              "reachesMercenary": false,
               "excludes": [],
               "group": null,
               "asksFor": null,
@@ -7660,11 +7708,13 @@
           ],
           [
             {
+              "id": "138",
               "skillId": 138,
               "name": "Cri",
               "icon": "shout",
               "level": 13,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
               "excludes": [],
               "group": null,
@@ -7673,11 +7723,13 @@
               "active": true
             },
             {
+              "id": "144",
               "skillId": 144,
               "name": "Concentration",
               "icon": "concentrate",
               "level": 8,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7686,11 +7738,13 @@
               "active": false
             },
             {
+              "id": "149",
               "skillId": 149,
               "name": "Ordres de combat",
               "icon": "battleorders",
               "level": 32,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
               "excludes": [],
               "group": null,
@@ -7699,11 +7753,13 @@
               "active": true
             },
             {
+              "id": "152",
               "skillId": 152,
               "name": "Berserk",
               "icon": "berserk",
               "level": 27,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
               "group": null,
@@ -7712,12 +7768,52 @@
               "active": false
             },
             {
+              "id": "155",
               "skillId": 155,
               "name": "Commande de bataille",
               "icon": "battlecommand",
               "level": 13,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": true,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "46i",
+              "skillId": 46,
+              "name": "Flamboiement",
+              "icon": "blaze",
+              "level": 8,
+              "weaponSet": 2,
+              "item": {
+                "name": "Marche infernale",
+                "trigger": "struck",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venin",
+              "icon": "venom",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Grand chagrin",
+                "trigger": "striking",
+                "chance": 35
+              },
+              "reachesMercenary": false,
               "excludes": [],
               "group": null,
               "asksFor": null,

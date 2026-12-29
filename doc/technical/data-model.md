@@ -628,7 +628,8 @@ A passive skill of a character, with what it gives that no other field shows ([`
 
 | Field | Meaning |
 |---|---|
-| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it once |
+| `id` | the name of the line, unique in the list. It is `60` for the skill 60 of the character and `60i` for the one of an item |
+| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it twice when the character has the skill and an item gives it |
 | `name` | the name of the skill, in the item language |
 | `level` | its level with the items of the weapon set, 1 or more |
 | `lines` | the texts of the game for what it gives, in the item language, such as "42% chance". There is at least one |
@@ -637,8 +638,10 @@ A passive skill of a character, with what it gives that no other field shows ([`
 - **Skill without a line.** A skill that gives nothing with a weapon set is not in its list.
 
 ```ts
-TimedSkillOption { skillId, name, icon, level, weaponSet: 1 | 2, reachesMercenary: boolean, excludes: number[],
-                  group: number | null, asksFor: number | null, chosen: boolean, active: boolean }
+TimedSkillOption { id: string, skillId, name, icon, level, weaponSet: 1 | 2, item: TimedSkillItem | null,
+                  reachesMercenary: boolean, excludes: string[], group: number | null, asksFor: string | null,
+                  chosen: boolean, active: boolean }
+TimedSkillItem  { name, trigger: 'attack' | 'striking' | 'kill' | 'struck' | 'charges', chance: number | null }
 ```
 
 A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration).
@@ -649,10 +652,11 @@ A skill with a duration that the character can have active, such as Battle Order
 | `name`, `icon` | as in `UsableSkill` |
 | `level` | its level with the items of `weaponSet`, 1 or more. Battle Command raises it when it is active. The `skill` lines of the details have the same level |
 | `weaponSet` | the weapon set whose items give the highest level. When both sets give the same level, it is the set shown |
+| `item` | the [item that casts the skill or holds it in charges](../functional/business-rules.md#skills-that-the-items-cast-or-hold-in-charges). Null for the skill of the character. `name` is in the item language. `chance` is in percent, and null for charges |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
-| `excludes` | the skills of the list that cannot be active with it |
+| `excludes` | the `id` of the lines of the list that cannot be active with it |
 | `group` | the [group](../functional/business-rules.md#skills-that-exclude-each-other) of the state of the skill, column `group` of `states.txt`. Null when the state has none. A skill can have a group and exclude no other one of the list |
-| `asksFor` | the skill that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. Null for the others |
+| `asksFor` | the `id` of the line that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. When two lines give it, the chosen one, or else the first one. Null for the others |
 | `chosen` | whether the request names it |
 | `active` | whether it counts. A chosen skill does not count when the skill of `asksFor` is not active. It does not count either when a chosen skill before it in the list excludes it |
 
