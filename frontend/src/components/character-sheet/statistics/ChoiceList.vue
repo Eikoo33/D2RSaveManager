@@ -3,9 +3,6 @@
 export interface ChoiceRow {
   key: string | number
   checked: boolean
-  /** greyed, and its box cannot be clicked */
-  disabled?: boolean
-  title?: string
 }
 
 /**
@@ -25,11 +22,10 @@ defineSlots<{ default(props: { row: R }): unknown }>()
 <template>
   <fieldset v-if="rows.length">
     <legend :title="hint">{{ title }}</legend>
-    <label v-for="row in rows" :key="row.key" :class="{ away: row.disabled }" :title="row.title">
+    <label v-for="row in rows" :key="row.key">
       <input
         type="checkbox"
         :checked="row.checked"
-        :disabled="row.disabled"
         @change="emit('switch', row.key, ($event.target as HTMLInputElement).checked)"
       />
       <span><slot :row="row" /></span>
@@ -58,11 +54,6 @@ label {
   gap: 6px;
   padding: 2px 4px;
   cursor: pointer;
-}
-/* greyed like a button that cannot be clicked */
-.away {
-  opacity: 0.45;
-  cursor: default;
 }
 input {
   flex: none;

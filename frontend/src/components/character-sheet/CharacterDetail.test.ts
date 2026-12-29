@@ -2501,19 +2501,20 @@ describe('auras that count in the values with the skills', () => {
 
   it('are offered under the statistics; the first reading asks for no choice', async () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
-    expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(2)
+    expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(1)
     expect(asked()).toEqual([undefined])
     expect(skilled(w)).toBe('1,000')
   })
 
   it('name the character or its mercenary, and the place of the item, in both tabs', async () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
+    await chooseWeaponSet(w, 'II')
     const lines = () =>
       tabPanel(w)
         .findAll('.aura-choice label')
         .map((label) => label.text().replace(/\s+/g, ' '))
     const expected = [
-      'Fanaticism · lvl 1 · Mania (Azula, right hand, weapon set II)',
+      'Fanaticism · lvl 1 (weapon set II) · Mania (Azula, right hand)',
       `Might · lvl 18 · mercenary (${INFO.name})`,
     ]
     expect(lines()).toEqual(expected)
@@ -2620,16 +2621,16 @@ describe('auras that count in the values with the skills', () => {
     expect(asked().at(-1)).toBe('')
   })
 
-  it('grey the aura of the other weapon set, in both tabs', async () => {
+  it('leave out the aura of the other weapon set, in both tabs, without another reading', async () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
-    const greyed = () => tabPanel(w).findAll('.aura-choice label:has(input:disabled)').map((l) => l.text())
-    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    const names = () => tabPanel(w).findAll('.aura-choice label').map((label) => label.text().split(' ·')[0])
+    expect(names()).toEqual(['Might'])
     await openTab(w, 'Mercenary')
-    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    expect(names()).toEqual(['Might'])
     await chooseWeaponSet(w, 'II')
-    expect(greyed()).toEqual([])
+    expect(names()).toEqual(['Fanaticism', 'Might'])
     await openTab(w, 'Character')
-    expect(greyed()).toEqual([])
+    expect(names()).toEqual(['Fanaticism', 'Might'])
     expect(asked()).toEqual([undefined])
   })
 

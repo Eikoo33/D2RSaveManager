@@ -953,7 +953,6 @@ const messages: Record<Key, string> = {
   // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Autres auras',
   'auras.mercenary': 'mercenaire',
-  'auras.otherSet': "Cette aura vient du jeu d'armes {set}. Affichez ce jeu pour la choisir.",
   // skills with a duration that the user says are active on a character
   'timedSkills.title': 'Compétences actives',
   'timedSkills.titleMercenary': 'Compétences actives du personnage',

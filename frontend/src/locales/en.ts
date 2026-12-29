@@ -945,7 +945,6 @@ const messages = {
   // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Other auras',
   'auras.mercenary': 'mercenary',
-  'auras.otherSet': 'This aura comes from weapon set {set}. Show this set to choose it.',
   // skills with a duration that the user says are active on a character
   'timedSkills.title': 'Active skills',
   'timedSkills.titleMercenary': 'Active skills of the character',
