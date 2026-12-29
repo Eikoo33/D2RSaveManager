@@ -4,6 +4,7 @@ title: 'Active skills: radio buttons for the skills that exclude each other'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T10:33:28Z'
+updated_date: '2026-12-29T10:55:42Z'
 labels:
   - frontend
 milestone: m-15
@@ -56,6 +57,8 @@ Branch `wt/skill-groups`, created from `main`.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | frontend-developer | groups with radio buttons, tests, front documents, screenshots | | | in progress |
 | 2 | 2 | orchestrator | design shown to the user, merge after TASK-237, runners, pictures of the guide | | | to do |
+
+| 1 | 3 | rust-developer | `group` of a skill with a duration in the API | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -70,4 +73,13 @@ Branch `wt/skill-groups`, created from `main`.
 | 2026-12-29 | Druid: the radio buttons choose the shape. Feral Rage and Maul are checkboxes under their shape | user |
 | 2026-12-29 | The design must make the grouping easy to understand | user |
 | 2026-12-29 | A group with a single skill offered keeps its checkbox | orchestrator, shown to the user |
+
+**Decisions after the first screenshots (2026-12-29)**
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | Design approved, but each group is named in its heading | user |
+| 2026-12-29 | The message "Cannot be active with…" is removed, with its texts, tests and documentation | user |
+| 2026-12-29 | The API gives the number of the group in the game (`group` of `states.txt`), and the front end names it. An unknown group keeps the heading "Only one at a time" | orchestrator |
+| 2026-12-29 | Names: Cold armors, Shadow disciplines, Shapes, Hexes / Armures de froid, Disciplines de l'ombre, Métamorphoses, Maléfices | orchestrator, to show to the user |
 <!-- SECTION:NOTES:END -->
