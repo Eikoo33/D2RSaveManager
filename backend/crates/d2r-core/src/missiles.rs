@@ -440,6 +440,33 @@ mod tests {
         assert_eq!(missile(GameKind::Expansion, "icesparkle").element, "");
     }
 
+    /// The synergies of a skill or of a missile do not raise such a minimum.
+    #[tag(unit)]
+    #[test]
+    fn the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let missiles = Missiles::game(kind).by_name.iter();
+            let mut names: Vec<&str> = missiles
+                .filter(|(_, missile)| {
+                    let damage = &missile.elemental;
+                    !damage.synergy.is_empty() && damage.min.steps == [0; 5]
+                })
+                .map(|(name, missile)| {
+                    assert_eq!(missile.element, "ltng", "{name}");
+                    assert_eq!(bounds(missile.elemental_damage(1)).0, 256, "{name}");
+                    name.as_str()
+                })
+                .collect();
+            names.sort_unstable();
+            let expected = [
+                "clawsofthunderbolt",
+                "clawsofthundernova",
+                "royalstrikechainlightning",
+            ];
+            assert_eq!(names, expected, "{kind:?}");
+        }
+    }
+
     /// `DmgSymPerCalc`, the percentage of the skills on the physical damage, is not read.
     #[tag(unit)]
     #[test]

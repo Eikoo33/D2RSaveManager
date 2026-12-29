@@ -231,16 +231,16 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4605, in 178 files | 100% | empty |
-| Rust backend | 4093 passed, 2 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 4606, in 178 files | 100% | empty |
+| Rust backend | 4122 passed, 2 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 670 | 3255 |
-| `component` | 2883 | — |
-| `integration` | 1052 | 785 |
+| `unit` | 670 | 3278 |
+| `component` | 2884 | — |
+| `integration` | 1052 | 791 |
 | `golden` | — | 53 |
 | `measure` | — | 2 |
 

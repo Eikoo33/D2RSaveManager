@@ -1235,6 +1235,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | `shares::Steps` | the lines of a value computed in several steps. Each line keeps its exact value and its whole number after the last step. It holds one bound for a statistic, two for a damage |
 | `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
 | `Steps::bounds` | the value of the game after the last step |
+| `shares::shared_ranges(exact, unit)` | the whole points of several damages, a minimum and a maximum each. Each sum is rounded down once. No minimum goes above its maximum |
+| `Steps::exact`, `Steps::rounded_to(bounds)` | the exact value with its unit, then the same lines with the whole value that `shared_ranges` gives |
 | `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
 | `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
@@ -1249,6 +1251,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | percents of the defense (`raised_defense`) | 100 |
 | physical damage (`physical`), damage of an element (`elemental`) | 100 |
 | poison (`poison`) | 100 × 256 |
+| the damages of a hit with the part of the weapon (`part_of_the_hit`) | the one of the damage × 128 × 100 |
 | a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
 | the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
 | the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × the unit of `Count::whole_points`, then × 100 for Concentration |
@@ -1264,7 +1267,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 
 | Test | What it checks |
 |---|---|
-| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, and the share at each step |
+| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, the share at each step, and every list of three ranges from 0 to 11 over the units 1 to 5 |
 | `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step. A damage with a line for an aura or for a mastery is not computed again |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
@@ -1721,7 +1724,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `lasting_damage::LastingSpell`, field `per_second` | the damage per second |
 | `LastingSpell.hit` | the damage at once of a spell that leaves a missile |
 | `selected_skill::SkillHits`, fields `weapons` and `converted` | one `SkillHit` per weapon, and the `ConvertedPart` |
-| `SkillHits.own_damage` | the damage of the skill itself, for Leap Attack, Charged Strike and Lightning Strike. It is a `Damage` of any type, with its detail. It is shown apart, and `weapons` does not hold it |
+| `SkillHits.own_damage` | the damage of the skill itself, for Leap Attack, Charged Strike, Lightning Strike and the javelins of the Amazon. It is a `Damage` of any type, with its detail. It is shown apart, and `weapons` does not hold it |
 | `selected_skill::SkillHit`, field `index` | the index, in the items, of the weapon, of the shield or of the boots |
 | `SkillHit.attack_rating`, `SkillHit.damage` | the two values. Each one is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
@@ -1743,9 +1746,15 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - The selected skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
-- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
+- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does. `blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use` pins the case of a weapon whose requirements are not met.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
-- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
+- `SkillUse::accepts_bare_hands` tells whether the types of a skill let a character without a weapon use it. `selected_skill` asks it when `used_weapons` gives bare hands, but not for a mercenary.
+- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.
+- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gets what the part takes away as a negative `mindamage` and `maxdamage`, so the percents of `damage::physical` need no change.
+- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` adds the own damage of the blades after it.
+- For `WEAPON_AS_ITS_ELEMENT`, `selected_skill` removes the percent of the element from the totals of the items, keeps the physical damage and the one of the element, and joins the own damage. `part_of_the_hit` then takes the part of the whole points of each damage: it gets no `normal` damage.
+- `Cast::raised` gives 0 to the minimum of the lines of the synergies when `DamageByLevel.steps` of the minimum are all 0. The spells, the own damages of the skills and the missiles all go through it.
+- For `OWN_DAMAGE_RAISED`, the lines of the own damage are flat damages (`mindamage`, `maxdamage`) given to `damage::physical`. The percents then raise them. `SkillPercents.of_the_whole` holds the percent of `ddam calc1`, that `part_of_the_hit` applies to the whole damage and to each line.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1757,11 +1766,12 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `ELEMENT_APART` | 17 | the own damage goes into `SkillHits.own_damage`, as for `OWN_DAMAGE_APART` |
 | `CHARGES_APART` | 18 | the damage of the weapon, without a charge |
 | `CHARGES_OF_EACH_WEAPON` | 20 | the damage of each weapon, without a charge |
-| `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon and the own damage |
+| `WEAPON_AS_ITS_ELEMENT` | 21 | the damage of the thrown weapon and the own damage, as the element of the skill |
+| `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon. The own damage goes into `SkillHits.own_damage`, as for `ELEMENT_APART` |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
-| `WEAPON_PART` | 24 | no damage: the part of the weapon that counts is not known |
+| `OWN_DAMAGE_OF_A_BLADE` | 24 | the same as `OWN_DAMAGE_ADDED`, for Blade Fury |
 | `AROUND_THE_BEARER` | 25 | the damage of an aura around its bearer, given by `Caster::around` |
-| `WEAPON_PART_OF_THE_WARLOCK` | 28 | the same as `WEAPON_PART` |
+| `OWN_DAMAGE_RAISED` | 28 | a part of the damage of the weapon and the own damage, that the percents raise |
 
 A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has a `descatt`, and `Spell` when it has none:
 
@@ -1773,6 +1783,16 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
+| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
+| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, the normal damage, the poison, a type of damage at 0 |
+| `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
+| `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
+| `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
+| `the_javelins_have_the_two_values_that_the_game_shows`, `the_own_damage_of_the_skill_of_a_javelin_is_apart_from_that_of_the_throw`, `the_poison_of_the_items_does_not_change_the_own_poison_of_a_javelin` | `src/statistics/selected_skill.rs` | the captures of Lightning Fury, of Plague Javelin and of Lightning Strike, in memory, then the three javelins, and a poison on the items |
+| `berserk_with_bare_hands_has_the_values_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the captures of Attack and of Berserk of Picsou with both hands empty |
+| `a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands` | `src/statistics/selected_skill.rs` | the skills of four classes that work with bare hands, and a weapon that the character cannot use |
+| `the_synergies_only_raise_a_minimum_that_grows_with_the_level` | `tests/spell_damage_reference_saves.rs` | the captures of Lightning, of Charged Bolt and of Nova of Ilda |
+| `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |

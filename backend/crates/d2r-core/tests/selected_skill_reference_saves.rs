@@ -1,6 +1,7 @@
 //! Attack rating and damages of the reference characters (`backend/testdata/saves/`) with a skill
-//! selected. The values of the plain attack are those that captures of the game show. The others
-//! follow from the tables of the game: they are to check in the game.
+//! selected. The values of the plain attack, and those that the comment of a test names a capture,
+//! are those that captures of the game show. The others follow from the tables of the game: they are
+//! to check in the game.
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
@@ -19,6 +20,7 @@ const ATTACK: i32 = 0;
 const MAGIC_ARROW: i32 = 6;
 const JAB: i32 = 10;
 const COLD_ARROW: i32 = 11;
+const MULTIPLE_SHOT: i32 = 12;
 const STRAFE: i32 = 26;
 const SMITE: i32 = 97;
 const RESIST_FIRE: i32 = 100;
@@ -158,10 +160,22 @@ fn berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons() {
     );
 }
 
+/// Captures of the game: Picsou with both hands empty. Berserk has 25 levels without his wands.
+#[tag(integration)]
+#[test]
+fn berserk_with_bare_hands_has_the_values_that_the_game_shows() {
+    let mut picsou = reference!("Picsou");
+    let is_in_a_hand =
+        |item: &Item| item.mode == Mode::Equipped && [11, 12].contains(&item.body_location);
+    picsou.items.retain(|item| !is_in_a_hand(item));
+    assert_eq!(alone(&picsou, Second, ATTACK), [(Some(968), 75, 134)]);
+    assert_eq!(alone(&picsou, Second, BERSERK), [(Some(5420), 84, 152)]);
+}
+
 /// Strafe of Valhara, 20 points, with 20 points in Guided Arrow and 20 in Multiple Shot, and her
 /// Penetrate at 105 %:
 ///
-/// - weapon set I, level 29: 5 + 28 × 5 + 20 × 10 + 20 × 5 = 445 % of damage and
+/// - weapon set I, level 29, a capture of the game: 5 + 28 × 5 + 20 × 10 + 20 × 5 = 445 % of damage and
 ///   30 + 28 × 9 = 282 % of attack rating. Her bow has 108–744 × (836 + 445) / 100 = 1383–9530,
 ///   and 17–83 of elements. The attack rating is 2657 × (205 + 282) / 100 = 12939.
 /// - weapon set II, level 26: 430 % and 255 %. Her bow has 33–136 × (846 + 430) / 100 = 421–1735,
@@ -184,6 +198,23 @@ fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() 
         screen(&hits(&valhara, First, &choice, STRAFE)),
         [(Some(12939), 1999, 13742)]
     );
+}
+
+/// Multiple Shot of Valhara, 20 points, with 20 points in Guided Arrow: 20 × 12 = 240 % of damage,
+/// and no percent of attack rating. It keeps 96 / 128 of the whole damage, rounded down once.
+///
+/// - weapon set I, a capture of the game: 108–744 × (836 + 240) / 100 = 1162–8005, and 17–83 of
+///   elements for the whole weapon. The part is 81–558 × 1076 / 100 = 871.56–6004.08, and
+///   12.75–62.25. Their sum is 884.31–6066.33. Each kind rounded down apart would give 882–6065.
+/// - weapon set II: 33–136 × 96 / 128 = 24–102, × (846 + 240) / 100 = 260.64–1107.72, and
+///   12.75–62.25. The sum is 273.39–1169.97. The attack rating is 2707 × 205 / 100 = 5549.
+#[tag(integration)]
+#[test]
+fn multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage() {
+    let valhara = reference!("Valhara");
+    let shot = |weapon_set| alone(&valhara, weapon_set, MULTIPLE_SHOT);
+    assert_eq!(shot(First), [(Some(5446), 884, 6066)]);
+    assert_eq!(shot(Second), [(Some(5549), 273, 1169)]);
 }
 
 /// Magic Arrow and Cold Arrow of Valhara, 1 point each. Her plain attack has 919–6302 with the

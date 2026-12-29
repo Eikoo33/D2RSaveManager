@@ -132,6 +132,25 @@ describe('values of the skill', () => {
     expect(value(w, 2).classes()).toEqual(expect.arrayContaining(['damage', 'lightning']))
   })
 
+  it('shows in green the poison of a javelin apart from its hit, with its duration in the detail', async () => {
+    const ownDamage = poisonLine(711, 740)
+    const hit = skillHit({ damage: [damageLine('physical', 41, 193)] })
+    const w = withValues({ kind: 'hits', hits: [hit], ownDamage })
+    expect(rows(w)).toEqual([
+      ['Attack rating', '1,500'],
+      ['Damage', '41–193'],
+      ['Damage of the skill itself', '711–740'],
+    ])
+    expect(value(w, 2).classes()).toEqual(expect.arrayContaining(['damage', 'poison']))
+    await value(w, 2).get('button').trigger('click')
+    const detail = value(w, 2).findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => text(c.text())))
+    expect(detail).toEqual([
+      ['', 'Min', 'Max'],
+      ['Poison damage (3 s)', '711', '740'],
+      ['Total', '711', '740'],
+    ])
+  })
+
   it('has one line per type for a spell, each in its colour', () => {
     const w = withValues({ kind: 'spell', damage: [damageLine('magic', 30, 30), poisonLine(5, 9)] })
     expect(rows(w)).toEqual([

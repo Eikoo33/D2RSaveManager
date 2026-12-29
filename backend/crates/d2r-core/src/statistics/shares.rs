@@ -19,12 +19,22 @@ use super::Source;
 /// Each part is rounded down, toward −∞ for a negative one: −2.5 is −3 and has 0.5 as its decimal
 /// part.
 fn shared_to(exact: &[i64], unit: i64, total: i64) -> Option<Vec<i64>> {
+    shared_first(exact, unit, total, |_| false)
+}
+
+/// The same, the missing points going to the parts whose index `is_first` before the others.
+fn shared_first(
+    exact: &[i64],
+    unit: i64,
+    total: i64,
+    is_first: impl Fn(usize) -> bool,
+) -> Option<Vec<i64>> {
     let mut parts: Vec<i64> = exact.iter().map(|part| part.div_euclid(unit)).collect();
     let decimals = |index: usize| exact[index].rem_euclid(unit);
     let mut order: Vec<usize> = (0..exact.len()).collect();
     order.retain(|&index| decimals(index) != 0);
     // a stable sort: the first of two equal decimals stays first
-    order.sort_by_key(|&index| Reverse(decimals(index)));
+    order.sort_by_key(|&index| (!is_first(index), Reverse(decimals(index))));
     let missing = usize::try_from(total - parts.iter().sum::<i64>()).ok()?;
     for &index in order.get(..missing)? {
         parts[index] += 1;
@@ -37,6 +47,26 @@ fn shared_to(exact: &[i64], unit: i64, total: i64) -> Option<Vec<i64>> {
 pub(super) fn shared(exact: &[i64], unit: i64) -> Vec<i64> {
     let total = exact.iter().sum::<i64>().div_euclid(unit);
     shared_to(exact, unit, total).expect("fewer missing points than parts with decimals")
+}
+
+/// The whole points of the ranges of exact bounds `exact` / `unit`, a minimum and a maximum that is
+/// not below it: the minimums add up to their exact sum rounded down, and so do the maximums. No
+/// minimum goes above its maximum.
+///
+/// A range whose two bounds have the same whole part is narrow. Its minimum gets a point after those
+/// of the others. Its maximum then gets one before those of the others.
+pub(super) fn shared_ranges(exact: &[[i64; 2]], unit: i64) -> Vec<[i64; 2]> {
+    let floor = |index: usize, bound: usize| exact[index][bound].div_euclid(unit);
+    let is_narrow = |index: usize| floor(index, 0) == floor(index, 1);
+    let of = |bound: usize, is_first: &dyn Fn(usize) -> bool| {
+        let parts: Vec<i64> = exact.iter().map(|range| range[bound]).collect();
+        let total = parts.iter().sum::<i64>().div_euclid(unit);
+        shared_first(&parts, unit, total, is_first)
+            .expect("fewer missing points than parts with decimals")
+    };
+    let min = of(0, &|index| !is_narrow(index));
+    let max = of(1, &|index| min[index] > floor(index, 1));
+    min.iter().zip(max).map(|(&min, max)| [min, max]).collect()
 }
 
 /// The lines `lines`, of exact values over `unit`, in whole points ([`shared`]).
@@ -94,6 +124,25 @@ impl<const N: usize> Steps<N> {
     /// The bounds of the value after the last step.
     pub(super) fn bounds(&self) -> [i64; N] {
         self.sums(|line| &line.whole)
+    }
+
+    /// The exact value of the bounds, over the unit that comes with them.
+    pub(super) fn exact(&self) -> ([i64; N], i64) {
+        (self.sums(|line| &line.exact), self.unit)
+    }
+
+    /// The same exact lines, the value of the game being `bounds`: less than one point from the
+    /// exact value.
+    pub(super) fn rounded_to(self, bounds: [i64; N]) -> Steps<N> {
+        let exact: Vec<[i64; N]> = self.lines.iter().map(|line| line.exact).collect();
+        let whole = each_bound(&exact, |bound, exact| {
+            shared_to(exact, self.unit, bounds[bound]).expect("the exact value rounded")
+        });
+        let lines = self.lines.into_iter().zip(whole);
+        Steps {
+            lines: lines.map(|(line, whole)| Line { whole, ..line }).collect(),
+            unit: self.unit,
+        }
     }
 
     fn sums(&self, value: impl Fn(&Line<N>) -> &[i64; N]) -> [i64; N] {
@@ -193,7 +242,7 @@ fn each_bound<const N: usize>(
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::{Steps, shared, shared_lines};
+    use super::{Steps, shared, shared_lines, shared_ranges};
     use crate::statistics::Source;
 
     /// A mercenary of base damage 56–64, with 185 % of strength and the 190 % of Might: 103.6 and
@@ -247,6 +296,59 @@ mod tests {
         assert_eq!(shared(&[300, 0, 60, 60], 100), [3, 0, 1, 0]);
         // 3 and 0.9 are 3.9
         assert_eq!(shared(&[300, 90], 100), [3, 0]);
+    }
+
+    /// 0.75 to 0.75, 0.25 to 1.75: the only point of the minimums goes to the second range, which
+    /// has room for it.
+    #[tag(unit)]
+    #[test]
+    fn a_minimum_that_is_rounded_up_never_goes_above_its_maximum() {
+        assert_eq!(shared_ranges(&[[3, 3], [1, 7]], 4), [[0, 1], [1, 1]]);
+        // 0.5 to 0.5, and 0.5 to 0.75: the first minimum gets the point, and its maximum too
+        assert_eq!(shared_ranges(&[[2, 2], [2, 3]], 4), [[1, 1], [0, 0]]);
+        assert_eq!(shared_ranges(&[], 4), Vec::<[i64; 2]>::new());
+    }
+
+    /// Every list of three ranges between 0 and 11 over the units 1 to 5.
+    #[tag(unit)]
+    #[test]
+    fn the_ranges_add_up_and_stay_in_order_within_one_point_of_their_exact_bounds() {
+        let ranges = (0..12).flat_map(|min| (min..12).map(move |max| [min, max]));
+        let ranges: Vec<[i64; 2]> = ranges.collect();
+        for unit in 1..=5 {
+            for number in 0..ranges.len().pow(3) {
+                let of = |rank| ranges[number / ranges.len().pow(rank) % ranges.len()];
+                let exact = [of(0), of(1), of(2)];
+                let whole = shared_ranges(&exact, unit);
+                for bound in [0, 1] {
+                    let sum: i64 = whole.iter().map(|range| range[bound]).sum();
+                    let of_the_exact: i64 = exact.iter().map(|range| range[bound]).sum();
+                    assert_eq!(sum, of_the_exact.div_euclid(unit), "{exact:?} {unit}");
+                    let far = |(whole, exact): (&[i64; 2], [i64; 2])| {
+                        (whole[bound] * unit - exact[bound]).abs() >= unit
+                    };
+                    assert!(!whole.iter().zip(exact).any(far), "{exact:?} {unit}");
+                }
+                assert!(
+                    whole.iter().all(|[min, max]| min <= max),
+                    "{exact:?} {unit}"
+                );
+            }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_lines_of_a_value_rounded_up_add_up_to_it() {
+        // 1.5 and 0.75 are 2.25
+        let steps = Steps::of(vec![(Source::Base, [6]), (Source::Percent, [3])], 4);
+        assert_eq!((steps.exact(), steps.bounds()), (([9], 4), [2]));
+        let rounded = steps.rounded_to([3]);
+        assert_eq!((rounded.exact(), rounded.bounds()), (([9], 4), [3]));
+        assert_eq!(
+            rounded.shared(),
+            [(Source::Base, [2]), (Source::Percent, [1])]
+        );
     }
 
     /// Rounded down, −2.5 is −3, with 0.5 to share.

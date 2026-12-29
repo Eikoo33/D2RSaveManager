@@ -71,22 +71,34 @@ fn spell(
 }
 
 /// Ilda, Sorceress. Synergies of Chain Lightning, 4 % per point: Charged Bolt 20, Lightning 20
-/// and Nova 16, 224 %.
+/// and Nova 16, 224 %. They do not raise its minimum. The first value is a capture of the game.
 #[tag(integration)]
 #[test]
 fn chain_lightning_of_the_reference_sorceress() {
     // level 28: 1, and 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401. Lightning Mastery 29:
-    // 386 %. 1 × 3.24 × 4.86 = 15.7 and 401 × 3.24 × 4.86 = 6314.3
+    // 386 %. 1 × 4.86 = 4.86 and 401 × 3.24 × 4.86 = 6314.3
     assert_eq!(
         spell("Ilda", WeaponSet::First, "Chain Lightning", None),
-        (DamageKind::Lightning, 15, 6314)
+        (DamageKind::Lightning, 4, 6314)
     );
     // level 22: 1 and 311. Lightning Mastery 22: 50 + 21 × 12 = 302 %.
-    // 1 × 3.24 × 4.02 = 13.02 and 311 × 3.24 × 4.02 = 4050.7
+    // 1 × 4.02 = 4.02 and 311 × 3.24 × 4.02 = 4050.7
     assert_eq!(
         spell("Ilda", WeaponSet::Second, "Chain Lightning", None),
-        (DamageKind::Lightning, 13, 4050)
+        (DamageKind::Lightning, 4, 4050)
     );
+}
+
+/// Captures of the game, on Ilda. The minimum of Lightning is 1 at every level: the synergies do not
+/// raise it. Those of Charged Bolt and of Nova grow with the level: the synergies raise them.
+#[tag(integration)]
+#[test]
+fn the_synergies_only_raise_a_minimum_that_grows_with_the_level() {
+    let of = |skill| spell("Ilda", WeaponSet::First, skill, None);
+    let lightning = |min, max| (DamageKind::Lightning, min, max);
+    assert_eq!(of("Lightning"), lightning(4, 12783));
+    assert_eq!(of("Charged Bolt"), lightning(261, 283));
+    assert_eq!(of("Nova"), lightning(841, 1173));
 }
 
 /// Ilda with Holy Shock 15 on her helm and on a shield of the weapon set II, both added in memory.

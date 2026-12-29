@@ -19,7 +19,7 @@ pub struct SkillScreen {
     /// for [`evaluate`](crate::skill_formulas::evaluate). Empty when the table gives none.
     pub damage_formulas: [String; 2],
     /// The formula of the part of the physical damage that it turns into another damage, in
-    /// percent, as its description gives it (`desccalca1` to `desccalca6`). Empty without one.
+    /// percent, as its description gives it ([`CONVERSION_LINES`]). Empty without one.
     pub converted_percent: String,
     /// The first missile of its description (`descmissile1`, a `Missile` of `missiles.txt`),
     /// empty without one.
@@ -29,10 +29,15 @@ pub struct SkillScreen {
     pub missile_with_mastery: bool,
 }
 
-/// The texts of a description that give this part (`desctexta1` to `desctexta6`): "Converts x%
+/// The texts of a description that give this part ([`CONVERSION_LINES`]): "Converts x%
 /// Physical Damage to Magic Damage", and the same for the element of the skill. The names of the
 /// two texts are swapped in the game.
 const CONVERSION_TEXTS: [&str; 2] = ["Convphy2elemalt", "Convphy2magalt"];
+
+/// The columns of the lines of a description that can hold one of [`CONVERSION_TEXTS`], and those of
+/// their formula: the first block of lines, then the second one.
+const CONVERSION_LINES: [(&str, &str, usize); 2] =
+    [("desctexta", "desccalca", 6), ("dsc2texta", "dsc2calca", 5)];
 
 /// The symbol of the minimum elemental damage of `descmissile1` "with Elemental Mastery"
 /// (`skillcalc.txt`). `m1en` is the same damage without it.
@@ -41,17 +46,17 @@ const MISSILE_WITH_MASTERY: &str = "m1nm";
 impl SkillScreen {
     /// Reads row `row` of `skilldesc.txt`.
     pub(crate) fn read(table: &TxtTable, row: usize) -> SkillScreen {
-        let conversion = (1..=6).find(|number| {
-            let text = table.get(row, &format!("desctexta{number}"));
-            CONVERSION_TEXTS.contains(&text)
+        let lines = CONVERSION_LINES.into_iter();
+        let mut lines = lines.flat_map(|(text, calc, count)| {
+            (1..=count).map(move |number| (format!("{text}{number}"), format!("{calc}{number}")))
         });
+        let conversion = lines.find(|(text, _)| CONVERSION_TEXTS.contains(&table.get(row, text)));
         SkillScreen {
             attack_rating: table.get(row, "descatt").parse().ok(),
             damage: table.get(row, "descdam").parse().ok(),
             damage_formulas: ["ddam calc1", "ddam calc2"].map(|column| formula(table, row, column)),
-            converted_percent: conversion.map_or_else(String::new, |number| {
-                formula(table, row, &format!("desccalca{number}"))
-            }),
+            converted_percent: conversion
+                .map_or_else(String::new, |(_, calc)| formula(table, row, &calc)),
             missile: table.get(row, "descmissile1").to_owned(),
             missile_with_mastery: (1..=6).any(|number| {
                 formula(table, row, &format!("desccalca{number}")).contains(MISSILE_WITH_MASTERY)
@@ -122,6 +127,8 @@ mod tests {
                 ("Magic Arrow", "5+(lvl-1)*2"),
                 ("Fire Arrow", "3+(lvl-1)*2"),
                 ("Cold Arrow", "3+(lvl-1)*2"),
+                // in the second block of lines
+                ("Lightning Bolt", "100"),
             ];
             assert_eq!(converting, expected, "{kind:?}");
         }
