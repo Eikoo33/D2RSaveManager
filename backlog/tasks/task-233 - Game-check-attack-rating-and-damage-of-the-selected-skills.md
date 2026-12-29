@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:46:16Z'
+updated_date: '2026-12-29T13:47:04Z'
 labels:
   - game-data
   - backend
@@ -458,4 +458,13 @@ So the calculation 22 has two lines in the game, the thrown weapon then the own 
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | Lightning Fury, Plague Javelin and Poison Javelin show two values, as the game: the thrown weapon, then the own damage of the skill | user |
+
+Captures 23 and 24, Anjali, weapon set II, equal to the application with the correction of the calculation 20 (elements of the items kept):
+
+| Skill | Attack rating | Damage of each claw |
+| --- | --- | --- |
+| Blades of Ice 37 | 4557 twice | 198-454 and 201-463, blue |
+| Claws of Thunder 38 | 4634 twice | 198-454 and 201-463, blue |
+
+The rule of the calculation 20 is now confirmed for its three skills.
 <!-- SECTION:NOTES:END -->
