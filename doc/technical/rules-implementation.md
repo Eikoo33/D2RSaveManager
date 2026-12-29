@@ -1961,6 +1961,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `timed_skills::levels_with`: first the skills of the class, then those of the items. For a mercenary, it reads those of `timed_skills::mercenary_skills_with`. These levels count an active Battle Command |
+| `passives::OF_THE_POINTS` | `manarecoverybonus`, the statistic of Warmth. A skill that gives it counts its invested points (`SkillLevel.base`), not its level with the items. `Source::Skill` then holds these points as its level |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
@@ -1975,7 +1976,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `passive_lines::character_passive_lines(kind, character, weapon_set, choice, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
 | `passive_lines::counted_passives(kind, character, weapon_set, choice)` | the passive skills that count, each one with its statistics. The `AuraChoice` tells whether Battle Command raises their levels. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
-| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
+| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts, each with the level that counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
 | `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
 | `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
@@ -2051,6 +2052,8 @@ Eikrud is not a reference save. The test builds him in memory.
 | Test | File | What it checks |
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| `only_the_invested_points_of_warmth_count` | `passives.rs` | Warmth with 1 and 5 points that the items raise, then without a point |
+| `only_the_invested_points_of_warmth_count_in_the_regeneration_of_mana`, `warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress` | `with_skills.rs` | the captures of Azula, in memory, and of Ilda |
 | `the_skills_listed_are_these_in_both_kinds_of_game` | `passive_lines.rs` | the exact list of the passive skills with a line, in both kinds of game |
 | the tests of `passive_lines_reference_saves.rs` | `d2r-core/tests/` | the lines of Valhara, Picsou and Anjali with each weapon set |
 | `the_skills_that_give_a_chance_are_these_in_both_kinds_of_game` | `passive_chances.rs` | the exact list of the skills that give a chance of critical strike or of pierce, in both kinds of game |

@@ -1327,7 +1327,6 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the kicks of an Assassin with ethereal boots;
   - the skill of a mercenary when one of its items raises the damage of the same element.
 - Many damages of the block **Skills** were calculated from the tables of the game, and were not compared with the game yet.
-- The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
 - The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.

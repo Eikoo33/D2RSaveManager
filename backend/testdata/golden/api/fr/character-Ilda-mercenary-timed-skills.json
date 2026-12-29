@@ -5889,8 +5889,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Rend 758% de mana",
-                "value": 758,
+                "text": "Rend 650% de mana",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -5912,8 +5912,8 @@
                     "name": "Chaleur",
                     "itemId": null,
                     "pieces": null,
-                    "level": 10,
-                    "value": 138
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",
@@ -6084,8 +6084,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Rend 686% de mana",
-                "value": 686,
+                "text": "Rend 650% de mana",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -6107,8 +6107,8 @@
                     "name": "Chaleur",
                     "itemId": null,
                     "pieces": null,
-                    "level": 4,
-                    "value": 66
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",

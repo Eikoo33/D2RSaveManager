@@ -269,11 +269,14 @@ mod tests {
     const LIGHTNING_MASTERY: i32 = 63;
     const COLD_MASTERY: i32 = 65;
 
-    /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
+    /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `manarecoverybonus`,
+    /// `item_allskills`, `maxstamina`,
     /// `item_armor_percent`, `item_maxdamage_percent`, `item_mindamage_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
     /// `lightmindam`, `lightmaxdam`, `coldmindam`, `coldmaxdam`, `item_levelreq`, `item_tohit_percent`, `passive_fire_mastery`
     /// and `passive_ltng_mastery`.
     const VITALITY: i32 = 3;
+    const MANA_REGENERATION: i32 = 27;
+    const ALL_SKILLS: i32 = 127;
     const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
     const ENHANCED_MAX_DAMAGE: i32 = 17;
@@ -872,17 +875,16 @@ mod tests {
 
     /// Ilda, a Sorceress whose items give 45 % to the regeneration of mana, then Warmth,
     /// Lightning Mastery and, at 0 point, Fire Mastery and Cold Mastery, which her items raise
-    /// with the weapon set I only. A capture of the game, with the weapon set I, confirms the
-    /// three masteries, but shows "Regenerate Mana 75%", which is Warmth at level 1: no table
-    /// tells why.
+    /// with the weapon set I only. Only her point in Warmth counts. A capture of the game, with the
+    /// weapon set I, confirms the four lines.
     #[tag(integration)]
     #[test]
     fn warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
-        let warmth = |value, level, part| {
+        let warmth = || {
             (
-                format!("Regenerate Mana {value}%"),
-                named(value, &[("items", 45), (&skill(WARMTH, level), part)]),
+                "Regenerate Mana 75%".to_owned(),
+                named(75, &[("items", 45), (&skill(WARMTH, 1), 30)]),
             )
         };
         let alone = |text: &str, value, skill_id, level| {
@@ -892,8 +894,8 @@ mod tests {
         assert_eq!(
             advanced(&ilda, WeaponSet::First),
             [
-                // 30 + 9 × 12, 30 + 10 × 7, 50 + 28 × 12 and 20 + 9 × 5
-                warmth(183, 10, 138),
+                // 30, 30 + 10 × 7, 50 + 28 × 12 and 20 + 9 × 5
+                warmth(),
                 alone("+100% to Fire Skill Damage", 100, FIRE_MASTERY, 11),
                 alone(
                     "+386% to Lightning Skill Damage",
@@ -907,8 +909,8 @@ mod tests {
         assert_eq!(
             advanced(&ilda, WeaponSet::Second),
             [
-                // 30 + 3 × 12 and 50 + 21 × 12
-                warmth(111, 4, 66),
+                // 30 and 50 + 21 × 12
+                warmth(),
                 alone(
                     "+302% to Lightning Skill Damage",
                     302,
@@ -917,6 +919,19 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    /// The capture of Azula, in memory: 5 points in Warmth, that her items raise to the level 11, and
+    /// 7 % of the items. The game shows "Regenerate Mana 85%".
+    #[tag(unit)]
+    #[test]
+    fn only_the_invested_points_of_warmth_count_in_the_regeneration_of_mana() {
+        let ring = ring(&[(MANA_REGENERATION, 7), (ALL_SKILLS, 6)]);
+        let azula = character(SORCERESS, WARMTH, 5, vec![ring]);
+        let mana = advanced(&azula, WeaponSet::First).remove(0);
+        // 30 + 4 × 12
+        let lines = [("items", 7), (&*skill(WARMTH, 5), 78)];
+        assert_eq!(mana, ("Regenerate Mana 85%".to_owned(), named(85, &lines)));
     }
 
     #[tag(unit)]

@@ -2638,7 +2638,7 @@ The values come from the table. The role of the column is deduced from the game.
 In each capture, the lines of the items are the same in the game and in the application, in the same order. This comparison leaves out two things:
 
 - the lines that the application adds;
-- what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda. Her items give 45 %. See [Warmth does not agree with the game](#warmth-does-not-agree-with-the-game).
+- what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda. Her items give 45 %. Her skill [Warmth](#warmth-counts-the-invested-points-only) gives 30 %.
 
 The other statistics of the table are to check.
 
@@ -6076,7 +6076,7 @@ A skill counts when all these conditions are met:
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
 | it asks for no type of weapon. A skill that asks for a type counts only as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
-| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
+| its level is 1 or more, with the items of the weapon set. [Warmth](#warmth-counts-the-invested-points-only) needs an invested point | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
 - A skill without a point invested counts as soon as the items raise it to level 1. A capture of the game confirms it. Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what Fire Mastery gives at level 11 and what Cold Mastery gives at level 10.
@@ -6085,7 +6085,7 @@ A skill counts when all these conditions are met:
 
 #### What each passive skill gives
 
-The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
+The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. [Warmth](#warmth-counts-the-invested-points-only) is the exception. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
 
 | Skill | Class | Statistic | Formula and parameters | What it changes |
 |---|---|---|---|---|
@@ -6106,7 +6106,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | resistances | its points, to those of the items | confirmed by a capture of the game (Picsou) |
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
-| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
+| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries and for [Warmth](#warmth-counts-the-invested-points-only) |
 | fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is confirmed for the lightning by the [capture of Azula](#percent-of-the-element-of-an-aura). It is to check for the fire |
 
 - **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
@@ -6115,24 +6115,26 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 - **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
 - **Advanced statistics**: a statistic that no item gives has a line with the skill alone.
 
-#### Warmth does not agree with the game
+#### Warmth counts the invested points only
 
-A capture of the Advanced Stats screen of Ilda, with weapon set I, shows "Regenerate Mana 75%". The rule above gives 183 %: 45 from her items and 138 from Warmth at level 10. The rule of the game is not known. The gap was seen on Ilda only. Her items raise her Warmth. No capture shows a Warmth that the items do not raise.
+The mana regeneration of Warmth (`manarecoverybonus`) comes from the invested points only. The levels that the items add do not count for it.
 
-- 75 is 45 + 30. 30 is what Warmth gives at level 1. Ilda has 1 point in Warmth, and her items add 9 levels.
-- The same screen shows the three masteries at their full level, with the items. The level 6 of the three passive skills of Picsou also counts in full. He has 1 point in each of them.
-- Warmth and the three masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
-- `skills.txt` has other differences. None is known to change the level that counts:
-  - `InTown` is 1 for Warmth. Of the other passive skills, only Pierce has it. The column seems to say that the skill works in town;
-  - `reqlevel`, the required level, is 1 for Warmth and 30 for the masteries;
-  - `attackrank` is 0 for Warmth and 3 or 5 for the masteries. It is 0 too for the passive skills of Picsou, which count in full.
+| Character, weapon set I | Points in Warmth | Level with the items | Warmth gives | Items | Shown by the game |
+|---|---|---|---|---|---|
+| Ilda | 1 | 10 | 30 | 45 % | 75 % |
+| Azula | 5 | 11 | 30 + 4 × 12 = 78 | 7 % | 85 % |
 
-| Reading | What would show it |
+| Rule | Source |
 |---|---|
-| the levels from the items do not count for Warmth | a Sorceress with several points in Warmth: the line follows her points |
-| Warmth always counts as level 1 | the same Sorceress: the line stays at 30 % above her items |
-| the line depends on the place of the character (`InTown`) | the line of Ilda in town, then outside |
-| the game did not update the state of Warmth when the items raised its level | Ilda puts her items on again, or leaves the game and comes back: the line changes |
+| only the invested points count | the two captures of the Advanced Stats screen above |
+| the three masteries of the Sorceress and the other passive skills count their full level | the capture of Ilda for the masteries. The captures of Picsou for three passive skills. The others are deduced |
+| without an invested point, Warmth gives nothing, even when the items raise its level | deduced. To check |
+| Battle Command does not raise the mana regeneration of Warmth | deduced: it adds levels, not points. To check |
+
+- **Reason.** No column of `skills.txt` tells this difference. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
+- **Detail.** The line of Warmth shows the invested points as its level.
+- **Skills tab.** It shows the full level of Warmth, with the items.
+- **Synergies.** They do not change. The other skills already count the invested points of Warmth.
 
 #### Lines of the detail with the skills
 
@@ -6388,7 +6390,8 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 |---|---|---|---|---|
 | Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 | not checked |
 | Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 | yes |
-| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % | no: 75 % ([above](#warmth-does-not-agree-with-the-game)) |
+| Ilda, weapon set I | Warmth, 1 [invested point](#warmth-counts-the-invested-points-only): 30 | mana regeneration 45 % | 75 % | yes |
+| Azula, weapon set I | Warmth, 5 invested points: 30 + 4 × 12 = 78 | mana regeneration 7 % | 85 % | yes |
 | Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
@@ -6655,7 +6658,7 @@ Particular cases:
 - **Bare hands.** The auras also count for a character without a usable weapon. The percents of the auras raise its [damage](#damage-of-the-character) of 1–2. The auras also add their elemental damage.
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
-- **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
+- **Mana regeneration of Meditation.** The computation adds it to the value of [Warmth](#warmth-counts-the-invested-points-only). It counts the full level of the aura.
 - **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). They also raise the damage of Holy Fire, Holy Shock and Holy Freeze, [twice](#percent-of-the-element-of-an-aura). They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
@@ -6784,7 +6787,7 @@ The next table tells what some of these auras change. Each line names its active
 | Valhara, weapon set II | Fanaticism 1, Might 18 and Concentration 20 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 605) % = 478–1973 |
 | Valhara, weapon set II | Fanaticism 1 | attack rating 2707 | 2707 × (100 + 105 of Penetrate + 40) % = 6632 |
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
-| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
+| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 30 of Warmth + 575 = 650 % |
 
 The game confirms these lines:
 

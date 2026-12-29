@@ -784,7 +784,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+  - **Warmth**: this skill raises the mana regeneration by its invested points only. The levels that the items add do not count, as in the game. The detail shows the invested points as the level ([details](business-rules.md#warmth-counts-the-invested-points-only)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count. Some skills that the character casts count ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
@@ -4037,7 +4037,6 @@ API errors are rendered in the interface language.
 
 - The statistics of a character leave out some skills and some effects of the auras. The list is in [`RG-PERS-03`](#rg-pers-03).
 - The statistics of a mercenary leave out the skills that it casts. They also leave out the effects of the auras that the statistics of a character leave out. The sheet of a mercenary has neither stamina nor mana. So the stamina of Vigor and the mana regeneration of Meditation do not count for it ([`RG-PERS-03`](#rg-pers-03)).
-- The mana regeneration of a character with the skill Warmth can be higher than in the game. This was seen on one character ([`RG-PERS-03`](#rg-pers-03)).
 - The game may let a Warlock use a weapon that the application shows as unusable. Levitation Mastery lowers the requirements of his items. The application does not count this ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
