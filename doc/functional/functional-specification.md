@@ -279,7 +279,8 @@ The interface is a web application, served on the user's machine by the backend,
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
-    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)).
+    - The sheet opens on the set in hand at the last save, under its number in the game. It does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
@@ -644,7 +645,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
-    - the items it wears, with the weapon set displayed: set I is the hands of slots 4 and 5, set II those of slots 11 and 12;
+    - the items it wears, with the weapon set displayed: set I is the tab I of the game, set II its tab II;
     - the charms of its inventory;
     - the own set bonuses, and those of the whole set by the pieces active in that set;
     - the runeword bonuses;
@@ -2472,8 +2473,10 @@ Moving items between saves, and inside one save.
   - **Compared with the effective values**: as in the game, with the **effective** strength and dexterity of the wearer. The warning gives the effective value and the base value.
     - Character: its points given, plus the bonuses of its **active items**.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
-  - **Active items of the character**: the items it wears on slots 1 to 10 and the charms of its inventory. They do not include the other weapon set (slots 11 and 12), the charms of its personal stash or cube, nor the items of its mercenary.
-  - **Weapons in use**: taken to be those of slots 4 and 5. This is a hypothesis, not checked in the game. The game exchanges the two weapon sets in the save when they are switched. The active-set field of the save only tells which tab, I or II, is shown.
+  - **Active items of the character**: the items it wears, with one weapon set, and the charms of its inventory. They do not include the other weapon set, the charms of its personal stash or cube, nor the items of its mercenary.
+  - **Weapon set of the check** ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)):
+    - the item goes to a hand: the weapon set of this hand;
+    - the item goes to another slot: the weapon set in hand at the last save.
   - **What an active item gives**:
     - its own strength and dexterity, and "+all attributes";
     - the bonuses per character level;
@@ -3013,7 +3016,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |
-  | each item moved or put into the move buffer: the item, where it was, where it goes | information |
+  | each item moved or put into the move buffer: the item, where it was, where it goes. A hand of a character is named with its weapon set | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read, its file left untouched | warning |

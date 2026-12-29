@@ -1123,10 +1123,37 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 | Function or type | What it does |
 |---|---|
 | `worn_in_use` | true for an item worn (`Item.mode` `Equipped`) on slots 1 to 3 or 6 to 10, or on the two hands of the weapon set asked |
-| `WeaponSet` | the weapon set: `First` (set I, hands on slots 4 and 5) or `Second` (set II, hands on slots 11 and 12) |
+| `WeaponSet` | the weapon set, a tab of the game: `First` (set I, hands on slots 4 and 5) or `Second` (set II, hands on slots 11 and 12). The type is in `d2r-save` `weapon_set`. This module exports it again |
 | `charm_of_the_inventory` | true for an item stored (`Item.mode` `Stored`) on page 0, the inventory, whose base has the category `Charm` |
 | `character_counted` | the active items of a character: those of `Character.items` that are worn in use or charms of the inventory |
 | `mercenary_counted` | the active items of a mercenary: every item of `Character.merc_items` |
+
+### The two tabs of weapons
+
+Rule: [The two tabs of weapons](../functional/business-rules.md#the-two-tabs-of-weapons).
+
+| Crate | Function or field | What it does |
+|---|---|---|
+| `d2r-save` | `Character.weapon_set_in_hand` | the set in hand at the last save, read at offset 16 of the header. A value other than 1 gives `First` |
+| `d2r-save` | `WeaponSet::exchange_hands` | exchanges the slots 4 and 11, and 5 and 12, when the set II is in hand. The same function serves both directions |
+| `d2r-save` | `character::read_d2s` | gives the slots of `Character.items` and the pairs of `Character.skill_buttons` in the order of the tabs. `merc_items` and `corpse_items` keep the slots of the file |
+| `d2r-save` | `Placement::in_file` | the slot to write in the file for a slot given by tab |
+| `d2r-app` | `placement_in_file` of `item_move::move_service` | the only call of `Placement::in_file`, when the bytes of the item are prepared. It acts on the list of a character only. The checks, the preview, the series, the answer and the log keep the slots by tab |
+| `d2r-core` | `Slot::weapon_set` | the weapon set of a hand. Nothing for another slot. `check_equip` reads it to choose the set of the warnings, and takes `weapon_set_in_hand` for another slot |
+| `d2r-app` | `CharacterDetail.weapon_set_in_hand` | the API field `weaponSetInHand`, 1 or 2 |
+
+A slot number means a slot of the file only in the bytes that `d2r-save` reads and writes. Everywhere else it is a slot by tab.
+
+| Test | What it checks |
+|---|---|
+| `the_header_tells_the_weapon_set_in_hand_and_the_buttons_follow_the_tabs` (`character.rs`) | the values of offset 16, and the pairs of buttons, for each layout of the header |
+| `the_hands_of_the_character_alone_are_numbered_by_tab` (`character.rs`) | the character is exchanged. The mercenary and the corpse are not |
+| `a_hand_given_by_tab_goes_to_the_slot_of_the_file` (`item_position.rs`) | `Placement::in_file` |
+| `the_hands_and_the_buttons_are_those_of_the_tabs_of_the_game` (`d2r-save/tests/reference_saves.rs`) | the reference saves, those saved with the tab II in hand included |
+| `a_hand_is_warned_with_its_weapon_set_and_another_slot_with_the_set_in_hand` (`equipment.rs`) | the set of the warnings |
+| the tests of `move_service/tests/weapon_sets.rs` | the slot written in the file, read back by tab, for a move and for a series |
+
+### Statistics of each weapon set
 
 The statistics of a character are computed once per weapon set. `statistics::character_statistics` and `statistics::character_breakdown` return two values, set I then set II.
 

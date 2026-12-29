@@ -80,6 +80,8 @@ The markers of a `.d2s` named below:
 | `chronicle.rs` | `read_chronicle` | reads the body of a Chronicle tab instead of an item list (layout: [The Chronicle tab](../technical/architecture.md#the-chronicle-tab)) |
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
+| `item_position.rs` | `Placement::in_file` | the slot of the file for a hand given by tab |
+| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/business-rules.md#the-two-tabs-of-weapons) |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
 | `item_position.rs` | `LAST_CELL` | the last column or row that fits in 4 bits: 15 |
 | `item_position.rs` | `SLOTS` | the slots that can be written: `1..=12` |
@@ -122,7 +124,7 @@ The 64-byte header of a `.d2i` tab:
 | `src/placement/occupancy.rs` | `character_occupancy` | the grid of a location of a character, and its taken cells |
 | `src/placement/occupancy.rs` | `stash_occupancy` | the same for `StashTab(n)`: the n-th normal tab |
 | `src/placement/occupancy.rs` | `has_cube` | whether the character has a Horadric Cube in its inventory or personal stash, so that its cube is a grid |
-| `src/placement/equipment.rs` | `Slot`, `Slot::ALL` | the 12 slots, 1 to 12 |
+| `src/placement/equipment.rs` | `Slot`, `Slot::ALL` | the 12 slots, 1 to 12. The hands are numbered by tab of the game: 4 and 5 for the tab I, 11 and 12 for the tab II |
 | `src/placement/equipment.rs` | `Slot::code` | the body location code of the slot (see below) |
 | `src/placement/equipment.rs` | `accepted_slot_numbers` | the slots that accept an item type, sent as `DescribedItem.equipSlots` |
 | `src/placement/equipment.rs` | `check_equip`, `first_free_slot` | whether a slot takes an item, and the first free slot that does; also the mercenary slots |
@@ -579,12 +581,14 @@ First ask the user:
 2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
    - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to. The test checks that bits 35 to 52 are written and that nothing else changed;
    - add it to the out-of-range test.
+
+   A slot that belongs to a weapon set also goes into `WeaponSet::exchange_hands` (`weapon_set.rs`), if the game exchanges it in the save with the weapons.
 3. **`d2r-core`**:
    1. `placement/equipment.rs`:
-      - a `Slot` variant, numbered as in the saves;
+      - a `Slot` variant, numbered as `read_d2s` gives it;
       - `Slot::ALL`: its length changes (`[Slot; 13]`);
       - `Slot::code`;
-      - `other_hand`, if it is a hand;
+      - `other_hand` and `weapon_set`, if it is a hand;
       - whether a mercenary can use it: the `mercenary_slots` and `MercenarySlot` lists.
 
       Tests first, in its `tests` module:

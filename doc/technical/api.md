@@ -425,6 +425,7 @@ The fields are detailed in [data-model.md](data-model.md). What each one gives:
 | `hiddenCells` | the cells of the hidden items of its grids | |
 | `inventoryCarryConflicts` | the limited uniques its inventory holds more than once, see below | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
 | `experience` | its experience, see below | |
+| `weaponSetInHand` | 1 or 2: the weapon set in hand at the last save, [the tab I or II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). 1 when its save could not be read. No parameter changes it | [`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01) |
 | `stats` | its statistics, base and with its items for each weapon set | [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) |
 | `mercenaryStats` | the statistics of its mercenary, see below | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
 | `quests` | its quests and waypoints by act, see below | [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01) |
@@ -1033,14 +1034,14 @@ This field gives what the passive skills of the character do and no other field 
 - A list is empty when no skill gives anything. Both lists are empty when the save could not be read.
 - The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
 
-Example: the reference character Anjali, an Assassin. She holds two claws with the weapon set I and no weapon with the weapon set II.
+Example: the reference character Anjali, an Assassin. She holds no weapon with the weapon set I and two claws with the weapon set II.
 
 ```json
 "passiveSkills": [
+  [],
   [
     { "skillId": 263, "name": "Weapon Block", "level": 7, "lines": ["46% chance"] }
-  ],
-  []
+  ]
 ]
 ```
 
@@ -1498,7 +1499,7 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 - they come in the order class, level, strength, dexterity of the character;
 - the level is compared with the complete required level of the item;
 - for the mercenary, they come in the order level, strength, dexterity, with their own texts (`Requires level 62; the mercenary is level 1.`). The level is compared with its own level, computed from its experience;
-- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08));
+- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08)). For a hand of a character, these items are those of the weapon set of this hand. For another slot, they are those of the set in hand at the last save;
 - `actual` is the effective value and `base` the value without the items (`null` for the class and the level);
 - the text gives both: `Requires 100 strength; the character has 96 (base 82).`, `… the mercenary has …`;
 - there is none for a mercenary whose experience is unknown.

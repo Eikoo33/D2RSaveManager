@@ -197,15 +197,17 @@ Backlog task TASK-49. A duplicate is counted over every top-level item of every 
 | Head | 1 |
 | Neck | 2 |
 | Torso | 3 |
-| Right hand (weapon) | 4 |
-| Left hand (shield) | 5 |
+| Right hand (weapon), weapon set I | 4 |
+| Left hand (shield), weapon set I | 5 |
 | Right ring | 6 |
 | Left ring | 7 |
 | Belt | 8 |
 | Feet | 9 |
 | Gloves | 10 |
-| Right hand, second weapon set | 11 |
-| Left hand, second weapon set | 12 |
+| Right hand, weapon set II | 11 |
+| Left hand, weapon set II | 12 |
+
+The weapon sets I and II are [the tabs I and II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). The slot in the save can differ.
 
 ## Other DTOs
 
@@ -228,7 +230,8 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 
 ```ts
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
-                  inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
+                  inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, weaponSetInHand: 1 | 2,
+                  stats: CharacterStats,
                   mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[],
                   skills: SkillTrees, auras: AuraOption[] }
 ```
@@ -238,6 +241,7 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | `hiddenItems` | see below |
 | `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group ([`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02)). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read. Also null when its level is outside 1 to 99, in a save the game does not write |
+| `weaponSetInHand` | the weapon set in hand at the last save: 1 or 2, the tab I or II of the game. 1 when its save could not be read. The sheet opens on this set ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)) |
 | `stats` | the statistics of the character ([`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08)). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
 | `mercenaryStats` | the statistics of its mercenary ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). Null without a mercenary, or when its type is not in the column `Id` of `hireling.txt` (the mercenary table of the game) |
 | `mercenary` | the identity of its mercenary (mercenary information, [`EF-PERS-10`](../functional/functional-specification.md#ef-pers-10)). Null without a mercenary, or with a type unknown to `hireling.txt` |
