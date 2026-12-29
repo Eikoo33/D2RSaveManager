@@ -394,7 +394,7 @@ Each attribute is its base value plus the statistic of the active items:
 | dexterity | 2 `dexterity` |
 | vitality | 3 `vitality` |
 
-The base values come from the save for the character, and from [Mercenaries](#mercenaries) for its mercenary.
+The base values come from the save for the character, and from [Mercenaries](business-rules.md#mercenaries) for its mercenary.
 
 #### Life, mana and stamina
 
@@ -404,7 +404,7 @@ The maximum is the sum of five parts, summed with their fractions, then rounded 
 
 | Part | Source |
 | --- | --- |
-| the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
+| the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](business-rules.md#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina) |
 | + the bonus per character level of the items | the statistics `item_hp_perlevel` (life), `item_mana_perlevel` (mana), resolved as [Per character level stats](#per-character-level-stats). The stamina per level `item_stamina_perlevel` is not counted |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
@@ -758,7 +758,7 @@ The physical damage is computed in four steps.
 
 | Part | Value |
 |---|---|
-| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)). Without a weapon, add the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) |
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](business-rules.md#mercenaries)). Without a weapon, add the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) |
 | each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
 | the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
 
@@ -771,7 +771,7 @@ The weapon:
 - its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
 - an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
 
-A Barbarian can hold two swords ([What each kind wears](#what-each-kind-wears)):
+A Barbarian can hold two swords ([What each kind wears](business-rules.md#what-each-kind-wears)):
 
 - The mercenary holds two weapons when it can use the sword of each hand.
 - Each sword then has its own damage. There is no single damage.
@@ -1130,7 +1130,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar: [2–10](#what-the-game-confirms-for-the-bare-hands) |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The capture of Picsou, with [two weapons](#two-weapons-in-hand), confirms the choice of the columns. A capture of Urdyl with an axe confirms it too. The damage of Urdyl is the same with and without a shield. A capture of Anjali, with [two claws](#mastery-of-a-weapon), confirms `DexBonus` |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. A capture of Urdyl with the axe Ethereal Edge confirms the choice of the columns |
-| a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. Two captures of Eikrud confirm the choice of the columns. His damage is the same with and without the grimoire |
+| a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](business-rules.md#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. Two captures of Eikrud confirm the choice of the columns. His damage is the same with and without the grimoire |
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. A capture of Valhara with a bow and a capture of Urdyl with a crossbow confirm the choice of the columns |
 | a two-handed sword (`1or2handed`) held by a Barbarian, the other hand empty | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
 | the same sword held by a Barbarian, a shield that he can use in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
@@ -1306,9 +1306,9 @@ A character holds two weapons when it can use the weapon of each hand. This sect
 
 | Wearer | Weapons | Source |
 |---|---|---|
-| Barbarian | two weapons that he can hold in one hand | behaviour of the game ([Hands](#hands)) |
-| Assassin | two claws | behaviour of the game ([Hands](#hands)) |
-| mercenary of act 5, a Barbarian | two swords | [What each kind wears](#what-each-kind-wears) |
+| Barbarian | two weapons that he can hold in one hand | behaviour of the game ([Hands](business-rules.md#hands)) |
+| Assassin | two claws | behaviour of the game ([Hands](business-rules.md#hands)) |
+| mercenary of act 5, a Barbarian | two swords | [What each kind wears](business-rules.md#what-each-kind-wears) |
 
 **The hands on the screen.** The character faces the player. So its right hand is on the left of the screen.
 
@@ -1428,7 +1428,7 @@ The [chances of critical strike and of pierce](#two-weapons-and-critical-strike)
 
 ###### Two weapons of a mercenary
 
-The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
+The Barbarian is the only mercenary that can hold two swords ([What each kind wears](business-rules.md#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
 
 These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The normal damage of a sword is to check in the game. The game does not show the [attack rating of a mercenary](#attack-rating-of-the-mercenary). So the attack rating of each sword cannot be checked in the game.
 
@@ -1549,7 +1549,7 @@ So the percent of a mastery is added to the percent of the items.
 - the critical chance (`passive_mastery_melee_crit`), for every mastery of the table;
 - the lower requirements of the weapon (`passive_mastery_item_req_percent`), for Levitation Mastery.
 
-The critical chance is in the [chances of critical strike](#critical-strike-and-pierce). The lower requirements are in the [lines of the passive skills](#lines-of-the-passive-skills). The game lowers the requirements that the card of the weapon shows. This is seen on [Dreadfang](#required-strength-and-dexterity). The application does not lower them. So it can say that a Warlock cannot use a weapon, while he can use it in the game. This last point is to check.
+The critical chance is in the [chances of critical strike](#critical-strike-and-pierce). The lower requirements are in the [lines of the passive skills](#lines-of-the-passive-skills). The game lowers the requirements that the card of the weapon shows. This is seen on [Dreadfang](business-rules.md#required-strength-and-dexterity). The application does not lower them. So it can say that a Warlock cannot use a weapon, while he can use it in the game. This last point is to check.
 
 **What has no mastery:**
 
@@ -3304,7 +3304,7 @@ Source: `skills.txt`. The [columns of a skill](#columns-of-a-skill) describe the
 | `DmgSymPerCalc` | the formula of the percentage that other skills add to the physical damage |
 | `ELen`, `ELevLen1` to `ELevLen3` | the length of the elemental damage, in frames. The brackets are those of a [missile](#length-of-the-elemental-damage-of-a-missile) |
 | `SrcDam` | the [share of the damage of the weapon](#own-damage-of-a-skill-that-uses-the-weapon). It is empty for a spell |
-| `EType` | the [element of the skill](#damage-element-of-a-skill) |
+| `EType` | the [element of the skill](business-rules.md#damage-element-of-a-skill) |
 
 `HitShift` is the unit of both damages.
 
@@ -3966,7 +3966,7 @@ The texts of the table are examples: level 15 for Critical Strike, 8 for Pierce,
 | Levitation Mastery | Warlock | `passive_mastery_melee_crit` | `dm12`: 0, 35 | grouped chance: 5 % |
 | Levitation Mastery | Warlock | `passive_mastery_item_req_percent` (requirements of the weapon) | `-1*min(ln78,50)`: 2, 2 | "Weapon Requirements -2%" |
 
-- **What the game confirms.** The tooltips of Valhara give the values of Critical Strike 15, Dodge 7, Avoid 7 and Evade 7. The card of [Dreadfang](#required-strength-and-dexterity) confirms the −2 % of Levitation Mastery. The other values are to check.
+- **What the game confirms.** The tooltips of Valhara give the values of Critical Strike 15, Dodge 7, Avoid 7 and Evade 7. The card of [Dreadfang](business-rules.md#required-strength-and-dexterity) confirms the −2 % of Levitation Mastery. The other values are to check.
 - **Grouped chance.** The value is not in the lines of the skill. It is a source of a [grouped chance](#critical-strike-and-pierce).
 - **Left out of the lines.** The attack rating and the damage of a mastery are in the statistics. Those of Throwing Mastery only count for a [skill that throws a weapon](#thrown-weapons).
 - **Text.** It is the line of the description of the skill in the game, in the item language. Its columns are `desctexta1` to `desctexta6` of `skilldesc.txt`. The text "42% chance" does not say what the chance is. The name of the skill is beside it.

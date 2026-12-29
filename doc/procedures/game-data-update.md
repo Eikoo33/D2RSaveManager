@@ -593,7 +593,7 @@ What the columns are:
 | `Range` | `missiles.txt` | formula of the range of the missile. The table puts some of them between double quotes |
 | `Skill` | `missiles.txt` | the skill that gives the damage of the missile |
 | `Param1` … `Param5` | `missiles.txt` | the parameters of the missile. The formula of the screen of Abyss reads the first one of `abysscenter` |
-| `HitShift`, `SrcDamage`, `MinDamage`…, `MaxDamage`…, `EType`, `EMin`…, `EMax`…, `EDmgSymPerCalc`, `ELen`… | `missiles.txt` | the damage of the missile: see [Damage of a missile](../functional/business-rules.md#damage-of-a-missile) |
+| `HitShift`, `SrcDamage`, `MinDamage`…, `MaxDamage`…, `EType`, `EMin`…, `EMax`…, `EDmgSymPerCalc`, `ELen`… | `missiles.txt` | the damage of the missile: see [Damage of a missile](../functional/calculation-engine.md#damage-of-a-missile) |
 | `id`, `Key`, `enUS`, `frFR` | `strings/*.json` | identifier of the text in the game, its key, the English and French texts |
 
 ### Format of the `.txt` files

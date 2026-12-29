@@ -81,7 +81,7 @@ The markers of a `.d2s` named below:
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
 | `item_position.rs` | `Placement::in_file` | the slot of the file for a hand given by tab |
-| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/business-rules.md#the-two-tabs-of-weapons) |
+| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/calculation-engine.md#the-two-tabs-of-weapons) |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
 | `item_position.rs` | `LAST_CELL` | the last column or row that fits in 4 bits: 15 |
 | `item_position.rs` | `SLOTS` | the slots that can be written: `1..=12` |

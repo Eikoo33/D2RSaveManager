@@ -427,7 +427,7 @@ The fields are detailed in [data-model.md](data-model.md). What each one gives:
 | `hiddenCells` | the cells of the hidden items of its grids | |
 | `inventoryCarryConflicts` | the limited uniques its inventory holds more than once, see below | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
 | `experience` | its experience, see below | |
-| `weaponSetInHand` | 1 or 2: the weapon set in hand at the last save, [the tab I or II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). 1 when its save could not be read. No parameter changes it | [`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01) |
+| `weaponSetInHand` | 1 or 2: the weapon set in hand at the last save, [the tab I or II of the game](../functional/calculation-engine.md#the-two-tabs-of-weapons). 1 when its save could not be read. No parameter changes it | [`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01) |
 | `stats` | its statistics, base and with its items for each weapon set | [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) |
 | `mercenaryStats` | the statistics of its mercenary, see below | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
 | `quests` | its quests and waypoints by act, see below | [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01) |
@@ -498,7 +498,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison. The magic damage of the items is not served. It is null with a usable weapon in each hand.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds. A poison of less than a second also has `tenths`, its length in tenths of a second. The field is absent otherwise.
-  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity and percent for the physical damage. The lines are whole numbers ([rule](../functional/business-rules.md#whole-points-of-the-parts)). See [data-model.md](data-model.md).
+  - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity and percent for the physical damage. The lines are whole numbers ([rule](../functional/calculation-engine.md#whole-points-of-the-parts)). See [data-model.md](data-model.md).
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
 - **`withSkills`**: the values that the auras, the passive skill of the mercenary and the active skills of the character change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `mana` and `stamina` are always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
 
@@ -587,12 +587,12 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 
 #### `auras`
 
-The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
+The auras that act on the character or on its mercenary ([rule](../functional/calculation-engine.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
 - `origin` is `item` (the items of the character), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
-- `reachesCharacter` tells whether the aura changes a value of the sheet of the character. `reachesMercenary` tells the same for its mercenary ([rule](../functional/business-rules.md#on-whom-an-aura-has-an-effect)). One of the two is always true. A client can hide an aura on the sheet that it does not reach.
+- `reachesCharacter` tells whether the aura changes a value of the sheet of the character. `reachesMercenary` tells the same for its mercenary ([rule](../functional/calculation-engine.md#on-whom-an-aura-has-an-effect)). One of the two is always true. A client can hide an aura on the sheet that it does not reach.
 - `sources` holds the items that give the aura. It is empty for `mercenary`.
 - `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
 - An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
@@ -623,7 +623,7 @@ Its value is a list of keys of `AuraOption`, separated by commas.
 
 | `auras` | Auras that count |
 |---|---|
-| absent | the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): the whole list `auras` of the answer |
+| absent | the [auras counted by default](../functional/calculation-engine.md#auras-counted-by-default): the whole list `auras` of the answer |
 | empty (`auras=`) | none |
 | `auras=item:122,mercenaryItem:113` | those of the list |
 
@@ -641,7 +641,7 @@ Example: the reference character Baltazar. Its right button holds Concentration 
 
 #### Skills of the buttons
 
-Each weapon set has a left button and a right button ([rule](../functional/business-rules.md#skills-of-the-two-buttons)). These parameters choose what the buttons hold:
+Each weapon set has a left button and a right button ([rule](../functional/calculation-engine.md#skills-of-the-two-buttons)). These parameters choose what the buttons hold:
 
 | Parameter | Value | Absent or empty |
 |---|---|---|
@@ -657,7 +657,7 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 #### Skill of the mercenary
 
-`mercenarySkill` is the identifier of an attack skill of the mercenary. `mercenaryStats.skills` then gives the values of this skill ([rule](../functional/business-rules.md#skills-of-the-mercenary)).
+`mercenarySkill` is the identifier of an attack skill of the mercenary. `mercenaryStats.skills` then gives the values of this skill ([rule](../functional/calculation-engine.md#skills-of-the-mercenary)).
 
 - Absent or empty: the skill of `defaultSkillId`. It is the first one that deals damage, even when its `kind` is `otherWeapon` or `none`. When no skill deals damage, it is the first one.
 - A skill that the mercenary does not have is ignored, without an error.
@@ -667,7 +667,7 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 #### Active skills with a duration
 
-`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `id` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138,60i`.
+`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/calculation-engine.md#skills-with-a-duration)). Its value is a list of `id` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138,60i`.
 
 - `60` is the skill 60 of the character. `60i` is the skill 60 that an item gives.
 - Absent or empty: no skill is active.
@@ -693,7 +693,7 @@ Example: the reference character Picsou, with `timedSkills=149,138` (Battle Orde
 
 #### Active skills of the items of the mercenary
 
-`mercenaryTimedSkills` tells which skills are active among those that the items of the mercenary cast, such as the Fade of Treachery ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-that-the-items-of-the-mercenary-cast)). Its value is a list of `id` of [`stats.mercenaryTimedSkills`](#mercenarytimedskills-of-stats), separated by commas. Example: `mercenaryTimedSkills=60i,267i`.
+`mercenaryTimedSkills` tells which skills are active among those that the items of the mercenary cast, such as the Fade of Treachery ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/calculation-engine.md#skills-that-the-items-of-the-mercenary-cast)). Its value is a list of `id` of [`stats.mercenaryTimedSkills`](#mercenarytimedskills-of-stats), separated by commas. Example: `mercenaryTimedSkills=60i,267i`.
 
 - Absent or empty: none is active.
 - An active skill changes the values of the mercenary: every `withSkills` of `mercenaryStats` and the values of its `skills`. It changes nothing in the values of the character.
@@ -711,7 +711,7 @@ Example: the reference character Ilda, with `mercenaryTimedSkills=267i,278i` (Fa
 
 #### Exchange of the two weapons
 
-`exchangedHands1=true` gives the values of the weapon set I as if its two weapons were exchanged. `exchangedHands2=true` does the same for the weapon set II. It is a simulation: nothing is written. Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand).
+`exchangedHands1=true` gives the values of the weapon set I as if its two weapons were exchanged. `exchangedHands2=true` does the same for the weapon set II. It is a simulation: nothing is written. Rules: [Two weapons in hand](../functional/calculation-engine.md#two-weapons-in-hand).
 
 - It changes the elements of `stats` for this weapon set. The weapon that goes to the right hand comes first in `twoWeapons`, `passiveChances` and the `hits` of `skillButtons`.
 - The other weapon set does not change. Nor do the other fields of the answer.
@@ -814,7 +814,7 @@ This field gives the values that the passive skills of the character, the auras 
 - The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. The lines of the masteries and of the auras have the kind `skill`.
 - With a usable weapon in each hand, this field counts no mastery of a weapon. `damage` is null. The masteries of the weapons and the damages with the skills are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
-- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
+- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/calculation-engine.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none. The line of a skill with a duration has none either.
@@ -868,11 +868,11 @@ This field gives the skills with a duration that the character can have active (
 | `id` | the name of the line in the parameter: `60`, or `60i` for the skill of an item. It is unique in the list |
 | `skillId`, `name`, `icon` | the skill, its name in the item language and the key of its icon |
 | `level` | its level. Its lines in the details have the same level. Battle Command raises it when it is active. Nothing raises the level of an item |
-| `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/business-rules.md#weapon-set-that-gives-the-level) |
+| `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/calculation-engine.md#weapon-set-that-gives-the-level) |
 | `item` | null for the skill of the character. Otherwise the item that gives it: `name`, `trigger` and `chance` |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
 | `excludes` | the `id` of the lines of the list that cannot be active with it |
-| `group` | the number of its [group](../functional/business-rules.md#skills-that-exclude-each-other), or null. It names a group of skills that exclude each other |
+| `group` | the number of its [group](../functional/calculation-engine.md#skills-that-exclude-each-other), or null. It names a group of skills that exclude each other |
 | `asksFor` | the `id` of the line that gives the shape it asks for, or null. When two lines give it, the chosen one, or else the first one |
 | `chosen` | whether the request names it |
 | `active` | whether it counts in the values |
@@ -1013,7 +1013,7 @@ The advanced statistics are the lines of the Advanced Stats screen of the game, 
 - The application gives no line to the statistics that vary with the time of day in the game. No item of the game gives them, so no line is missing.
 - The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them.
 
-Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+Rules: [Advanced statistics](../functional/calculation-engine.md#advanced-statistics).
 
 `advanced` is in `stats` and in `mercenaryStats`:
 
@@ -1093,7 +1093,7 @@ Example: the reference character Picsou, a Barbarian. He holds two swords with t
 ]
 ```
 
-Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+Rules: [Critical strike and pierce](../functional/calculation-engine.md#critical-strike-and-pierce).
 
 #### `passiveSkills` of `stats`
 
@@ -1116,7 +1116,7 @@ Example: the reference character Anjali, an Assassin. She holds no weapon with t
 ]
 ```
 
-Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+Rules: [Lines of the passive skills](../functional/calculation-engine.md#lines-of-the-passive-skills).
 
 #### `quests`
 

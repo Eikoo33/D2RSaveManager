@@ -1293,10 +1293,10 @@ The properties of an item are merged into one list, from four origins:
 | the item itself | its own properties |
 | its runeword | the properties of the runeword |
 | the complete items in its sockets (jewels) | their saved statistics |
-| the runes and gems in its sockets | their bonuses in `gems.txt`, chosen by the kind of the item: weapon, shield or other. It is the same rule as the statistics (see [Active items](#active-items)) |
+| the runes and gems in its sockets | their bonuses in `gems.txt`, chosen by the kind of the item: weapon, shield or other. It is the same rule as the statistics (see [Active items](calculation-engine.md#active-items)) |
 
 - Identical statistics are summed. Example: a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %.
-- The length of the poison is the exception. The lengths of several poisons are averaged. See [Poison damage](#poison-damage).
+- The length of the poison is the exception. The lengths of several poisons are averaged. See [Poison damage](calculation-engine.md#poison-damage).
 - A runeword shows the bonuses of its runes.
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
@@ -1368,7 +1368,7 @@ The rule holds for these lists:
 | the favourite lists | the lists |
 | the archive folders, and so the order of the scan | the folders |
 | the folders of a character, in the message of a refused restore | the archive folders |
-| the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
+| the [skill bonuses](calculation-engine.md#skill-bonuses-of-the-items) of a character | the sources, then the targets |
 | the list of the characters | the characters |
 
 The German `ß` is not a ligature for this rule. Its reading depends on the place:
@@ -1473,7 +1473,7 @@ The affixes are read in `magicprefix.txt`, `magicsuffix.txt` and `automagic.txt`
 
 **Step 3: the statistic "required level +x" is added.** The result is at least 0.
 
-**Known limit.** The game adds the 6 levels of a skill only when the skill is not of the wearer's class. The application always adds them. So an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics (see [Active items](#active-items)).
+**Known limit.** The game adds the 6 levels of a skill only when the skill is not of the wearer's class. The application always adds them. So an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics (see [Active items](calculation-engine.md#active-items)).
 
 ### Required strength and dexterity
 
@@ -1500,7 +1500,7 @@ The card of the item shows the percent of step 2 as "Requirements ±x%". This pe
 
 - The statistics of a jewel join those of its holder (D2R behaviour).
 - `properties.txt` links the property `ease` to the statistic 91.
-- The columns of `gems.txt` depend on the kind of the holder (see [Runes and gems in sockets](#runes-and-gems-in-sockets)).
+- The columns of `gems.txt` depend on the kind of the holder (see [Runes and gems in sockets](calculation-engine.md#runes-and-gems-in-sockets)).
 - No runeword of `runes.txt` has the property `ease` of its own.
 
 Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon. It gives −15 % in a helm, a body armour or a shield. A runeword made with a Hel rune gets its percent from that rune. Breath of the Dying is an example.
@@ -1526,7 +1526,7 @@ Examples checked against the game:
 | Breath of the Dying on a War Pike | 165 strength, 106 dexterity | −20 %, from its Hel rune | yes | 122 / 75 |
 | Authority on a Mage Plate | 55 strength | −15 %, from its Hel rune | no | 47 strength |
 
-These values hold for the item alone. A Warlock sees lower requirements on weapons. The game shows 104 / 55 for Dreadfang on a Warlock. These are its values with 2 % less requirements. [Levitation Mastery](#lines-of-the-passive-skills) gives this percent.
+These values hold for the item alone. A Warlock sees lower requirements on weapons. The game shows 104 / 55 for Dreadfang on a Warlock. These are its values with 2 % less requirements. [Levitation Mastery](calculation-engine.md#lines-of-the-passive-skills) gives this percent.
 
 The dexterity of the War Pike confirms the order and the rounding:
 
@@ -1584,7 +1584,7 @@ Where the tables come from:
 | most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
 | `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
 | `missiles.txt`, `states.txt` of both kinds of game | extracted from a copy of the archives of D2R 3.4.95032 |
-| `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+| `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](calculation-engine.md#active-items) and [Experience of a character](#experience-of-a-character)) |
 | the other tables of the Expansion | the game files of D2ItemToolkit `base/` |
 | the six tables of the Expansion that D2ItemToolkit does not have | the file of Reign of the Warlock, with the values of d2data `base/` applied |
 
@@ -1692,7 +1692,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its required level | `levelreq` |
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
 | two-handed | `2handed` |
-| can be held in one hand by a barbarian ([its damage](#two-handed-sword-of-a-barbarian)) | `1or2handed` |
+| can be held in one hand by a barbarian ([its damage](calculation-engine.md#two-handed-sword-of-a-barbarian)) | `1or2handed` |
 | its size in a grid, width × height | `invwidth` × `invheight` |
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
@@ -1873,7 +1873,7 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `glov` | gloves | 10 |
 
 - So a shield goes in either hand, and a ring on either ring slot.
-- The numbers follow [the tabs of the game](#the-two-tabs-of-weapons), not the slots of the save.
+- The numbers follow [the tabs of the game](calculation-engine.md#the-two-tabs-of-weapons), not the slots of the save.
 - Slots 11 and 12 are the hands of weapon set II. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
@@ -1923,7 +1923,7 @@ No slot takes the item in these situations:
 |---|---|
 | a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
 | a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
-| a sword that is `1or2handed` | a barbarian holds it in one hand. Its damage depends on the other hand: see [Two-handed sword of a Barbarian](#two-handed-sword-of-a-barbarian) |
+| a sword that is `1or2handed` | a barbarian holds it in one hand. Its damage depends on the other hand: see [Two-handed sword of a Barbarian](calculation-engine.md#two-handed-sword-of-a-barbarian) |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
 | a claw and another weapon | never |
@@ -1951,7 +1951,7 @@ A Warlock can hold a two-handed weapon with a grimoire. The two items are in the
 
 - [`RG-DEP-06`](functional-specification.md#rg-dep-06) gives the message of each refusal.
 - A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
-- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning. The damage of the sword has [its own rule](#two-handed-sword-of-a-barbarian).
+- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning. The damage of the sword has [its own rule](calculation-engine.md#two-handed-sword-of-a-barbarian).
 - The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.
 
 ### Class items
@@ -1977,7 +1977,7 @@ An item whose type is restricted to a class (column `Class` of `itemtypes.txt`),
 **What the wearer has.** As the game does (D2R behaviour), the move compares the requirements with the **effective** strength and dexterity of the wearer:
 
 - its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see [Mercenaries](#mercenaries);
-- plus the statistics of its active items that it can use (see [Active items](#active-items)). An active item whose level, class, strength or dexterity the wearer does not meet gives nothing. An item's own bonus never helps it meet its own strength or dexterity (see [An item counts only if its wearer can use it](#an-item-counts-only-if-its-wearer-can-use-it));
+- plus the statistics of its active items that it can use (see [Active items](calculation-engine.md#active-items)). An active item whose level, class, strength or dexterity the wearer does not meet gives nothing. An item's own bonus never helps it meet its own strength or dexterity (see [An item counts only if its wearer can use it](calculation-engine.md#an-item-counts-only-if-its-wearer-can-use-it));
 - never below 0.
 
 A warning gives both the effective value and the base value.

@@ -279,7 +279,7 @@ The interface is a web application, served on the user's machine by the backend,
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
-    - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)).
+    - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](calculation-engine.md#the-two-tabs-of-weapons)).
     - The name of a hand of set II gives the set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». The name of a hand of set I does not: "Right hand" / « Main droite ».
     - The sheet opens on the set in hand at the last save. This set has the same number as in the game. The sheet does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
@@ -456,7 +456,7 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](business-rules.md#colour-of-the-damage)). The damage of Vengeance has this colour too when the normal attack has an elemental damage. Otherwise it is blue, because Vengeance adds cold.
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](calculation-engine.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](calculation-engine.md#colour-of-the-damage)). The damage of Vengeance has this colour too when the normal attack has an elemental damage. Otherwise it is blue, because Vengeance adds cold.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
     An active skill can lower a value. Example: Berserk brings the defense to 0.
@@ -473,7 +473,7 @@ The interface is a web application, served on the user's machine by the backend,
     The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
 - <a id="ef-pers-09"></a>**EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
-  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
+  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](calculation-engine.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **With the skills**: with its items, its passive skill, the auras that count ([`RG-PERS-03`](#rg-pers-03)) some active skills of the character and the active skills that its items cast ([`RG-PERS-10`](#rg-pers-10)). The values have the same places as those of the character. The column, the rows and the lines show only when a skill or an aura changes a value.
   - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
@@ -484,7 +484,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game shows this for the fire and the lightning. The same rule is deduced for the cold and the poison ([rule](business-rules.md#elements-of-a-mercenary)).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](calculation-engine.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game shows this for the fire and the lightning. The same rule is deduced for the cold and the poison ([rule](calculation-engine.md#elements-of-a-mercenary)).
     - It has the same colour as in the game. The first case that applies gives the colour:
 
       | Damage that counts | Colour |
@@ -495,21 +495,21 @@ The interface is a web application, served on the user's machine by the backend,
       | fire | red |
       | physical only | the usual colour of the text |
 
-      For the character only, an active Enchant comes before all these cases. The damage that counts it is red. The Enchant of the character does not reach the mercenary. The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
+      For the character only, an active Enchant comes before all these cases. The damage that counts it is red. The Enchant of the character does not reach the mercenary. The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](calculation-engine.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
-      - the total. The lines of each type are in whole points and add up exactly to the damage of the type ([rule](business-rules.md#whole-points-of-the-parts));
+      - the total. The lines of each type are in whole points and add up exactly to the damage of the type ([rule](calculation-engine.md#whole-points-of-the-parts));
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
-    - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
+    - Rules in [business-rules.md](calculation-engine.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
     - These values replace the single attack rating and the single damage.
     - The sword of the right hand comes first.
     - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
     - No skill counts, except the auras. A sword has values with the skills only when an aura changes them.
-    - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
+    - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](calculation-engine.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
     2. its equipment doll with its skills under it;
@@ -758,9 +758,9 @@ The interface is a web application, served on the user's machine by the backend,
     | an item of the mercenary | it counts |
 
     - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
-    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. This bonus depends on the points invested ([details](business-rules.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
+    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. This bonus depends on the points invested ([details](calculation-engine.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
     - An aura can help only the character, or only its mercenary. Example: the Holy Freeze of a mercenary changes nothing for the character.
-    - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
+    - Rules: [Auras that act on a character](calculation-engine.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](calculation-engine.md#auras-that-act-on-the-mercenary).
 
   - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
     - A character has one active aura of its own at a time. This list does not show it. It follows the skill buttons.
@@ -782,7 +782,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The level is blue when an item gives the aura.
     - The level is the one of the weapon set shown. The line names this set when the other set gives another level or does not give the aura: "lvl 30 (weapon set II)" / « niv. 30 (jeu d'armes II) ».
     - Without any aura to list, there is no block.
-    - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
+    - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](calculation-engine.md#auras-in-town)):
 
       | Values in town | Auras to untick |
       |---|---|
@@ -805,18 +805,18 @@ The interface is a web application, served on the user's machine by the backend,
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Warmth**: this skill raises the mana regeneration by its invested points only. The levels that the items add do not count, as in the game. The detail shows the invested points as the level ([details](business-rules.md#warmth-counts-the-invested-points-only)).
+  - **Warmth**: this skill raises the mana regeneration by its invested points only. The levels that the items add do not count, as in the game. The detail shows the invested points as the level ([details](calculation-engine.md#warmth-counts-the-invested-points-only)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count. Some skills that the character casts count ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
-  - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
+  - **Rules**: [Passive skills in the statistics](calculation-engine.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
   - **Base**: the maxima of the save.
   - **With the items**:
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
-    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina));
-    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](business-rules.md#percent-of-the-life-and-of-the-mana)).
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](calculation-engine.md#life-mana-and-stamina));
+    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](calculation-engine.md#percent-of-the-life-and-of-the-mana)).
   - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana. Some [skills with a duration](#rg-pers-10) change them.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
@@ -858,7 +858,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     9. for a resistance, the penalty of the difficulty and the cap;
     10. a "Total" line closes the detail.
-  - **Whole points**: every line is a whole number. The lines add up exactly to the value shown. The points that the decimals make go to the lines with the largest decimals ([rule](business-rules.md#whole-points-of-the-parts)).
+  - **Whole points**: every line is a whole number. The lines add up exactly to the value shown. The points that the decimals make go to the lines with the largest decimals ([rule](calculation-engine.md#whole-points-of-the-parts)).
   - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It shows neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
@@ -874,12 +874,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
   - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
-  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application. No item of the game gives them, so no line is missing ([rule](business-rules.md#advanced-statistics-left-out)).
+  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application. No item of the game gives them, so no line is missing ([rule](calculation-engine.md#advanced-statistics-left-out)).
   - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
-  - **Two weapons in hand**: some statistics of a weapon act on its hits only, such as the attack speed and the life stolen. They count for the weapon of the right hand only, as in the game. The other statistics of the two weapons add up. The chances to cast a spell and the reanimations of both weapons stay too. The two swords of a mercenary follow the same rule. This is deduced from the character ([details](business-rules.md#what-the-sheet-gives-once)).
+  - **Two weapons in hand**: some statistics of a weapon act on its hits only, such as the attack speed and the life stolen. They count for the weapon of the right hand only, as in the game. The other statistics of the two weapons add up. The chances to cast a spell and the reanimations of both weapons stay too. The two swords of a mercenary follow the same rule. This is deduced from the character ([details](calculation-engine.md#what-the-sheet-gives-once)).
   - **With the skills**: a passive skill, an aura or an active skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
@@ -887,8 +887,8 @@ The interface is a web application, served on the user's machine by the backend,
     - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
     - A skill that gives nothing is not listed.
     - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
-    - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
-  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The game has no line for them. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
+    - Rules: [Lines of the passive skills](calculation-engine.md#lines-of-the-passive-skills).
+  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The game has no line for them. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](calculation-engine.md#speeds-of-the-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
     - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll.
@@ -897,13 +897,13 @@ The interface is a web application, served on the user's machine by the backend,
     - The game shows the part of the items alone, on two lines: Deadly Strike and Piercing Attack. It shows no total with the skills. So the whole chances are a computation of the application. They cannot be read in the game.
     - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. With two weapons, these two lines are those of the right hand. They stay when the right hand has no such chance. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
-    - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
+    - Rules: [Critical strike and pierce](calculation-engine.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
   - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills and the chances of critical strike and of pierce follow the weapon set displayed too.
-  - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
+  - **Rules**: [Advanced statistics](calculation-engine.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
   - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery, an aura or an active skill changes them ([`RG-PERS-03`](#rg-pers-03), [`RG-PERS-10`](#rg-pers-10)).
@@ -927,13 +927,13 @@ The interface is a web application, served on the user's machine by the backend,
       2. the skill damage bonus of the items;
       3. Fire Mastery or Lightning Mastery;
     - one line for each active skill that adds elemental damage, such as Enchant or Venom. This line is under the type of this damage, after the auras.
-  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
-    - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too. So do Fire Mastery and Lightning Mastery. These percents count twice in this damage ([rule](business-rules.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
-  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With two weapons, the game shows two lines per button, one per weapon. With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
+  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](calculation-engine.md#percent-of-an-element)).
+    - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too. So do Fire Mastery and Lightning Mastery. These percents count twice in this damage ([rule](calculation-engine.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](calculation-engine.md#computation)). With two weapons, the game shows two lines per button, one per weapon. With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
-  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](business-rules.md#two-handed-sword-of-a-barbarian)).
+  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](calculation-engine.md#two-handed-sword-of-a-barbarian)).
     - If the other hand is empty, the sword has its two-hand damage.
     - If the other hand holds an item, the sword has its one-hand damage. This item can be a shield or a second weapon.
     - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
@@ -982,7 +982,7 @@ The interface is a web application, served on the user's machine by the backend,
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
     | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the enhanced damage, the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
-  - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
+  - **Rules**: [Defense of the character](calculation-engine.md#defense-of-the-character), [Attack rating of the character](calculation-engine.md#attack-rating-of-the-character), [Damage of the character](calculation-engine.md#damage-of-the-character).
 
 - <a id="rg-pers-08"></a>**RG-PERS-08** Skills of the two buttons of the character. The application gives the values of the two skills that a character has selected, as the Character screen of the game does.
   - **Weapon set**: each weapon set has its own left skill and its own right skill.
@@ -995,7 +995,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. The application shows both damages, by choice. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
     | Smite | the damage of the shield. The game shows no attack rating |
-    | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without. This damage has the [colour of the normal attack](business-rules.md#colour-of-the-damage) |
+    | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without. This damage has the [colour of the normal attack](calculation-engine.md#colour-of-the-damage) |
     | a kick: Dragon Tail | its attack rating and its damage, with boots or without. The damage is physical, fire, and the elemental damages of the items, the auras and the active skills, one line per type. With ethereal boots, a kick has only its attack rating |
     | a skill whose damage is not known | its attack rating when the game shows one, as for a kick with ethereal boots. Otherwise nothing, as for Hunger |
     | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |
@@ -1006,7 +1006,7 @@ The interface is a web application, served on the user's machine by the backend,
     | a skill without the weapon it needs, such as Charged Strike with bare hands | no value. The application says that another weapon is needed |
     | any other skill | no value |
 
-    The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
+    The rule lists the [skills without a value](calculation-engine.md#skills-without-a-value), with the reason of each.
 
   - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)). Neither has one that the right button holds at the same level or at a higher one.
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
@@ -1017,7 +1017,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Auras of the items**: an item can give an aura that deals a damage around the character, such as Holy Shock. Such an aura has its own card "Aura", after those of the two buttons. The card gives the name of the aura, its level and its damage, one line per type, with their sources.
       - A sentence says what the damage is: "Damage around the character. The maximum is for the closest enemies." / « Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches. »
       - The card shows only an aura that counts with the weapon set shown. The user removes it by unticking the aura in "Other auras" ([`RG-PERS-03`](#rg-pers-03)).
-      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. So the user cannot remove its card ([rule](business-rules.md#aura-that-an-item-gives)).
+      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. So the user cannot remove its card ([rule](calculation-engine.md#aura-that-an-item-gives)).
       - The right button can hold the same aura, Sanctuary included. The aura with the highest level acts. At the same level, it is the one of the button. When the button wins, the card of the item does not show.
       - There is no other skill to choose on this card.
     - **Active skill that changes the values**: a sentence above the values tells what they count. For Smite, it tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
@@ -1027,7 +1027,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Memory**: the browser remembers the choices for each character.
     - **Mule**: its sheet has no such block.
     - **Sheet of a backup**: the block is there too, with the same choices.
-  - **Rules**: [Skills of the two buttons](business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](business-rules.md#values-of-a-selected-skill).
+  - **Rules**: [Skills of the two buttons](calculation-engine.md#skills-of-the-two-buttons) and [Values of a selected skill](calculation-engine.md#values-of-a-selected-skill).
 - <a id="rg-pers-09"></a>**RG-PERS-09** Skills of the mercenary. The application gives the values of the skills of a mercenary. The type and the experience of the mercenary must be known.
   - **List**: all the skills of its type, with their levels. The items that it wears raise these levels.
   - **Attack skill**: one skill at a time has its values. Without a choice, it is the first one that deals damage. The weapon and the items do not change this default skill. Example: a rogue without a bow shows its first arrow skill. The application then says that this skill needs another weapon. When no skill deals damage, the default skill is the first one of the list.
@@ -1044,7 +1044,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Memory**: the browser remembers the choice with those of the character. Another mercenary may not have the chosen skill. The card then shows the default skill.
     - **Mule**: its sheet has no such block.
   - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
-  - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
+  - **Rules**: [Skills of the mercenary](calculation-engine.md#skills-of-the-mercenary).
 
 - <a id="rg-pers-10"></a>**RG-PERS-10** Skills with a duration. A character can cast some skills on itself, such as Battle Orders or Fade. They change its values for some time. The save does not tell which ones are active.
   - **List**: the skills that the character can have active and that change a value of the sheet. They come from its points or from its items. An item can also cast a skill by itself or hold it in charges. Example: Fortitude casts Chilling Armor.
@@ -1064,7 +1064,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Before any choice**: none is active.
   - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
   - **Level**: a skill stays active after a change of weapons. The application takes the highest level that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
-  - **Difference with the game**: the game keeps the level of the weapon set in hand at the cast. The save does not tell this set. So the application can show a higher value than the game. This happens when the skill was cast with the weaker set ([rule](business-rules.md#weapon-set-that-gives-the-level)).
+  - **Difference with the game**: the game keeps the level of the weapon set in hand at the cast. The save does not tell this set. So the application can show a higher value than the game. This happens when the skill was cast with the weaker set ([rule](calculation-engine.md#weapon-set-that-gives-the-level)).
   - **Level of a skill that an item casts**: it is the level that the item gives. Nothing raises it. When several items cast the same skill, the highest level counts.
   - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
   - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape.
@@ -1084,7 +1084,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
   - **Length of a poison**: an active Venom makes a poison last 0.4 second. The application gives a length under one second in tenths of a second.
   - **Left out**:
-    - the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value));
+    - the skills whose effect has no value on the sheet, such as Bone Armor ([list](calculation-engine.md#skills-with-a-duration-without-a-value));
     - the skills that an item casts at a new level or at the death.
   - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
@@ -1163,7 +1163,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the two marks of Metamorphosis;
     - Delirium;
     - the skills that the items of the mercenary cast, except Venom and Fade. The game confirms these two.
-  - **Rules**: [Skills with a duration](business-rules.md#skills-with-a-duration).
+  - **Rules**: [Skills with a duration](calculation-engine.md#skills-with-a-duration).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:
@@ -2629,7 +2629,7 @@ Moving items between saves, and inside one save.
     - Character: its points given, plus the bonuses of its **active items**.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
   - **Active items of the character**: the items it wears, with one weapon set, and the charms of its inventory. They do not include the other weapon set, the charms of its personal stash or cube, nor the items of its mercenary.
-  - **Weapon set of the check** ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)):
+  - **Weapon set of the check** ([The two tabs of weapons](calculation-engine.md#the-two-tabs-of-weapons)):
 
     | The item goes to | Weapon set of the check |
     |---|---|
