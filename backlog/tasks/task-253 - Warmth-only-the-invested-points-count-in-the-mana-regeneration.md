@@ -1,9 +1,10 @@
 ---
 id: TASK-253
 title: 'Warmth: only the invested points count in the mana regeneration'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-29T20:17:07Z'
+updated_date: '2026-12-29T22:02:39Z'
 labels:
   - backend
   - docs
@@ -21,17 +22,25 @@ The sheet gives the mana regeneration of a Sorceress with the full level of Warm
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The line Regenerate Mana gives 85 % for Azula and 75 % for Ilda, set I
-- [ ] #2 The three masteries and the other passive skills keep their full level
-- [ ] #3 The detail of the line shows the level that counts for Warmth
-- [ ] #4 business-rules.md gives the rule with its two captures, and the limitation is removed from the user guide and its PDF
+- [x] #1 The line Regenerate Mana gives 85 % for Azula and 75 % for Ilda, set I
+- [x] #2 The three masteries and the other passive skills keep their full level
+- [x] #3 The detail of the line shows the level that counts for Warmth
+- [x] #4 business-rules.md gives the rule with its two captures, and the limitation is removed from the user guide and its PDF
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Warmth counts the invested points only, not the levels of the items. Regenerate Mana gives 85 % for Azula and 75 % for Ilda, as the game. The limitation is removed from the user guide.
+
+Checks on the merged code: cargo xtask verify --without-mutants GATES OK (4148 tests: 3299 unit, 796 integration, 53 golden), npm run test:coverage (4730 tests, 100 % of lines and branches), npm run build. groma scan and lint: no new finding. Merged into main by e06d03d27, for release 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->

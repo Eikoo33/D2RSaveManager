@@ -1,10 +1,10 @@
 ---
 id: TASK-255
 title: 'Character tab: a button that simulates the exchange of the two weapons in hand'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T20:29:11Z'
-updated_date: '2026-12-29T21:07:09Z'
+updated_date: '2026-12-29T22:02:40Z'
 labels:
   - backend
   - frontend
@@ -26,24 +26,24 @@ Open point: the design of the button and of its notice. Several mockups are show
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The button appears only when the weapon set shown has two weapons in hand
-- [ ] #2 Once pressed, the Character tab shows the two weapons exchanged and all its values computed with this exchange
-- [ ] #3 While the simulation is on, a notice says that it is a simulation and that the saves are not modified; a second press puts the weapons back
-- [ ] #4 The Overview tab and the other tabs keep the real values
-- [ ] #5 The simulation lasts as long as the sheet is open: opened again, the sheet shows the real equipment
-- [ ] #6 No file of the saves is written: checked by a test
-- [ ] #7 The design is the one chosen by the user among the mockups
-- [ ] #8 The button has a tooltip that explains what a click does, before and during the simulation, in the language of the interface, and says that the saves are not modified
-- [ ] #9 Each weapon set is simulated apart: the exchange of set I does not touch set II, and is still there when the user comes back to set I
+- [x] #1 The button appears only when the weapon set shown has two weapons in hand
+- [x] #2 Once pressed, the Character tab shows the two weapons exchanged and all its values computed with this exchange
+- [x] #3 While the simulation is on, a notice says that it is a simulation and that the saves are not modified; a second press puts the weapons back
+- [x] #4 The Overview tab and the other tabs keep the real values
+- [x] #5 The simulation lasts as long as the sheet is open: opened again, the sheet shows the real equipment
+- [x] #6 No file of the saves is written: checked by a test
+- [x] #7 The design is the one chosen by the user among the mockups
+- [x] #8 The button has a tooltip that explains what a click does, before and during the simulation, in the language of the interface, and says that the saves are not modified
+- [x] #9 Each weapon set is simulated apart: the exchange of set I does not touch set II, and is still there when the user comes back to set I
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -85,3 +85,11 @@ Tooltip of the button (user request, 2026-12-29):
 
 | 2026-12-29 | Each weapon set is simulated apart | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A button on the Character tab simulates the exchange of the two weapons. The tab shows the weapons exchanged and its values computed again. The other tabs keep the real values. No save is written: the front end only reads, checked by a test, and the file of a copy of Picsou stayed identical byte for byte. The trial on this copy gives the values of the two captures of the game: 6417 / 127-356 and 9 % stolen, then 5566 / 155-316 and nothing stolen. The guide has a new picture.
+
+Checks on the merged code: cargo xtask verify --without-mutants GATES OK (4148 tests: 3299 unit, 796 integration, 53 golden), npm run test:coverage (4730 tests, 100 % of lines and branches), npm run build. groma scan and lint: no new finding. Merged into main by e06d03d27, for release 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->

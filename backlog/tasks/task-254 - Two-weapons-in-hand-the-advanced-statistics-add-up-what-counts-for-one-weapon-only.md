@@ -3,10 +3,10 @@ id: TASK-254
 title: >-
   Two weapons in hand: the advanced statistics add up what counts for one weapon
   only
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
-updated_date: '2026-12-29T21:21:01Z'
+updated_date: '2026-12-29T22:02:40Z'
 labels:
   - backend
   - docs
@@ -28,26 +28,26 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With two weapons, a statistic whose damagerelated is 1 counts for one weapon only in the advanced statistics: Anjali, set II, has +60 % and 7 %
-- [ ] #2 The statistics block and the summary of the Overview show the same attack speed as the advanced statistics
-- [ ] #3 The other statistics of the two weapons still add up: 100 % for the charges
-- [ ] #4 A wearer with one weapon, or a weapon and a shield, does not change
-- [ ] #5 business-rules.md gives the rule, its source, its captures and what stays deduced
-- [ ] #6 The weapon that counts is the one of the right hand: Picsou, set I, has 9 % of life and mana stolen with Shadowfang there, and neither line with Suicide Branch there
-- [ ] #7 The line of critical strike and the pierce of each weapon count the bonus of this weapon, not the one of the other hand
-- [ ] #8 The chances to cast and the reanimations of the two weapons are both shown
-- [ ] #9 A mercenary with two swords follows the same rule, marked as deduced
-- [ ] #10 business-rules.md has one section that gathers everything known on two weapons in hand: which cell is the right hand, who can hold two weapons, what each hand counts, the order of the lines, each fact with its source (table, capture, Maxroll, players, deduced)
-- [ ] #11 The user guide explains in a few plain sentences what each hand counts
+- [x] #1 With two weapons, a statistic whose damagerelated is 1 counts for one weapon only in the advanced statistics: Anjali, set II, has +60 % and 7 %
+- [x] #2 The statistics block and the summary of the Overview show the same attack speed as the advanced statistics
+- [x] #3 The other statistics of the two weapons still add up: 100 % for the charges
+- [x] #4 A wearer with one weapon, or a weapon and a shield, does not change
+- [x] #5 business-rules.md gives the rule, its source, its captures and what stays deduced
+- [x] #6 The weapon that counts is the one of the right hand: Picsou, set I, has 9 % of life and mana stolen with Shadowfang there, and neither line with Suicide Branch there
+- [x] #7 The line of critical strike and the pierce of each weapon count the bonus of this weapon, not the one of the other hand
+- [x] #8 The chances to cast and the reanimations of the two weapons are both shown
+- [x] #9 A mercenary with two swords follows the same rule, marked as deduced
+- [x] #10 business-rules.md has one section that gathers everything known on two weapons in hand: which cell is the right hand, who can hold two weapons, what each hand counts, the order of the lines, each fact with its source (table, capture, Maxroll, players, deduced)
+- [x] #11 The user guide explains in a few plain sentences what each hand counts
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -77,3 +77,11 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 | 2026-12-29 | New field `weapon` on `PassiveChance`: names the line of each of two weapons when their chances differ | developer, accepted by the orchestrator |
 | 2026-12-29 | The Deadly Strike line of the right hand stays when only one weapon has a mastery; the line of the thrown weapon takes the bonus of the weapon that can be thrown | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+With two weapons in hand, the statistics that act on the hits (damagerelated of itemstatcost.txt) and the attack speed count for the right hand only, as the captures of Anjali and Picsou show. Each weapon counts its own Deadly Strike and pierce, with a line of its own. The chances to cast and the reanimations of both weapons are shown. A mercenary with two swords follows the same rule (deduced). business-rules.md gathers everything on two weapons in one section, with the sources. The naming of two critical strikes by their masteries, now useless, was removed with the approval of the user.
+
+Checks on the merged code: cargo xtask verify --without-mutants GATES OK (4148 tests: 3299 unit, 796 integration, 53 golden), npm run test:coverage (4730 tests, 100 % of lines and branches), npm run build. groma scan and lint: no new finding. Merged into main by e06d03d27, for release 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->
