@@ -1294,8 +1294,8 @@ mod tests {
                 bounds(damage.as_ref(), DamageKind::Fire)
             };
             assert_eq!(fire(WeaponSet::First), Some((25, 36, None)));
-            // 25.5 and 36.5 x 1.2
-            assert_eq!(fire(WeaponSet::Second), Some((30, 43, None)));
+            // 25.5 and 36.5 x 1.2, so 30 and 43, x 1.2 again
+            assert_eq!(fire(WeaponSet::Second), Some((36, 51, None)));
         }
     }
 
@@ -1440,18 +1440,19 @@ mod tests {
 
     /// Enchant, level 10: 16 + 7 × 3 + 2 × 7 = 51 and 20 + 7 × 5 + 2 × 9 = 73 half points of fire,
     /// raised by 9 % for each of the 5 points of Warmth, then by the 44 % of Fire Mastery at level 3
-    /// and the 20 % of the ring: 25.5 × 1.45 × 1.64 and 36.5 × 1.45 × 1.64. 20 + 9 × 9 = 101 % of
+    /// and the 20 % of the ring: 25.5 × 1.45 × 1.64 and 36.5 × 1.45 × 1.64, 60 and 86. The 64 % raise the
+    /// attack again: 98.4 and 141.04. 20 + 9 × 9 = 101 % of
     /// attack rating.
     #[tag(unit)]
     #[test]
-    fn enchant_gives_the_fire_of_its_description_once_raised_by_the_percents() {
+    fn enchant_gives_the_fire_of_its_description_raised_again_by_the_percents() {
         let ring = worn("rin", RING, &[(FIRE_SKILL_DAMAGE, 0, 20)]);
         let points = [("Enchant", 10), ("Warmth", 5), ("Fire Mastery", 3)];
         let sorceress = character(SORCERESS, &points, vec![ring]);
         for kind in BOTH {
             let with = values(kind, &sorceress, &["Enchant"]);
             let fire = bounds(with.damage.as_ref(), DamageKind::Fire);
-            assert_eq!(fire, Some((60, 86, None)));
+            assert_eq!(fire, Some((98, 141, None)));
             let without = values(kind, &sorceress, &[]).attack_rating;
             assert_eq!(without, None);
             let rating = with.attack_rating.expect("an attack rating");
@@ -1490,8 +1491,8 @@ mod tests {
         for kind in BOTH {
             assert_eq!(poison(kind, Vec::new()), Some((205, 225, Some(0))));
             assert_eq!(poison(kind, vec![ring(0)]), Some((225, 245, Some(0))));
-            // 10 % more of both
-            assert_eq!(poison(kind, vec![ring(10)]), Some((247, 269, Some(0))));
+            // 10 % more of Venom, then of both: (5772 + 512) and (6336 + 512), × 1.1 × 10 / 256
+            assert_eq!(poison(kind, vec![ring(10)]), Some((270, 294, Some(0))));
         }
     }
 

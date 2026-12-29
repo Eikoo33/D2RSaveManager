@@ -9,7 +9,7 @@
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
 //! a weapon for the fire damage and for the normal damage; the others are to check. The
-//! rule of a character is applied to a mercenary, without any skill but the auras. The game
+//! rule of a character is applied to a mercenary, without any skill of its own. The game
 //! confirms the damage of each sword of a barbarian mercenary; its attack rating is to check.
 
 use d2r_save::character::Character;
@@ -38,8 +38,8 @@ pub struct HeldWeapon {
     /// The damages with this weapon, without the skills: those that are not 0, in the order of
     /// the game.
     pub damage: Vec<Damage>,
-    /// The values that the skills change, `None` when they change none. For a mercenary, only the
-    /// auras count.
+    /// The values that the skills change, `None` when they change none. For a mercenary, the
+    /// auras and the active skills of its character that reach it count.
     pub with_skills: Option<HeldWeaponWithSkills>,
 }
 
@@ -90,8 +90,9 @@ pub fn character_two_weapons(
 }
 
 /// The values of the mercenary of `character` with each of the two weapons it holds: the one of
-/// the right hand, then the one of the left hand. They never count its skills but the auras of
-/// `choice`, those of the character with its items of `weapon_set`. `None` unless it
+/// the right hand, then the one of the left hand. They count the auras of `choice` and the
+/// skills with a duration of the character that it makes active and that reach the mercenary, those of the
+/// character with its items of `weapon_set`, never a skill of the mercenary. `None` unless it
 /// holds a weapon it can use in each hand.
 pub fn mercenary_two_weapons(
     kind: GameKind,
