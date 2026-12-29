@@ -133,8 +133,8 @@ impl<const N: usize> Steps<N> {
         )
     }
 
-    /// The lines of these steps and of `other`, whose values add up: one line for each source. The
-    /// empty ones of these steps are left out.
+    /// The lines of these steps and of `other`, whose values add up: one line for each source, at its
+    /// first place. The empty ones are left out.
     pub(super) fn and(self, other: Steps<N>) -> Steps<N> {
         let over = |unit: i64| {
             move |line: Line<N>| Line {
@@ -143,8 +143,7 @@ impl<const N: usize> Steps<N> {
             }
         };
         let unit = self.unit * other.unit;
-        let lines = self.lines.into_iter().map(over(other.unit));
-        let mut lines: Vec<Line<N>> = lines.filter(|line| line.exact != [0; N]).collect();
+        let mut lines: Vec<Line<N>> = self.lines.into_iter().map(over(other.unit)).collect();
         for more in other.lines.into_iter().map(over(self.unit)) {
             match lines.iter_mut().find(|line| line.source == more.source) {
                 Some(line) => {
@@ -156,6 +155,7 @@ impl<const N: usize> Steps<N> {
                 None => lines.push(more),
             }
         }
+        lines.retain(|line| line.exact != [0; N]);
         Steps { lines, unit }
     }
 
@@ -332,7 +332,8 @@ mod tests {
         );
     }
 
-    /// The game adds 1.5 + 0.5 = 2 and 2.5 + 0.5 = 3. The two parts of one source are 4.
+    /// The game adds 1.5 + 0.5 = 2 and 2.5 + 0.5 = 3. The two parts of one source are 4. A source
+    /// keeps the place of its first line, even an empty one.
     #[tag(unit)]
     #[test]
     fn a_source_of_two_values_has_one_line_shared_once() {
@@ -345,8 +346,12 @@ mod tests {
                 unit,
             )
         };
-        let nothing = (Source::Dexterity, 0, 0);
-        let weapon = [nothing, (Source::Percent, 3, 3), (Source::Base, 1, 1)];
+        let weapon = [
+            (Source::Dexterity, 0, 0),
+            (Source::Strength, 0, 0),
+            (Source::Percent, 3, 3),
+            (Source::Base, 1, 1),
+        ];
         let own = [
             (Source::Quest, 2, 1),
             (Source::Dexterity, 4, 4),
@@ -357,10 +362,10 @@ mod tests {
         assert_eq!(
             both.shared(),
             [
+                (Source::Dexterity, [1, 1]),
                 (Source::Percent, [4, 4]),
                 (Source::Base, [1, 0]),
                 (Source::Quest, [0, 0]),
-                (Source::Dexterity, [1, 1]),
             ]
         );
     }

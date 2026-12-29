@@ -785,9 +785,9 @@ The lines of a `DamageLine` add up to its `min` and to its `max`, each bound apa
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character. Without a weapon it can use, a mercenary has the sum of the two |
+| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character. Without a weapon it can use, a mercenary has the sum of the two. For a kick, it is the damage that the strength and the dexterity give, before the percents ([rule](../functional/business-rules.md#smite-and-the-kicks)) |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
-| `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
+| `strength` | physical only: the damage the strength gives, with the weapon, with the bare hands, or with the shield or the boots that hit |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
 | `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
@@ -842,7 +842,7 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `SkillButtons` | `auras` | the auras of the items that deal damage around the character and that act. `[]` without any. Rule: [Aura that an item gives](../functional/business-rules.md#aura-that-an-item-gives) |
 | `ItemAura` | `level` | its level with the items of the weapon set. The levels of several items add up. Battle Command does not raise it |
 | `ItemAura` | `values` | its damage around the character. Its `kind` is always `spell` |
-| `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
+| `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots, which has a damage too |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
 | `ConvertedPart` | `percent` | the part of the physical damage of the hits that becomes the type `kind` |

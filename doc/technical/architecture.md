@@ -1192,8 +1192,9 @@ It reads:
 | the shield and the boots that count | `attributes::character_counted_items` |
 | the bonuses of the items, without those of the hits of the weapons | `attributes::character_totals_without_weapons` |
 | the passive skills and the auras | `skill_bonuses::SkillBonuses` |
-| the damage of Holy Shield and the percents of the fire | `spell_damage::Caster` |
-| the values | `attack::character_rating` and `damage::weapon_damage` |
+| the damage of Holy Shield | `spell_damage::Caster` |
+| the sum of the kick and of its fire | `spell_damage::joined` |
+| the values | `attack::character_rating`, `damage::weapon_damage` (Smite) and `damage::kick_damage` (a kick) |
 
 The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
 
@@ -1202,7 +1203,7 @@ The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-k
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
 - `Caster::around` gives the damage that an aura deals around its bearer.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
-- `Caster::part_of` turns a percent of a physical damage into the damage of an element. Vengeance and Dragon Tail need it.
+- `Caster::part_of` turns a percent of a physical damage into the damage of an element. Vengeance needs it.
 - `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
 
 **Submodule `statistics/lasting_damage.rs`.** Some calculations of `descdam` (the number of the damage calculation in `skilldesc.txt`) give a damage per second. This submodule tells which ones, and how each one counts:

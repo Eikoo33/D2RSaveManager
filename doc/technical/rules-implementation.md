@@ -1288,11 +1288,14 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
 | `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
+| `kick_damage` | the damages of a kick of the character, with or without boots ([Smite and the kicks](#smite-and-the-kicks)) |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries, of the active auras and of the active skills with a duration |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
+| `with_elements` | adds the elemental damages of a `Wearer` to a physical damage. `damages` and `kick_damage` call it |
+| `percent_of_the_items` | the enhanced damage of the items other than the weapon. `physical` and `kick_base` call it |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
 | `ELEMENTS` | the fire, the cold and the lightning, with the names of their statistics: minimum, maximum and percent |
 | `elemental` | the fire, cold or lightning damage. It raises the sum of the items once by the percents of the items and of the skills. It then adds the damage of the auras |
@@ -1788,13 +1791,16 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 |---|---|---|
 | Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
 | Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
-| A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
+| A kick | `Strike::kick` | the attack rating, then the damages. No damage with ethereal boots |
+| Attack rating of a kick | `Strike::kick_rating` | puts back the `item_tohit_percent` of one weapon, the first of `Strike.weapons`. It calls `character_totals_without_weapons` with the other weapon alone |
+| Damages of a kick | `Strike::kick_damages` | calls `damage::kick_damage`. It keeps the physical damage alone for Dragon Talon and Dragon Flight. For Dragon Tail, it adds the fire of the skill with `spell_damage::joined` |
+| Boots and attributes | `damage::kick_damage` | the physical damage of the boots and that of the attributes, rounded apart then added, and the elemental damages |
+| Base of the attributes | `damage::kick_base` | the damage of the strength and of the dexterity, with the percents of the skills and of the items. Its source is `Source::Base` |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
-| Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
+| Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
 | Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
 | Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield is not active |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
-| Fire of Dragon Tail | `Strike::fire` | the part of the kick, given by `Caster::part_of` |
 | Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
 
 - `SkillBonuses::without_weapon` gives the passive skills and the auras. The masteries of the weapons are left out.
@@ -1803,9 +1809,9 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 
 | Test | File | What it checks |
 |---|---|---|
-| the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the fire of Dragon Tail |
+| the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the damage of the attributes, the fire of Dragon Tail and the elements of the items, the two captures with a character in memory |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
-| `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set |
+| `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set. The captures of the game show those of the set II |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
 #### Damage of a selected spell
@@ -1819,7 +1825,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
 | Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
-| Vengeance, fire of Dragon Tail | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
+| Vengeance | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
 | Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
 | Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
@@ -2121,7 +2127,7 @@ Where the values take the auras:
 | `a_choice_holds_the_auras_that_its_keys_name_and_the_own_one_of_each_weapon_set` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
 | `the_buttons_hold_the_skills_chosen_with_their_values` (`read_queries.rs`) | the skills asked for by Qarom and Baltazar, Holy Shield, the aura of the right button in the values, and the skills ignored |
-| `dragon_tail_holds_its_kick_and_its_fire_apart` (`read_queries.rs`) | the kick of Anjali: one hit, with a physical line and a fire line |
+| `dragon_tail_holds_its_kick_and_its_fire_apart` (`read_queries.rs`) | the kick of Anjali: one hit, with a physical line, a fire line, a cold line and a lightning line |
 | the tests of `skill_buttons_dto.rs` | the JSON of each kind of values, the usable skills, the shapes and Holy Shield |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |
 

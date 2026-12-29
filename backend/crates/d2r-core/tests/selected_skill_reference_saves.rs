@@ -344,49 +344,53 @@ fn the_charges_of_the_reference_assassin() {
     assert_eq!(royal_strike(First), [(Some(3178), 18, 66)]);
 }
 
-/// The kicks of Anjali, an assassin. The values are those of the application: they are not compared
-/// with the game yet. She wears Heavy Boots, 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
-/// Her attack rating is 766:
+/// The kicks of Anjali, an assassin. Captures of the game show the values of her weapon set II. She
+/// wears Heavy Boots, 4–10. Her strength of 82 gives them 82 × 120 / 100 = 98 %. Her attributes give
+/// (82 + 98 − 20) / 4 and / 3, 40–53. Her attack rating is 766, and each of her two claws gives 20 %:
 ///
 /// - weapon set II, Dragon Talon at level 17: 5 + 16 × 7 = 117 % of damage and 20 + 16 × 35 = 580 %
-///   of attack rating. 4–10 × 315 / 100 = 12–31, and 766 × 680 / 100 = 5208.
+///   of attack rating. 4–10 × 315 / 100 = 12–31 and 40–53 × 217 / 100 = 86–115. The attack rating is
+///   766 × (100 + 580 + 20) / 100 = 5362.
 /// - weapon set II, Dragon Tail at level 15: 50 + 14 × 20 = 330 % of its kick as fire and
-///   20 + 14 × 15 = 230 %. The kick has 4–10 × 198 / 100 = 7–19. Her claws add 24 % to the fire:
-///   7–19 × 330 × 124 / 10000 = 28–77. The attack rating is 766 × 330 / 100 = 2527.
-/// - weapon set I, Dragon Talon at level 13: 89 % and 440 %. 4–10 × 287 / 100 = 11–28, and
-///   766 × 540 / 100 = 4136.
+///   20 + 14 × 15 = 230 %. The kick has 4–10 × 198 / 100 + 40–53 = 47–72, and the fire
+///   47–72 × 330 / 100 = 155–237. Her items add 18–54 of cold and 2–23 of lightning. The attack
+///   rating is 766 × 350 / 100 = 2681.
+/// - weapon set I, without a weapon, Dragon Talon at level 13: 89 % and 440 %.
+///   4–10 × 287 / 100 = 11–28 and 40–53 × 189 / 100 = 75–100. 766 × 540 / 100 = 4136.
 /// - weapon set I, Dragon Tail at level 11: 250 % as fire and 170 %. The fire is
-///   7–19 × 250 / 100 = 17–47, and the attack rating 766 × 270 / 100 = 2068.
+///   47–72 × 250 / 100 = 117–180. Her items add 15–45 of cold and 2–18 of lightning. The attack
+///   rating is 766 × 270 / 100 = 2068.
 #[tag(integration)]
 #[test]
 fn the_kicks_of_the_reference_assassin() {
     let anjali = reference!("Anjali");
     let kick = |weapon_set, skill_id| alone(&anjali, weapon_set, skill_id);
-    assert_eq!(kick(Second, DRAGON_TALON), [(Some(5208), 12, 31)]);
-    assert_eq!(kick(Second, DRAGON_TAIL), [(Some(2527), 35, 96)]);
-    assert_eq!(kick(First, DRAGON_TALON), [(Some(4136), 11, 28)]);
-    assert_eq!(kick(First, DRAGON_TAIL), [(Some(2068), 24, 66)]);
+    assert_eq!(kick(Second, DRAGON_TALON), [(Some(5362), 98, 146)]);
+    assert_eq!(kick(Second, DRAGON_TAIL), [(Some(2681), 222, 386)]);
+    assert_eq!(kick(First, DRAGON_TALON), [(Some(4136), 86, 128)]);
+    assert_eq!(kick(First, DRAGON_TAIL), [(Some(2068), 181, 315)]);
     let fire = |weapon_set| {
         let tail = hits(&anjali, weapon_set, &AuraChoice::default(), DRAGON_TAIL);
         let damages = tail.weapons[0].damage.as_ref().expect("a damage");
         let fire = damages.iter().find(|part| part.kind == DamageKind::Fire);
         fire.map(|part| (part.min, part.max))
     };
-    assert_eq!(fire(Second), Some((28, 77)));
-    assert_eq!(fire(First), Some((17, 47)));
+    assert_eq!(fire(Second), Some((155, 237)));
+    assert_eq!(fire(First), Some((117, 180)));
 }
 
 /// An amulet added in memory gives the three kicks to Qarom, at level 10. No reference save has
 /// Dragon Flight. Qarom wears War Boots, 39–80, and his items have 2 of maximum damage. His strength
-/// of 159 gives 159 × 120 / 100 = 190 %. His attack rating is 1085:
+/// of 159 gives 159 × 120 / 100 = 190 % to the boots. His attributes give (159 + 154 − 20) / 4 and
+/// / 3, 73–97. His attack rating is 1085:
 ///
 /// - Dragon Talon: 5 + 9 × 7 = 68 % of damage and 20 + 9 × 35 = 335 % of attack rating.
-///   39–82 × 358 / 100 = 139–293, and 1085 × 435 / 100 = 4719.
+///   39–82 × 358 / 100 = 139–293, and 73–97 × 168 / 100 = 122–162. 1085 × 435 / 100 = 4719.
 /// - Dragon Flight: 100 + 9 × 35 = 415 % and 60 + 9 × 25 = 285 %. 39–82 × 705 / 100 = 274–578, and
-///   1085 × 385 / 100 = 4177.
+///   73–97 × 515 / 100 = 375–499. 1085 × 385 / 100 = 4177.
 /// - Dragon Tail: 50 + 9 × 20 = 230 % of its kick as fire and 20 + 9 × 15 = 155 %. The kick has
-///   39–82 × 290 / 100 = 113–237, and the fire 113–237 × 230 / 100 = 259–545. The attack rating is
-///   1085 × 255 / 100 = 2766.
+///   39–82 × 290 / 100 + 73–97 = 186–334, and the fire 186–334 × 230 / 100 = 427–768. His items add
+///   15–45 of cold and 2–10 of lightning. The attack rating is 1085 × 255 / 100 = 2766.
 #[tag(integration)]
 #[test]
 fn the_kicks_with_the_boots_of_the_reference_paladin() {
@@ -404,12 +408,12 @@ fn the_kicks_with_the_boots_of_the_reference_paladin() {
         body_location: 2,
         ..Item::new(0)
     });
-    assert_eq!(alone(&qarom, First, DRAGON_TALON), [(Some(4719), 139, 293)]);
+    assert_eq!(alone(&qarom, First, DRAGON_TALON), [(Some(4719), 261, 455)]);
     assert_eq!(
         alone(&qarom, First, DRAGON_FLIGHT),
-        [(Some(4177), 274, 578)]
+        [(Some(4177), 649, 1077)]
     );
-    assert_eq!(alone(&qarom, First, DRAGON_TAIL), [(Some(2766), 372, 782)]);
+    assert_eq!(alone(&qarom, First, DRAGON_TAIL), [(Some(2766), 630, 1157)]);
 }
 
 /// Jab of the mercenaries, all of act 2, without any aura, then with their auras and those of the
