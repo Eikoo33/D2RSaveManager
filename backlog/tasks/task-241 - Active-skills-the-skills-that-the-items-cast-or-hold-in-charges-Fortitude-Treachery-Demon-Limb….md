@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
-updated_date: '2026-12-29T11:10:35Z'
+updated_date: '2026-12-29T11:50:14Z'
 labels:
   - backend
   - frontend
@@ -94,4 +94,7 @@ State on 2026-12-29: both increments started in parallel, stacked on the branche
 | 2026-12-29 | The casts at a level-up and at the death are left out. Otherwise the Venom 23 of a Rainbow Facet would hide the real Venom of an Assassin, with the rule of the highest level | orchestrator, told to the user |
 
 | 2026-12-29 | Replaces the line on the highest level: the skill of the character and the one of an item each have their line, and the user chooses. Among the items, the highest level | user |
+
+| 2026-12-29 | Delirium is added with the values of the tables. The user does not have the item, so it is not checked in the game | user |
+| 2026-12-29 | The items of the mercenary are in TASK-242 | user |
 <!-- SECTION:NOTES:END -->
