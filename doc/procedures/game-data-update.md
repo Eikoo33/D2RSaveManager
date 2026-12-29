@@ -513,7 +513,7 @@ What the columns are:
 Two groups of stats have a value in `advdisplay` and are exceptions:
 
 - The auras, the chances to cast and the reanimations. Only the application shows them.
-- The four `item_absorb_…_bytime` stats. They vary with the time of day in the game. The application leaves them out.
+- The four `item_absorb_…_bytime` stats. They vary with the time of day in the game. The application leaves them out. No item gives them today. After an update, check it: no affix that can appear (`spawnable`) may use a property whose code ends in `/time`.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 

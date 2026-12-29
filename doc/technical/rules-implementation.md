@@ -1429,7 +1429,7 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
   - a weapon that the character cannot use;
   - a weapon of another type;
   - a throwing knife;
-  - Levitate.
+  - Levitation Mastery (`Levitate` in `skills.txt`).
 
 ### Two weapons in hand
 

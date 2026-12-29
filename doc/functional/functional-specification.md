@@ -410,7 +410,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. No item gives them. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line of these two groups opens its detail by source. For a character, a last group gives the passive skills whose effect no other value shows. Its title is "Passive skills" / « Compétences passives ». Its rows have no detail. Without such a skill, there is no title ([`RG-PERS-06`](#rg-pers-06)).
@@ -853,7 +853,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
   - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
-  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application.
+  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application. No item of the game gives them, so no line is missing ([rule](business-rules.md#advanced-statistics-left-out)).
   - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
@@ -866,12 +866,13 @@ The interface is a web application, served on the user's machine by the backend,
     - A skill that gives nothing is not listed.
     - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
     - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
-  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
+  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The game has no line for them. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
-    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
+    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll.
     - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is to check in the game.
     - The chances to pierce add up, at most 100 %.
+    - The game shows the part of the items alone, on two lines: Deadly Strike and Piercing Attack. It shows no total with the skills. So the whole chances are a computation of the application. They cannot be read in the game.
     - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
     - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
@@ -906,7 +907,7 @@ The interface is a web application, served on the user's machine by the backend,
     - one line for each active skill that adds elemental damage, such as Enchant or Venom. This line is under the type of this damage, after the auras.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
     - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too. So do Fire Mastery and Lightning Mastery. These percents count twice in this damage ([rule](business-rules.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
-  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With two weapons, the game shows two lines per button, one per weapon. With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
@@ -921,7 +922,8 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Blade Mastery | confirmed by the game, with one weapon and with two |
     | Claw Mastery | confirmed by the game, with two claws |
-    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery, Levitation Mastery | to check |
+    | Levitation Mastery | confirmed by the game, with a staff |
+    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery | to check |
 
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
@@ -933,28 +935,23 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Value | What is to check |
     |---|---|
-    | defense | the base of the Paladin |
     | defense | the enhanced defense of an own set bonus |
-    | defense with the skills | the percent of an aura such as Defiance, and its sum with Iron Skin |
+    | defense with the skills | the sum of the percent of an aura, such as Defiance, with that of Iron Skin |
     | attack rating | the percent bonus per level of the items |
-    | attack rating | that the bonuses against demons do not count |
     | attack rating | that the bonuses per level against demons or undead do not count |
     | attack rating with the skills | the percent of the items together with that of Penetrate |
-    | attack rating and damage with an unusable weapon and an empty other hand | the values. The game confirms them only with an item in the other hand |
+    | attack rating with the skills | the percent of an aura together with that of the items or of a mastery |
     | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
-    | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
     | damage of the fire | the bonus "+x% to Fire Skill Damage" of the items together with Fire Mastery |
     | damage of an element | the bonus "+x% to Fire Skill Damage" or "+x% to Cold Skill Damage" of the items together with Holy Fire or Holy Freeze |
     | damage of the fire | Fire Mastery together with Holy Fire |
-    | poison damage | the bonus "+x% to Poison Skill Damage" of the items together with Venom |
     | magic damage of the items | that it does not count for a normal attack |
-    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery |
+    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery and Spear Mastery |
     | attack rating and damage | that Levitation Mastery counts for a bow or a crossbow |
     | attack rating and damage | that Blade Mastery, Axe Mastery and Spear Mastery count for a weapon that can be thrown |
-    | weapon that the character cannot use | that Levitation Mastery lowers the requirements of the items. The application does not lower them |
-    | damage with the skills | the percent of an aura together with that of a mastery |
+    | weapon that the character cannot use | that Levitation Mastery lets him use the weapon. The game shows lower requirements. The application does not lower them |
     | damage with the skills | the fire or the cold damage of an aura together with that of the items |
     | poison damage | a poison with two different damages |
     | poison damage | an item with a poison of its own and one in a socket |
@@ -1044,7 +1041,8 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Before any choice**: none is active.
   - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
-  - **Level**: a skill stays active after a change of weapons. So its level is the highest one that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
+  - **Level**: a skill stays active after a change of weapons. The application takes the highest level that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
+  - **Difference with the game**: the game keeps the level of the weapon set in hand at the cast. The save does not tell this set. So the application can show a higher value than the game. This happens when the skill was cast with the weaker set ([rule](business-rules.md#weapon-set-that-gives-the-level)).
   - **Level of a skill that an item casts**: it is the level that the item gives. Nothing raises it. When several items cast the same skill, the highest level counts.
   - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
   - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape.
@@ -1124,13 +1122,21 @@ The interface is a web application, served on the user's machine by the backend,
     - its fire damage together with Fire Mastery;
     - the red of the damage.
 
+    It confirms these values for other skills:
+    - the life, the mana and the stamina with Battle Orders;
+    - the defense with Shout, Holy Shield, Cloak of Shadows and the three cold armors;
+    - Battle Command, when it is cast before the other skills;
+    - the damage with Venom, together with the poison and the poison skill damage of the items;
+    - the attack rating with Hex Bane;
+    - the life with Consume.
+
     It also confirms these points for the skills of the items:
     - the defense of the Chilling Armor that Fortitude casts;
     - the poison of the Venom that Arachnid Mesh holds in charges;
     - the level that the item gives. The bonuses to the skills do not raise it. This holds for a cast and for the charges.
 
     The other rules are to check, among them:
-    - Battle Command;
+    - Battle Command, when it is cast after another skill;
     - the synergies and the masteries that count for the skill of an item;
     - the two marks of Metamorphosis;
     - Delirium;
