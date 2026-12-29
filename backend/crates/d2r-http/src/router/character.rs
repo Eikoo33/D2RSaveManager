@@ -5,7 +5,7 @@ use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_core::statistics::button_choice::AskedButtons;
 use serde::Deserialize;
 
-use crate::params::number;
+use crate::params::{boolean, number};
 
 /// Parameters of `GET /api/character` and of `GET /api/backup/copies/{day}/character`.
 #[derive(Deserialize)]
@@ -38,6 +38,12 @@ pub(super) struct CharacterParams {
     timed_skills: Option<String>,
     /// Identifiers of those that are active among the skills that the items of the mercenary cast.
     mercenary_timed_skills: Option<String>,
+    /// Whether the values of the weapon set I are those of its two weapons exchanged.
+    #[serde(default, deserialize_with = "boolean")]
+    exchanged_hands1: Option<bool>,
+    /// The same for the weapon set II.
+    #[serde(default, deserialize_with = "boolean")]
+    exchanged_hands2: Option<bool>,
 }
 
 /// The sheet of a character that a request asks for.
@@ -74,6 +80,8 @@ impl CharacterParams {
                 mercenary_timed_skills: SheetChoice::timed_skills_of(
                     &self.mercenary_timed_skills.unwrap_or_default(),
                 ),
+                exchanged_hands: [self.exchanged_hands1, self.exchanged_hands2]
+                    .map(Option::unwrap_or_default),
             },
         }
     }

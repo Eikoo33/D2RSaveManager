@@ -1153,6 +1153,107 @@ mod tests {
         }
     }
 
+    /// The choice of a user who exchanges the hands of the weapon sets `sets`.
+    fn exchanging(sets: [bool; 2]) -> SheetChoice {
+        SheetChoice {
+            exchanged_hands: sets,
+            ..SheetChoice::default()
+        }
+    }
+
+    /// Picsou: Grief then a Phase Blade with his weapon set I, two wands with the other one.
+    #[tag(integration)]
+    #[test]
+    fn exchanged_hands_change_the_values_of_their_weapon_set_alone() {
+        let picsou = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
+        let with = |sets| character(&snapshot, "", "Picsou", &exchanging(sets)).expect("found");
+        let (real, exchanged) = (with([false, false]), with([true, false]));
+        let shown = |detail: &CharacterDetail| {
+            let weapons = detail.stats.two_weapons.as_ref().expect("two weapons");
+            let weapons = weapons[0].as_ref().expect("two swords").each_ref();
+            let chances = detail.stats.passive_chances[0].iter();
+            let hits = detail.stats.skill_buttons[0].as_ref().expect("readable");
+            let hits = hits.left.values.hits.iter();
+            (
+                weapons.map(|weapon| weapon.name.clone()),
+                chances.map(|chance| chance.value).collect::<Vec<_>>(),
+                hits.map(|hit| hit.name.clone()).collect::<Vec<_>>(),
+            )
+        };
+        let [grief, blade] = ["Grand chagrin", "Épée de phase"].map(str::to_owned);
+        let of = |first: &String, second: &String, chances: [i64; 2]| {
+            let names = [first, second].map(Clone::clone);
+            let hits = names.clone().map(Some).to_vec();
+            (names, chances.to_vec(), hits)
+        };
+        assert_eq!(shown(&real), of(&grief, &blade, [35, 19]));
+        assert_eq!(shown(&exchanged), of(&blade, &grief, [19, 35]));
+        // Grief alone gives attack speed
+        let speeds = [&real, &exchanged].map(|detail| detail.stats.equipped[0].attack_speed);
+        assert!(speeds[0] > speeds[1], "{speeds:?}");
+
+        // the other weapon set is that of the real answer, and so is all that is not of a set
+        let stats = [&real, &exchanged].map(|detail| {
+            let stats = serde_json::to_value(&detail.stats).expect("serializable");
+            stats.as_object().expect("an object").clone()
+        });
+        for (field, value) in &stats[0] {
+            let same = match field.as_str() {
+                "unusedStatPoints" | "unusedSkillPoints" | "base" | "mercenaryTimedSkills" => {
+                    stats[1][field] == *value
+                }
+                _ => stats[1][field][1] == value[1],
+            };
+            assert!(same, "{field}");
+        }
+        let real_stats = real.stats.clone();
+        let with_the_real_stats = CharacterDetail {
+            stats: real_stats,
+            ..exchanged
+        };
+        assert_eq!(with_the_real_stats, real);
+        // nothing stays of it in the snapshot
+        assert_eq!(with([false, false]), real);
+    }
+
+    /// Anjali has bare hands and Valhara a bow, Qarom and Baltazar a weapon and a shield.
+    #[tag(integration)]
+    #[test]
+    fn exchanged_hands_change_nothing_without_two_weapons() {
+        let snapshot = reference_snapshot(&[
+            (
+                "Anjali.d2s",
+                include_bytes!("../../../../testdata/saves/Anjali.d2s"),
+            ),
+            (
+                "Valhara.d2s",
+                include_bytes!("../../../../testdata/saves/Valhara.d2s"),
+            ),
+            (
+                "Qarom.d2s",
+                include_bytes!("../../../../testdata/saves/Qarom.d2s"),
+            ),
+            (
+                "Baltazar.d2s",
+                include_bytes!("../../../../testdata/saves/Baltazar.d2s"),
+            ),
+        ]);
+        for (name, sets) in [
+            ("Anjali", [true, false]),
+            ("Valhara", [true, true]),
+            ("Qarom", [true, true]),
+            ("Baltazar", [true, true]),
+        ] {
+            let with = |choice| character(&snapshot, "", name, &choice).expect("found");
+            assert_eq!(
+                with(exchanging(sets)),
+                with(SheetChoice::default()),
+                "{name}"
+            );
+        }
+    }
+
     /// Dragon Tail of Anjali, with the claws of her weapon set II. The game shows the sum of its
     /// damages, 222–386: the kick, the fire that the kick adds, and the cold and the lightning of her
     /// items.

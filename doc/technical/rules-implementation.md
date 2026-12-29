@@ -1440,6 +1440,7 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | Function or type | What it does |
 |---|---|
 | `two_weapons::character_two_weapons(kind, character, weapon_set, choice)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::with_hands_exchanged(kind, character, exchanged)` | a copy of the character with the two weapons of a weapon set exchanged, for the simulation. It does nothing for a set without a usable weapon in each hand |
 | `two_weapons::HeldWeapon` | the result for a weapon: its index in the items of the wearer, `attack_rating`, `damage` and `with_skills` |
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
 | `damage::character_weapons` | the usable weapon of each hand of the character |
@@ -1459,6 +1460,8 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 - `held_weapon` keeps the damages with the skills only when they differ from the damages without them.
 - With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
+- `character_scan::statistics_with` of `d2r-app` calls `with_hands_exchanged` once, before any computation. `SheetChoice.exchanged_hands` holds the parameters `exchangedHands1` and `exchangedHands2`. The items are described from the real character, so their records keep their real slots. The snapshot is not changed.
+- `the_captures_of_picsou_follow_the_exchange_of_his_two_weapons` checks the exchange against the captures. `exchanged_hands_change_the_values_of_their_weapon_set_alone` of `read_queries.rs` checks that nothing else changes.
 - `both_weapons_give_their_chances_to_cast_and_their_reanimations` of `advanced.rs` checks the exception, for a character and for a mercenary.
 
 ### Two weapons of a mercenary

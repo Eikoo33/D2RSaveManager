@@ -312,6 +312,8 @@ paths:
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
         - $ref: '#/components/parameters/MercenaryTimedSkills'
+        - $ref: '#/components/parameters/ExchangedHands1'
+        - $ref: '#/components/parameters/ExchangedHands2'
       responses:
         '200':
           description: Detail of the character
@@ -521,6 +523,8 @@ paths:
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
         - $ref: '#/components/parameters/MercenaryTimedSkills'
+        - $ref: '#/components/parameters/ExchangedHands1'
+        - $ref: '#/components/parameters/ExchangedHands2'
       responses:
         '200':
           description: Detail of the character
@@ -1756,6 +1760,24 @@ components:
         one of this list counts, whatever their order here
       schema: { type: string, default: '' }
       example: '60i,267i'
+    ExchangedHands1:
+      name: exchangedHands1
+      in: query
+      required: false
+      description: |
+        true = the values of the weapon set I in `CharacterStats` are those of its two weapons exchanged,
+        a simulation: the weapon of the left hand counts as that of the right hand, and the other way
+        round. The items of the answer keep their real slots, and nothing is written. Ignored without a
+        weapon that the character can use in each hand (`twoWeapons` null for this weapon set). The values
+        of the other weapon set do not change. False, empty or absent = the real values. Another value:
+        400 `BAD_REQUEST`
+      schema: { type: boolean, default: false }
+    ExchangedHands2:
+      name: exchangedHands2
+      in: query
+      required: false
+      description: 'the same as `exchangedHands1`, for the weapon set II'
+      schema: { type: boolean, default: false }
     BackupDay:
       name: day
       in: path

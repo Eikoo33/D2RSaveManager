@@ -462,6 +462,14 @@ async fn a_choice_of_a_sheet_that_cannot_be_read_is_refused_before_any_scan() {
             "mercenarySkill=Jab",
             "Invalid value of mercenarySkill: 'Jab' (integer expected)",
         ),
+        (
+            "exchangedHands1=1",
+            "Invalid value of exchangedHands1: '1' (true or false expected)",
+        ),
+        (
+            "exchangedHands2=yes",
+            "Invalid value of exchangedHands2: 'yes' (true or false expected)",
+        ),
     ] {
         let app = Arc::new(FakeApp::new());
         let answer = get(&app, &format!("/api/character?name=Lydia&{parameter}")).await;
@@ -483,6 +491,7 @@ async fn an_empty_choice_of_a_sheet_is_no_choice() {
         "timedSkills=shout,-1",
         "mercenaryTimedSkills=",
         "mercenaryTimedSkills=fade,-1",
+        "exchangedHands1=&exchangedHands2=",
     ] {
         let answer = get(&app, &format!("/api/character?name=bad&{choice}")).await;
         assert_eq!(answer.status, 200, "{choice}");
