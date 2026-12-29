@@ -221,6 +221,12 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 - **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
   - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. So the block shows two lines of attack rating and two lines of damage. The right hand comes first. A click on the name opens the card of the weapon.
+  - **Exchange the two weapons:** the hand of a weapon changes some values (see **Advanced statistics** below). The button **⇄**, beside the weapon of the right hand, shows what the exchange would give.
+    - The two weapons change places on the screen, with a dashed outline. The values of the **Character** tab are computed again.
+    - This is a simulation. **Your saves are not modified**, and the weapons keep their places in the game. A message says so under the equipment.
+    - The sign of the button stays yellow while the simulation is on. Click it again to put the weapons back.
+    - Each weapon set has its own simulation. The other tabs keep the real values. The simulation ends when you close the sheet.
+    - The button only shows with two weapons that the character can use.
 - **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it.
   - **Two weapons:** the two weapons do not add up for everything. The attack speed, the life stolen and the mana stolen are those of the right hand, as in the game. So are the other statistics that act on the hits. The right hand is on the left of the equipment, because the character faces you. The rest adds up, such as the cast rate. The chances to cast a spell of both weapons are shown. The two swords of a mercenary follow the same rule.
   - **Critical strike and pierce:** a passive skill can give such a chance. The group **Passive skills**, at the end of this block, then shows it first. The line counts the skills and the items together. Click the line to see where the chance comes from.
