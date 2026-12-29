@@ -1235,8 +1235,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | `shares::Steps` | the lines of a value computed in several steps. Each line keeps its exact value and its whole number after the last step. It holds one bound for a statistic, two for a damage |
 | `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
 | `Steps::bounds` | the value of the game after the last step |
-| `shares::shared_ranges(exact, unit)` | the whole points of several damages, a minimum and a maximum each. Each sum is rounded down once. No minimum goes above its maximum |
-| `Steps::exact`, `Steps::rounded_to(bounds)` | the exact value with its unit, then the same lines with the whole value that `shared_ranges` gives |
+| `shares::shared_ranges(exact, unit)` | the whole points of several damages. Each damage has a minimum and a maximum. The sum of the minimums is rounded down once, and so is the sum of the maximums. No minimum goes above its maximum |
+| `Steps::exact`, `Steps::rounded_to(bounds)` | `exact` gives the exact value with its unit. `rounded_to` keeps the lines and gives them the whole value of `shared_ranges` |
 | `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
 | `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
@@ -1268,7 +1268,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | Test | What it checks |
 |---|---|
 | the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, the share at each step, and every list of three ranges from 0 to 11 over the units 1 to 5 |
-| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step. A damage with a line for an aura or for a mastery is not computed again |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step. A damage is computed again only when each of its lines comes from the skill or from a synergy. A line for an aura, for a mastery or for the percent of an item leaves it out. The physical damage and the poison are not computed again |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
@@ -1746,15 +1746,19 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - The selected skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
-- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does. `blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use` pins the case of a weapon whose requirements are not met.
+- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does. The test `blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use` covers a weapon whose requirements are not met.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
-- `SkillUse::accepts_bare_hands` tells whether the types of a skill let a character without a weapon use it. `selected_skill` asks it when `used_weapons` gives bare hands, but not for a mercenary.
+- `SkillUse::accepts_bare_hands` tells whether a character without a weapon can use a skill. It reads the types of weapons of the skill. `selected_skill` calls it when `used_weapons` gives bare hands. It does not call it for a mercenary.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.
-- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gets what the part takes away as a negative `mindamage` and `maxdamage`, so the percents of `damage::physical` need no change.
-- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` adds the own damage of the blades after it.
-- For `WEAPON_AS_ITS_ELEMENT`, `selected_skill` removes the percent of the element from the totals of the items, keeps the physical damage and the one of the element, and joins the own damage. `part_of_the_hit` then takes the part of the whole points of each damage: it gets no `normal` damage.
-- `Cast::raised` gives 0 to the minimum of the lines of the synergies when `DamageByLevel.steps` of the minimum are all 0. The spells, the own damages of the skills and the missiles all go through it.
-- For `OWN_DAMAGE_RAISED`, the lines of the own damage are flat damages (`mindamage`, `maxdamage`) given to `damage::physical`. The percents then raise them. `SkillPercents.of_the_whole` holds the percent of `ddam calc1`, that `part_of_the_hit` applies to the whole damage and to each line.
+- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gives what the part takes away as a negative `mindamage` and `maxdamage`. So the percents of `damage::physical` need no change.
+- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` then adds the own damage of the skill. It does so for each calculation that adds this damage, such as the blades and the arrows.
+- For `WEAPON_AS_ITS_ELEMENT`, `selected_skill` follows these steps:
+  1. It removes the percent of the element from the totals of the items.
+  2. It keeps the physical damage and the damage of the element.
+  3. It joins the own damage.
+  4. It calls `part_of_the_hit` without a `normal` damage. This function then takes the part of the whole points of each damage.
+- `Cast::raised` looks at `DamageByLevel.steps` of the minimum. When they are all 0, the lines of the synergies add 0 to the minimum. The spells, the own damages of the skills and the missiles all use `Cast::raised`.
+- For `OWN_DAMAGE_RAISED`, `damage::physical` gets the lines of the own damage as flat damages (`mindamage`, `maxdamage`). The percents then raise them. `SkillPercents.of_the_whole` holds the percent of `ddam calc1`. `part_of_the_hit` applies this percent to the whole damage and to each line.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1771,7 +1775,7 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
 | `OWN_DAMAGE_OF_A_BLADE` | 24 | the same as `OWN_DAMAGE_ADDED`, for Blade Fury |
 | `AROUND_THE_BEARER` | 25 | the damage of an aura around its bearer, given by `Caster::around` |
-| `OWN_DAMAGE_RAISED` | 28 | a part of the damage of the weapon and the own damage, that the percents raise |
+| `OWN_DAMAGE_RAISED` | 28 | a part of the damage of the weapon, and the own damage. The percents raise both |
 
 A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has a `descatt`, and `Spell` when it has none:
 
@@ -1784,7 +1788,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
 | `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
-| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, the normal damage, the poison, a type of damage at 0 |
+| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, then the normal damage and the poison, then a type of damage at 0 |
 | `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
 | `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
@@ -1853,7 +1857,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
 | Vengeance | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
-| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration with the whole percent that the skill takes, and the eighths of this part (`clc1`) |
+| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | `concentration` gives the active Concentration and the whole percent that the skill takes. `eighths` gives the number of eighths that the skill takes (`clc1`) |
 | Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
 
 - `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
@@ -1864,8 +1868,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Test | File | What it checks |
 |---|---|---|
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
-| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration and its lines, with Might, without an aura. The half of the percent is rounded down |
-| `an_even_percent_of_concentration_raises_the_whole_points_of_blessed_hammer` | `src/statistics/spell_damage.rs` | a half without a remainder: only the points are rounded down first |
+| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration and its lines, with Might, without an aura. Half of the percent is rounded down |
+| `an_even_percent_of_concentration_raises_the_whole_points_of_blessed_hammer` | `src/statistics/spell_damage.rs` | an even percent. Its half has no remainder, so only the points are rounded down first |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |
