@@ -11,7 +11,7 @@ import DuplicateMark from '../item-list/DuplicateMark.vue'
 import FavouriteMark from '../item-list/FavouriteMark.vue'
 import PickMark from './PickMark.vue'
 
-/** slot of the doll: position and size in cells; numbers of the game (main weapon, then secondary) */
+/** slot of the doll: position and size in cells; numbers of the slot (weapon set I, then II) */
 export interface DollSlot {
   key: string
   locations: number[]
@@ -30,7 +30,7 @@ const props = defineProps<{
   slots: DollSlot[]
   cols: number
   rows: number
-  /** weapon set shown: 0 main, 1 secondary */
+  /** weapon set shown: 0 = I, 1 = II */
   weaponSet?: number
   selectedId?: string | null
   /** drag and drop (Transfer tab): movable items, slots where to drop */

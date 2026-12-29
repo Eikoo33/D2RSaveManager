@@ -1463,8 +1463,8 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
-          "x": 12,
+          "locationLabel": "Equipped — Left hand",
+          "x": 5,
           "y": 0,
           "contentHash": "f86deee6c10b463f",
           "compact": false,
@@ -1652,6 +1652,7 @@
         "levelExperience": 1764543065,
         "nextLevelExperience": 1923762030
       },
+      "weaponSetInHand": 2,
       "stats": {
         "unusedStatPoints": 10,
         "unusedSkillPoints": 9,
@@ -2952,6 +2953,7 @@
           [],
           []
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 23,
@@ -3121,10 +3123,10 @@
           ]
         ],
         "unusableItems": [
-          [],
           [
             "d1221645"
-          ]
+          ],
+          []
         ],
         "withSkills": [
           {

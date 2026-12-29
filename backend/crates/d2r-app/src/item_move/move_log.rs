@@ -169,15 +169,16 @@ fn equipped_slot(placement: Placement) -> Option<u8> {
 }
 
 /// The slot `slot` of the character, or of its `mercenary`; without a slot, only who wears
-/// the item.
+/// the item. A hand of the character is named with its weapon set, the tab of the game.
 fn worn(mercenary: bool, slot: Option<u8>) -> String {
     let wearer = if mercenary { "mercenary" } else { "equipped" };
-    match slot {
-        Some(slot) => format!(
-            "{wearer} ({})",
-            slot_name(slot, Language::En).to_lowercase()
-        ),
-        None => wearer.to_owned(),
+    let name = |slot| slot_name(slot, Language::En).to_lowercase();
+    match (mercenary, slot) {
+        (false, Some(slot @ (4 | 5))) => format!("{wearer} ({}, weapon set I)", name(slot)),
+        // the same hand of the other weapon set
+        (false, Some(slot @ (11 | 12))) => format!("{wearer} ({}, weapon set II)", name(slot - 7)),
+        (_, Some(slot)) => format!("{wearer} ({})", name(slot)),
+        (_, None) => wearer.to_owned(),
     }
 }
 

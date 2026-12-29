@@ -3491,8 +3491,8 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Right hand",
-          "x": 4,
+          "locationLabel": "Equipped — Right hand (weapon set II)",
+          "x": 11,
           "y": 0,
           "contentHash": "b57e83f83ba7d487",
           "compact": false,
@@ -3661,8 +3661,8 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand",
-          "x": 5,
+          "locationLabel": "Equipped — Left hand (weapon set II)",
+          "x": 12,
           "y": 0,
           "contentHash": "4b176f78e9e778ac",
           "compact": false,
@@ -3850,6 +3850,7 @@
         "levelExperience": 2962400612,
         "nextLevelExperience": 3229426756
       },
+      "weaponSetInHand": 2,
       "stats": {
         "unusedStatPoints": 5,
         "unusedSkillPoints": 0,
@@ -3937,7 +3938,7 @@
               "lightning": 75,
               "poison": 75
             },
-            "attackSpeed": 80,
+            "attackSpeed": 40,
             "castRate": 20,
             "hitRecovery": 32,
             "runWalk": 40,
@@ -3984,7 +3985,7 @@
               "lightning": 75,
               "poison": 75
             },
-            "attackSpeed": 40,
+            "attackSpeed": 80,
             "castRate": 20,
             "hitRecovery": 32,
             "runWalk": 40,
@@ -5113,20 +5114,6 @@
               },
               {
                 "kind": "item",
-                "name": "Mosaic",
-                "itemId": "fa83c733",
-                "pieces": null,
-                "value": 20
-              },
-              {
-                "kind": "item",
-                "name": "Mosaic",
-                "itemId": "4f2fa067",
-                "pieces": null,
-                "value": 20
-              },
-              {
-                "kind": "item",
                 "name": "Havoc Grip",
                 "itemId": "29d956de",
                 "pieces": null,
@@ -6344,6 +6331,20 @@
                 "itemId": "29d956de",
                 "pieces": null,
                 "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Mosaic",
+                "itemId": "fa83c733",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Mosaic",
+                "itemId": "4f2fa067",
+                "pieces": null,
+                "value": 20
               }
             ],
             "castRate": [
@@ -6439,6 +6440,256 @@
           }
         ],
         "advanced": [
+          [
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "42% Better Chance of Getting Magic Items",
+              "value": 42,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cobalt Small Charm of Good Luck",
+                  "itemId": "fcf642e9",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Shimmering Small Charm of Fortune",
+                  "itemId": "77310fa3",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Static Small Charm of Good Luck",
+                  "itemId": "7c343092",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Amber Small Charm of Good Luck",
+                  "itemId": "cc4312a9",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Sapphire Small Charm of Good Luck",
+                  "itemId": "c6e26912",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Sapphire Small Charm of Fortune",
+                  "itemId": "6babb063",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Bronze Small Charm of Good Luck",
+                  "itemId": "93595461",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "item_lightradius",
+              "layer": 0,
+              "text": "+8 to Light Radius",
+              "value": 8,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "0457875f",
+                  "pieces": null,
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+40% Increased Attack Speed",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Twitchthroe",
+                  "itemId": "35f5907b",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Havoc Grip",
+                  "itemId": "29d956de",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+40% Faster Run/Walk",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sander's Riprap",
+                  "itemId": "7f60db98",
+                  "pieces": null,
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "stat": "item_fastergethitrate",
+              "layer": 0,
+              "text": "+32% Faster Hit Recovery",
+              "value": 32,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Twitchthroe",
+                  "itemId": "35f5907b",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Shogukusha's Grand Charm of Balance",
+                  "itemId": "8ba7115e",
+                  "pieces": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "+20% Faster Cast Rate",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Arachnid Mesh",
+                  "itemId": "3de589c4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbcold_percent",
+              "layer": 0,
+              "text": "Cold Absorb +20%",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "deca34c4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_slow",
+              "layer": 0,
+              "text": "Slows Target by 10%",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Arachnid Mesh",
+                  "itemId": "3de589c4",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Cannot Be Frozen",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "deca34c4",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_cold_immunity",
+              "layer": 0,
+              "text": "Monster Cold Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cold Rupture",
+                  "itemId": "ac52e23b",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_light_immunity",
+              "layer": 0,
+              "text": "Monster Lightning Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Crack of the Heavens",
+                  "itemId": "2141a620",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 12618,
+              "text": "5% Chance to cast level 10 Firestorm on striking",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "0457875f",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            }
+          ],
           [
             {
               "stat": "lifedrainmindam",
@@ -6553,6 +6804,13 @@
                 },
                 {
                   "kind": "item",
+                  "name": "Havoc Grip",
+                  "itemId": "29d956de",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
                   "name": "Mosaic",
                   "itemId": "fa83c733",
                   "pieces": null,
@@ -6562,13 +6820,6 @@
                   "kind": "item",
                   "name": "Mosaic",
                   "itemId": "4f2fa067",
-                  "pieces": null,
-                  "value": 20
-                },
-                {
-                  "kind": "item",
-                  "name": "Havoc Grip",
-                  "itemId": "29d956de",
                   "pieces": null,
                   "value": 20
                 }
@@ -6840,259 +7091,10 @@
                 }
               ]
             }
-          ],
-          [
-            {
-              "stat": "item_magicbonus",
-              "layer": 0,
-              "text": "42% Better Chance of Getting Magic Items",
-              "value": 42,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Cobalt Small Charm of Good Luck",
-                  "itemId": "fcf642e9",
-                  "pieces": null,
-                  "value": 6
-                },
-                {
-                  "kind": "item",
-                  "name": "Shimmering Small Charm of Fortune",
-                  "itemId": "77310fa3",
-                  "pieces": null,
-                  "value": 5
-                },
-                {
-                  "kind": "item",
-                  "name": "Static Small Charm of Good Luck",
-                  "itemId": "7c343092",
-                  "pieces": null,
-                  "value": 7
-                },
-                {
-                  "kind": "item",
-                  "name": "Amber Small Charm of Good Luck",
-                  "itemId": "cc4312a9",
-                  "pieces": null,
-                  "value": 6
-                },
-                {
-                  "kind": "item",
-                  "name": "Sapphire Small Charm of Good Luck",
-                  "itemId": "c6e26912",
-                  "pieces": null,
-                  "value": 7
-                },
-                {
-                  "kind": "item",
-                  "name": "Sapphire Small Charm of Fortune",
-                  "itemId": "6babb063",
-                  "pieces": null,
-                  "value": 4
-                },
-                {
-                  "kind": "item",
-                  "name": "Bronze Small Charm of Good Luck",
-                  "itemId": "93595461",
-                  "pieces": null,
-                  "value": 7
-                }
-              ]
-            },
-            {
-              "stat": "item_lightradius",
-              "layer": 0,
-              "text": "+8 to Light Radius",
-              "value": 8,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Hellfire Torch",
-                  "itemId": "0457875f",
-                  "pieces": null,
-                  "value": 8
-                }
-              ]
-            },
-            {
-              "stat": "item_fasterattackrate",
-              "layer": 0,
-              "text": "+40% Increased Attack Speed",
-              "value": 40,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Twitchthroe",
-                  "itemId": "35f5907b",
-                  "pieces": null,
-                  "value": 20
-                },
-                {
-                  "kind": "item",
-                  "name": "Havoc Grip",
-                  "itemId": "29d956de",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
-              "stat": "item_fastermovevelocity",
-              "layer": 0,
-              "text": "+40% Faster Run/Walk",
-              "value": 40,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Sander's Riprap",
-                  "itemId": "7f60db98",
-                  "pieces": null,
-                  "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_fastergethitrate",
-              "layer": 0,
-              "text": "+32% Faster Hit Recovery",
-              "value": 32,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Twitchthroe",
-                  "itemId": "35f5907b",
-                  "pieces": null,
-                  "value": 20
-                },
-                {
-                  "kind": "item",
-                  "name": "Shogukusha's Grand Charm of Balance",
-                  "itemId": "8ba7115e",
-                  "pieces": null,
-                  "value": 12
-                }
-              ]
-            },
-            {
-              "stat": "item_fastercastrate",
-              "layer": 0,
-              "text": "+20% Faster Cast Rate",
-              "value": 20,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Arachnid Mesh",
-                  "itemId": "3de589c4",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
-              "stat": "item_absorbcold_percent",
-              "layer": 0,
-              "text": "Cold Absorb +20%",
-              "value": 20,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Raven Frost",
-                  "itemId": "deca34c4",
-                  "pieces": null,
-                  "value": 20
-                }
-              ]
-            },
-            {
-              "stat": "item_slow",
-              "layer": 0,
-              "text": "Slows Target by 10%",
-              "value": 10,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Arachnid Mesh",
-                  "itemId": "3de589c4",
-                  "pieces": null,
-                  "value": 10
-                }
-              ]
-            },
-            {
-              "stat": "item_cannotbefrozen",
-              "layer": 0,
-              "text": "Cannot Be Frozen",
-              "value": 1,
-              "numbered": false,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Raven Frost",
-                  "itemId": "deca34c4",
-                  "pieces": null,
-                  "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce_cold_immunity",
-              "layer": 0,
-              "text": "Monster Cold Immunity is Sundered",
-              "value": 300,
-              "numbered": false,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Cold Rupture",
-                  "itemId": "ac52e23b",
-                  "pieces": null,
-                  "value": 300
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce_light_immunity",
-              "layer": 0,
-              "text": "Monster Lightning Immunity is Sundered",
-              "value": 300,
-              "numbered": false,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Crack of the Heavens",
-                  "itemId": "2141a620",
-                  "pieces": null,
-                  "value": 300
-                }
-              ]
-            },
-            {
-              "stat": "item_skillonhit",
-              "layer": 12618,
-              "text": "5% Chance to cast level 10 Firestorm on striking",
-              "value": 5,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Hellfire Torch",
-                  "itemId": "0457875f",
-                  "pieces": null,
-                  "value": 5
-                }
-              ]
-            }
           ]
         ],
         "passiveChances": [
+          [],
           [
             {
               "kind": "criticalStrike",
@@ -7115,10 +7117,10 @@
                 }
               ]
             }
-          ],
-          []
+          ]
         ],
         "passiveSkills": [
+          [],
           [
             {
               "skillId": 263,
@@ -7128,95 +7130,151 @@
                 "46% chance"
               ]
             }
-          ],
-          []
+          ]
         ],
         "timedSkills": [
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Burst of Speed",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Cloak of Shadows",
               "icon": "cloakofshadows",
               "level": 8,
-              "weaponSet": 1,
+              "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Fade",
               "icon": "fade",
               "level": 24,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": true,
               "active": true
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 1,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ],
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Burst of Speed",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Cloak of Shadows",
               "icon": "cloakofshadows",
               "level": 8,
-              "weaponSet": 1,
+              "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Fade",
               "icon": "fade",
               "level": 24,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": true,
               "active": true
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 2,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ]
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 9,
@@ -7318,6 +7376,47 @@
         "attackRating": [
           {
             "base": 170,
+            "withItems": 766,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 170
+              },
+              {
+                "kind": "item",
+                "name": "Raven Frost",
+                "itemId": "deca34c4",
+                "pieces": null,
+                "value": 185
+              },
+              {
+                "kind": "item",
+                "name": "Sander's Riprap",
+                "itemId": "7f60db98",
+                "pieces": null,
+                "value": 100
+              },
+              {
+                "kind": "item",
+                "name": "Bronze Small Charm of Good Luck",
+                "itemId": "93595461",
+                "pieces": null,
+                "value": 11
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 300
+              }
+            ]
+          },
+          {
+            "base": 170,
             "withItems": 1072,
             "sources": [
               {
@@ -7363,51 +7462,9 @@
                 "value": 306
               }
             ]
-          },
-          {
-            "base": 170,
-            "withItems": 766,
-            "sources": [
-              {
-                "kind": "base",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 170
-              },
-              {
-                "kind": "item",
-                "name": "Raven Frost",
-                "itemId": "deca34c4",
-                "pieces": null,
-                "value": 185
-              },
-              {
-                "kind": "item",
-                "name": "Sander's Riprap",
-                "itemId": "7f60db98",
-                "pieces": null,
-                "value": 100
-              },
-              {
-                "kind": "item",
-                "name": "Bronze Small Charm of Good Luck",
-                "itemId": "93595461",
-                "pieces": null,
-                "value": 11
-              },
-              {
-                "kind": "dexterity",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 300
-              }
-            ]
           }
         ],
         "damage": [
-          null,
           [
             {
               "kind": "physical",
@@ -7473,7 +7530,8 @@
                 }
               ]
             }
-          ]
+          ],
+          null
         ],
         "unusableItems": [
           [],
@@ -9588,6 +9646,7 @@
           }
         ],
         "twoWeapons": [
+          null,
           [
             {
               "name": "Mosaic",
@@ -10185,10 +10244,465 @@
                 ]
               }
             }
-          ],
-          null
+          ]
         ],
         "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 254,
+                "name": "Tiger Strike",
+                "icon": "tigerstrike",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 255,
+                "name": "Dragon Talon",
+                "icon": "dragontalon",
+                "element": null,
+                "base": 3,
+                "level": 13,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 258,
+                "name": "Burst of Speed",
+                "icon": "quickness",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 259,
+                "name": "Fists of Fire",
+                "icon": "fistsoffire",
+                "element": "fire",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 260,
+                "name": "Dragon Claw",
+                "icon": "dragonclaw",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 265,
+                "name": "Cobra Strike",
+                "icon": "cobrastrike",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 267,
+                "name": "Fade",
+                "icon": "fade",
+                "element": null,
+                "base": 18,
+                "level": 24,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 269,
+                "name": "Claws of Thunder",
+                "icon": "clawsofthunder",
+                "element": "lightning",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 270,
+                "name": "Dragon Tail",
+                "icon": "dragontail",
+                "element": "fire",
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 274,
+                "name": "Blades of Ice",
+                "icon": "bladesofice",
+                "element": "cold",
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 280,
+                "name": "Phoenix Strike",
+                "icon": "royalstrike",
+                "element": null,
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 255,
+              "savedSkillId": 255,
+              "level": 13,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Sander's Riprap",
+                    "itemId": "7f60db98",
+                    "attackRating": {
+                      "value": 4136,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sander's Riprap",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bronze Small Charm of Good Luck",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Dragon Talon",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 13,
+                          "value": 3370
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 86,
+                        "max": 128,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 40,
+                            "max": 53
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sander's Riprap",
+                            "itemId": "7f60db98",
+                            "pieces": null,
+                            "min": 4,
+                            "max": 10
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 9
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Dragon Talon",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 13,
+                            "min": 39,
+                            "max": 56
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 766,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 170
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "deca34c4",
+                          "pieces": null,
+                          "value": 185
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sander's Riprap",
+                          "itemId": "7f60db98",
+                          "pieces": null,
+                          "value": 100
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Bronze Small Charm of Good Luck",
+                          "itemId": "93595461",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 300
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 3,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "deca34c4",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 18,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Static Small Charm of Good Luck",
+                            "itemId": "7c343092",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Amber Small Charm of Thunder",
+                            "itemId": "89475e5d",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 12
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
           {
             "usable": [
               {
@@ -10454,7 +10968,7 @@
                     "name": "Sander's Riprap",
                     "itemId": "7f60db98",
                     "attackRating": {
-                      "value": 5208,
+                      "value": 5362,
                       "sources": [
                         {
                           "kind": "base",
@@ -10492,22 +11006,37 @@
                           "value": 300
                         },
                         {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 153
+                        },
+                        {
                           "kind": "skill",
                           "name": "Dragon Talon",
                           "itemId": null,
                           "pieces": null,
                           "level": 17,
-                          "value": 4442
+                          "value": 4443
                         }
                       ]
                     },
                     "damage": [
                       {
                         "kind": "physical",
-                        "min": 12,
-                        "max": 31,
+                        "min": 98,
+                        "max": 146,
                         "seconds": null,
                         "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 40,
+                            "max": 53
+                          },
                           {
                             "kind": "item",
                             "name": "Sander's Riprap",
@@ -10521,7 +11050,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 4,
+                            "min": 3,
                             "max": 10
                           },
                           {
@@ -10530,8 +11059,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 17,
-                            "min": 4,
-                            "max": 11
+                            "min": 51,
+                            "max": 73
                           }
                         ]
                       }
@@ -10865,454 +11394,6 @@
                             "pieces": null,
                             "min": 0,
                             "max": 5
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ],
-                "converted": null,
-                "ownDamage": null,
-                "damage": [],
-                "perSecond": null
-              }
-            },
-            "auras": []
-          },
-          {
-            "usable": [
-              {
-                "id": 0,
-                "name": "Attack",
-                "icon": "attack",
-                "element": null,
-                "base": 0,
-                "level": null,
-                "cell": null,
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 254,
-                "name": "Tiger Strike",
-                "icon": "tigerstrike",
-                "element": null,
-                "base": 1,
-                "level": 11,
-                "cell": {
-                  "tree": 3,
-                  "row": 1,
-                  "column": 2
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 255,
-                "name": "Dragon Talon",
-                "icon": "dragontalon",
-                "element": null,
-                "base": 3,
-                "level": 13,
-                "cell": {
-                  "tree": 3,
-                  "row": 1,
-                  "column": 3
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 258,
-                "name": "Burst of Speed",
-                "icon": "quickness",
-                "element": null,
-                "base": 1,
-                "level": 7,
-                "cell": {
-                  "tree": 2,
-                  "row": 2,
-                  "column": 1
-                },
-                "aura": false,
-                "buttons": {
-                  "left": false,
-                  "right": true
-                }
-              },
-              {
-                "id": 259,
-                "name": "Fists of Fire",
-                "icon": "fistsoffire",
-                "element": "fire",
-                "base": 20,
-                "level": 30,
-                "cell": {
-                  "tree": 3,
-                  "row": 2,
-                  "column": 1
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 260,
-                "name": "Dragon Claw",
-                "icon": "dragonclaw",
-                "element": null,
-                "base": 1,
-                "level": 11,
-                "cell": {
-                  "tree": 3,
-                  "row": 2,
-                  "column": 3
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 265,
-                "name": "Cobra Strike",
-                "icon": "cobrastrike",
-                "element": null,
-                "base": 1,
-                "level": 11,
-                "cell": {
-                  "tree": 3,
-                  "row": 3,
-                  "column": 2
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 267,
-                "name": "Fade",
-                "icon": "fade",
-                "element": null,
-                "base": 18,
-                "level": 24,
-                "cell": {
-                  "tree": 2,
-                  "row": 4,
-                  "column": 1
-                },
-                "aura": false,
-                "buttons": {
-                  "left": false,
-                  "right": true
-                }
-              },
-              {
-                "id": 269,
-                "name": "Claws of Thunder",
-                "icon": "clawsofthunder",
-                "element": "lightning",
-                "base": 20,
-                "level": 30,
-                "cell": {
-                  "tree": 3,
-                  "row": 4,
-                  "column": 1
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 270,
-                "name": "Dragon Tail",
-                "icon": "dragontail",
-                "element": "fire",
-                "base": 1,
-                "level": 11,
-                "cell": {
-                  "tree": 3,
-                  "row": 4,
-                  "column": 3
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 274,
-                "name": "Blades of Ice",
-                "icon": "bladesofice",
-                "element": "cold",
-                "base": 20,
-                "level": 30,
-                "cell": {
-                  "tree": 3,
-                  "row": 5,
-                  "column": 1
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              },
-              {
-                "id": 280,
-                "name": "Phoenix Strike",
-                "icon": "royalstrike",
-                "element": null,
-                "base": 20,
-                "level": 30,
-                "cell": {
-                  "tree": 3,
-                  "row": 6,
-                  "column": 2
-                },
-                "aura": false,
-                "buttons": {
-                  "left": true,
-                  "right": true
-                }
-              }
-            ],
-            "left": {
-              "skillId": 255,
-              "savedSkillId": 255,
-              "level": 13,
-              "shapes": [],
-              "shape": null,
-              "holyShield": null,
-              "values": {
-                "kind": "hits",
-                "hits": [
-                  {
-                    "name": "Sander's Riprap",
-                    "itemId": "7f60db98",
-                    "attackRating": {
-                      "value": 4136,
-                      "sources": [
-                        {
-                          "kind": "base",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 170
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Raven Frost",
-                          "itemId": "deca34c4",
-                          "pieces": null,
-                          "value": 185
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Sander's Riprap",
-                          "itemId": "7f60db98",
-                          "pieces": null,
-                          "value": 100
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Bronze Small Charm of Good Luck",
-                          "itemId": "93595461",
-                          "pieces": null,
-                          "value": 11
-                        },
-                        {
-                          "kind": "dexterity",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 300
-                        },
-                        {
-                          "kind": "skill",
-                          "name": "Dragon Talon",
-                          "itemId": null,
-                          "pieces": null,
-                          "level": 13,
-                          "value": 3370
-                        }
-                      ]
-                    },
-                    "damage": [
-                      {
-                        "kind": "physical",
-                        "min": 11,
-                        "max": 28,
-                        "seconds": null,
-                        "sources": [
-                          {
-                            "kind": "item",
-                            "name": "Sander's Riprap",
-                            "itemId": "7f60db98",
-                            "pieces": null,
-                            "min": 4,
-                            "max": 10
-                          },
-                          {
-                            "kind": "strength",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 4,
-                            "max": 9
-                          },
-                          {
-                            "kind": "skill",
-                            "name": "Dragon Talon",
-                            "itemId": null,
-                            "pieces": null,
-                            "level": 13,
-                            "min": 3,
-                            "max": 9
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ],
-                "converted": null,
-                "ownDamage": null,
-                "damage": [],
-                "perSecond": null
-              }
-            },
-            "right": {
-              "skillId": 0,
-              "savedSkillId": 0,
-              "level": null,
-              "shapes": [],
-              "shape": null,
-              "holyShield": null,
-              "values": {
-                "kind": "hits",
-                "hits": [
-                  {
-                    "name": null,
-                    "itemId": null,
-                    "attackRating": {
-                      "value": 766,
-                      "sources": [
-                        {
-                          "kind": "base",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 170
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Raven Frost",
-                          "itemId": "deca34c4",
-                          "pieces": null,
-                          "value": 185
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Sander's Riprap",
-                          "itemId": "7f60db98",
-                          "pieces": null,
-                          "value": 100
-                        },
-                        {
-                          "kind": "item",
-                          "name": "Bronze Small Charm of Good Luck",
-                          "itemId": "93595461",
-                          "pieces": null,
-                          "value": 11
-                        },
-                        {
-                          "kind": "dexterity",
-                          "name": null,
-                          "itemId": null,
-                          "pieces": null,
-                          "value": 300
-                        }
-                      ]
-                    },
-                    "damage": [
-                      {
-                        "kind": "physical",
-                        "min": 1,
-                        "max": 3,
-                        "seconds": null,
-                        "sources": [
-                          {
-                            "kind": "base",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 1,
-                            "max": 2
-                          },
-                          {
-                            "kind": "strength",
-                            "name": null,
-                            "itemId": null,
-                            "pieces": null,
-                            "min": 0,
-                            "max": 1
-                          }
-                        ]
-                      },
-                      {
-                        "kind": "cold",
-                        "min": 15,
-                        "max": 45,
-                        "seconds": null,
-                        "sources": [
-                          {
-                            "kind": "item",
-                            "name": "Raven Frost",
-                            "itemId": "deca34c4",
-                            "pieces": null,
-                            "min": 15,
-                            "max": 45
-                          }
-                        ]
-                      },
-                      {
-                        "kind": "lightning",
-                        "min": 2,
-                        "max": 18,
-                        "seconds": null,
-                        "sources": [
-                          {
-                            "kind": "item",
-                            "name": "Static Small Charm of Good Luck",
-                            "itemId": "7c343092",
-                            "pieces": null,
-                            "min": 1,
-                            "max": 6
-                          },
-                          {
-                            "kind": "item",
-                            "name": "Amber Small Charm of Thunder",
-                            "itemId": "89475e5d",
-                            "pieces": null,
-                            "min": 1,
-                            "max": 12
                           }
                         ]
                       }
@@ -13072,10 +13153,11 @@
                 "element": "fire",
                 "base": 0,
                 "levels": [
-                  7,
-                  0
+                  0,
+                  7
                 ],
                 "sources": [
+                  [],
                   [
                     {
                       "kind": "item",
@@ -13086,15 +13168,15 @@
                     },
                     {
                       "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
+                      "name": "Arachnid Mesh",
+                      "itemId": "3de589c4",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "3de589c4",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
                       "pieces": null,
                       "value": 1
                     },
@@ -13105,8 +13187,7 @@
                       "pieces": null,
                       "value": 3
                     }
-                  ],
-                  []
+                  ]
                 ]
               },
               {
@@ -13487,22 +13568,16 @@
                 "element": null,
                 "base": 0,
                 "levels": [
-                  8,
-                  0
+                  0,
+                  8
                 ],
                 "sources": [
+                  [],
                   [
                     {
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -13515,13 +13590,19 @@
                     },
                     {
                       "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
                       "name": "Hellfire Torch",
                       "itemId": "0457875f",
                       "pieces": null,
                       "value": 3
                     }
-                  ],
-                  []
+                  ]
                 ]
               },
               {
@@ -13704,8 +13785,8 @@
                 "element": null,
                 "base": 1,
                 "levels": [
-                  15,
-                  11
+                  11,
+                  15
                 ],
                 "sources": [
                   [
@@ -13720,20 +13801,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -13799,6 +13866,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -13837,8 +13918,8 @@
                 "element": null,
                 "base": 3,
                 "levels": [
-                  17,
-                  13
+                  13,
+                  17
                 ],
                 "sources": [
                   [
@@ -13853,20 +13934,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -13932,6 +13999,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -13970,8 +14051,8 @@
                 "element": "fire",
                 "base": 20,
                 "levels": [
-                  34,
-                  30
+                  30,
+                  34
                 ],
                 "sources": [
                   [
@@ -13986,20 +14067,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14065,6 +14132,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14105,8 +14186,8 @@
                 "element": null,
                 "base": 1,
                 "levels": [
-                  15,
-                  11
+                  11,
+                  15
                 ],
                 "sources": [
                   [
@@ -14121,20 +14202,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14200,6 +14267,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14240,8 +14321,8 @@
                 "element": null,
                 "base": 1,
                 "levels": [
-                  15,
-                  11
+                  11,
+                  15
                 ],
                 "sources": [
                   [
@@ -14256,20 +14337,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14335,6 +14402,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14375,8 +14456,8 @@
                 "element": "lightning",
                 "base": 20,
                 "levels": [
-                  38,
-                  30
+                  30,
+                  38
                 ],
                 "sources": [
                   [
@@ -14393,20 +14474,6 @@
                       "itemId": "8a9c82d0",
                       "pieces": null,
                       "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 4
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
-                      "pieces": null,
-                      "value": 4
                     },
                     {
                       "kind": "item",
@@ -14472,6 +14539,20 @@
                       "itemId": "29d956de",
                       "pieces": null,
                       "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 4
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
+                      "pieces": null,
+                      "value": 4
                     },
                     {
                       "kind": "item",
@@ -14510,8 +14591,8 @@
                 "element": "fire",
                 "base": 1,
                 "levels": [
-                  15,
-                  11
+                  11,
+                  15
                 ],
                 "sources": [
                   [
@@ -14526,20 +14607,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14605,6 +14672,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14645,8 +14726,8 @@
                 "element": "cold",
                 "base": 20,
                 "levels": [
-                  37,
-                  30
+                  30,
+                  37
                 ],
                 "sources": [
                   [
@@ -14661,20 +14742,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 5
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14740,6 +14807,20 @@
                       "kind": "item",
                       "name": "Havoc Grip",
                       "itemId": "29d956de",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14802,8 +14883,8 @@
                 "element": null,
                 "base": 20,
                 "levels": [
-                  34,
-                  30
+                  30,
+                  34
                 ],
                 "sources": [
                   [
@@ -14818,20 +14899,6 @@
                       "kind": "item",
                       "name": "Mara's Kaleidoscope",
                       "itemId": "8a9c82d0",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "fa83c733",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mosaic",
-                      "itemId": "4f2fa067",
                       "pieces": null,
                       "value": 2
                     },
@@ -14902,6 +14969,20 @@
                     },
                     {
                       "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "fa83c733",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Mosaic",
+                      "itemId": "4f2fa067",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
                       "name": "Hellfire Torch",
                       "itemId": "0457875f",
                       "pieces": null,
@@ -14929,6 +15010,62 @@
         ],
         "itemSkills": [],
         "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Mara's Kaleidoscope",
+              "itemId": "8a9c82d0",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Arachnid Mesh",
+              "itemId": "3de589c4",
+              "pieces": null
+            },
+            {
+              "kind": "classSkills",
+              "value": 3,
+              "target": null,
+              "source": "item",
+              "name": "Hellfire Torch",
+              "itemId": "0457875f",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 2,
+              "target": "Martial Arts",
+              "source": "item",
+              "name": "Havoc Grip",
+              "itemId": "29d956de",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Martial Arts",
+              "source": "item",
+              "name": "Shogukusha's Grand Charm of Balance",
+              "itemId": "8ba7115e",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Martial Arts",
+              "source": "item",
+              "name": "Shogukusha's Grand Charm of Sustenance",
+              "itemId": "9efbff85",
+              "pieces": null
+            }
+          ],
           [
             {
               "kind": "allSkills",
@@ -15045,62 +15182,6 @@
               "source": "item",
               "name": "Mosaic",
               "itemId": "fa83c733",
-              "pieces": null
-            }
-          ],
-          [
-            {
-              "kind": "allSkills",
-              "value": 2,
-              "target": null,
-              "source": "item",
-              "name": "Mara's Kaleidoscope",
-              "itemId": "8a9c82d0",
-              "pieces": null
-            },
-            {
-              "kind": "allSkills",
-              "value": 1,
-              "target": null,
-              "source": "item",
-              "name": "Arachnid Mesh",
-              "itemId": "3de589c4",
-              "pieces": null
-            },
-            {
-              "kind": "classSkills",
-              "value": 3,
-              "target": null,
-              "source": "item",
-              "name": "Hellfire Torch",
-              "itemId": "0457875f",
-              "pieces": null
-            },
-            {
-              "kind": "tree",
-              "value": 2,
-              "target": "Martial Arts",
-              "source": "item",
-              "name": "Havoc Grip",
-              "itemId": "29d956de",
-              "pieces": null
-            },
-            {
-              "kind": "tree",
-              "value": 1,
-              "target": "Martial Arts",
-              "source": "item",
-              "name": "Shogukusha's Grand Charm of Balance",
-              "itemId": "8ba7115e",
-              "pieces": null
-            },
-            {
-              "kind": "tree",
-              "value": 1,
-              "target": "Martial Arts",
-              "source": "item",
-              "name": "Shogukusha's Grand Charm of Sustenance",
-              "itemId": "9efbff85",
               "pieces": null
             }
           ]

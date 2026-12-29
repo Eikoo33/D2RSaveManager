@@ -35,7 +35,7 @@ fn id(name: &str) -> i32 {
 /// The skills `names` active, without any aura.
 fn choice(names: &[&str]) -> AuraChoice {
     AuraChoice {
-        timed: names.iter().map(|name| id(name)).collect(),
+        timed: names.iter().map(|name| id(name).into()).collect(),
         ..AuraChoice::default()
     }
 }
@@ -270,7 +270,7 @@ fn holy_shield_only_counts_with_the_weapon_set_of_the_shield() {
 fn a_skill_that_the_character_does_not_have_changes_nothing() {
     let picsou = reference!("Picsou");
     let mut others = choice(&["Fade", "Holy Shield", "Consume", "Wearwolf", "Maul"]);
-    others.timed.insert(99_999);
+    others.timed.insert(99_999.into());
     for set in [WeaponSet::First, WeaponSet::Second] {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
             let character =

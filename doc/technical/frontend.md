@@ -331,7 +331,7 @@ Checkboxes select several characters (`selection`). The cards and the rows follo
 
 | Action | Effect |
 |---|---|
-| hover a card | its checkbox shows (the card is a `.hover-check-host`, its `label.check` a `.hover-check`) |
+| hover a card, or reach its checkbox with Tab | its checkbox shows (the card is a `.hover-check-host`, its `label.check` a `.hover-check`) |
 | at least one card ticked | the `.grid-wrap` of the characters gets `.checking`; the `.selection-bar` shows, with the counter and `MoveMenu` |
 | click on a card with Ctrl | `toggle` (through `onCardClick`) |
 | click on a card with Shift | `toggle`, extending the range |
@@ -3073,6 +3073,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 |---|---|
 | `PopWindow.vue` | the window that opens over the page |
 | `focusTrap.ts` | the keyboard focus kept in the window on top |
+| `lastInput.ts` | what moved the focus last, the pointer or Tab, for the checkboxes shown on hover |
 | `escape.ts` | what Escape may have to close first: an open window, a floating element that has the focus. The search field that Escape empties. Escape on a tab. The parts of a sheet that Escape closes together |
 | `DialogHost.vue` | the window of a question: confirmation, warning, question with a field |
 | `ViewSelector.vue` | the choice among a few views, with their counts |
@@ -3091,7 +3092,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
-| `weaponSets.ts` | the two views of the choice of the weapon set, a level with its set, and whether the second set holds an item |
+| `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
@@ -3941,12 +3942,18 @@ These options have no `count`.
 
 `layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `CharacterDetail` use it.
 
-`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it.
+`withSet(text, set)` writes a text with its weapon set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». `slotName` and `levelInSet` use it.
 
-The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item.
+`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it. `levelText(n)` of `i18n.ts` writes the level alone. A no-break space keeps its number on the line of its word.
 
-- `CharacterLayout` uses it. The Transfer tab offers no choice when both slots are empty.
-- `CharacterDetail` does not use it. The sheet of a character offers the choice even when both slots are empty. It offers none for a mule, nor for a save that could not be read.
+The sets I and II are the two weapon tabs of the game. `CharacterDetail.weaponSetInHand` of the API is the set in hand at the last save, 1 or 2.
+
+| Set | Slots of the equipment |
+|---|---|
+| I | 4 and 5 |
+| II | 11 and 12 |
+
+The sheet of a character and the Transfer tab offer the choice even when both slots are empty. They offer none for a mule, nor for a save that could not be read. See [Owner panels](frontend-item-move.md#owner-panels-ownerpanel) and [Layout preview](frontend-item-move.md#layout-preview).
 
 ## Global styles
 
@@ -4087,7 +4094,7 @@ Seven of these windows are side windows:
 | `.history-row` | a row of a history. With `.error`, a run that failed: a red tint and a red bar on its left (`--game-red`) |
 | `.history-cause` | why a run failed: a line of its own in the grid of the row, from the third column, in `--game-red` |
 | `.trigger-badge` | the badge of what started a backup or a scan, see below |
-| `.hover-check`, `.hover-check-host`, `.checking` | the checkboxes shown on hover |
+| `.hover-check`, `.hover-check-host`, `.checking` | the checkboxes shown on hover (see [ui-design.md](ui-design.md#checkboxes-shown-on-hover)) |
 | `.error-text` | the text of an error (see [Error messages](#error-messages)) |
 
 A floating card being moved has the class `dragging`, on `.floats` or on `.card-column`.
@@ -4313,7 +4320,7 @@ A function needed by several components lives in one module of `src/`, never cop
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
 | `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
-| `slotName(slot)` | `ownerLabel.ts` | names an equipment slot (1 to 12), followed by " (Weapon set 2)" for a secondary weapon | `itemPlace`, `locationLabel` |
+| `slotName(slot)` | `ownerLabel.ts` | names an equipment slot (1 to 12), followed by " (weapon set II)" for the slots 11 and 12 (`withSet`) | `itemPlace`, `locationLabel` |
 | `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPicker`, `OwnerTitle`, `MoveView`, `BufferPanel` |
 | `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `notFoundText` |
 | `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel`, `FavouriteEntries` (each copy of an entry), `ItemMoveDialog` |
@@ -4365,7 +4372,7 @@ The item search of the backend cuts the text in the same way (`word_list` and `p
 | `stash-tab-N` | `stash.tabN` |
 | another `stash-*` key | `stash.<rest>` |
 | `equipped` | `group.equipped`, followed by " — " and the slot of `x`, named like the doll (`layout.slot.<key>` of `SLOTS`, `dollSlots.ts`) |
-| `equipped`, slot of the second weapon set | the same, plus " (`layout.weaponSet` 2)": "Equipment — Right hand (Weapon set 2)" |
+| `equipped`, slot of the weapon set II (11, 12) | the same, plus the set (`withSet`): "Equipment — Right hand (weapon set II)" |
 | `equipped`, slot number outside the game | `group.equipped` alone |
 | any other key | `group.<key>` |
 

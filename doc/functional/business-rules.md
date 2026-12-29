@@ -430,7 +430,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item traded away or destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
+- an item no longer in the saves stays in its list, but is not found any more ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -1858,8 +1858,8 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `head` | head | 1 |
 | `neck` | neck | 2 |
 | `tors` | torso | 3 |
-| `rarm` | right hand | 4, and 11 for the second weapon set |
-| `larm` | left hand | 5, and 12 for the second weapon set |
+| `rarm` | right hand | 4 for weapon set I, 11 for weapon set II |
+| `larm` | left hand | 5 for weapon set I, 12 for weapon set II |
 | `rrin` | right ring | 6 |
 | `lrin` | left ring | 7 |
 | `belt` | belt | 8 |
@@ -1867,11 +1867,15 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `glov` | gloves | 10 |
 
 - So a shield goes in either hand, and a ring on either ring slot.
-- Slots 11 and 12 are the hands of the second weapon set. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
+- The numbers follow [the tabs of the game](#the-two-tabs-of-weapons), not the slots of the save.
+- Slots 11 and 12 are the hands of weapon set II. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12:
+   - for a character, the two hands of the weapon set that was not in hand at the last save come last;
+   - the check uses the simulated destination of the series;
+   - the slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
@@ -2014,7 +2018,7 @@ flowchart TD
 
 A character has two weapon sets, I and II. Its active items are worked out once for each set. For each set, only the two hands of that set count.
 
-The save keeps the weapons in hand in slots 4 and 5. When the player changes the weapon set in the game, the game swaps the items: those in hand go to slots 11 and 12, and the others come to slots 4 and 5. So set I of the application is always the set in hand at the last save. It is not always the tab I of the game. Source: deduced from the game, checked on a character saved on its tab II (Backlog task TASK-29).
+Set I of the application is tab I of the game. Set II is tab II (see [The two tabs of weapons](#the-two-tabs-of-weapons)).
 
 | Wearer | Active | Not active |
 | --- | --- | --- |
@@ -2024,10 +2028,57 @@ The save keeps the weapons in hand in slots 4 and 5. When the player changes the
 
 This follows the game.
 
-- The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
-- The warnings shown when an item is put on a character use weapon set I only.
+The application gives the statistics, the skill levels and the items the character cannot use for each weapon set ([Weapon sets](#weapon-sets)).
 
-**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5. When the sets are switched, the game exchanges them. The active-set field of the `.d2s` header (offset 16) is not read: it would only tell which tab, I or II, is shown.
+The application shows warnings when an item goes on a character. These warnings use one weapon set:
+
+| Slot that receives the item | Weapon set of the warnings |
+| --- | --- |
+| a hand of set I (slots 4 and 5) | set I |
+| a hand of set II (slots 11 and 12) | set II |
+| any other slot | the set in hand at the last save |
+
+Which set the warnings use is a choice of the application.
+
+#### The two tabs of weapons
+
+The game shows two tabs of weapons, I and II. The save does not keep them in this order:
+
+| What the save holds | Set in hand at the last save | Other set |
+| --- | --- | --- |
+| hands of the character | slots 4 and 5 | slots 11 and 12 |
+| skills of the two buttons | first pair, left then right | second pair, left then right |
+
+When the player changes the weapon set, the game exchanges the items and the skills in the save.
+
+The header of the `.d2s` tells which tab is in hand. The 32-bit number at offset 16 gives it:
+
+| Value | Tab in hand |
+| --- | --- |
+| 0 | tab I |
+| 1 | tab II |
+
+Source: checked in the game, on characters saved with each tab in hand.
+
+The application puts the weapons and the skills back in the order of the tabs:
+
+```mermaid
+flowchart TD
+    A["Number at offset 16"] --> B{"Is it 1?"}
+    B -->|no| C["Tab I in hand:<br/>slots and buttons as in the save"]
+    B -->|yes| D["Tab II in hand:<br/>4 and 11 exchanged, 5 and 12 exchanged,<br/>the two pairs of buttons exchanged"]
+```
+
+- The application reads any value other than 1 as tab I. The save stays readable. This is a choice of the application.
+- The items of the mercenary keep their slots. The mercenary has a single weapon set.
+- The items of a corpse keep the slots of the save.
+
+When an item is moved to a hand of the character:
+
+- The item goes to the tab chosen.
+- The application writes the item in the slot of the save that holds this tab. Example: tab II is in hand. An item for the right hand of tab I is written in slot 11.
+
+A move never changes the tab in hand.
 
 #### The stats counted on an active item
 
@@ -2252,7 +2303,7 @@ The same active items give the totals of **every** statistic: for each statistic
 
 #### Weapon sets
 
-For the statistics, the character has two **weapon sets**: the set displayed is the active one.
+For the statistics, the character has two **weapon sets**, [the tabs I and II of the game](#the-two-tabs-of-weapons). The set displayed is the active one.
 
 | Weapon set | Slots counted |
 | --- | --- |
@@ -2261,7 +2312,7 @@ For the statistics, the character has two **weapon sets**: the set displayed is 
 
 - The charms of the inventory count in both.
 - The set pieces are counted on the active items of the weapon set chosen. A set weapon of the other weapon set is no piece, for the own and for the whole-set bonuses.
-- The equipment warnings keep set I.
+- When a hand receives the item, the equipment warnings use the set of this hand. For any other slot, they use the set in hand at the last save ([Which items are active](#which-items-are-active)).
 - The mercenary has no second set.
 
 #### Per character level stats
@@ -3114,7 +3165,7 @@ The capture of Picsou shows that the percent of the mastery is added. He has 48 
 
 The elemental damages follow the rules of the mercenary, with one difference. The items of a character can [raise them by a percent](#percent-of-an-element). In the damage with the skills, Fire Mastery and Lightning Mastery raise them too. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
 
-**Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set I:
+**Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set II:
 
 | Place | Left skill | Right skill | Damage lines | Attack rating lines |
 |---|---|---|---|---|
@@ -3137,7 +3188,7 @@ A damage line of the game includes the elemental damages:
 
 The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary, but for Enchant. The first case that applies gives the colour:
 
-1. the damage of the character counts an active Enchant: red. [Enchant does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary), so this case is for the character only;
+1. the damage of the character counts an active Enchant: red. This case is for the character only. Its Enchant [does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary). An Enchant that an item of the mercenary casts does not give this colour in the application. No capture shows the colour of the game in this case;
 2. a poison damage counts: green;
 3. a cold damage counts: blue;
 4. a lightning damage counts: yellow;
@@ -4750,8 +4801,8 @@ flowchart TD
 | 11 | the damage of the weapon, then [three parts of the physical damage](#vengeance) as fire, cold and lightning | Vengeance |
 | 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
 | 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
-| 15 | the [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
-| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire | Dragon Tail |
+| 15 | the physical [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
+| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire, and the elemental damages of the items, the auras and the active skills | Dragon Tail |
 | 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
@@ -5010,10 +5061,10 @@ It is to check in the game. The screen may show the damage of the weapon beside 
 
 #### Smite and the kicks
 
-Smite hits with the shield. Dragon Talon, Dragon Flight and Dragon Tail are kicks. They hit with the boots. The weapon in hand does not hit.
+Smite hits with the shield. Dragon Talon, Dragon Flight and Dragon Tail are kicks. The boots and the attributes give their damage. The weapon in hand does not hit.
 
 - **Smite asks for a shield.** Without a shield that the character can use, Smite cannot be used. It has no value.
-- **A kick asks for nothing.** Without boots, it keeps its attack rating. Its damage [is not known](#skills-without-a-value).
+- **A kick asks for nothing.** Without boots, it has the damage of the attributes.
 
 ```mermaid
 flowchart TD
@@ -5022,13 +5073,14 @@ flowchart TD
     B -->|yes| C{"Ethereal shield, or weapon with<br/>a flat or a normal damage?"}
     C -->|yes| X["No value"]
     C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
-    A -->|kick| R["Attack rating"]
-    R --> D{"Boots that count,<br/>not ethereal?"}
-    D -->|no| Y["Attack rating alone"]
-    D -->|yes| K["Damage of the boots + flat damage,<br/>then the percents, then the normal damage"]
-    K --> F{"Dragon Tail?"}
-    F -->|yes| T["+ a part of the kick as fire"]
-    F -->|no| Z["Physical damage"]
+    A -->|kick| R["Attack rating,<br/>with the percent of one weapon in hand"]
+    R --> D{"Ethereal boots?"}
+    D -->|yes| Y["Attack rating alone"]
+    D -->|no| K["Damage of the boots, 0 without boots,<br/>+ flat damage, then the percents,<br/>then the normal damage"]
+    K --> G["+ damage of the attributes,<br/>with the same percents except the strength"]
+    G --> F{"Dragon Tail?"}
+    F -->|yes| T["+ a part of the kick as fire<br/>+ elemental damages of the items,<br/>of the auras and of the active skills"]
+    F -->|"no: Dragon Talon, Dragon Flight"| Z["Physical damage alone"]
 ```
 
 **Columns.** They are in `armor.txt`, for the shields and the boots:
@@ -5039,15 +5091,33 @@ flowchart TD
 | `StrBonus` | the percent that 100 points of strength give. It is 100 for the shields and 120 for the boots |
 | `DexBonus` | the same for the dexterity. It is empty for all of them, so the dexterity gives nothing |
 
-**Steps of the damage:**
+**Steps of the damage of Smite:**
 
-1. Take the damage of the shield or of the boots.
-2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
-3. For Smite, add the damage of Holy Shield when it is active. Take the level of the active skill.
+1. Take the damage of the shield.
+2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand.
+3. Add the damage of Holy Shield when it is active. Take the level of the active skill.
 4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
 5. Apply the sum of the percents once. Drop the remainder.
 6. Add the normal damage of the items other than the weapons in hand.
-7. For Dragon Tail, add the fire. It is the percent of the skill, applied to the damage of the kick. The percent of fire skill damage of the items raises the fire. Drop the remainder once.
+
+**Steps of the damage of a kick:**
+
+1. Calculate the damage of the boots:
+   1. Take the damage of the boots. It is 0 without boots.
+   2. Add the flat damage of the items other than the weapons in hand. Add their kick damage too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
+   3. Add up the percents: strength, enhanced damage of the other items, active skills, auras and percent of the skill. Without boots, the strength gives no percent.
+   4. Apply the sum of the percents once. Drop the remainder.
+   5. Add the normal damage of the items other than the weapons in hand.
+2. Calculate the damage of the attributes:
+   1. Add the strength and the dexterity, with the items. Subtract 20. The result is never below 0.
+   2. Divide it by 4 for the minimum and by 3 for the maximum. Drop the remainder.
+   3. Apply the percents of step 1, except the strength. Drop the remainder.
+3. Add the two damages. The sum is the physical damage of the kick.
+4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage.
+5. For Dragon Tail, add the fire of the skill. It is the percent of the skill, applied to the sum of step 3. Drop the remainder. The percent of fire skill damage does not raise it.
+6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. Calculate them as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
+
+In the detail of the damage, the line "Base" is the damage of the attributes before the percents.
 
 | Skill | Percent of the skill | At level 1, then per level |
 |---|---|---|
@@ -5062,39 +5132,62 @@ In the game, this damage counts only while Holy Shield lasts. So it counts for S
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
-**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill).
+**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. The weapon of the right hand gives it. When the right hand holds no weapon, the weapon of the left hand gives it.
 
 **Weapons in hand.** They do not hit. A kick has one value, even with two weapons. Some of their statistics still count for a kick:
 
 | Statistic of a weapon in hand | Does it count for a kick? |
 |---|---|
-| the statistics that act on the hits of the weapon (`damagerelated` of `itemstatcost.txt`): attack rating, enhanced damage, flat damage, normal damage, elemental damages | no |
-| the strength | yes. It raises the damage of the kick |
-| the dexterity | yes. It raises the attack rating of the kick |
+| the percent of attack rating (`item_tohit_percent`) | yes, for one weapon only |
+| the other statistics that act on the hits of the weapon (`damagerelated` of `itemstatcost.txt`): flat attack rating, enhanced damage, flat damage, normal damage, elemental damages | no |
+| the strength | yes. It raises the damage of the boots and the damage of the attributes |
+| the dexterity | yes. It raises the attack rating and the damage of the attributes |
 | the levels of skills | yes. They raise the level of the kick |
-| the percent of fire skill damage | yes, for the fire of Dragon Tail |
+| the percents of fire, cold, lightning and poison skill damage | yes, with Dragon Tail, for the elemental damages that are not the fire of the skill. They do not raise the fire of the skill |
 
 The [masteries of the weapons](#mastery-of-a-weapon) do not count.
 
-All the rules of this section are to check in the game:
+**Rules of the kicks that the game confirms.** Two captures of Anjali give them, with her weapon set II. She has two claws, each with 20 % of attack rating.
+
+| Rule | Evidence |
+|---|---|
+| the percent of attack rating of one weapon counts | the attack ratings of the two captures, in the table below |
+| the attributes give a base damage | Dragon Talon shows 98–146. The boots alone give 12–31 |
+| the percent of the skill raises this base, the percent of the strength does not | the same capture |
+| the two damages are rounded apart | the same capture. A single rounding gives 99 as the minimum |
+| the percent of Dragon Tail applies to the whole kick and gives fire | Dragon Tail shows 222–386 |
+| the percent of fire skill damage does not raise this fire | the same capture. Her claws give 24 % |
+| the cold and the lightning of the items count for Dragon Tail, with their percents | the same capture |
+| Dragon Talon shows no elemental damage | its capture. Her items give cold and lightning |
+
+The game shows the attack ratings of the row "one":
+
+| Claws whose percent counts | Dragon Talon | Dragon Tail |
+|---|---|---|
+| none | 5208 | 2527 |
+| one | 5362 | 2681 |
+| both | 5515 | 2834 |
+
+The other rules of this section are to check in the game:
 
 | Rule | Source |
 |---|---|
 | the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
-| the boots and the percent of the skill give the damage of a kick | the guide, for the calculations 15 and 16 |
 | the flat damage and the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the percents of the items, of the auras and of the active skills raise the damage of the attributes | deduced from the percent of the skill, which raises it |
+| without boots, the flat damage of the items counts, without the percent of the strength | deduced. `StrBonus` comes from the boots |
 | the percents raise the damage of Holy Shield | deduced from the flat damage of the items |
-| the elemental damages of the items and of the auras do not count | deduced. The guide names no elemental damage for these calculations. The `SrcDam` of these skills is empty |
-| the statistics of the weapons that act on their hits do not count | deduced from the column `damagerelated`, as for [two weapons](#two-weapons-in-hand) |
+| the elemental damages of the items and of the auras do not count for Smite | deduced. The guide names no elemental damage for this calculation. The `SrcDam` of Smite is empty |
+| Dragon Flight shows no elemental damage | deduced from Dragon Talon. The `EType` of both is empty |
+| the poison and the fire of the items, and the elements of the auras and of the active skills, count for Dragon Tail | deduced from the cold and the lightning of the items |
+| the weapon of the right hand gives the percent of attack rating | deduced. The two claws of the captures give the same percent |
+| the other statistics of the weapons that act on their hits do not count | deduced from the column `damagerelated`, as for [two weapons](#two-weapons-in-hand) |
 | the enhanced damage of the shield or of the boots raises their base damage alone | deduced from the enhanced damage of a weapon |
-| the dexterity gives nothing | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite and for the kicks |
-| a kick has no damage besides the one of the boots | deduced from `armor.txt`. The guide says that strength and dexterity give a base damage. No table gives it |
+| the dexterity gives no percent | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite |
 | Holy Shield counts only when the user says that it is active | choice of the application |
 | a kick has one value, whatever the weapons | `weapsel` of `skills.txt`, 4 for these skills, and `descatt` 5 |
-| the percent of Dragon Tail applies to the whole kick, after the other percents, and gives fire | deduced from its description, "Fire Damage: +x%", and from its `EType`, `fire` |
-| the percent of fire skill damage raises the fire of Dragon Tail | deduced from the [own damage of the other skills](#own-damage-of-a-skill-that-uses-the-weapon) |
 
-- **Fire of Dragon Tail.** The guide says that `calc1` raises the damage dealt. For the two other kicks, it says physical damage. The percent may instead apply to the damage of the boots alone. The fire is then lower.
+- **Base of the attributes.** No table of the game gives it. The guide says that strength and dexterity give a base damage. The numbers 20, 4 and 3 come from the captures of one character.
 - **Charges.** The kicks are finishing moves. They release the charges of the other skills. The application gives the value without a charge.
 - **Number of kicks.** Dragon Talon gives several kicks. The value is the one of a single kick.
 - **Unusable item.** A shield or boots that the character cannot use do not count.
@@ -5139,7 +5232,6 @@ The first rows are about the skill itself. The rows with a condition depend on t
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
-| 15, 16 | a kick without boots that count | the damage. The attack rating is given | the guide says that strength and dexterity give a kick a base damage. No table gives it |
 | any | a skill used with a throwing potion | the damage | the damage of a potion is the one of its explosion |
 
 - Every other class skill with a number in `descdam` has a value, when the character has the skill, the [weapon](#weapon-of-a-selected-skill) and the [shape](#skills-of-a-shape) that it asks for.
@@ -5147,7 +5239,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5165,21 +5257,21 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Valhara, II | Strafe 26 | 255 %, 430 % | 12452 | 438–1818 | not checked |
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
-| Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+| Clood, II, bare hands | Attack | none | 570 | 2–8 | yes |
 | Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
 | Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
-| Anjali, I | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
-| Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
-| Anjali, II | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
-| Anjali, II | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
-| Anjali, I | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
-| Anjali, II, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+| Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 86–128 | not checked |
+| Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 181–315: 47–72 physical, 117–180 of fire, 15–45 of cold, 2–18 of lightning | not checked |
+| Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5362 | 98–146 | yes |
+| Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2681 | 222–386: 47–72 physical, 155–237 of fire, 18–54 of cold, 2–23 of lightning | yes |
+| Anjali, I, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
 
-Anjali has no claw in her weapon set II. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
+Anjali has no claw in her weapon set I. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
 
 Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. This case cannot be checked in the game with her save:
 
@@ -5191,13 +5283,13 @@ Lydia does not have the strength nor the dexterity that her bow asks for. Her ar
 
 No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 22, 24 and 28.
 
-No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
+No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80). He has 159 strength and 154 dexterity. This case cannot be checked in the game with his save:
 
 | Skill | Percents of the skill: attack rating, damage | Attack rating | Damage |
 |---|---|---|---|
-| Dragon Talon 10 | 335 %, 68 % | 4719 | 139–293 |
-| Dragon Flight 10 | 285 %, 415 % | 4177 | 274–578 |
-| Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 372–782, of which 259–545 of fire |
+| Dragon Talon 10 | 335 %, 68 % | 4719 | 261–455 |
+| Dragon Flight 10 | 285 %, 415 % | 4177 | 649–1077 |
+| Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 630–1157: 186–334 physical, 427–768 of fire, 15–45 of cold, 2–10 of lightning |
 
 Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 
@@ -5206,13 +5298,22 @@ Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
 4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
 
-Calculation of Dragon Tail of Anjali, weapon set I:
+Calculation of Dragon Talon of Anjali, weapon set II:
 
-1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
-2. The kick has 4–10 × (100 + 98) / 100 = 7–19.
-3. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire. Her two claws give 10 % and 14 % of fire skill damage.
-4. The fire is 7–19 × 330 / 100 × (100 + 24) / 100 = 28–77.
-5. The sum is 35–96.
+1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %. Dragon Talon 17 gives 5 + 16 × 7 = 117 %.
+2. The boots give 4–10 × (100 + 98 + 117) / 100 = 12–31.
+3. Her dexterity is 98. The attributes give (82 + 98 − 20) / 4 = 40 and (82 + 98 − 20) / 3 = 53.
+4. They become 40–53 × (100 + 117) / 100 = 86–115.
+5. The sum is 98–146.
+6. Her attack rating is 766 without a percent. The skill gives 580 % and one claw 20 %. The result is 766 × (100 + 580 + 20) / 100 = 5362.
+
+Calculation of Dragon Tail of Anjali, weapon set II:
+
+1. The boots give 4–10 × (100 + 98) / 100 = 7–19. The attributes give 40–53. The kick has 47–72.
+2. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire: 47–72 × 330 / 100 = 155–237.
+3. Her items have 15–45 of cold and 2–18 of lightning. Her two claws give 20 % and 29 % of skill damage: 18–54 of cold and 2–23 of lightning.
+4. The sum is 222–386.
+5. The attack rating is 766 × (100 + 230 + 20) / 100 = 2681.
 
 Calculation of Berserk of Picsou with Grief, weapon set I:
 
@@ -5812,8 +5913,8 @@ Examples, with the items of each weapon set:
 |---|---|---|
 | Valhara | I and II | Dodge 7: 42 %. Avoid 7: 50 %. Evade 7: 42 % |
 | Picsou | I and II | none |
-| Anjali | I, two claws | Weapon Block 7: 46 % |
-| Anjali | II, no weapon | none |
+| Anjali | I, no weapon | none |
+| Anjali | II, two claws | Weapon Block 7: 46 % |
 
 ##### Critical strike and pierce
 
@@ -5858,7 +5959,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | Lydia | I and II | pierce 75 % | Pierce 42 + items 33 |
 | Picsou | I, two swords | critical strike 35 % | Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
 | Picsou | II, two wands | none | Blade Mastery does not count without a blade |
-| Anjali | I, two claws | critical strike 14 % | Claw Mastery alone |
+| Anjali | II, two claws | critical strike 14 % | Claw Mastery alone |
 
 **No double.** A line that exists replaces the others for this weapon set:
 
@@ -6308,7 +6409,7 @@ The game shows 10K for the 10432 of the computation.
 
 The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Valhara](#what-the-game-confirms-for-the-mercenary) confirm the same rules for a mercenary.
 
-**Holy Freeze, Holy Shock and Holy Fire, checked in the game on Clood.** He is a Paladin of level 91 with bare hands, with weapon set I. The table compares the line "Attack Damage" of the game with the damage of the application:
+**Holy Freeze, Holy Shock and Holy Fire, checked in the game on Clood.** He is a Paladin of level 91 with bare hands, with weapon set II. The table compares the line "Attack Damage" of the game with the damage of the application:
 
 | Active aura | Attack Damage in the game | Application |
 |---|---|---|
@@ -6399,7 +6500,12 @@ Some skills change the values of the one who uses them for some time. Shout is a
 - Several can be active together, unless [they exclude each other](#skills-that-exclude-each-other).
 - An active skill changes every value that it touches. These values are the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
 
-The rules of this section come from the tables. A capture confirms three points for Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage. The other rules are to check in the game. The sections below add what is less certain.
+The rules of this section come from the tables. Captures of the game confirm these points:
+
+- Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage.
+- A skill of an item: its [fixed level](#skills-that-the-items-cast-or-hold-in-charges), the defense that Chilling Armor gives, the poison that Venom gives and the resistances that Fade gives.
+
+The other rules are to check in the game. The sections below add what is less certain.
 
 #### Which skills can be active
 
@@ -6407,15 +6513,61 @@ The rules of this section come from the tables. A capture confirms three points 
 |---|---|
 | level | the skill has a level of 1 or more with one of the two weapon sets |
 | skill of an item | it counts without an invested point. Example: Call to Arms gives Battle Command to every class |
+| skill that an item casts or holds in charges | it has [a line of its own](#skills-that-the-items-cast-or-hold-in-charges). Example: Fortitude casts Chilling Armor |
 | shield | Holy Shield asks for a shield in hand (`itypea1` = `shld`) |
 | weapon | the three hexes ask for a weapon in hand (`itypea1` = `weap`). A claw is refused (`etypea1`) |
 | two weapons | Frenzy asks for a melee weapon in each hand (`itypea1` and `itypeb1` = `mele`) |
-| shape | Feral Rage asks for the werewolf and Maul for the werebear (`State1`) |
+| shape | Feral Rage and Mark of the Wolf ask for the werewolf. Maul and Mark of the Bear ask for the werebear (`State1`) |
 
-- Feral Rage and Maul count only when the skill of their shape is active too.
+- A skill that asks for a shape counts only when the skill of this shape is active too.
 - The shield and the weapons are those of the weapon set shown. The character needs them to use the skill, as the table says. The table does not tell whether the skill ends when the character no longer holds them. To check in the game.
 - Concentrate and Berserk hit with one weapon. Their bonus stays after the hit. So the application does not look at the weapon for them.
 - Frenzy hits with both weapons. So the application counts it only with the two weapons in hand. To check in the game.
+
+#### Skills that the items cast or hold in charges
+
+Some items cast a skill by themselves. Others hold charges of a skill. The statistics of the item tell it, whatever the item (`itemstatcost.txt`):
+
+| Statistic | What casts the skill |
+|---|---|
+| `item_skillonattack` | an attack |
+| `item_skillonhit` | a hit, "on striking" |
+| `item_skillonkill` | a kill |
+| `item_skillongethit` | a hit taken, "when struck" |
+| `item_charged_skill` | the character, with a charge |
+
+The parameter of these statistics holds the skill and its level. The first four have a chance in percent. The last one holds the charges left.
+
+- **Items that count.** They are those whose statistics count for the character. They are the items worn that it can use, and the charms. The runewords, the items in the sockets and the set bonuses count too.
+- **Skills that count.** They are those of the list above. Example: the Nova of an item has no value on the sheet.
+- **Conditions.** They are the same as for the skill of the character. They only matter for the two marks below. No item of the tables casts Holy Shield, Frenzy or a hex.
+- **Charges.** An item without a charge left gives nothing.
+- **Left out.** The casts at a new level (`item_skillonlevelup`) and at the death (`item_skillondeath`) do not count. They are too rare. This is a choice of the application.
+
+A skill can have two lines in the list: the one of the character and the one of an item. The user chooses one of them. This is a choice of the application.
+
+| Line | Level |
+|---|---|
+| the character | the [level of its skill](#weapon-set-that-gives-the-level), whatever the items cast |
+| an item | the highest level among the items. At the same level, the highest chance counts, then the first item |
+
+- **Fixed level.** The bonuses to the skills do not raise the level of an item. Two captures of the game confirm it, in town:
+  - **A cast.** Fortitude casts Chilling Armor 15 on Valhara. Its Harlequin Crest gives +2 to all skills. The game shows a defense of 6097, the value of level 15. Level 17 would give 6481.
+  - **Charges.** Kara, a Sorceress of level 95, uses the charges of Venom 3 of her Arachnid Mesh. The damage of her normal attack goes from 6–60 to 96–170. So Venom adds a poison of 90–110, the value of level 3. Her attack rating stays 75.
+- **Battle Command.** It does not raise the level of an item either. To check in the game.
+- **Synergies and masteries.** The formulas are those of the skill of the character. So the invested points of the other skills count. Example: Warmth raises the Enchant of an item. The percents of the element count too, such as Fire Mastery. To check in the game.
+- **Mercenary.** The skills that its own items cast have [rules of their own](#skills-that-the-items-of-the-mercenary-cast).
+
+Two runewords cast three skills that no class has (`skills.txt`). These skills have the same values at every level:
+
+| Skill | Runeword | Shape that it asks for | What it gives |
+|---|---|---|---|
+| Mark of the Wolf | Metamorphosis | werewolf | attack rating 30 %, maximum life 40 % |
+| Mark of the Bear | Metamorphosis | werebear | attack speed 25 %, physical damage reduced 20 % |
+| Delirium (`Delerium Change`) | Delirium | none | speed of movement 33 %, attack speed 33 % |
+
+- **Delirium.** The skill changes the shape of the character for 60 seconds (`auralencalc` = 1500 frames). Its state has the group of the shapes of the Druid. So it excludes them. The game gives it the name of the runeword (`skilldesc.txt`).
+- The values of the three skills come from the tables. They are to check in the game.
 
 #### Weapon set that gives the level
 
@@ -6426,6 +6578,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 | one weapon set gives the skill. Example: Call to Arms in the second set | the level with this set |
 | both sets give it, at two levels | the highest level |
 | both sets give it at the same level | this level. The set shown gives it |
+| an item of one set casts the skill | the level of the item, with both sets |
 
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
 - **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
@@ -6502,17 +6655,21 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 |---|---|
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
 | 2 | Burst of Speed, Fade |
-| 3 | Werewolf, Werebear, Feral Rage, Maul |
+| 3 | Werewolf, Werebear, Feral Rage, Maul, Delirium |
+| 4 | Mark of the Bear, alone |
+| 5 | Mark of the Wolf, alone |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
 | 9 | Consume, alone |
 
 - A skill does not exclude the shape that it asks for. So Feral Rage goes with Werewolf, and Maul with Werebear.
+- The line of the character and the line of an item for the same skill exclude each other. This holds for a skill without a group too, such as Venom.
+- The list can hold both lines of a shape. A skill that asks for this shape counts with either one.
 - The other skills of the list have no group. They can all be active together. The table does not tell whether Berserk and Concentrate exclude each other.
-- When a choice holds two skills that exclude each other, the first one counts. The order is that of the skills of the class, then that of the skills of the items. This is a choice of the application.
+- When a choice holds two skills that exclude each other, the first one counts. The order is that of the skills of the class, then that of the skills of the items. The line of an item comes right after the one of the character for the same skill. This is a choice of the application.
 
 #### Battle Command
 
-- It adds 1 to the level of every other skill that has a level of 1 or more.
+- It adds 1 to the level of every other skill of the character that has a level of 1 or more. The level of a skill that an item casts does not change.
 - It does not raise its own level. To check in the game.
 - It raises the other active skills too. In the game, this depends on the order of the casts. The application counts Battle Command as the first one. To check in the game.
 - It raises the skills of the mercenary and the auras that come from a skill. It does not raise an aura that an item gives.
@@ -6523,9 +6680,67 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 #### Skills with a duration that reach the mercenary
 
-Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So Enchant changes nothing for the mercenary.
+Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So the Enchant of the character changes nothing for the mercenary.
 
 The sheet of the mercenary shows no mana and no stamina. So Battle Orders only changes its life.
+
+#### Skills that the items of the mercenary cast
+
+The items that the mercenary wears can cast a skill by themselves too. Example: Treachery casts Fade and Venom. The user chooses the active ones in a list of their own. They change the values of the mercenary alone.
+
+| Point | Rule |
+|---|---|
+| items that count | those that the mercenary wears and can use |
+| skills that count | those of the [list](#which-skills-can-be-active) that give a value of the sheet |
+| what casts the skill | an attack, a hit, a kill or a hit taken, but not the charges |
+| level | the one of the item. Nothing raises it |
+| same skill on several items | the highest level counts, as for the character |
+| points and masteries of the character | they do not count |
+| percents of an element on the items of the mercenary | they raise neither the fire of Enchant nor the poison of Venom |
+| shape | a skill that asks for a shape is in the list only when an item of the mercenary casts this shape |
+| skills that exclude each other | the [same groups](#skills-that-exclude-each-other). The first one of the list counts |
+
+- A mercenary does not use the charges of its items. So they do not count.
+- The mercenary has no point in these skills. So the points and the masteries of the character do not count.
+- The percents of an element follow the same rule for the [other elements of a mercenary](#elements-of-a-mercenary).
+- The active skills of the character that [reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary) go on. Their values are added to these.
+- A skill can come from the character and from an item of the mercenary. It counts once, at the highest level.
+- The mercenary has one weapon set. So the choice holds for the two weapon sets of the character.
+- These rules are deduced from those of the character. Captures of the game confirm [Venom and Fade](#captures-of-the-skills-cast-by-an-item-of-a-mercenary). To check in the game: the other skills, the charges, and the percents of an element.
+
+Example: the mercenary of Ilda wears Treachery. Its helm holds charges of Venom, which do not count.
+
+| Active skill and level | Value without it | Value with it |
+|---|---|---|
+| Fade 15: 60 | resistances in Hell 27, 75, 57 and 85 | 75, 75, 75 and 85, the maximum |
+| Venom 15 | poison 75 of its weapon, in 5 seconds | 311–331, in 0.4 second |
+
+The values of this example are to check in the game.
+
+##### Captures of the skills cast by an item of a mercenary
+
+Hoku is a Barbarian of act 5, of level 91, with Iron Skin 16. He wears Treachery. One hand holds the War Sword of Blight, with a poison of 7 over 3 seconds. The other one holds the Static Dimensional Blade, with 1–94 of lightning. The game shows these values while Venom 15 of Treachery is active:
+
+| Value | Without Venom, by the application | With Venom 15, in the game |
+|---|---|---|
+| damage of the War Sword | 264–316 | 562–634 |
+| damage of the Dimensional Blade | 274–451 | 579–776 |
+| defense | 7411 | 7411 |
+
+The application gives the same values with Venom. This capture confirms these points:
+
+- Venom adds 305–325 to each weapon.
+- Venom sets the length of the poison of the War Sword. This poison then leaves less than one point.
+
+Another capture shows the fire resistance of Hoku in Hell, with Fade 15 of Treachery active. The tooltip of the game gives these values:
+
+| Line of the tooltip | In the game | Calculation of the application |
+|---|---|---|
+| Bonus | +234 % | 159 of the mercenary + 15 of Harlequin Crest + 60 of Fade 15 |
+| Difficulty Penalty | −100 % | −100 |
+| resistance | 75 % | 234 − 100 = 134, lowered to the maximum of 75 |
+
+Without Fade, the bonus would be 174 and the resistance 74 %. So the capture confirms the 60 points of Fade 15.
 
 #### How an active skill changes a value
 
@@ -6551,13 +6766,13 @@ The speeds that the skills give have two lines, after the other [advanced statis
 
 | Statistic | Text of the game | Passive skill | Auras | Skills with a duration |
 |---|---|---|---|---|
-| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge |
-| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume |
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge, Mark of the Bear, Delirium |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume, Delirium |
 
 - A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
 - Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
 - The formula of Vigor goes from 7 towards 50 (`dm56`). It gives 43 % at level 20. The formula of Fanaticism goes from 10 towards 40 (`dm34`). It gives 14 % at level 1.
-- **Mercenary.** The auras that act on it give it the same two lines. The skills with a duration that reach it give no speed.
+- **Mercenary.** The auras that act on it give it the same two lines. The [skills that its items cast](#skills-that-the-items-of-the-mercenary-cast) can give them too, such as Burst of Speed. The skills of the character that reach it give no speed.
 - **Enemies.** Holy Freeze lowers these two statistics on the enemies. It gives no line.
 - These two statistics are not the speeds of the items. The items give `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The two lines do not count them.
 - The application adds the values of several sources. No table gives this rule. To check in the game.
@@ -6599,11 +6814,9 @@ Some skills of the list also give a statistic without a value:
 | Werebear | the chance of an attack that cannot be interrupted (`skill_concentration`) | none |
 | Hex Bane | magic damage (`magicmindam`, `magicmaxdam`) | left out like the [magic damage of the items](#magic-damage-of-the-items) |
 
-The skills that an item casts by itself or by its charges are not in the list. Example: the charges of Venom.
-
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
+The values follow from the tables, on the reference saves. A capture of the game confirms the defense of Valhara. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|
@@ -6615,12 +6828,13 @@ The values follow from the tables, on the reference saves. They are to check in 
 | Picsou, weapon set I | Berserk 27 | defense 354 | 0 |
 | the mercenary of Picsou | Battle Orders 32 | life 1480 | 3374 |
 | the mercenary of Picsou | Shout 13: 220 % | defense 1521 | 1521 × 320 % = 4867 |
-| Anjali, weapon set I | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
-| Anjali, weapon set I | Cloak of Shadows 8: 31 % | defense 308 | 403 |
-| Anjali, weapon set I | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
+| Anjali, weapon set II | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
+| Anjali, weapon set II | Cloak of Shadows 8: 31 % | defense 308 | 403 |
+| Anjali, weapon set II | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
+| Valhara, weapon set I | Chilling Armor 15 of Fortitude: 186 % | defense 2132 | 2132 × 286 % = 6097 |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 
 Source: `skills.txt`, `states.txt` and `skilldesc.txt`.
@@ -6821,7 +7035,7 @@ The Chronicle is the reference for what it holds. A choice of the application.
 
 ### A find is never removed
 
-An item sold, lost or destroyed stays counted. A choice of the application.
+An item no longer in the saves stays counted. A choice of the application.
 
 The catalogue of the mode may no longer hold the entry of a find. Such a find stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
 
@@ -6915,7 +7129,7 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 |---|---|
 | an item appears between two scans | its entry becomes a find, dated the scan that saw it |
 | a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
+| an item disappears from the saves | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
 | nothing new, and the same number of each rune | nothing is written |
 | the collection cannot be written | its new finds are kept in memory and written at the next scan. Nothing is lost |
 | a Chronicle cannot be read | the scan records the items of the saves alone |
@@ -7101,7 +7315,7 @@ A choice of the application.
 |---|---|---|
 | missing | never found | its picture, greyed, and its name |
 | owned | found, and the last scan sees at least one copy | its picture, its find and where each copy lies |
-| no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
+| no longer owned | found, but the last scan sees no copy | its picture with a discreet mark, and its find |
 
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
 - A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
@@ -7430,7 +7644,7 @@ flowchart TD
 | Found during a pause | Counts |
 |---|---|
 | an item still in the saves at the resume | never: it joins the start snapshot |
-| an item no longer in the saves at the resume (sold, dropped, used) | never: the scans of the pause recorded nothing |
+| an item no longer in the saves at the resume (dropped, used) | never: the scans of the pause recorded nothing |
 | a rune picked up | never: the numbers of the resume become the numbers kept |
 | a find of the Chronicle dated in the pause, from its start to its end | never, at the resume or later. The Chronicle is read again at each scan, so the pauses stay with the dated collection |
 | anything, while a save cannot be read at the resume | never: the pause goes on until a scan reads every save |
@@ -7620,4 +7834,3 @@ Sources:
 
 - choices of the user: bringing back the dated collection and the trophies, the choice of the user, ending the dated collection in progress when a trophy of the backup already won it, restoring the rest when the dated collection of the backup cannot be read;
 - choices of the application: the replacement without a question on the same start date, the unreadable copies, the set-aside.
-

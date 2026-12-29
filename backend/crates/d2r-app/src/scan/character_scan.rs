@@ -25,7 +25,9 @@ use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
 use d2r_core::statistics::passive_chances::character_passive_chances;
 use d2r_core::statistics::passive_lines::character_passive_lines;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
-use d2r_core::statistics::timed_skills::available_timed_skills;
+use d2r_core::statistics::timed_skills::{
+    available_mercenary_timed_skills, available_timed_skills,
+};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
 use d2r_core::statistics::{
@@ -153,6 +155,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         hidden_items: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
         experience: None,
+        weapon_set_in_hand: WeaponSet::default(),
         stats: CharacterStats::default(),
         mercenary_stats: None,
         mercenary: None,
@@ -274,6 +277,7 @@ fn readable(
         hidden_items,
         inventory_carry_conflicts,
         experience: experience(kind, character),
+        weapon_set_in_hand: character.weapon_set_in_hand,
         stats,
         mercenary_stats,
         mercenary,
@@ -433,12 +437,15 @@ fn wearers(
     };
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
     let own = held.each_ref().map(HeldSkills::own_aura);
-    let auras = aura_choice(
-        &available,
-        choice.auras.as_deref(),
-        own,
-        &choice.timed_skills,
-    );
+    let auras = AuraChoice {
+        mercenary_timed: choice.mercenary_timed_skills.clone(),
+        ..aura_choice(
+            &available,
+            choice.auras.as_deref(),
+            own,
+            &choice.timed_skills,
+        )
+    };
     let timed_skills = available_timed_skills(kind, character, &auras);
     let skill_names = SkillNames {
         skills: describer.skills_and_classes,
@@ -528,6 +535,13 @@ fn wearers(
         sources: &mercenary_names,
         ..skill_names
     };
+    let mercenary_timed_skills = available_mercenary_timed_skills(kind, character, &auras)
+        .into_iter()
+        .map(|skill| {
+            let chosen = &choice.mercenary_timed_skills;
+            TimedSkillOption::new(skill, chosen, &mercenary_skill_names)
+        })
+        .collect();
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
         .zip(mercenary_advanced_lines(kind, character, languages.items))
@@ -601,7 +615,10 @@ fn wearers(
             )
         });
     Wearers {
-        stats,
+        stats: CharacterStats {
+            mercenary_timed_skills,
+            ..stats
+        },
         mercenary_stats,
         mercenary,
         auras: AuraOption::all(&available, character_names, &mercenary_names),
@@ -676,6 +693,7 @@ mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::quest_status::QuestState;
     use d2r_core::scan_labels::Location;
     use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
@@ -803,6 +821,7 @@ mod tests {
                 hidden_items: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
                 experience: None,
+                weapon_set_in_hand: WeaponSet::First,
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
                 mercenary: None,
@@ -1091,16 +1110,18 @@ mod tests {
         let file = "Anjali.d2s";
         let bytes = include_bytes!("../../../../testdata/saves/Anjali.d2s").to_vec();
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
-        let [first, second] = scan(&store, file, "", FRENCH_ITEMS).stats.passive_skills;
-        // Weapon Block, at level 7 with a claw in each hand
+        let detail = scan(&store, file, "", FRENCH_ITEMS);
+        assert_eq!(detail.weapon_set_in_hand, WeaponSet::Second);
+        let [first, second] = detail.stats.passive_skills;
+        // Weapon Block, at level 7 with a claw in each hand on the tab II
         let skill = |skill_id, name: &str, line: &str| PassiveSkill {
             skill_id,
             name: name.to_owned(),
             level: 7,
             lines: vec![line.to_owned()],
         };
-        assert_eq!(first, [skill(263, "Blocage des armes", "46% de chances")]);
-        assert_eq!(second, []);
+        assert_eq!(first, []);
+        assert_eq!(second, [skill(263, "Blocage des armes", "46% de chances")]);
     }
 
     /// The sword of the weapon set I of Picsou gives a Deadly Strike, and his Blade Mastery counts
@@ -1683,6 +1704,7 @@ mod tests {
             CharacterStats {
                 skill_buttons: detail.stats.skill_buttons.clone(),
                 timed_skills: detail.stats.timed_skills.clone(),
+                mercenary_timed_skills: detail.stats.mercenary_timed_skills.clone(),
                 ..CharacterStats::new(
                     character_statistics(GameKind::Warlock, &character),
                     detail.stats.equipped_sources.clone(),

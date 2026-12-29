@@ -311,6 +311,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
+        - $ref: '#/components/parameters/MercenaryTimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -519,6 +520,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
+        - $ref: '#/components/parameters/MercenaryTimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -1734,13 +1736,26 @@ components:
       in: query
       required: false
       description: |
-        skills with a duration that are active, separated by commas (`TimedSkillOption.skillId`).
+        skills with a duration that are active, separated by commas (`TimedSkillOption.id`): `60`
+        for the skill 60 of the character, `60i` for the one of an item.
         They hold for the two weapon sets, for the character and for its mercenary. Absent or empty:
         none. A skill that is not in the list of the character is ignored, and so is a text that is
-        not an integer. Among the skills that exclude each other, the first one of the list
+        not an identifier. Among the skills that exclude each other, the first one of the list
         `CharacterStats.timedSkills` counts, whatever their order here
       schema: { type: string, default: '' }
-      example: '149,138'
+      example: '149,138,60i'
+    MercenaryTimedSkills:
+      name: mercenaryTimedSkills
+      in: query
+      required: false
+      description: |
+        skills that are active among those that the items of the mercenary cast, separated by commas
+        (`TimedSkillOption.id`, such as `60i`). They change the values of the mercenary alone. Absent
+        or empty: none. A skill that is not in `CharacterStats.mercenaryTimedSkills` is ignored, and
+        so is a text that is not an identifier. Among the skills that exclude each other, the first
+        one of this list counts, whatever their order here
+      schema: { type: string, default: '' }
+      example: '60i,267i'
     BackupDay:
       name: day
       in: path
@@ -2351,7 +2366,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, auras]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, weaponSetInHand, stats, mercenaryStats, mercenary, quests, skills, auras]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -2372,6 +2387,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CharacterExperience'
             - type: 'null'
+        weaponSetInHand: { type: integer, format: int32, minimum: 1, maximum: 2, description: 'the weapon set in hand at the last save, as the tabs of the game: 1 for the tab I, 2 for the tab II (RG-PERS-01); 1 when the save could not be read' }
         stats:
           description: statistics of the character, all 0 (vitality, energy, mana and stamina null) when its save could not be read (EF-PERS-08)
           $ref: '#/components/schemas/CharacterStats'
@@ -2429,21 +2445,37 @@ components:
       description: 'a skill with a duration that the character can have active, with what a client needs to offer the choice'
       type: object
       additionalProperties: false
-      required: [skillId, name, icon, level, weaponSet, reachesMercenary, excludes, asksFor, chosen, active]
+      required: [id, skillId, name, icon, level, weaponSet, item, reachesMercenary, excludes, group, asksFor, chosen, active]
       properties:
-        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt): it names the skill in the parameter timedSkills' }
+        id: { type: string, pattern: '^[0-9]+i?$', description: 'names the line in the parameter timedSkills (mercenaryTimedSkills for a skill of the items of the mercenary), unique in the list: skillId for the skill of the character ("60"), skillId and i for the one of an item ("60i")' }
+        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt). Two lines have the same one when the character has the skill and an item gives it' }
         name: { type: string, description: 'name of the skill, in the item language' }
         icon: { type: string, description: 'key of its icon, as UsableSkill.icon' }
-        level: { type: integer, format: int64, minimum: 1, description: 'its level with the items of weaponSet, raised by Battle Command when it is active: the level of its line in the details' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level with the items of weaponSet, raised by Battle Command when it is active: the level of its line in the details. The level of an item is fixed: nothing raises it' }
         weaponSet: { type: integer, format: int32, minimum: 1, maximum: 2, description: 'the weapon set whose items give this level, the highest one of the two sets; the set shown when both give the same' }
+        item:
+          description: 'the item that casts the skill by itself or holds it in charges; null for the skill of the character'
+          oneOf:
+            - { $ref: '#/components/schemas/TimedSkillItem' }
+            - { type: 'null' }
         reachesMercenary: { type: boolean, description: 'whether it changes the values of the mercenary too' }
         excludes:
-          description: 'the skillId of the other skills of the list that cannot be active with it'
+          description: 'the id of the other lines of the list that cannot be active with it, the other line of the same skill included'
           type: array
-          items: { type: integer, format: int32 }
-        asksFor: { type: [integer, 'null'], format: int32, description: 'the skillId of the skill of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul); null for a skill that asks for no shape' }
-        chosen: { type: boolean, description: 'whether the parameter timedSkills names it' }
+          items: { type: string }
+        group: { type: [integer, 'null'], format: int32, minimum: 1, description: 'the group of the state of the skill (group of states.txt); null for a state without a group. Two skills of the same group exclude each other, but for a skill and the shape that it asks for' }
+        asksFor: { type: [string, 'null'], description: 'the id of the line of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul). When two lines give it, the chosen one, or else the first one; null for a skill that asks for no shape' }
+        chosen: { type: boolean, description: 'whether the parameter of its list (timedSkills or mercenaryTimedSkills) names it' }
         active: { type: boolean, description: 'whether it counts in the values; a chosen skill does not count when the one of asksFor is not active, nor when a chosen skill before it in the list excludes it' }
+    TimedSkillItem:
+      description: 'the item that casts a skill with a duration by itself, or that holds it in charges'
+      type: object
+      additionalProperties: false
+      required: [name, trigger, chance]
+      properties:
+        name: { type: string, description: 'name of the item, or of the set whose bonus gives the skill, in the item language' }
+        trigger: { type: string, enum: [attack, striking, kill, struck, charges], description: 'what casts the skill: an attack, a hit, a kill, a hit taken, or the charges of the item' }
+        chance: { type: [integer, 'null'], format: int64, minimum: 0, description: 'the chance to cast it, in percent; null for charges' }
     AuraSource:
       description: 'an item, or the bonuses of a whole set, that gives an aura or raises its level'
       type: object
@@ -2466,7 +2498,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, timedSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, timedSkills, mercenaryTimedSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2507,6 +2539,10 @@ components:
           items:
             type: array
             items: { $ref: '#/components/schemas/TimedSkillOption' }
+        mercenaryTimedSkills:
+          description: 'the skills with a duration that the items worn by its mercenary cast by themselves (RG-PERS-10), for the mercenary alone: item is never null nor holds charges, weaponSet is 1 and reachesMercenary is true; the parameter mercenaryTimedSkills changes chosen and active only; empty without a mercenary, without such an item and when the save could not be read'
+          type: array
+          items: { $ref: '#/components/schemas/TimedSkillOption' }
         defense:
           description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
           type: array
@@ -2736,7 +2772,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has two lines, its kick (physical) and the fire that it adds: 7 to 19 and 28 to 77 for 35 to 96 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot, Blade Fury or Echoing Strike'
+          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has its kick (physical), then the fire that it adds and the elemental damages of the items: 47 to 72, 155 to 237 of fire, 18 to 54 of cold and 2 to 23 of lightning for 222 to 386 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot, Blade Fury or Echoing Strike'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }
@@ -2781,7 +2817,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the auras and the active skills of the character that reach the mercenary change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the auras and the active skills of the character that reach the mercenary and those that its items cast change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -2948,7 +2984,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) and the active skills that its items cast (parameter mercenaryTimedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -3072,7 +3108,7 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: for the physical damage, what the enhanced damage of the items other than the weapon gives; for an element of a character, what the percents of the items give (+x% to Cold Skill Damage), which do not count for a mercenary; skill: the damage that a mastery, an aura or the selected skill itself gives (withSkills and skillButtons only); synergy: what the points invested in another skill give to the selected skill (skillButtons only)'
+          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use, or that the strength and the dexterity give to a kick (skillButtons only); item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: for the physical damage, what the enhanced damage of the items other than the weapon gives; for an element of a character, what the percents of the items give (+x% to Cold Skill Damage), which do not count for a mercenary; skill: the damage that a mastery, an aura or the selected skill itself gives (withSkills and skillButtons only); synergy: what the points invested in another skill give to the selected skill (skillButtons only)'
           type: string
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, synergy]
         name:
@@ -3533,7 +3569,7 @@ components:
         equipSlots:
           type: array
           items: { type: integer, format: int32, minimum: 1, maximum: 12 }
-          description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons), ascending; empty when it cannot be equipped'
+          description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand and 5 left hand of the weapon set I, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 right hand and 12 left hand of the weapon set II), ascending; empty when it cannot be equipped'
         graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
     Badge:
       type: object
@@ -3574,7 +3610,7 @@ components:
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
         contentHash:
           type: string
@@ -3717,7 +3753,7 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
-          description: 'equipment slot (1 head … 12 left swap hand), required for equipped and mercenary, refused elsewhere'
+          description: 'equipment slot (1 head … 12 left hand of the weapon set II), required for equipped and mercenary, refused elsewhere; the hands are those of the tabs of the game: 4 and 5 for the weapon set I, 11 and 12 for the weapon set II, whichever was in hand at the last save'
         cell:
           description: 'top left cell of the item in a grid or a tab; none for the first free cell; refused for equipped and mercenary'
           anyOf:
@@ -3810,7 +3846,7 @@ components:
       properties:
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string, description: in the interface language }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12), as ItemRecord.x' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipment: 0' }
         contentHash:
           type: string
@@ -3826,7 +3862,7 @@ components:
         kind: { type: string, enum: [class, level, strength, dexterity] }
         message: { type: string, description: 'in the interface language; for strength and dexterity, gives the value with the active items and the base value' }
         required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
-        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: items worn on slots 1 to 10 and charms of the inventory; mercenary: the items it wears), the moved item left out; null for the class' }
+        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: its worn items and the charms of its inventory, with the weapon set of the slot asked for a hand, with weaponSetInHand for another slot; mercenary: the items it wears), the moved item left out; null for the class' }
         base: { type: [integer, 'null'], minimum: 0, description: 'strength or dexterity of the wearer without the bonuses of its items; null for the class and the level' }
 
     # ---------------------------------------------------------------- move buffer
@@ -3868,7 +3904,7 @@ components:
         folder: { type: string, description: '"" = active' }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string, description: in the interface language }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
         invWidth: { type: integer, format: int32, minimum: 1, description: 'width of the item in the inventory, in cells (as `DescribedItem.invWidth`)' }
         invHeight: { type: integer, format: int32, minimum: 1, description: 'height of the item in the inventory, in cells (as `DescribedItem.invHeight`)' }
@@ -3971,7 +4007,7 @@ components:
         folder: { type: string, description: '"" = active' }
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
     FavouritesBufferResult:
       type: object

@@ -2006,6 +2006,7 @@
         "levelExperience": 2492671933,
         "nextLevelExperience": 2717422497
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -4614,13 +4615,35 @@
         "timedSkills": [
           [
             {
+              "id": "381",
               "skillId": 381,
               "name": "Consume",
               "icon": "consume",
               "level": 7,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 9,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 1,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -4628,19 +4651,42 @@
           ],
           [
             {
+              "id": "381",
               "skillId": 381,
               "name": "Consume",
               "icon": "consume",
               "level": 7,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 9,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venom",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 2,
+              "item": {
+                "name": "Arachnid Mesh",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             }
           ]
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 5,

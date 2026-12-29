@@ -149,6 +149,13 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
   })
 
+  it('has the titles of the choices in bold gold, and the headings of their groups in gold only', () => {
+    const list = scoped('ChoiceList')
+    expect(rule(list, 'legend')).toMatch(/font-weight: 700;\s*color: var\(--gold\);/)
+    expect(rule(list, '.group legend')).toContain('font-weight: normal;')
+    expect(rule(list, '.group legend')).not.toContain('color')
+  })
+
   it('dims a ticked skill that does not count by its colour, which stays readable, not by its opacity', () => {
     const style = components['./components/character-sheet/statistics/TimedSkillChoice.vue'].split('<style scoped>')[1]
     expect(rule(style, '.inactive')!.trim()).toBe('color: var(--muted);')
@@ -1738,5 +1745,21 @@ describe('page with a settings column', { tags: ['integration'] }, () => {
   ])('gives the badge %s the colours of its trigger', (selector, text, border) => {
     expect(rule(css, selector)).toContain(`color: var(${text});`)
     expect(rule(css, selector)).toContain(`border-color: var(${border});`)
+  })
+})
+
+describe('checkboxes shown on hover', { tags: ['integration'] }, () => {
+  it('shows a box when its row is hovered, when Tab reaches the box, and while a box of the list is ticked', () => {
+    const shown = withoutComments(css)
+      .split('}')
+      .map((text) => text.split('{'))
+      .filter(([selector, body]) => selector.includes('.hover-check') && body.includes('opacity: 1;'))
+      .flatMap(([selector]) => selector.trim().split(/,\n/))
+    // never `:focus-within` on the row: closing the card of an item gives the focus back to its row
+    expect(shown).toEqual([
+      '.hover-check-host:hover .hover-check',
+      ':root:not([data-pointer-focus]) .hover-check:is(:focus-visible, :has(:focus-visible))',
+      '.checking .hover-check',
+    ])
   })
 })

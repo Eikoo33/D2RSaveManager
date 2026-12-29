@@ -1999,14 +1999,14 @@ describe('search', () => {
       vi.mocked(api.favourites).mockResolvedValue({
         lists: [
           { name: 'Runes', entries: [entry('0000bbbb', 's2')] },
-          { name: 'Trade', entries: [entry('0000cccc', 's2')] },
+          { name: 'Runewords', entries: [entry('0000cccc', 's2')] },
         ],
       })
       const w = await view()
       const banners = w.findAll('.group-row')
       const mark = banners[0].get('.item-name .favourite-mark')
       expect(text(mark.text())).toBe('★×1')
-      expect(mark.attributes('title')).toBe('In: Runes, Trade')
+      expect(mark.attributes('title')).toBe('In: Runes, Runewords')
       expect(banners[1].find('.favourite-mark').exists()).toBe(false)
     })
 

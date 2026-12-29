@@ -1,5 +1,5 @@
 import type { GameMode, SheetChoice } from './api'
-import { choiceKey, storeChoice, storedChoice } from './storedChoice'
+import { choiceKey, storeChoice, storedChoice, type TimedSkillsOf } from './storedChoice'
 
 /**
  * Skills of the two buttons of a character chosen by the user, and the attack skill of its mercenary, remembered in the
@@ -12,7 +12,7 @@ const BUTTONS = ['leftSkill1', 'rightSkill1', 'leftSkill2', 'rightSkill2'] as co
 export type SkillButtonKey = (typeof BUTTONS)[number]
 
 /** choice of a character, as the request of its sheet takes it; by default, nothing is chosen */
-export type SkillChoice = Omit<SheetChoice, 'auras' | 'timedSkills'>
+export type SkillChoice = Omit<SheetChoice, 'auras' | TimedSkillsOf>
 
 /** choice remembered for a character, the default when there is none or when it is unreadable */
 export function skillChoice(mode: GameMode, characterId: string): SkillChoice {

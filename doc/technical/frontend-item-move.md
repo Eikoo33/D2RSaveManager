@@ -232,7 +232,15 @@ The layout preview (`.preview-layout`) is as wide as the columns of the place ×
 | Place | Drawn as |
 |---|---|
 | inventory, personal stash, cube, a tab | an `ItemGrid` (10×4, 10×10, 3×4, a tab 10×10), with the hidden cells of the place |
-| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows weapon set II when an arriving item's slot is 11 or 12. Its slots come from `dollSlots.ts` |
+| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows one weapon set, chosen as below. Its slots come from `dollSlots.ts` |
+
+The window has no I / II choice. `weaponSet` of `ItemMoveDialog` chooses the set shown. The first line that applies wins:
+
+| Case | Set shown |
+|---|---|
+| an item arrives in the slot 11 or 12 | II |
+| an item arrives in the slot 4 or 5 | I |
+| any other case | the set in hand at the last save (`weaponSetInHand`) |
 
 It draws:
 
@@ -400,6 +408,21 @@ The window of an owner holds, in order:
    3. the read error (`.load-error.error-text`);
    4. for a character once it is read, its free room (`FreeSpacePanel`);
    5. the grids of the owner.
+
+#### Weapon set shown
+
+`OwnerPanel` holds the weapon set of the character shown. It binds this set to `CharacterLayout` (`v-model:weapon-set`). The sets I and II are the two weapon tabs of the game.
+
+| Case | Set shown |
+|---|---|
+| first reading of the character, or first one after a failed reading | the set in hand at the last save (`weaponSetInHand`) |
+| any other new reading of the same character | the set shown before |
+
+- The title of the equipment offers the choice I / II, even when the set II is empty. So the user can drop a first weapon in the hands of this set (slots 11 and 12).
+- `offersWeaponSets` hides the choice (`hideWeaponSets`) in two cases:
+  - the character is not read yet, so the set in hand is not known;
+  - the save could not be read (`classId` -1).
+- The panel shows no equipment for a mule, so it offers no choice. A mercenary has a single set.
 
 #### Choice of the owner (`OwnerPicker`)
 

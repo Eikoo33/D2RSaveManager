@@ -389,7 +389,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
-- A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
+- A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`. A hand of a character also names its weapon set, the tab of the game: `equipped (right hand, weapon set II)`.
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.
 - The previews of a move, and the files of the interface served by the backend, are not logged.
 - In the lines of the collections, `<file>` is the full path of the file set aside. It ends with `-2`, `-3`… when its name was already taken in that second ([storage.md](storage.md#versions-set-aside-by-a-restore)).

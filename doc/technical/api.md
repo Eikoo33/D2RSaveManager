@@ -146,14 +146,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -415,6 +415,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `leftSkill1`, `rightSkill1`, `leftSkill2`, `rightSkill2` | [the skill of each button](#skills-of-the-buttons), with the weapon set I, then II |
 | `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
 | `timedSkills` | [the active skills with a duration](#active-skills-with-a-duration) |
+| `mercenaryTimedSkills` | [the active skills that the items of the mercenary cast](#active-skills-of-the-items-of-the-mercenary) |
 
 The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
@@ -425,6 +426,7 @@ The fields are detailed in [data-model.md](data-model.md). What each one gives:
 | `hiddenCells` | the cells of the hidden items of its grids | |
 | `inventoryCarryConflicts` | the limited uniques its inventory holds more than once, see below | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
 | `experience` | its experience, see below | |
+| `weaponSetInHand` | 1 or 2: the weapon set in hand at the last save, [the tab I or II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). 1 when its save could not be read. No parameter changes it | [`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01) |
 | `stats` | its statistics, base and with its items for each weapon set | [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) |
 | `mercenaryStats` | the statistics of its mercenary, see below | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
 | `quests` | its quests and waypoints by act, see below | [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01) |
@@ -664,8 +666,9 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 #### Active skills with a duration
 
-`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `skillId` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138`.
+`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `id` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138,60i`.
 
+- `60` is the skill 60 of the character. `60i` is the skill 60 that an item gives.
 - Absent or empty: no skill is active.
 - The list holds for the character, for its mercenary and for the two weapon sets.
 - The [base values, `equipped`, `defense`, `attackRating` and `damage` of `stats`](#defense-attackrating-and-damage-of-stats) do not change.
@@ -675,7 +678,7 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
   - the values of [`skillButtons`](#skillbuttons-of-stats) and of the skills of the mercenary;
   - `level`, `chosen` and `active` of [`stats.timedSkills`](#timedskills-of-stats);
   - `levels` of [`auras`](#auras), when Battle Command raises the level of the aura of the mercenary.
-- A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an integer is ignored too.
+- A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an identifier is ignored too.
 - Some skills exclude each other. Among them, the first chosen one in the order of `stats.timedSkills` counts. The order of the parameter changes nothing.
 - A skill that asks for a shape counts only when the skill of this shape is active too.
 
@@ -686,6 +689,24 @@ Example: the reference character Picsou, with `timedSkills=149,138` (Battle Orde
 | life of the character | 1667, `withSkills[0].life` is null | 3708 |
 | defense of the character, with Iron Skin | 354 | 788 |
 | life of the mercenary | 1480, `withSkills[0].life` is null | 3374 |
+
+#### Active skills of the items of the mercenary
+
+`mercenaryTimedSkills` tells which skills are active among those that the items of the mercenary cast, such as the Fade of Treachery ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-that-the-items-of-the-mercenary-cast)). Its value is a list of `id` of [`stats.mercenaryTimedSkills`](#mercenarytimedskills-of-stats), separated by commas. Example: `mercenaryTimedSkills=60i,267i`.
+
+- Absent or empty: none is active.
+- An active skill changes the values of the mercenary: every `withSkills` of `mercenaryStats` and the values of its `skills`. It changes nothing in the values of the character.
+- It also changes `chosen` and `active` of `stats.mercenaryTimedSkills`.
+- A skill that is not in this list is ignored, without an error. A text that is not an identifier is ignored too.
+- Among the skills that exclude each other, the first chosen one in the order of the list counts.
+- The skills of `timedSkills` that reach the mercenary still count. When both parameters give the same skill, the highest level counts, once.
+
+Example: the reference character Ilda, with `mercenaryTimedSkills=267i,278i` (Fade and Venom of Treachery). The values come from the golden file `character-Ilda-mercenary-timed-skills`.
+
+| Value of the mercenary | Without `mercenaryTimedSkills` | With it |
+|---|---|---|
+| resistances in Hell | 27, 75, 57 and 85, `withSkills[0]` is null | 75, 75, 75 and 85 |
+| poison damage of its attack skill | 75, in 5 seconds | 311–331, in 0.4 second |
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
@@ -825,12 +846,15 @@ This field gives the skills with a duration that the character can have active (
 
 | Field | What it gives |
 |---|---|
+| `id` | the name of the line in the parameter: `60`, or `60i` for the skill of an item. It is unique in the list |
 | `skillId`, `name`, `icon` | the skill, its name in the item language and the key of its icon |
-| `level` | its level. Its lines in the details have the same level. Battle Command raises it when it is active |
+| `level` | its level. Its lines in the details have the same level. Battle Command raises it when it is active. Nothing raises the level of an item |
 | `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/business-rules.md#weapon-set-that-gives-the-level) |
+| `item` | null for the skill of the character. Otherwise the item that gives it: `name`, `trigger` and `chance` |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
-| `excludes` | the `skillId` of the skills of the list that cannot be active with it |
-| `asksFor` | the `skillId` of the skill that gives the shape it asks for, or null |
+| `excludes` | the `id` of the lines of the list that cannot be active with it |
+| `group` | the number of its [group](../functional/business-rules.md#skills-that-exclude-each-other), or null. It names a group of skills that exclude each other |
+| `asksFor` | the `id` of the line that gives the shape it asks for, or null. When two lines give it, the chosen one, or else the first one |
 | `chosen` | whether the request names it |
 | `active` | whether it counts in the values |
 
@@ -844,6 +868,8 @@ This field gives the skills with a duration that the character can have active (
 | true | false, in the other cases | it has no effect: a chosen skill of `excludes` counts instead |
 
 - The skills of the class come first, in the order of the save. Those that the items give come after.
+- A skill that the character has and that an item gives has two lines. The one of the item comes right after the other one. They exclude each other.
+- `trigger` of `item` is `attack`, `striking`, `kill`, `struck` or `charges`. `chance` is in percent. It is null for `charges`.
 - The two lists can differ. Example: a list holds Frenzy only with a melee weapon in each hand.
 
 Example: Battle Orders of the reference character Picsou, with `timedSkills=149,138`. The values come from the golden file `character-Picsou-timed-skills`. The example leaves out the lines of the items in `life`.
@@ -851,8 +877,8 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
 ```json
 "timedSkills": [
   [
-    { "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "reachesMercenary": true,
-      "excludes": [], "asksFor": null, "chosen": true, "active": true }
+    { "id": "149", "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "item": null,
+      "reachesMercenary": true, "excludes": [], "group": null, "asksFor": null, "chosen": true, "active": true }
   ]
 ],
 "withSkills": [
@@ -867,6 +893,17 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
   }
 ]
 ```
+
+#### `mercenaryTimedSkills` of `stats`
+
+This field gives the skills that the items of the mercenary cast by themselves ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). It is one list of `TimedSkillOption`, since a mercenary has one weapon set. The parameter [`mercenaryTimedSkills`](#active-skills-of-the-items-of-the-mercenary) makes them active. The fields are those of [`timedSkills`](#timedskills-of-stats), with these values:
+
+- `id` always ends with `i`, and `item` is never null;
+- `trigger` of `item` is never `charges`, and `chance` is never null;
+- `weaponSet` is always 1;
+- `reachesMercenary` is always true.
+
+The list is empty without a mercenary, without such an item, and when the save could not be read.
 
 #### `skillButtons` of `stats`
 
@@ -899,7 +936,7 @@ Each element is a `SkillButtons { usable, left, right, auras }`:
 - `hits` has one element per weapon that the skill uses. Smite, a kick and bare hands have one element.
 - `attackRating` of a hit is null when the game shows none, as for Smite.
 - `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage. Examples: Multiple Shot, Blade Fury, Echoing Strike. The attack rating can be shown alone.
-- The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 7–19 of physical damage and 28–77 of fire. The game shows 35–96.
+- The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 47–72 of physical damage, 155–237 of fire, 18–54 of cold and 2–23 of lightning. The game shows 222–386.
 - `converted` is the part of the physical damage that the skill deals as another type. The lines of `hits` are those before this change.
 - `ownDamage` is the damage of the skill itself, shown apart. It can be of any type. Its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
 - Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has no `level`. Its `points` are the points invested in the other skill.
@@ -1033,14 +1070,14 @@ This field gives what the passive skills of the character do and no other field 
 - A list is empty when no skill gives anything. Both lists are empty when the save could not be read.
 - The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
 
-Example: the reference character Anjali, an Assassin. She holds two claws with the weapon set I and no weapon with the weapon set II.
+Example: the reference character Anjali, an Assassin. She holds no weapon with the weapon set I and two claws with the weapon set II.
 
 ```json
 "passiveSkills": [
+  [],
   [
     { "skillId": 263, "name": "Weapon Block", "level": 7, "lines": ["46% chance"] }
-  ],
-  []
+  ]
 ]
 ```
 
@@ -1498,7 +1535,7 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 - they come in the order class, level, strength, dexterity of the character;
 - the level is compared with the complete required level of the item;
 - for the mercenary, they come in the order level, strength, dexterity, with their own texts (`Requires level 62; the mercenary is level 1.`). The level is compared with its own level, computed from its experience;
-- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08));
+- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08)). For a hand of a character, these items are those of the weapon set of this hand. For another slot, they are those of the set in hand at the last save;
 - `actual` is the effective value and `base` the value without the items (`null` for the class and the level);
 - the text gives both: `Requires 100 strength; the character has 96 (base 82).`, `… the mercenary has …`;
 - there is none for a mercenary whose experience is unknown.

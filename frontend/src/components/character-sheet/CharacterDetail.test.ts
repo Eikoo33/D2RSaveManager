@@ -60,7 +60,7 @@ import {
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
 import { switchTimedSkill, timedSkillChoice } from '../../timedSkillChoice'
-import { BATTLE_ORDERS, CONCENTRATE, ENCHANT, SHOUT } from '../../timedSkills.fixture'
+import { BATTLE_ORDERS, CONCENTRATE, ENCHANT, SHOUT, TREACHERY_FADE } from '../../timedSkills.fixture'
 import {
   ATTACK,
   damageLine,
@@ -191,6 +191,7 @@ describe('sheet of the character', () => {
       auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: STATS,
       mercenaryStats: null,
       skills: { trees: [], itemSkills: [], bonuses: [[], []] },
@@ -699,7 +700,10 @@ describe('sheet of the character', () => {
   })
 
   describe('choice of the weapon set', () => {
-    beforeEach(() => answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] }))
+    const BOB = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+    beforeEach(() => {
+      answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] })
+    })
 
     it('is on the right of a bar under the tabs, with its name, on each tab that depends on it', async () => {
       const w = await overview()
@@ -756,7 +760,21 @@ describe('sheet of the character', () => {
       expect(w.find('.sheet-bar').exists()).toBe(false)
     })
 
-    it('stays on the set chosen for the same character, and goes back to I for the next one', async () => {
+    it('opens on the set in hand at the last save, on each change of character', async () => {
+      answer({ weaponSetInHand: 2 })
+      const w = await overview()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+      answer({ weaponSetInHand: 1 })
+      await w.setProps({ character: BOB })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: CHARACTER })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('stays on the set chosen when the same character is read again, whatever set is in hand', async () => {
       const w = await overview()
       await chooseWeaponSet(w, 'II')
       await openTab(w, 'Character')
@@ -765,9 +783,55 @@ describe('sheet of the character', () => {
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
+      await chooseWeaponSet(w, 'I')
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('keeps its place without showing a set until a character is read', async () => {
+      const answers: ((sheet: unknown) => void)[] = []
+      const read = vi.spyOn(api, 'character')
+      read.mockImplementation(() => new Promise((resolve) => answers.push(resolve as never)))
+      const w = await overview()
+      const visibility = () => (weaponSetChoice(w).element as HTMLElement).style.visibility
+      expect(visibility()).toBe('hidden')
+      answers[0]({ ...EMPTY_SHEET, weaponSetInHand: 2 })
+      await flushPromises()
+      expect(visibility()).toBe('')
+      // read again: still shown
+      await w.setProps({ character: { ...CHARACTER } })
+      expect(visibility()).toBe('')
+      await w.setProps({ character: BOB })
+      expect(visibility()).toBe('hidden')
+      // the late answer of the former character shows nothing
+      answers[1]({ ...EMPTY_SHEET, weaponSetInHand: 1 })
+      await flushPromises()
+      expect(visibility()).toBe('hidden')
+      answers[2]({ ...EMPTY_SHEET, weaponSetInHand: 2 })
+      await flushPromises()
+      expect(visibility()).toBe('')
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('is the set in hand once a character that could not be read is read, the set I until then', async () => {
+      answer({ weaponSetInHand: 2 })
+      const w = await overview()
+      vi.mocked(api.character).mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'not found'))
+      await w.setProps({ character: BOB })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: { ...BOB } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('is the set I for a mule saved with the set II in hand', async () => {
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
+      answer({ weaponSetInHand: 2 })
+      expect(overviewLayout(await overview()).props('weaponSet')).toBe(0)
     })
 
     it('is the set I for a character that becomes a mule while the set II is shown', async () => {
@@ -885,6 +949,7 @@ describe('sheet of the character', () => {
           auras: [],
           hiddenItems: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
+          weaponSetInHand: 1,
           stats: STATS,
           mercenaryStats: null,
         } as never)
@@ -1006,6 +1071,7 @@ describe('sheet of the character', () => {
         auras: [],
         hiddenItems: [],
         inventoryCarryConflicts: [],
+        weaponSetInHand: 1,
         stats: STATS,
         mercenaryStats: null,
       } as never)
@@ -1120,6 +1186,7 @@ describe('sheet of the character', () => {
           hiddenCells: [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }],
           auras: [],
           inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          weaponSetInHand: 1,
           stats: WEARER_STATS,
           mercenaryStats: MERC,
           mercenary: INFO,
@@ -1149,6 +1216,7 @@ describe('sheet of the character', () => {
           ...EMPTY_SHEET,
           items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
           inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          weaponSetInHand: 1,
           stats: WEARER_STATS,
           mercenaryStats: MERC,
           mercenary: INFO,
@@ -2711,9 +2779,9 @@ describe('active skills chosen for a character', () => {
   const life = (value: number) => statsWithSkills({ life: { value, sources: [] } })
   /** sheet that the API gives for the active skills asked: each one adds 100 to the life with the skills */
   const answerOf = (choice?: SheetChoice) => {
-    const ids = choice?.timedSkills?.split(',').map(Number) ?? []
+    const ids = choice?.timedSkills?.split(',') ?? []
     const offered = [SHOUT, CONCENTRATE, BATTLE_ORDERS].map((o) => {
-      const chosen = ids.includes(o.skillId)
+      const chosen = ids.includes(o.id)
       return { ...o, chosen, active: chosen }
     })
     const values = (from: number) => (ids.length ? [life(from + 100 * ids.length), life(from)] : [null, null])
@@ -2805,6 +2873,44 @@ describe('active skills chosen for a character', () => {
     expect(offered(w)).toEqual(['[x] Shout', '[ ] Concentrate', '[ ] Battle Orders'])
     expect(skilledLife(w).text()).toBe('1,100')
     expect(asked()).toHaveLength(2)
+  })
+
+  describe('skills that the items of the mercenary cast', () => {
+    /** the same sheet, whose mercenary wears Treachery: its Fade adds 10 to its life with the skills */
+    const withTreachery = (choice?: SheetChoice) => {
+      const answer = answerOf(choice)
+      const active = choice?.mercenaryTimedSkills === '267i'
+      Object.assign(answer.stats!, { mercenaryTimedSkills: [{ ...TREACHERY_FADE, chosen: active, active }] })
+      if (active) Object.assign(answer.mercenaryStats!, { withSkills: [life(5010), life(5010)] })
+      return answer
+    }
+    const titles = (w: W) => tabPanel(w).findAll('.timed-skill-choice > legend').map((legend) => legend.text())
+
+    beforeEach(() => {
+      vi.mocked(api.character).mockImplementation(async (_folder, _name, choice) => withTreachery(choice))
+    })
+
+    it('have their block in its tab only, under the one of the character', async () => {
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      expect(titles(w)).toEqual(['Active skills of the character', 'Active skills of the mercenary'])
+      await openTab(w, 'Character')
+      expect(titles(w)).toEqual(['Active skills'])
+    })
+
+    it('are asked in a parameter of their own, the former values shown until the answer', async () => {
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      let give = () => {}
+      vi.mocked(api.character).mockImplementationOnce(
+        (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(withTreachery(choice)))),
+      )
+      await tick(w, 'Fade')
+      expect(offered(w)).toContain('[x] Fade')
+      expect(skilledLife(w).exists()).toBe(false)
+      give()
+      await flushPromises()
+      expect(skilledLife(w).text()).toBe('5,010')
+      expect(asked()).toEqual([{}, { mercenaryTimedSkills: '267i', auras: '' }])
+    })
   })
 
   it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {
@@ -2977,6 +3083,11 @@ describe('skills chosen for the buttons', () => {
         expect(colors(w)).toEqual(['poison', 'poison'])
       })
 
+      it('show in red the damages of the character when the Enchant of an item is the active one', async () => {
+        const limb = { ...ENCHANT, id: '52i', item: { name: 'Demon Limb', trigger: 'charges', chance: null } as const }
+        expect(colors(await enchanted([[ENCHANT, active(limb)], []]))).toEqual(['fire', 'fire'])
+      })
+
       it('keep the colour of the elements when it is not active, or when another skill is', async () => {
         const w = await enchanted([[{ ...ENCHANT, chosen: true }, active(BATTLE_ORDERS)], []])
         expect(colors(w)).toEqual(['poison', 'poison'])
@@ -3000,13 +3111,13 @@ describe('skills chosen for the buttons', () => {
         const last = () => tabPanel(w).findAll('.skill-card').at(-1)!
         expect(last().findAll('.note').map((note) => note.text())).toEqual([AROUND])
         expect(last().find('.trigger').exists()).toBe(false)
-        expect(last().get('.levels').text()).toBe('lvl 15')
+        expect(last().get('.levels').text()).toBe('lvl\u00a015')
         expect(last().findAll('.values tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
           ['Lightning damage', '1–450'],
         ])
         expect(w.find('.selected-skills .reset').exists()).toBe(false)
         await chooseWeaponSet(w, 'II')
-        expect(last().get('.levels').text()).toBe('lvl 30')
+        expect(last().get('.levels').text()).toBe('lvl\u00a030')
       })
 
       it('open the card of the item named in the detail of the damage', async () => {
@@ -3155,6 +3266,17 @@ describe('skills chosen for the buttons', () => {
       expect(back().exists()).toBe(false)
       expect(timedSkillChoice(MODE, '/Azula')).toEqual([])
       expect(auraChoice(MODE, '/Azula')).toEqual(stored)
+    })
+
+    it('do not go back with the skills that the items of the mercenary cast, which stay in the request', async () => {
+      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
+      switchTimedSkill(MODE, '/Azula', TREACHERY_FADE, true, 'mercenaryTimedSkills')
+      const w = await opened()
+      expect(requests().at(-1)).toEqual({ timedSkills: '149', mercenaryTimedSkills: '267i' })
+      await w.get('.selected-skills .reset').trigger('click')
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ mercenaryTimedSkills: '267i', auras: '' })
+      expect(w.find('.selected-skills .reset').exists()).toBe(false)
     })
 
     it('show the card of an item named in the detail of their values', async () => {

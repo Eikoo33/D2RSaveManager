@@ -74,20 +74,24 @@ pub fn character(
         .ok_or_else(|| NotFound::Character {
             name: name.to_owned(),
         })?;
-    let read = snapshot.read_characters.get(&info.id);
+    let read = snapshot.read_characters.get(&info.id).map(|read| {
+        let character = read.analysis.as_ref();
+        let kept = "only the characters that could be read are kept";
+        (character.expect(kept), &read.bytes)
+    });
+    let weapon_set_in_hand = read
+        .map(|(character, _)| character.weapon_set_in_hand)
+        .unwrap_or_default();
     let read = read.filter(|_| *choice != SheetChoice::default());
     let (stats, mercenary_stats, auras) = match read {
-        Some(read) => {
-            let character = read.analysis.as_ref();
-            statistics_with(
-                info,
-                character.expect("only the characters that could be read are kept"),
-                &read.bytes,
-                &snapshot.item_keys,
-                snapshot.languages,
-                choice,
-            )
-        }
+        Some((character, bytes)) => statistics_with(
+            info,
+            character,
+            bytes,
+            &snapshot.item_keys,
+            snapshot.languages,
+            choice,
+        ),
         None => (
             snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
             snapshot.mercenary_stats.get(&info.id).cloned(),
@@ -116,6 +120,7 @@ pub fn character(
             .cloned()
             .unwrap_or_default(),
         experience: snapshot.experiences.get(&info.id).copied(),
+        weapon_set_in_hand,
         stats,
         mercenary_stats,
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
@@ -707,6 +712,7 @@ mod tests {
                 hidden_items: vec![plain("/Azula", 2).record],
                 inventory_carry_conflicts: vec![conflict()],
                 experience: Some(experience()),
+                weapon_set_in_hand: WeaponSet::First,
                 stats: stats(),
                 mercenary_stats: Some(mercenary_stats()),
                 mercenary: Some(mercenary()),
@@ -872,7 +878,7 @@ mod tests {
         choice.buttons[1].right = Some(MIGHT);
         let smite = |active: &[i32]| {
             let mut choice = choice.clone();
-            choice.timed_skills = active.iter().copied().collect();
+            choice.timed_skills = active.iter().copied().map(Into::into).collect();
             buttons("Qarom", &choice)
         };
         let damage = |button: &SkillButton| {
@@ -926,7 +932,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let detail = |timed_skills: &[i32]| {
             let choice = SheetChoice {
-                timed_skills: timed_skills.iter().copied().collect(),
+                timed_skills: timed_skills.iter().copied().map(Into::into).collect(),
                 ..SheetChoice::default()
             };
             character(&snapshot, "", "Picsou", &choice).expect("found")
@@ -977,6 +983,84 @@ mod tests {
         assert_eq!((&values.life, &values.mana), (&None, &None));
     }
 
+    /// The items of Valhara cast Fade, Chilling Armor, Enchant and Quickness. The armour gives 186 %.
+    #[tag(integration)]
+    #[test]
+    fn the_skills_that_the_items_cast_are_offered_and_count() {
+        let valhara = include_bytes!("../../../../testdata/saves/Valhara.d2s");
+        let snapshot = reference_snapshot(&[("Valhara.d2s", valhara)]);
+        let detail = |text: &str| {
+            let choice = SheetChoice {
+                timed_skills: SheetChoice::timed_skills_of(text),
+                ..SheetChoice::default()
+            };
+            character(&snapshot, "", "Valhara", &choice)
+                .expect("found")
+                .stats
+        };
+        let stats = detail("60i,60");
+        let skills = stats.timed_skills[0].iter();
+        let given = skills.filter_map(|skill| {
+            let item = skill.item.as_ref()?;
+            Some((&*skill.id, skill.level, item.chance, skill.active))
+        });
+        assert_eq!(
+            given.collect::<Vec<_>>(),
+            [
+                ("52i", 10, Some(2), false),
+                ("60i", 15, Some(20), true),
+                ("258i", 1, Some(5), false),
+                ("267i", 15, Some(1), false),
+            ]
+        );
+        let values = stats.with_skills[0].as_ref().expect("changed");
+        let defense = values.defense.as_ref().expect("a defense");
+        let armour = defense.sources.last().expect("a source");
+        assert_eq!((armour.level, armour.value), (Some(15), 3965));
+    }
+
+    /// The mercenary of Ilda wears Treachery: Fade 15 gives 60 % to its resistances, 75 % at most.
+    /// Venom changes its poison. The charges of Venom of its helm are left out.
+    #[tag(integration)]
+    #[test]
+    fn the_skills_that_the_items_of_the_mercenary_cast_are_offered_and_count_for_it_alone() {
+        let ilda = include_bytes!("../../../../testdata/saves/Ilda.d2s");
+        let snapshot = reference_snapshot(&[("Ilda.d2s", ilda)]);
+        let detail = |text: &str| {
+            let choice = SheetChoice {
+                mercenary_timed_skills: SheetChoice::timed_skills_of(text),
+                ..SheetChoice::default()
+            };
+            character(&snapshot, "", "Ilda", &choice).expect("found")
+        };
+        let without = detail("");
+        let with = detail("267i,60i,267");
+        let skills = with.stats.mercenary_timed_skills.iter();
+        let given = skills.map(|skill| {
+            let item = skill.item.as_ref().expect("an item");
+            let state = (skill.chosen, skill.active, skill.reaches_mercenary);
+            (&*skill.id, &*item.name, skill.level, item.chance, state)
+        });
+        assert_eq!(
+            given.collect::<Vec<_>>(),
+            [
+                ("267i", "Traîtrise", 15, Some(5), (true, true, true)),
+                ("278i", "Traîtrise", 15, Some(25), (false, false, true)),
+            ]
+        );
+        assert_eq!(with.stats.with_skills, without.stats.with_skills);
+        let of_the_mercenary = |detail: CharacterDetail| {
+            let mercenary = detail.mercenary_stats.expect("a known mercenary");
+            mercenary
+                .with_skills
+                .map(|values| Some(values?.resistances))
+        };
+        assert_eq!(of_the_mercenary(without), [None, None]);
+        let [first, second] = of_the_mercenary(with);
+        assert_eq!(first, second);
+        assert!(first.is_some());
+    }
+
     /// The mercenary of Picsou has Holy Freeze: his Battle Command raises the level of this aura
     /// in the list too, like in the detail of a value. It is no item that raises it.
     #[tag(integration)]
@@ -988,7 +1072,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let levels = |timed: i32| {
             let choice = SheetChoice {
-                timed_skills: [timed].into(),
+                timed_skills: [timed.into()].into(),
                 ..SheetChoice::default()
             };
             let detail = character(&snapshot, "", "Picsou", &choice).expect("found");
@@ -1025,7 +1109,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let berserk = |timed: &[i32]| {
             let mut choice = SheetChoice {
-                timed_skills: timed.iter().copied().collect(),
+                timed_skills: timed.iter().copied().map(Into::into).collect(),
                 ..SheetChoice::default()
             };
             choice.buttons[0].left = Some(BERSERK);
@@ -1042,8 +1126,36 @@ mod tests {
         assert_eq!(berserk(&[BATTLE_COMMAND]), (Some(26), Some(26), 6417));
     }
 
-    /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the
-    /// fire that the kick adds.
+    #[tag(integration)]
+    #[test]
+    fn a_character_tells_the_weapon_set_in_hand_at_its_last_save_whatever_the_choice() {
+        let snapshot = reference_snapshot(&[
+            (
+                "Anjali.d2s",
+                include_bytes!("../../../../testdata/saves/Anjali.d2s"),
+            ),
+            (
+                "Eikar.d2s",
+                include_bytes!("../../../../testdata/saves/Eikar.d2s"),
+            ),
+        ]);
+        let another = SheetChoice {
+            timed_skills: [138.into()].into(),
+            ..SheetChoice::default()
+        };
+        for choice in [SheetChoice::default(), another] {
+            let in_hand = |name| {
+                let detail = character(&snapshot, "", name, &choice).expect("found");
+                detail.weapon_set_in_hand
+            };
+            assert_eq!(in_hand("Anjali"), WeaponSet::Second);
+            assert_eq!(in_hand("Eikar"), WeaponSet::First);
+        }
+    }
+
+    /// Dragon Tail of Anjali, with the claws of her weapon set II. The game shows the sum of its
+    /// damages, 222–386: the kick, the fire that the kick adds, and the cold and the lightning of her
+    /// items.
     #[tag(integration)]
     #[test]
     fn dragon_tail_holds_its_kick_and_its_fire_apart() {
@@ -1051,20 +1163,25 @@ mod tests {
         let anjali = include_bytes!("../../../../testdata/saves/Anjali.d2s");
         let snapshot = reference_snapshot(&[("Anjali.d2s", anjali)]);
         let mut choice = SheetChoice::default();
-        choice.buttons[0].left = Some(DRAGON_TAIL);
+        choice.buttons[1].left = Some(DRAGON_TAIL);
         let detail = character(&snapshot, "", "Anjali", &choice).expect("found");
-        let [first, _] = detail.stats.skill_buttons;
-        let values = first.expect("readable").left.values;
+        let [_, second] = detail.stats.skill_buttons;
+        let values = second.expect("readable").left.values;
         assert_eq!(values.kind, SkillValuesKind::Hits);
         assert_eq!(values.hits.len(), 1);
         let kick = &values.hits[0];
         assert_eq!(kick.name.as_deref(), Some("Matrice de Sander"));
-        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2527));
+        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2681));
         let damages = kick.damage.as_deref().expect("known");
         let shown: Vec<_> = damages.iter().map(|it| (it.kind, it.min, it.max)).collect();
         assert_eq!(
             shown,
-            [(DamageKind::Physical, 7, 19), (DamageKind::Fire, 28, 77)]
+            [
+                (DamageKind::Physical, 47, 72),
+                (DamageKind::Fire, 155, 237),
+                (DamageKind::Cold, 18, 54),
+                (DamageKind::Lightning, 2, 23)
+            ]
         );
     }
 

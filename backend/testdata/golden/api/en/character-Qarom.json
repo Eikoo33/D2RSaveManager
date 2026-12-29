@@ -1434,7 +1434,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
+          "locationLabel": "Equipped — Left hand (weapon set II)",
           "x": 12,
           "y": 0,
           "contentHash": "c690e8f325211f03",
@@ -2053,6 +2053,7 @@
         "levelExperience": 883294891,
         "nextLevelExperience": 963201521
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -4386,19 +4387,23 @@
           [],
           [
             {
+              "id": "117",
               "skillId": 117,
               "name": "Holy Shield",
               "icon": "holyshield",
               "level": 11,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             }
           ]
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 30,

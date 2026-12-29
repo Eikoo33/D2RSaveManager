@@ -1,10 +1,10 @@
 //! Effective strength and dexterity of a wearer: its base values raised by the stats of the
 //! items that are active on it, as the game counts them for the requirements of an item.
 //!
-//! - the character: the items it wears on slots 1 to 10 (the hands 4 and 5 hold the weapons
-//!   in use; the other weapon set, on slots 11 and 12, does not count) and the charms of its
-//!   inventory (not those of its personal stash or of its cube); its mercenary's items do not
-//!   count;
+//! - the character: the items it wears on slots 1 to 3 and 6 to 10, those of the hands of the
+//!   weapon set asked for (slots 4 and 5 for the set I, 11 and 12 for the set II) and the charms
+//!   of its inventory (not those of its personal stash or of its cube); its mercenary's items do
+//!   not count;
 //! - the mercenary: its base values from `hireling.txt` at its level, and the items it wears.
 //!
 //! An active item gives its own stats, its runeword stats, the stats of the items in its
@@ -26,6 +26,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+pub use d2r_save::weapon_set::WeaponSet;
 
 use crate::codec_tables::{Category, CodecTables};
 use crate::describe::item_describer::ItemDescriber;
@@ -54,16 +55,6 @@ pub struct Attributes {
     pub strength: Attribute,
     /// Dexterity.
     pub dexterity: Attribute,
-}
-
-/// The weapon set a character uses: its hands are the slots 4 and 5 (set I) or the slots 11
-/// and 12 (set II).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WeaponSet {
-    /// Set I: the weapons of the slots 4 and 5.
-    First,
-    /// Set II: the weapons of the slots 11 and 12.
-    Second,
 }
 
 /// The bonuses of the active items of a wearer, summed by stat identifier
@@ -259,10 +250,14 @@ pub fn mercenary_totals(kind: GameKind, character: &Character) -> Option<StatTot
     Some(mercenary_items_totals(kind, character, mercenary))
 }
 
-/// Strength and dexterity of `character`, with the bonuses of the items active on it (weapon
-/// set I).
-pub fn character_attributes(kind: GameKind, character: &Character) -> Attributes {
-    let totals = character_totals(kind, character, WeaponSet::First);
+/// Strength and dexterity of `character`, with the bonuses of the items active on it when it uses
+/// the weapon set `weapon_set`.
+pub fn character_attributes(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Attributes {
+    let totals = character_totals(kind, character, weapon_set);
     raise((character.strength, character.dexterity), &totals)
 }
 
@@ -1035,7 +1030,7 @@ mod tests {
 
     /// Strength and dexterity of `character`.
     fn of(character: &Character) -> Attributes {
-        character_attributes(GameKind::Warlock, character)
+        character_attributes(GameKind::Warlock, character, WeaponSet::First)
     }
 
     /// Strength and dexterity of these base and effective values.
@@ -1667,7 +1662,7 @@ mod tests {
         assert!(character_unusable(expansion, &character, WeaponSet::First).is_empty());
         assert!(mercenary_unusable(expansion, &character).is_empty());
         assert_eq!(
-            character_attributes(expansion, &character),
+            character_attributes(expansion, &character, WeaponSet::First),
             attributes((82, 82), (40, 40))
         );
         assert_eq!(
@@ -1680,7 +1675,7 @@ mod tests {
             ..character
         };
         assert_eq!(
-            character_attributes(GameKind::Warlock, &level_99),
+            character_attributes(GameKind::Warlock, &level_99, WeaponSet::First),
             attributes((82, 97), (40, 40))
         );
     }

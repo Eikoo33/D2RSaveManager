@@ -1578,6 +1578,7 @@
         "levelExperience": 1145236814,
         "nextLevelExperience": 1248718217
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -2674,6 +2675,7 @@
           [],
           []
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 27,

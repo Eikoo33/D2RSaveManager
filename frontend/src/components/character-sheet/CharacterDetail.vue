@@ -124,7 +124,10 @@ const loading = ref(false)
 let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
-/** weapon set chosen: the first one when the sheet opens and on each change of character */
+/**
+ * weapon set chosen: the one in hand at the last save when the sheet opens and on each change of character, set with
+ * the first reading (`load`); a new reading of the character shown keeps it
+ */
 const chosenWeaponSet = ref(0)
 /**
  * weapon set shown by the tabs (0 = I, 1 = II): its weapons, its statistics with items, its skill levels. An empty set
@@ -165,7 +168,7 @@ const read = (folder: string, name: string, choice: SheetChoice) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name, choice) : api.character(folder, name, choice)
 
 /** what the tabs show of a character; no statistics as long as it has not been read */
-type SheetContent = Omit<CharacterSheet, 'character' | 'stats'> & { stats: CharacterStats | null }
+type SheetContent = Omit<CharacterSheet, 'character' | 'stats' | 'weaponSetInHand'> & { stats: CharacterStats | null }
 /** what the sheet shows when its character has not been read */
 const NOTHING_READ: SheetContent = {
   items: [],
@@ -210,7 +213,8 @@ async function load(asked?: string) {
   const { id, folder, name } = props.character
   const skillsChosen = skillChoice(mode.value, id)
   const timedSkills = timedSkillsParameter(timedSkillChoice(mode.value, id))
-  const chosen = { ...skillsChosen, timedSkills }
+  const mercenaryTimedSkills = timedSkillsParameter(timedSkillChoice(mode.value, id, 'mercenaryTimedSkills'))
+  const chosen = { ...skillsChosen, timedSkills, mercenaryTimedSkills }
   if (id !== shownId) {
     // nothing of the former character stays under the name of this one
     holdCards()
@@ -227,6 +231,7 @@ async function load(asked?: string) {
     // even a late answer tells that a picked item has disappeared
     if (!readOnly) prunePicks(id, all)
     if (reading !== lastReading) return
+    if (id !== shownId) chosenWeaponSet.value = res.weaponSetInHand - 1
     shownId = id
     countedAuras = wanted
     skillsChanged.value = hasChosenSkills(skillsChosen) || timedSkills !== undefined
@@ -282,7 +287,10 @@ function chooseSkillOfMercenary(skillId: number) {
   chooseMercenarySkill(mode.value, props.character.id, skillId, mercenarySkills.value!.attack.defaultSkillId)
   void readSkills()
 }
-/** back to what the save holds: its skills on the buttons, and no active skill; the auras stay as chosen */
+/**
+ * back to what the save holds: its skills on the buttons, and no active skill of the character; the auras and the skills
+ * that the items of the mercenary cast stay as chosen
+ */
 function forgetSkills() {
   backToSavedSkills(mode.value, props.character.id)
   forgetTimedSkills(mode.value, props.character.id)
@@ -572,10 +580,12 @@ async function restore() {
         />
       </div>
       <p v-if="shownTab === 'skills'" class="help-line">{{ t('skills.detail.pick') }}</p>
+      <!-- it keeps its place while a character is read: the set in hand is not known yet -->
       <ViewSelector
         v-if="offersWeaponSets"
         v-model="weaponSet"
         class="weapon-set"
+        :style="{ visibility: loading ? 'hidden' : undefined }"
         :label="t('layout.weaponSets')"
         show-label
         :options="weaponSetOptions()"
@@ -732,6 +742,14 @@ async function restore() {
               :character-id="character.id"
               :weapon-set="weaponSet"
               mercenary
+              @change="readSkills"
+            />
+            <TimedSkillChoice
+              :options="stats!.mercenaryTimedSkills"
+              :mode="mode"
+              :character-id="character.id"
+              :weapon-set="weaponSet"
+              what="mercenaryTimedSkills"
               @change="readSkills"
             />
           </template>

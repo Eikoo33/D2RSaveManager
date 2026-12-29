@@ -172,6 +172,7 @@ beforeEach(() => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: characterStats(),
       mercenaryStats: null,
       mercenary: null,
@@ -860,6 +861,7 @@ describe('Transfer tab: drop on its own place', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     // slots of the doll: right hand, then head
@@ -908,6 +910,7 @@ describe('Transfer tab: drop on its own place', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[0])
@@ -1077,6 +1080,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [potion],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     await tile(w, 'Super Healing Potion').trigger('mouseenter')
@@ -1092,6 +1096,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const entries = [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }]
     bufferRead.mockResolvedValue(bufferView({ entries }))
@@ -1170,6 +1175,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1181,6 +1187,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1242,7 +1249,12 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
   /** the Shako in the first tab of the shared stash, under its new id, where the answer of the move puts it */
   const ARRIVED = { ...SHAKO, id: '/Shared.d2i#7', ownerId: '/Shared.d2i', location: 'stash-tab-1', x: 4, y: 2 }
   const read = (items: ItemRecord[]) => ({ items, hiddenCells: [], hiddenItems: [] })
-  const sheet = (items: ItemRecord[]) => ({ character: CHARACTERS[0], ...read(items), inventoryCarryConflicts: [] })
+  const sheet = (items: ItemRecord[]) => ({
+    character: CHARACTERS[0],
+    ...read(items),
+    inventoryCarryConflicts: [],
+    weaponSetInHand: 1,
+  })
   /** the next readings give the Shako in the shared stash */
   const arrivesInStash = () => {
     characterSheet.mockResolvedValue(sheet([RING]))
@@ -1669,6 +1681,7 @@ describe('Transfer tab: several floating cards', () => {
         hiddenCells: [],
         hiddenItems: [],
         inventoryCarryConflicts: [{ itemIds: [SHAKO.id, RING.id] }],
+        weaponSetInHand: 1,
       })
       down = 40
       store.revision++
@@ -1760,6 +1773,7 @@ describe('Transfer tab: several floating cards', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1906,6 +1920,7 @@ describe('Transfer tab: undo of a drop', () => {
       character: CHARACTERS[0],
       ...readSave(AZULA),
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     }))
     stashItems.mockImplementation(async () => readSave(STASH))
     moveItem.mockImplementation(async (id: string, contentHash: string, dest: MoveDestination) => {

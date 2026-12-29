@@ -5,8 +5,11 @@ import type { GameMode } from './api'
  * `auraChoice.ts`, `skillChoice.ts` and `timedSkillChoice.ts`.
  */
 
+/** whose active skills a choice holds: those of the character, or those that the items of its mercenary cast */
+export type TimedSkillsOf = 'timedSkills' | 'mercenaryTimedSkills'
+
 /** browser key of a choice for a character (`CharacterInfo.id`) in a game mode */
-export const choiceKey = (what: 'auras' | 'skills' | 'timedSkills', mode: GameMode, characterId: string) =>
+export const choiceKey = (what: 'auras' | 'skills' | TimedSkillsOf, mode: GameMode, characterId: string) =>
   `d2r.${what}.${mode.gameKind}.${mode.hardcore ? 'hardcore' : 'softcore'}.${characterId}`
 
 /** value stored under a key, whose shape is still to check; null when there is none or when it cannot be read */

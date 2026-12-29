@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
+use d2r_core::statistics::timed_skills::TimedSkillId;
 use serde::{Serialize, Serializer};
 
 use crate::scan::statistics_dto::SourceNames;
@@ -103,7 +104,7 @@ pub(crate) fn aura_choice(
     available: &AvailableAuras,
     keys: Option<&str>,
     own: [Option<i32>; 2],
-    timed: &BTreeSet<i32>,
+    timed: &BTreeSet<TimedSkillId>,
 ) -> AuraChoice {
     let mut choice = AuraChoice {
         own,
@@ -240,7 +241,7 @@ mod tests {
             mercenary: [Vec::new(), second.to_vec()],
         };
         let own = [Some(113), None];
-        let timed = BTreeSet::from([149]);
+        let timed = BTreeSet::from([149.into()]);
         let chosen = |keys| {
             let choice = aura_choice(&available, keys, own, &timed);
             assert_eq!((choice.own, &choice.timed), (own, &timed));

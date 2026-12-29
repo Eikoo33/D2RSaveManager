@@ -17,3 +17,4 @@ pub mod item_position;
 pub mod stash;
 pub mod stash_graft;
 pub mod txt_table;
+pub mod weapon_set;

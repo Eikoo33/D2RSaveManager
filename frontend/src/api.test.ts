@@ -226,6 +226,13 @@ describe('routes', { tags: ['unit'] }, () => {
       undefined,
     ],
     [
+      'character (skills that the items of the mercenary cast chosen)',
+      () => api.character('', 'Azula', { mercenaryTimedSkills: '267i,278i' }),
+      'GET',
+      '/api/character?folder=&name=Azula&mercenaryTimedSkills=267i%2C278i',
+      undefined,
+    ],
+    [
       'character (skill of the mercenary chosen)',
       () => api.character('', 'Azula', { mercenarySkill: 47 }),
       'GET',

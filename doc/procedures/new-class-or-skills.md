@@ -134,7 +134,7 @@ The item statistics of a class:
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam`, `MinLevDam1`–`5`, `MaxDam`, `MaxLevDam1`–`5`, `DmgSymPerCalc`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
-| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-core/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it |
+| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-core/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
@@ -204,7 +204,7 @@ What the files of `d2r-core` do:
 | `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 | `src/statistics/timed_skills.rs` | the skills with a duration that a user can make active. The list `TIMED_SKILLS` names them |
 | `src/states.rs` | the groups of the states that exclude each other |
-| `src/statistics/shield_and_boots.rs` | the attack rating and the damage of Smite and of the kicks, from the shield or the boots |
+| `src/statistics/shield_and_boots.rs` | the attack rating and the damage of Smite and of the kicks, from the shield, or from the boots and the attributes |
 | `src/statistics/spell_damage.rs` | the damage that a skill deals by itself. It is the whole damage of a spell, or what an arrow adds to the bow |
 | `src/statistics/lasting_damage.rs` | the spells that show a damage per second. It knows the numbers of `descdam` listed in its constants |
 
@@ -569,6 +569,9 @@ Then update [Auras that act on a character](../functional/business-rules.md#aura
 | `the_three_warcries_reach_the_mercenary` | another skill has the same `aurastate` and `auratargetstate` | check in the game that the mercenary gets it, then add it to the list of the test |
 | `the_skills_of_a_same_group_exclude_each_other`, `a_skill_of_a_shape_goes_with_this_shape_alone` | a group of `states.txt` changed | check in the game which skills go together |
 | the tests of `tests/timed_skills_on_the_sheet.rs` | the values of a skill changed | check the new values by hand from the table |
+| `a_mark_of_an_item_counts_in_its_shape_alone`, `delirium_gives_two_speeds_and_excludes_the_shapes` | the row of a skill of Metamorphosis or of Delirium changed | check the new values by hand from the table |
+
+A skill that no class has and that an item casts does not show in these tests. Look for it in `skills.txt`: its `charclass` is empty and its `aurastat…` are filled. The items that cast it name it in `runes.txt`, `uniqueitems.txt` and `setitems.txt`.
 
 For a new skill that has a value on the sheet:
 

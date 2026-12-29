@@ -133,9 +133,9 @@ describe('choice of the auras that count', () => {
   it('shows in blue the level of an aura given by an item, and only this one', () => {
     const levels = block(ALL).findAll('.level')
     expect(levels.map((l) => `${l.text()}${l.classes('from-item') ? ' blue' : ''}`)).toEqual([
-      'lvl 14 (weapon set II) blue',
-      'lvl 22',
-      'lvl 17 blue',
+      'lvl\u00a014 (weapon set II) blue',
+      'lvl\u00a022',
+      'lvl\u00a017 blue',
     ])
   })
 

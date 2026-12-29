@@ -11,7 +11,7 @@ import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '.
 import type { Spot } from '../../../freeSpace'
 import { leftOut } from '../../../itemMatch'
 import { unservedCells } from '../../../hiddenItems'
-import { hasSecondWeaponSet, weaponSetOptions } from '../../../weaponSets'
+import { weaponSetOptions } from '../../../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
@@ -51,7 +51,7 @@ const props = defineProps<{
   mercenaryUnusable?: string[]
   /** text of the filter: the tiles that do not match it are dimmed (`leftOut`); none with an empty text */
   filter?: string
-  /** the parent offers the choice of the weapon set itself */
+  /** no choice of the weapon set: the parent offers it itself, or there is none to offer */
   hideWeaponSets?: boolean
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
@@ -92,8 +92,8 @@ const panelWidth = (cols: number, first: number) => ({
   width: `calc(100% * ${cols} / ${first})`,
 })
 /**
- * weapon set shown: 0 = main (I), 1 = secondary (II); followed by the sheet of the character (`v-model`), for the
- * wearer of the preview and the statistics
+ * weapon set shown, numbered as the tabs of the game: 0 = tab I, 1 = tab II. Its parent chooses the one shown when the
+ * character opens: the sheet, and the panel of an owner of the Transfer tab
  */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 /**
@@ -115,7 +115,6 @@ const merc = computed(() => inLocation('mercenary'))
 const hiddenCellsIn = (loc: string) =>
   unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
-const hasSwap = computed(() => hasSecondWeaponSet(worn.value))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** item of the mercenary outside the four usual slots: complete doll */
@@ -169,7 +168,7 @@ const columns = computed(() => {
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
             <RefusedHere v-if="refusedAt === p.key" />
-            <div v-if="hasSwap && !hideWeaponSets" class="swap">
+            <div v-if="!hideWeaponSets" class="swap">
               <ViewSelector
                 v-model="weaponSet"
                 :label="t('layout.weaponSets')"

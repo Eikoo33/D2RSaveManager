@@ -39,6 +39,7 @@ mod logs;
 mod potions;
 mod series;
 mod stash;
+mod weapon_sets;
 
 const EIKAR: &[u8] = include_bytes!("../../../../../testdata/saves/Eikar.d2s");
 const LYDIA: &[u8] = include_bytes!("../../../../../testdata/saves/Lydia.d2s");

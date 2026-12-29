@@ -2151,7 +2151,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Équipé — Main gauche (arme secondaire)",
+          "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
           "x": 12,
           "y": 0,
           "contentHash": "9789a442bf13c87a",
@@ -2212,7 +2212,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Équipé — Main droite (arme secondaire)",
+          "locationLabel": "Équipé — Main droite (jeu d'armes II)",
           "x": 11,
           "y": 0,
           "contentHash": "1f20c31ccc7a593f",
@@ -2733,6 +2733,7 @@
         "levelExperience": 2286478756,
         "nextLevelExperience": 2492671933
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -4665,6 +4666,7 @@
           [],
           []
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 30,

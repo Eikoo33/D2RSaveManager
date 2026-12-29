@@ -14,7 +14,7 @@ use d2r_save::character::Character;
 use super::skill_bonuses::percent_of;
 use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
 use super::spell_damage::mastery;
-use super::timed_skills::{levels_with, mercenary_skills_with};
+use super::timed_skills::{TimedSkillId, levels_with, mercenary_skills_with};
 use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
@@ -112,7 +112,10 @@ pub struct AuraChoice {
     pub others: BTreeSet<(AuraOrigin, i32)>,
     /// The skills with a duration that the user chose, by skill: one can have no effect, as when
     /// another one excludes it ([`timed_skills`](super::timed_skills)).
-    pub timed: BTreeSet<i32>,
+    pub timed: BTreeSet<TimedSkillId>,
+    /// The skills that the items of the mercenary cast and that the user chose. They act on the
+    /// mercenary alone.
+    pub mercenary_timed: BTreeSet<TimedSkillId>,
 }
 
 impl AuraChoice {
@@ -126,6 +129,7 @@ impl AuraChoice {
             own: [None; 2],
             others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
             timed: BTreeSet::new(),
+            mercenary_timed: BTreeSet::new(),
         }
     }
 
@@ -895,7 +899,7 @@ mod tests {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
             let levels = |timed: &[i32]| {
                 let choice = AuraChoice {
-                    timed: timed.iter().copied().collect(),
+                    timed: timed.iter().copied().map(Into::into).collect(),
                     ..AuraChoice::default()
                 };
                 [

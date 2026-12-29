@@ -2151,7 +2151,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
+          "locationLabel": "Equipped — Left hand (weapon set II)",
           "x": 12,
           "y": 0,
           "contentHash": "9789a442bf13c87a",
@@ -2212,7 +2212,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Right hand (swap)",
+          "locationLabel": "Equipped — Right hand (weapon set II)",
           "x": 11,
           "y": 0,
           "contentHash": "1f20c31ccc7a593f",
@@ -2733,6 +2733,7 @@
         "levelExperience": 2286478756,
         "nextLevelExperience": 2492671933
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -4665,6 +4666,7 @@
           [],
           []
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 30,

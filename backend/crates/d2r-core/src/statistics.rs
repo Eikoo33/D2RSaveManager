@@ -150,7 +150,8 @@ pub struct MercenaryStatistics {
 /// Where a part of a statistic comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Source {
-    /// The base value, without the items.
+    /// The base value, without the items. In a kick, the damage that the strength and the dexterity
+    /// give before the percents ([`selected_skill`]).
     Base,
     /// The resistances the scrolls of Anya's quest read give to the character (never to its
     /// mercenary).

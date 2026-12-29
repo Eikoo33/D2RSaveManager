@@ -13,6 +13,7 @@ use crate::bit_reader::BitReader;
 use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
 use crate::item::{Item, Mode, read_item};
+use crate::weapon_set::WeaponSet;
 
 /// First bit of the position in an item: after the flags (32 bits) and the format (3).
 const POSITION_START: usize = 35;
@@ -49,6 +50,21 @@ pub enum Placement {
         /// Body location.
         slot: u8,
     },
+}
+
+impl Placement {
+    /// The placement that the file of a character takes for this one, a hand of the character
+    /// being given by tab of the game: `in_hand` is the weapon set in hand at its last save
+    /// (`Character::weapon_set_in_hand`). [`read_d2s`](crate::character::read_d2s) does the
+    /// opposite. It is not for the mercenary, whose hands are always the slots 4 and 5.
+    pub fn in_file(self, in_hand: WeaponSet) -> Placement {
+        match self {
+            Placement::Equipped { slot } => Placement::Equipped {
+                slot: in_hand.exchange_hands(slot),
+            },
+            Placement::Stored { .. } => self,
+        }
+    }
 }
 
 /// Field of a position.
@@ -88,7 +104,8 @@ pub enum MoveError {
 }
 
 /// The bytes of an item (`bytes[item.byte_range]`, socketed items included) of a save of
-/// `version`, with only the bits of their position changed to `placement`.
+/// `version`, with only the bits of their position changed to `placement`, whose slot is that of
+/// the file ([`Placement::in_file`]).
 pub fn place_item(bytes: &[u8], version: u32, placement: Placement) -> Result<Vec<u8>, MoveError> {
     let fields = position_fields(placement)?;
     let item = read_one_item(bytes, version)?;
@@ -166,6 +183,7 @@ mod tests {
     use crate::codec_tables::CodecTables;
     use crate::item::tests::{complete_item, rune, stored};
     use crate::item::{FLAG_COMPACT, FLAG_EAR, FLAG_IDENTIFIED, Item, Mode, read_item};
+    use crate::weapon_set::WeaponSet;
 
     const COMPACT: u32 = FLAG_COMPACT | FLAG_IDENTIFIED;
     const STAT_TERMINATOR: u64 = 511;
@@ -194,6 +212,29 @@ mod tests {
         Placement::Equipped { slot: 1 },
         Placement::Equipped { slot: 12 },
     ];
+
+    #[tag(unit)]
+    #[test]
+    fn a_hand_given_by_tab_goes_to_the_slot_of_the_file() {
+        for (in_hand, slots) in [
+            (WeaponSet::First, [(4, 4), (12, 12), (1, 1)]),
+            (WeaponSet::Second, [(4, 11), (12, 5), (1, 1)]),
+        ] {
+            for (slot, in_file) in slots {
+                assert_eq!(
+                    Placement::Equipped { slot }.in_file(in_hand),
+                    Placement::Equipped { slot: in_file }
+                );
+            }
+            // column 4 and row 11 of a grid are no hands
+            let stored = Placement::Stored {
+                page: StoragePage::Stash,
+                x: 4,
+                y: 11,
+            };
+            assert_eq!(stored.in_file(in_hand), stored);
+        }
+    }
 
     fn read(bytes: &[u8], version: u32) -> Item {
         read_item(

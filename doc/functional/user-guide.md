@@ -102,7 +102,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
-- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when an aura can act on the mercenary. These tabs share the choice. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
+- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when an aura can act on the mercenary. These tabs share the choice. **I** and **II** are the two weapon tabs of the game. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on the set it had in hand at the last save.
 - **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
@@ -123,7 +123,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you tick as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
+  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you choose as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
 
     | Block | Where the values with the skills are |
     |---|---|
@@ -149,16 +149,20 @@ The full, numbered list of requirements is in the [functional specification](fun
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
       - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
-  - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Tick them in the list **Active skills**, under the auras.
+  - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Choose them in the list **Active skills**, under the auras.
 
     - The list holds the skills that your character can cast on itself. They come from its points or from its items. The list leaves out the skills that change no value of the sheet.
     - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand. The hexes of a Warlock need a weapon.
-    - At the start, no skill is ticked.
-    - The values **With skills** change as soon as you tick a skill. So do the values of the block **Skills**.
+    - At the start, no skill is active.
+    - The values **With skills** change as soon as you choose a skill. So do the values of the block **Skills**.
     - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
-    - Some skills cannot be active together, such as Fade and Burst of Speed. When you tick one, the other loses its tick.
-    - Feral Rage needs the shape of a werewolf. Maul needs the shape of a werebear. Tick the shape too. Without it, the line of the skill is greyed and says what is missing.
-    - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
+    - Some items cast a skill by themselves, such as Fortitude with Chilling Armor. Other items hold charges of a skill. The list holds these skills too. Choose one to see your values while it lasts.
+    - When a skill comes from an item, the line names the item and what triggers the skill. Its level is the one written on the item. For example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". Your character can have the same skill itself. The list then shows two lines, each with its own level. Pick the one to count.
+    - Most skills have a checkbox. You can tick several of them.
+    - Some skills cannot be active together, such as Fade and Burst of Speed. A frame groups them. The heading of this one is **Shadow disciplines: only one at a time**. Pick one skill of the frame, or **None**.
+    - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. Tick one of these two skills, and the application picks its shape too. Pick another shape or **None**, and the skill loses its tick. A Druid with only one shape has a checkbox for it.
+    - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. Your choice is the same in both tabs.
+    - The items of your mercenary can cast skills too, such as Treachery with Fade and Venom. The **Mercenary** tab then has a second list, **Active skills of the mercenary**. It leaves out the charges, because a mercenary does not use them. Your choice there changes only the values of the mercenary. The link **Back to the skills of the game** does not change this choice.
     - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
 
@@ -175,12 +179,12 @@ The full, numbered list of requirements is in the [functional specification](fun
     - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
-    - A Druid can use some skills both as a werewolf and as a werebear. Tick the shape in **Active skills**. Without a tick, the values are those of the werewolf.
+    - A Druid can use some skills both as a werewolf and as a werebear. Pick the shape in **Active skills**. Without a shape, the values are those of the werewolf.
     - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
     - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**. Sanctuary changes no other value of the sheet, so it has no checkbox there. Its card always shows.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows only after you changed a skill or ticked an active skill. It does not change your choice of the auras.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also makes all the **Active skills** inactive. It shows only after you changed a skill or chose an active skill. It does not change your choice of the auras.
     - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
@@ -291,7 +295,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The last two skills, Blaze and Venom, come from items. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -307,7 +311,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
-*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two. Under the auras are the active skills that her items cast. Burst of Speed and Fade are in a group, because only one of them can be active.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
@@ -419,7 +423,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
 - **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
-- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even once sold or lost. The tab carries a badge with the number of new finds.
+- **Kept up to date by the scans:** a scan records each item it sees for the first time, with its date. An item found stays found, even when it is no longer in the saves. The tab carries a badge with the number of new finds.
 - **Dated collections:** a dated collection counts only what you find after its start. When it is complete at 100 %, it becomes a trophy. A new one can then start.
 - **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
@@ -608,7 +612,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, Magic find and Trade. The last box lists where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, For Ilda and Magic find. The last box lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -632,6 +636,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 - **Choosing the owners:** each side has a list of the characters, a list of the mules and the button of the shared stash. The application remembers the two owners of each game mode.
 - **Free room:** above the grids of a character, the free cells and how many items of each size still fit. Hover a size to see where.
+- **Weapon set:** a choice **I** / **II**, beside the title of the equipment of a character. It opens on the set the character had in hand at the last save. A weapon dropped in a hand goes to the set displayed. You can display set **II** even when it is empty. You can then drop a first weapon there.
 - **Shared stash:** it opens on **Overview**, with all its tabs together. A click on a tab shows this tab alone. An item dragged over a tab opens it too.
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
@@ -667,7 +672,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ### Favourite lists
 
-A favourite list is a named list of items: the items you are collecting for a character, those you keep for trading… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
+A favourite list is a named list of items. It can hold the items you are collecting for a character, or the runewords you want to keep together. Each entry is a precise item. The list finds it again wherever you move it. So a list helps you find items and gather them for a move.
 
 **The Favourites sub-tab** of the Transfer tab has three windows.
 
@@ -711,7 +716,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 **What to know about the lists.**
 
 - **Always up to date:** each scan updates the name, quality and image of the items of the lists, and where each one is. A scan runs at start-up, at the scan interval, continuously while the game runs, or with ⟳. So a list always knows where its items are, even when you move them in the game.
-- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It was traded or destroyed, or it is a miscellaneous item hidden by the settings.
+- **Not found:** an item that a scan no longer finds stays in its list. It keeps its name, and its image is dimmed. You may have dropped or destroyed it in the game, or deleted its character. It can also be a miscellaneous item that the settings hide.
   - Its row gives the last place a scan saw it in: **Not found — last seen: Eikar · Inventory**. It says just **Not found** if no scan ever found it.
   - Only **Remove from the list** removes it, after a confirmation that this cannot be undone.
   - An item moved outside the application is found at the next scan.
@@ -721,7 +726,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Trade.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
 
 ### Collection
 
@@ -756,7 +761,7 @@ You never start the global collection. It starts by itself at the first scan tha
 
 - **After each scan** (at start-up, at the scan interval, continuously while the game runs, or ⟳), every item of the catalogue seen for the first time is recorded, with the date of the scan. Items worn by a mercenary, kept by a mule or an archived character, and items set in sockets count too.
 - **In Reign of the Warlock,** the game's Chronicle is read at each scan: a find it holds takes its date and what dropped it (a monster, a chest…).
-- **A find is never removed:** an item you sold, lost or destroyed stays found.
+- **A find is never removed:** an item stays found, even when it is no longer in your saves.
 - **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes your saves hold when the global collection starts all count.
 - **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
 - **Every game mode is followed:** each scan records the finds of every game mode whose collection is started, whichever mode is shown. A find made in another mode is dated the scan that saw it, and shows as new when you switch to that mode.
@@ -925,7 +930,7 @@ What you find during the pause never counts in the dated collection, even after 
 | Found during the pause | Counts in the dated collection |
 |---|---|
 | an item still in your saves when it resumes | never |
-| an item sold or dropped during the pause | never |
+| an item no longer in your saves when it resumes | never |
 | a rune picked up during the pause | never |
 | a find the Chronicle dates in the pause | never, even later |
 
@@ -1257,7 +1262,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 - **The saves folder cannot be changed in ⚙ Settings.** It was given at the start of the application, by the variable `D2R_SAVES_DIR` or by an argument. Remove it there, then start the application again.
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
-- **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
+- **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To move one to another character, do it in the game, through its shared stash.
 - **A character or a shared stash is missing.** It belongs to another game mode: choose its kind of game and Softcore or Hardcore in the header, then **Switch** (see [Game modes](#game-modes)). A shared stash file lying in an archive folder is never shown: the game only keeps its shared stashes in the saves folder.
 - **"The settings were changed elsewhere since this page read them…"** The settings were changed in another browser tab, or by another program, after this page read them. The page has read them again. The ⚙ Settings window keeps the fields you had changed. The settings of the Scans and Backups tabs take the values read. Check the values, then save again. Nothing was lost on the other side.
 - **"The two saves are of different game modes."** Items never move between game modes, as in the game.
@@ -1269,7 +1274,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **The star of a row is disabled.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
-- **A favourite is marked "Not found".** The item is no longer in the saves: traded, destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
+- **A favourite is marked "Not found".** The item is no longer in the saves, or it is a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it. Otherwise **Remove from the list** takes it out of the list.
 - **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the filters left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
@@ -1310,7 +1315,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - Multiple Shot, Blade Fury, Blade Sentinel, Blade Shield and Echoing Strike;
   - Thorns, Lightning Bolt and Hunger;
   - Smite with an ethereal shield, or with a weapon that adds damage to every attack, such as Grief;
-  - the kicks of an Assassin without boots, or with ethereal boots;
+  - the kicks of an Assassin with ethereal boots;
   - the skill of a mercenary when one of its items raises the damage of the same element.
 - Many damages of the block **Skills** were calculated from the tables of the game, and were not compared with the game yet.
 - The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.

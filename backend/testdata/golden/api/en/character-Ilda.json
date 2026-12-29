@@ -2522,6 +2522,7 @@
         "levelExperience": 1764543065,
         "nextLevelExperience": 1923762030
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -5363,13 +5364,16 @@
         "timedSkills": [
           [
             {
+              "id": "40",
               "skillId": 40,
               "name": "Frozen Armor",
               "icon": "frozenarmor",
               "level": 9,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -5377,18 +5381,61 @@
           ],
           [
             {
+              "id": "40",
               "skillId": 40,
               "name": "Frozen Armor",
               "icon": "frozenarmor",
               "level": 9,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false
             }
           ]
+        ],
+        "mercenaryTimedSkills": [
+          {
+            "id": "267i",
+            "skillId": 267,
+            "name": "Fade",
+            "icon": "fade",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Treachery",
+              "trigger": "struck",
+              "chance": 5
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": 2,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          },
+          {
+            "id": "278i",
+            "skillId": 278,
+            "name": "Venom",
+            "icon": "venom",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Treachery",
+              "trigger": "striking",
+              "chance": 25
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": null,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          }
         ],
         "defense": [
           {

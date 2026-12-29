@@ -197,15 +197,19 @@ Backlog task TASK-49. A duplicate is counted over every top-level item of every 
 | Head | 1 |
 | Neck | 2 |
 | Torso | 3 |
-| Right hand (weapon) | 4 |
-| Left hand (shield) | 5 |
+| Right hand (weapon), weapon set I | 4 |
+| Left hand (shield), weapon set I | 5 |
 | Right ring | 6 |
 | Left ring | 7 |
 | Belt | 8 |
 | Feet | 9 |
 | Gloves | 10 |
-| Right hand, second weapon set | 11 |
-| Left hand, second weapon set | 12 |
+| Right hand, weapon set II | 11 |
+| Left hand, weapon set II | 12 |
+
+The weapon sets I and II are [the tabs I and II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). The slot in the save can differ.
+
+The `locationLabel` of slots 11 and 12 names the set: `Equipped — Right hand (weapon set II)`. That of slots 4 and 5 does not: `Equipped — Right hand`.
 
 ## Other DTOs
 
@@ -228,7 +232,8 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 
 ```ts
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
-                  inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
+                  inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, weaponSetInHand: 1 | 2,
+                  stats: CharacterStats,
                   mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[],
                   skills: SkillTrees, auras: AuraOption[] }
 ```
@@ -238,6 +243,7 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | `hiddenItems` | see below |
 | `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group ([`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02)). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read. Also null when its level is outside 1 to 99, in a save the game does not write |
+| `weaponSetInHand` | the weapon set in hand at the last save: 1 or 2, the tab I or II of the game. 1 when its save could not be read. The sheet opens on this set ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)) |
 | `stats` | the statistics of the character ([`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08)). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
 | `mercenaryStats` | the statistics of its mercenary ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). Null without a mercenary, or when its type is not in the column `Id` of `hireling.txt` (the mercenary table of the game) |
 | `mercenary` | the identity of its mercenary (mercenary information, [`EF-PERS-10`](../functional/functional-specification.md#ef-pers-10)). Null without a mercenary, or with a type unknown to `hireling.txt` |
@@ -397,7 +403,8 @@ WaypointLine    { name: string, active: boolean[3] }
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][],
                   passiveChances: PassiveChance[][], passiveSkills: PassiveSkill[][],
-                  timedSkills: TimedSkillOption[][], defense: DetailedValue[],
+                  timedSkills: TimedSkillOption[][], mercenaryTimedSkills: TimedSkillOption[],
+                  defense: DetailedValue[],
                   attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
                   withSkills: (StatsWithSkills | null)[], skillButtons: (SkillButtons | null)[],
                   twoWeapons?: (WeaponStats[] | null)[] }
@@ -412,6 +419,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `passiveChances` | the chances of critical strike and of pierce of the passive skills and of the items, parallel to `equipped`: one list per weapon set. Both lists are empty when the save cannot be read. See `PassiveChance` |
 | `passiveSkills` | what the passive skills give and no other field shows, parallel to `equipped`: one list of skills per weapon set. Both lists are empty when the save cannot be read. See `PassiveSkill` |
 | `timedSkills` | the skills with a duration that the character can have active, parallel to `equipped`: one list per weapon set shown. Both lists are empty when the save cannot be read. See `TimedSkillOption` |
+| `mercenaryTimedSkills` | the skills that the items of its mercenary cast, for the mercenary alone. One list, empty without a mercenary or without such an item. See `TimedSkillOption` |
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison. The auras and the skills do not count. See `DamageLine` |
@@ -509,7 +517,7 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 The field `withSkills` of `MercenaryStats`:
 
 - It has one element per weapon set of the character (I, then II). The auras of the character depend on its weapon set.
-- An element is null when no value changes. The auras, the passive skill of the mercenary and the active skills of the character that reach the mercenary can change one. `reachesMercenary` of [`timedSkills`](api.md#active-skills-with-a-duration) names these skills.
+- An element is null when no value changes. These can change one: the auras, the passive skill of the mercenary, the active skills of the character that reach the mercenary, and the active skills that its items cast. `reachesMercenary` of [`timedSkills`](api.md#active-skills-with-a-duration) names the skills of the character. [`mercenaryTimedSkills`](api.md#mercenarytimedskills-of-stats) holds those of the items.
 - The `stamina` of an element is always null. Its `advanced` has no line of the mana regeneration nor of the stamina recovery.
 - The [passive skill of the mercenary](../functional/business-rules.md#passive-skill-of-the-mercenary) counts, whatever the auras. Its line in `defense` has no `origin`.
 
@@ -628,7 +636,8 @@ A passive skill of a character, with what it gives that no other field shows ([`
 
 | Field | Meaning |
 |---|---|
-| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it once |
+| `id` | the name of the line, unique in the list. It is `60` for the skill 60 of the character and `60i` for the one of an item |
+| `skillId` | the identifier of the skill, column `*Id` of `skills.txt`. A list holds it twice when the character has the skill and an item gives it |
 | `name` | the name of the skill, in the item language |
 | `level` | its level with the items of the weapon set, 1 or more |
 | `lines` | the texts of the game for what it gives, in the item language, such as "42% chance". There is at least one |
@@ -637,11 +646,13 @@ A passive skill of a character, with what it gives that no other field shows ([`
 - **Skill without a line.** A skill that gives nothing with a weapon set is not in its list.
 
 ```ts
-TimedSkillOption { skillId, name, icon, level, weaponSet: 1 | 2, reachesMercenary: boolean, excludes: number[],
-                  asksFor: number | null, chosen: boolean, active: boolean }
+TimedSkillOption { id: string, skillId, name, icon, level, weaponSet: 1 | 2, item: TimedSkillItem | null,
+                  reachesMercenary: boolean, excludes: string[], group: number | null, asksFor: string | null,
+                  chosen: boolean, active: boolean }
+TimedSkillItem  { name, trigger: 'attack' | 'striking' | 'kill' | 'struck' | 'charges', chance: number | null }
 ```
 
-A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration).
+A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration). `mercenaryTimedSkills` uses the same type for the [skills that the items of the mercenary cast](../functional/business-rules.md#skills-that-the-items-of-the-mercenary-cast). A [parameter of its own](api.md#active-skills-of-the-items-of-the-mercenary) chooses them.
 
 | Field | Meaning |
 |---|---|
@@ -649,9 +660,11 @@ A skill with a duration that the character can have active, such as Battle Order
 | `name`, `icon` | as in `UsableSkill` |
 | `level` | its level with the items of `weaponSet`, 1 or more. Battle Command raises it when it is active. The `skill` lines of the details have the same level |
 | `weaponSet` | the weapon set whose items give the highest level. When both sets give the same level, it is the set shown |
+| `item` | the [item that casts the skill or holds it in charges](../functional/business-rules.md#skills-that-the-items-cast-or-hold-in-charges). Null for the skill of the character. `name` is in the item language. `chance` is in percent, and null for charges |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
-| `excludes` | the skills of the list that cannot be active with it |
-| `asksFor` | the skill that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. Null for the others |
+| `excludes` | the `id` of the lines of the list that cannot be active with it |
+| `group` | the [group](../functional/business-rules.md#skills-that-exclude-each-other) of the state of the skill, column `group` of `states.txt`. Null when the state has none. A skill can have a group and exclude no other one of the list |
+| `asksFor` | the `id` of the line that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. When two lines give it, the chosen one, or else the first one. Null for the others |
 | `chosen` | whether the request names it |
 | `active` | whether it counts. A chosen skill does not count when the skill of `asksFor` is not active. It does not count either when a chosen skill before it in the list excludes it |
 
@@ -774,9 +787,9 @@ The lines of a `DamageLine` add up to its `min` and to its `max`, each bound apa
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character. Without a weapon it can use, a mercenary has the sum of the two |
+| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character. Without a weapon it can use, a mercenary has the sum of the two. For a kick, it is the damage that the strength and the dexterity give, before the percents ([rule](../functional/business-rules.md#smite-and-the-kicks)) |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
-| `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
+| `strength` | physical only: the damage the strength gives, with the weapon, with the bare hands, or with the shield or the boots that hit |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
 | `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
@@ -831,7 +844,7 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `SkillButtons` | `auras` | the auras of the items that deal damage around the character and that act. `[]` without any. Rule: [Aura that an item gives](../functional/business-rules.md#aura-that-an-item-gives) |
 | `ItemAura` | `level` | its level with the items of the weapon set. The levels of several items add up. Battle Command does not raise it |
 | `ItemAura` | `values` | its damage around the character. Its `kind` is always `spell` |
-| `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
+| `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots, which has a damage too |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
 | `ConvertedPart` | `percent` | the part of the physical damage of the hits that becomes the type `kind` |

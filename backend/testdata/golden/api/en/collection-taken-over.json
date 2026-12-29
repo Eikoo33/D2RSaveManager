@@ -820,7 +820,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Left hand (swap)",
+                              "locationLabel": "Equipped — Left hand (weapon set II)",
                               "socketedIn": null
                             },
                             {
@@ -832,7 +832,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Right hand (swap)",
+                              "locationLabel": "Equipped — Right hand (weapon set II)",
                               "socketedIn": null
                             }
                           ]
@@ -2821,7 +2821,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Right hand (swap)",
+                              "locationLabel": "Equipped — Right hand (weapon set II)",
                               "socketedIn": null
                             },
                             {
@@ -2857,7 +2857,7 @@
                               "folder": "Archive",
                               "archived": true,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Right hand (swap)",
+                              "locationLabel": "Equipped — Right hand (weapon set II)",
                               "socketedIn": null
                             }
                           ]
@@ -6967,7 +6967,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Left hand (swap)",
+                              "locationLabel": "Equipped — Left hand (weapon set II)",
                               "socketedIn": null
                             },
                             {
@@ -6979,7 +6979,7 @@
                               "folder": "Archive",
                               "archived": true,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Left hand (swap)",
+                              "locationLabel": "Equipped — Left hand (weapon set II)",
                               "socketedIn": null
                             }
                           ]
@@ -8676,7 +8676,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Equipped — Left hand (swap)",
+                              "locationLabel": "Equipped — Left hand",
                               "socketedIn": null
                             }
                           ]
@@ -14222,7 +14222,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand (swap)",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mania"
                 }
               ]
@@ -14516,7 +14516,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Spirit"
                 },
                 {
@@ -14720,7 +14720,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Spirit"
                 },
                 {
@@ -14822,7 +14822,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Spirit"
                 },
                 {
@@ -14900,7 +14900,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -14912,7 +14912,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -14960,7 +14960,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Spirit"
                 },
                 {
@@ -15248,7 +15248,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand (swap)",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mania"
                 },
                 {
@@ -15530,7 +15530,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand (swap)",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mania"
                 }
               ]
@@ -15842,7 +15842,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand",
                   "socketedIn": "Herald of Zakarum"
                 },
                 {
@@ -15908,7 +15908,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -15920,7 +15920,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -16040,7 +16040,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -16052,7 +16052,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": "Mosaic"
                 },
                 {
@@ -17938,7 +17938,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand (swap)",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": null
                 },
                 {
@@ -18320,7 +18320,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand (swap)",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": null
                 }
               ]
@@ -18354,7 +18354,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Right hand",
+                  "locationLabel": "Equipped — Right hand (weapon set II)",
                   "socketedIn": null
                 },
                 {
@@ -18366,7 +18366,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Equipped — Left hand",
+                  "locationLabel": "Equipped — Left hand (weapon set II)",
                   "socketedIn": null
                 }
               ]

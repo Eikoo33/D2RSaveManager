@@ -240,7 +240,9 @@ impl<'a> HeldSkills<'a> {
     ) -> SkillButtons {
         let holy_shield = names.skills.skill_named(HOLY_SHIELD);
         let holy_shield = holy_shield.expect("a skill of the game").id;
-        let holy_shield = timed.iter().find(|skill| skill.skill_id == holy_shield);
+        // the character and an item can both give it
+        let holy_shield = timed.iter().filter(|skill| skill.skill_id == holy_shield);
+        let holy_shield = holy_shield.map(|skill| skill.active).max();
         let button = |skill_id, saved_skill_id| {
             let HeldSkills {
                 kind,
@@ -261,9 +263,7 @@ impl<'a> HeldSkills<'a> {
                 level: counted_level(kind, character, weapon_set, auras, skill_id),
                 shape: active_shape.or_else(|| shapes.first().copied()),
                 shapes,
-                holy_shield: holy_shield
-                    .filter(|_| holy_shield_changes(kind, skill_id))
-                    .map(|skill| skill.active),
+                holy_shield: holy_shield.filter(|_| holy_shield_changes(kind, skill_id)),
                 values: SkillValues::new(values, names.sources),
             }
         };
@@ -383,7 +383,7 @@ mod tests {
     use d2r_core::statistics::lasting_damage::LastingSpell;
     use d2r_core::statistics::selected_skill::{ConvertedPart, SelectedSkill, SkillHit, SkillHits};
     use d2r_core::statistics::shapes::Shape;
-    use d2r_core::statistics::timed_skills::available_timed_skills;
+    use d2r_core::statistics::timed_skills::{TimedSkillId, available_timed_skills};
     use d2r_core::statistics::with_skills::ValueWithSkills;
     use d2r_core::statistics::{Contribution, Source};
     use d2r_save::character::{Character, SkillButtons as SavedButtons};
@@ -594,7 +594,7 @@ mod tests {
     /// with a duration `active` being active.
     fn buttons(character: &Character, left: Option<&str>, active: &[&str]) -> super::SkillButtons {
         let choice = AuraChoice {
-            timed: active.iter().map(|name| id(name)).collect(),
+            timed: active.iter().map(|name| id(name).into()).collect(),
             ..AuraChoice::default()
         };
         buttons_with(character, left, &choice)
@@ -775,6 +775,29 @@ mod tests {
         assert_eq!(counts(&both[..1], vec![shield(), staff]), known);
         assert_eq!(counts(&both[..1], vec![shield()]), [None, None]);
         assert_eq!(counts(&both, Vec::new()), [None, None]);
+        // an item casts it: the line of the item counts as the one of the character
+        let caster = worn(
+            "rin",
+            6,
+            vec![ItemStat {
+                id: 201,
+                layer: id("Holy Shield") * 64 + 5,
+                value: 10,
+            }],
+        );
+        let mut paladin = character(PALADIN, &both);
+        paladin.items = vec![shield(), caster];
+        let choice = AuraChoice {
+            timed: [TimedSkillId {
+                of_an_item: true,
+                ..id("Holy Shield").into()
+            }]
+            .into(),
+            ..AuraChoice::default()
+        };
+        let smite = buttons_with(&paladin, None, &choice).left;
+        assert_eq!(smite.holy_shield, Some(true));
+        assert_eq!(buttons(&paladin, None, &[]).left.holy_shield, Some(false));
         let other = [("Holy Bolt", 1), ("Holy Shield", 1)];
         assert_eq!(counts(&other, vec![shield()]), [None, None]);
     }
