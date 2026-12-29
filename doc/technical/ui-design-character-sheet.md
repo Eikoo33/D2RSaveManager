@@ -674,7 +674,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a third column "With skills" / « Avec compétences », only when a skill or an aura changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
+- a third column "With skills" / « Avec compétences », only when a skill or an aura changes a value. The value is in this table or in the table of the defense, the attack rating and the damage. A cell without such a value is empty;
 - a fixed layout. Each value column takes 27 % of the width. With the third column, the value columns take 19, 22 and 26 %. So the columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
@@ -733,7 +733,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 | Wearer | Cards |
 |---|---|
-| a character | "Left", "Right", then "Aura" for each aura of an item that deals a damage around the character |
+| a character | "Left", "Right", then one "Aura" per aura of an item with damage around the character |
 | a mercenary | "Attack", "Aura" |
 
 The [mockup](../design/selected-skills-mockup/README.md) is its model.
@@ -750,9 +750,16 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 - the icon, 44 px;
 - the name of the card, in `--muted`;
 - the name of the skill, in semi-bold;
-- the level that the values count, Battle Command included;
-- a number in parentheses. For a character, it is the points invested. For a mercenary, it is the level without its items. Attack and the throws have no level and no number. The aura of an item has a level but no number;
+- the level that the values count. It includes Battle Command;
+- a number in parentheses;
 - a ▾ at the right. It tells that the head opens a menu.
+
+| Skill of the card | Level | Number in parentheses |
+|---|---|---|
+| a skill of a character | yes | the points invested |
+| a skill of a mercenary | yes | the level without its items |
+| the aura of an item | yes | none |
+| Attack and the throws | none | none |
 
 The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary and the aura of an item have no menu. Their head has no ▾ and does not react.
 
@@ -764,12 +771,14 @@ The border of the icon turns `--gold` on hover and while the menu is open. The a
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.
 
-**Way back.** A gold link under the cards. It is there only when there is something to go back to. For a character, this is a skill changed in either weapon set, or a ticked active skill. The link then also unticks the active skills at once, and its tooltip says it. For a mercenary, this is a changed attack skill. Its link has no tooltip.
+**Way back.** A gold link under the cards. It is there only when there is something to go back to.
 
-| Wearer | Link |
-|---|---|
-| a character | "Back to the skills of the game" |
-| a mercenary | "Back to the default skill" |
+| Wearer | Link | Shown when |
+|---|---|---|
+| a character | "Back to the skills of the game" | a skill is changed in either weapon set, or an active skill is ticked |
+| a mercenary | "Back to the default skill" | the attack skill is changed |
+
+The link of a character also unticks the active skills at once. Its tooltip says it. The link of a mercenary has no tooltip.
 
 **Menu** (`SkillMenu`). It floats under the head of the card, 330 px wide at most, with the look of a menu. It is never higher than the sheet. Its icons scroll, and its last line stays in view.
 
@@ -794,7 +803,7 @@ The block is 10 px under the tables. Its title is "Other auras" / « Autres aura
 
 - The block has no frame, because it goes inside a box that has one.
 - Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
-- A tab lists only the auras that have an effect on its wearer with the weapon set shown. Example: the Holy Shock of a character is not on the Mercenary tab.
+- A tab lists only the auras that act on its wearer with the weapon set shown. Example: the Holy Shock of a character is not on the Mercenary tab.
 - Without any aura to list, the block is absent.
 
 **One line per aura**, 12.5 px, like the statistics:
@@ -813,18 +822,20 @@ Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 (weapon s
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
-**Weapon set.** A line gives the level of the weapon set shown only. It names this set when the other one gives another level, or does not have the aura: "lvl 30 (weapon set II)". The origin leaves out the items in the hands of the other set. Example of an aura that two items give:
+**Weapon set.** A line gives only the level of the weapon set shown. It names this set in two cases: the other set gives another level, or it does not have the aura. Example: "lvl 30 (weapon set II)". The origin leaves out the items in the hands of the other set.
+
+Example of an aura that two items give:
 
 | Weapon set shown | Line |
 |---|---|
 | I | "Holy Shock · lvl 15 (weapon set I) · Dream (Azula, head)" |
 | II | "Holy Shock · lvl 30 (weapon set II) · Dream (Azula, head), Dream (Azula, left hand)" |
 
-An aura that the set shown does not have is not in the list. It comes back with the other set, and its box has kept its state.
+The list leaves out an aura that the set shown does not have. The aura comes back with the other set. Its box keeps its state.
 
 ### Choice of the active skills
 
-`TimedSkillChoice`. The user ticks there the skills with a duration that are active, such as Battle Orders. The block is 10 px under the choice of the auras. It has the same look: no frame, the same title, the same lines and the same checkboxes (`ChoiceList`).
+`TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user ticks there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame, the same style of title, the same lines and the same checkboxes.
 
 - Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
 - A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
@@ -833,11 +844,11 @@ An aura that the set shown does not have is not in the list. It comes back with 
 
 **One line per skill**: the checkbox, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
 
-The lines are in one column. A skill has no icon there. So a long list stays easy to read in a narrow column.
+The lines are in one column, without icons. So a long list stays easy to read in a narrow column.
 
-**Skills that exclude each other.** A tick takes away the ticks of the skills that cannot be active with it. It happens at once, without a question.
+**Skills that exclude each other.** Some skills cannot be active together. A tick on one unticks the others at once, without a question.
 
-**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So this line does not have the opacity of a control that cannot be clicked.
+**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So the line is not faded like a disabled control.
 
 ### Detail of a value
 

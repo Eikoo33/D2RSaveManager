@@ -123,7 +123,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose (see **Choice of the auras** below) and the skills you tick as active (see **Active skills** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
+  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you tick as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
 
     | Block | Where the values with the skills are |
     |---|---|
@@ -135,15 +135,15 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
     - The list **Other auras** holds the auras of the items, of the mercenary and of the items of the mercenary.
-    - Each tab lists only the auras that have an effect there. The Holy Shock of a character does nothing for its mercenary, so it is not on the **Mercenary** tab.
+    - Each tab lists only the auras that have an effect there. For example, the Holy Shock of a character does nothing for its mercenary. So the **Mercenary** tab does not list it.
     - The active aura of the character is not in this list. It is the aura on its right button (see **Skills of the two buttons** below).
     - At the start, all the auras are ticked. Untick those that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
     - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
     - The level of an aura is blue when an item gives it.
-    - The level is the one of the weapon set displayed. The line names this set when the other set gives another level.
-    - A weapon can give an aura with its own weapon set only. Display this set to see the aura in the list. Its tick is kept when you display the other set.
+    - The line gives the level of the aura with the weapon set displayed. It names this set when the other set gives another level.
+    - A weapon can give an aura with its own weapon set only. Display this set to see the aura in the list. It keeps its tick when you display the other set.
     - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
       - The Paladin needs at least one point in the aura.
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
@@ -151,13 +151,13 @@ The full, numbered list of requirements is in the [functional specification](fun
       - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
   - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Tick them in the list **Active skills**, under the auras.
 
-    - The list holds the skills that your character can cast on itself, from its points or from its items. It shows only the skills that change a value of the sheet.
+    - The list holds the skills that your character can cast on itself. They come from its points or from its items. The list leaves out the skills that change no value of the sheet.
     - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand.
     - At the start, no skill is ticked.
     - The values **With skills** change as soon as you tick a skill. So do the values of the block **Skills**.
-    - A skill counts with both weapon sets, as in the game after a change of weapons. Its level is the one of the best set. When this set is not the one displayed, the line names it. For example: "Battle Orders · lvl 6 (weapon set II)".
+    - A skill counts with both weapon sets, because it stays active when you change weapons in the game. Its level is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
     - Some skills cannot be active together, such as Fade and Burst of Speed. When you tick one, the other loses its tick.
-    - Feral Rage and Maul need the shape of a werewolf or of a werebear. Tick the shape too. Without it, the line is greyed and says what is missing.
+    - Feral Rage needs the shape of a werewolf. Maul needs the shape of a werebear. Tick the shape too. Without it, the line of the skill is greyed and says what is missing.
     - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
     - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
@@ -169,17 +169,17 @@ The full, numbered list of requirements is in the [functional specification](fun
     | a sentence | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura |
 
     - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
-    - The level is blue when items raise it. The active skill Battle Command raises it too. The menu does not count Battle Command.
+    - The level is blue when items raise it. Battle Command raises it too when you tick it in **Active skills**. The levels in the menu do not count Battle Command.
     - With two weapons, each weapon has its own values.
     - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
     - A Druid can use some skills both as a werewolf and as a werebear. Tick the shape in **Active skills**. Without a tick, the values are those of the werewolf.
     - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
-    - An item can give an aura that deals a damage around your character, such as the Holy Shock of Dream. A card **Aura** then shows its level and its damage, after the two buttons. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**.
+    - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows after you changed a skill or ticked an active skill. It does not change the auras.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows only after you changed a skill or ticked an active skill. It does not change your choice of the auras.
     - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
@@ -221,7 +221,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Lines without a number:** some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items.
   - **Lines left out:** a statistic whose total is 0 has no line. The lines that change with the time of day in the game are left out too.
   - **Lines added:** the application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not show them on its Advanced Stats screen. The effect of these auras counts only in the values with the skills.
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. They also count Shout, Battle Orders and Battle Command of your character, when you tick them. For a Barbarian with two swords, they also count Iron Skin.
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. They also count the Shout, the Battle Orders and the Battle Command of your character when you tick them. For a Barbarian with two swords, they also count Iron Skin.
   - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
 - **Skills of the mercenary:** the block **Skills** is under the equipment of the **Mercenary** tab.
   - The card **Attack** shows one attack skill, with its attack rating and its damage. At the start, it is the first skill that deals damage. Click it to choose another one.
@@ -305,7 +305,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
-*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism: it is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 

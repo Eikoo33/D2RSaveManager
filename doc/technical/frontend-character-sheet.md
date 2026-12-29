@@ -320,9 +320,14 @@ The user can also change a skill of the buttons, the attack skill of the mercena
 |---|---|
 | Overview | `MoveMenu`, the filter (`input.filter`), the choice of the weapon set |
 | Character | the level and the experience (`div.character-xp`), the choice of the weapon set |
-| Mercenary | the choice of the weapon set, when an aura can act on the mercenary: one of `auras` has `reachesMercenary`, or a right button holds an aura (`weaponSetTabs`). Otherwise, no bar |
+| Mercenary | the choice of the weapon set, when an aura can act on the mercenary (`weaponSetTabs`, see below). Otherwise, no bar |
 | Skills | the help sentence `skills.detail.pick` (`p.help-line`), the choice of the weapon set |
 | the others | no bar |
+
+`weaponSetTabs` gives the tabs that depend on the weapon set. The Mercenary tab is one of them in two cases:
+
+- one of the `auras` has `reachesMercenary`;
+- a right button holds an aura.
 
 **`MoveMenu`** is the list that moves the character. Its label is `move.archiveTo` ("Archive to…") for an active character, `move.to` ("Move to…") for an archived one. The sheet closes after the move. The sheet of a backup has no such list.
 
@@ -1363,7 +1368,13 @@ Resistances: the four resistances in their own table (`table.resistances`).
 
 #### Values with the skills
 
-`StatsWithSkills` of `api.ts` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It also counts the active skills with a duration ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). A value that none of them changes is null. `SheetCharacter` passes `stats.withSkills[weaponSet]`. `SheetMercenary` passes `mercenaryStats.withSkills[weaponSet]`, which counts the auras and the passive skill of the mercenary (Iron Skin of a Barbarian). It also counts the active skills of the character that reach its mercenary. In this section, "skill" also means an aura.
+`StatsWithSkills` of `api.ts` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It also counts the active skills with a duration ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). A value that none of them changes is null. `SheetCharacter` passes `stats.withSkills[weaponSet]`. `SheetMercenary` passes `mercenaryStats.withSkills[weaponSet]`. The values of a mercenary count:
+
+- the auras;
+- the passive skill of the mercenary (Iron Skin of a Barbarian);
+- the active skills of the character that reach its mercenary.
+
+In this section, "skill" also means an aura.
 
 | Block | What it shows | When |
 |---|---|---|
@@ -1453,7 +1464,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | Function | What it does |
 |---|---|
 | `timedSkillChoice(mode, characterId)` | gives the skills remembered for the character |
-| `switchTimedSkill(mode, characterId, skill, on)` | makes a skill active or not. An active skill takes away those that it excludes (`excludes`) |
+| `switchTimedSkill(mode, characterId, skill, on)` | makes a skill active or not. A skill made active takes away those that it excludes (`excludes`) |
 | `forgetTimedSkills(mode, characterId)` | makes every skill inactive |
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
 
@@ -1469,8 +1480,8 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 |---|---|
 | prop `cards: SkillCard[]` | the cards, in their order |
 | prop `back: string \| null` | the text of the link back. Null hides the link |
-| event `choose: [key, skillId]` | a skill was chosen on the card `key` |
 | prop `backHint: string` (optional) | the tooltip of the link back |
+| event `choose: [key, skillId]` | a skill was chosen on the card `key` |
 | event `reset` | the link was clicked |
 | event `pick: [itemId]` | an item was clicked in the values |
 
@@ -1524,15 +1535,20 @@ A card of `damageAuraCards` differs from the two others of the character:
 
 The API ignores a remembered skill that the mercenary does not have. This happens after another mercenary was hired. The default skill is then shown, without the link.
 
-The link of the Character tab also unticks the active skills (`forgetTimedSkills`). Its tooltip says it: `selectedSkills.resetHint`, "This also unticks all the active skills." The auras do not change. The link of the Mercenary tab only forgets the attack skill of the mercenary. It has no tooltip.
+The link of the Character tab also unticks the active skills (`forgetTimedSkills`). Its tooltip (`selectedSkills.resetHint`) says so: "This also unticks all the active skills." The auras do not change. The link of the Mercenary tab only forgets the attack skill of the mercenary. It has no tooltip.
 
 #### `SelectedSkillCard`
 
 `SelectedSkillCard` draws one card. Its head holds the picture, the side, the name, the level and the number in parentheses. With `groups`, the head is a button that opens the menu (`useDropdown`). Without them, it is a plain element without the ▾. A choice, Escape or a press outside closes the menu. The focus then goes back to the head.
 
-The level is `button.level`, the one that the values count. An active Battle Command raises it. The level of `skill` does not count Battle Command, and only the menu shows it. The level has the class `raised` when it is above `skill.base`, the number in parentheses. Without `baseHint`, the card does not write this number.
+The card shows two numbers:
 
-The sentence `counted` follows the head, when the card has one. The card has no control for it. The user changes the active skills in [`TimedSkillChoice`](#timedskillchoice).
+- the level is `button.level`. The values count this level. An active Battle Command raises it;
+- the number in parentheses is `skill.base`. Without `baseHint`, the card does not write it.
+
+The level has the class `raised` when it is above `skill.base`. The level of `skill` does not count Battle Command. Only the menu shows it.
+
+When the card has a sentence `counted`, it follows the head. The card has no control for it. The user changes the active skills in [`TimedSkillChoice`](#timedskillchoice).
 
 The rows of the values follow. Each value is a [`SourcedValue`](#sourcedvalue), so it has its detail.
 
@@ -1639,7 +1655,7 @@ An aura is drawn when both conditions are true:
 - it has an effect on the wearer of the tab: `reachesCharacter` on the Character tab, `reachesMercenary` on the Mercenary tab;
 - the weapon set shown has it: `levels[weaponSet]` is not null.
 
-An aura that is not drawn keeps its state in the stored choice. When it is ticked, its key stays in the text of `change`, which counts all the `options`. So a change of tab or of weapon set asks for no new reading. The choice is the same for both tabs and both sets.
+An aura that is not drawn keeps its state in the stored choice. The text of `change` counts all the `options`. So the key of a ticked aura stays in it, even when the aura is not drawn. A change of tab or of weapon set then asks for no new reading. The choice is the same for both tabs and both sets.
 
 Each line gives the name, the level, then the origin. The level is a `span.level`. When an item gives the aura (origins `item` and `mercenaryItem`), the level has the class `from-item`. This class colours it in `--blue`.
 
@@ -1660,7 +1676,8 @@ The origin:
 
 - The carrier comes first in the parentheses, then the place of the item.
 - The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`). Its first letter becomes lower case.
-- For an aura of the character's items, the items in the hands of the other weapon set are left out. These are the slots 11 and 12 with the set I, and the slots 4 and 5 with the set II. The mercenary has a single set.
+- For an aura of the character's items, the component leaves out the items in the hands of the other weapon set. With the set I, these are the slots 11 and 12. With the set II, these are the slots 4 and 5.
+- The mercenary has a single set. So the component leaves out none of its items.
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
 - The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
@@ -1701,9 +1718,15 @@ The block is a [`ChoiceList`](#choicelist), with one checkbox per skill. Without
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
 
-**Tick.** It comes from the choice of the browser. So it changes at once, before the answer of the API. A tick also takes away the ticks of the skills that this skill excludes.
+**Tick.** The tick comes from the choice of the browser. So it changes at once, before the answer of the API. Ticking a skill also unticks the skills that it excludes.
 
-**Skill that does not count.** The API decides it. A line is greyed when its skill is ticked, and when the answer has `chosen` true and `active` false. Its text then has the class `inactive`. A reason (`span.reason`) stands under it:
+**Skill that does not count.** The API decides it. A line is greyed when all these conditions are true:
+
+- its skill is ticked;
+- the answer has `chosen` true for this skill;
+- the answer has `active` false for it.
+
+The text of the line then has the class `inactive`. A reason (`span.reason`) stands under it. The first case that applies gives the reason:
 
 | Case | Key | Text |
 |---|---|---|
@@ -1730,7 +1753,7 @@ flowchart TD
 |---|---|
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
-| prop `rows` | the lines. Each one has a `key` and `checked`. |
+| prop `rows` | the lines. Each one has a `key` and `checked` |
 | event `switch: [key, on]` | the user clicked the box of a line |
 | default slot, with `row` | the text of a line |
 
