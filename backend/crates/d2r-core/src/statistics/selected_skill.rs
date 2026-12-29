@@ -2581,7 +2581,8 @@ mod tests {
                 match character_selected_skill(kind, &character, set, &choice, skill_id) {
                     Some(SelectedSkill::Spell(_)) => return "spell",
                     Some(SelectedSkill::Lasting(_)) => return "damage per second",
-                    Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
+                    Some(SelectedSkill::Hits(hits)) => {
+                        assert!(hits.weapons[0].damage.is_some(), "{name}");
                         // none with bare hands
                         let index = hits.weapons[0].index;
                         return match index.map(|index| character.items[index].code.as_str()) {
@@ -2590,7 +2591,6 @@ mod tests {
                             _ => "weapon",
                         };
                     }
-                    Some(SelectedSkill::Hits(_)) => return "attack rating alone",
                     Some(SelectedSkill::OtherWeaponNeeded) | None => {}
                 }
             }

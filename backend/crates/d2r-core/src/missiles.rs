@@ -440,7 +440,6 @@ mod tests {
         assert_eq!(missile(GameKind::Expansion, "icesparkle").element, "");
     }
 
-    /// `DmgSymPerCalc`, the percentage of the skills on the physical damage, is not read.
     /// The synergies of a skill or of a missile do not raise such a minimum.
     #[tag(unit)]
     #[test]
@@ -450,9 +449,7 @@ mod tests {
             let mut names: Vec<&str> = missiles
                 .filter(|(_, missile)| {
                     let damage = &missile.elemental;
-                    !damage.synergy.is_empty()
-                        && damage.min.first != 0
-                        && damage.min.steps == [0; 5]
+                    !damage.synergy.is_empty() && damage.min.steps == [0; 5]
                 })
                 .map(|(name, missile)| {
                     assert_eq!(missile.element, "ltng", "{name}");
@@ -470,6 +467,7 @@ mod tests {
         }
     }
 
+    /// `DmgSymPerCalc`, the percentage of the skills on the physical damage, is not read.
     #[tag(unit)]
     #[test]
     fn no_missile_of_the_game_has_a_synergy_on_its_physical_damage() {
