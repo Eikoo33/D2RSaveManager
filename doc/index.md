@@ -64,6 +64,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
 | [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
 | [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
+| [Mockup of the item card](design/item-card-mockup/README.md) | the mockup kept as the reference of the headers of the item card |
 | [Mockup of the two selected skills](design/selected-skills-mockup/README.md) | the mockup kept as the reference of the Skills block of the character sheet |
 | [Mockup of the blocks of the character sheet](design/sheet-blocks-mockup/README.md) | the mockup kept as the reference of the framed blocks of the character sheet |
 | [Mockup of the cards and of the rows of the characters](design/character-card-mockup/README.md) | the mockup kept as the reference of the card and of the row of a character |
