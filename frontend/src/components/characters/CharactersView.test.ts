@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { defineComponent, h, KeepAlive, ref } from 'vue'
+import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue'
 import {
   api,
   type CharacterInfo,
@@ -1297,6 +1297,63 @@ describe('sheet of a character loaded on demand', () => {
     expect(w.get('.drawer .sheet-name').text()).toBe('Azula')
     expect(w.get('.drawer .subtabs [aria-selected="true"]').text()).toBe('Items')
     expect(w.findAll('.drawer .item.sel')).toHaveLength(1)
+  })
+})
+
+describe('animation of the sheet of a character', () => {
+  /** the tab, beside another one, with the real transition instead of the stub of the test tool */
+  async function page() {
+    const shown = ref(true)
+    const w = mount(() => h(KeepAlive, null, [shown.value ? h(CharactersView) : h('p')]), {
+      global: { stubs: { transition: false } },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return { w, shown }
+  }
+  type P = Awaited<ReturnType<typeof page>>['w']
+  const sliding = (w: P) => w.get('.drawer').classes('slide-enter-active')
+  const open = (w: P) => w.get('article.card').trigger('click')
+
+  beforeEach(() => {
+    resetSheet()
+    vi.mocked(api.folders).mockResolvedValue([...FOLDERS, ARCHIVE])
+    vi.mocked(api.characters).mockResolvedValue([
+      character('Azula'),
+      character('Brutus'),
+      character('Cyra', { folder: 'old', archived: true }),
+    ])
+  })
+
+  it.each<[string, (w: P) => unknown]>([
+    ['its cross', (w) => w.get('.drawer .close').trigger('click')],
+    ['Escape', () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
+    ['a change of folder', (w) => w.getComponent(FolderSidebar).vm.$emit('select', 'old')],
+  ])('closed by %s, the sheet leaves in the same render as the cards come back', async (_, close) => {
+    const { w } = await page()
+    await open(w)
+    await flushPromises()
+    expect(w.find('.drawer').exists()).toBe(true)
+    void close(w)
+    // a single render: a longer wait would let a closing animation end
+    await nextTick()
+    expect([w.find('.grid').exists(), w.find('.drawer').exists()]).toEqual([true, false])
+  })
+
+  it('slides in when it opens, not for another character nor when the tab is shown again', async () => {
+    const { w, shown } = await page()
+    await open(w)
+    expect(sliding(w)).toBe(true)
+    await vi.waitFor(() => expect(sliding(w)).toBe(false))
+
+    await w.findAll('.character-row')[1].trigger('click')
+    expect(sliding(w)).toBe(false)
+
+    shown.value = false
+    await nextTick()
+    shown.value = true
+    await nextTick()
+    expect(sliding(w)).toBe(false)
   })
 })
 

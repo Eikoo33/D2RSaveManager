@@ -1636,14 +1636,14 @@ States of a card:
 
 - A window, full height, without a title strip.
 - The sheet scrolls inside its frame, as a whole when it does not fit.
-- It slides in from 30 px on the right with a fade (0.18 s).
+- It slides in from 30 px on the right with a fade (0.18 s) when it opens. It does not slide again for another character, nor when the tab is shown again.
 - It holds `CharacterDetail`. The stash sheet is not a drawer. It takes the place of the list.
 
 **Closing.**
 
 - ✕ closes the sheet. Escape closes the sheet of a character too. What is open in the sheet or above it closes first (section 10, "Keyboard").
-- On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
-- While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
+- The sheet has no closing animation. It disappears at once, and the cards take the full width in the same render.
+- A sheet that stayed for an animation would take room beside the cards. They would then be arranged twice.
 
 ### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 

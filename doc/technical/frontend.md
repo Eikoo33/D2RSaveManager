@@ -71,6 +71,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - `focus` is the item that another screen asks for. A change of location clears it.
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
+- `aside.drawer` is in a `<Transition name="slide">`, which animates its opening only. Its `@leave` hook calls `done` at once. Vue then removes the sheet in the render that brings the cards back.
 
 ### Reading of the lists
 
