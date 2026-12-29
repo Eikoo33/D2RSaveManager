@@ -120,6 +120,13 @@ describe('choice of the active skills', () => {
       expect(heading()).toBe(fr)
     })
 
+    it('agree their first choice with the name of the group', () => {
+      store.status = { language: 'fr' } as Status
+      const none = (group: number) =>
+        states(block([FROZEN_ARMOR, SHIVER_ARMOR].map((o) => ({ ...o, group }))))[0]
+      expect([1, 6].map(none)).toEqual(['(x) Aucune', '(x) Aucun'])
+    })
+
     it('have their block without any box', () => {
       expect(states(block([FROZEN_ARMOR, SHIVER_ARMOR]))).toEqual(['(x) None', '( ) Frozen Armor', '( ) Shiver Armor'])
     })

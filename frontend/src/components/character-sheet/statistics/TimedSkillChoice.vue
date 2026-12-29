@@ -81,18 +81,24 @@ const lines = (group: SkillBranch[]) =>
     ...dependents.map((d) => row(d, isChosen(d), true, o === picked(group) ? undefined : o)),
   ])
 const boxes = computed(() => groups.value.filter((group) => group.length === 1).flatMap(lines))
+/** number of the group of the hexes in the game */
+const HEXES = 6
 /** heading of a group by its number in the game: its name, then the rule. A whole sentence each, for its grammar */
 const HEADINGS: Record<number, Parameters<typeof t>[0]> = {
   1: 'timedSkills.coldArmors',
   2: 'timedSkills.shadowDisciplines',
   3: 'timedSkills.shapes',
-  6: 'timedSkills.hexes',
+  [HEXES]: 'timedSkills.hexes',
 }
 const heading = (group: number | null) => t((group !== null && HEADINGS[group]) || 'timedSkills.oneAtATime')
 const exclusive = computed(() =>
   groups.value
     .filter((group) => group.length > 1)
-    .map((group) => ({ key: group[0]!.option.skillId, title: heading(group[0]!.option.group), rows: lines(group) })),
+    .map((group) => {
+      const { skillId: key, group: number } = group[0]!.option
+      const none = t(number === HEXES ? 'timedSkills.noHex' : 'timedSkills.none')
+      return { key, title: heading(number), none, rows: lines(group) }
+    }),
 )
 </script>
 

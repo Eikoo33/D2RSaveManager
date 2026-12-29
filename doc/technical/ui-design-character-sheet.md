@@ -870,7 +870,7 @@ The lines are in one column, without icons. So a long list stays easy to read in
 - a thin frame surrounds it: 1 px, `--gold-deep`, 8 px under the line above. Its left side is aligned with the checkboxes;
 - its heading is cut into the top line of the frame, 11 px, in `--gold`. It names the group, then gives the rule: "Cold armors: only one at a time" / « Armures de froid : une seule à la fois »;
 - each choice has a radio button, 14 px, gold `accent-color`, on its own line;
-- the first choice is "None" / « Aucune », in `--muted`. It is selected at first;
+- the first choice is "None" / « Aucune » (« Aucun » for the hexes), in `--muted`. It is selected at first;
 - the line of the selected skill has the background `--chosen-bg`. "None" never has it: nothing is active then.
 
 A skill alone in its group keeps its checkbox, without a frame.

@@ -1022,7 +1022,7 @@ The interface is a web application, served on the user's machine by the backend,
       | it excludes another skill of the block | a radio button, in the group of these skills |
       | it needs a shape (Feral Rage, Maul) | a checkbox under the line of its shape |
 
-    - **Group**: the skills that exclude each other are together in a frame, under the checkboxes. Its first choice is "None" / « Aucune ». It makes every skill of the group inactive.
+    - **Group**: the skills that exclude each other are together in a frame, under the checkboxes. Its first choice is "None" / « Aucune », or « Aucun » for the hexes. It makes every skill of the group inactive.
     - **Heading of a group**: it names the group, then gives the rule.
 
       | Skills | English | French |

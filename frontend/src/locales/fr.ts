@@ -961,6 +961,7 @@ const messages: Record<Key, string> = {
   'timedSkills.shapes': 'Métamorphoses\u00a0: une seule à la fois',
   'timedSkills.hexes': 'Maléfices\u00a0: un seul à la fois',
   'timedSkills.none': 'Aucune',
+  'timedSkills.noHex': 'Aucun',
   'timedSkills.title': 'Compétences actives',
   'timedSkills.titleMercenary': 'Compétences actives du personnage',
   'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter.',

@@ -1761,7 +1761,7 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 | 6 | `timedSkills.hexes` | "Hexes: only one at a time" / « Maléfices : un seul à la fois » |
 | another one, or null | `timedSkills.oneAtATime` | "Only one at a time" / « Une seule à la fois » |
 
-Each text is a whole sentence, because its grammar depends on the group.
+Each text is a whole sentence, because its grammar depends on the group. The first line of a group is `timedSkills.none`, "None" / « Aucune ». For the hexes, it is `timedSkills.noHex`, "None" / « Aucun ».
 
 **Skill without its shape.** The choice of the browser can hold a skill without the shape that it asks for (`asksFor`). The API does not count this skill. Its line is ticked and greyed: its text has the class `inactive`. The reason (`span.reason`) stands under it: `timedSkills.needs`, "Needs Werewolf active". It goes away as soon as the user picks the shape or unticks the skill.
 
@@ -1790,13 +1790,13 @@ flowchart TD
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
 | prop `rows` | the lines with a checkbox. Each one has a `key` and `checked`. With `under`, the line is set in under the one above |
-| prop `groups` (optional) | the lines that exclude each other. Each group has a `key`, a `title` and its `rows`. A line has a radio button, or a checkbox with `under` |
+| prop `groups` (optional) | the lines that exclude each other. Each group has a `key`, a `title`, the text `none` of its first line and its `rows`. A line has a radio button, or a checkbox with `under` |
 | event `switch: [key, on]` | the user clicked the box or the radio button of a line |
 | event `none: [key]` | the user picked "None" in the group of this key |
 | default slot, with `row` | the text of a line |
 
 - Without a line nor a group, it draws nothing.
-- A group is a `fieldset` in the one of the list. Its `legend` is its `title`. Its first line is `timedSkills.none`, "None" / « Aucune », selected when no radio button of the group is.
+- A group is a `fieldset` in the one of the list. Its `legend` is its `title`. Its first line is its `none`, selected when no radio button of the group is.
 - The radio buttons of a group share a `name`. It is made of `useId()` and of the key of the group. So two lists of the page never share a group.
 - `ChoiceLine` draws one line: its `label`, with a checkbox or a radio button, then its text.
 

@@ -953,6 +953,7 @@ const messages = {
   'timedSkills.shapes': 'Shapes: only one at a time',
   'timedSkills.hexes': 'Hexes: only one at a time',
   'timedSkills.none': 'None',
+  'timedSkills.noHex': 'None',
   'timedSkills.title': 'Active skills',
   'timedSkills.titleMercenary': 'Active skills of the character',
   'timedSkills.hint': 'The save does not tell which skills are active. Choose the ones to count.',

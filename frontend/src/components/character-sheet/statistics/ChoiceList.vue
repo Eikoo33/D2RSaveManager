@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="R extends ChoiceRow">
 import { useId } from 'vue'
-import { t } from '../../../i18n'
 import ChoiceLine from './ChoiceLine.vue'
 
 /** line of the list: its box, then what the slot writes */
@@ -15,6 +14,8 @@ export interface ChoiceGroup<R extends ChoiceRow> {
   key: R['key']
   /** heading of its frame */
   title: string
+  /** its first choice, which leaves them all */
+  none: string
   rows: R[]
 }
 
@@ -61,7 +62,7 @@ const id = useId()
         :checked="!group.rows.some((row) => row.checked && !row.under)"
         @switch="emit('none', group.key)"
       >
-        {{ t('timedSkills.none') }}
+        {{ group.none }}
       </ChoiceLine>
       <ChoiceLine
         v-for="row in group.rows"
