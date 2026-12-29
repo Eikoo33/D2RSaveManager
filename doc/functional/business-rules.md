@@ -430,7 +430,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item traded away or destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
+- an item no longer in the saves is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -6821,7 +6821,7 @@ The Chronicle is the reference for what it holds. A choice of the application.
 
 ### A find is never removed
 
-An item sold, lost or destroyed stays counted. A choice of the application.
+An item no longer in the saves stays counted. A choice of the application.
 
 The catalogue of the mode may no longer hold the entry of a find. Such a find stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
 
@@ -6915,7 +6915,7 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 |---|---|
 | an item appears between two scans | its entry becomes a find, dated the scan that saw it |
 | a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
+| an item disappears from the saves | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
 | nothing new, and the same number of each rune | nothing is written |
 | the collection cannot be written | its new finds are kept in memory and written at the next scan. Nothing is lost |
 | a Chronicle cannot be read | the scan records the items of the saves alone |
@@ -7101,7 +7101,7 @@ A choice of the application.
 |---|---|---|
 | missing | never found | its picture, greyed, and its name |
 | owned | found, and the last scan sees at least one copy | its picture, its find and where each copy lies |
-| no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
+| no longer owned | found, but the last scan sees no copy | its picture with a discreet mark, and its find |
 
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
 - A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
@@ -7430,7 +7430,7 @@ flowchart TD
 | Found during a pause | Counts |
 |---|---|
 | an item still in the saves at the resume | never: it joins the start snapshot |
-| an item no longer in the saves at the resume (sold, dropped, used) | never: the scans of the pause recorded nothing |
+| an item no longer in the saves at the resume (dropped, used) | never: the scans of the pause recorded nothing |
 | a rune picked up | never: the numbers of the resume become the numbers kept |
 | a find of the Chronicle dated in the pause, from its start to its end | never, at the resume or later. The Chronicle is read again at each scan, so the pauses stay with the dated collection |
 | anything, while a save cannot be read at the resume | never: the pause goes on until a scan reads every save |

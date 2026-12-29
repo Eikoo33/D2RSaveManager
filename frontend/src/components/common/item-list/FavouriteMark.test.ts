@@ -53,7 +53,7 @@ describe('mark of an item of a favourite list', () => {
     const copies = ['/Azula#4', '/Azula#5', '/Bob#1']
     const w = mount(FavouriteMark, { props: { itemId: copies } })
     expect(w.find('.favourite-mark').exists()).toBe(false)
-    favourites.lists = [list('Runes', '/Azula#4', '/Bob#1'), list('Sorc', '/Bob#1'), list('Trade', '/Carl#2')]
+    favourites.lists = [list('Runes', '/Azula#4', '/Bob#1'), list('Sorc', '/Bob#1'), list('Runewords', '/Carl#2')]
     await w.vm.$nextTick()
     const mark = w.get('.favourite-mark')
     expect(mark.text()).toBe('★×2')
