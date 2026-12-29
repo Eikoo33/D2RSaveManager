@@ -516,7 +516,7 @@ The interface is a web application, served on the user's machine by the backend,
     4. **Resistances**;
     5. **Advanced statistics**.
 
-    The blocks are placed as in the **Character** tab. In a wide window, the resistances and the advanced statistics are at the right of the statistics. In a narrower one, they go under them.
+    The blocks have the same places as in the **Character** tab. In a wide window, the resistances and the advanced statistics are at the right of the statistics. In a narrower window, they go under the statistics.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 
@@ -659,7 +659,7 @@ The interface is a web application, served on the user's machine by the backend,
   | "Right button" / « Bouton droit » | the same for the right button |
   | "Speed and luck" / « Vitesses et chance » | the bonuses of the items to the attack speed, the cast rate, the run/walk speed and the chance of magic items |
 
-  - **Values**: those of the Character tab ([`EF-PERS-08`](#ef-pers-08)). A value with the skills replaces the value with the items when there is one. The summary follows the weapon set shown, the auras chosen, the active skills chosen and the skills chosen for the buttons.
+  - **Values**: those of the Character tab ([`EF-PERS-08`](#ef-pers-08)). The summary shows the value with the skills. When there is none, it shows the value with the items. The summary follows the weapon set shown. It also follows the auras, the active skills and the skills of the buttons that the user chooses.
   - **Speeds**: the speeds that a skill or an aura gives are not added. They keep their own lines in the advanced statistics of the Character tab ([`RG-PERS-06`](#rg-pers-06)).
   - **Colours of the resistances**: a negative one is red. One at its maximum is gold.
   - **Other colours**: those of the Character tab.
@@ -669,17 +669,17 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Attack | no level |
     | with one weapon | the attack rating, then the damage |
-    | with two weapons | one attack rating when both weapons have the same, otherwise one per weapon. Then the damage of each weapon, under its name |
+    | with two weapons | the attack rating, then the damage of each weapon under its name. When the two attack ratings differ, there is one per weapon |
     | a spell | its damage, without an attack rating. With several types of damage, one line per type |
     | a damage that lasts | the damage per second, then the damage dealt at once |
-    | a part of the damage dealt as another type | nothing more: only the card of the skill, on the Character tab, gives this part |
+    | a part of the damage dealt as another type | nothing more. This part is only on the card of the skill, on the Character tab |
     | a skill with a damage of its own | "Damage of the skill itself", after the damage of the weapons |
     | without a value | its name and its level only |
 
   - **Languages**: the titles of the parts and the levels are in the interface language. The names of the rows, of the skills and of the weapons are in the item language.
-  - **Place**: under the inventory and the personal stash, at the right of the mercenary. In a narrow window, where the columns wrap, it goes under all the grids. Its parts wrap too.
+  - **Place**: under the inventory and the personal stash, at the right of the mercenary. In a narrow window, the columns wrap. The summary then goes under all the grids, and its parts wrap too.
   - **Read only**: a click on the summary does nothing. The detail of a value is on the Character tab.
-  - **No summary**: for a mule, nor for a save that cannot be read. The sheet of a backup has one.
+  - **No summary**: a mule and a save that cannot be read have none. The sheet of a backup has one.
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
