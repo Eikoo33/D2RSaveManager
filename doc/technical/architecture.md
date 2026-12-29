@@ -294,8 +294,12 @@ frontend/src/
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
                     groups of their menu. itemAuraCards() makes those of the auras of its items.
                     mercenarySkillCards() makes those of a mercenary
+  skillRows.ts      rows of the values of a skill, with their text and their colour: cardSections() for its card
+                    (SelectedSkillCard), summaryRows() for the summary of the Overview (OverviewSummary)
+  statTone.ts       colours of the values of a wearer: change() (raised, lowered), capped(). Shared by StatsPanel and
+                    OverviewSummary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
-                    StatSources and SelectedSkillCard. isEnchanted() tells whether Enchant is active, which gives its
+                    StatSources and skillRows.ts. isEnchanted() tells whether Enchant is active, which gives its
                     colour to the damages that count it. attackDamage() gives the damage of the normal attack, whose
                     colour the skills of COLORED_BY_ATTACK take
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
@@ -367,8 +371,8 @@ frontend/src/
                     folder of a component is in frontend.md, Folders of the components
     shell/             the application itself: choice of the game mode, About window, new version banner
     characters/        Characters tab
-    character-sheet/   sheet of a character. wearer.css: the doll and the statistics columns of the Mercenary tab,
-                       loaded by SheetMercenary
+    character-sheet/   sheet of a character. wearer.css: layout of the doll and of the statistics blocks of the
+                       Character and Mercenary tabs, loaded by SheetCharacter and SheetMercenary
       skills/          Skills tab of the sheet
       statistics/      statistics of the sheet and detail of a value
     stash/             sheet of a shared stash
@@ -2441,7 +2445,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | `character-sheet/` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
-| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
+| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout, summary |
+| Sheets | `OverviewSummary` | `character-sheet/` | summary of the key values of a character, under the grids of the Overview: survival, resistances in Hell, skills of the buttons, speeds and luck |
 | Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, skills of the buttons, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
 | Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, its skills, the same three blocks of statistics |
 | Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
@@ -2558,6 +2563,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Shared controls | `ViewLoading` | `common/` | "Loading…", in place of a view whose file loads |
 | Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
 | Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |

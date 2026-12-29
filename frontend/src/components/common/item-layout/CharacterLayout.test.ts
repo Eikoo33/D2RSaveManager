@@ -107,6 +107,14 @@ describe('layout of the items of a character', () => {
     expect(w.find('.spot').exists()).toBe(false)
   })
 
+  it('ends with the summary that its parent gives, and is unchanged without one', () => {
+    const w = mount(CharacterLayout, { props: { name: 'Azula', items: [] }, slots: { summary: '<p>Life</p>' } })
+    expect(w.classes()).toEqual(['layout-panels', 'with-summary'])
+    expect([...w.element.children].map((c) => c.tagName)).toEqual(['DIV', 'DIV', 'DIV', 'P'])
+    expect(columns(w)).toEqual(columns(layout({ items: [] })))
+    expect(layout({ items: [] }).classes()).toEqual(['layout-panels'])
+  })
+
   it('names the grids in French', () => {
     store.status = { language: 'fr' } as Status
     const w = layout({ items: [rec('m', 'mercenary', 1)] })

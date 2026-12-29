@@ -94,7 +94,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
   | Tab | What it shows |
   |---|---|
-  | **Overview** | every item at once: the equipment of the character and of its mercenary, the inventory, the cube and the personal stash. The sheet opens on it |
+  | **Overview** | every item at once: the equipment of the character and of its mercenary, the inventory, the cube and the personal stash. A summary of the key values is under the grids. The sheet opens on it |
   | **Character** | its level and experience, its equipment, the skills of its two buttons and its statistics |
   | **Mercenary** | its card, its equipment, its skills, its statistics and its auras. No tab without a mercenary |
   | **Skills** | the skill trees. Not for a mule |
@@ -107,6 +107,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
   - Removing an item that gave strength can make another one turn red.
+- **Summary of the Overview tab:** the key values of the character, under the inventory and the personal stash. A mule has none.
+  - It shows the life, the mana, the defense and the resistances in Hell. A negative resistance is red. A resistance at its maximum is gold.
+  - It shows the skill of each mouse button, with its level. The attack rating and the damage follow when the skill has them.
+  - It shows the attack speed, the cast rate, the run/walk speed and the chance of magic items that the items give.
+  - The values are those of the **Character** tab. They follow the weapon set, the auras and the skills that you choose.
 - **Item card:** on the Overview, Character and Mercenary tabs, a click on an item opens its card over the sheet, beside the grid or the equipment of the item.
   - Drag the card by its top band to move it.
   - The buttons of the band fold it, pin it or close it. A folded card only keeps the picture, the name and the type of the item.
@@ -320,11 +325,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
-*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Clicking an item opens its card over the sheet, here the card of Flame Rift. Eikar lacks the dexterity and the strength that the staff and the boots require. They are on a red background and give nothing, as in the game. The helm and the belt are in favourite lists: they carry a small gold ★ in their bottom right corner.*
+*The **Overview** tab: the equipment of the character and of its mercenary, then the layout as in the game: inventory, Horadric Cube and personal stash. Under them is the summary of the key values. Clicking an item opens its card over the sheet, here the card of Flame Rift. Eikar lacks the dexterity and the strength that the staff and the boots require. They are on a red background and give nothing, as in the game. The helm and the belt are in favourite lists: they carry a small gold ★ in their bottom right corner.*
 
 ![The skills of a character](images/user-guide/skills-summary.png)
 
-*The **Skills** tab: the three trees of a sorceress. The level of each skill is on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items. Each bonus names its item, with a link to it.*
+*The **Skills** tab: the three trees of a sorceress. A golden line separates them. The level of each skill is on the corner of its icon, blue when items raise it. The sheet is narrow here, so the side window is under the trees. It gives the points invested per tree and the skill bonuses of her items. Each bonus names its item, with a link to it.*
 
 ![The bubble of a skill level](images/user-guide/skill-level-bubble.png)
 

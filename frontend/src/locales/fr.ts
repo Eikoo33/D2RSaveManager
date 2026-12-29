@@ -975,6 +975,17 @@ const messages: Record<Key, string> = {
   'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter.',
   'timedSkills.needs': 'Demande {skill} actif',
 
+  // summary of the key values, on the Overview of a character: its titles, then the names of its rows
+  'overview.summary': 'Valeurs clés',
+  'overview.survival': 'Survie',
+  'overview.hellResistances': 'Rés. Enfer',
+  'overview.leftButton': 'Bouton gauche',
+  'overview.rightButton': 'Bouton droit',
+  'overview.speeds': 'Vitesses et chance',
+  'overview.attackSpeed': 'Attaque',
+  'overview.castRate': 'Incantation',
+  'overview.runWalk': 'Marche / course',
+  'overview.magicFind': 'Objets magiques',
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
   'stats.advanced': 'Statistiques avancées',

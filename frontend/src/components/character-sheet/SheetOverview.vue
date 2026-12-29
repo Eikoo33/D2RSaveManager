@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { CharacterInfo, CharacterStats, ItemRecord, MercenaryStats, OccupiedCells } from '../../api'
 import type { Spot } from '../../freeSpace'
+import type { SkillCard } from '../../skillCards'
 import CharacterLayout from '../common/item-layout/CharacterLayout.vue'
 import FreeSpacePanel from '../common/item-layout/FreeSpacePanel.vue'
 import LayoutLegend from '../common/item-layout/LayoutLegend.vue'
+import OverviewSummary from './OverviewSummary.vue'
 
 /**
  * Overview of the character sheet, in three columns like the Transfer tab: the dolls (the one of the mercenary under
  * the one of the character, none for a mule), the inventory and the cube, the personal stash; above, the free space of
- * a mule and the legend of the marks of the tiles.
+ * a mule and the legend of the marks of the tiles; under the grids, the summary of the key values, except for a mule
+ * and for a save that could not be read.
  */
 defineProps<{
   character: CharacterInfo
@@ -21,6 +24,8 @@ defineProps<{
   hiddenItems: ItemRecord[]
   stats: CharacterStats | null
   mercenaryStats: MercenaryStats | null
+  /** skills of the two buttons with the weapon set shown; none for a save that could not be read */
+  skillCards?: SkillCard<string>[] | null
   /** weapon set shown (0 = I, 1 = II), chosen in the sheet */
   weaponSet: number
   selectedId?: string
@@ -53,6 +58,17 @@ const highlight = defineModel<Spot[]>('highlight', { required: true })
       :read-only="readOnly"
       :mercenary-unusable="mercenaryStats?.unusableItems"
       @select="emit('select', $event)"
-    />
+    >
+      <template v-if="skillCards && !mule" #summary>
+        <OverviewSummary :stats="stats!" :weapon-set="weaponSet" :cards="skillCards" />
+      </template>
+    </CharacterLayout>
   </div>
 </template>
+
+<style scoped>
+/* the layout asks for its width, to place the summary */
+.tab-panel {
+  container: overview / inline-size;
+}
+</style>

@@ -143,7 +143,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | Variable | Value | Meaning |
 |---|---|---|
 | `--gold` | `#c9a45c` | chosen, open, shown or picked; the frame of a window |
-| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the current copy of an item |
+| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the title of a skill tree, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
 | `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items or by a skill; "Unidentified". Never for the text of an error message |
@@ -168,20 +168,21 @@ Where each one is used:
   - the 1 px border of every window, the line of the open tab, the focus outline;
   - the frame of the item shown and of the picked items, and the mark of the row of the item shown (section 4);
   - the titles of panels and of sections, the name in the header of a sheet;
-  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables), semi-bold. It wins over the blue.
+  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables) and of `OverviewSummary` (the summary of the Overview), semi-bold. It wins over the blue.
   - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
-  - the title of a window in its strip, and the title band of a block of an item card;
+  - the title of a window in its strip, the title band of a block of an item card, and the title band of a skill tree;
   - the open tab, a hovered tab, the application name;
   - the open view of a view selector, the hovered line of a floating menu;
   - the copy whose card is shown, in a list of copies;
   - the amount of a gold line, the plate of the pick mark.
-- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees.
+- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees, the line under the title of a skill tree.
 - **`--gold-deep`**: the hairline of a text button, the frame and the bands of an item card, the left rule of a list of copies, the thumb of the scroll bars, the lower line of the header.
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
-  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel`;
+  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel` and of `OverviewSummary`;
+  - a negative resistance in the summary of the Overview: `.lowered` of `OverviewSummary` too;
   - the faint background of a scan of the history with an error (6 % of `--red`).
 - **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
@@ -207,7 +208,7 @@ Where each one is used:
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
 - **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a character (section 4). The hovered size of the free-space strip takes `--spot-line` too.
-- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block.
+- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block. The summary of the Overview (`OverviewSummary`) uses it in the same cases.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
   - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
@@ -1116,7 +1117,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it.
-- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
+- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
   - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
@@ -1273,6 +1274,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
 | `CharacterDetail` | the character sheet: header, tabs, bar under the tabs, side window, floating cards |
 | `SheetOverview`, `SheetCharacter`, `SheetMercenary`, `SheetItems` | the Overview, Character, Mercenary and Items tabs of the character sheet |
+| `OverviewSummary` | the summary of the key values, under the grids of the Overview |
 | `LayoutLegend` | the legend of the marks of a tile, on the Overview of a character and of a shared stash |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
 | `EquipmentDoll` | an equipment doll (character or mercenary) |
@@ -1527,7 +1529,7 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
    3. the class list: gold border and text while it filters;
    4. `SizeSelect` (the item-size list), under its label "Free space". It is shown only when the folder shown holds mules and the view is not Played;
    5. the sort list, under its label "Sort". It is disabled while a size is chosen;
-   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
+   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The bar of the picked items has the same "Unselect all" (section 7.9). The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
 
    A label above a list is 12 px, `--muted`, 2 px over it. The list is as wide as its longest value, so a value is never cut. With a sheet open:
    - the name and the class take a line each;
@@ -1636,14 +1638,14 @@ States of a card:
 
 - A window, full height, without a title strip.
 - The sheet scrolls inside its frame, as a whole when it does not fit.
-- It slides in from 30 px on the right with a fade (0.18 s).
+- It slides in from 30 px on the right with a fade (0.18 s) when it opens. It does not slide again for another character, nor when the tab is shown again.
 - It holds `CharacterDetail`. The stash sheet is not a drawer. It takes the place of the list.
 
 **Closing.**
 
 - ✕ closes the sheet. Escape closes the sheet of a character too. What is open in the sheet or above it closes first (section 10, "Keyboard").
-- On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
-- While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
+- The sheet has no closing animation. It disappears at once, and the cards take the full width in the same render.
+- A sheet that stayed for an animation would take room beside the cards. They would then be arranged twice.
 
 ### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 
@@ -2797,7 +2799,10 @@ Without a list, the field is disabled: 45 % opacity.
 
 - On the sheets, the bar is shown only while at least one item is picked.
 - In the Transfer tab, the bar is always in place. Its buttons are disabled when nothing is picked.
-- One line: square, gap 12, padding 6 × 12, `--gold-dim` border.
+- The frame is square: padding 6 × 12, `--gold-dim` border. The gap is 12 px between two parts and 6 px between two lines.
+- The bar holds on one line when it has room. In a narrow sheet or a narrow window, whole buttons go to the next line.
+- "Unselect all" is the button of the toolbar of the characters: an empty box of 14 px before its label, 45 % opacity when disabled.
+- The other buttons have no icon. They have the same padding (7 × 10), so every button has the same height.
 - Left → right: "N items selected", then `small` text buttons:
 
   | Button | Action |
@@ -2808,6 +2813,7 @@ Without a list, the field is disabled: 45 % opacity.
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
 - "Move to {owner}" exists in the Transfer tab only. It is shown when exactly one of the owners shown holds no picked item.
+- The menu of the lists opens from the left of its button. Near the right end of the bar, it ends with the bar instead. It never goes out of the bar on the sides.
 - The menu of the lists has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
 
 #### Star of a row

@@ -9,11 +9,10 @@ import StatsPanel from './statistics/StatsPanel.vue'
 
 /**
  * Character tab of the sheet, in three blocks: the doll with the skills of the buttons under it (none for a mule), the
- * main statistics (with the defence, the
- * attack rating and the damage), then the resistances and the advanced statistics, under the first two or, in a wide
- * window, beside them. Each block also shows the values that the passive skills and the auras change. With two weapons
- * in hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that
- * could not be read has only the doll.
+ * main statistics (with the defence, the attack rating and the damage), then the resistances and the advanced
+ * statistics, under the first two or, in a wide window, beside them (wearer.css). Each block also shows the values that
+ * the passive skills and the auras change. With two weapons in hand, each weapon has its attack rating and its damage.
+ * A legend explains the colours of the values. A save that could not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -56,7 +55,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
         >
         <template #help>{{ t('stats.help') }}</template>
       </LegendRow>
-      <section class="wearer character">
+      <section class="wearer character wearer-body">
         <div v-if="!mule" class="equipment-column">
           <CharacterLayout
             class="wearer-doll"
@@ -122,42 +121,8 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
   </div>
 </template>
 
+<style scoped src="./wearer.css"></style>
 <style scoped>
-/* the doll and the statistics on a row, the resistances and the advanced statistics on the next one; in
-   a wide sheet, a single row, the resistances above the advanced statistics. A narrow window puts each block under the
-   previous one */
-.character {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-/* width of the doll with cells of 34 px, the largest of CharacterLayout; the skills take the same width under it */
-.equipment-column {
-  flex: 0 1 272px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.wearer-doll {
-  margin-bottom: 0;
-}
-/* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */
-.stats-main,
-.stats-advanced {
-  flex: 0 1 340px;
-}
-.stats-side {
-  flex: 1 1 440px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-.stats-resistances {
-  flex: 0 1 440px;
-}
 /* sample of a colour of the values, before its words */
 .sample {
   width: 11px;

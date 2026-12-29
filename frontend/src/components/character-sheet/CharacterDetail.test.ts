@@ -945,14 +945,9 @@ describe('sheet of the character', () => {
 
       it('warns, one line per group, with the names of the items', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({
+          ...EMPTY_SHEET,
           items: ITEMS,
-          hiddenCells: [],
-          auras: [],
-          hiddenItems: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
-          weaponSetInHand: 1,
-          stats: STATS,
-          mercenaryStats: null,
         } as never)
         expect(conflicts(await sheet())).toEqual([
           'Inventory: the game allows only one of these, this character holds several: Épée, Anneau.',
@@ -1067,14 +1062,9 @@ describe('sheet of the character', () => {
     it('gives the hidden cells to the layout', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
       vi.spyOn(api, 'character').mockResolvedValue({
+        ...EMPTY_SHEET,
         items: ITEMS,
         hiddenCells: hidden,
-        auras: [],
-        hiddenItems: [],
-        inventoryCarryConflicts: [],
-        weaponSetInHand: 1,
-        stats: STATS,
-        mercenaryStats: null,
       } as never)
       const w = await overview()
       expect(overviewLayout(w).props('hidden')).toEqual(hidden)
@@ -1646,10 +1636,7 @@ describe('sheet of the character', () => {
         'À son maximum',
       ])
       await openTab(w, 'Mercenaire')
-      expect(rows(w, 'mercenary')).toEqual([
-        ['doll', 'Statistiques'],
-        ['Résistances', 'Statistiques avancées'],
-      ])
+      expect(rows(w, 'mercenary')).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
     })
 
     it('for a mule: its statistics and the card of its mercenary, without a doll', async () => {
@@ -2943,13 +2930,12 @@ describe('skills chosen for the buttons', () => {
       mercenaryStats: MERC,
     }) as unknown as Sheet
   const defense = (w: W) => combat(w, 'character')[0]![2]
-  const might = (skillId: number) => {
-    const usable = [
-      { id: 0, name: 'Attack', aura: false },
-      { id: 98, name: 'Might', aura: true },
-    ]
-    return { usable, left: { skillId: 0 }, right: { skillId }, auras: [] }
-  }
+  const might = (skillId: number) => ({
+    usable: [ATTACK, MIGHT],
+    left: skillButton(0),
+    right: skillButton(skillId),
+    auras: [],
+  })
 
   beforeEach(() => {
     localStorage.clear()

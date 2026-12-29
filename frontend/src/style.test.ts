@@ -515,6 +515,31 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('StashGrids'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
   })
 
+  // dolls of 8 cells, inventory and stash of 10 cells each, two gaps of 16 px: the columns hold on one row from cells of
+  // 18 px, and stop growing at 34 px, as without the summary
+  it('puts the summary of the Overview under the grids, beside the dolls while the columns hold on one row', () => {
+    const style = scoped('CharacterLayout')
+    expect(rule(scoped('SheetOverview'), '.tab-panel')).toContain('container: overview / inline-size;')
+    expect(rule(style, '.with-summary > :slotted(*)')).toContain('flex: 1 1 100%;')
+    const [, wide] = style.split(`@container overview (width >= ${28 * 18 + 2 * 16}px) {`)
+    expect(wide).toMatch(/\.with-summary \{\s*--cell: min\(34px, \(100% - 32px\) \/ 28\);\s*display: grid;/)
+    expect(wide).toContain('grid-template-columns: calc(8 * var(--cell)) repeat(2, calc(10 * var(--cell)));')
+    // the height of long dolls goes to the row of the summary, never above it
+    expect(wide).toContain('grid-template-rows: auto 1fr;')
+    expect(wide).toMatch(/\.with-summary > \.column:first-child \{\s*grid-row: 1 \/ span 2;/)
+    expect(wide).toMatch(/\.with-summary > :slotted\(\*\) \{\s*grid-column: 2 \/ -1;/)
+  })
+
+  it('wraps the parts of the summary, and never cuts nor breaks a value', () => {
+    const style = scoped('OverviewSummary')
+    expect(rule(style, '.overview-summary')).toMatch(/display: flex;\s*flex-wrap: wrap;/)
+    expect(rule(style, 'dd,\n.level')).toContain('white-space: nowrap;')
+    // a part is never narrower than its longest word beside its value
+    expect(rule(style, '.part')).toContain('min-width: min-content;')
+    expect(rule(style, 'dt,\n.name')).toContain('overflow-wrap: break-word;')
+    expect(style).not.toContain('ellipsis')
+  })
+
   // out of the width: the gaps of 16 px, the 10 px of the scroll bar, which 100cqi counts, and 2 px for the rounding.
   // Three grids of 10 cells of 16 px need 524 px, two of them 348 px
   it('shows the tabs of a stash together three on a row, in cells from 16 to 34 px, on fewer columns when narrow', () => {
@@ -649,19 +674,41 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
+  // layout of the Character and Mercenary tabs, in the style sheet that both load
+  const wearer = components['./components/character-sheet/wearer.css']
+  const basis = (source: string, selector: string) =>
+    Number(/flex: \d+ 1 (\d+)px;/.exec(rule(source, selector)!)![1])
+  const blockGap = () => Number(/gap: 12px (\d+)px;/.exec(rule(wearer, '.wearer-body')!)![1])
+
   it('gives the blocks of the Character tab their full size, on two rows at 1440 px', () => {
-    const tab = scoped('SheetCharacter')
-    const basis = (selector: string) => Number(/flex: [01] 1 (\d+)px;/.exec(rule(tab, selector)!)![1])
-    const gap = Number(/gap: 12px (\d+)px;/.exec(rule(tab, '.character')!)![1])
+    const gap = blockGap()
     // eight columns of cells of 34 px, the largest of CharacterLayout
-    expect(basis('.equipment-column')).toBe(8 * 34)
-    expect([basis('.stats-main,\n.stats-advanced'), basis('.stats-resistances')]).toEqual([340, 440])
+    expect(basis(wearer, '.equipment-column')).toBe(8 * 34)
+    const main = basis(wearer, '.stats-main,\n.stats-advanced')
+    const resistances = basis(wearer, '.stats-resistances')
+    expect([main, resistances]).toEqual([340, 440])
     // under the doll and the statistics, the resistances and the advanced statistics are side by side; on the same line
     // as them, one above the other. 844 px: window of a backup, narrower than the 848 px of the tab without its scroll
     // bar
-    expect(rule(tab, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
-    expect(basis('.equipment-column') + gap + 340).toBeLessThanOrEqual(844)
-    expect(basis('.stats-resistances') + gap + 340).toBeLessThanOrEqual(844 - 10)
+    expect(rule(wearer, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
+    expect(basis(wearer, '.equipment-column') + gap + main).toBeLessThanOrEqual(844)
+    expect(resistances + gap + main).toBeLessThanOrEqual(844 - 10)
+  })
+
+  it('takes the layout of the Character and Mercenary tabs from one style sheet', () => {
+    for (const tab of ['SheetCharacter', 'SheetMercenary']) {
+      expect(byName[tab], tab).toContain('<style scoped src="./wearer.css"></style>')
+      expect(scoped(tab), tab).not.toMatch(/\.stats-|\.wearer/)
+    }
+    expect(scoped('SheetCharacter')).not.toContain('.equipment-column')
+  })
+
+  it('shrinks the doll of the mercenary down to six columns, so that its statistics stay beside it', () => {
+    const column = rule(scoped('SheetMercenary'), '.mercenary .equipment-column')!
+    expect(basis(scoped('SheetMercenary'), '.mercenary .equipment-column')).toBe(6 * 34)
+    // it takes the room left on its line before the resistances do, up to its width on the Character tab
+    expect(Number(/flex: (\d+) /.exec(column)![1])).toBeGreaterThan(100)
+    expect(column).toContain(`max-width: ${basis(wearer, '.equipment-column')}px;`)
   })
 
   it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {
@@ -990,7 +1037,7 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
 
   it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
     expect(rule(view, '.layout')).toContain('--list-width: 264px;')
-    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr) auto;')
+    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr);')
     expect(rule(view, '.layout.has-drawer')).toContain(
       'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
     )
@@ -1506,6 +1553,46 @@ describe('line between the rows of a list of items', { tags: ['integration'] }, 
   it.each(rows)('is under every row of %s', (component) => {
     const elements = [...template(component).matchAll(/<div\b[^>]*?\sclass="((?:result|row)(?: [^"]*)?)"/g)]
     expect(elements.map(([, classes]) => classes.split(' ').includes('item-line'))).toEqual([true])
+  })
+})
+
+describe('buttons "Select all" and "Unselect all"', { tags: ['integration'] }, () => {
+  it('are drawn by one component, in the list of the characters and in the bar of the picked items', () => {
+    const drawn = Object.keys(byName).filter((name) => /t\('chars\.(un)?selectAll'\)/.test(byName[name]))
+    expect(drawn).toEqual(['SelectAllButton'])
+    expect(template('CharactersView').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('MoveSelectionBar').match(/<SelectAllButton\b/g)).toHaveLength(1)
+  })
+
+  it('have their icon before their label, on one line, at the height of the neighbouring lists', () => {
+    const button = rule(scoped('SelectAllButton'), 'button.select-all')
+    expect(button).toContain('display: inline-flex;')
+    expect(button).toContain('align-items: center;')
+    expect(button).toContain('gap: 6px;')
+    expect(button).toContain('padding: 7px 10px;')
+    expect(button).toContain('white-space: nowrap;')
+  })
+
+  it('have tighter sides in the narrow list of the characters', () => {
+    expect(rule(scoped('CharactersView'), '.layout.has-drawer .select-actions button')).toContain('padding-inline: 6px;')
+  })
+})
+
+describe('bar of the picked items', { tags: ['integration'] }, () => {
+  it('gives its other buttons the padding of "Unselect all", so that all have the same height', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection button.small')).toContain('padding: 7px 10px;')
+  })
+
+  it('wraps in a narrow sheet', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection')).toContain('flex-wrap: wrap;')
+  })
+
+  it('keeps the menu of the lists inside the bar, wherever its button wraps', () => {
+    const bar = scoped('MoveSelectionBar')
+    // the place of the button goes up to the end of its line; the menu starts at its left, or ends at its right
+    expect(rule(bar, '.add-to-list-place')).toMatch(/position: relative;\s*flex: 1 1 auto;/)
+    expect(rule(bar, '.add-to-list-place :deep(.menu)')).toMatch(/right: auto;\s*left: min\(0px, 100% - 264px\);/)
+    expect(rule(scoped('FavouriteListMenu'), '.menu')).toContain('width: 264px;')
   })
 })
 

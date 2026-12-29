@@ -65,6 +65,8 @@ const emit = defineEmits<{
   /** place where the item is dropped: equipment slot or cell of a grid */
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
+/** `summary`: a single block under the grids, beside the dolls when the columns hold on one row (Overview) */
+defineSlots<{ summary?(): unknown }>()
 
 /**
  * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
@@ -161,7 +163,7 @@ const columns = computed(() => {
 </script>
 
 <template>
-  <div class="layout-panels">
+  <div class="layout-panels" :class="{ 'with-summary': $slots.summary }">
     <div v-for="col in columns" :key="col[0].key" class="column" :style="columnStyle(col[0].cols)">
       <section v-for="p in col" :key="p.key" class="grid-block" :style="panelWidth(p.cols, col[0].cols)">
         <template v-if="p.key === 'equipped'">
@@ -244,6 +246,7 @@ const columns = computed(() => {
         </template>
       </section>
     </div>
+    <slot name="summary" />
   </div>
 </template>
 
@@ -255,6 +258,30 @@ const columns = computed(() => {
   align-items: flex-start;
   gap: 12px 16px;
   margin-bottom: 10px;
+}
+/* a summary under the grids (Overview), the last block of its tab: under every column when they wrap */
+.with-summary {
+  margin-bottom: 0;
+}
+.with-summary > :slotted(*) {
+  flex: 1 1 100%;
+}
+/* the columns hold on one row: the summary starts under the inventory, beside the dolls. The columns keep the sizes
+   that the flex rules give them: 28 cells and two gaps, from 18 to 34 px a cell. The height that long dolls add goes to the
+   row of the summary, so that it stays right under the grids */
+@container overview (width >= 536px) {
+  .with-summary {
+    --cell: min(34px, (100% - 32px) / 28);
+    display: grid;
+    grid-template-columns: calc(8 * var(--cell)) repeat(2, calc(10 * var(--cell)));
+    grid-template-rows: auto 1fr;
+  }
+  .with-summary > .column:first-child {
+    grid-row: 1 / span 2;
+  }
+  .with-summary > :slotted(*) {
+    grid-column: 2 / -1;
+  }
 }
 /* column of panels: the first one gives its width, the next ones take their share of it */
 .column {

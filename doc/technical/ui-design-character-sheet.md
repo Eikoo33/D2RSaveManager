@@ -18,6 +18,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Legends of the sheet](#legends-of-the-sheet)
   - [Help sentences of the sheet](#help-sentences-of-the-sheet)
   - [Layout panels](#layout-panels)
+  - [Summary of the Overview](#summary-of-the-overview)
   - [Item list](#item-list)
   - [Character tab](#character-tab)
   - [Wearer blocks](#wearer-blocks)
@@ -59,7 +60,7 @@ The sheet has four kinds of frames. Corners are square everywhere (`--radius` is
 | Frame | Where | Look |
 |---|---|---|
 | window | around the whole sheet: the drawer of the Characters tab, and the window over the Backups tab that holds the sheet of a backup | the gold frame of the windows (`.window` of a page, `PopWindow` over the page, [ui-design.md](ui-design.md)) |
-| block (`.panel`) | statistics columns, Skills block, skill trees, skills from items, blocks of the acts, panels of the side window | a gold strip on its top edge, no visible border, a dark veil that fades towards the bottom ([ui-design.md, Panels](ui-design.md#panels)) |
+| block (`.panel`) | the summary of the Overview, statistics columns, Skills block, skill trees, skills from items, blocks of the acts, panels of the side window | a gold strip on its top edge, no visible border, a dark veil that fades towards the bottom ([ui-design.md, Panels](ui-design.md#panels)) |
 | block inside a block (`.panel .panel`) | the cards of the Skills block | a 1 px `--border` border, a darker background, no gold strip |
 | recessed grid | inventory, cube, personal stash, slots of the dolls | no box: a title above a dark well (see "Layout panels") |
 
@@ -235,7 +236,7 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
-| Overview / Vue d'ensemble | — | free-space strip of a mule, then the layout |
+| Overview / Vue d'ensemble | — | free-space strip of a mule, the legend of the marks, the layout, then the summary of the key values |
 | Character / Personnage | — | level and experience, doll, statistics |
 | Mercenary / Mercenaire | no mercenary | identity card, doll, statistics, auras |
 | Skills / Compétences | a mule | skill trees (below) |
@@ -256,9 +257,12 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 - then three columns:
   1. the equipment doll of the character, and the doll of the mercenary right below it (no doll for a mule);
   2. the inventory, with the cube below it;
-  3. the personal stash.
-- The three columns sit on one row, with no empty band. They wrap on a narrow window.
-- A click on an item opens its **floating card** (see "Floating cards of the sheet" below).
+  3. the personal stash;
+- the summary of the key values (see "Summary of the Overview" below).
+
+The three columns sit on one row, with no empty band. They wrap on a narrow window.
+
+A click on an item opens its **floating card** (see "Floating cards of the sheet" below).
 
 **Character**: the legend of the colours, its doll and its statistics. The level and the experience are in the bar under the tabs.
 
@@ -381,7 +385,7 @@ Which panels appear:
 - In the Transfer tab, the cells go from **24 to 34 px** with the width of the owner window. The columns have a width of `cols` cells, and wrap without shrinking.
 - The Overview takes the whole width of the sheet. So its columns reach their 34 px width by themselves.
 - The doll of the Character tab and the Skills block under it have a set width of 272 px. They only shrink when the tab is narrower (see "Character tab").
-- On the Mercenary tab, the doll and the Skills block share one column (`.equipment-column`). It is 272 px wide at most and shrinks to 204 px, the width of a doll with cells of 34 px. So the statistics stay beside it as long as this doll fits.
+- On the Mercenary tab, the doll and the Skills block share one column (`.equipment-column`). It is 272 px wide at most and shrinks to 204 px, the width of a doll with cells of 34 px. So the statistics stay beside it as long as this doll fits (see "Wearer blocks").
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
@@ -457,6 +461,44 @@ Each corner of a tile holds one mark:
 | top right | the buffer mark |
 | bottom left | the tick |
 | bottom right | the favourite mark |
+
+### Summary of the Overview
+
+`OverviewSummary` is the last block of the Overview tab. It is a `.panel` with its gold strip. It has no title of its own. Screen readers name it "Key values" / « Valeurs clés ». A mule has no summary. A save that cannot be read has none either.
+
+**Place.** The width of the tab chooses it, through a container query:
+
+| Width of the tab | Place of the summary |
+|---|---|
+| 536 px or more: the three columns hold on one row | under the inventory and the personal stash, at the right of the mercenary. Its edges are those of these two columns |
+| under 536 px | under all the grids, over the full width |
+
+- It is 12 px under the longest of the two columns. A long column of dolls does not push it down.
+- 536 px is the width of 28 cells of 18 px and two gaps of 16 px.
+- The grids keep the sizes they have without the summary. In a low window, the summary can make the sheet scroll. The scroll bar then takes 10 px of the width.
+- In a window of 1610 × 900, five lines per part hold without scrolling. More lines make the sheet scroll. So does a line added above the tabs, such as a warning or a badge.
+
+**Parts.** Five parts side by side, each with a `.panel-title` of 11.5 px. A thin `--border` line separates them.
+
+- They hold on one row from about 600 px. Under this width, they wrap.
+- The two buttons take most of the free width, for the names of the weapons.
+- A part is never narrower than its longest word beside its value.
+- A part is 260 px wide at most.
+- A row is 17 px high, in 12 px letters. Its name is muted, on the left. Its value is semi-bold, on the right.
+- A long name goes on under itself. A value is never cut nor broken.
+- The first row of a button is its skill: its name in semi-bold, its level on the right.
+
+**Colours:**
+
+| Value | Colour |
+|---|---|
+| life, mana, defense | `--blue` when raised, `--red` when lowered, as on the Character tab |
+| resistance | `--red` under zero, `--gold` at its maximum, otherwise the colour of the text |
+| level of a skill, attack rating | `--blue` when raised |
+| damage | the colour of its card in the Skills block |
+| speeds, magic items | the colour of the text |
+
+Nothing in it can be clicked. No value is underlined.
 
 ### Item list
 
@@ -559,30 +601,39 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 ### Wearer blocks
 
-*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
+*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. Both tabs have the same blocks, in the same places:
 
-- **First row**: the doll with the Skills block under it, then the main statistics. The Skills block is 272 px wide. It shrinks to 204 px, the width of the doll, before the statistics go under it.
-- **Second row**, 12 px below: Resistances and Advanced statistics side by side.
+1. the doll, with the Skills block under it;
+2. Statistics;
+3. Resistances, then Advanced statistics.
 
-Widths of the statistics columns of the Mercenary tab, with 16 px between columns:
+The Mercenary tab has the identity card and the help sentence above them. The widths of the blocks of statistics and the gaps are the same on both tabs (see "Character tab" above). A block of statistics is never stretched. It only shrinks when the tab itself is narrower than it.
 
-| Column | Width |
-|---|---|
-| Statistics | 340 px |
-| Resistances | 440 px |
-| Advanced statistics | 340 px |
+**The doll of the mercenary** has a width of its own. It is 272 px wide, as on the Character tab. It shrinks to 204 px before another block goes to the next row. The Skills block follows its width.
 
-They are left-aligned and never stretched. A column only shrinks when the tab itself is narrower than it.
-
-**Rows by width.** The rows wrap when the tab is too narrow for them:
+**Rows by width.** The width of the Mercenary tab chooses its rows. The side window of the auras is not part of this width.
 
 | Width of the tab | Rows |
 |---|---|
-| 796 px or more | Resistances and Advanced statistics side by side (440 + 16 + 340) |
-| under 796 px | Advanced statistics go under Resistances |
-| under 560 px | Statistics go under the doll and the Skills block too (doll of 6 columns, 204 px, + 16 + 340) |
+| 1084 px or more | the doll, Statistics, then Resistances above Advanced statistics |
+| from 1016 to 1084 px | the same row, with a narrower doll (204 + 16 + 340 + 16 + 440 = 1016) |
+| from 796 to 1016 px | the doll and Statistics, then Resistances and Advanced statistics (440 + 16 + 340 = 796) |
+| from 560 to 796 px | the doll and Statistics, then Resistances, then Advanced statistics |
+| under 560 px | one block per row (204 + 16 + 340 = 560) |
 
-- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px.
+**Windows with a single row.** In the Characters tab, the width of the browser window decides. The page is enlarged in a large window. It then holds fewer pixels of the sheet:
+
+| Enlargement of the page | Character | Mercenary without auras | Mercenary with the side window of the auras |
+|---|---|---|---|
+| none | 1676 px or more | 1608 px or more | 1890 px or more, in a window under 900 px high |
+| 115% | 1926 px or more | 1848 px or more | 2172 px or more |
+| 130% | always | always | 2454 px or more |
+| 145% | always | always | 2736 px or more |
+
+The sheet of a backup is 900 px wide at most. It never has a single row, except for a mule without auras.
+
+- The mercenary of a mule has no doll. Its statistics are on a single row from 796 px.
+- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px, or between 1016 and 1084 px.
 - The CSS rules of these blocks: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
 
 ### Mercenary card
@@ -965,20 +1016,30 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 **The three trees side by side, as in the game.**
 
-- Each tree is a block (`.panel`). Its panel title, centred, is the tree name.
-- Each is a grid of 3 columns × 6 rows. The three trees have the same width. No line separates two neighbours. On one row, their gold strips make a single strip.
+- Each tree is a block (`.panel`). Its panel title is the tree name.
+- Each is a grid of 3 columns × 6 rows. The three trees have the same width. On one row, their gold strips make a single strip.
+- Three marks tell the trees apart:
+
+  | Mark | Look |
+  |---|---|
+  | line between two neighbours | vertical, 2 px, `--gold`. It starts at the gold strip and fades out at the very bottom |
+  | band of the title | as wide as the tree: a light gold gradient on a dark veil, closed by a 1 px `--gold-dim` line. The title is centred, in `--gold-pale` |
+  | middle tree | a very slightly lighter background, tinted with gold |
+
+- A long title takes two lines in a narrow tab. All the bands of its row then take the same height. Their titles are centred in height. So the first icons of the row stay aligned.
+- A tree that starts a row has no line at its left. So there is no line at all when the trees stand one per row.
 - The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
   | Window | Column | Row |
   |---|---|---|
   | 1100 px wide, summary under the trees | 61 px | 84 px |
   | 1440 × 900, summary under the trees | 90 px | 84 px |
-  | 1610 × 900, summary at the side | 80 px | 92 px |
-  | 1920 × 1080, summary at the side, sizes before the zoom of the page | 86 px | 98 px |
+  | 1610 × 900, summary at the side | 80 px | 90 px |
+  | 1920 × 1080, summary at the side, sizes before the zoom of the page | 86 px | 96 px |
 
 - A column is never narrower than 60 px, nor a row lower than 84 px. In a window that is too low, the whole sheet scrolls.
-- The block stops growing at 1030 px wide and 710 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
-- A tree has a side margin of 6 px. It has none in a tab narrower than 580 px.
+- The block stops growing at 1030 px wide and 722 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
+- A tree has a side margin of 6 px. It has none in a tab narrower than 580 px. The band of the title covers this margin.
 - They wrap when the tab is narrower than 544 px. Each tree is then 182 px wide:
 
   | Trees on one row | Width of the block |
@@ -1070,7 +1131,7 @@ The pointer on the level turns the frame of the icon `--gold-dim`, like the poin
 
 A block below the three trees, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
 
-- In the style of a tree (`.panel`, title centred): "Skills from items" / « Compétences des objets ».
+- It is a block (`.panel`). Its title is "Skills from items" / « Compétences des objets ». The title is centred, in `--gold`, without the band of a tree.
 - Shown only when items give skills outside the class with a level for the shown weapon set.
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.
