@@ -158,6 +158,18 @@ fn berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons() {
     );
 }
 
+/// Captures of the game: Picsou with both hands empty. Berserk has 25 levels without his wands.
+#[tag(integration)]
+#[test]
+fn berserk_with_bare_hands_has_the_values_that_the_game_shows() {
+    let mut picsou = reference!("Picsou");
+    let is_in_a_hand =
+        |item: &Item| item.mode == Mode::Equipped && [11, 12].contains(&item.body_location);
+    picsou.items.retain(|item| !is_in_a_hand(item));
+    assert_eq!(alone(&picsou, Second, ATTACK), [(Some(968), 75, 134)]);
+    assert_eq!(alone(&picsou, Second, BERSERK), [(Some(5420), 84, 152)]);
+}
+
 /// Strafe of Valhara, 20 points, with 20 points in Guided Arrow and 20 in Multiple Shot, and her
 /// Penetrate at 105 %:
 ///

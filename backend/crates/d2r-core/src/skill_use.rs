@@ -62,7 +62,19 @@ pub struct OwnDamage {
     pub synergy: String,
 }
 
+/// The types of weapons that bare hands stand for: any weapon, and any melee weapon.
+const TYPES_OF_BARE_HANDS: [&str; 2] = ["weap", "mele"];
+
 impl SkillUse {
+    /// Whether the types that it asks for let a character without a weapon use it. Verified in the
+    /// game: Attack (`weap`) and Berserk (`mele`) have their values with bare hands, Charged Strike
+    /// (`spea`) has none.
+    pub(crate) fn accepts_bare_hands(&self) -> bool {
+        let allowed = &self.weapon_types[0].allowed;
+        let stands_for = |asked: &String| TYPES_OF_BARE_HANDS.contains(&asked.as_str());
+        allowed.is_empty() || allowed.iter().any(stands_for)
+    }
+
     /// Reads row `row` of `skills.txt`.
     pub(crate) fn read(table: &TxtTable, row: usize) -> SkillUse {
         let filled = |columns: &[&str]| -> Vec<String> {

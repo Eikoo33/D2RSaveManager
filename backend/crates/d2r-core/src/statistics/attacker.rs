@@ -274,6 +274,16 @@ mod tests {
         assert_eq!(jab[0].index, Some(0));
     }
 
+    /// The types of the table do not bind a mercenary: 67–74 and 1–2 for its hands, with 257 %.
+    #[tag(unit)]
+    #[test]
+    fn a_mercenary_without_a_weapon_uses_jab() {
+        let jab = hits(selected(&hiring(34, 94, vec![]), JAB));
+        let physical = vec![(DamageKind::Physical, 242, 271)];
+        assert_eq!(shown(&jab), [(Some(8254), Some(physical))]);
+        assert_eq!(jab[0].index, None);
+    }
+
     /// The damage starts from the one of the sheet, with the same auras: only the line of the skill
     /// is new. The lines share the points that the new total misses.
     #[tag(unit)]

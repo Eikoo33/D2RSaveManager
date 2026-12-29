@@ -1747,6 +1747,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
+- `SkillUse::accepts_bare_hands` tells whether the types of a skill let a character without a weapon use it. `selected_skill` asks it when `used_weapons` gives bare hands, but not for a mercenary.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.
 - `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gets what the part takes away as a negative `mindamage` and `maxdamage`, so the percents of `damage::physical` need no change.
 - `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` adds the own damage of the blades after it.
@@ -1786,6 +1787,8 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
 | `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
+| `berserk_with_bare_hands_has_the_values_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the captures of Attack and of Berserk of Picsou with both hands empty |
+| `a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands` | `src/statistics/selected_skill.rs` | the skills of four classes that work with bare hands, and a weapon that the character cannot use |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |

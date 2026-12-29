@@ -4951,12 +4951,16 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 | a skill of both hands with one weapon missing or refused | the skill cannot be used |
 | a skill of both hands with an empty `itypeb1` (Fists of Fire, Claws of Thunder, Blades of Ice) | one value for each weapon of an accepted type. A single claw is enough. Bare hands are not |
 | no weapon of an accepted type | the skill cannot be used |
-| bare hands, a melee skill | the values of the bare hands |
+| bare hands, a melee skill whose `itypea1` to `itypea3` are empty or hold `weap` (any weapon) or `mele` (any melee weapon) | the values of the bare hands |
+| bare hands, a skill that asks for another type: `spea` (Jab, Power Strike, Impale, Charged Strike, Fend, Lightning Strike) or `knif` (Poison Dagger) | the skill cannot be used |
 | bare hands, a ranged skill or a skill with `requiresweapon` (Cleave, Mirrored Blades) | the skill cannot be used |
 
 - A skill that cannot be used has no attack rating and no damage.
 - A weapon the character cannot use counts as [bare hands](#weapon-in-hand).
-- `itypea1` of Attack is `weap`, any weapon. The game still shows Attack with bare hands. So the application accepts bare hands for the melee skills. This is confirmed for Attack only. It is to check for the others, such as Zeal.
+- Captures confirm the bare hands for Attack (`weap`) and for Berserk (`mele`): 75–134 and 84–152 for Picsou without his wands. The other skills that ask for `mele` follow Berserk. This is deduced.
+- A capture shows no value for Charged Strike when the character cannot use her javelin. The other skills that ask for `spea` or `knif` follow it. This is deduced.
+- The types of the table do not bind a mercenary. It uses Jab with any weapon and with bare hands. This is a choice of the application.
+- **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. The game shows the attack rating of each weapon, but only the damage of the right hand for Berserk. A capture of Picsou shows it: 6417 and 127–356 for Shadowfang in the right hand, 5566 and no damage for Suicide Branch in the left hand. For Attack, the game shows the two damages.
 - Throw looks at the right hand, or at the only weapon. This is to check.
 - Blade Fury accepts every weapon and is ranged. So the application refuses bare hands for it. This is to check.
 - With an empty `itypeb1`, the table names no type for the other hand. The single claw is deduced from it. Dragon Claw fills this column and asks for two claws. This is to check.
@@ -5343,6 +5347,8 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Picsou, I | Attack | none | 1742, each weapon | 541–632 and 136–202 | yes |
 | Picsou, I | Berserk 25 | 460 %, 860 % | 6195, each weapon | 807–933 and 402–503 | not checked |
 | Picsou, II | Attack | none | 968, each weapon | 85–158, each weapon | yes |
+| Picsou, II, without his wands | Attack | none | 968 | 75–134 | yes |
+| Picsou, II, without his wands | Berserk 25 | 460 %, 860 % | 5420 | 84–152 | yes |
 | Picsou, II | Berserk 27 | 490 %, 890 % | 5711, each weapon | 157–318, each weapon | not checked |
 | Valhara, I | Attack | none | 5446 | 919–6302 | yes |
 | Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | yes |

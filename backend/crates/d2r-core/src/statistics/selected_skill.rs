@@ -359,7 +359,10 @@ fn selected_skill(
     };
 
     let hands = Held::by(attacker, thrown);
-    let Some(used) = used_weapons(tables, skill_use, hands, calculation == THROW) else {
+    let used = used_weapons(tables, skill_use, hands, calculation == THROW);
+    // the types of the table do not bind a mercenary
+    let is_free = attacker.mercenary.is_some() || skill_use.accepts_bare_hands();
+    let Some(used) = used.filter(|used| used[0].is_some() || is_free) else {
         return Some(SelectedSkill::OtherWeaponNeeded);
     };
 
@@ -615,8 +618,9 @@ impl Held {
 ///
 /// A skill of both hands only asks for two weapons when the table names those of the other hand.
 ///
-/// Bare hands are enough for a melee skill of either hand, but for those that the table keeps from them: the
-/// plain attack asks for a weapon in the table, and the game shows it with bare hands.
+/// Bare hands are enough here for a melee skill of either hand, but for those that ask for a weapon
+/// (`requiresweapon`). [`SkillUse::accepts_bare_hands`] tells whether its types let a character use
+/// them.
 fn used_weapons(
     tables: &CodecTables,
     skill_use: &SkillUse,
@@ -1270,6 +1274,45 @@ mod tests {
             assert_eq!(selected(&warlock, skill), needed, "{skill}");
             assert_eq!(hits_if_any(&warlock, skill), None, "{skill}");
         }
+    }
+
+    /// The game shows Berserk (`mele`) with both hands empty, and no value for Charged Strike
+    /// (`spea`) with a javelin that the character cannot use.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands() {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        let bare = |class_id: u8| -> Vec<&str> {
+            let names = skills.class_skill_ids(class_id).into_iter();
+            let names = names.map(|id| skills.skill(id).expect("a skill").skill.as_str());
+            let works = |name: &&str| {
+                let shapes = [("Wearwolf", 1)];
+                let character = character(class_id, &[&[(*name, 1)], &shapes[..]].concat(), vec![]);
+                hits_if_any(&character, name).is_some_and(|hits| hits.weapons[0].index.is_none())
+            };
+            names.filter(works).collect()
+        };
+        assert_eq!(bare(AMAZON), Vec::<&str>::new());
+        assert_eq!(bare(NECROMANCER), Vec::<&str>::new());
+        let paladin = ["Sacrifice", "Zeal", "Charge", "Vengeance", "Conversion"];
+        assert_eq!(bare(PALADIN), paladin);
+        let barbarian = [
+            "Bash",
+            "Stun",
+            "Leap Attack",
+            "Concentrate",
+            "Whirlwind",
+            "Berserk",
+        ];
+        assert_eq!(bare(BARBARIAN), barbarian);
+        // a weapon that the character cannot use counts as bare hands
+        let jab = |strength| {
+            let amazon = character(AMAZON, &[("Jab", 1)], vec![worn("hpk", RIGHT, &[])]);
+            selected(&Character { strength, ..amazon }, "Jab")
+        };
+        let needed = Some(SelectedSkill::OtherWeaponNeeded);
+        assert_eq!(jab(10), needed);
+        assert_ne!(selected(&character(AMAZON, &[], vec![]), "Attack"), needed);
     }
 
     #[tag(unit)]

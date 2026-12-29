@@ -938,7 +938,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Skill | What is given |
     |---|---|
-    | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
+    | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. The application shows both damages, by choice. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
     | Smite | the damage of the shield. The game shows no attack rating |
     | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without |
     | a kick: Dragon Tail | its attack rating and its damage, with boots or without. The damage is physical, fire, and the elemental damages of the items, the auras and the active skills, one line per type. With ethereal boots, a kick has only its attack rating |
@@ -948,7 +948,7 @@ The interface is a web application, served on the user's machine by the backend,
     | a spell | its damage, one line per type |
     | Holy Fire, Holy Freeze, Holy Shock, Sanctuary | the damage of the aura around the character, one line per type |
     | a spell whose damage lasts | its average damage per second. Some of these spells also deal a damage at once, such as Flame Wave. It is then given too |
-    | a skill without the weapon it needs | no value. The application says that another weapon is needed |
+    | a skill without the weapon it needs, such as Charged Strike with bare hands | no value. The application says that another weapon is needed |
     | any other skill | no value |
 
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
