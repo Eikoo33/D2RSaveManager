@@ -1,10 +1,10 @@
 ---
 id: TASK-233
 title: 'Game check: attack rating and damage of the selected skills'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:30:05Z'
+updated_date: '2026-12-29T12:48:48Z'
 labels:
   - game-data
   - backend
@@ -185,4 +185,28 @@ Captures of the user, 2026-12-29: Dragon Tail 15 of Anjali on a button, tab II, 
 | --- | --- |
 | colour of the damage of a mercenary when one of its items casts Enchant (red is not applied for now) | a mercenary with such an item |
 | colour of the damage of a kick: the game draws Dragon Talon in blue, although its cold damage does not count | the captures of Anjali already show it: the application must decide |
+
+Work goes on in the branch `feature/game-checks`, created from `main` after the merge `0d2e37d5`.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | the damage of a kick takes the colour of the normal attack, as the game does | user |
+| 2026-12-29 | a picture of the active skills of the mercenary of Ilda in the guide | user |
+
+Captures of the user, 2026-12-29, in town, without an active skill:
+
+| Character, tab | Skill | Game | Application | Result |
+| --- | --- | --- | --- | --- |
+| Valhara, I | Strafe 29 | 12939, 1400-9613 | the same | confirmed |
+| Valhara, I | Multiple Shot 29 | 5446, 884-6066 | 5446, no damage | rule found |
+| Eikar, I | Ring of Fire 29 | 1250-1450 | the same | confirmed |
+| Eikar, I | Flame Wave 29 | 2772-3101 and 1085-1450 | the same | confirmed |
+
+Rule of Multiple Shot: the part of 96/128 applies to the total, elemental damages included, and is rounded once. (108 x 1076 % + 17) x 0.75 = 884 and (744 x 1076 % + 83) x 0.75 = 6066. The 1076 % hold the 240 % of the synergy of Guided Arrow.
+
+| Skills that keep a part of the weapon and have a damage of their own | Who has them |
+| --- | --- |
+| Blade Fury, Blade Sentinel, Blade Shield (level 31) | Vara |
+| Lightning Bolt 24, with Charged Strike and Lightning Strike 32 | Tanya |
+| Echoing Strike 27 | Eikrop, tab I |
 <!-- SECTION:NOTES:END -->
