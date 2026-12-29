@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:04:48Z'
+updated_date: '2026-12-29T13:05:50Z'
 labels:
   - game-data
   - backend
@@ -292,4 +292,13 @@ Lightning Bolt: (thrown physical damage + lightning of the items, without their 
 - The 21 % of lightning skill damage raise the own lightning, not the 1-75 of the Griffon's Eye.
 - The minimum of the own lightning stays at 1.
 - The two readings of the previous note were both wrong.
+
+Capture of Picsou, weapon set II (two Suicide Branch), Barbarian level 75, in town.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Attack | 968 twice, 85-158 twice, green | the same | confirmed |
+| Berserk | attack rating 5711 twice, damage 157-318 once, green | 5711 and 157-318 for each weapon | values and colour confirmed. The game shows a single damage: which weapon gives it is to check with two different weapons (weapon set I) |
+
+Berserk has `descdam` 7 and `descatt` 2. Attack has `descdam` 1. So the calculation 7 may show the damage of one weapon only.
 <!-- SECTION:NOTES:END -->
