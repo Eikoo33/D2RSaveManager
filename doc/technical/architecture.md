@@ -672,6 +672,7 @@ These submodules of `statistics` use them:
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. It is internal to `d2r-core` |
 | `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
 | `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |

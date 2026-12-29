@@ -2776,16 +2776,16 @@ The maximums per level of these damages (`op` 2) are resolved as for the other s
 
 The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
-1. Add the damages of the element that the active items give.
+1. Add the damages of the element that the active items give. In the values with the skills, also add the one that an active [elemental aura](#percent-of-the-element-of-an-aura) gives to its bearer.
 2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These masteries are the skills Fire Mastery and Lightning Mastery.
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
 - A percent raises its own element only. It gives nothing without a damage of this element.
 - The percents of a weapon count for [both weapons](#two-weapons-in-hand).
-- An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. In the application, no percent raises it. This last point is to check in the game.
+- An active skill with a duration, such as [Enchant](#how-an-active-skill-changes-a-value), can give a damage of the element. This damage is added after step 3.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. The lines share the points of the damage ([Whole points of the parts](#whole-points-of-the-parts)).
 
-Captures of the game confirm this computation with one kind of percent at a time. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. No capture shows the two kinds together on the same element. A fourth character shows the percent of the items for the [poison](#poison-damage). The cases still to check are at the end of this section.
+Captures of the game confirm this computation, with one kind of percent and with both. Anjali and Eikrud show the percents of the items alone. Ilda shows the percent of a mastery alone. Azula shows the two kinds together, with an [aura](#percent-of-the-element-of-an-aura). Another character shows the percent of the items for the [poison](#poison-damage).
 
 **Anjali**, an Assassin of level 97, holds a Mosaic claw in each hand. Only her items give percents:
 
@@ -2815,10 +2815,43 @@ Her physical damage is 48–112. The total is 74–449, as the game shows.
 | without the percent | 22–68 | 264–360 |
 | with the percent | 23.76–73.44, so 23–73 | 265–365, as the game shows |
 
-Two cases are to check in the game:
+###### Percent of the element of an aura
 
-- the percents of the items and of a mastery together, on the same element;
-- the damage of an aura together with a percent, on the same element. The percent can come from the items or from a mastery. Example: Holy Fire with Fire Mastery.
+Holy Fire, Holy Freeze and Holy Shock add a damage of their element to the attacks of their bearer. The percent of the element counts twice in this damage:
+
+1. **In the damage of the aura.** The [formulas](#elemental-damage-of-a-skill) of the auras use `enms` and `exms`, the damage "with Elemental Mastery". The percent raises these two symbols, in 256ths of a point, before the rest of the formula.
+2. **In the damage of the attack.** The damage of the aura is added to that of the items. The percent raises the sum.
+
+- The percent is the same both times: the items and the masteries added up.
+- The origin of the aura does not matter: a skill of the character, or one of its items.
+- The minimum of Holy Shock is the formula `1`. So the percent raises it the second time only.
+- The rule is for a character. No percent counts for a [mercenary](#elements-of-a-mercenary).
+- In the detail, the line of the aura holds the first percent. The lines of the percents and of the masteries hold the second one. They count what they add to the items and to the aura.
+- The [damage around the bearer](#damage-of-an-aura-around-its-bearer) is another damage. The percent counts once in it.
+
+**Azula**, a Sorceress of level 91, throws a Warshrike in town, with the skill Throw. Two items give her Holy Shock 30 (runeword Dream). Fire Mastery 7 gives 72 %. Lightning Mastery 32 gives 422 %, and an item 6 %.
+
+| Damage | Calculation of the maximum | Damage |
+|---|---|---|
+| physical | | 280–509 |
+| fire | 270 of the items × 1.72 | 240–464 |
+| lightning of the aura | 278 × 5.28 × 6 = 8807 | 1–8807 |
+| lightning | (75 of the items + 8807) × 5.28 | 10–46896 |
+| poison | | 50 |
+| total | | 580–47919 |
+
+The game shows 580–48K. The capture confirms these points:
+
+- The minimum is exact: (1 + 1) × 5.28 = 10.56. So the percent raises the minimum of the aura once.
+- With a percent that counts once, the maximum would be 9203 of lightning, and 10226 in total.
+- Without the 6 % of the item in the first percent, the maximum would be 47386 in total. The game would show 47K.
+- The aura of an item of the character acts in town.
+- The damage of Throw adds up the physical damage, the fire, the lightning and the poison.
+
+To check in the game:
+
+- the same rule for Holy Fire and Holy Freeze. Their formulas are the same, so the application applies it;
+- the same rule for [Enchant and Venom](#how-an-active-skill-changes-a-value). The application counts their percent once.
 
 ###### Elements of a mercenary
 
@@ -4414,12 +4447,12 @@ Two points are to check in the game.
 
 **Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
 
-**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage may also count this percent. The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
+**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage that the aura adds to the attacks [counts it](#percent-of-the-element-of-an-aura). The values of the examples below do not count it. Two symbols stand for the damage that Holy Fire adds:
 
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.
 
-So the two symbols may differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
+So the two symbols differ by this percent. The game describes them so. See [Symbols that may hold the mastery](#symbols-that-may-hold-the-mastery).
 
 #### Examples
 
@@ -5348,7 +5381,7 @@ Example: Ilda, a Sorceress, with Holy Shock 15 on two items (runeword Dream). On
 | I | 15 | 108 | 29: 386 % | 108 × 4.86 = 524.88, then 2 × 524 | 4–1048 |
 | II | 30 | 278 | 22: 302 % | 278 × 4.02 = 1117.56, then 2 × 1117 | 4–2234 |
 
-No capture shows this damage with a percent of the element. It is to check in the game.
+The percent of the element counts once here. It counts twice in the damage that the aura [adds to the attacks](#percent-of-the-element-of-an-aura). No capture shows the damage around the character with such a percent. It is to check in the game.
 
 ##### Captures of the damage around the bearer
 
@@ -5461,9 +5494,9 @@ Calculation of the minimum of Flame Wave 29 of Eikar, per second:
 | `edmn`, `edmx`, `edns`, `edxs` | the elemental damage |
 | `enma`, `exma`, `enms`, `exms` | the elemental damage "with Elemental Mastery" |
 
-The [formulas](#elemental-damage-of-a-skill) of the application give `enms` and `exms` without the mastery. The auras Holy Fire, Holy Freeze and Holy Shock use these two symbols for the damage they add to the attacks. The sheet does not raise this damage by the percent of the element.
+The mastery is the percent of the element: that of the items and that of the elemental masteries. The auras Holy Fire, Holy Freeze and Holy Shock use `enms` and `exms` for the damage they add to the attacks. The application counts the percent in these symbols. Then the percent raises the damage of the attack [a second time](#percent-of-the-element-of-an-aura).
 
-One question is to check in the game. Does this damage count the percent of the element? To answer it, a character needs one of these auras and a percent of the same element. Example: Holy Fire with "+x% to Fire Skill Damage" on an item. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer it, because he has no percent of the fire.
+A capture of Holy Shock confirms it. For Holy Fire and Holy Freeze, it is to check in the game. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not tell, because he has no percent of the fire.
 
 ### Skills of the mercenary
 
@@ -6140,7 +6173,7 @@ In town, the game shows lower values:
 | the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
 | an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
 
-Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. What the auras of a character do in town was not checked.
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). What the own aura of a character does in town was not checked.
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 
@@ -6179,7 +6212,7 @@ Particular cases:
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
-- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). In the application, they do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game. They change nothing for a [mercenary](#elements-of-a-mercenary).
+- **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). They also raise the damage of Holy Fire, Holy Shock and Holy Freeze, [twice](#percent-of-the-element-of-an-aura). They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
 
@@ -6483,11 +6516,17 @@ The sheet of the mercenary shows no mana and no stamina. So Battle Orders only c
 | resistances | the points are added before the penalty and the maximum |
 | defense | the percents of the skills and of the auras are added. They apply to the whole defense. Berserk then lowers it to 0 (`armor_override_percent` = −100) |
 | attack rating, damage | the percents are added to the others |
-| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it once |
-| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it |
+| fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it [once](#percent-counted-once) |
+| poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it [once](#percent-counted-once) |
 | advanced statistics | the value is added to the sum of the items |
 | speeds | [lines of their own](#speeds-of-the-skills) |
 
+- <a id="percent-counted-once"></a>**Percent of the element of Enchant and of Venom.** Their formulas use the symbols "with Elemental Mastery", like the [elemental auras](#percent-of-the-element-of-an-aura). For these auras, the percent counts a second time in the damage of the attack. The tables do not tell whether it does for Enchant and Venom. The application counts it once. To check in the game:
+
+  | Case | Percent | Counted once (application) | Counted twice |
+  |---|---|---|---|
+  | Enchant 10, with 5 points in Warmth | Fire Mastery 3 and 20 % of an item: 64 % | 60–86 of fire | 98–141 of fire |
+  | Venom 10 | 25 % of the items | 256–281 of poison | 320–351 of poison |
 - **Length of the poison.** Venom replaces the length of every poison by its own length, 10 frames (`skill_poison_override_length`). So the poison of the items deals less damage in total while Venom is active. This rule is deduced from the name of the statistic. To check in the game.
 - **Length shown.** 10 frames are 0.4 second. A length under one second is in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
 - **Detail.** Each active skill has its own line, with its name and its level. The lines add up to the value.

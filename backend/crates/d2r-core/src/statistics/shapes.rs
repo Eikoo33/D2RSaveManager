@@ -148,7 +148,7 @@ pub(super) fn shape_bonuses(
     let (_, skill, effects) = learned_shapes(skills, levels, states).next()?;
     let lines = effects.aura_stats.iter();
     // only the life reads another skill, and a hit has no value for it
-    let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None);
+    let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None, 0);
     let source = Source::Skill {
         skill_id: skill.skill_id,
         level: skill.level.with_items,

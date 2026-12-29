@@ -201,7 +201,7 @@ pub fn character_item_auras(
     let items = character_totals(kind, character, weapon_set);
     let caster = Caster::of(&bonuses, &items);
     let levels = &bonuses.levels;
-    let offered = auras_at(Wearer::Character, kind, character, levels, &[]);
+    let offered = auras_at(Wearer::Character, kind, character, weapon_set, levels, &[]);
     let acts = |aura: &CharacterSkill| {
         let key = (AuraOrigin::Item, aura.skill_id);
         let is_offered = offered
@@ -592,7 +592,13 @@ mod tests {
     const ALL_SKILLS: i32 = 127;
     const ANY_CLASS_SKILL: i32 = 97;
     const ITEM_AURA: i32 = 151;
+    const FIRE_MIN: i32 = 48;
+    const FIRE_MAX: i32 = 49;
+    const LIGHTNING_MIN: i32 = 50;
+    const LIGHTNING_MAX: i32 = 51;
+    const FIRE_PERCENT: i32 = 329;
     const LIGHTNING_PERCENT: i32 = 330;
+    const COLD_PERCENT: i32 = 331;
 
     const RIGHT: u8 = 4;
     const LEFT: u8 = 5;
@@ -689,7 +695,12 @@ mod tests {
 
     /// The hits of the skill `name` of `character`, `None` when it does not hit.
     fn hits_if_any(character: &Character, name: &str) -> Option<SkillHits> {
-        match selected(character, name) {
+        hits_of(selected(character, name))
+    }
+
+    /// The hits of `selected`, `None` when it does not hit.
+    fn hits_of(selected: Option<SelectedSkill>) -> Option<SkillHits> {
+        match selected {
             Some(SelectedSkill::Hits(hits)) => Some(hits),
             _ => None,
         }
@@ -1626,6 +1637,114 @@ mod tests {
             item_auras(&sorceress, WeaponSet::Second, None, &chosen),
             lightning(30, 1, 556)
         );
+    }
+
+    /// The damages of `character` for a skill `name` that hits once, its weapon set II shown.
+    fn damages_with_auras(character: &Character, name: &str, choice: &AuraChoice) -> Vec<Damage> {
+        let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
+            let set = WeaponSet::Second;
+            hits_of(character_selected_skill(
+                kind,
+                character,
+                set,
+                choice,
+                id(name),
+            ))
+            .expect("a skill that hits")
+        });
+        assert_eq!(expansion, warlock);
+        assert_eq!(expansion.weapons.len(), 1);
+        expansion.weapons[0].damage.clone().expect("a damage")
+    }
+
+    /// The damage that the game shows for a Sorceress who throws a knife, 580 to 48K, but for its
+    /// 280–509 of physical damage and its 50 of poison.
+    ///
+    /// Lightning Mastery 32 gives 422 % and the ring 6 %. Holy Shock 30 adds 1 and 278 × 5.28 × 6 =
+    /// 8807. With the 1–75 of the ring, 2 × 5.28 = 10.56 and 8882 × 5.28 = 46896.96. The fire of the ring
+    /// has the 72 % of Fire Mastery 7: 140 × 1.72 = 240.8 and 270 × 1.72 = 464.4.
+    ///
+    /// 280 + 240 + 10 + 50 = 580, and 509 + 464 + 46896 + 50 = 47919.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_element_counts_twice_in_the_damage_that_holy_shock_adds() {
+        let ring = worn(
+            "rin",
+            6,
+            &[
+                (FIRE_MIN, 0, 140),
+                (FIRE_MAX, 0, 270),
+                (LIGHTNING_MIN, 0, 1),
+                (LIGHTNING_MAX, 0, 75),
+                (LIGHTNING_PERCENT, 0, 6),
+            ],
+        );
+        let knife = weapon("tkf", 11, (0, 0));
+        let points = [("Lightning Mastery", 30), ("Fire Mastery", 5)];
+        let sorceress = with_holy_shock(&points, vec![ring, knife]);
+        let choice = AuraChoice {
+            others: [(AuraOrigin::Item, id("Holy Shock"))].into(),
+            ..AuraChoice::default()
+        };
+        let damages = damages_with_auras(&sorceress, "Throw", &choice);
+        assert_eq!(damages.len(), 3);
+        let [fire, lightning] = [1, 2].map(|index| damages[index].clone());
+        let bounds = (DamageKind::Fire, 240, 464);
+        assert_eq!((fire.kind, fire.min, fire.max), bounds);
+        let part = |source, min, max| DamagePart { source, min, max };
+        let of_the_aura = Source::Aura {
+            skill_id: id("Holy Shock"),
+            level: 30,
+            origin: AuraOrigin::Item,
+        };
+        let of_the_mastery = Source::Skill {
+            skill_id: id("Lightning Mastery"),
+            level: 32,
+        };
+        let expected = Damage {
+            kind: DamageKind::Lightning,
+            min: 10,
+            max: 46896,
+            frames: None,
+            detail: vec![
+                part(Source::Item { index: 2 }, 1, 75),
+                part(Source::Percent, 0, 532),
+                part(of_the_mastery, 8, 37482),
+                part(of_the_aura, 1, 8807),
+            ],
+        };
+        assert_eq!(lightning, expected);
+    }
+
+    /// Holy Fire 5, with a synergy of 52 %: 1167 and 2723 256ths. With 50 %, 1750 and 4084, six times:
+    /// 41 and 95, then 61 and 142. Holy Freeze 5, with
+    /// a synergy of 7 %: 1643 and 1917. With 50 %, 2464 and 2875, five times: 48 and 56, then 72 and 84.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_element_counts_twice_for_the_other_elemental_auras() {
+        let points = [
+            ("Holy Fire", 3),
+            ("Resist Fire", 2),
+            ("Salvation", 1),
+            ("Holy Freeze", 3),
+        ];
+        let with_a_percent = |stat: i32| {
+            let ring = worn("rin", 6, &[(stat, 0, 50)]);
+            character(PALADIN, &points, vec![ring])
+        };
+        let added = |stat, aura| {
+            let choice = AuraChoice {
+                own: [None, Some(id(aura))],
+                ..AuraChoice::default()
+            };
+            let damages = damages_with_auras(&with_a_percent(stat), "Attack", &choice);
+            assert_eq!(damages.len(), 2);
+            (damages[1].kind, damages[1].min, damages[1].max)
+        };
+        let fire = added(FIRE_PERCENT, "Holy Fire");
+        assert_eq!(fire, (DamageKind::Fire, 61, 142));
+        let cold = added(COLD_PERCENT, "Holy Freeze");
+        assert_eq!(cold, (DamageKind::Cold, 72, 84));
     }
 
     /// The lines of the whole 1467: 278 of the aura, 16.68 of the ring and 1173.16 of the mastery,

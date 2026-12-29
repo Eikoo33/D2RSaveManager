@@ -1332,7 +1332,11 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
 - `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
   - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
-  - The elemental damage of the auras. Their lines are `Source::Aura`. No percent raises this damage.
+  - The elemental damage of the auras. Their lines are `Source::Aura`. The percents raise it with that of the items.
+  - The elemental damage of the active skills, such as Enchant. Their lines are `Source::Skill`. It is added after the percents.
+- `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/business-rules.md#percent-of-the-element-of-an-aura)):
+  - `skill_bonuses::percent_of(kind, character, weapon_set, levels, stat)` adds up the percents of the items and of the passive skills. It is 0 for an aura that a mercenary bears.
+  - `skill_formulas::evaluate_with_percent` gives this percent to the symbols `enms` and `exms`.
 - `poison` reads the percent of the items only. It does not read `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
   - In `skills.txt`, only Blade Sentinel (Assassin) names this statistic. The name is in the column `passivestat10`. The formula is `stat('passive_pois_mastery'.accr)`.
   - Blade Sentinel is not a passive skill. Its column `passive` is empty. It summons a `bladecreeper` (column `summon`).
@@ -1345,6 +1349,10 @@ These tests of `src/statistics/damage.rs` pin the rule:
 |---|---|
 | `the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it` | the fire damage of Eikrud: 23–73 |
 | `the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it` | the poison damage of Urdyl: 218 |
+| `the_percent_of_the_element_counts_twice_in_the_damage_that_holy_shock_adds` (`selected_skill.rs`) | the fire and the lightning of Azula, with the detail |
+| `the_percent_of_the_element_counts_twice_for_the_other_elemental_auras` (`selected_skill.rs`) | Holy Fire and Holy Freeze |
+| `the_skill_damage_of_an_element_raises_the_damage_of_an_aura_twice` (`tests/auras_on_the_sheet.rs`) | Clood with a charm added in memory |
+| `the_skill_damage_of_the_character_does_not_raise_the_aura_of_its_mercenary` (`tests/auras_on_the_sheet.rs`) | the Holy Freeze of a mercenary |
 | `the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary` | the four elemental damages of a mercenary, without the percents |
 
 In the last test, the fire and the lightning are those of Durga, as the game shows them. The cold and the poison have made-up values. Their rule is deduced, not seen in the game.

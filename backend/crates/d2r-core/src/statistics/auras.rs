@@ -11,7 +11,9 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
+use super::skill_bonuses::percent_of;
 use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
+use super::spell_damage::mastery;
 use super::timed_skills::{levels_with, mercenary_skills_with};
 use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
@@ -19,7 +21,7 @@ use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 use crate::skill_effects::{SkillEffects, StatFormula};
-use crate::skill_formulas::FormulaLevel;
+use crate::skill_formulas::{FormulaLevel, evaluate_with_percent};
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistics of the auras that the sheet has a value for. The others are left out: the
@@ -159,7 +161,14 @@ pub fn available_auras(
 ) -> Vec<AvailableAura> {
     let levels = levels_with(kind, character, weapon_set, choice);
     let hired = mercenary_skills_with(kind, character, weapon_set, choice);
-    auras_at(Wearer::Character, kind, character, &levels, &hired)
+    auras_at(
+        Wearer::Character,
+        kind,
+        character,
+        weapon_set,
+        &levels,
+        &hired,
+    )
 }
 
 /// The auras that can act on the mercenary of `character`, dead or alive, like
@@ -177,7 +186,14 @@ pub fn available_mercenary_auras(
     }
     let levels = levels_with(kind, character, weapon_set, choice);
     let hired = mercenary_skills_with(kind, character, weapon_set, choice);
-    let mut auras = auras_at(Wearer::Mercenary, kind, character, &levels, &hired);
+    let mut auras = auras_at(
+        Wearer::Mercenary,
+        kind,
+        character,
+        weapon_set,
+        &levels,
+        &hired,
+    );
     let tables = CodecTables::game(kind);
     let mut shown = SHEET_STATS.to_vec();
     shown.retain(|stat| !NOT_FOR_A_MERCENARY.contains(stat));
@@ -192,11 +208,12 @@ pub fn available_mercenary_auras(
 }
 
 /// The auras that can act on `wearer`, those it bears first, then in the order of their origins,
-/// for a `character` of skills `levels` whose mercenary has the skills `hired`.
+/// for a `character` of skills `levels` with its items of `weapon_set`, whose mercenary has the skills `hired`.
 pub(super) fn auras_at(
     wearer: Wearer,
     kind: GameKind,
     character: &Character,
+    weapon_set: WeaponSet,
     levels: &CharacterSkills,
     hired: &[CharacterSkill],
 ) -> Vec<AvailableAura> {
@@ -227,7 +244,21 @@ pub(super) fn auras_at(
                 Wearer::Character => &level_of,
                 Wearer::Mercenary => &|_| Some(NO_LEVEL),
             };
-            let totals = totals_of(tables, effects, &level, bearer == wearer, skill_level);
+            // the percents of the element do not count for a mercenary
+            let element = skills
+                .skill_element(skill_id)
+                .filter(|_| bearer == Wearer::Character);
+            let percent = element.map_or(0, |element| {
+                percent_of(kind, character, weapon_set, levels, mastery(element))
+            });
+            let totals = totals_of(
+                tables,
+                effects,
+                &level,
+                bearer == wearer,
+                skill_level,
+                percent,
+            );
             (totals != StatTotals::default()).then_some(AvailableAura {
                 skill_id,
                 origin,
@@ -315,7 +346,7 @@ pub(super) fn permanent_bonuses(
                 .skill_effects(skill.skill_id)
                 .filter(|effects| effects.aura && !effects.passive_state.is_empty())?;
             let lines = effects.passive_stats.iter();
-            let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of);
+            let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of, 0);
             let source = Source::PassiveAura {
                 skill_id: skill.skill_id,
                 level: skill.level.with_items,
@@ -326,8 +357,8 @@ pub(super) fn permanent_bonuses(
         .collect()
 }
 
-/// What the aura of effects `effects` gives at `level` to its bearer, or to an ally, the levels
-/// of the other skills given by `skill_level`. A statistic that the bearer gets in its own way
+/// What the aura of effects `effects` gives at `level`, with the percent `percent` of its element, to its
+/// bearer, or to an ally, the levels of the other skills given by `skill_level`. A statistic that the bearer gets in its own way
 /// replaces that of the allies (the damage of Fanaticism).
 fn totals_of(
     tables: &CodecTables,
@@ -335,6 +366,7 @@ fn totals_of(
     level: &SkillLevel,
     is_bearer: bool,
     skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
+    percent: i64,
 ) -> StatTotals {
     let of_the_bearer = if is_bearer && effects.passive_state.is_empty() {
         &effects.passive_stats[..]
@@ -350,10 +382,10 @@ fn totals_of(
         .iter()
         .filter(|line| of_the_bearer.iter().all(|own| own.stat != line.stat))
         .chain(of_the_bearer);
-    sheet_totals(tables, effects, lines, level, skill_level)
+    sheet_totals(tables, effects, lines, level, skill_level, percent)
 }
 
-/// The values at `level` of the statistics `lines` of the skill of effects `effects` that the
+/// The values at `level`, with the percent `percent` of the element of the skill, of the statistics `lines` of the skill of effects `effects` that the
 /// sheet has a value for ([`SHEET_STATS`]), those at 0 left out, the levels of the other skills
 /// given by `skill_level`.
 pub(super) fn sheet_totals<'a>(
@@ -362,6 +394,7 @@ pub(super) fn sheet_totals<'a>(
     lines: impl Iterator<Item = &'a StatFormula>,
     level: &SkillLevel,
     skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
+    percent: i64,
 ) -> StatTotals {
     let level = FormulaLevel {
         base: level.base,
@@ -371,7 +404,9 @@ pub(super) fn sheet_totals<'a>(
         .filter(|line| SHEET_STATS.contains(&line.stat.as_str()))
         .filter_map(|line| {
             let id = tables.stat_id(&line.stat).expect("a stat of the game");
-            Some((id, line.value(&effects.numbers, level, skill_level)?))
+            let numbers = &effects.numbers;
+            let value = evaluate_with_percent(&line.formula, numbers, level, skill_level, percent);
+            Some((id, value?))
         })
         .filter(|&(_, value)| value != 0)
         .collect()
@@ -1037,6 +1072,7 @@ mod tests {
                 },
                 is_bearer,
                 &|_| Some(super::NO_LEVEL),
+                0,
             )
         };
         assert_eq!(
@@ -1242,7 +1278,10 @@ mod tests {
             };
             let effects = skills.skill_effects(skill_id).expect("an aura");
             let level_of = |name: &str| character_level(skills, &levels, name);
-            assert_eq!(totals_of(tables, effects, &level, true, &level_of), active);
+            assert_eq!(
+                totals_of(tables, effects, &level, true, &level_of, 0),
+                active
+            );
             let permanent = permanent_bonuses(tables, skills, &levels, &[]);
             let permanent: Vec<StatTotals> =
                 permanent.into_iter().map(|(_, given)| given).collect();

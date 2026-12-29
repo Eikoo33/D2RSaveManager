@@ -326,13 +326,16 @@ const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
 /// stats `(min, max, percent)`, read in `tables`. The sum of the sources is raised once by the sum
 /// of their percents and of those of the skills (the elemental masteries), each bound rounded down
-/// once. The damage that a skill gives (an aura) is then added: no percent raises it.
+/// once. The damage that an aura gives is raised with that of the items, although the percents
+/// already count in it. The damage that another skill gives (Enchant) is added after the percents,
+/// which already count in it too: a second time is to check in the game.
 ///
 /// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
 /// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one. Verified
 /// for the masteries on Ilda: 1–6 of fire and 5–67 of lightning, with 100 % and 386 %, count for
 /// 2–12 and 24–325. Verified for the fire of the items on Eikrud: 22–68 with 8 % count for 23–73.
-/// The two kinds of percent together are to check.
+/// Verified for the two kinds of percent and an aura together on a Sorceress who throws: 1–75 of
+/// lightning, 6 % of the items, 422 % of the mastery and Holy Shock 30 count for 10–46896.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
@@ -347,14 +350,18 @@ fn elemental(
     let items: Vec<(Source, i64, i64)> = items
         .map(|source| line(Source::from(source.source.clone()), &source.totals))
         .collect();
-    let (sum_min, sum_max) = sums(&items);
+    // the damage that the percents raise: that of the items and that of the auras
+    let auras = wearer.skills.iter();
+    let auras = auras.filter(|(source, _)| matches!(source, Source::Aura { .. }));
+    let auras = auras.map(|(source, totals)| line(source.clone(), totals));
+    let raised: Vec<(Source, i64, i64)> = items.iter().cloned().chain(auras).collect();
+    let (sum_min, sum_max) = sums(&raised);
     let percent_id = id(percent);
     // the lines in hundredths of a point
     let mut lines = times(items, 100);
     let percent = wearer.percent_of_items(detailed, percent_id);
     lines.push((Source::Percent, sum_min * percent, sum_max * percent));
     for (source, totals) in wearer.skills {
-        // what the skill gives of its own, that no percent raises
         let (source, own_min, own_max) = line(source.clone(), totals);
         let percent = totals.get(percent_id);
         lines.push((

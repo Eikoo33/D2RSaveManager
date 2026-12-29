@@ -40,6 +40,22 @@ pub(super) struct HitBonuses {
     pub(super) damage: Vec<(Source, StatTotals)>,
 }
 
+/// The percent of the damage of an element, read in the statistic `stat`, that the items of
+/// `weapon_set` and the passive skills of levels `levels` give to `character`.
+pub(super) fn percent_of(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    levels: &CharacterSkills,
+    stat: &str,
+) -> i64 {
+    let tables = CodecTables::game(kind);
+    let id = tables.stat_id(stat).expect("a stat of the game");
+    let passives = passive_bonuses(tables, SkillsAndClasses::game(kind), levels);
+    let of_the_skills = passives.iter().map(|(_, totals)| totals.get(id));
+    character_totals(kind, character, weapon_set).get(id) + of_the_skills.sum::<i64>()
+}
+
 impl SkillBonuses {
     /// The bonuses of the skills of `character` with its items of `weapon_set`, the auras of
     /// `choice` switched on.
@@ -53,17 +69,19 @@ impl SkillBonuses {
         let skills = SkillsAndClasses::game(kind);
         let levels = levels_with(kind, character, weapon_set, choice);
         let hired = mercenary_skills_with(kind, character, weapon_set, choice);
-        let available = auras_at(Wearer::Character, kind, character, &levels, &hired);
+        let available = auras_at(
+            Wearer::Character,
+            kind,
+            character,
+            weapon_set,
+            &levels,
+            &hired,
+        );
         let mut active = aura_bonuses(&available, choice, weapon_set);
         let mut passives = passive_bonuses(tables, skills, &levels);
         passives.extend(permanent_bonuses(tables, skills, &levels, &active));
         // most characters have no active skill: the items are read for one alone
-        let percent = |stat: &str| {
-            let items = character_totals(kind, character, weapon_set);
-            let id = tables.stat_id(stat).expect("a stat of the game");
-            let of_the_skills = passives.iter().map(|(_, totals)| totals.get(id));
-            items.get(id) + of_the_skills.sum::<i64>()
-        };
+        let percent = |stat: &str| percent_of(kind, character, weapon_set, &levels, stat);
         let caster = TimedCaster {
             kind,
             character,
@@ -95,7 +113,14 @@ impl SkillBonuses {
     ) -> SkillBonuses {
         let levels = levels_with(kind, character, weapon_set, choice);
         let hired = mercenary_skills_with(kind, character, weapon_set, choice);
-        let available = auras_at(Wearer::Mercenary, kind, character, &levels, &hired);
+        let available = auras_at(
+            Wearer::Mercenary,
+            kind,
+            character,
+            weapon_set,
+            &levels,
+            &hired,
+        );
         let mut active = aura_bonuses(&available, choice, weapon_set);
         let caster = TimedCaster {
             kind,
