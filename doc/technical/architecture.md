@@ -353,6 +353,7 @@ frontend/src/
                     useHoverCards() is used by MoveView and FavouritesView
   cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
+  nearEnd.ts        useNearEnd(): loads the next rows of a list when its end is near. Used by ItemsView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
@@ -449,6 +450,7 @@ frontend/src/
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
+  intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom never calls. Not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   selectedSkills.fixture.ts  test data shared by the tests of the Skills block (usable skills, buttons, values), not part of the application

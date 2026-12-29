@@ -615,7 +615,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 **Results.**
 
 - The line above the rows gives the number of items and of rows, and the sorting: name, quality, owner or required level. A name that starts with "Œ" is among the names in "O".
-- The line under the rows gives the number of rows shown. **Show more** adds the next ones.
+- The next rows load by themselves when you scroll near the end of the list. The line under the rows gives the number of rows shown. **Show more** gives the number that remains. It also loads the next rows, for example after an error.
 - **Copies:** a click on a group of copies opens it, a second click closes it. Each copy then shows the lines of its description that differ from the other copies.
 - **Card:** a click on a row shows the card of the item, in a column at the right of the rows. ✕ or Escape closes it. In a narrow window, an open card takes the place of the status icons of the rows.
 - **Keyboard:** ↑ and ↓ go from row to row. When they reach a group of copies, the group opens and they go through its copies. It closes when they leave it. A group that you opened with a click stays open.

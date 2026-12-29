@@ -231,7 +231,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4668, in 180 files | 100% | empty |
+| Front end | 4682, in 180 files | 100% | empty |
 | Rust backend | 4122 passed, 2 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 Number of tests of each type:
@@ -239,7 +239,7 @@ Number of tests of each type:
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
 | `unit` | 670 | 3278 |
-| `component` | 2922 | — |
+| `component` | 2936 | — |
 | `integration` | 1076 | 791 |
 | `golden` | — | 53 |
 | `measure` | — | 2 |
@@ -533,6 +533,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
+- `src/intersectionObserver.fixture.ts` serves the tests of the Items tab. happy-dom never calls an `IntersectionObserver` either. `stubIntersectionObserver(isInside)` replaces it until `vi.unstubAllGlobals()`:
+  - `isInside(target, options)` is given by the test. It tells whether the element is in the zone watched;
+  - `nextFrame()` looks at the elements again, and tells the observers what has changed;
+  - `observers()` gives the number of observers that still watch an element.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
