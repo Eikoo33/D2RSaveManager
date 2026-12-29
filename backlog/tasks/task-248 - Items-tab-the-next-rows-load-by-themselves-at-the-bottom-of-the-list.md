@@ -4,6 +4,7 @@ title: 'Items tab: the next rows load by themselves at the bottom of the list'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:50:20Z'
+updated_date: '2026-12-29T19:15:28Z'
 labels:
   - frontend
 milestone: m-15
@@ -25,6 +26,7 @@ The Items tab shows 150 rows, then the user has to click "Show more" for the nex
 - [ ] #3 The rows already shown, the scroll position, the open groups and the chosen item are kept
 - [ ] #4 One load at a time; a load that fails shows its error once and is not repeated by itself: "Show more" of the foot tries again
 - [ ] #5 A new search starts again with its first rows, at the top of the list
+- [ ] #6 Leaving the Items tab then coming back shows the list where it was left, without any load
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,4 +54,7 @@ The Items tab shows 150 rows, then the user has to click "Show more" for the nex
 | --- | --- | --- |
 | 2026-12-29 | automatic load at the bottom; the foot stays and follows the rows that remain | user |
 | 2026-12-29 | the button "Show more" stays in the foot: keyboard, and new try after a failure | orchestrator |
+
+| 2026-12-29 | the scroll position is kept when the tab is left, in this task | user |
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->
