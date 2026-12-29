@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:09:15Z'
+updated_date: '2026-12-29T13:10:21Z'
 labels:
   - game-data
   - backend
@@ -319,4 +319,23 @@ Capture of Picsou, weapon set I: Shadowfang in the right hand (left side of the 
 | Berserk | 6417, 127-356 | 5566, no damage shown | the single damage is the one of the right hand: elements 84-162 + (4-18) x about 1080 % |
 
 So a skill of the calculation 7 (`descdam`) shows the attack rating of each weapon (`descatt` 2) but the damage of the right hand only. The other calculations are not seen.
+
+Capture of Ilda, weapon set I, in town.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Attack | 175, 74-449, yellow | the same | confirmed |
+| Chain Lightning 28 | 4-6314, on the screen and in its tooltip | 15-6314 | maximum confirmed. Minimum to correct: 1 x 4.86 (Lightning Mastery) = 4, without the 224 % of synergies |
+
+The same rule gives the minimum of 1 of Charged Strike and of Lightning Bolt (1 x 1.21). To settle: is it true for every skill of lightning, or only when the minimum of the table never grows (`EMinLev` 0)? Tooltips of Ilda that decide:
+
+| Skill | Synergies on the minimum | Without them |
+| --- | --- | --- |
+| Charged Bolt 28 | 261-283 | minimum about 118 |
+| Nova 24 | 841-1173 | minimum about 801 |
+| Lightning 28 | 26-12783 | 4-12783 |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | With two weapons, a skill of the calculation 7 shows an attack rating per weapon and the damage of the right hand only, as the game does | user |
 <!-- SECTION:NOTES:END -->
