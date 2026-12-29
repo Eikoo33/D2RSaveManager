@@ -406,7 +406,7 @@ const messages: Record<Key, string> = {
   'favourites.noneOpen': 'Aucune liste n’est ouverte.',
   'favourites.listEmpty': 'Cette liste est vide.',
   'favourites.notFound': 'Introuvable',
-  'favourites.notFoundWhy': 'Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.',
+  'favourites.notFoundWhy': 'Absent des sauvegardes, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.',
   'favourites.foundCount': '{n} trouvés',
   'favourites.foundCountOne': '{n} trouvé',
   'favourites.notFoundCount': '{n} introuvables',

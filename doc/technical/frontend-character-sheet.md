@@ -129,7 +129,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set, hidden while a character is read for the first time. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
@@ -345,7 +345,18 @@ The user can also change a skill of the buttons, the attack skill of the mercena
 - A mule has no choice, since its sheet shows no equipment. Its `weaponSet` is always 0: the tabs show the set I.
 - A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
 - A save read in part keeps the choice.
-- `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes. The chosen tab goes back to the Overview at the same time. A reload of the same character keeps the set chosen.
+- I and II are the two weapon tabs of the game.
+- `chosenWeaponSet` keeps the set chosen. The table gives its value:
+
+  | When | `chosenWeaponSet` |
+  |---|---|
+  | the first reading of a character is answered | the set in hand at the last save: `weaponSetInHand - 1` of the answer |
+  | the same character is read again: new scan, choice of an aura or of a skill, other language | the set chosen, whatever `weaponSetInHand` says |
+  | another character is not read yet, or its reading failed | 0 |
+
+- `load` sets it in the same step as the rest of the sheet (`fill`). So the sheet never shows one set, then the other.
+- While a character is read for the first time (`loading`), the selector is hidden (`visibility: hidden`). It keeps its place in the bar.
+- The chosen tab goes back to the Overview when the character id changes.
 - `weaponSetTabs` lists the tabs that offer the choice: Overview, Character and Skills. Mercenary joins them in two cases:
   - there is an aura to choose (`auras`);
   - the right button of a weapon set holds an aura (`hasOwnAura`).
@@ -982,9 +993,9 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 | personal stash | 10×10 | always |
 
 - Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
-- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when both hold:
-  - slot 11 or 12 of the doll holds an item, hidden items included (`hasSwap`, from `hasSecondWeaponSet` of `weaponSets.ts`);
-  - the parent does not pass `hideWeaponSets`. The sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs). The bar offers it even when set II is empty, but never for a mule nor for a save that could not be read.
+- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when the parent does not pass `hideWeaponSets`, even when the set II is empty:
+  - the sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs);
+  - `OwnerPanel` of the Transfer tab passes it until the character is read, and for a save that could not be read.
 - The prop `filter` dims the items that do not match the text. `CharacterLayout` gives their ids to `ItemGrid` and `EquipmentDoll` (prop `dimmed`). The tile gets the class `dimmed`, with an opacity of 0.22. It can still be clicked. The hidden items are filtered too.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
@@ -1022,7 +1033,7 @@ Each one is drawn as an item tile, with its image (`itemTypeIcon`: `assets/bases
 Where they are drawn:
 
 - those of the grids, in their grid;
-- those of the equipment (a quiver in a hand: slots 5 / 12, or 4 / 11), on the character's doll, for the weapon set they belong to. A hidden item in slot 11 or 12 counts as a second weapon set;
+- those of the equipment (a quiver in a hand: slots 5 / 12, or 4 / 11), on the character's doll, for the weapon set they belong to;
 - with the red background of `unusable` when listed there;
 - the Character tab passes them too, for its doll.
 
@@ -2310,7 +2321,7 @@ Only the cards of the character sheet have a wearer, floating or docked. The fun
 | an item of the mercenary (`location: 'mercenary'`) | `{ level, strength / dexterity of mercenaryStats.equipped, classId: null }`; no wearer when `mercenaryStats` is null |
 | the cards of the other screens (Items tab of the application, shared stash, Transfer tab, buffer) | none |
 
-- `weaponSet` is the weapon set of the sheet. The sheet passes it to `CharacterLayout` one way (`:weapon-set`). `CharacterLayout` declares it with `defineModel`, so the Transfer tab, which does not pass it, keeps it local.
+- `weaponSet` is the weapon set of the sheet. The sheet passes it to `CharacterLayout` one way (`:weapon-set`). In the Transfer tab, `OwnerPanel` binds its own set to it (`v-model:weapon-set`).
 - The data come from `CharacterDetail.stats` / `mercenaryStats` of `GET /api/character`. The types `CharacterDetail`, `StatValues`, `CharacterStats` and `MercenaryStats` are in `api.ts`.
 
 ### Shared components of the sheet
@@ -2348,7 +2359,7 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
 - `levelInSet(level, set)` writes a level with its set: "lvl 6 (weapon set II)";
-- `hasSecondWeaponSet(items)` tells whether the second set holds an item. Only `CharacterLayout` uses it, for the toggle of the Transfer tab.
+- `withSet(text, set)` writes a text with its set: "Right hand (weapon set II)".
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 

@@ -108,8 +108,50 @@ fn an_item_of_the_mercenary_is_named_by_its_slot() {
 
 #[tag(integration)]
 #[test]
+fn a_hand_is_named_with_its_weapon_set_as_the_tab_of_the_game() {
+    // Clood was saved with the tab II in hand: his shield is on the tab I
+    const CLOOD: &[u8] = include_bytes!("../../../../../../testdata/saves/Clood.d2s");
+    let to = |slot| {
+        moved_line(
+            &[("Clood.d2s", Ok(CLOOD.to_vec()))],
+            &item("Clood", 27),
+            hash(CLOOD, 27),
+            &equip("Clood", Wearer::Character, slot),
+        )
+    };
+    let from = "Item moved: Herald of Zakarum, Clood/equipped (left hand, weapon set I)";
+    let expected = |place| format!("{from} -> Clood/equipped ({place})");
+    let on_the_right = to(Slot::RightHand);
+    assert_eq!(on_the_right, expected("right hand, weapon set I"));
+    let on_the_tab_ii = to(Slot::RightHandSwap);
+    assert_eq!(on_the_tab_ii, expected("right hand, weapon set II"));
+    let on_the_left = to(Slot::LeftHandSwap);
+    assert_eq!(on_the_left, expected("left hand, weapon set II"));
+}
+
+#[tag(integration)]
+#[test]
+fn a_hand_of_the_mercenary_is_named_without_a_weapon_set() {
+    // the polearm of the mercenary of Valhara, her item 45
+    const VALHARA: &[u8] = include_bytes!("../../../../../../testdata/saves/Valhara.d2s");
+    let range = read_d2s(VALHARA).unwrap().merc_items[1].byte_range.clone();
+    let line = moved_line(
+        &[("Valhara.d2s", Ok(VALHARA.to_vec()))],
+        &item("Valhara", 45),
+        content_hash(&VALHARA[range]),
+        &equip("Eikar", Wearer::Mercenary, Slot::RightHand),
+    );
+    assert!(
+        line.ends_with(", Valhara/mercenary (right hand) -> Eikar/mercenary (right hand)"),
+        "{line}"
+    );
+}
+
+#[tag(integration)]
+#[test]
 fn the_first_free_slot_is_named_by_the_slot_taken() {
-    // Lycander's Aim, an amazon bow of Lydia's stash, in TotoI's first free slot: the right hand
+    // Lycander's Aim, an amazon bow of Lydia's stash, in TotoI's first free slot: the right hand of
+    // the weapon set I
     let line = moved_line(
         &[],
         &item("Lydia", 2),
@@ -123,7 +165,7 @@ fn the_first_free_slot_is_named_by_the_slot_taken() {
     );
     assert_eq!(
         line,
-        "Item moved: Lycander's Aim, Lydia/stash -> TotoI/equipped (right hand)"
+        "Item moved: Lycander's Aim, Lydia/stash -> TotoI/equipped (right hand, weapon set I)"
     );
 }
 

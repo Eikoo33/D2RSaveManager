@@ -191,6 +191,7 @@ describe('sheet of the character', () => {
       auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: STATS,
       mercenaryStats: null,
       skills: { trees: [], itemSkills: [], bonuses: [[], []] },
@@ -699,7 +700,10 @@ describe('sheet of the character', () => {
   })
 
   describe('choice of the weapon set', () => {
-    beforeEach(() => answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] }))
+    const BOB = { ...CHARACTER, id: '/Bob', name: 'Bob' }
+    beforeEach(() => {
+      answer({ mercenaryStats: MERC, items: [...ITEMS, SECOND_WEAPON] })
+    })
 
     it('is on the right of a bar under the tabs, with its name, on each tab that depends on it', async () => {
       const w = await overview()
@@ -756,7 +760,21 @@ describe('sheet of the character', () => {
       expect(w.find('.sheet-bar').exists()).toBe(false)
     })
 
-    it('stays on the set chosen for the same character, and goes back to I for the next one', async () => {
+    it('opens on the set in hand at the last save, on each change of character', async () => {
+      answer({ weaponSetInHand: 2 })
+      const w = await overview()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+      answer({ weaponSetInHand: 1 })
+      await w.setProps({ character: BOB })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: CHARACTER })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('stays on the set chosen when the same character is read again, whatever set is in hand', async () => {
       const w = await overview()
       await chooseWeaponSet(w, 'II')
       await openTab(w, 'Character')
@@ -765,9 +783,55 @@ describe('sheet of the character', () => {
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
+      await chooseWeaponSet(w, 'I')
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('keeps its place without showing a set until a character is read', async () => {
+      const answers: ((sheet: unknown) => void)[] = []
+      const read = vi.spyOn(api, 'character')
+      read.mockImplementation(() => new Promise((resolve) => answers.push(resolve as never)))
+      const w = await overview()
+      const visibility = () => (weaponSetChoice(w).element as HTMLElement).style.visibility
+      expect(visibility()).toBe('hidden')
+      answers[0]({ ...EMPTY_SHEET, weaponSetInHand: 2 })
+      await flushPromises()
+      expect(visibility()).toBe('')
+      // read again: still shown
+      await w.setProps({ character: { ...CHARACTER } })
+      expect(visibility()).toBe('')
+      await w.setProps({ character: BOB })
+      expect(visibility()).toBe('hidden')
+      // the late answer of the former character shows nothing
+      answers[1]({ ...EMPTY_SHEET, weaponSetInHand: 1 })
+      await flushPromises()
+      expect(visibility()).toBe('hidden')
+      answers[2]({ ...EMPTY_SHEET, weaponSetInHand: 2 })
+      await flushPromises()
+      expect(visibility()).toBe('')
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('is the set in hand once a character that could not be read is read, the set I until then', async () => {
+      answer({ weaponSetInHand: 2 })
+      const w = await overview()
+      vi.mocked(api.character).mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'not found'))
+      await w.setProps({ character: BOB })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+      answer({ weaponSetInHand: 2 })
+      await w.setProps({ character: { ...BOB } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
+    })
+
+    it('is the set I for a mule saved with the set II in hand', async () => {
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
+      answer({ weaponSetInHand: 2 })
+      expect(overviewLayout(await overview()).props('weaponSet')).toBe(0)
     })
 
     it('is the set I for a character that becomes a mule while the set II is shown', async () => {
@@ -885,6 +949,7 @@ describe('sheet of the character', () => {
           auras: [],
           hiddenItems: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
+          weaponSetInHand: 1,
           stats: STATS,
           mercenaryStats: null,
         } as never)
@@ -1006,6 +1071,7 @@ describe('sheet of the character', () => {
         auras: [],
         hiddenItems: [],
         inventoryCarryConflicts: [],
+        weaponSetInHand: 1,
         stats: STATS,
         mercenaryStats: null,
       } as never)
@@ -1120,6 +1186,7 @@ describe('sheet of the character', () => {
           hiddenCells: [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }],
           auras: [],
           inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          weaponSetInHand: 1,
           stats: WEARER_STATS,
           mercenaryStats: MERC,
           mercenary: INFO,
@@ -1149,6 +1216,7 @@ describe('sheet of the character', () => {
           ...EMPTY_SHEET,
           items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
           inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
+          weaponSetInHand: 1,
           stats: WEARER_STATS,
           mercenaryStats: MERC,
           mercenary: INFO,

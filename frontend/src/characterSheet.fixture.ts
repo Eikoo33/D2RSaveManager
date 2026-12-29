@@ -61,6 +61,7 @@ export const EMPTY_SHEET = {
   hiddenCells: [],
   hiddenItems: [],
   inventoryCarryConflicts: [],
+  weaponSetInHand: 1,
   stats: STATS,
   mercenaryStats: null,
   mercenary: null,
@@ -260,6 +261,7 @@ export type Answer = {
   mercenary?: MercenaryInfo | null
   auras?: AuraOption[]
   items?: ItemRecord[]
+  weaponSetInHand?: number
   experience?: CharacterExperience | null
 }
 export const answer = (over: Answer = {}) =>

@@ -319,7 +319,7 @@ Work in a temporary folder outside the repository, on copies.
 
       | Offset | Field |
       |---|---|
-      | 16 | active weapon |
+      | 16 | weapon set in hand, 4 bytes (`Character.weapon_set_in_hand`): 0 is the tab I of the game, 1 is the tab II |
       | 20 | flags |
       | 24 | class |
       | 25 | stat count |
@@ -329,12 +329,13 @@ Work in a temporary folder outside the repository, on copies.
       | 32 | last save |
       | 36 | play time |
       | 40 | 16 skill hotkeys, 4 bytes each, skipped |
-      | 104 | the four skill buttons, 4 bytes each (`Character.skill_buttons`) |
+      | 104 | the four skill buttons, 4 bytes each: the pair of the set in hand, then the pair of the other set. `Character.skill_buttons` gives them in the order of the tabs |
       | then | 16 + 16 + 3 + 4 bytes skipped, the mercenary fields, the preview, then 8 bytes |
 
       Up to 103, the 16-byte legacy name comes after the active weapon. The fields after it lie 16 bytes further: the skill buttons are at 120.
 
    3. Check each field against the value the game shows.
+   4. Check the weapon set in hand with two saves of one character, one with each tab in hand. The number at offset 16 changes. The items of slots 4 and 5 and those of slots 11 and 12 are exchanged, and so are the two pairs of buttons ([rule](../functional/business-rules.md#the-two-tabs-of-weapons)).
 4. **Items**: from the `JM` of each file, compare the first item of the pair bit by bit.
    1. An item is read least-significant bit first. `BitReader` (`bit_reader.rs`) is the bit reader of the saves.
    2. Write a temporary failing test that reads the new file and prints `item_error` (code and bit of `UnreadableItem`). It tells where the reading stops.

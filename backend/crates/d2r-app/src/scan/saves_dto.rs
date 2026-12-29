@@ -2,6 +2,7 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::mercenaries::MercenaryIdentity;
+use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::scan_labels::Location;
 use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::SkillLevel;
@@ -14,6 +15,7 @@ use crate::scan::items_dto::ItemRecord;
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{CharacterStats, MercenaryStats, SourceLine};
+use crate::scan::timed_skills_dto::serialize_weapon_set;
 use crate::time::timestamp::Timestamp;
 
 /// A character, as listed.
@@ -140,6 +142,10 @@ pub struct CharacterDetail {
     pub inventory_carry_conflicts: Vec<CarryConflict>,
     /// Its experience, none when its save could not be read.
     pub experience: Option<CharacterExperience>,
+    /// The weapon set in hand at its last save, 1 or 2 as the tabs of the game; 1 when its save
+    /// could not be read.
+    #[serde(serialize_with = "serialize_weapon_set")]
+    pub weapon_set_in_hand: WeaponSet,
     /// Its statistics, all 0 when its save could not be read.
     pub stats: CharacterStats,
     /// The statistics of its mercenary, none without a mercenary of known type and
@@ -344,6 +350,7 @@ mod tests {
 
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
     use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_core::statistics::skills::CharacterSkill;
@@ -439,6 +446,7 @@ mod tests {
                 level_experience: 2_492_671_933,
                 next_level_experience: None,
             }),
+            weapon_set_in_hand: WeaponSet::Second,
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,
@@ -449,7 +457,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}},"auras":[]}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"weaponSetInHand":2,"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}},"auras":[]}}"#
             )
         );
     }

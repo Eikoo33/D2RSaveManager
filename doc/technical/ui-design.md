@@ -3568,7 +3568,10 @@ The Gmail / Google Photos pattern. It applies to the checkboxes of the character
 | Situation | Checkbox |
 |---|---|
 | at rest | invisible: opacity 0, transition 0.1 s. Still in the layout and the tab order, never removed |
-| its card or row is hovered, or holds the keyboard focus | appears |
+| its card or row is hovered | appears |
+| Tab reaches the box itself | appears |
+| the focus is on another part of its row | stays invisible |
+| the box was clicked, then unticked, and the pointer has left the row | invisible, even if the box still has the focus |
 | one box of the list is ticked | every box of the list stays visible |
 
 Global rules of `style.css`:
@@ -3576,8 +3579,10 @@ Global rules of `style.css`:
 | Class | Put on |
 |---|---|
 | `.hover-check` | the box |
-| `.hover-check-host` | the card or row that reveals it on `:hover` / `:focus-within` |
+| `.hover-check-host` | the card or row that reveals it on `:hover` |
 | `.checking` | the list, while something is ticked |
+
+The box also shows on its own `:focus-visible`, but only when Tab moved the focus last. After any key, the browser applies `:focus-visible` to a box focused with the mouse too. So `lastInput.ts` puts the attribute `data-pointer-focus` on the page at each press of the pointer. It removes it at each Tab. The box does not show on its focus while the page has this attribute.
 
 Clicks:
 

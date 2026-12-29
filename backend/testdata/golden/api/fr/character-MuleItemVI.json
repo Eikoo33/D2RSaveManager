@@ -1941,6 +1941,7 @@
         "levelExperience": 0,
         "nextLevelExperience": 500
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,

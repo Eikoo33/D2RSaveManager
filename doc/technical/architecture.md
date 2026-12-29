@@ -228,7 +228,8 @@ backend/
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
-  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
+  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css.
+                    It also starts followLastInput()
                     (global styles, see ui-design.md)
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
@@ -319,6 +320,8 @@ frontend/src/
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow,
                     FavouriteListMenu and SkillMenu
+  lastInput.ts      followLastInput(): marks the page with data-pointer-focus while a press of the pointer moved the focus
+                    last, until Tab. The checkboxes shown on hover read this mark in style.css. Called by main.ts
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
                     The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.
@@ -350,8 +353,8 @@ frontend/src/
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
-                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions().
+                    CharacterLayout and CharacterDetail share it.
+                    withSet() writes a text with its set. Used by ownerLabel.ts and levelInSet().
                     levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
@@ -473,10 +476,11 @@ The save format, without input / output: bytes in, model out.
 | `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
-| `character` | `read_d2s`, v97 to v105: the character, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
+| `weapon_set` | `WeaponSet`: the weapon set I or II, a tab of the game. It exchanges the slots of the hands between the file and the tabs |
+| `character` | `read_d2s`, v97 to v105: the character, its weapon set in hand, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
 | `stash` | `read_d2i`, materials tab included. `chronicle` reads the Chronicle tab |
 | `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
-| `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
+| `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item`. `Placement::in_file` gives the slot of the file for a hand given by tab |
 | `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
@@ -503,16 +507,17 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+| `Character.weapon_set_in_hand` | the weapon set in hand at the last save (`WeaponSet`), offset 16 of the header | the slots of the hands, the order of the skill buttons, the warnings of a move, the sheet |
 | `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | `button_choice` of `d2r-core` |
 
 Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
 - **Skill buttons.**
-  - Four little-endian 32-bit words in the header: left and right of weapon set I, then left and right of weapon set II.
+  - Four little-endian 32-bit words in the header: left and right of the weapon set in hand, then left and right of the other set. `read_d2s` gives them in the order of the tabs of the game ([The two tabs of weapons](rules-implementation.md#the-two-tabs-of-weapons)).
   - They start at byte 104 from version 104 on, and at byte 120 up to version 103. The older header holds a 16-byte name before them.
   - Each word is the `*Id` of a skill in `skills.txt`. 0 is Attack.
   - The reference saves of version 105 confirm the position and the left / right order.
-  - The order of the two weapon sets comes from the known format. No reference save proves it.
+  - The order of the two weapon sets is checked in the game.
   - The reference saves of versions 97 to 99 only hold zeros there. Their position fits. Their order comes from the known format.
   - No reference save has a version from 100 to 104.
 - **Quests.**
@@ -764,7 +769,7 @@ The free space, the equipment and the attributes of the item move.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
   - It reads:
-    - the attributes of the wearer (below);
+    - the attributes of the wearer (below), with the weapon set of the hand that receives the item. For another slot, it is the set in hand at the last save;
     - the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables;
     - the `required_strength` / `required_dexterity` of the item, through `describe::required_attributes`.
   - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands.
@@ -784,7 +789,7 @@ The free space, the equipment and the attributes of the item move.
 
 **Attributes.** The active items of a wearer:
 
-- character: the items worn on slots 1 to 10 and the charms of its inventory;
+- character: the items worn on slots 1 to 3 and 6 to 10, the two hands of one weapon set and the charms of its inventory;
 - mercenary: the base values of `Mercenaries::attributes` and the items it wears.
 
 What the active items give:
@@ -815,7 +820,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_skill_bonuses(kind, character, mercenary, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
-| `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
+| `character_attributes(kind, character, WeaponSet)`, `mercenary_attributes` | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
 | `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. `weapons` gives the weapons in hand. The function leaves out their statistics that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |

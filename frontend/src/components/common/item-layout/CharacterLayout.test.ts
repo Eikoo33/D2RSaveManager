@@ -1,5 +1,5 @@
 /** @module-tag component */
-import { mount } from '@vue/test-utils'
+import { type DOMWrapper, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, ItemRecord, OccupiedCells, Status } from '../../../api'
 import type { Spot } from '../../../freeSpace'
@@ -41,10 +41,12 @@ type Props = {
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
 
-const titles = (w: ReturnType<typeof layout>) => w.findAll('.panel-title').map((p) => p.text())
+/** text of a title, without the buttons I and II of the equipment */
+const titleText = (p: DOMWrapper<Element>) => p.text().replace(/III$/, '')
+const titles = (w: ReturnType<typeof layout>) => w.findAll('.panel-title').map(titleText)
 /** titles of the grids, column by column */
 const columns = (w: ReturnType<typeof layout>) =>
-  w.findAll('.column').map((c) => c.findAll('.panel-title').map((p) => p.text()))
+  w.findAll('.column').map((c) => c.findAll('.panel-title').map(titleText))
 /**
  * expected style of a column without drag and drop: it starts from nothing and grows by `grow`, between `min` and `max`
  * px of cells
@@ -101,7 +103,6 @@ describe('layout of the items of a character', () => {
     ])
     expect(panels[2].get('.grid.cells').attributes('style')).toBe('--cols: 10; --rows: 10;')
     expect(panels[2].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet s'])
-    expect(w.find('.swap').exists()).toBe(false)
     expect(w.find('.hidden-cell').exists()).toBe(false)
     expect(w.find('.spot').exists()).toBe(false)
   })
@@ -144,7 +145,7 @@ describe('layout of the items of a character', () => {
     expect(count()).toBe('(2)')
   })
 
-  it('shows the weapon sets I and II when there is a secondary weapon, and switches on click', async () => {
+  it('shows the weapon sets I and II, and switches on click', async () => {
     const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)] })
     const buttons = w.findAll('.swap button')
     expect(w.get('.swap [role="group"]').attributes('aria-label')).toBe('Weapon set')
@@ -176,9 +177,9 @@ describe('layout of the items of a character', () => {
     expect(w.findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet swap'])
   })
 
-  it('also offers the weapon sets for a secondary shield, in French', () => {
+  it('offers the weapon sets even when the set II is empty, in French', () => {
     store.status = { language: 'fr' } as Status
-    const w = layout({ items: [rec('bouclier', 'equipped', 12)] })
+    const w = layout({ items: [rec('main', 'equipped', 4)] })
     expect(w.findAll('.swap button').map((b) => b.attributes('title'))).toEqual(["Jeu d'armes I", "Jeu d'armes II"])
     expect(w.get('.swap [role="group"]').attributes('aria-label')).toBe("Jeu d'armes")
   })
@@ -260,7 +261,6 @@ describe('layout of the items of a character', () => {
     expect(doll().get('.panel-title').text()).toMatch(/^Equipment \(1\)/)
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Objet e', 'Carquois q1'])
     expect(doll().findAll('.tile.unusable').map((b) => b.attributes('title'))).toEqual(['Carquois q1'])
-    // the quiver of the weapon set II makes the choice of the weapon set visible
     await doll().findAll('.swap button')[1].trigger('click')
     expect(doll().findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Carquois q2'])
     await doll().findAll('.tile')[0].trigger('click')
@@ -303,8 +303,7 @@ describe('a doll alone (blocks of the character and of the mercenary of the shee
 
   it('shows only the equipment of the character, with its weapon sets', async () => {
     const w = layout({ items, part: 'equipment', hasMercenary: true })
-    // title followed by the buttons I and II
-    expect(columns(w)).toEqual([['Equipment (2)III']])
+    expect(columns(w)).toEqual([['Equipment (2)']])
     expect(w.findAll('.column').map((c) => c.attributes('style'))).toEqual([growing(8, 144, 272)])
     await w.findAll('.swap button')[1].trigger('click')
     expect(w.emitted('update:weaponSet')).toEqual([[1]])
@@ -563,7 +562,7 @@ describe('drag and drop (Transfer tab)', () => {
 describe('refused drop (Transfer tab)', () => {
   /** titles of the panels that say "refused here" */
   const refusedAt = (w: ReturnType<typeof layout>) =>
-    w.findAll('.panel-title').filter((p) => p.find('.refused-here').exists()).map((p) => p.text())
+    w.findAll('.panel-title').filter((p) => p.find('.refused-here').exists()).map(titleText)
 
   it('writes "refused here" next to the title of the place that refused the drop, and there only', async () => {
     const w = layout({ items: [rec('s', 'stash', 0)], hasMercenary: true, movable: true })

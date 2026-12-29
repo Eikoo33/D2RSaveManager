@@ -19,7 +19,7 @@ describe('place of an item in its group', () => {
 
   it('names the slot of an equipped item, of the character or of its mercenary', () => {
     expect(itemPlace(at('equipped', 1, 0))).toBe('Head')
-    expect(itemPlace(at('equipped', 11, 0))).toBe('Right hand (Weapon set 2)')
+    expect(itemPlace(at('equipped', 11, 0))).toBe('Right hand (weapon set II)')
     expect(itemPlace(at('mercenary', 3, 0))).toBe('Body armor')
   })
 

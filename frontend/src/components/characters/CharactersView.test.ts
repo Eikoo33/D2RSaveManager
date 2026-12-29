@@ -825,6 +825,7 @@ describe('Characters tab', () => {
         hiddenCells: fullBut(HOLES[name]),
         hiddenItems: [],
         inventoryCarryConflicts: [],
+        weaponSetInHand: 1,
         stats: characterStats(),
         mercenaryStats: null,
         mercenary: null,

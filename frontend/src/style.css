@@ -1016,14 +1016,15 @@ kbd {
 }
 /* checkboxes shown on hover (Gmail / Google Photos model): a .hover-check box (or its label) is transparent at rest but
    keeps its place and stays reachable with the keyboard (never display: none); it appears when its host
-   .hover-check-host (row, card) is hovered or holds the focus, and all the checkboxes of a list stay visible as long as
-   it carries .checking (at least one of its checkboxes is checked) */
+   .hover-check-host (row, card) is hovered, or when Tab reaches the box itself: neither the focus of its row nor a
+   press on the box keeps it visible (data-pointer-focus: lastInput.ts). All the checkboxes of a list stay visible as
+   long as it carries .checking (at least one of its checkboxes is checked) */
 .hover-check {
   opacity: 0;
   transition: opacity 0.1s;
 }
 .hover-check-host:hover .hover-check,
-.hover-check-host:focus-within .hover-check,
+:root:not([data-pointer-focus]) .hover-check:is(:focus-visible, :has(:focus-visible)),
 .checking .hover-check {
   opacity: 1;
 }

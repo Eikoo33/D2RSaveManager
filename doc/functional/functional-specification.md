@@ -279,7 +279,9 @@ The interface is a web application, served on the user's machine by the backend,
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
-    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)).
+    - The name of a hand of set II gives the set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». The name of a hand of set I does not: "Right hand" / « Main droite ».
+    - The sheet opens on the set in hand at the last save. This set has the same number as in the game. The sheet does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
@@ -644,7 +646,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
-    - the items it wears, with the weapon set displayed: set I is the hands of slots 4 and 5, set II those of slots 11 and 12;
+    - the items it wears, with the weapon set displayed. Set I is the tab I of the game, and set II its tab II;
     - the charms of its inventory;
     - the own set bonuses, and those of the whole set by the pieces active in that set;
     - the runeword bonuses;
@@ -2109,7 +2111,8 @@ Moving items between saves, and inside one save.
     - A click on a tile excludes it, or includes it again.
     - An excluded item is not moved and stays picked. It gives back to the others the cell or the slot it took.
   - **Preview of the series** ([RG-DEP-12](#rg-dep-12)), as soon as a place is chosen:
-    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary (weapon set II when an arriving slot is 11 or 12);
+    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary;
+    - the doll of the character shows one weapon set. It is set II when an item arrives in a hand of set II, otherwise set I when an item arrives in a hand of set I, otherwise the set in hand at the last save;
     - it shows the items already there, and the arriving items at their cells or slots of arrival, outlined in cyan;
     - an arriving item can be dragged to another cell or slot of the preview: the preview is then asked again with that choice, and the next items are placed after it;
     - the real moves use the cell or slot of each item's preview, so that each item lands where shown.
@@ -2161,6 +2164,7 @@ Moving items between saves, and inside one save.
   - **Grids of a character** ([RG-DEP-04](#rg-dep-04)), in two columns:
     1. the equipment, with the mercenary below it;
     2. the inventory, the personal stash below it, then the cube.
+  - **Weapon set of a character**: a choice I / II beside the title of the equipment. It is always there, even when set II is empty, so that a first weapon can be dropped there. A character opens on the set in hand at the last save. A mule shows no equipment here, so it has no choice.
   - **Grids of a shared stash**: a bar of tabs. The first one is **Overview** ("Overview" / "Vue d'ensemble"). Then comes one tab per normal tab of the stash, empty ones included.
     - A stash opens on Overview.
     - Overview shows the 10 × 10 grids of all the normal tabs together. It does not show the tabs of the gems, of the runes and of the materials.
@@ -2503,8 +2507,14 @@ Moving items between saves, and inside one save.
   - **Compared with the effective values**: as in the game, with the **effective** strength and dexterity of the wearer. The warning gives the effective value and the base value.
     - Character: its points given, plus the bonuses of its **active items**.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
-  - **Active items of the character**: the items it wears on slots 1 to 10 and the charms of its inventory. They do not include the other weapon set (slots 11 and 12), the charms of its personal stash or cube, nor the items of its mercenary.
-  - **Weapons in use**: taken to be those of slots 4 and 5. This is a hypothesis, not checked in the game. The game exchanges the two weapon sets in the save when they are switched. The active-set field of the save only tells which tab, I or II, is shown.
+  - **Active items of the character**: the items it wears, with one weapon set, and the charms of its inventory. They do not include the other weapon set, the charms of its personal stash or cube, nor the items of its mercenary.
+  - **Weapon set of the check** ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)):
+
+    | The item goes to | Weapon set of the check |
+    |---|---|
+    | a hand | the weapon set of this hand |
+    | another slot | the weapon set in hand at the last save |
+
   - **What an active item gives**:
     - its own strength and dexterity, and "+all attributes";
     - the bonuses per character level;
@@ -2855,7 +2865,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Row of an item not found** ([RG-FAV-03](#rg-fav-03)). Only its image is dimmed. Its texts stay readable. It has no buffer button. It shows:
     - "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". `{place}` is the owner and the place where a scan last found it, as in "Bob (Mules) · Equipment — Head". The equipment slot has the same name as on the doll;
     - "Not found" / "Introuvable" alone, when no scan ever found it;
-    - "Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
+    - "No longer in the saves, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Absent des sauvegardes, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
     - the button "Remove from the list" / "Retirer de la liste".
   - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". Without an open list, the title is "Add items" / "Ajouter des objets" alone. Its search field uses the engine of the Items tab, with the syntax of [EF-RECH-02](#ef-rech-02).
     - A blank field searches nothing. The window then says "Type a name or a property." / "Saisissez un nom ou une propriété." under the field.
@@ -2987,7 +2997,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
   | hidden item while the setting hides them ([RG-OBJ-01](#rg-obj-01)) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
 
-- <a id="rg-fav-03"></a>**RG-FAV-03** An item no longer in the saves (traded, destroyed, or hidden by the setting) stays in its list.
+- <a id="rg-fav-03"></a>**RG-FAV-03** An item stays in its list when it is no longer in the saves. It also stays when the setting hides it.
   - It is marked "Not found", with its name, its dimmed image and the last place it was seen in. That place is unknown when no scan has found the entry since it was kept.
   - Only the user removes it, after a confirmation ([EF-FAV-07](#ef-fav-07)). It cannot be put back: an addition needs an item of the saves.
   - The copies are those of the last scan: an item moved since is found again at the next scan.
@@ -3044,7 +3054,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |
-  | each item moved or put into the move buffer: the item, where it was, where it goes | information |
+  | each item moved or put into the move buffer: the item, where it was, where it goes. A hand of a character is named with its weapon set | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read, its file left untouched | warning |
@@ -3349,7 +3359,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the collection of the mode is not started | the scan starts it when it found saves of the mode ([EF-COL-01](#ef-col-01)) |
-  | an item found disappears (sold, lost, destroyed) | it stays found |
+  | an item found disappears from the saves | it stays found |
   | the collection cannot be written | its new finds are kept and written at the next scan |
   | the collection cannot be read | nothing is recorded until the application restarts |
 
@@ -3427,7 +3437,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   |---|---|
   | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube too, though the saves hold it ([EF-COL-09](#ef-col-09)) |
   | owned | found, and at least one copy is in the saves of the last scan |
-  | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
+  | no longer owned | found, but no copy is in the saves any more: shown with a discreet mark |
 
   A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
 
@@ -3708,7 +3718,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | Found during the pause | Counts |
     |---|---|
     | an item still in the saves | never: it joins the items held at the start |
-    | an item sold or dropped during the pause | never |
+    | an item no longer in the saves at the resume | never |
     | a rune picked up during the pause | never |
     | a find of the Chronicle dated in the pause | never, even later |
 

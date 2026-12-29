@@ -74,20 +74,24 @@ pub fn character(
         .ok_or_else(|| NotFound::Character {
             name: name.to_owned(),
         })?;
-    let read = snapshot.read_characters.get(&info.id);
+    let read = snapshot.read_characters.get(&info.id).map(|read| {
+        let character = read.analysis.as_ref();
+        let kept = "only the characters that could be read are kept";
+        (character.expect(kept), &read.bytes)
+    });
+    let weapon_set_in_hand = read
+        .map(|(character, _)| character.weapon_set_in_hand)
+        .unwrap_or_default();
     let read = read.filter(|_| *choice != SheetChoice::default());
     let (stats, mercenary_stats, auras) = match read {
-        Some(read) => {
-            let character = read.analysis.as_ref();
-            statistics_with(
-                info,
-                character.expect("only the characters that could be read are kept"),
-                &read.bytes,
-                &snapshot.item_keys,
-                snapshot.languages,
-                choice,
-            )
-        }
+        Some((character, bytes)) => statistics_with(
+            info,
+            character,
+            bytes,
+            &snapshot.item_keys,
+            snapshot.languages,
+            choice,
+        ),
         None => (
             snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
             snapshot.mercenary_stats.get(&info.id).cloned(),
@@ -116,6 +120,7 @@ pub fn character(
             .cloned()
             .unwrap_or_default(),
         experience: snapshot.experiences.get(&info.id).copied(),
+        weapon_set_in_hand,
         stats,
         mercenary_stats,
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
@@ -707,6 +712,7 @@ mod tests {
                 hidden_items: vec![plain("/Azula", 2).record],
                 inventory_carry_conflicts: vec![conflict()],
                 experience: Some(experience()),
+                weapon_set_in_hand: WeaponSet::First,
                 stats: stats(),
                 mercenary_stats: Some(mercenary_stats()),
                 mercenary: Some(mercenary()),
@@ -1042,7 +1048,34 @@ mod tests {
         assert_eq!(berserk(&[BATTLE_COMMAND]), (Some(26), Some(26), 6417));
     }
 
-    /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the
+    #[tag(integration)]
+    #[test]
+    fn a_character_tells_the_weapon_set_in_hand_at_its_last_save_whatever_the_choice() {
+        let snapshot = reference_snapshot(&[
+            (
+                "Anjali.d2s",
+                include_bytes!("../../../../testdata/saves/Anjali.d2s"),
+            ),
+            (
+                "Eikar.d2s",
+                include_bytes!("../../../../testdata/saves/Eikar.d2s"),
+            ),
+        ]);
+        let another = SheetChoice {
+            timed_skills: [138].into(),
+            ..SheetChoice::default()
+        };
+        for choice in [SheetChoice::default(), another] {
+            let in_hand = |name| {
+                let detail = character(&snapshot, "", name, &choice).expect("found");
+                detail.weapon_set_in_hand
+            };
+            assert_eq!(in_hand("Anjali"), WeaponSet::Second);
+            assert_eq!(in_hand("Eikar"), WeaponSet::First);
+        }
+    }
+
+    /// Dragon Tail of Anjali, with the claws of her weapon set II. The game shows the sum of its two damages, 35–96: the kick, and the
     /// fire that the kick adds.
     #[tag(integration)]
     #[test]
@@ -1051,10 +1084,10 @@ mod tests {
         let anjali = include_bytes!("../../../../testdata/saves/Anjali.d2s");
         let snapshot = reference_snapshot(&[("Anjali.d2s", anjali)]);
         let mut choice = SheetChoice::default();
-        choice.buttons[0].left = Some(DRAGON_TAIL);
+        choice.buttons[1].left = Some(DRAGON_TAIL);
         let detail = character(&snapshot, "", "Anjali", &choice).expect("found");
-        let [first, _] = detail.stats.skill_buttons;
-        let values = first.expect("readable").left.values;
+        let [_, second] = detail.stats.skill_buttons;
+        let values = second.expect("readable").left.values;
         assert_eq!(values.kind, SkillValuesKind::Hits);
         assert_eq!(values.hits.len(), 1);
         let kick = &values.hits[0];

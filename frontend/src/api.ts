@@ -466,6 +466,8 @@ export interface CharacterDetail {
    */
   hiddenItems: ItemRecord[]
   inventoryCarryConflicts: CarryConflict[]
+  /** weapon set in hand at the last save: 1 (tab I of the game, slots 4 and 5) or 2 (tab II, slots 11 and 12) */
+  weaponSetInHand: number
   stats: CharacterStats
   /** missing without a mercenary of known type and experience */
   mercenaryStats: MercenaryStats | null

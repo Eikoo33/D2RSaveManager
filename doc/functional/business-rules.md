@@ -430,7 +430,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item traded away or destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
+- an item no longer in the saves stays in its list, but is not found any more ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -1858,8 +1858,8 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `head` | head | 1 |
 | `neck` | neck | 2 |
 | `tors` | torso | 3 |
-| `rarm` | right hand | 4, and 11 for the second weapon set |
-| `larm` | left hand | 5, and 12 for the second weapon set |
+| `rarm` | right hand | 4 for weapon set I, 11 for weapon set II |
+| `larm` | left hand | 5 for weapon set I, 12 for weapon set II |
 | `rrin` | right ring | 6 |
 | `lrin` | left ring | 7 |
 | `belt` | belt | 8 |
@@ -1867,11 +1867,12 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `glov` | gloves | 10 |
 
 - So a shield goes in either hand, and a ring on either ring slot.
-- Slots 11 and 12 are the hands of the second weapon set. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
+- The numbers follow [the tabs of the game](#the-two-tabs-of-weapons), not the slots of the save.
+- Slots 11 and 12 are the hands of weapon set II. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12. So the hands of weapon set I come before those of weapon set II. The check uses the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
@@ -2014,7 +2015,7 @@ flowchart TD
 
 A character has two weapon sets, I and II. Its active items are worked out once for each set. For each set, only the two hands of that set count.
 
-The save keeps the weapons in hand in slots 4 and 5. When the player changes the weapon set in the game, the game swaps the items: those in hand go to slots 11 and 12, and the others come to slots 4 and 5. So set I of the application is always the set in hand at the last save. It is not always the tab I of the game. Source: deduced from the game, checked on a character saved on its tab II (Backlog task TASK-29).
+Set I of the application is tab I of the game. Set II is tab II (see [The two tabs of weapons](#the-two-tabs-of-weapons)).
 
 | Wearer | Active | Not active |
 | --- | --- | --- |
@@ -2024,10 +2025,57 @@ The save keeps the weapons in hand in slots 4 and 5. When the player changes the
 
 This follows the game.
 
-- The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
-- The warnings shown when an item is put on a character use weapon set I only.
+The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
 
-**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5. When the sets are switched, the game exchanges them. The active-set field of the `.d2s` header (offset 16) is not read: it would only tell which tab, I or II, is shown.
+The application shows warnings when an item is put on a character. These warnings use one weapon set:
+
+| Slot that receives the item | Weapon set of the warnings |
+| --- | --- |
+| a hand of set I (slots 4 and 5) | set I |
+| a hand of set II (slots 11 and 12) | set II |
+| any other slot | the set in hand at the last save |
+
+Which set the warnings use is a choice of the application.
+
+#### The two tabs of weapons
+
+The game shows two tabs of weapons, I and II. The save does not keep them in this order:
+
+| What the save holds | Set in hand at the last save | Other set |
+| --- | --- | --- |
+| hands of the character | slots 4 and 5 | slots 11 and 12 |
+| skills of the two buttons | first pair, left then right | second pair, left then right |
+
+When the player changes the weapon set, the game exchanges the items and the skills in the save.
+
+The header of the `.d2s` tells which tab is in hand. The 32-bit number at offset 16 gives it:
+
+| Value | Tab in hand |
+| --- | --- |
+| 0 | tab I |
+| 1 | tab II |
+
+Source: checked in the game, on characters saved with each tab in hand.
+
+The application puts the weapons and the skills back in the order of the tabs:
+
+```mermaid
+flowchart TD
+    A["Number at offset 16"] --> B{"Is it 1?"}
+    B -->|no| C["Tab I in hand:<br/>slots and buttons as in the save"]
+    B -->|yes| D["Tab II in hand:<br/>4 and 11 exchanged, 5 and 12 exchanged,<br/>the two pairs of buttons exchanged"]
+```
+
+- The application reads any value other than 1 as tab I. The save stays readable. This is a choice of the application.
+- The items of the mercenary keep their slots. The mercenary has a single weapon set.
+- The items of a corpse keep the slots of the save.
+
+When an item is moved to a hand of the character:
+
+- The item goes to the tab chosen.
+- The application writes the item in the slot of the save that holds this tab. Example: tab II is in hand. An item for the right hand of tab I is written in slot 11.
+
+A move never changes the tab in hand.
 
 #### The stats counted on an active item
 
@@ -2252,7 +2300,7 @@ The same active items give the totals of **every** statistic: for each statistic
 
 #### Weapon sets
 
-For the statistics, the character has two **weapon sets**: the set displayed is the active one.
+For the statistics, the character has two **weapon sets**, [the tabs I and II of the game](#the-two-tabs-of-weapons). The set displayed is the active one.
 
 | Weapon set | Slots counted |
 | --- | --- |
@@ -2261,7 +2309,7 @@ For the statistics, the character has two **weapon sets**: the set displayed is 
 
 - The charms of the inventory count in both.
 - The set pieces are counted on the active items of the weapon set chosen. A set weapon of the other weapon set is no piece, for the own and for the whole-set bonuses.
-- The equipment warnings keep set I.
+- When a hand receives the item, the equipment warnings use the set of this hand. For any other slot, they use the set in hand at the last save ([Which items are active](#which-items-are-active)).
 - The mercenary has no second set.
 
 #### Per character level stats
@@ -3114,7 +3162,7 @@ The capture of Picsou shows that the percent of the mastery is added. He has 48 
 
 The elemental damages follow the rules of the mercenary, with one difference. The items of a character can [raise them by a percent](#percent-of-an-element). In the damage with the skills, Fire Mastery and Lightning Mastery raise them too. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
 
-**Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set I:
+**Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set II:
 
 | Place | Left skill | Right skill | Damage lines | Attack rating lines |
 |---|---|---|---|---|
@@ -5165,21 +5213,21 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Valhara, II | Strafe 26 | 255 %, 430 % | 12452 | 438–1818 | not checked |
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
-| Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+| Clood, II, bare hands | Attack | none | 570 | 2–8 | yes |
 | Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
 | Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
-| Anjali, I | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
-| Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
-| Anjali, II | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
-| Anjali, II | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
-| Anjali, I | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
-| Anjali, I | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
-| Anjali, II, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+| Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
+| Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
+| Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
+| Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
+| Anjali, I, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
+| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
 
-Anjali has no claw in her weapon set II. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
+Anjali has no claw in her weapon set I. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
 
 Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. This case cannot be checked in the game with her save:
 
@@ -5206,7 +5254,7 @@ Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
 4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
 
-Calculation of Dragon Tail of Anjali, weapon set I:
+Calculation of Dragon Tail of Anjali, weapon set II:
 
 1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
 2. The kick has 4–10 × (100 + 98) / 100 = 7–19.
@@ -5812,8 +5860,8 @@ Examples, with the items of each weapon set:
 |---|---|---|
 | Valhara | I and II | Dodge 7: 42 %. Avoid 7: 50 %. Evade 7: 42 % |
 | Picsou | I and II | none |
-| Anjali | I, two claws | Weapon Block 7: 46 % |
-| Anjali | II, no weapon | none |
+| Anjali | I, no weapon | none |
+| Anjali | II, two claws | Weapon Block 7: 46 % |
 
 ##### Critical strike and pierce
 
@@ -5858,7 +5906,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | Lydia | I and II | pierce 75 % | Pierce 42 + items 33 |
 | Picsou | I, two swords | critical strike 35 % | Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
 | Picsou | II, two wands | none | Blade Mastery does not count without a blade |
-| Anjali | I, two claws | critical strike 14 % | Claw Mastery alone |
+| Anjali | II, two claws | critical strike 14 % | Claw Mastery alone |
 
 **No double.** A line that exists replaces the others for this weapon set:
 
@@ -6308,7 +6356,7 @@ The game shows 10K for the 10432 of the computation.
 
 The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Valhara](#what-the-game-confirms-for-the-mercenary) confirm the same rules for a mercenary.
 
-**Holy Freeze, Holy Shock and Holy Fire, checked in the game on Clood.** He is a Paladin of level 91 with bare hands, with weapon set I. The table compares the line "Attack Damage" of the game with the damage of the application:
+**Holy Freeze, Holy Shock and Holy Fire, checked in the game on Clood.** He is a Paladin of level 91 with bare hands, with weapon set II. The table compares the line "Attack Damage" of the game with the damage of the application:
 
 | Active aura | Attack Damage in the game | Application |
 |---|---|---|
@@ -6615,9 +6663,9 @@ The values follow from the tables, on the reference saves. They are to check in 
 | Picsou, weapon set I | Berserk 27 | defense 354 | 0 |
 | the mercenary of Picsou | Battle Orders 32 | life 1480 | 3374 |
 | the mercenary of Picsou | Shout 13: 220 % | defense 1521 | 1521 × 320 % = 4867 |
-| Anjali, weapon set I | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
-| Anjali, weapon set I | Cloak of Shadows 8: 31 % | defense 308 | 403 |
-| Anjali, weapon set I | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
+| Anjali, weapon set II | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
+| Anjali, weapon set II | Cloak of Shadows 8: 31 % | defense 308 | 403 |
+| Anjali, weapon set II | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
@@ -6821,7 +6869,7 @@ The Chronicle is the reference for what it holds. A choice of the application.
 
 ### A find is never removed
 
-An item sold, lost or destroyed stays counted. A choice of the application.
+An item no longer in the saves stays counted. A choice of the application.
 
 The catalogue of the mode may no longer hold the entry of a find. Such a find stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
 
@@ -6915,7 +6963,7 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 |---|---|
 | an item appears between two scans | its entry becomes a find, dated the scan that saw it |
 | a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
+| an item disappears from the saves | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
 | nothing new, and the same number of each rune | nothing is written |
 | the collection cannot be written | its new finds are kept in memory and written at the next scan. Nothing is lost |
 | a Chronicle cannot be read | the scan records the items of the saves alone |
@@ -7101,7 +7149,7 @@ A choice of the application.
 |---|---|---|
 | missing | never found | its picture, greyed, and its name |
 | owned | found, and the last scan sees at least one copy | its picture, its find and where each copy lies |
-| no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
+| no longer owned | found, but the last scan sees no copy | its picture with a discreet mark, and its find |
 
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
 - A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
@@ -7430,7 +7478,7 @@ flowchart TD
 | Found during a pause | Counts |
 |---|---|
 | an item still in the saves at the resume | never: it joins the start snapshot |
-| an item no longer in the saves at the resume (sold, dropped, used) | never: the scans of the pause recorded nothing |
+| an item no longer in the saves at the resume (dropped, used) | never: the scans of the pause recorded nothing |
 | a rune picked up | never: the numbers of the resume become the numbers kept |
 | a find of the Chronicle dated in the pause, from its start to its end | never, at the resume or later. The Chronicle is read again at each scan, so the pauses stay with the dated collection |
 | anything, while a save cannot be read at the resume | never: the pause goes on until a scan reads every save |
@@ -7620,4 +7668,3 @@ Sources:
 
 - choices of the user: bringing back the dated collection and the trophies, the choice of the user, ending the dated collection in progress when a trophy of the backup already won it, restoring the rest when the dated collection of the backup cannot be read;
 - choices of the application: the replacement without a question on the same start date, the unreadable copies, the set-aside.
-
