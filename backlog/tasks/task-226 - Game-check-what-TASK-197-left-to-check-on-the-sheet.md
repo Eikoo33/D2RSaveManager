@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T19:45:33Z'
+updated_date: '2026-12-29T19:48:16Z'
 labels:
   - game-data
   - docs
@@ -197,6 +197,7 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | Date | # | Result | Seen in the game |
 | --- | --- | --- | --- |
 | 2026-12-29 | 34 | right, confirmed by the user | Picsou, set I, Battle Orders: life, mana and stamina 1707 / 181 / 1135, then 3750 / 368 / 1770 |
-
 | 2026-12-29 | 35 | right, confirmed by the user | Picsou, set I, Shout added: defense 374, then 788 |
+| 2026-12-29 | 36 | right, confirmed by the user | Picsou, set I, Battle Command first, then Battle Orders and Shout: 3799 / 372 / 1862, defense 827 |
+| 2026-12-29 | 37 | right, confirmed by the user | Eikard, set II, normal attack with Buriza in red and the other hand empty: 1251, 281-416 |
 <!-- SECTION:NOTES:END -->
