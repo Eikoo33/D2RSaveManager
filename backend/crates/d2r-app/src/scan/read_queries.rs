@@ -990,9 +990,8 @@ mod tests {
                 ..SheetChoice::default()
             };
             let detail = character(&snapshot, "", "Picsou", &choice).expect("found");
-            let [aura] = &detail.auras[..] else {
-                panic!("one aura: {:?}", detail.auras);
-            };
+            assert_eq!(detail.auras.len(), 1);
+            let aura = &detail.auras[0];
             assert_eq!(aura.key, "mercenary:114");
             assert_eq!(aura.level_sources, []);
             let mercenary = detail.mercenary_stats.expect("a known mercenary");
@@ -1007,6 +1006,35 @@ mod tests {
         };
         assert_eq!(levels(SHOUT), ([Some(16); 2], Some(16), 16, 23));
         assert_eq!(levels(BATTLE_COMMAND), ([Some(17); 2], Some(17), 17, 24));
+    }
+
+    /// Berserk of Picsou with his weapon set I: 25, and 26 with Battle Command, for its card and for
+    /// its values. His attack rating is 968 × (180 + 460) % and 968 × (180 + 475 + 8) %: the skill
+    /// and the mastery of his weapon have a level more.
+    #[tag(integration)]
+    #[test]
+    fn a_button_and_its_values_have_the_same_level() {
+        const BERSERK: i32 = 152;
+        const BATTLE_COMMAND: i32 = 155;
+        let picsou = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
+        let berserk = |timed: &[i32]| {
+            let mut choice = SheetChoice {
+                timed_skills: timed.iter().copied().collect(),
+                ..SheetChoice::default()
+            };
+            choice.buttons[0].left = Some(BERSERK);
+            let detail = character(&snapshot, "", "Picsou", &choice).expect("found");
+            let [first, _] = detail.stats.skill_buttons;
+            let button = first.expect("readable").left;
+            let rating = button.values.hits[0].attack_rating.as_ref();
+            let rating = rating.expect("an attack rating");
+            let mut lines = rating.sources.iter();
+            let own = lines.find(|line| line.name.as_deref() == Some("Berserk"));
+            (button.level, own.and_then(|line| line.level), rating.value)
+        };
+        assert_eq!(berserk(&[]), (Some(25), Some(25), 6195));
+        assert_eq!(berserk(&[BATTLE_COMMAND]), (Some(26), Some(26), 6417));
     }
 
     /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the

@@ -315,9 +315,9 @@ mod tests {
             98,
             &[(Source::Base, 18), (command, 1)],
         );
-        let [option] = &AuraOption::all(&[vec![raised], Vec::new()], &NAMES, &NAMES)[..] else {
-            panic!("one aura");
-        };
+        let options = AuraOption::all(&[vec![raised], Vec::new()], &NAMES, &NAMES);
+        assert_eq!(options.len(), 1);
+        let option = &options[0];
         assert_eq!(option.levels, [Some(19), None]);
         assert_eq!(option.level_sources, []);
     }
