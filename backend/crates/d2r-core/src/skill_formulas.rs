@@ -316,8 +316,7 @@ impl<'a> Reader<'a> {
 
     /// `first` at level 1, then `step` more at each level.
     fn growing(&self, (first, step): (i64, i64)) -> Option<i64> {
-        let levels = self.level.with_items.checked_sub(1)?;
-        first.checked_add(levels.checked_mul(step)?)
+        growing_at(self.level.with_items, (first, step))
     }
 
     /// `dmXY`: from parameter X towards parameter Y, by a percentage that grows ever more slowly
@@ -330,19 +329,9 @@ impl<'a> Reader<'a> {
         first.checked_add(part / 100)
     }
 
-    /// The two parameters that the digits `pair` name. They follow each other: `91` is 9 and
-    /// 10, `21` is 11 and 12, `43` is 13 and 14.
+    /// The two parameters that the digits `pair` name ([`first_of_pair`]).
     fn params_of(&self, pair: &str) -> Option<(i64, i64)> {
-        let first = match pair {
-            "12" => 1,
-            "34" => 3,
-            "56" => 5,
-            "78" => 7,
-            "91" => 9,
-            "21" => 11,
-            "43" => 13,
-            _ => return None,
-        };
+        let first = first_of_pair(pair)?;
         Some((self.param(first)?, self.param(first + 1)?))
     }
 
@@ -362,13 +351,23 @@ impl<'a> Reader<'a> {
     }
 
     /// The level or a parameter of another skill, `('<name>'.lvl)`, `('<name>'.blvl)` or
-    /// `('<name>'.par8)`, after `skill`.
+    /// `('<name>'.par8)`, or what two of its parameters give at its level, `('<name>'.ln34)`,
+    /// after `skill`. The last one is 0 for a skill of level 0.
     fn other_skill(&mut self) -> Option<i64> {
         let name = self.name()?;
         let word = self.word();
-        let value = match param_number(word) {
-            Some(number) => (self.named_param)(Named::Skill(name), number)?,
-            None => (self.skill_level)(name)?.named(word)?,
+        let param = |number| (self.named_param)(Named::Skill(name), number);
+        let value = if let Some(number) = param_number(word) {
+            param(number)?
+        } else if let Some(pair) = word.strip_prefix("ln") {
+            let first = first_of_pair(pair)?;
+            let growing = (param(first)?, param(first + 1)?);
+            match (self.skill_level)(name)?.with_items {
+                0 => 0,
+                level => growing_at(level, growing)?,
+            }
+        } else {
+            (self.skill_level)(name)?.named(word)?
         };
         self.expects(')')?;
         Some(value)
@@ -414,6 +413,26 @@ impl<'a> Reader<'a> {
         self.rest = rest;
         word
     }
+}
+
+/// The number of the first of the two parameters that the digits `pair` name. They follow each
+/// other: `91` is 9 and 10, `21` is 11 and 12, `43` is 13 and 14.
+fn first_of_pair(pair: &str) -> Option<usize> {
+    match pair {
+        "12" => Some(1),
+        "34" => Some(3),
+        "56" => Some(5),
+        "78" => Some(7),
+        "91" => Some(9),
+        "21" => Some(11),
+        "43" => Some(13),
+        _ => None,
+    }
+}
+
+/// `first` at level 1, then `step` more at each level, at `level`.
+fn growing_at(level: i64, (first, step): (i64, i64)) -> Option<i64> {
+    first.checked_add(level.checked_sub(1)?.checked_mul(step)?)
 }
 
 /// The number of the parameter that `word` names: `par8`, `pa11`.
@@ -654,7 +673,10 @@ mod tests {
             with_items: 12,
         };
         let param = |named: Named, number| match (named, number) {
+            (Named::Skill("Abyss"), 7) => Some(3),
             (Named::Skill("Abyss"), 8) => Some(10),
+            (Named::Skill("Blessed Aim"), 1 | 3) | (Named::Skill("Teleport"), 3) => Some(20),
+            (Named::Skill("Blessed Aim" | "Teleport"), 4) => Some(5),
             (Named::Skill("Abyss"), 12) => Some(25),
             (Named::Missile("abysscenter"), 1) => Some(12),
             _ => None,
@@ -662,6 +684,13 @@ mod tests {
         let numbers = SkillNumbers {
             calcs: vec!["miss('abysscenter'.par1)+1".to_owned()],
             ..damaging(0, "skill('Abyss'.par8)*10")
+        };
+        let skill_level = |name: &str| match name {
+            "Abyss" => Some(FormulaLevel {
+                base: 0,
+                with_items: 0,
+            }),
+            name => skill_level(name),
         };
         let of = |formula| evaluate_with_params(formula, &numbers, level, &skill_level, &param);
         assert_eq!(of("skill('Abyss'.par8)"), Some(10));
@@ -677,7 +706,14 @@ mod tests {
         };
         let exms = evaluate_with_params("exms", &numbers, first, &skill_level, &param);
         assert_eq!(exms, Some(14));
+        // 3 points, level 9 with the items: 20 + 8 × 5
+        assert_eq!(of("skill('Blessed Aim'.ln34)"), Some(60));
+        // a skill of level 0 gives nothing
+        assert_eq!(of("skill('Abyss'.ln78)"), Some(0));
         for left_out in [
+            "skill('Blessed Aim'.ln12)",
+            "skill('Blessed Aim'.ln33)",
+            "skill('Teleport'.ln34)",
             "skill('Abyss'.par9)",
             "skill('abysscenter'.par1)",
             "miss('Abyss'.par8)",

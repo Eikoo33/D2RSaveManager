@@ -37,6 +37,9 @@ pub struct SkillEffects {
     pub aura: bool,
     /// The state of those its aura reaches (`aurastate`), empty without one.
     pub aura_state: String,
+    /// The state of those it aims at (`auratargetstate`), empty without one. With another state
+    /// than its own, its `aurastat…` go to the enemies.
+    pub aura_target_state: String,
     /// The bits that tell whom its aura reaches (`aurafilter`), 0 if empty.
     pub aura_filter: u32,
     /// The statistics its aura gives (`aurastat1` to `aurastat6`), in the order of the columns.
@@ -86,6 +89,7 @@ impl SkillEffects {
             passive_stats: stats(table, row, "passivestat", "passivecalc", PASSIVE_STAT_COUNT),
             aura: table.get(row, "aura") == "1",
             aura_state: table.get(row, "aurastate").to_owned(),
+            aura_target_state: table.get(row, "auratargetstate").to_owned(),
             aura_filter: table.get_number(row, "aurafilter"),
             aura_stats: stats(table, row, "aurastat", "aurastatcalc", AURA_STAT_COUNT),
             // the third column counts from level 17 on, like the last three of a damage

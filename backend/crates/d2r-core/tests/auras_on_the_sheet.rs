@@ -5,6 +5,7 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
+use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::damage::{Damage, DamageKind, character_damage, mercenary_damage};
@@ -72,6 +73,7 @@ fn choice(own: Option<i32>, others: &[(AuraOrigin, i32)]) -> AuraChoice {
     AuraChoice {
         own: [own; 2],
         others: others.iter().copied().collect(),
+        ..AuraChoice::default()
     }
 }
 
@@ -368,7 +370,7 @@ fn the_percents_of_defiance_and_of_iron_skin_add_up() {
 
 #[tag(integration)]
 #[test]
-fn vigor_raises_the_maximum_stamina_and_its_recovery() {
+fn vigor_raises_the_maximum_stamina_its_recovery_and_the_speed() {
     let changed = values(
         &reference!("Baltazar"),
         WeaponSet::First,
@@ -381,7 +383,10 @@ fn vigor_raises_the_maximum_stamina_and_its_recovery() {
     );
     let lines = changed.advanced.into_iter();
     let lines: Vec<(&str, i64)> = lines.map(|line| (line.stat, line.value)).collect();
-    assert_eq!(lines, [("staminarecoverybonus", 525)]);
+    assert_eq!(
+        lines,
+        [("staminarecoverybonus", 525), ("velocitypercent", 43)]
+    );
 }
 
 /// Baltazar has no weapon he can use: 1–2, with 25 % for his strength.
@@ -1014,7 +1019,10 @@ fn the_auras_give_no_line_of_mana_nor_of_stamina_to_a_mercenary() {
     assert_eq!(of_the_mercenary(&ilda, WeaponSet::First, &meditation), None);
     let baltazar = reference!("Baltazar");
     let vigor = choice(Some(VIGOR), &[]);
-    assert_eq!(of_the_mercenary(&baltazar, WeaponSet::First, &vigor), None);
+    let changed = of_the_mercenary(&baltazar, WeaponSet::First, &vigor).expect("a line");
+    let texts: Vec<String> = changed.advanced.into_iter().map(|line| line.text).collect();
+    assert_eq!(texts, ["Run/Walk Speed: +43%"]);
+    assert_eq!(changed.stamina, None);
     // the other lines stay
     let clood = reference!("Clood");
     let thorns = choice(Some(THORNS), &[]);
@@ -1046,6 +1054,63 @@ fn at_the_same_level_the_aura_of_the_bearer_counts() {
     );
     let of_the_character = hits(values(&valhara, WeaponSet::Second, &both).damage);
     assert_eq!(of_the_character[0].3, [(aura(FANATICISM, 1, Item), 16, 68)]);
+}
+
+/// The lines of the speeds of `values`: their texts and their parts.
+fn speeds(values: WithSkills) -> Vec<(String, Vec<(Source, i64)>)> {
+    let lines = values.advanced.into_iter();
+    let lines = lines.filter(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
+    let parts = |line: AdvancedLine| {
+        let parts = line
+            .detail
+            .into_iter()
+            .map(|part| (part.source, part.value));
+        (line.text, parts.collect())
+    };
+    lines.map(parts).collect()
+}
+
+/// Vigor of Baltazar, level 20: 7 + 43 × 84 / 100 = 43 % of movement. Fanaticism of Valhara, level
+/// 1: 10 + 30 × 15 / 100 = 14 % of attack speed. The mercenary of each one gets the same.
+#[tag(integration)]
+#[test]
+fn the_auras_of_speed_have_their_lines_on_the_character_and_on_its_mercenary() {
+    let of_each = |name: Character, set, choice: &AuraChoice| {
+        let mercenary = of_the_mercenary(&name, set, choice).expect("a mercenary");
+        [values(&name, set, choice), mercenary].map(speeds)
+    };
+    let vigor = vec![(
+        "Run/Walk Speed: +43%".to_owned(),
+        vec![(aura(VIGOR, 20, Own), 43)],
+    )];
+    let with_vigor = of_each(
+        reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(VIGOR), &[]),
+    );
+    assert_eq!(with_vigor, [vigor.clone(), vigor]);
+    let fanaticism = vec![(
+        "Attack Speed: +14%".to_owned(),
+        vec![(aura(FANATICISM, 1, Item), 14)],
+    )];
+    let with_fanaticism = of_each(
+        reference!("Valhara"),
+        WeaponSet::Second,
+        &choice(None, &[(Item, FANATICISM)]),
+    );
+    assert_eq!(with_fanaticism, [fanaticism.clone(), fanaticism]);
+}
+
+/// Holy Freeze slows the enemies, not its bearer.
+#[tag(integration)]
+#[test]
+fn an_aura_that_slows_the_enemies_gives_no_line_of_speed() {
+    let clood = values(
+        &reference!("Clood"),
+        WeaponSet::First,
+        &choice(Some(HOLY_FREEZE), &[]),
+    );
+    assert_eq!(speeds(clood), []);
 }
 
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, without any item. Its
@@ -1198,7 +1263,7 @@ fn of_each_sword(barbarian: &Character) -> [Vec<Hit>; 2] {
         .expect("two swords")
         .map(|sword| {
             let hits = sword.damage.iter();
-            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds))
+            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds()))
                 .collect()
         })
 }
@@ -1315,7 +1380,7 @@ fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
             .flatten()
             .filter(|hit| hit.kind == DamageKind::Poison);
         let hit = poisons.next().expect("a poison damage");
-        (hit.min, hit.max, hit.seconds)
+        (hit.min, hit.max, hit.seconds())
     };
     add_a_charm(&mut eikar, &poison(39, 100));
     assert_eq!(shown(&eikar), (15, 15, Some(4)));
@@ -1351,7 +1416,7 @@ fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
     let damages = damages.expect("a damage");
     let poison = damages.last().expect("a poison damage");
     assert_eq!(poison.kind, DamageKind::Poison);
-    (poison.min, poison.max, poison.seconds)
+    (poison.min, poison.max, poison.seconds())
 }
 
 /// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:

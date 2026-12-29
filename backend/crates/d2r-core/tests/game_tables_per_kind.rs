@@ -161,8 +161,8 @@ fn missile_columns() -> Vec<String> {
     columns
 }
 
-/// The 18 tables of `donnees/excel/`, with the columns their readers use.
-fn tables() -> [Table; 18] {
+/// The 19 tables of `donnees/excel/`, with the columns their readers use.
+fn tables() -> [Table; 19] {
     let runes = [
         "Name", "complete", "Rune1", "Rune2", "Rune3", "Rune4", "Rune5", "Rune6",
     ];
@@ -204,6 +204,7 @@ fn tables() -> [Table; 18] {
         table!("hireling", read: hireling_columns(),
             identity: &["Id", "Version", "Class", "Level"], by_key: false),
         table!("missiles", read: missile_columns(), identity: &["Missile"], by_key: false),
+        table!("states", read: ["state", "group"], identity: &["state"], by_key: false),
     ]
 }
 

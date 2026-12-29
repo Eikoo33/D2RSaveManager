@@ -5360,6 +5360,36 @@
           [],
           []
         ],
+        "timedSkills": [
+          [
+            {
+              "skillId": 40,
+              "name": "Armure de glace",
+              "icon": "frozenarmor",
+              "level": 9,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "skillId": 40,
+              "name": "Armure de glace",
+              "icon": "frozenarmor",
+              "level": 9,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 6,
@@ -5698,6 +5728,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -5900,6 +5932,8 @@
             ]
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

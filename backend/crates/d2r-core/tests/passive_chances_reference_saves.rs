@@ -7,6 +7,7 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::advanced::character_advanced_lines;
+use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::passive_chances::{PassiveChance, character_passive_chances};
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;
@@ -30,8 +31,14 @@ fn chances(
     let kind = GameKind::describing(character.game_version);
     let language = Language::En;
     let advanced = character_advanced_lines(kind, character, weapon_set, language);
-    let (chances, kept) =
-        character_passive_chances(kind, character, weapon_set, language, advanced);
+    let (chances, kept) = character_passive_chances(
+        kind,
+        character,
+        weapon_set,
+        &AuraChoice::default(),
+        language,
+        advanced,
+    );
     (chances, kept.iter().map(|line| line.stat).collect())
 }
 

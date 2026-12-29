@@ -1,7 +1,7 @@
 //! The auras a user can switch on for the values with the skills of a character and of its
 //! mercenary, as the API answers them, and the text form of their origins and of their keys.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
@@ -82,14 +82,17 @@ pub(crate) fn origin_text(origin: AuraOrigin) -> &'static str {
 /// The auras of `available`, with the weapon set I then II, that count for a user whose choice is
 /// `keys`, the [`AuraOption::key`]s of the auras of the items and of the mercenary separated by
 /// commas: none for an empty text, all of them without it. A key of no other aura is ignored. `own`
-/// is the aura of the character itself with each weapon set, that of its buttons.
+/// is the aura of the character itself with each weapon set, that of its buttons, and `timed` the
+/// skills with a duration that the user chose.
 pub(crate) fn aura_choice(
     available: &[Vec<AvailableAura>; 2],
     keys: Option<&str>,
     own: [Option<i32>; 2],
+    timed: &BTreeSet<i32>,
 ) -> AuraChoice {
     let mut choice = AuraChoice {
         own,
+        timed: timed.clone(),
         ..AuraChoice::by_default(&available.concat())
     };
     if let Some(keys) = keys {
@@ -153,6 +156,8 @@ impl AuraOption {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
     use d2r_core::statistics::auras::{AuraOrigin, AvailableAura};
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
     use d2r_test_tag::tag;
@@ -196,9 +201,10 @@ mod tests {
         let (first, second) = auras.split_at(3);
         let available = [first.to_vec(), second.to_vec()];
         let own = [Some(113), None];
+        let timed = BTreeSet::from([149]);
         let chosen = |keys| {
-            let choice = aura_choice(&available, keys, own);
-            assert_eq!(choice.own, own);
+            let choice = aura_choice(&available, keys, own, &timed);
+            assert_eq!((choice.own, &choice.timed), (own, &timed));
             choice.others.into_iter().collect::<Vec<_>>()
         };
         let [item, mercenary, mercenary_item] = [

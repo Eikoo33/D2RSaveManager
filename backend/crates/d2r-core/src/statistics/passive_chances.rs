@@ -6,6 +6,7 @@
 use d2r_save::character::Character;
 
 use super::advanced::AdvancedLine;
+use super::auras::AuraChoice;
 use super::damage::{Weapon, held_weapons};
 use super::passive_lines::counted_passives;
 use super::{Detail, Source, close, detail};
@@ -57,8 +58,8 @@ pub struct Roll {
     pub detail: Detail,
 }
 
-/// The chances that the passive skills of `character` give with its items of `weapon_set`, their
-/// texts in `language`, and the lines of `advanced`, the advanced statistics of its items with
+/// The chances that the passive skills of `character` give with its items of `weapon_set` and the
+/// active skills of `choice`, their texts in `language`, and the lines of `advanced`, the advanced statistics of its items with
 /// this weapon set, but those that these chances count.
 ///
 /// A hit uses one weapon: two weapons of different masteries have a critical strike each, the one
@@ -68,12 +69,13 @@ pub fn character_passive_chances(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
     language: Language,
     mut advanced: Vec<AdvancedLine>,
 ) -> (Vec<PassiveChance>, Vec<AdvancedLine>) {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
-    let passives = counted_passives(kind, character, weapon_set);
+    let passives = counted_passives(kind, character, weapon_set, choice);
     let of_those = |stat: &str, counts: &dyn Fn(i32) -> bool| -> Vec<(Source, i64)> {
         let id = tables.stat_id(stat).expect("a stat of the game");
         passives
@@ -203,6 +205,7 @@ mod tests {
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::advanced::character_advanced_lines;
+    use crate::statistics::auras::AuraChoice;
     use crate::statistics::passive_lines::tests::{
         AMAZON, BARBARIAN, LEFT_HAND, NECK, RIGHT_HAND, character, id, worn,
     };
@@ -235,7 +238,14 @@ mod tests {
     ) -> (Vec<PassiveChance>, Vec<&'static str>) {
         let set = WeaponSet::First;
         let advanced = character_advanced_lines(kind, character, set, language);
-        let (chances, kept) = character_passive_chances(kind, character, set, language, advanced);
+        let (chances, kept) = character_passive_chances(
+            kind,
+            character,
+            set,
+            &AuraChoice::default(),
+            language,
+            advanced,
+        );
         (chances, kept.iter().map(|line| line.stat).collect())
     }
 

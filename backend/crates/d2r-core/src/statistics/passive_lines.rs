@@ -1,19 +1,23 @@
 //! What the passive skills of a character give that no other value of its sheet shows: the chances
-//! to dodge, the speed... Each one with the text that the game writes in the description of the
-//! skill (`skilldesc.txt`). The chances of critical strike and of pierce are not here: they count
+//! to dodge, the weapon requirements... Each one with the text that the game writes in the description of the
+//! skill (`skilldesc.txt`). The speed of Increased Speed is not here: it is in the lines of the speeds
+//! ([`speed_lines`](super::advanced::speed_lines)). The chances of critical strike and of pierce are not here: they count
 //! the items too ([`passive_chances`](super::passive_chances)).
 
 use d2r_save::character::Character;
 
+use super::auras::AuraChoice;
 use super::damage::{Weapon, held_weapons};
 use super::passives::passive_statistics;
-use super::skills::{CharacterSkill, character_skills};
+use super::skills::CharacterSkill;
+use super::timed_skills::levels_with;
 use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skill_description::DescriptionLine;
+use crate::skill_use::SkillUse;
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 
@@ -21,12 +25,11 @@ use crate::string_table::StringTable;
 /// each one after the formula of its line in the description of its skill (`skilldesc.txt`). The
 /// names in four letters are those of `skillcalc.txt`. The line of the replenished quantity has no
 /// number, so no formula.
-const LINES: [(&str, &str); 8] = [
+const LINES: [(&str, &str); 7] = [
     ("dm12", "passive_dodge"),
     ("dm12", "passive_avoid"),
     ("dm12", "passive_evade"),
     ("dm12", "passive_weaponblock"),
-    ("dm12", "velocitypercent"),
     ("manc", "passive_mastery_noconsume"),
     ("mair", "passive_mastery_item_req_percent"),
     ("", "passive_mastery_replenish_oncrit"),
@@ -44,16 +47,18 @@ pub struct PassiveSkillLines {
 }
 
 /// The passive skills of `character` that give something that no value of its sheet shows, with
-/// its items of `weapon_set`, their texts in `language`, in the order of [`counted_passives`].
+/// its items of `weapon_set` and the active skills of `choice`, their texts in `language`, in the
+/// order of [`counted_passives`].
 pub fn character_passive_lines(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
     language: Language,
 ) -> Vec<PassiveSkillLines> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
-    counted_passives(kind, character, weapon_set)
+    counted_passives(kind, character, weapon_set, choice)
         .into_iter()
         .map(|(skill, totals)| {
             // the game writes the first line of the table at the bottom
@@ -73,34 +78,50 @@ pub fn character_passive_lines(
 /// The passive skills of `character` that count with its items of `weapon_set`, each one with the
 /// statistics that it gives: those of its class in the order of the save, then those that its
 /// items give. A skill that asks for a type of weapon (`passiveitype`) counts with a weapon of
-/// this type that the character can use, in either hand.
+/// this type that the character can use, in either hand. Battle Command raises their levels when
+/// `choice` makes it active.
 pub(super) fn counted_passives(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Vec<(CharacterSkill, StatTotals)> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
+    let levels = levels_with(kind, character, weapon_set, choice);
     let weapons = held_weapons(kind, character, weapon_set);
-    let is_of_type = |weapon: &Option<Weapon>, asked: &str| {
-        let weapon = weapon.as_ref();
-        weapon.is_some_and(|weapon| tables.is_type(&weapon.base.type_code, asked))
-    };
-    let has_weapon =
-        |asked: &str| asked.is_empty() || weapons.iter().any(|weapon| is_of_type(weapon, asked));
-    // a skill that names the weapon of the other hand too (`itypeb1`) asks for one in each hand
-    let has_both_weapons = |skill_id| {
-        let skill_use = skills.skill_use(skill_id).expect("a skill with effects");
-        let [_, other_hand] = &skill_use.weapon_types;
-        let asked = &other_hand.allowed;
-        let is_asked = |weapon| asked.iter().any(|asked| is_of_type(weapon, asked));
-        asked.is_empty() || weapons.iter().all(is_asked)
+    let has_weapon = |asked: &str| {
+        let mut weapons = weapons.iter();
+        asked.is_empty() || weapons.any(|weapon| is_of_type(tables, weapon.as_ref(), asked))
     };
     passive_statistics(tables, skills, &levels, has_weapon)
-        .filter(|(skill, _)| has_both_weapons(skill.skill_id))
+        .filter(|(skill, _)| {
+            let skill_use = skills.skill_use(skill.skill_id);
+            has_both_weapons(tables, &weapons, skill_use.expect("a skill with effects"))
+        })
         .map(|(skill, totals)| (skill.clone(), totals))
         .collect()
+}
+
+/// Whether the two hands hold what a skill of use `skill_use` asks for: a skill that names the weapon
+/// of the other hand too (`itypeb1`) asks for one in each hand.
+pub(super) fn has_both_weapons(
+    tables: &CodecTables,
+    weapons: &[Option<Weapon>; 2],
+    skill_use: &SkillUse,
+) -> bool {
+    let [_, other_hand] = &skill_use.weapon_types;
+    let asked = &other_hand.allowed;
+    let is_asked = |weapon: &Option<Weapon>| {
+        let mut asked = asked.iter();
+        asked.any(|asked| is_of_type(tables, weapon.as_ref(), asked))
+    };
+    asked.is_empty() || weapons.iter().all(is_asked)
+}
+
+/// Whether `weapon` is of the type `asked`, or of one that descends from it.
+fn is_of_type(tables: &CodecTables, weapon: Option<&Weapon>, asked: &str) -> bool {
+    weapon.is_some_and(|weapon| tables.is_type(&weapon.base.type_code, asked))
 }
 
 /// The text of `line`, in the description of a skill that gives `totals`, in `language`; `None`
@@ -133,6 +154,7 @@ pub(super) mod tests {
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::auras::AuraChoice;
     use crate::string_table::StringTable;
 
     /// Classes (`Character.class_id`).
@@ -202,13 +224,19 @@ pub(super) mod tests {
     ) -> Vec<(String, i64, Vec<String>)> {
         let kind = GameKind::Warlock;
         let names = SkillsAndClasses::game(kind);
-        character_passive_lines(kind, character, weapon_set, language)
-            .into_iter()
-            .map(|skill| {
-                let name = names.skill_name(StringTable::game(), skill.skill_id, language);
-                (name, skill.level, skill.lines)
-            })
-            .collect()
+        character_passive_lines(
+            kind,
+            character,
+            weapon_set,
+            &AuraChoice::default(),
+            language,
+        )
+        .into_iter()
+        .map(|skill| {
+            let name = names.skill_name(StringTable::game(), skill.skill_id, language);
+            (name, skill.level, skill.lines)
+        })
+        .collect()
     }
 
     /// The same with the weapon set I, in English.
@@ -256,27 +284,27 @@ pub(super) mod tests {
                 entry("Evade", 1, &["18% chance"]),
             ]
         );
+        // the speed has a line in the advanced statistics
         let points = [
             ("Increased Stamina", 1),
             ("Iron Skin", 1),
             ("Increased Speed", 1),
             ("Natural Resistance", 1),
         ];
-        assert_eq!(
-            shown(&character(BARBARIAN, &points, vec![])),
-            [entry("Increased Speed", 1, &["Run/Walk Speed: +13%"])]
-        );
+        assert_eq!(shown(&character(BARBARIAN, &points, vec![])), []);
     }
 
     #[tag(unit)]
     #[test]
     fn a_skill_that_an_item_gives_is_listed_after_those_of_the_class() {
         let amulet = worn("amu", NECK, &[("Dodge", 1), ("Evade", 2)]);
-        let barbarian = character(BARBARIAN, &[("Increased Speed", 1)], vec![amulet]);
+        let weapons = [RIGHT_HAND, LEFT_HAND].map(|hand| worn("ktr", hand, &[]));
+        let items = [vec![amulet], weapons.to_vec()].concat();
+        let assassin = character(ASSASSIN, &[("Weapon Block", 1)], items);
         assert_eq!(
-            shown(&barbarian),
+            shown(&assassin),
             [
-                entry("Increased Speed", 1, &["Run/Walk Speed: +13%"]),
+                entry("Weapon Block", 1, &["26% chance"]),
                 entry("Dodge", 1, &["18% chance"]),
                 entry("Evade", 2, &["24% chance"]),
             ]
@@ -287,7 +315,7 @@ pub(super) mod tests {
     fn counted(character: &Character, weapon_set: WeaponSet) -> Vec<String> {
         let kind = GameKind::Warlock;
         let names = SkillsAndClasses::game(kind);
-        counted_passives(kind, character, weapon_set)
+        counted_passives(kind, character, weapon_set, &AuraChoice::default())
             .into_iter()
             .map(|(skill, _)| names.skill_name(StringTable::game(), skill.skill_id, Language::En))
             .collect()
@@ -382,7 +410,6 @@ pub(super) mod tests {
             "Avoid",
             "Evade",
             "Throwing Mastery",
-            "Increased Speed",
             "Weapon Block",
         ];
         for (kind, of_the_warlock) in [
@@ -407,7 +434,13 @@ pub(super) mod tests {
                     })
                 })
                 .flat_map(|character| {
-                    character_passive_lines(kind, &character, WeaponSet::First, Language::En)
+                    character_passive_lines(
+                        kind,
+                        &character,
+                        WeaponSet::First,
+                        &AuraChoice::default(),
+                        Language::En,
+                    )
                 })
                 .map(|skill| skill.skill_id)
                 .collect();

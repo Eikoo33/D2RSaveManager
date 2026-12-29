@@ -147,14 +147,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=&timedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=&timedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -417,6 +417,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `shape` | [the shape of a Druid](#skills-of-the-buttons) |
 | `holyShield` | [whether Holy Shield is active](#skills-of-the-buttons) |
 | `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
+| `timedSkills` | [the active skills with a duration](#active-skills-with-a-duration) |
 
 The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
@@ -496,10 +497,10 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison. The magic damage of the items is not served. It is null with a usable weapon in each hand.
-  - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
+  - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds. A poison of less than a second also has `tenths`, its length in tenths of a second. The field is absent otherwise.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity and percent for the physical damage. The lines are whole numbers ([rule](../functional/business-rules.md#whole-points-of-the-parts)). See [data-model.md](data-model.md).
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
-- **`withSkills`**: the values that the auras and the passive skill of the mercenary change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `stamina` is always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
+- **`withSkills`**: the values that the auras and the passive skill of the mercenary change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `mana` and `stamina` are always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
 
 `twoWeapons` is an array of two `MercenaryWeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array is not split by weapon set. Its elements have the fields of those of [`twoWeapons` of `stats`](#twoweapons-of-stats), except `withSkills`. Here `withSkills` is an array of two elements, one per weapon set of the character. Each one is a `WeaponStatsWithSkills`, or null.
 
@@ -642,10 +643,11 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 |---|---|---|
 | `leftSkill1`, `rightSkill1` | the identifier of a skill (`*Id` of `skills.txt`), for the weapon set I. 0 is Attack | the skill of the save |
 | `leftSkill2`, `rightSkill2` | the same, for the weapon set II | the skill of the save |
-| `shape` | `werewolf` or `werebear`: the [shape](../functional/business-rules.md#skills-of-a-shape) of a Druid | the first possible shape of each skill |
+| `shape` | `werewolf` or `werebear`: the [shape](../functional/business-rules.md#skills-of-a-shape) of a Druid | the active shape of `timedSkills`, or the first possible shape of each skill |
 | `holyShield` | `true` or `false`: whether [Holy Shield](../functional/business-rules.md#smite-and-the-kicks) is active | `false` |
 
 - `shape` and `holyShield` hold for the two buttons and for the two weapon sets.
+- `shape` and `holyShield` are kept until the interface uses [`timedSkills`](#active-skills-with-a-duration). They change the values of the buttons only. `timedSkills` changes every value.
 - A choice that makes no sense is ignored, without an error:
   - a skill that is not in `usable` of its weapon set;
   - a skill that its button does not accept;
@@ -668,6 +670,29 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 - The aura of the mercenary is ignored too. It is always active.
 - A value that is not an integer is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of mercenarySkill: 'Jab' (integer expected)`.
 - The save holds no choice for a mercenary. So there is no equivalent of `savedSkillId`.
+
+#### Active skills with a duration
+
+`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `skillId` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas: `timedSkills=149,138`.
+
+- Absent or empty: no skill is active.
+- The list holds for the character, for its mercenary and for the two weapon sets.
+- An active skill changes:
+  - every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`;
+  - `passiveChances` and `passiveSkills` of `stats`, when Battle Command raises the levels;
+  - the values of [`skillButtons`](#skillbuttons-of-stats) and of the skills of the mercenary;
+  - `level`, `chosen` and `active` of [`stats.timedSkills`](#timedskills-of-stats).
+- A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an integer is ignored too.
+- Some skills exclude each other. The first one of `stats.timedSkills` counts. The order of the parameter changes nothing.
+- A skill that asks for a shape counts only when the skill of this shape is in the list too.
+
+Example: the reference character Picsou, with `timedSkills=149,138` (Battle Orders and Shout). His mercenary has the two skills too.
+
+| Value, weapon set I | Without `timedSkills` | With it |
+|---|---|---|
+| life of the character | 1667, `withSkills[0].life` is null | 3708 |
+| defense of the character, with Iron Skin | 354 | 788 |
+| life of the mercenary | 1480, `withSkills[0].life` is null | 3374 |
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
@@ -742,24 +767,24 @@ Example: the reference character Picsou, with weapon set I. The example shows th
 
 #### `withSkills` of `stats`
 
-This field gives the values that the passive skills of the character and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+This field gives the values that the passive skills of the character, the auras and the [active skills with a duration](#active-skills-with-a-duration) change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
 
 | Case | Element |
 |---|---|
 | no skill changes a value with this weapon set | null |
 | the save could not be read | null |
-| a skill changes a value | `StatsWithSkills { stamina, resistances, maxResistances, defense, attackRating, damage, advanced }` |
+| a skill changes a value | `StatsWithSkills { life, mana, stamina, resistances, maxResistances, defense, attackRating, damage, advanced }` |
 
-- `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
+- `life`, `mana`, `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. The first three are the maximums. Only a skill with a duration changes `life` and `mana`.
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
-- `damage` is the full list of the `DamageLine`s when the mastery of this weapon, Fire Mastery, Lightning Mastery or an aura changes them. Otherwise it is null.
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon, Fire Mastery, Lightning Mastery, an aura or an active skill with a duration changes them. Otherwise it is null.
 - The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. The lines of the masteries and of the auras have the kind `skill`.
 - With a usable weapon in each hand, this field counts no mastery of a weapon. `damage` is null. The masteries of the weapons and the damages with the skills are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
 - `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
-- The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
+- The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none. Neither has the line of a skill with a duration.
 - Some auras give a bonus when they are not active. The line of this bonus has the field `passiveAuraPoints`. This field holds the points invested in the aura, without the items. The other lines do not have it.
 - [`mercenaryStats`](#mercenarystats) has the same field, for the mercenary.
 
@@ -768,7 +793,7 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
 ```json
 "withSkills": [
   {
-    "stamina": null,
+    "life": null, "mana": null, "stamina": null,
     "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "maxResistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "defense": null,
@@ -783,7 +808,7 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
     "advanced": []
   },
   {
-    "stamina": null,
+    "life": null, "mana": null, "stamina": null,
     "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "maxResistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "defense": null,
@@ -801,6 +826,55 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
 ]
 ```
 
+#### `timedSkills` of `stats`
+
+This field gives the skills with a duration that the character can have active ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). It is an array of two lists, one per weapon set shown, parallel to `equipped`. Both lists are empty when the save could not be read. Each skill is a `TimedSkillOption`. The parameter [`timedSkills`](#active-skills-with-a-duration) makes them active.
+
+| Field | What it gives |
+|---|---|
+| `skillId`, `name`, `icon` | the skill, its name in the item language and the key of its icon |
+| `level` | its level, the one of its lines in the details. Battle Command raises it when it is active |
+| `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/business-rules.md#weapon-set-that-gives-the-level) |
+| `reachesMercenary` | whether it changes the values of the mercenary too |
+| `excludes` | the `skillId` of the skills of the list that cannot be active with it |
+| `asksFor` | the `skillId` of the skill that gives the shape it asks for, or null |
+| `chosen` | whether the request names it |
+| `active` | whether it counts in the values |
+
+The state of a skill comes from its last fields:
+
+| `chosen` | `active` | Meaning |
+|---|---|---|
+| false | false | the user did not choose it |
+| true | true | it counts |
+| true | false, and the skill of `asksFor` is not active | it has no effect: its shape is not active |
+| true | false, in the other cases | it has no effect: a chosen skill of `excludes` counts instead |
+
+- The skills of the class come first, in the order of the save. Those that the items give come after.
+- The two lists can differ. Example: Frenzy is only there with a weapon in each hand.
+
+Example: Battle Orders of the reference character Picsou, with `timedSkills=149,138`. The values come from the golden file `character-Picsou-timed-skills`. The life leaves out the lines of the items.
+
+```json
+"timedSkills": [
+  [
+    { "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "reachesMercenary": true,
+      "excludes": [], "asksFor": null, "chosen": true, "active": true }
+  ]
+],
+"withSkills": [
+  {
+    "life": {
+      "value": 3708,
+      "sources": [
+        { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 1471 },
+        { "kind": "skill", "name": "Battle Orders", "itemId": null, "pieces": null, "level": 32, "value": 2041 }
+      ]
+    }
+  }
+]
+```
+
 #### `skillButtons` of `stats`
 
 This field gives the skills of the two buttons and their values ([`RG-PERS-08`](../functional/functional-specification.md#rg-pers-08)). It is an array of two elements, one per weapon set, parallel to `equipped`. Both are null when the save could not be read.
@@ -810,8 +884,8 @@ Each element is a `SkillButtons { usable, left, right }`:
 - `usable` is the list of the skills that the character can put on a button. Each one has its name, its icon, its level, its place in the skill trees and the buttons that accept it.
 - `left` and `right` are each a `SkillButton { skillId, savedSkillId, shapes, shape, holyShield, values }`.
   - `skillId` is the skill that the button holds. `savedSkillId` is the one that it holds without a choice of the user. They differ when the user chose another skill.
-  - `shapes` holds the possible shapes of the skill. A client offers the choice when it has two elements. `shape` is the one of the values.
-  - `holyShield` tells whether Holy Shield counts. It is null when the choice makes no sense. A client shows its box when it is not null.
+  - `shapes` holds the possible shapes of the skill. A client offers the choice when it has two elements. `shape` is the one of the values: the active shape of [`timedSkills`](#active-skills-with-a-duration), unless the parameter `shape` asks for another one.
+  - `holyShield` tells whether Holy Shield counts, by the parameter `holyShield` or by `timedSkills`. It is null when the choice makes no sense. A client shows its box when it is not null.
 
 `values` is a `SkillValues`. Its `kind` tells which fields are filled. The others are empty or null:
 

@@ -196,7 +196,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
+      src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, timed_skills, skill_bonuses, with_skills, two_weapons, usable_skills,
                               button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
@@ -603,6 +603,7 @@ The pure domain.
 | `properties` | `properties.txt`: the stats of a property: [below](#properties) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
+| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
@@ -622,7 +623,7 @@ Embedded tables of `donnees/`:
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
 - `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
 - `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
-- `missiles.txt` of both folders comes from the game's own archives.
+- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
 - Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
@@ -661,6 +662,7 @@ These submodules of `statistics` use them:
 | `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
 | `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
 | `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
+| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
 | `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
 | `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
 
@@ -1038,7 +1040,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 
 Both give a list of `Damage`:
 
-- `Damage { kind, min, max, seconds, detail }`.
+- `Damage { kind, min, max, frames, detail }`. `Damage::seconds` and `Damage::tenths` read the length of a poison.
 - `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out. Only `selected_skill` gives a magic damage. The magic damage of the items does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
@@ -1054,20 +1056,23 @@ It is computed from:
 **Submodule `statistics/advanced.rs`.** It gives the lines of the advanced statistics. They are the lines of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. Its functions are:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
-- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience;
+- `advanced::speed_lines(tables, skills, language)` for the speeds that the passive skills, the auras and the skills with a duration give. Only `with_skills` calls it, for the character and for its mercenary.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
 **Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary:
 
-- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
-- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum life, mana and stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum mana nor stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon)` gives what the masteries of a weapon add to the attack rating and to the damage.
-- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the skills and the auras of a character give. It is internal to `statistics`. `with_skills`, `two_weapons` and `selected_skill` use it.
+- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the passive skills, the auras and the active skills with a duration of a character give. It is internal to `statistics`. `with_skills`, `two_weapons` and `selected_skill` use it.
   - `without_weapon` gives the bonuses that depend on no weapon.
   - `with(weapon)` adds the masteries of a weapon. It calls `weapon_mastery`.
-- `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. Only `attacker` calls it.
+  - `active` gives the bonuses of the active auras, then those of the active skills with a duration.
+  - `keep_for_the_shape(shape)` leaves out the active bonuses that a selected skill does not have in its shape. It calls `shapes::stays_with_the_shape`.
+- `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. `attacker`, `with_skills` and `two_weapons` call it.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
@@ -1079,13 +1084,21 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that are active.
 - `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills`, `two_weapons` and `SkillBonuses::of_the_mercenary` call it for its mercenary.
+- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `SkillBonuses::of_the_mercenary` calls it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The aura of the character comes from its right button in both cases. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+
+**Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
+
+- `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
+- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
+- `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
+
+`character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
@@ -1098,7 +1111,7 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 |---|---|---|
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
 | the masteries of the weapon | `skill_bonuses::SkillBonuses` | none |
-| the auras | `skill_bonuses::SkillBonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
+| the auras and the active skills with a duration | `skill_bonuses::SkillBonuses` | `SkillBonuses::of_the_mercenary` |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
@@ -1137,7 +1150,8 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 **Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
 
 - `shapes::possible_shapes(kind, character, WeaponSet, skill_id)` gives the shapes in which a character can use a skill.
-- `shapes::shape_bonuses` gives what the shape adds. Only `selected_skill` calls it.
+- `shapes::shape_bonuses` gives what the shape adds, from the active skill of the shape when there is one. Only `selected_skill` calls it.
+- `shapes::stays_with_the_shape` tells whether an active skill counts for a selected skill that asks for a shape.
 
 **Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
 
@@ -1536,8 +1550,9 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
+| `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield, the skill of the mercenary and the active skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -1591,7 +1606,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - The auras of the character itself are left out. They are on its buttons.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
-- `aura_choice` makes an `AuraChoice` from the keys of a request and from the aura of the buttons. `character_scan` calls it.
+- `aura_choice` makes an `AuraChoice` from the keys of a request, from the aura of the buttons and from the active skills with a duration. `character_scan` calls it.
 
 `skill_buttons_dto`:
 

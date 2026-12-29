@@ -39,6 +39,7 @@ mod shield_and_boots;
 mod skill_bonuses;
 pub mod skills;
 mod spell_damage;
+pub mod timed_skills;
 pub mod two_weapons;
 pub mod usable_skills;
 pub mod with_skills;
@@ -173,8 +174,8 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
-    /// A passive skill of the character ([`with_skills`]), or the skill selected and the shape it
-    /// asks for ([`selected_skill`]).
+    /// A passive skill of the character ([`with_skills`]), a skill with a duration that is active
+    /// ([`timed_skills`]), or the skill selected and the shape it asks for ([`selected_skill`]).
     Skill {
         /// Identifier of the skill (`*Id` of `skills.txt`).
         skill_id: i32,
@@ -603,8 +604,23 @@ impl Base {
                     maximum.part(base, point, &total, &|name| totals.get(id(name)))
                 };
                 let mut lines = parts(bonuses, 100 * base * point, &part);
-                let percent = maximum.percent_of_the_items(base, &total, &points);
-                lines.push((Source::Percent, percent));
+                // each skill has its own percent in its own line, the items share a line
+                let mut of_the_items = maximum.percent_line(base, &total, &points);
+                for (line, (source, totals)) in lines[1..].iter_mut().zip(&bonuses.sources) {
+                    if source.is_skill() {
+                        let own = maximum.percent_line(base, &|name| totals.get(id(name)), &points);
+                        line.1 += own;
+                        of_the_items -= own;
+                    }
+                }
+                let skills = bonuses
+                    .sources
+                    .iter()
+                    .filter(|(source, _)| source.is_skill());
+                lines.insert(
+                    lines.len() - skills.count(),
+                    (Source::Percent, of_the_items),
+                );
                 lines
             };
             in_detail(bonuses.steps(lines, 100 * POINT))
@@ -730,7 +746,7 @@ impl Maximum {
         let flat = base + total(self.flat) * POINT;
         let percent = match self.percent {
             MaximumPercent::Whole(names) => flat * sum(names, total),
-            _ => self.percent_of_the_items(base, total, points),
+            _ => self.percent_line(base, total, points),
         };
         let attribute = total(self.attribute) * self.rate * POINT / 4;
         (100 * (flat + attribute) + percent).div_euclid(100 * POINT)
@@ -754,17 +770,17 @@ impl Maximum {
         100 * point * points + percent
     }
 
-    /// What the percent of the items gives to a maximum of base value `base`, in hundredths of the
-    /// unit of the save, with `total` and `points` as for [`Maximum::value`]; 0 for a percent that
-    /// each source has in its own line.
-    fn percent_of_the_items(
+    /// What the percent of the stats `given` adds to a maximum of base value `base`, in hundredths of
+    /// the unit of the save, with `points` as for [`Maximum::value`]; 0 for a percent that
+    /// [`Maximum::part`] counts.
+    fn percent_line(
         &self,
         base: i64,
-        total: &dyn Fn(&str) -> i64,
+        given: &dyn Fn(&str) -> i64,
         points: &dyn Fn(&str) -> i64,
     ) -> i64 {
         match self.percent {
-            MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * total(name),
+            MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * given(name),
             MaximumPercent::Whole(_) => 0,
         }
     }
@@ -880,6 +896,7 @@ mod tests {
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const STAMINA_PER_LEVEL: i32 = 242;
     const LIFE_PER_LEVEL: i32 = 216;
+    const STAMINA_PERCENT: i32 = 162;
     const CLASS_SKILLS: i32 = 83;
     const SKILL: i32 = 97;
     const SINGLE_SKILL: i32 = 107;
@@ -928,6 +945,7 @@ mod tests {
             (VITALITY_PER_LEVEL, "item_vitality_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
             (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
+            (STAMINA_PERCENT, "skill_staminapercent"),
             (LIFE_PER_LEVEL, "item_hp_perlevel"),
             (CLASS_SKILLS, "item_addclassskills"),
             (SKILL, "item_nonclassskill"),
@@ -1111,6 +1129,17 @@ mod tests {
                 ..naked()
             }
         );
+    }
+
+    /// The percent of the stamina does not raise what the vitality gives. No item of the game has
+    /// this statistic.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_stamina_raises_the_base_and_the_points() {
+        let stats = [(STAMINA, 15), (VITALITY, 10), (STAMINA_PERCENT, 20)];
+        let [first, _] = of(&amazon(vec![worn("amu", 2, &stats)])).equipped;
+        // 300 + 15 + 20 % of these 315, and 10 of the vitality
+        assert_eq!(first.stamina, Some(388));
     }
 
     #[tag(unit)]

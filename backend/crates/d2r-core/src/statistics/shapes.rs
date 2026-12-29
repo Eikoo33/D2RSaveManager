@@ -5,7 +5,7 @@ use d2r_save::character::Character;
 use serde::Serialize;
 
 use super::Source;
-use super::auras::{character_level, sheet_totals};
+use super::auras::sheet_totals;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -26,6 +26,11 @@ pub enum Shape {
 impl Shape {
     /// Every shape, the default one first.
     const ALL: [Shape; 2] = [Shape::Werewolf, Shape::Werebear];
+
+    /// The shape of state `state`.
+    fn of_state(state: &str) -> Option<Shape> {
+        Shape::ALL.into_iter().find(|shape| shape.state() == state)
+    }
 
     /// Its state: a skill asks for it, and `aurastate` names it for the skill that gives the shape.
     fn state(self) -> &'static str {
@@ -54,6 +59,17 @@ pub fn possible_shapes(
     possible.map(|(shape, ..)| shape).collect()
 }
 
+/// The shape that one of the active skills `active` gives, among those that the skill `skill_id`
+/// asks for; `None` without one.
+pub fn active_shape_of(kind: GameKind, skill_id: i32, active: &[i32]) -> Option<Shape> {
+    let skills = SkillsAndClasses::game(kind);
+    let asked = &skills.skill_use(skill_id)?.states;
+    active.iter().find_map(|&id| {
+        let given = &skills.skill_effects(id)?.aura_state;
+        Shape::of_state(given).filter(|_| asked.contains(given))
+    })
+}
+
 /// The shapes that a skill of states `states` asks for and that a character of skills `levels`
 /// has, the default one first, each one with the skill that gives it.
 fn learned_shapes<'a>(
@@ -76,27 +92,70 @@ fn learned_shapes<'a>(
     })
 }
 
+/// The shape that the active skills `active` give, with what it gives, `None` without one.
+fn active_shape<'a>(
+    skills: &SkillsAndClasses,
+    active: &'a [(Source, StatTotals)],
+) -> Option<(Shape, &'a (Source, StatTotals))> {
+    active.iter().find_map(|bonus| {
+        let effects = skills.skill_effects(skill_of(&bonus.0)?)?;
+        Some((Shape::of_state(&effects.aura_state)?, bonus))
+    })
+}
+
+/// Whether the bonus of `source`, an active skill, stays with a skill that asks for a shape and
+/// has it from the source `shape`: neither the skill of a shape, whose bonus counts apart, nor one
+/// that asks for another shape do.
+pub(super) fn stays_with_the_shape(
+    skills: &SkillsAndClasses,
+    source: &Source,
+    shape: &Source,
+) -> bool {
+    let state = |source| Some(&skills.skill_effects(skill_of(source)?)?.aura_state);
+    let gives_one = state(source).is_some_and(|state| Shape::of_state(state).is_some());
+    let asked = skill_of(source).and_then(|id| skills.skill_use(id));
+    let asked = asked.map_or(&[][..], |skill_use| &skill_use.states);
+    !gives_one && (asked.is_empty() || state(shape).is_some_and(|state| asked.contains(state)))
+}
+
+/// The identifier of the skill `source`, `None` for another source.
+fn skill_of(source: &Source) -> Option<i32> {
+    match source {
+        Source::Skill { skill_id, .. } => Some(*skill_id),
+        _ => None,
+    }
+}
+
 /// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
-/// skill: that of the shape `chosen`, or of the first possible one when it is not possible.
-/// Nothing for a skill without a shape. `None` when the character has no skill that gives a shape
-/// of `states`.
+/// skill: that of the shape `chosen`, or that of the active skills `active`, or the first possible
+/// one. The active one counts as it is, at the level of the weapon set that gives it. Nothing for a
+/// skill without a shape. `None` when no skill gives a shape of `states`, neither an active one nor
+/// one of `levels`.
 pub(super) fn shape_bonuses(
     tables: &CodecTables,
     skills: &SkillsAndClasses,
     levels: &CharacterSkills,
+    active: &[(Source, StatTotals)],
     states: &[String],
     chosen: Option<Shape>,
 ) -> Option<Vec<(Source, StatTotals)>> {
     if states.is_empty() {
         return Some(Vec::new());
     }
+    let active = active_shape(skills, active);
+    let active = active.filter(|(shape, _)| states.iter().any(|state| state == shape.state()));
+    if let Some((shape, bonus)) = active
+        && chosen.is_none_or(|chosen| chosen == shape)
+    {
+        return Some(vec![bonus.clone()]);
+    }
     let possible = || learned_shapes(skills, levels, states);
     let (_, skill, effects) = possible()
         .find(|&(shape, ..)| Some(shape) == chosen)
         .or_else(|| possible().next())?;
-    let level_of_another = |name: &str| character_level(skills, levels, name);
     let lines = effects.aura_stats.iter();
-    let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of_another);
+    // only the life reads another skill, and a hit has no value for it
+    let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None);
     let source = Source::Skill {
         skill_id: skill.skill_id,
         level: skill.level.with_items,
@@ -113,7 +172,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::Shape::{self, Werebear, Werewolf};
-    use super::possible_shapes;
+    use super::{active_shape_of, possible_shapes};
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
@@ -336,5 +395,19 @@ mod tests {
         assert_eq!(possible(&bear, "Fire Claws"), [Werebear]);
         let unknown = possible_shapes(GameKind::Warlock, &both, WeaponSet::First, -1);
         assert_eq!(unknown, []);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_active_shape_is_one_that_the_skill_asks_for() {
+        let of = |skill: &str, active: &[&str]| {
+            let active: Vec<i32> = active.iter().map(|name| id(name)).collect();
+            active_shape_of(GameKind::Warlock, id(skill), &active)
+        };
+        assert_eq!(of("Fire Claws", &["Consume", "Wearbear"]), Some(Werebear));
+        assert_eq!(of("Fury", &["Wearwolf"]), Some(Werewolf));
+        assert_eq!(of("Fury", &["Wearbear"]), None);
+        assert_eq!(of("Tornado", &["Wearwolf"]), None);
+        assert_eq!(of("Fire Claws", &[]), None);
     }
 }

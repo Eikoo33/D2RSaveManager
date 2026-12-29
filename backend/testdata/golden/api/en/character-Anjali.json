@@ -7130,6 +7130,92 @@
           ],
           []
         ],
+        "timedSkills": [
+          [
+            {
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 7,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [
+                267
+              ],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 264,
+              "name": "Cloak of Shadows",
+              "icon": "cloakofshadows",
+              "level": 8,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 24,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [
+                258
+              ],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 7,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [
+                267
+              ],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 264,
+              "name": "Cloak of Shadows",
+              "icon": "cloakofshadows",
+              "level": 8,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 24,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [
+                258
+              ],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 9,
@@ -9557,6 +9643,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -9619,6 +9707,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

@@ -5,15 +5,14 @@
 
 use d2r_save::character::Character;
 
-use super::advanced::{AdvancedLine, advanced_lines};
+use super::advanced::{AdvancedLine, advanced_lines, speed_lines};
 use super::attack::{character_rating, mercenary_rating};
-use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
+use super::auras::AuraChoice;
 use super::damage::{Damage, held_weapons, in_whole_points, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
 use super::passives::passive_bonuses;
 use super::shares::shared_lines;
 use super::skill_bonuses::SkillBonuses;
-use super::skills::{CharacterSkills, mercenary_skill};
 use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, detail, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -21,7 +20,6 @@ use crate::language::Language;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The advanced statistics of the mana and of the stamina: the sheet of a mercenary has neither, so
 /// Vigor and Meditation give it no line.
@@ -37,6 +35,10 @@ pub struct WithSkills {
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
     /// The maximum resistances.
     pub max_resistances: Elements<Option<ValueWithSkills>>,
+    /// The maximum life.
+    pub life: Option<ValueWithSkills>,
+    /// The maximum mana, `None` for a mercenary.
+    pub mana: Option<ValueWithSkills>,
     /// The maximum stamina.
     pub stamina: Option<ValueWithSkills>,
     /// The defense.
@@ -47,7 +49,7 @@ pub struct WithSkills {
     /// hand, which has the damages of each weapon ([`two_weapons`](super::two_weapons)).
     pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
-    /// game.
+    /// game, then the speeds that they give.
     pub advanced: Vec<AdvancedLine>,
 }
 
@@ -98,13 +100,15 @@ pub fn character_with_skills(
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = character_defense(kind, character, weapon_set, dexterity);
+    let mut advanced = advanced_lines(kind, &bonuses, language);
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         rating.detail,
         damage,
-        advanced_lines(kind, &bonuses, language),
+        advanced,
     )
 }
 
@@ -123,6 +127,8 @@ fn changed_values(
 ) -> Option<WithSkills> {
     let values = WithSkills {
         max_resistances: breakdown.max_resistances.map(ValueWithSkills::changed),
+        life: ValueWithSkills::changed(breakdown.life),
+        mana: breakdown.mana.and_then(ValueWithSkills::changed),
         stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
         defense: ValueWithSkills::changed(defense),
         resistances: breakdown
@@ -152,25 +158,19 @@ pub fn mercenary_with_skills(
 ) -> Option<WithSkills> {
     let tables = CodecTables::game(kind);
     let (mercenary, base) = mercenary_base(kind, character)?;
-    let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice, weapon_set);
-    let skills = SkillsAndClasses::game(kind);
-    let levels = CharacterSkills {
-        class: mercenary_skill(kind, skills, character)
-            .into_iter()
-            .collect(),
-        ..CharacterSkills::default()
-    };
-    let passives = passive_bonuses(tables, skills, &levels);
-    let skills_and_auras = [&passives[..], &auras].concat();
+    let skills = SkillBonuses::of_the_mercenary(kind, character, weapon_set, choice);
+    let active = skills.active();
+    let passives = passive_bonuses(tables, skills.skills, &skills.levels);
+    let skills_and_auras = [&passives[..], active].concat();
     let totals = mercenary_items_detailed_totals(kind, character, mercenary);
     let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
-    let damage_with = |auras| mercenary_damage_with(kind, character, mercenary, auras);
-    let damage = damage_with(&auras).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
+    let damage_with = |skills| mercenary_damage_with(kind, character, mercenary, skills);
+    let damage = damage_with(active).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
     let mut advanced = advanced_lines(kind, &bonuses, language);
     advanced.retain(|line| !NOT_FOR_A_MERCENARY.contains(&line.stat));
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
@@ -181,9 +181,11 @@ pub fn mercenary_with_skills(
     )
 }
 
-/// The parts `defense` of a defense, then what each of the `skills`, passive ones and auras, adds
-/// to it: its percent (`skill_armor_percent`, read in `tables`) of the whole defense, the
-/// dexterity and the flat defense of the items included. The percents add up, rounded down once.
+/// The parts `defense` of a defense, then what each of the `skills` (passive ones, auras, skills
+/// with a duration) adds to it: its percent (`skill_armor_percent`, read in `tables`) of the whole
+/// defense, the dexterity and the flat defense of the items included. The percents add up, rounded
+/// down once. A skill that replaces the defense comes last: Berserk (`armor_override_percent`, a
+/// percent of everything before it) takes it to 0.
 ///
 /// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
 /// 80 %. A barbarian mercenary of level 91 has 4555 without any item, 6513 with an armour of
@@ -195,14 +197,19 @@ fn raised_defense(
     mut defense: Detail,
     skills: &[(Source, StatTotals)],
 ) -> Detail {
-    let id = tables
-        .stat_id("skill_armor_percent")
-        .expect("a stat of the game");
-    let whole: i64 = defense.iter().map(|part| part.value).sum();
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let (percent, replaced) = (id("skill_armor_percent"), id("armor_override_percent"));
+    let sum = |defense: &Detail| -> i64 { defense.iter().map(|part| part.value).sum() };
+    let whole = sum(&defense);
     let lines = skills
         .iter()
-        .map(|(source, totals)| (source.clone(), whole * totals.get(id)));
+        .map(|(source, totals)| (source.clone(), whole * totals.get(percent)));
     defense.extend(detail(shared_lines(lines.collect(), 100)));
+    let whole = sum(&defense);
+    let lines = skills
+        .iter()
+        .map(|(source, totals)| (source.clone(), whole * totals.get(replaced) / 100));
+    defense.extend(detail(lines.collect()));
     defense
 }
 
@@ -504,7 +511,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         });
         assert_eq!(damage, Some(expected.to_vec()));
@@ -575,7 +582,7 @@ mod tests {
                 kind: DamageKind::Lightning,
                 min: 8,
                 max: 14,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(Source::Item { index: 0 }, 5, 9),
                     part(Source::Percent, 1, 1),

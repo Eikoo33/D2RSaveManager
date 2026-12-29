@@ -7586,24 +7586,132 @@
           []
         ],
         "passiveSkills": [
+          [],
+          []
+        ],
+        "timedSkills": [
           [
             {
-              "skillId": 148,
-              "name": "Vitesse accrue",
-              "level": 6,
-              "lines": [
-                "Vitesse de marche/course : +30%"
-              ]
+              "skillId": 138,
+              "name": "Cri",
+              "icon": "shout",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 144,
+              "name": "Concentration",
+              "icon": "concentrate",
+              "level": 8,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 149,
+              "name": "Ordres de combat",
+              "icon": "battleorders",
+              "level": 32,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 152,
+              "name": "Berserk",
+              "icon": "berserk",
+              "level": 27,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 155,
+              "name": "Commande de bataille",
+              "icon": "battlecommand",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ],
           [
             {
-              "skillId": 148,
-              "name": "Vitesse accrue",
+              "skillId": 138,
+              "name": "Cri",
+              "icon": "shout",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 144,
+              "name": "Concentration",
+              "icon": "concentrate",
               "level": 8,
-              "lines": [
-                "Vitesse de marche/course : +33%"
-              ]
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 149,
+              "name": "Ordres de combat",
+              "icon": "battleorders",
+              "level": 32,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 152,
+              "name": "Berserk",
+              "icon": "berserk",
+              "level": 27,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "skillId": 155,
+              "name": "Commande de bataille",
+              "icon": "battlecommand",
+              "level": 13,
+              "weaponSet": 2,
+              "reachesMercenary": true,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ]
         ],
@@ -7775,6 +7883,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": {
               "value": 1059,
               "sources": [
@@ -8472,9 +8582,29 @@
             },
             "attackRating": null,
             "damage": null,
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "velocitypercent",
+                "layer": 0,
+                "text": "Vitesse de marche/course : +30%",
+                "value": 30,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Vitesse accrue",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 6,
+                    "value": 30
+                  }
+                ]
+              }
+            ]
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": {
               "value": 1211,
               "sources": [
@@ -9354,7 +9484,25 @@
             },
             "attackRating": null,
             "damage": null,
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "velocitypercent",
+                "layer": 0,
+                "text": "Vitesse de marche/course : +33%",
+                "value": 33,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Vitesse accrue",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 33
+                  }
+                ]
+              }
+            ]
           }
         ],
         "twoWeapons": [
@@ -12020,6 +12168,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -12090,6 +12240,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

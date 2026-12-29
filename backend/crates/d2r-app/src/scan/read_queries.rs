@@ -305,6 +305,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
     use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::item::Item;
@@ -334,7 +335,7 @@ mod tests {
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::statistics_dto::{
         CharacterStats, DamageKind, DetailedValue, MercenaryStats, SourceKind, SourceLine,
-        StatBreakdown, StatValues,
+        StatBreakdown, StatValues, ValueWithSkills,
     };
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
@@ -908,6 +909,68 @@ mod tests {
         assert_eq!(first.and_then(|values| values.damage), None);
         let mercenary = detail.mercenary_stats.expect("a mercenary");
         assert_eq!(mercenary.with_skills[0], None);
+    }
+
+    /// Picsou has Battle Orders 32 and Shout 13 with his weapon set II: 128 % of life and 220 % of
+    /// defense, for him and for his mercenary, of life 1480 and of defense 1521.
+    #[tag(integration)]
+    #[test]
+    fn the_values_with_the_skills_count_the_skills_with_a_duration_chosen() {
+        const BATTLE_ORDERS: i32 = 149;
+        const SHOUT: i32 = 138;
+        let picsou = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
+        let detail = |timed_skills: &[i32]| {
+            let choice = SheetChoice {
+                timed_skills: timed_skills.iter().copied().collect(),
+                ..SheetChoice::default()
+            };
+            character(&snapshot, "", "Picsou", &choice).expect("found")
+        };
+        let chosen = detail(&[SHOUT, BATTLE_ORDERS, -1]);
+        for timed in &chosen.stats.timed_skills {
+            let active: Vec<_> = timed
+                .iter()
+                .filter(|skill| skill.active)
+                .map(|skill| (skill.skill_id, skill.level, skill.weapon_set))
+                .collect();
+            assert_eq!(
+                active,
+                [
+                    (SHOUT, 13, WeaponSet::Second),
+                    (BATTLE_ORDERS, 32, WeaponSet::Second)
+                ]
+            );
+        }
+        let of_the_skills = |value: &Option<ValueWithSkills>| {
+            let value = value.as_ref().expect("a value that a skill changes");
+            let names = value.sources.iter().filter(|line| line.level.is_some());
+            let names: Vec<_> = names.map(|line| (line.name.clone(), line.level)).collect();
+            (value.value, names)
+        };
+        let line = |name: &str, level| (Some(name.to_owned()), Some(level));
+        let mercenary = chosen.mercenary_stats.expect("a known mercenary");
+        let values = mercenary.with_skills[0].as_ref().expect("changed");
+        let orders = [line("Ordres de combat", 32)];
+        assert_eq!(of_the_skills(&values.life), (3374, orders.to_vec()));
+        assert_eq!(of_the_skills(&values.defense).0, 4867);
+        assert_eq!(values.mana, None);
+        let values = chosen.stats.with_skills[0].as_ref().expect("changed");
+        assert_eq!(of_the_skills(&values.life).1, orders);
+        assert_eq!(of_the_skills(&values.mana).1, orders);
+
+        // none by default, and the list does not change
+        let default = detail(&[]);
+        let counted = |detail: &CharacterDetail| {
+            let skills = detail.stats.timed_skills[0].iter();
+            skills.filter(|skill| skill.chosen || skill.active).count()
+        };
+        assert_eq!(
+            (counted(&default), counted(&detail(&[SHOUT, BATTLE_ORDERS]))),
+            (0, 2)
+        );
+        let values = default.stats.with_skills[0].as_ref().expect("Iron Skin");
+        assert_eq!((&values.life, &values.mana), (&None, &None));
     }
 
     /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the

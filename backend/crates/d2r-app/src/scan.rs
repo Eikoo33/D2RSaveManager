@@ -47,6 +47,7 @@ pub mod skills_dto;
 pub mod snapshot;
 pub mod stash_scan;
 pub mod statistics_dto;
+pub mod timed_skills_dto;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;

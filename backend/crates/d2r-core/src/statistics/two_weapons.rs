@@ -15,7 +15,7 @@
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
-use super::auras::{AuraChoice, aura_bonuses, available_mercenary_auras};
+use super::auras::AuraChoice;
 use super::damage::{
     Damage, Weapon, character_weapons, in_whole_points, mercenary_weapon_damage, mercenary_weapons,
     weapon_damage,
@@ -101,8 +101,8 @@ pub fn mercenary_two_weapons(
 ) -> Option<[HeldWeapon; 2]> {
     let mercenary = mercenary_level(kind, character)?;
     let weapons = mercenary_weapons(kind, character, mercenary)?;
-    let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice, weapon_set);
+    let skills = SkillBonuses::of_the_mercenary(kind, character, weapon_set, choice);
+    let active = skills.active();
     Some(with_each(&weapons, |weapon, other| {
         let totals = mercenary_hit_totals(kind, character, mercenary, other);
         held_weapon(
@@ -120,8 +120,8 @@ pub fn mercenary_two_weapons(
                     auras,
                 ))
             },
-            &auras,
-            &auras,
+            active,
+            active,
         )
     }))
 }
@@ -328,7 +328,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         }
     }
@@ -399,7 +399,7 @@ mod tests {
         let cold = || damage(DamageKind::Cold, (15, 45), vec![item(48, 15, 45)]);
         let lightning = || damage(DamageKind::Lightning, (1, 8), vec![item(27, 1, 8)]);
         let poison = || Damage {
-            seconds: Some(4),
+            frames: Some(112),
             ..damage(
                 DamageKind::Poison,
                 (46, 46),
@@ -735,7 +735,7 @@ mod tests {
         assert_eq!(
             right.damage[1..],
             [Damage {
-                seconds: Some(3),
+                frames: Some(75),
                 ..damage(
                     DamageKind::Poison,
                     (58, 117),
