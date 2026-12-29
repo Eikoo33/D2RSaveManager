@@ -4664,6 +4664,7 @@
           [],
           []
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 30,

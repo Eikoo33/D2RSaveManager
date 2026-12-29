@@ -3185,7 +3185,7 @@ A damage line of the game includes the elemental damages:
 
 The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary, but for Enchant. The first case that applies gives the colour:
 
-1. the damage of the character counts an active Enchant: red. [Enchant does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary), so this case is for the character only;
+1. the damage of the character counts an active Enchant: red. This case is for the character only. Its Enchant [does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary);
 2. a poison damage counts: green;
 3. a cold damage counts: blue;
 4. a lightning damage counts: yellow;
@@ -6447,7 +6447,12 @@ Some skills change the values of the one who uses them for some time. Shout is a
 - Several can be active together, unless [they exclude each other](#skills-that-exclude-each-other).
 - An active skill changes every value that it touches. These values are the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
 
-The rules of this section come from the tables. A capture confirms three points for Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage. The other rules are to check in the game. The sections below add what is less certain.
+The rules of this section come from the tables. Captures of the game confirm these points:
+
+- Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage.
+- A skill of an item: its [fixed level](#skills-that-the-items-cast-or-hold-in-charges), the defense that Chilling Armor gives, and the poison that Venom gives.
+
+The other rules are to check in the game. The sections below add what is less certain.
 
 #### Which skills can be active
 
@@ -6493,9 +6498,12 @@ A skill can have two lines in the list: the one of the character and the one of 
 | the character | the [level of its skill](#weapon-set-that-gives-the-level), whatever the items cast |
 | an item | the highest level among the items. At the same level, the highest chance counts, then the first item |
 
-- **Fixed level.** The bonuses to the skills do not raise the level of an item. Battle Command does not either. To check in the game.
+- **Fixed level.** The bonuses to the skills do not raise the level of an item. Two captures of the game confirm it, in town:
+  - **A cast.** Fortitude casts Chilling Armor 15 on Valhara. Its Harlequin Crest gives +2 to all skills. The game shows a defense of 6097, the value of level 15. Level 17 would give 6481.
+  - **Charges.** Kara, a Sorceress of level 95, uses the charges of Venom 3 of her Arachnid Mesh. The damage of her normal attack goes from 6–60 to 96–170. So Venom adds a poison of 90–110, the value of level 3. Her attack rating stays 75.
+- **Battle Command.** It does not raise the level of an item either. To check in the game.
 - **Synergies and masteries.** The formulas are those of the skill of the character. So the invested points of the other skills count. Example: Warmth raises the Enchant of an item. The percents of the element count too, such as Fire Mastery. To check in the game.
-- **Mercenary.** The skills that its own items cast do not count.
+- **Mercenary.** The skills that its own items cast have [rules of their own](#skills-that-the-items-of-the-mercenary-cast).
 
 Two runewords cast three skills that no class has (`skills.txt`). These skills have the same values at every level:
 
@@ -6619,9 +6627,64 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 #### Skills with a duration that reach the mercenary
 
-Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So Enchant changes nothing for the mercenary.
+Shout, Battle Orders and Battle Command act on the party. Their `auratargetstate` is the same as their `aurastate`. So they change the values of the mercenary too. They keep [the level](#weapon-set-that-gives-the-level) that they have for the character. The other skills act on the character alone. So the Enchant of the character changes nothing for the mercenary.
 
 The sheet of the mercenary shows no mana and no stamina. So Battle Orders only changes its life.
+
+#### Skills that the items of the mercenary cast
+
+The items that the mercenary wears can cast a skill by themselves too. Example: Treachery casts Fade and Venom. The user chooses the active ones in a list of their own. They change the values of the mercenary alone.
+
+| Point | Rule |
+|---|---|
+| items that count | those that the mercenary wears and can use |
+| skills that count | those of the [list](#which-skills-can-be-active) that give a value of the sheet |
+| what casts the skill | an attack, a hit, a kill or a hit taken. The charges do not count: a mercenary does not use them |
+| level | the one of the item. Nothing raises it |
+| same skill on several items | the highest level counts, as for the character |
+| points and masteries of the character | they do not count: the mercenary has no point in these skills |
+| percents of an element | those of the items of the mercenary raise neither the fire of Enchant nor the poison of Venom, as for the [other elements of a mercenary](#elements-of-a-mercenary) |
+| shape | a skill that asks for a shape is in the list only when an item of the mercenary casts this shape |
+| skills that exclude each other | the [same groups](#skills-that-exclude-each-other). The first one of the list counts |
+
+- The active skills of the character that [reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary) go on. Their values are added to these.
+- A skill can come from the character and from an item of the mercenary. It counts once, at the highest level.
+- The mercenary has one weapon set. So the choice holds for the two weapon sets of the character.
+- These rules are deduced from those of the character. Captures of the game confirm [Venom and Fade](#captures-of-the-skills-cast-by-an-item-of-a-mercenary). To check in the game: the other skills, the charges, and the percents of an element.
+
+Example: the mercenary of Ilda wears Treachery. Its helm holds charges of Venom, which do not count.
+
+| Active skill and level | Value without it | Value with it |
+|---|---|---|
+| Fade 15: 60 | resistances in Hell 27, 75, 57 and 85 | 75, 75, 75 and 85, the maximum |
+| Venom 15 | poison 75 of its weapon, in 5 seconds | 311–331, in 0.4 second |
+
+The values of this example are to check in the game.
+
+##### Captures of the skills cast by an item of a mercenary
+
+Hoku is a Barbarian of act 5, of level 91, with Iron Skin 16. He wears Treachery. One hand holds the War Sword of Blight, with a poison of 7 over 3 seconds. The other one holds the Static Dimensional Blade, with 1–94 of lightning. The game shows these values while Venom 15 of Treachery is active:
+
+| Value | Without Venom, by the application | With Venom 15, in the game |
+|---|---|---|
+| damage of the War Sword | 264–316 | 562–634 |
+| damage of the Dimensional Blade | 274–451 | 579–776 |
+| defense | 7411 | 7411 |
+
+The application gives the same values with Venom. This capture confirms these points:
+
+- Venom adds 305–325 to each weapon.
+- Venom sets the length of the poison of the War Sword. This poison then leaves less than one point.
+
+Another capture shows the fire resistance of Hoku in Hell, with Fade 15 of Treachery active. The tooltip of the game gives these values:
+
+| Line of the tooltip | In the game | Calculation of the application |
+|---|---|---|
+| Bonus | +234 % | 159 of the mercenary + 15 of Harlequin Crest + 60 of Fade 15 |
+| Difficulty Penalty | −100 % | −100 |
+| resistance | 75 % | 234 − 100 = 134, lowered to the maximum of 75 |
+
+Without Fade, the bonus would be 174 and the resistance 74 %. So the capture confirms the 60 points of Fade 15.
 
 #### How an active skill changes a value
 
@@ -6653,7 +6716,7 @@ The speeds that the skills give have two lines, after the other [advanced statis
 - A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
 - Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
 - The formula of Vigor goes from 7 towards 50 (`dm56`). It gives 43 % at level 20. The formula of Fanaticism goes from 10 towards 40 (`dm34`). It gives 14 % at level 1.
-- **Mercenary.** The auras that act on it give it the same two lines. The skills with a duration that reach it give no speed.
+- **Mercenary.** The auras that act on it give it the same two lines. The [skills that its items cast](#skills-that-the-items-of-the-mercenary-cast) can give them too, such as Burst of Speed. The skills of the character that reach it give no speed.
 - **Enemies.** Holy Freeze lowers these two statistics on the enemies. It gives no line.
 - These two statistics are not the speeds of the items. The items give `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The two lines do not count them.
 - The application adds the values of several sources. No table gives this rule. To check in the game.
@@ -6697,7 +6760,7 @@ Some skills of the list also give a statistic without a value:
 
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
+The values follow from the tables, on the reference saves. A capture of the game confirms the defense of Valhara. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|

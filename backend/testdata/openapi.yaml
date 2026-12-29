@@ -311,6 +311,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
+        - $ref: '#/components/parameters/MercenaryTimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -519,6 +520,7 @@ paths:
         - $ref: '#/components/parameters/RightSkill2'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
+        - $ref: '#/components/parameters/MercenaryTimedSkills'
       responses:
         '200':
           description: Detail of the character
@@ -1742,6 +1744,18 @@ components:
         `CharacterStats.timedSkills` counts, whatever their order here
       schema: { type: string, default: '' }
       example: '149,138,60i'
+    MercenaryTimedSkills:
+      name: mercenaryTimedSkills
+      in: query
+      required: false
+      description: |
+        skills that are active among those that the items of the mercenary cast, separated by commas
+        (`TimedSkillOption.id`, such as `60i`). They change the values of the mercenary alone. Absent
+        or empty: none. A skill that is not in `CharacterStats.mercenaryTimedSkills` is ignored, and
+        so is a text that is not an identifier. Among the skills that exclude each other, the first
+        one of this list counts, whatever their order here
+      schema: { type: string, default: '' }
+      example: '60i,267i'
     BackupDay:
       name: day
       in: path
@@ -2433,7 +2447,7 @@ components:
       additionalProperties: false
       required: [id, skillId, name, icon, level, weaponSet, item, reachesMercenary, excludes, group, asksFor, chosen, active]
       properties:
-        id: { type: string, pattern: '^[0-9]+i?$', description: 'names the line in the parameter timedSkills, unique in the list: skillId for the skill of the character ("60"), skillId and i for the one of an item ("60i")' }
+        id: { type: string, pattern: '^[0-9]+i?$', description: 'names the line in the parameter timedSkills (mercenaryTimedSkills for a skill of the items of the mercenary), unique in the list: skillId for the skill of the character ("60"), skillId and i for the one of an item ("60i")' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt). Two lines have the same one when the character has the skill and an item gives it' }
         name: { type: string, description: 'name of the skill, in the item language' }
         icon: { type: string, description: 'key of its icon, as UsableSkill.icon' }
@@ -2451,7 +2465,7 @@ components:
           items: { type: string }
         group: { type: [integer, 'null'], format: int32, minimum: 1, description: 'the group of the state of the skill (group of states.txt); null for a state without a group. Two skills of the same group exclude each other, but for a skill and the shape that it asks for' }
         asksFor: { type: [string, 'null'], description: 'the id of the line of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul). When two lines give it, the chosen one, or else the first one; null for a skill that asks for no shape' }
-        chosen: { type: boolean, description: 'whether the parameter timedSkills names it' }
+        chosen: { type: boolean, description: 'whether the parameter of its list (timedSkills or mercenaryTimedSkills) names it' }
         active: { type: boolean, description: 'whether it counts in the values; a chosen skill does not count when the one of asksFor is not active, nor when a chosen skill before it in the list excludes it' }
     TimedSkillItem:
       description: 'the item that casts a skill with a duration by itself, or that holds it in charges'
@@ -2484,7 +2498,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, timedSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, passiveChances, passiveSkills, timedSkills, mercenaryTimedSkills, defense, attackRating, damage, unusableItems, withSkills, skillButtons]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2525,6 +2539,10 @@ components:
           items:
             type: array
             items: { $ref: '#/components/schemas/TimedSkillOption' }
+        mercenaryTimedSkills:
+          description: 'the skills with a duration that the items worn by its mercenary cast by themselves (RG-PERS-10), for the mercenary alone: item is never null nor holds charges, weaponSet is 1 and reachesMercenary is true; the parameter mercenaryTimedSkills changes chosen and active only; empty without a mercenary, without such an item and when the save could not be read'
+          type: array
+          items: { $ref: '#/components/schemas/TimedSkillOption' }
         defense:
           description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
           type: array
@@ -2799,7 +2817,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the auras and the active skills of the character that reach the mercenary change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the auras and the active skills of the character that reach the mercenary and those that its items cast change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -2966,7 +2984,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) and the active skills that its items cast (parameter mercenaryTimedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:

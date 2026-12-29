@@ -25,7 +25,9 @@ use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
 use d2r_core::statistics::passive_chances::character_passive_chances;
 use d2r_core::statistics::passive_lines::character_passive_lines;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
-use d2r_core::statistics::timed_skills::available_timed_skills;
+use d2r_core::statistics::timed_skills::{
+    available_mercenary_timed_skills, available_timed_skills,
+};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
 use d2r_core::statistics::{
@@ -435,12 +437,15 @@ fn wearers(
     };
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
     let own = held.each_ref().map(HeldSkills::own_aura);
-    let auras = aura_choice(
-        &available,
-        choice.auras.as_deref(),
-        own,
-        &choice.timed_skills,
-    );
+    let auras = AuraChoice {
+        mercenary_timed: choice.mercenary_timed_skills.clone(),
+        ..aura_choice(
+            &available,
+            choice.auras.as_deref(),
+            own,
+            &choice.timed_skills,
+        )
+    };
     let timed_skills = available_timed_skills(kind, character, &auras);
     let skill_names = SkillNames {
         skills: describer.skills_and_classes,
@@ -530,6 +535,13 @@ fn wearers(
         sources: &mercenary_names,
         ..skill_names
     };
+    let mercenary_timed_skills = available_mercenary_timed_skills(kind, character, &auras)
+        .into_iter()
+        .map(|skill| {
+            let chosen = &choice.mercenary_timed_skills;
+            TimedSkillOption::new(skill, chosen, &mercenary_skill_names)
+        })
+        .collect();
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
         .zip(mercenary_advanced_lines(kind, character, languages.items))
@@ -603,7 +615,10 @@ fn wearers(
             )
         });
     Wearers {
-        stats,
+        stats: CharacterStats {
+            mercenary_timed_skills,
+            ..stats
+        },
         mercenary_stats,
         mercenary,
         auras: AuraOption::all(&available, character_names, &mercenary_names),
@@ -1689,6 +1704,7 @@ mod tests {
             CharacterStats {
                 skill_buttons: detail.stats.skill_buttons.clone(),
                 timed_skills: detail.stats.timed_skills.clone(),
+                mercenary_timed_skills: detail.stats.mercenary_timed_skills.clone(),
                 ..CharacterStats::new(
                     character_statistics(GameKind::Warlock, &character),
                     detail.stats.equipped_sources.clone(),

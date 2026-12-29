@@ -146,14 +146,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -415,6 +415,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `leftSkill1`, `rightSkill1`, `leftSkill2`, `rightSkill2` | [the skill of each button](#skills-of-the-buttons), with the weapon set I, then II |
 | `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
 | `timedSkills` | [the active skills with a duration](#active-skills-with-a-duration) |
+| `mercenaryTimedSkills` | [the active skills that the items of the mercenary cast](#active-skills-of-the-items-of-the-mercenary) |
 
 The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
@@ -689,6 +690,24 @@ Example: the reference character Picsou, with `timedSkills=149,138` (Battle Orde
 | defense of the character, with Iron Skin | 354 | 788 |
 | life of the mercenary | 1480, `withSkills[0].life` is null | 3374 |
 
+#### Active skills of the items of the mercenary
+
+`mercenaryTimedSkills` tells which skills are active among those that the items of the mercenary cast, such as the Fade of Treachery ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-that-the-items-of-the-mercenary-cast)). Its value is a list of `id` of [`stats.mercenaryTimedSkills`](#mercenarytimedskills-of-stats), separated by commas. Example: `mercenaryTimedSkills=60i,267i`.
+
+- Absent or empty: none is active.
+- An active skill changes the values of the mercenary: every `withSkills` of `mercenaryStats` and the values of its `skills`. It changes nothing in the values of the character.
+- It also changes `chosen` and `active` of `stats.mercenaryTimedSkills`.
+- A skill that is not in this list is ignored, without an error. A text that is not an identifier is ignored too.
+- Among the skills that exclude each other, the first chosen one in the order of the list counts.
+- The skills of `timedSkills` that reach the mercenary still count. When both parameters give the same skill, the highest level counts, once.
+
+Example: the reference character Ilda, with `mercenaryTimedSkills=267i,278i` (Fade and Venom of Treachery). The values come from the golden file `character-Ilda-mercenary-timed-skills`.
+
+| Value of the mercenary | Without `mercenaryTimedSkills` | With it |
+|---|---|---|
+| resistances in Hell | 27, 75, 57 and 85, `withSkills[0]` is null | 75, 75, 75 and 85 |
+| poison damage of its attack skill | 75, in 5 seconds | 311–331, in 0.4 second |
+
 #### `defense`, `attackRating` and `damage` of `stats`
 
 Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count. The values that the passive skills, the auras and the [active skills with a duration](#active-skills-with-a-duration) change are in [`withSkills`](#withskills-of-stats).
@@ -874,6 +893,17 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
   }
 ]
 ```
+
+#### `mercenaryTimedSkills` of `stats`
+
+This field gives the skills that the items of the mercenary cast by themselves ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). It is one list of `TimedSkillOption`, since a mercenary has one weapon set. The parameter [`mercenaryTimedSkills`](#active-skills-of-the-items-of-the-mercenary) makes them active. The fields are those of [`timedSkills`](#timedskills-of-stats), with these values:
+
+- `id` always ends with `i`, and `item` is never null;
+- `trigger` of `item` is never `charges`, and `chance` is never null;
+- `weaponSet` is always 1;
+- `reachesMercenary` is always true.
+
+The list is empty without a mercenary, without such an item, and when the save could not be read.
 
 #### `skillButtons` of `stats`
 

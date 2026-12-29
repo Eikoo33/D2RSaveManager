@@ -744,6 +744,8 @@ pub struct CharacterStats {
     pub passive_skills: [Vec<PassiveSkill>; 2],
     /// The skills with a duration that it can have active, with weapon set I, then II.
     pub timed_skills: [Vec<TimedSkillOption>; 2],
+    /// The skills with a duration that the items of its mercenary cast, for the mercenary alone.
+    pub mercenary_timed_skills: Vec<TimedSkillOption>,
     /// Defenses, parallel to `equipped`.
     pub defense: [DetailedValue; 2],
     /// Attack ratings without the skills, parallel to `equipped`.
@@ -795,6 +797,7 @@ impl CharacterStats {
             passive_chances: [Vec::new(), Vec::new()],
             passive_skills: [Vec::new(), Vec::new()],
             timed_skills: [Vec::new(), Vec::new()],
+            mercenary_timed_skills: Vec::new(),
             defense,
             attack_rating,
             damage,
@@ -1190,7 +1193,7 @@ pub(crate) mod tests {
             })
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"timedSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"timedSkills":[[],[]],"mercenaryTimedSkills":[],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),

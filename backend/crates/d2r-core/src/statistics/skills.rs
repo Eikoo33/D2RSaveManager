@@ -243,6 +243,19 @@ pub fn mercenary_item_auras(kind: GameKind, character: &Character) -> Vec<Charac
     })
 }
 
+/// The skills that the items worn by the mercenary of `character` cast by themselves, in the order of
+/// the items: those that it can use, as for [`mercenary_item_auras`]. A mercenary does not use the
+/// charges.
+pub(super) fn mercenary_item_casts(kind: GameKind, character: &Character) -> Vec<ItemCast> {
+    let casts = mercenary_level(kind, character).map_or_else(Vec::new, |mercenary| {
+        item_casts(&mercenary_source_stats(kind, character, mercenary))
+    });
+    let casts = casts.into_iter();
+    casts
+        .filter(|cast| cast.trigger != CastTrigger::Charges)
+        .collect()
+}
+
 /// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the levels of
 /// a same aura add up, the detail giving each source its level, in the order of the sources.
 fn item_auras(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<CharacterSkill> {

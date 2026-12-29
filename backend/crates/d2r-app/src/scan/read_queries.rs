@@ -1019,6 +1019,48 @@ mod tests {
         assert_eq!((armour.level, armour.value), (Some(15), 3965));
     }
 
+    /// The mercenary of Ilda wears Treachery: Fade 15 gives 60 % to its resistances, 75 % at most.
+    /// Venom changes its poison. The charges of Venom of its helm are left out.
+    #[tag(integration)]
+    #[test]
+    fn the_skills_that_the_items_of_the_mercenary_cast_are_offered_and_count_for_it_alone() {
+        let ilda = include_bytes!("../../../../testdata/saves/Ilda.d2s");
+        let snapshot = reference_snapshot(&[("Ilda.d2s", ilda)]);
+        let detail = |text: &str| {
+            let choice = SheetChoice {
+                mercenary_timed_skills: SheetChoice::timed_skills_of(text),
+                ..SheetChoice::default()
+            };
+            character(&snapshot, "", "Ilda", &choice).expect("found")
+        };
+        let without = detail("");
+        let with = detail("267i,60i,267");
+        let skills = with.stats.mercenary_timed_skills.iter();
+        let given = skills.map(|skill| {
+            let item = skill.item.as_ref().expect("an item");
+            let state = (skill.chosen, skill.active, skill.reaches_mercenary);
+            (&*skill.id, &*item.name, skill.level, item.chance, state)
+        });
+        assert_eq!(
+            given.collect::<Vec<_>>(),
+            [
+                ("267i", "Traîtrise", 15, Some(5), (true, true, true)),
+                ("278i", "Traîtrise", 15, Some(25), (false, false, true)),
+            ]
+        );
+        assert_eq!(with.stats.with_skills, without.stats.with_skills);
+        let of_the_mercenary = |detail: CharacterDetail| {
+            let mercenary = detail.mercenary_stats.expect("a known mercenary");
+            mercenary
+                .with_skills
+                .map(|values| Some(values?.resistances))
+        };
+        assert_eq!(of_the_mercenary(without), [None, None]);
+        let [first, second] = of_the_mercenary(with);
+        assert_eq!(first, second);
+        assert!(first.is_some());
+    }
+
     /// The mercenary of Picsou has Holy Freeze: his Battle Command raises the level of this aura
     /// in the list too, like in the detail of a value. It is no item that raises it.
     #[tag(integration)]

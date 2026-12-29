@@ -403,7 +403,8 @@ WaypointLine    { name: string, active: boolean[3] }
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][],
                   passiveChances: PassiveChance[][], passiveSkills: PassiveSkill[][],
-                  timedSkills: TimedSkillOption[][], defense: DetailedValue[],
+                  timedSkills: TimedSkillOption[][], mercenaryTimedSkills: TimedSkillOption[],
+                  defense: DetailedValue[],
                   attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
                   withSkills: (StatsWithSkills | null)[], skillButtons: (SkillButtons | null)[],
                   twoWeapons?: (WeaponStats[] | null)[] }
@@ -418,6 +419,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `passiveChances` | the chances of critical strike and of pierce of the passive skills and of the items, parallel to `equipped`: one list per weapon set. Both lists are empty when the save cannot be read. See `PassiveChance` |
 | `passiveSkills` | what the passive skills give and no other field shows, parallel to `equipped`: one list of skills per weapon set. Both lists are empty when the save cannot be read. See `PassiveSkill` |
 | `timedSkills` | the skills with a duration that the character can have active, parallel to `equipped`: one list per weapon set shown. Both lists are empty when the save cannot be read. See `TimedSkillOption` |
+| `mercenaryTimedSkills` | the skills that the items of its mercenary cast, for the mercenary alone. One list, empty without a mercenary or without such an item. See `TimedSkillOption` |
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison. The auras and the skills do not count. See `DamageLine` |
@@ -515,7 +517,7 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 The field `withSkills` of `MercenaryStats`:
 
 - It has one element per weapon set of the character (I, then II). The auras of the character depend on its weapon set.
-- An element is null when no value changes. The auras, the passive skill of the mercenary and the active skills of the character that reach the mercenary can change one. `reachesMercenary` of [`timedSkills`](api.md#active-skills-with-a-duration) names these skills.
+- An element is null when no value changes. These can change one: the auras, the passive skill of the mercenary, the active skills of the character that reach the mercenary, and the active skills that its items cast. `reachesMercenary` of [`timedSkills`](api.md#active-skills-with-a-duration) names the skills of the character. [`mercenaryTimedSkills`](api.md#mercenarytimedskills-of-stats) holds those of the items.
 - The `stamina` of an element is always null. Its `advanced` has no line of the mana regeneration nor of the stamina recovery.
 - The [passive skill of the mercenary](../functional/business-rules.md#passive-skill-of-the-mercenary) counts, whatever the auras. Its line in `defense` has no `origin`.
 
@@ -650,7 +652,7 @@ TimedSkillOption { id: string, skillId, name, icon, level, weaponSet: 1 | 2, ite
 TimedSkillItem  { name, trigger: 'attack' | 'striking' | 'kill' | 'struck' | 'charges', chance: number | null }
 ```
 
-A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration).
+A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration). `mercenaryTimedSkills` uses the same type for the [skills that the items of the mercenary cast](../functional/business-rules.md#skills-that-the-items-of-the-mercenary-cast). A [parameter of its own](api.md#active-skills-of-the-items-of-the-mercenary) chooses them.
 
 | Field | Meaning |
 |---|---|

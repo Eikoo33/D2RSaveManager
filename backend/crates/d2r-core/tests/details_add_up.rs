@@ -29,7 +29,9 @@ use d2r_core::statistics::selected_skill::{
     SelectedSkill, character_selected_skill, mercenary_selected_skill,
 };
 use d2r_core::statistics::skills::character_skills;
-use d2r_core::statistics::timed_skills::{TimedSkill, available_timed_skills};
+use d2r_core::statistics::timed_skills::{
+    TimedSkill, available_mercenary_timed_skills, available_timed_skills,
+};
 use d2r_core::statistics::two_weapons::{HeldWeapon, character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
@@ -432,7 +434,13 @@ fn walk_the_mercenary(walk: &mut Walk, character: &Character, weapon_set: Weapon
     let skills: Vec<i32> = skills.iter().map(|skill| skill.skill_id).collect();
     let auras = available_mercenary_auras(KIND, character, weapon_set, &AuraChoice::default());
     let timed = timed_skills(character, weapon_set);
-    for choice in choices(&auras, &timed) {
+    let default = AuraChoice::default();
+    let of_its_items = available_mercenary_timed_skills(KIND, character, &default);
+    let of_its_items = AuraChoice {
+        mercenary_timed: of_its_items.iter().map(TimedSkill::id).collect(),
+        ..default
+    };
+    for choice in choices(&auras, &timed).into_iter().chain([of_its_items]) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
         let with_skills = mercenary_with_skills(KIND, character, weapon_set, &choice, Language::En);

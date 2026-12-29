@@ -36,6 +36,8 @@ pub(super) struct CharacterParams {
     /// Identifiers of the skills with a duration that are active, separated by commas; none
     /// without it.
     timed_skills: Option<String>,
+    /// Identifiers of those that are active among the skills that the items of the mercenary cast.
+    mercenary_timed_skills: Option<String>,
 }
 
 /// The sheet of a character that a request asks for.
@@ -69,6 +71,9 @@ impl CharacterParams {
                 ],
                 mercenary_skill: self.mercenary_skill,
                 timed_skills: SheetChoice::timed_skills_of(&self.timed_skills.unwrap_or_default()),
+                mercenary_timed_skills: SheetChoice::timed_skills_of(
+                    &self.mercenary_timed_skills.unwrap_or_default(),
+                ),
             },
         }
     }
