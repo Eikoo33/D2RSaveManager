@@ -6217,7 +6217,7 @@ In a second capture, Qarom has his aura Resist Fire active, at level 23. The fir
 | not active | 957–4923 | 957–4923 |
 | active, visible at his feet | 1297–6790 | 1297–6790 |
 
-So the panel counts the aura of the mercenary as soon as it is active. This is also true in a town.
+So the panel counts the aura of the mercenary as soon as it is active. The second capture was read in the camp of the Rogues (see [Auras in town](#auras-in-town)).
 
 The mercenary of Eikrud has Defiance, of level 20. Two captures of his panel differ only by this aura:
 
@@ -6844,10 +6844,10 @@ In town, the game shows lower values:
 
 | Aura | In town |
 |---|---|
-| the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
+| the own aura of the mercenary | usually not active. It starts a moment after the character leaves the town. One capture shows it active in town |
 | an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
 
-Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town. The [Holy Shock of Azula](#percent-of-the-element-of-an-aura) shows it in the game. The own aura of a character acts in town too. The [Blessed Hammer of Baltazar](#blessed-hammer-and-concentration), with Concentration, shows it in the game.
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenaries of Lydia and of Qarom: not active. A capture of the mercenary of Eikrop shows [his Might active](#examples-of-skills-of-the-mercenary) in the camp of the Rogues. What keeps it active there is not known. An aura of the items of the character acts in town. The [Holy Shock of Azula](#percent-of-the-element-of-an-aura) shows it in the game. The own aura of a character acts in town too. The [Blessed Hammer of Baltazar](#blessed-hammer-and-concentration), with Concentration, shows it in the game.
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 
