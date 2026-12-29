@@ -12,6 +12,7 @@ import type {
 } from '../../../api'
 import { damageValue } from '../../../damageText'
 import { formatNumber, t, tItem } from '../../../i18n'
+import { capped, change } from '../../../statTone'
 import SourcedValue from './SourcedValue.vue'
 
 /**
@@ -93,8 +94,6 @@ type Resistance = {
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
 type Element = 'fire' | 'cold' | 'lightning' | 'poison'
 
-/** colour of a value, against the one that it starts from */
-const change = (value: number, from: number) => ({ raised: value > from, lowered: value < from })
 /** row of a value that has a base; the value with the skills starts from the one with the items */
 const valueRow = (
   key: Simple | 'defense' | 'attackRating',
@@ -197,8 +196,6 @@ const resistance = (key: Element): Resistance => ({
   skilled: props.withSkills?.resistances[key] ?? null,
 })
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
-/** resistance at its maximum, `max` (the values received are already capped) */
-const capped = (value: number, max: number) => ({ capped: value >= max })
 const maxLabel = (r: Resistance) => tItem('stats.max', { n: tItem('stats.percent', { n: formatNumber(r.max) }) })
 </script>
 

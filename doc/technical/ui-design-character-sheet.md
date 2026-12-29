@@ -18,6 +18,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Legends of the sheet](#legends-of-the-sheet)
   - [Help sentences of the sheet](#help-sentences-of-the-sheet)
   - [Layout panels](#layout-panels)
+  - [Summary of the Overview](#summary-of-the-overview)
   - [Item list](#item-list)
   - [Character tab](#character-tab)
   - [Wearer blocks](#wearer-blocks)
@@ -59,7 +60,7 @@ The sheet has four kinds of frames. Corners are square everywhere (`--radius` is
 | Frame | Where | Look |
 |---|---|---|
 | window | around the whole sheet: the drawer of the Characters tab, and the window over the Backups tab that holds the sheet of a backup | the gold frame of the windows (`.window` of a page, `PopWindow` over the page, [ui-design.md](ui-design.md)) |
-| block (`.panel`) | statistics columns, Skills block, skill trees, skills from items, blocks of the acts, panels of the side window | a gold strip on its top edge, no visible border, a dark veil that fades towards the bottom ([ui-design.md, Panels](ui-design.md#panels)) |
+| block (`.panel`) | the summary of the Overview, statistics columns, Skills block, skill trees, skills from items, blocks of the acts, panels of the side window | a gold strip on its top edge, no visible border, a dark veil that fades towards the bottom ([ui-design.md, Panels](ui-design.md#panels)) |
 | block inside a block (`.panel .panel`) | the cards of the Skills block | a 1 px `--border` border, a darker background, no gold strip |
 | recessed grid | inventory, cube, personal stash, slots of the dolls | no box: a title above a dark well (see "Layout panels") |
 
@@ -235,7 +236,7 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
-| Overview / Vue d'ensemble | — | free-space strip of a mule, then the layout |
+| Overview / Vue d'ensemble | — | free-space strip of a mule, the layout, then the summary of the key values |
 | Character / Personnage | — | level and experience, doll, statistics |
 | Mercenary / Mercenaire | no mercenary | identity card, doll, statistics, auras |
 | Skills / Compétences | a mule | skill trees (below) |
@@ -256,9 +257,12 @@ At the small size, the six tabs need about 540 px in English and 680 px in Frenc
 - then three columns:
   1. the equipment doll of the character, and the doll of the mercenary right below it (no doll for a mule);
   2. the inventory, with the cube below it;
-  3. the personal stash.
-- The three columns sit on one row, with no empty band. They wrap on a narrow window.
-- A click on an item opens its **floating card** (see "Floating cards of the sheet" below).
+  3. the personal stash;
+- the summary of the key values (see "Summary of the Overview" below).
+
+The three columns sit on one row, with no empty band. They wrap on a narrow window.
+
+A click on an item opens its **floating card** (see "Floating cards of the sheet" below).
 
 **Character**: the legend of the colours, its doll and its statistics. The level and the experience are in the bar under the tabs.
 
@@ -457,6 +461,44 @@ Each corner of a tile holds one mark:
 | top right | the buffer mark |
 | bottom left | the tick |
 | bottom right | the favourite mark |
+
+### Summary of the Overview
+
+`OverviewSummary`, the last block of the Overview tab. It is a `.panel` with its gold strip. It has no title of its own. Screen readers name it "Key values" / « Valeurs clés ». A mule and a save that cannot be read have none.
+
+**Place.** The width of the tab chooses it, through a container query:
+
+| Width of the tab | Place of the summary |
+|---|---|
+| 536 px or more: the three columns hold on one row | under the inventory and the personal stash, at the right of the mercenary. Its edges are those of these two columns |
+| under 536 px | under all the grids, over the full width |
+
+- It is 12 px under the longest of the two columns. A long column of dolls does not push it down.
+- 536 px is the width of 28 cells of 18 px and two gaps of 16 px.
+- The grids keep the sizes they have without the summary. In a low window, the summary can make the sheet scroll. The scroll bar then takes 10 px of the width.
+- In a window of 1610 × 900, five lines per part hold without scrolling. More lines make the sheet scroll. So does a line added above the tabs, such as a warning or a badge.
+
+**Parts.** Five parts side by side, each with a `.panel-title` of 11.5 px. A thin `--border` line separates them.
+
+- They hold on one row from about 600 px. Under this width, they wrap.
+- The two buttons take most of the free width, for the names of the weapons.
+- A part is never narrower than its longest word beside its value.
+- A part is 260 px wide at most.
+- A row is 17 px high, in 12 px letters. Its name is muted, on the left. Its value is semi-bold, on the right.
+- A long name goes on under itself. A value is never cut nor broken.
+- The first row of a button is its skill: its name in semi-bold, its level on the right.
+
+**Colours:**
+
+| Value | Colour |
+|---|---|
+| life, mana, defense | `--blue` when raised, `--red` when lowered, as on the Character tab |
+| resistance | `--red` under zero, `--gold` at its maximum, otherwise the colour of the text |
+| level of a skill, attack rating | `--blue` when raised |
+| damage | the colour of its card in the Skills block |
+| speeds, magic items | the colour of the text |
+
+Nothing in it can be clicked. No value is underlined.
 
 ### Item list
 

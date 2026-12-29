@@ -168,7 +168,7 @@ Where each one is used:
   - the 1 px border of every window, the line of the open tab, the focus outline;
   - the frame of the item shown and of the picked items, and the mark of the row of the item shown (section 4);
   - the titles of panels and of sections, the name in the header of a sheet;
-  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables), semi-bold. It wins over the blue.
+  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables) and of `OverviewSummary` (the summary of the Overview), semi-bold. It wins over the blue.
   - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
   - the title of a window in its strip, the title band of a block of an item card, and the title band of a skill tree;
@@ -181,7 +181,7 @@ Where each one is used:
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
-  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel`;
+  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel` and of `OverviewSummary`, which also has it on a negative resistance;
   - the faint background of a scan of the history with an error (6 % of `--red`).
 - **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
@@ -207,7 +207,7 @@ Where each one is used:
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
 - **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a character (section 4). The hovered size of the free-space strip takes `--spot-line` too.
-- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block.
+- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block. The summary of the Overview (`OverviewSummary`) uses it in the same cases.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
   - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
@@ -1273,6 +1273,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
 | `CharacterDetail` | the character sheet: header, tabs, bar under the tabs, side window, floating cards |
 | `SheetOverview`, `SheetCharacter`, `SheetMercenary`, `SheetItems` | the Overview, Character, Mercenary and Items tabs of the character sheet |
+| `OverviewSummary` | the summary of the key values, under the grids of the Overview |
 | `LayoutLegend` | the legend of the marks of a tile, on the Overview of a character and of a shared stash |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
 | `EquipmentDoll` | an equipment doll (character or mercenary) |

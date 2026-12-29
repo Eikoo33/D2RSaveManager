@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterInfo, type FavouriteItem, type ItemRecord, type Status } from '../../../api'
 import {
   CHARACTER,
-  STATS,
   EMPTY_SHEET,
   bufferView,
   buffered,
@@ -60,19 +59,13 @@ describe('keyboard navigation in the list of the items', () => {
     }
     // belt folded by default: its items are not part of the navigation
     vi.spyOn(api, 'character').mockResolvedValue({
+      ...EMPTY_SHEET,
       items: [
         record('casque', 'equipped'),
         record('potion', 'belt'),
         record('épée', 'inventory'),
         record('anneau', 'inventory'),
       ],
-      hiddenCells: [],
-      auras: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      weaponSetInHand: 1,
-      stats: STATS,
-      mercenaryStats: null,
     } as never)
   })
 
@@ -661,14 +654,8 @@ describe('choice of the items to move, on the character sheet', () => {
     await box(w, 'Jah')!.trigger('click')
 
     vi.mocked(api.character).mockResolvedValue({
+      ...EMPTY_SHEET,
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
-      hiddenCells: [],
-      auras: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      weaponSetInHand: 1,
-      stats: STATS,
-      mercenaryStats: null,
     } as never)
     await w.setProps({ character: { ...CHARACTER } })
     await flushPromises()

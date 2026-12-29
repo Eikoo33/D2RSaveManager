@@ -515,6 +515,31 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('StashGrids'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
   })
 
+  // dolls of 8 cells, inventory and stash of 10 cells each, two gaps of 16 px: the columns hold on one row from cells of
+  // 18 px, and stop growing at 34 px, as without the summary
+  it('puts the summary of the Overview under the grids, beside the dolls while the columns hold on one row', () => {
+    const style = scoped('CharacterLayout')
+    expect(rule(scoped('SheetOverview'), '.tab-panel')).toContain('container: overview / inline-size;')
+    expect(rule(style, '.with-summary > :slotted(*)')).toContain('flex: 1 1 100%;')
+    const [, wide] = style.split(`@container overview (width >= ${28 * 18 + 2 * 16}px) {`)
+    expect(wide).toMatch(/\.with-summary \{\s*--cell: min\(34px, \(100% - 32px\) \/ 28\);\s*display: grid;/)
+    expect(wide).toContain('grid-template-columns: calc(8 * var(--cell)) repeat(2, calc(10 * var(--cell)));')
+    // the height of long dolls goes to the row of the summary, never above it
+    expect(wide).toContain('grid-template-rows: auto 1fr;')
+    expect(wide).toMatch(/\.with-summary > \.column:first-child \{\s*grid-row: 1 \/ span 2;/)
+    expect(wide).toMatch(/\.with-summary > :slotted\(\*\) \{\s*grid-column: 2 \/ -1;/)
+  })
+
+  it('wraps the parts of the summary, and never cuts nor breaks a value', () => {
+    const style = scoped('OverviewSummary')
+    expect(rule(style, '.overview-summary')).toMatch(/display: flex;\s*flex-wrap: wrap;/)
+    expect(rule(style, 'dd,\n.level')).toContain('white-space: nowrap;')
+    // a part is never narrower than its longest word beside its value
+    expect(rule(style, '.part')).toContain('min-width: min-content;')
+    expect(rule(style, 'dt,\n.name')).toContain('overflow-wrap: break-word;')
+    expect(style).not.toContain('ellipsis')
+  })
+
   // out of the width: the gaps of 16 px, the 10 px of the scroll bar, which 100cqi counts, and 2 px for the rounding.
   // Three grids of 10 cells of 16 px need 524 px, two of them 348 px
   it('shows the tabs of a stash together three on a row, in cells from 16 to 34 px, on fewer columns when narrow', () => {

@@ -634,6 +634,7 @@ async function restore() {
           :hidden-items="hiddenItems"
           :stats="stats"
           :mercenary-stats="mercenaryStats"
+          :skill-cards="skillCards"
           :selected-id="selected?.id"
           :read-only="readOnly"
           @select="selected = $event"
