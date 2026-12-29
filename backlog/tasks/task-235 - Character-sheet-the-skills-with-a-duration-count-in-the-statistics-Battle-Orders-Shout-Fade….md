@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T07:43:19Z'
+updated_date: '2026-12-29T08:18:21Z'
 labels:
   - backend
   - frontend
@@ -75,7 +75,9 @@ Open points, to ask the user through the question dialog when the task starts:
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
 | 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `6d4b33aa`..`e15fdbb9` / `8492fb2b` | GATES OK, 4028 passed, 0 failed, 2 ignored | done |
-| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | in progress |
+| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` | | coded, runner to come |
+| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | in progress |
+| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | | | in progress |
 | 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -97,4 +99,9 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | Frenzy is in the list only with a melee weapon in each hand in the set shown | user |
 | 2026-12-29 | A single line of run / walk speed: Increased Speed is one of its sources | orchestrator |
 | 2026-12-29 | The scan may cost at most 5 % more than before the task (measured 20 % more after increment 1b) | orchestrator |
+| 2026-12-29 | The look of the block Active skills is approved on pictures | user |
+| 2026-12-29 | The link "Back to the skills of the game" of the Character tab also unticks the active skills | user |
+| 2026-12-29 | The link of the Mercenary tab unticks nothing | orchestrator |
+| 2026-12-29 | The card of a selected skill shows the level that its values count, Battle Command included. The menus and the Skills tab keep the level without it | orchestrator |
+| 2026-12-29 | The parameters `shape` and `holyShield` leave the API. The fields of the answer stay: the cards read them | orchestrator |
 <!-- SECTION:NOTES:END -->
