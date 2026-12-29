@@ -80,6 +80,17 @@ describe('active skills chosen for a character', () => {
     expect({ ...localStorage }).toEqual({ [KEY]: '["267"]' })
   })
 
+  it('keeps the skills that the items of the mercenary cast apart from those of the character', () => {
+    const FADE_CAST = { id: '267i', excludes: [] }
+    switchTimedSkill(SOFTCORE, '/Anjali', FADE, true)
+    switchTimedSkill(SOFTCORE, '/Anjali', FADE_CAST, true, 'mercenaryTimedSkills')
+    expect(chosen()).toEqual(['267'])
+    expect(timedSkillChoice(SOFTCORE, '/Anjali', 'mercenaryTimedSkills')).toEqual(['267i'])
+    expect(localStorage.getItem('d2r.mercenaryTimedSkills.rotw.softcore./Anjali')).toBe('["267i"]')
+    forgetTimedSkills(SOFTCORE, '/Anjali')
+    expect(timedSkillChoice(SOFTCORE, '/Anjali', 'mercenaryTimedSkills')).toEqual(['267i'])
+  })
+
   it('reads the numbers of an older choice as the skills of the character', () => {
     localStorage.setItem(KEY, '[264,267]')
     expect(chosen()).toEqual(['264', '267'])

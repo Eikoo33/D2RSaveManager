@@ -1,12 +1,13 @@
 import { ref } from 'vue'
 import type { GameMode, TimedSkillOption } from './api'
-import { choiceKey, storeChoice, storedChoice } from './storedChoice'
+import { choiceKey, storeChoice, storedChoice, type TimedSkillsOf } from './storedChoice'
 
 /**
  * Skills with a duration that the user says are active on a character, such as Battle Orders, remembered in the
  * browser per game mode and per character: their identifiers (`TimedSkillOption.id`), which tell the skill of the
  * character from the same one of an item. A skill that the sheet does not offer at the moment stays in the choice (Holy
- * Shield, while the weapon set shown has no shield): the backend ignores it.
+ * Shield, while the weapon set shown has no shield): the backend ignores it. The skills that the items of the mercenary
+ * cast are a choice of their own (`mercenaryTimedSkills`).
  */
 
 /** one more after each change: what shows the choice then reads it again */
@@ -16,9 +17,9 @@ const changes = ref(0)
 const isId = (saved: unknown) => /^\d+i?$/.test(String(saved))
 
 /** skills chosen for a character; none when there is no choice or when it is unreadable */
-export function timedSkillChoice(mode: GameMode, characterId: string): string[] {
+export function timedSkillChoice(mode: GameMode, characterId: string, what: TimedSkillsOf = 'timedSkills'): string[] {
   void changes.value
-  const saved = storedChoice(choiceKey('timedSkills', mode, characterId))
+  const saved = storedChoice(choiceKey(what, mode, characterId))
   return Array.isArray(saved) && saved.every(isId) ? saved.map(String) : []
 }
 
@@ -28,17 +29,19 @@ export function switchTimedSkill(
   characterId: string,
   { id, excludes }: Pick<TimedSkillOption, 'id' | 'excludes'>,
   on: boolean,
+  what: TimedSkillsOf = 'timedSkills',
 ) {
   const left = on ? [id, ...excludes] : [id]
-  const others = timedSkillChoice(mode, characterId).filter((other) => !left.includes(other))
-  store(mode, characterId, on ? [...others, id] : others)
+  const others = timedSkillChoice(mode, characterId, what).filter((other) => !left.includes(other))
+  store(what, mode, characterId, on ? [...others, id] : others)
 }
 
-/** no skill is active any more */
-export const forgetTimedSkills = (mode: GameMode, characterId: string) => store(mode, characterId, [])
+/** no skill of the character is active any more */
+export const forgetTimedSkills = (mode: GameMode, characterId: string) =>
+  store('timedSkills', mode, characterId, [])
 
-function store(mode: GameMode, characterId: string, ids: string[]) {
-  storeChoice(choiceKey('timedSkills', mode, characterId), ids)
+function store(what: TimedSkillsOf, mode: GameMode, characterId: string, ids: string[]) {
+  storeChoice(choiceKey(what, mode, characterId), ids)
   changes.value++
 }
 

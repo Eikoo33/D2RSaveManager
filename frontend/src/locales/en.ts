@@ -958,10 +958,12 @@ const messages = {
   'timedSkills.item.charges': '{item}, charges',
   'timedSkills.item.attack': '{item}, {chance}% on attack',
   'timedSkills.item.kill': '{item}, {chance}% on kill',
+  'timedSkills.item.mercenaryStruck': '{item}, {chance}% when struck',
   'timedSkills.item.striking': '{item}, {chance}% on striking',
   'timedSkills.item.struck': '{item}, {chance}% when struck',
   'timedSkills.title': 'Active skills',
   'timedSkills.titleMercenary': 'Active skills of the character',
+  'timedSkills.titleCastByMercenary': 'Active skills of the mercenary',
   'timedSkills.hint': 'The save does not tell which skills are active. Choose the ones to count.',
   'timedSkills.needs': 'Needs {skill} active',
 

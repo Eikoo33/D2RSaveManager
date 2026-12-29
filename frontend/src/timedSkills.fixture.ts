@@ -36,6 +36,18 @@ export const FORTITUDE_ARMOR = timedSkill(60, 'Chilling Armor', {
   group: 1,
   item: { name: 'Fortitude', trigger: 'struck', chance: 20 },
 })
+/** Venom and Fade as Treachery casts them */
+export const TREACHERY_VENOM = timedSkill(278, 'Venom', {
+  id: '278i',
+  level: 15,
+  item: { name: 'Treachery', trigger: 'striking', chance: 25 },
+})
+export const TREACHERY_FADE = timedSkill(267, 'Fade', {
+  id: '267i',
+  level: 15,
+  group: 2,
+  item: { name: 'Treachery', trigger: 'struck', chance: 5 },
+})
 /** skills of a Druid: two shapes that exclude each other, and for each one a skill that asks for it */
 export const WEREWOLF = timedSkill(223, 'Werewolf', { excludes: ['228', '233'], group: 3 })
 export const WEREBEAR = timedSkill(228, 'Werebear', { excludes: ['223', '232'], group: 3 })

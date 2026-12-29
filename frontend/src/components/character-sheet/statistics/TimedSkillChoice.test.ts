@@ -15,6 +15,8 @@ import {
   MAUL,
   SHIVER_ARMOR,
   SHOUT,
+  TREACHERY_FADE,
+  TREACHERY_VENOM,
   WEREBEAR,
   WEREWOLF,
   bothSources,
@@ -342,6 +344,53 @@ describe('choice of the active skills', () => {
     expect(w.get('legend').text()).toBe('Active skills of the character')
     expect(lines(w).map((l) => l.slice(0, 7))).toEqual(['[ ] Sho', '[ ] Bat'])
     expect(block(DRUID, { mercenary: true }).find('*').exists()).toBe(false)
+  })
+
+  describe('skills that the items of the mercenary cast', () => {
+    const cast = (options: TimedSkillOption[], over = {}) => block(options, { what: 'mercenaryTimedSkills', ...over })
+
+    it('are under a title of their own, whatever the weapon set shown, and speak of the mercenary', () => {
+      const w = cast([TREACHERY_VENOM, TREACHERY_FADE], { weaponSet: 1 })
+      expect(w.get('legend').text()).toBe('Active skills of the mercenary')
+      expect(lines(w)).toEqual([
+        '[ ] Venom · lvl 15 · Treachery, 25% on striking',
+        '[ ] Fade · lvl 15 · Treachery, 5% when struck',
+      ])
+      store.status = { language: 'fr' } as Status
+      const french = cast([TREACHERY_FADE])
+      expect(french.get('legend').text()).toBe('Compétences actives du mercenaire')
+      expect(lines(french)).toEqual(['[ ] Fade · niv. 15 · Treachery, 5 % quand il est touché'])
+    })
+
+    it('have a choice of their own, with groups as for the character', async () => {
+      switchTimedSkill(MODE, '/Picsou', FORTITUDE_ARMOR, true)
+      const frozen = { ...FROZEN_ARMOR, id: '40i', excludes: ['60i'] }
+      const w = cast([{ ...FORTITUDE_ARMOR, excludes: ['40i'] }, frozen, TREACHERY_VENOM])
+      expect(states(w)).toEqual(['[ ] Venom', '(x) None', '( ) Chilling Armor', '( ) Frozen Armor'])
+      await tick(w, 'Frozen Armor')
+      await tick(w, 'Venom')
+      expect(timedSkillChoice(MODE, '/Picsou', 'mercenaryTimedSkills')).toEqual(['40i', '278i'])
+      await tick(w, 'None')
+      expect(timedSkillChoice(MODE, '/Picsou', 'mercenaryTimedSkills')).toEqual(['278i'])
+      expect(chosen()).toEqual(['60i'])
+      expect(w.emitted('change')).toHaveLength(3)
+    })
+  })
+
+  it('draws the shape that an item gives alone as a box, and with the shapes of a Druid as one of them', () => {
+    const delirium = timedSkill(400, 'Delirium transformation', { id: '400i', group: 3 })
+    expect(states(block([delirium]))).toEqual(['[ ] Delirium transformation'])
+    const shapes = DRUID.map((o) => (o.asksFor ? o : { ...o, excludes: [...o.excludes, '400i'] }))
+    const w = block([...shapes, { ...delirium, excludes: ['223', '228', '232', '233'] }])
+    expect(w.get('fieldset fieldset legend').text()).toBe('Shapes: only one at a time')
+    expect(states(w)).toEqual([
+      '(x) None',
+      '( ) Werewolf',
+      '  [ ] Feral Rage',
+      '( ) Werebear',
+      '  [ ] Maul',
+      '( ) Delirium transformation',
+    ])
   })
 
   it('writes its words in the language of the interface, and the names as received', () => {

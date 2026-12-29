@@ -60,7 +60,7 @@ import {
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
 import { switchTimedSkill, timedSkillChoice } from '../../timedSkillChoice'
-import { BATTLE_ORDERS, CONCENTRATE, ENCHANT, SHOUT } from '../../timedSkills.fixture'
+import { BATTLE_ORDERS, CONCENTRATE, ENCHANT, SHOUT, TREACHERY_FADE } from '../../timedSkills.fixture'
 import {
   ATTACK,
   damageLine,
@@ -2875,6 +2875,44 @@ describe('active skills chosen for a character', () => {
     expect(asked()).toHaveLength(2)
   })
 
+  describe('skills that the items of the mercenary cast', () => {
+    /** the same sheet, whose mercenary wears Treachery: its Fade adds 10 to its life with the skills */
+    const withTreachery = (choice?: SheetChoice) => {
+      const answer = answerOf(choice)
+      const active = choice?.mercenaryTimedSkills === '267i'
+      Object.assign(answer.stats!, { mercenaryTimedSkills: [{ ...TREACHERY_FADE, chosen: active, active }] })
+      if (active) Object.assign(answer.mercenaryStats!, { withSkills: [life(5010), life(5010)] })
+      return answer
+    }
+    const titles = (w: W) => tabPanel(w).findAll('.timed-skill-choice > legend').map((legend) => legend.text())
+
+    beforeEach(() => {
+      vi.mocked(api.character).mockImplementation(async (_folder, _name, choice) => withTreachery(choice))
+    })
+
+    it('have their block in its tab only, under the one of the character', async () => {
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      expect(titles(w)).toEqual(['Active skills of the character', 'Active skills of the mercenary'])
+      await openTab(w, 'Character')
+      expect(titles(w)).toEqual(['Active skills'])
+    })
+
+    it('are asked in a parameter of their own, the former values shown until the answer', async () => {
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      let give = () => {}
+      vi.mocked(api.character).mockImplementationOnce(
+        (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(withTreachery(choice)))),
+      )
+      await tick(w, 'Fade')
+      expect(offered(w)).toContain('[x] Fade')
+      expect(skilledLife(w).exists()).toBe(false)
+      give()
+      await flushPromises()
+      expect(skilledLife(w).text()).toBe('5,010')
+      expect(asked()).toEqual([{}, { mercenaryTimedSkills: '267i', auras: '' }])
+    })
+  })
+
   it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {
     switchTimedSkill(MODE, '/Azula', SHOUT, true)
     const read = vi.spyOn(api, 'backupCharacter')
@@ -3228,6 +3266,17 @@ describe('skills chosen for the buttons', () => {
       expect(back().exists()).toBe(false)
       expect(timedSkillChoice(MODE, '/Azula')).toEqual([])
       expect(auraChoice(MODE, '/Azula')).toEqual(stored)
+    })
+
+    it('do not go back with the skills that the items of the mercenary cast, which stay in the request', async () => {
+      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
+      switchTimedSkill(MODE, '/Azula', TREACHERY_FADE, true, 'mercenaryTimedSkills')
+      const w = await opened()
+      expect(requests().at(-1)).toEqual({ timedSkills: '149', mercenaryTimedSkills: '267i' })
+      await w.get('.selected-skills .reset').trigger('click')
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ mercenaryTimedSkills: '267i', auras: '' })
+      expect(w.find('.selected-skills .reset').exists()).toBe(false)
     })
 
     it('show the card of an item named in the detail of their values', async () => {

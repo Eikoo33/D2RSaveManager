@@ -756,6 +756,8 @@ export interface CharacterStats {
   twoWeapons?: (WeaponStats[] | null)[]
   /** skills with a duration that can be active, always two lists: weapon set shown I, II */
   timedSkills: TimedSkillOption[][]
+  /** skills with a duration that the items of the mercenary cast; they change its values only. Empty without one */
+  mercenaryTimedSkills: TimedSkillOption[]
   /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
   skillButtons: (SkillButtons | null)[]
 }
@@ -1895,6 +1897,8 @@ export interface SheetChoice {
   rightSkill2?: number
   /** active skills with a duration (`timedSkillsParameter`); default: none */
   timedSkills?: string
+  /** active ones among the skills that the items of the mercenary cast (`timedSkillsParameter`); default: none */
+  mercenaryTimedSkills?: string
   /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
   mercenarySkill?: number
 }
