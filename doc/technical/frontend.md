@@ -654,7 +654,8 @@ Under the list, `.results-foot` stays visible:
 - "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
-- When a new search succeeds, `replaceEntries` puts the list back at its top (`scrollTop = 0`). It also adds 1 to `searches`, the `data-shows` of the list ([Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab)). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
+- When a new search succeeds, `replaceEntries` puts the list back at its top (`scrollTop = 0`). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
+- When a new search succeeds, `replaceEntries` also adds 1 to `searches`, the `data-shows` of the list. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab).
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
@@ -2938,7 +2939,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 - Each tab is a `role="tab"` button. The tab shown has `aria-selected="true"`, which gives it the look of the open tab (see [Tabs and sub-tabs](#tabs-and-sub-tabs)).
 - The file of a view is loaded the first time its tab opens (see [Views loaded on demand](#views-loaded-on-demand)).
 - The loaded views stay alive between two tabs (`KeepAlive`).
-- Their scroll positions are kept too, see [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab).
+- Their scroll positions are kept too. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab).
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
@@ -2963,22 +2964,24 @@ The "?" is a link, not a button:
 
 ([`EF-NAV-03`](../functional/functional-specification.md#ef-nav-03))
 
-The browser forgets the scroll position of an element that leaves the page. `App.vue` keeps the positions of the whole tab, with the functions of `keptScroll.ts`. A component has nothing to do for its areas that scroll.
+The browser forgets the scroll position of an element that leaves the page. `App.vue` keeps the positions of the whole tab, with the functions of `keptScroll.ts`. A component has nothing to do for its areas that scroll, unless their content can be replaced (`data-shows`, below).
 
-1. The user clicks a tab. `setTab` calls `keepScroll(root)` before the view leaves the page. `root` is `div.content`. The function notes the position of each element that is not at its top left.
+1. The user clicks a tab, or a link of the settings window to a tab. `setTab` calls `keepScroll(root)` before the view leaves the page. `root` is `div.content`. `keepScroll` notes the position of each element that is not at its top left.
 2. Vue shows the other view.
 3. `putBackScroll(root)` runs after `nextTick`, before the browser draws. It puts the elements of the view back at the position noted.
 
-The positions are in a `WeakMap`, by element. An element removed meanwhile is forgotten with its position. No scroll is listened to.
+A `WeakMap` holds the positions, by element. An element removed meanwhile is forgotten with its position. Nothing listens to the scrolls.
 
 | Case | Position on the way back |
 |---|---|
 | the results or the saves were read again | the one the user left |
 | `data-shows` of the element has changed | the top |
-| the game mode shown has changed (`forgetScroll`) | the top, for every tab |
-| the tab is opened by `store.navigate` or `store.openFavourites` | the top. `openTab` shows the view without `putBackScroll`. The view then scrolls to what was asked for |
+| the game mode shown has changed (`forgetScroll`) | the top, for every tab behind the one shown |
+| the tab is opened by `store.navigate` or `store.openFavourites` | the top |
 
-An element keeps its place in the page when its content is replaced. It then says what it shows in the attribute `data-shows`:
+In the last case, `openTab` shows the view without `putBackScroll`. After `store.navigate`, the view then scrolls to what was asked for. After `store.openFavourites`, it shows the list asked for from its top.
+
+An element can stay in the page when its content is replaced. Such an element says what it shows in the attribute `data-shows`:
 
 | Element | `data-shows` |
 |---|---|
