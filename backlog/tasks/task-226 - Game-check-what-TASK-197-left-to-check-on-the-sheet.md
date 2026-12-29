@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T19:59:23Z'
+updated_date: '2026-12-29T20:07:09Z'
 labels:
   - game-data
   - docs
@@ -207,4 +207,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 47 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Consume: life 1504, then 1804 |
 | 2026-12-29 | 40 | right (two captures) | Qarom, set I instead of II. Without Holy Shield: Smite 3-15, defense 471. With Holy Shield cast from set I (level 9): Smite 66-89, defense 1153, as the rule gives at level 9: 471 x 2.45 = 1153, (1 + 20) x 3.19 = 66, (5 + 23) x 3.19 = 89. The sheet shows 86-108 and 1295 on set I, because it takes the level 11 of set II, the best one: this capture proves that the level is the one of the set in hand at the cast |
 | 2026-12-29 | 41 | right (capture) | Qarom, set I instead of II: Holy Fire of level 29 gives 457-1144, as calculated. The attributes, life 1002, mana 223, stamina 432 and the resistances in Hell -40 / -37 / -41 / -38 are right too |
+| 2026-12-29 | 42 | **different**, corrected by TASK-252 (two captures) | Valhara without her Annihilus. Set I: Magic Arrow 929-6312 and 7864, Multiple Shot 884-6066 and 5446, as calculated. Set II with her aura Fanaticism: Attack 312-1301 and 6632, as calculated; Multiple Shot 293-1220 and 6632, the application gives 285-1220 |
 <!-- SECTION:NOTES:END -->
