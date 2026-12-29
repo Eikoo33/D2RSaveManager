@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:13:37Z'
+updated_date: '2026-12-29T20:15:13Z'
 labels:
   - game-data
   - docs
@@ -213,4 +213,6 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 44 | right for Zanya, confirmed by the user; Eikrud left | Zanya, set I, with the aura Defiance of her mercenary: defense 5331 |
 | 2026-12-29 | 44 | right for Eikrud too, confirmed by the user | Eikrud, set I, with the aura Defiance of his mercenary: defense 1315, then 4734 |
 | 2026-12-29 | 48 | right, confirmed by the user ("Eikrud confirmed") | Eikrud, set II, Battle Command then Battle Orders of Call to Arms: 3254 / 625 / 1119. Battle Orders alone was asked too: the user did not say what it gives |
+| 2026-12-29 | 49 | Frozen Armor right (capture); Shiver and Chilling left | Azula, Frozen Armor cast from set I: defense 2286. This is level 7: 1429 x 1.60 = 2286. The sheet gives 2357, with the level 8 of set II (Lidless Wall). Left at level 7: Shiver Armor 2586, Chilling Armor 3058. Second proof, after the check 40, that the level is the one of the set in hand at the cast |
+| 2026-12-29 | 70 | to read, values that tell the rules apart | Regenerate Mana, with all the levels / with the points only / with level 1: Azula 157 / 85 / 37 (set I), Kara 161 / 101 / 65, Ella 354 / 258 / 30, Zanya 162 / 30 / 30 (set I) |
 <!-- SECTION:NOTES:END -->
