@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:07:00Z'
+updated_date: '2026-12-29T13:09:15Z'
 labels:
   - game-data
   - backend
@@ -310,4 +310,13 @@ Capture of Picsou, weapon set II emptied: bare hands.
 | Berserk, two levels less without the wands | 5420, 84-152, green | the values of the bare hands with the percents of the skill: elements 74-132 + 10-20 | confirmed: a skill whose `itypea1` is `mele` works with bare hands |
 
 With the capture of Tanya (Charged Strike, `spea`, shows no value), the rule of the bare hands is settled: a skill that accepts any weapon (`weap`), any melee weapon (`mele`) or names no type works with bare hands. A skill that names a kind of weapon does not. Only the case `spea` is seen in the game, the other kinds are deduced.
+
+Capture of Picsou, weapon set I: Shadowfang in the right hand (left side of the screen), Suicide Branch in the left hand.
+
+| Skill | Right hand: Shadowfang | Left hand: Suicide Branch | Result |
+| --- | --- | --- | --- |
+| Attack | 1819, 92-199 | 968, 85-158 | two lines each. The left hand is as with the two wands. The right hand has one level more of mastery than in the save: 1819 instead of 1742 |
+| Berserk | 6417, 127-356 | 5566, no damage shown | the single damage is the one of the right hand: elements 84-162 + (4-18) x about 1080 % |
+
+So a skill of the calculation 7 (`descdam`) shows the attack rating of each weapon (`descatt` 2) but the damage of the right hand only. The other calculations are not seen.
 <!-- SECTION:NOTES:END -->
