@@ -173,12 +173,12 @@ fn equipped_slot(placement: Placement) -> Option<u8> {
 fn worn(mercenary: bool, slot: Option<u8>) -> String {
     let wearer = if mercenary { "mercenary" } else { "equipped" };
     let name = |slot| slot_name(slot, Language::En).to_lowercase();
-    match slot {
-        Some(slot @ (4 | 5)) if !mercenary => format!("{wearer} ({}, weapon set I)", name(slot)),
+    match (mercenary, slot) {
+        (false, Some(slot @ (4 | 5))) => format!("{wearer} ({}, weapon set I)", name(slot)),
         // the same hand of the other weapon set
-        Some(slot @ (11 | 12)) => format!("{wearer} ({}, weapon set II)", name(slot - 7)),
-        Some(slot) => format!("{wearer} ({})", name(slot)),
-        None => wearer.to_owned(),
+        (false, Some(slot @ (11 | 12))) => format!("{wearer} ({}, weapon set II)", name(slot - 7)),
+        (_, Some(slot)) => format!("{wearer} ({})", name(slot)),
+        (_, None) => wearer.to_owned(),
     }
 }
 

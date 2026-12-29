@@ -1909,16 +1909,22 @@ mod tests {
             ..with_stats(BARBARIAN, 20, 5)
         };
         // War Axe, held in one hand: 67 strength asked for; War Boots: 125
-        let strength =
-            |character: &Character, code, slot| match check(character, code, slot).as_deref() {
-                Ok([EquipWarning::Strength { actual, .. }]) => *actual,
-                other => panic!("a warning of strength expected: {other:?}"),
-            };
+        let warned = |required, actual| {
+            let base = 20;
+            Ok(vec![EquipWarning::Strength {
+                required,
+                actual,
+                base,
+            }])
+        };
         for (in_hand, with_it) in [(WeaponSet::First, 30), (WeaponSet::Second, 40)] {
             let character = armed(in_hand);
-            assert_eq!(strength(&character, "wax", Slot::RightHand), 30);
-            assert_eq!(strength(&character, "wax", Slot::RightHandSwap), 40);
-            assert_eq!(strength(&character, "xhb", Slot::Feet), with_it);
+            assert_eq!(check(&character, "wax", Slot::RightHand), warned(67, 30));
+            assert_eq!(
+                check(&character, "wax", Slot::RightHandSwap),
+                warned(67, 40)
+            );
+            assert_eq!(check(&character, "xhb", Slot::Feet), warned(125, with_it));
         }
     }
 
