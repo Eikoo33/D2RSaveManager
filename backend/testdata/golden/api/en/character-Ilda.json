@@ -6335,7 +6335,7 @@
                 "damage": [
                   {
                     "kind": "lightning",
-                    "min": 15,
+                    "min": 4,
                     "max": 6314,
                     "seconds": null,
                     "sources": [
@@ -6354,7 +6354,7 @@
                         "itemId": null,
                         "pieces": null,
                         "points": 20,
-                        "min": 1,
+                        "min": 0,
                         "max": 321
                       },
                       {
@@ -6372,7 +6372,7 @@
                         "itemId": null,
                         "pieces": null,
                         "points": 20,
-                        "min": 1,
+                        "min": 0,
                         "max": 321
                       },
                       {
@@ -6381,7 +6381,7 @@
                         "itemId": null,
                         "pieces": null,
                         "level": 29,
-                        "min": 12,
+                        "min": 3,
                         "max": 5015
                       }
                     ]
@@ -6629,7 +6629,7 @@
                 "damage": [
                   {
                     "kind": "lightning",
-                    "min": 13,
+                    "min": 4,
                     "max": 4050,
                     "seconds": null,
                     "sources": [
@@ -6648,7 +6648,7 @@
                         "itemId": null,
                         "pieces": null,
                         "points": 20,
-                        "min": 1,
+                        "min": 0,
                         "max": 249
                       },
                       {
@@ -6666,7 +6666,7 @@
                         "itemId": null,
                         "pieces": null,
                         "points": 20,
-                        "min": 1,
+                        "min": 0,
                         "max": 248
                       },
                       {
@@ -6675,7 +6675,7 @@
                         "itemId": null,
                         "pieces": null,
                         "level": 22,
-                        "min": 10,
+                        "min": 3,
                         "max": 3043
                       }
                     ]

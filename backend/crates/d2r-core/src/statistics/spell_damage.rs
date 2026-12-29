@@ -146,15 +146,11 @@ impl<'a> Caster<'a> {
 
     /// The skill `skill_id` at `level`, `None` when it is unknown.
     fn cast(&self, skill_id: i32, level: FormulaLevel) -> Option<Cast<'_>> {
-        let screen = self.skills.skill_screen(skill_id);
-        let calculation = screen.and_then(|screen| screen.damage);
         Some(Cast {
             caster: self,
             skill_id,
             level,
             effects: self.skills.skill_effects(skill_id)?,
-            maximum_synergies: calculation
-                .is_some_and(|number| MAXIMUM_SYNERGIES.contains(&number)),
             aura: None,
         })
     }
@@ -222,14 +218,6 @@ pub(super) fn joined(weapon: Vec<DamageSteps>, own: &[DamageSteps]) -> Option<Ve
     Some(damages)
 }
 
-/// The numbers of `descdam` of the skills whose synergies only raise the maximum of their own damage:
-/// that of Charged Strike and of Lightning Strike, and that of Lightning Bolt. The percents of the
-/// element raise both bounds.
-///
-/// Verified in the game on Tanya: 1–6191 for Charged Strike 32, of 1–772 with synergies of 728 % and
-/// 21 % of lightning skill damage. The percent on the minimum comes from Chain Lightning.
-const MAXIMUM_SYNERGIES: [u32; 2] = [17, 21];
-
 /// A skill at the level that its caster has.
 struct Cast<'a> {
     caster: &'a Caster<'a>,
@@ -237,8 +225,6 @@ struct Cast<'a> {
     /// Its level.
     level: FormulaLevel,
     effects: &'a SkillEffects,
-    /// Whether its synergies only raise the maximum of its damage ([`MAXIMUM_SYNERGIES`]).
-    maximum_synergies: bool,
     /// The aura that raises its damage, with its percent in eighths.
     aura: Option<(Source, i64)>,
 }
@@ -410,6 +396,11 @@ impl Cast<'_> {
     /// The damage `table` raised by its synergies, then by the sum of `percents`, then by the
     /// aura of the skill.
     ///
+    /// The synergies do not raise a minimum that never grows with the level, 1 point of lightning
+    /// in the tables. Verified in the game on Ilda: 4–6314 for Chain Lightning 28 and 4–12783 for
+    /// Lightning 28, with 386 % of Lightning Mastery. Charged Bolt and Nova, whose minimum grows,
+    /// have their synergies on both bounds.
+    ///
     /// Each step is rounded down in 256ths of a point, and the whole points come last. The order
     /// is deduced from `skilldesc.txt`, which writes `m1eo*25*3*(mael+100)/100/256` for the fire
     /// of Meteor: the mastery multiplies the 256ths, before the last division. The place of the
@@ -422,9 +413,10 @@ impl Cast<'_> {
         ];
         let lines = self.synergies(table.synergy)?.into_iter();
         let [of_min, of_max] = of_the_table;
+        let never_grows = table.min.steps == [0; 5];
         let lines = lines.map(|(source, percent)| {
-            let is_kept = !(self.maximum_synergies && matches!(source, Source::Synergy { .. }));
-            let of_the_minimum = if is_kept { percent } else { 0 };
+            let is_left_out = never_grows && matches!(source, Source::Synergy { .. });
+            let of_the_minimum = if is_left_out { 0 } else { percent };
             (source, [of_min * of_the_minimum, of_max * percent])
         });
         let mut steps = Steps::of(lines.collect(), 100).raised([100; 2], percents, 100);
@@ -494,7 +486,7 @@ mod tests {
     use crate::missiles::Missiles;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::skill_formulas::FormulaLevel;
-    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, DamageSteps, in_whole_points};
     use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill, level_of};
@@ -694,6 +686,53 @@ mod tests {
         let points = [("Chain Lightning", 1), ("Lightning Mastery", 29)];
         // 4.86 and 194.4
         assert_eq!(bounds(&points, &[]), [(DamageKind::Lightning, 4, 194)]);
+    }
+
+    /// The skills of the classes that have a synergy and a minimum that never grows: 1 point of
+    /// lightning, always. A new one of another kind shows here.
+    #[tag(unit)]
+    #[test]
+    fn the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let skills = SkillsAndClasses::game(kind);
+            let ids = (0..8).flat_map(|class_id| skills.class_skill_ids(class_id));
+            let mut names = Vec::new();
+            for id in ids {
+                let damage = &skills.skill_effects(id).expect("a skill").numbers.damage;
+                let is_empty = damage.synergy.is_empty() || damage.min.first == 0;
+                if is_empty || damage.min.steps != [0; 5] {
+                    continue;
+                }
+                let name = skills.skill(id).expect("a skill").skill.as_str();
+                assert_eq!(
+                    damage.min.in_256ths(damage.hit_shift, 1),
+                    Some(256),
+                    "{name}"
+                );
+                assert_eq!(
+                    skills.skill_element(id),
+                    Some(SkillElement::Lightning),
+                    "{name}"
+                );
+                names.push(name);
+            }
+            let expected = [
+                "Power Strike",
+                "Lightning Bolt",
+                "Charged Strike",
+                "Lightning Strike",
+                "Lightning Fury",
+                "Lightning",
+                "Chain Lightning",
+                "Holy Shock",
+                "Shock Field",
+                "Charged Bolt Sentry",
+                "Claws of Thunder",
+                "Lightning Sentry",
+                "Death Sentry",
+            ];
+            assert_eq!(names, expected, "{kind:?}");
+        }
     }
 
     /// Bone Spear 20: 16 + 7 × 8 + 8 × 9 + 4 × 12 = 192, 24 + 7 × 8 + 8 × 9 + 4 × 13 = 204.
@@ -970,14 +1009,13 @@ mod tests {
             };
             part(source, min, min)
         };
-        let other = |min| {
-            let source = Source::Synergy {
-                skill_id: 2,
-                points: 3,
-            };
-            part(source, min, min)
+        // the synergy does not raise the minimum, which never grows
+        let source = Source::Synergy {
+            skill_id: 2,
+            points: 3,
         };
-        assert_eq!(detail("skill('Other'.blvl)*10"), [new(10), other(3)]);
+        let other = part(source, 0, 3);
+        assert_eq!(detail("skill('Other'.blvl)*10"), [new(10), other]);
         // what no other skill gives alone comes from the skill itself: 100 % in all
         assert_eq!(
             detail("skill('Other'.blvl)*skill('New'.blvl)*10+40"),

@@ -4958,7 +4958,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 - A skill that cannot be used has no attack rating and no damage.
 - A weapon the character cannot use counts as [bare hands](#weapon-in-hand).
 - Captures confirm the bare hands for Attack (`weap`) and for Berserk (`mele`): 75–134 and 84–152 for Picsou without his wands. The other skills that ask for `mele` follow Berserk. This is deduced.
-- A capture shows no value for Charged Strike when the character cannot use her javelin. The other skills that ask for `spea` or `knif` follow it. This is deduced.
+- The game shows no value for Charged Strike when the character cannot use her javelin. It shows no value for Poison Dagger without a dagger. The other skills that ask for `spea` follow Charged Strike. This is deduced.
 - The types of the table do not bind a mercenary. It uses Jab with any weapon and with bare hands. This is a choice of the application.
 - **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. The game shows the attack rating of each weapon, but only the damage of the right hand for Berserk. A capture of Picsou shows it: 6417 and 127–356 for Shadowfang in the right hand, 5566 and no damage for Suicide Branch in the left hand. For Attack, the game shows the two damages.
 - Throw looks at the right hand, or at the only weapon. This is to check.
@@ -5053,7 +5053,7 @@ These rules are to check in the game:
 These two skills have the calculation 17. The game shows no attack rating for them. They have two values:
 
 - **The hit of the spear.** It is the damage of the weapon, with the elemental damages of the items.
-- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation), but the synergies do not raise its minimum. It is the damage of one bolt. It is not added to the hit.
+- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation), but the synergies do not raise [its minimum](#minimum-that-never-grows). It is the damage of one bolt. It is not added to the hit.
 
 | Rule | Source |
 |---|---|
@@ -5061,7 +5061,6 @@ These two skills have the calculation 17. The game shows no attack rating for th
 | the weapon counts in the first value, with the elemental damages of the items | the same captures |
 | the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty, and the same captures |
 | the synergies raise the maximum of the lightning, not its minimum | the same captures: 1–6191 |
-| the percent of the element raises both bounds | a capture of Chain Lightning, with 4 as its minimum. The same rule for these skills is deduced: 1 × 1.21 is still 1 in the captures |
 | Lightning Strike follows Charged Strike | deduced from the calculation, which is the same. To check |
 
 Two captures of Charged Strike 32 confirm the two values. An Amazon of 62 strength holds a Short Spear of 2–14. Her items give 19–54 of cold, 1–75 of lightning and 21 % of lightning skill damage:
@@ -5472,7 +5471,7 @@ A skill can have a physical damage, a damage of its element, or both. Each one i
 
 ```mermaid
 flowchart TD
-    T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies"]
+    T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies<br/>(not on a minimum that never grows)"]
     S --> E{"Damage of an element?"}
     E -->|yes| P["+ percent of the element:<br/>items and masteries added up"]
     E -->|no, physical| H{"Blessed Hammer, with<br/>Concentration active?"}
@@ -5485,7 +5484,7 @@ flowchart TD
 ```
 
 - Each step drops its remainder. The whole points come last.
-- The synergies raise the maximum only for [Charged Strike, Lightning Strike](#charged-strike-and-lightning-strike) and [Lightning Bolt](#lightning-bolt).
+- The synergies do not raise [a minimum that never grows](#minimum-that-never-grows).
 - The points of the synergies are the points invested alone.
 - The level 0 has no value. A skill that an item gives has a value from level 1.
 
@@ -5494,6 +5493,28 @@ flowchart TD
 | the synergies come before the percent of the element | the description of Meteor in `skilldesc.txt`: `m1eo*25*3*(mael+100)/100/256`. `m1eo` is the minimum elemental damage, in 256ths of a point, of the missile that `descmissile1` names. `mael` is the elemental mastery. Both come from `skillcalc.txt`. The mastery multiplies the 256ths before the last division. The synergies are already in them: this is deduced, to check |
 | the percent of the element counts | the descriptions of the spells show `enma` and `exma`. `skillcalc.txt` describes them as the damage "with Elemental Mastery" |
 | the poison is a total over its length | the descriptions of the three poison skills: `enms*edln/256`. `edln` is the length |
+
+##### Minimum that never grows
+
+The minimum of some skills never grows with the level: `EMinLev1` to `EMinLev5` are 0 or empty. The synergies do not raise it. The percent of the element raises it. These skills all have a minimum of 1 point of lightning:
+
+- Power Strike, Lightning Bolt, Charged Strike, Lightning Strike and Lightning Fury;
+- Lightning and Chain Lightning;
+- Holy Shock;
+- Shock Field, Charged Bolt Sentry, Claws of Thunder, Lightning Sentry and Death Sentry;
+- the missiles `clawsofthunderbolt`, `clawsofthundernova` and `royalstrikechainlightning` of `missiles.txt`.
+
+Captures of Ilda, weapon set I, with 386 % of Lightning Mastery:
+
+| Skill | Minimum of the table | Damage in the game | Calculation of the minimum |
+|---|---|---|---|
+| Chain Lightning 28 | 1 at every level | 4–6314 | 1 × 4.86 = 4, without the synergies |
+| Lightning 28 | 1 at every level | 4–12783 | 1 × 4.86 = 4, without the synergies |
+| Charged Bolt 28 | grows | 261–283 | with the synergies |
+| Nova 24 | grows | 841–1173 | with the synergies |
+
+- The captures of [Charged Strike](#charged-strike-and-lightning-strike) and of [Lightning Bolt](#lightning-bolt) fit too. The other skills of the list are deduced.
+- Another reading fits the same captures: the synergies would not raise a minimum of 1 point at the level of the skill. It would only change the level 1 of Nova, of Thunder Storm and of Holy Fire. This is to check.
 
 ##### Percent of the element of a spell
 
@@ -5545,15 +5566,19 @@ The lines share the points of the damage ([Whole points of the parts](#whole-poi
 
 ##### Examples of spells
 
-These values come from the tables. They are to check in the game.
+These values come from the tables. "Not checked" means a value that was not compared with the game.
 
-| Character | Skill and level | What raises it | Damage |
-|---|---|---|---|
-| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 15–6314 |
-| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 13–4050 |
-| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 |
-| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 |
-| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 |
+| Character | Skill and level | What raises it | Damage | Shown by the game |
+|---|---|---|---|---|
+| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 4–6314 | yes |
+| Ilda, weapon set I | Lightning 28, Charged Bolt 28, Nova 24 | synergies, Lightning Mastery 29: 386 % | 4–12783, 261–283, 841–1173 | yes |
+| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 4–4050 | not checked |
+| Nekryo, a Necromancer | Poison Nova 25 | synergies and the percents of poison | 3671–3925 | yes |
+| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 | not checked |
+| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 | not checked |
+| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 | not checked |
+
+The character screen of the game rounds a value to the nearest thousand from 10000: it shows 13K for 12783. The tooltip of the skill gives the whole value.
 
 Calculation of the maximum of Chain Lightning 28 of Ilda:
 
