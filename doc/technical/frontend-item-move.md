@@ -1325,10 +1325,11 @@ Its content:
   - a `h4.title`: `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
   - the number of lists (`BandCount`): the number alone. A screen reader reads `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
 - under the header, a `ul.lists`:
-  - one `li` per list of `listsOf(itemId)`, in the order of the lists. It holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`count.items`);
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists;
+  - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`count.items`);
   - a click on the name calls `openFavourites({ id: itemId, name }, list)`;
   - a long name is cut with "…". The `title` of its line gives the whole name;
-  - the block shows four lines at most. Beyond, they scroll.
+  - the block shows four lines at most. Beyond four, the lines scroll.
 
 The block changes no list. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 

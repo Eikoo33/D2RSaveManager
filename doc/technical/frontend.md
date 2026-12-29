@@ -784,7 +784,7 @@ Only the last request started counts. The composable drops the answer or the fai
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
-1. the header (`.card-band`): the title `copies.title` ("Copies"), then the count (`BandCount`). The name and the image of the item are in its description, above;
+1. the header (`.card-band`): the title `copies.title` ("Copies"), then the count (`BandCount`). The description of the item, above, already gives its name and its image;
 2. the "only copy" sentence, when there is a single copy;
 3. the copies, as a `CopyList` (see [List of copies](#list-of-copies-copylist)).
 
@@ -2898,7 +2898,14 @@ Its text comes from one of two places:
 | the prop `folder` | the name of the folder alone | the sentence `items.archivedIn` ("Archived in “x”"). A `.sr-only` text gives it to a screen reader too |
 | the default slot | the slot | the `title` of the parent, if any |
 
-The badge is never wider than its place. A text that is too long ends with "…". In a line of copies, the badge takes a part of the line at most: 50 % in `CopyList`, 40 % in `CollectionEntryDetail`, whose line also has the class of the owner. The owner stays readable beside it.
+The badge is never wider than its place. A text that is too long ends with "…". In a line of copies, the badge has a maximum width:
+
+| List of copies | Maximum width of the badge |
+|---|---|
+| `CopyList` | 50 % of the line |
+| `CollectionEntryDetail` | 40 % of the line, which also holds the class of the owner |
+
+So the owner stays readable beside the badge.
 
 It is used by:
 
@@ -3475,7 +3482,7 @@ With `place`, the band shows the portrait of the owner on the left (`OwnerPortra
 4. the size (`ItemSize`);
 5. for an archived owner, a `FolderBadge` with the prop `folder` (see [Archive badges](#archive-badges)): the name of the folder alone.
 
-The buttons lie over the end of the first line. A floated box (`.lines::before`, as wide as the buttons, `--tools`) keeps their room on this line. The next lines take the whole width.
+The buttons lie over the end of the first line. A floated box, `.lines::before`, keeps their room on this line. The variable `--tools` gives its width, the one of the buttons. The next lines take the whole width.
 
 `OwnerPortrait` (`common/owner/`) is decorative: `aria-hidden`, or an empty `alt`. The first case that applies counts:
 
@@ -3484,9 +3491,11 @@ The buttons lie over the end of the first line. A floated box (`.lines::before`,
 | `stash` true | a gold chest, an inline SVG |
 | `classId` with an image | the image of the class (`CLASS_IMAGE`), its border in the colour of the class (`classColor`). `draggable="false"`: a drag moves the card |
 | `classId` without an image | the first two letters of `className`, in the colour of the class |
-| `classId` null | an empty frame. The class of the owner of a buffer entry is not known until the characters are read. The lines do not move when it comes |
+| `classId` null | an empty frame |
 
-The class is known by its identifier (`ownerClassId`), never by its text.
+The class of the owner of a buffer entry is not known until the page has read the characters. The empty frame keeps the place of the portrait. So the lines do not move when the class comes.
+
+The component recognises the class by its identifier (`ownerClassId`), never by its text.
 
 The two looks:
 
@@ -4178,7 +4187,7 @@ Seven of these windows are side windows:
 | `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
-| `.card-band` | the header of a `.card-block`: its title on the left, its count on the right. A long title wraps. The count never moves nor wraps |
+| `.card-band` | the header of a `.card-block`, and of the menu of the favourite lists (`FavouriteListMenu`): its title on the left, its count on the right. A long title wraps. The count never moves nor wraps |
 | `.sr-only` | a text for a screen reader alone, off the screen |
 | `.chip-list` | names shown as chips: the active filters of the Items tab |
 | `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
@@ -4233,7 +4242,7 @@ What the file holds:
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title` | the ornament band of the title strips |
-| `.card-band`, `.description > .where` | the headers of an item card, its first band included: worn metal closed by a gold strip. The rule only paints |
+| `.card-band`, `.description > .where` | the headers of an item card, its first band included, and the header of the menu of the favourite lists: worn metal closed by a gold strip. The rule only paints |
 | the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |

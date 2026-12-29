@@ -821,7 +821,7 @@ input::placeholder {
   overflow-y: auto;
 }
 /* the copies give their height first, down to their band and two lines; only then the description scrolls. The
-   favourite lists, three lines at most, keep their height */
+   favourite lists, four lines at most, keep their height */
 .card-beside > .card-column > .card-block {
   flex: 0 1000 auto;
   min-height: 39px;

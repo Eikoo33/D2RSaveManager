@@ -1309,7 +1309,7 @@ On the Overview, Character and Mercenary tabs, the card of an item floats over t
 - **Width**: 300 px. In a window of 1300 px or less, 268 px.
 - **Blocks**: the description, the favourite lists, then the set or the copies. They are rounded and 6 px apart. An item in no list has no block of favourite lists.
 - **Description**: it is never cut. It has no scroll bar of its own.
-- **Band**: it shows the portrait of the owner, the item, the owner, the place and the size. The fold button, the pin and ✕, all `ghost`, are at the right end of its first line.
+- **Band**: it shows the portrait of the owner, the item, the owner, the place and the size. For an archived owner, it also shows the folder. The fold button, the pin and ✕, all `ghost`, are at the right end of its first line.
 - **Highlight**: only the tile of the card focused last is highlighted.
 - **From one tab to the next**: an open card stays open. It opens beside the doll or the grid of the new tab, unless the user has moved it.
 
@@ -1339,24 +1339,29 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description | a band with the item, its owner, its place and its size, without a portrait, then the description of the item (`ItemTooltip`) | never |
-| 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item, with its number of items (`ItemFavouriteLists`). The name in a line is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
+| 1. description | a band without a portrait, with the item, its owner, its place and its size. For an archived owner, it also shows the folder. Then the description of the item (`ItemTooltip`) | never |
+| 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-The block of the favourite lists shows four lines at most. Beyond, they scroll.
+In the block of the favourite lists, a line gives the name of the list and its number of items. The name is a link to this list in Transfer › Favourites. The block shows four lines at most. Beyond four, the lines scroll.
 
 **Frame of a block** (`.card-block`). The card is docked in its page. So its blocks are square:
 
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
 
-**Header** of the second and third blocks (`.card-band`): the title on the left, the count on the right, on worn metal closed by a gold strip. The title is "Favourite lists", the name of the set, or "Copies". The sizes are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
+**Header** of the second and third blocks (`.card-band`). It is a plate of worn metal closed by a gold strip:
+
+- the title is on the left: "Favourite lists", the name of the set, or "Copies";
+- the count is on the right. For a runeword, the family of the bases comes before it ("Shields · 2").
+
+The sizes are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
 
 **Copies** (`CopyList`). Under the header of the copies of a unique or of a runeword, and under each piece of a set:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;
-- the folder badge of an archived owner;
+- the folder badge of an archived owner. It takes 50 % of the line at most. A longer name is cut with an ellipsis;
 - a line never wraps: a long place is cut with an ellipsis;
 - the copy whose card is shown is bold, in `--gold-pale`.
 

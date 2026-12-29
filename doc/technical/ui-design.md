@@ -721,7 +721,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | card and row of a character, except a ticked one and the row of the open sheet | `.character-card`, `.character-row` | `metal-worn.webp`, under a veil that gets darker towards the right (16 % to 42 % black) | 512 × 512 px |
-| headers of an item card, its first band included | `.card-band`, `.description > .where` | `metal-worn.webp`, under a veil that gets darker towards the bottom (12 % to 50 % black) | 512 × 512 px |
+| headers of an item card, its first band included, and header of the menu of the favourite lists | `.card-band`, `.description > .where` | `metal-worn.webp`, under a veil that gets darker towards the bottom (12 % to 50 % black) | 512 × 512 px |
 | bottom edge of this header | the same | `gold-trim.webp` | 128 × 2 px |
 | top edge of a block of the character sheet | `.panel`, except a panel inside a panel | `gold-trim.webp` | 128 × 3 px |
 | button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
@@ -1224,8 +1224,8 @@ Badges are small square boxes `.badge`: 11.5 px, padding 1 × 7, `--panel-2` bac
 
 A badge that names an archive folder (`FolderBadge`) starts with the folder pictogram of the folder sidebar: 1em high, in the colour of its text, 4 px before the text.
 
-- It is never wider than its place. A name that is too long ends with "…", and its tooltip gives it whole. So it never goes out of a card nor under the buttons of a row.
-- In a line of copies, it takes 50 % of the line at most, and 40 % in the card of a collection entry. The name of the owner stays readable.
+- It is never wider than its place. A name that is too long ends with "…". The tooltip of an archive folder gives it whole. So the badge never goes out of a card nor under the buttons of a row.
+- In a line of copies, it takes 50 % of the line at most. In the card of a collection entry, it takes 40 % at most. The name of the owner stays readable.
 
 ### Variants scoped to their component
 
@@ -2846,12 +2846,13 @@ The card of an item, wherever the application shows one. It is a column of block
 
 The description is never cut and has no scroll bar of its own. The exception is a card beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
 
-**The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). 13.5 px, padding 9 × 14 × 11.
+**The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). Its text is 13.5 px. Its padding is 9 × 14 × 11.
 
 - **On the left**, the portrait of the owner: 64 × 84 px, 11 px from the lines. It is 52 × 68 px in a card of 306 px or less.
-  - A character has the image of its class, in a 1 px border of the colour of the class. Without an image, it has the two letters of the class.
-  - A shared stash has a gold chest drawn in lines, in a `--gold-deep` border.
-- **On the right**, one line each. The label is muted, the value is semi-bold:
+  - A character has the image of its class. The 1 px border has the colour of the class. Without an image, it has the two letters of the class.
+  - While the class is not known, the frame is empty. It keeps its place, so the lines do not move.
+  - A shared stash has a gold chest drawn in lines. Its border is `--gold-deep`.
+- **On the right**, one line per fact. The label is muted. The value is semi-bold:
   1. "Item" and its name, in the colour of its quality;
   2. "Owner", the owner link, then the class in parentheses, muted;
   3. "Location" and the place;
@@ -2882,7 +2883,7 @@ The description is never cut and has no scroll bar of its own. The exception is 
 - A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
 
-**The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. They are 21 px high, on the first line of the band. This line keeps room for them, so no text runs under them. The next lines take the whole width.
+**The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. They are 21 px high. They stand on the first line of the band. This line keeps room for them, so no text runs under them. The next lines take the whole width.
 
 - **The fold button**, at the left of the pin, on the same floating cards: a drawn chevron of 14 px. It points up on a whole card, and down on a folded card. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
 - **The pin**, on the floating cards of the character sheet and of the two sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
@@ -2923,8 +2924,9 @@ The description of an item: the first block of its card. Its frame is the one of
 
 - a header (`.card-band`, below). On its left, the title "Favourite lists". On its right, the number of lists alone;
 - under the header, one line per list, in the order of the lists. The lines stand behind the 2 px `--gold-deep` rule of the copies;
-- a line is 22 px high, 13 px: a gold ★, the name of the list, then its number of items at the right end ("12 items", 12.5 px, muted). The ★ is decorative;
-- a long name is shortened before the number, and its tooltip gives it whole;
+- a line is 22 px high, with a text of 13 px. It has a gold ★, then the name of the list. The ★ is decorative;
+- the number of items is at the right end of the line: "12 items", 12.5 px, muted;
+- a long name is shortened before the number. Its tooltip gives it whole;
 - the block shows four lines at most (88 px), then they scroll.
 
 The name of a list is a link (`button.link`), with the permanent thin underline of an owner. A click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
@@ -2933,13 +2935,13 @@ The name of a list is a link (`button.link`), with the permanent thin underline 
 
 The third block of the card of an item.
 
-**Header** (`.card-band` of `style.css`): every block has the same one. It is a plate of worn metal closed by a gold strip (section 3, [Textures](#textures)). Its padding is 7 × 13, and 9 px at the bottom, where the strip lies. Its texts have a black shadow.
+**Header** (`.card-band` of `style.css`): every block has the same one. It is a plate of worn metal closed by a gold strip (section 3, [Textures](#textures)). Its padding is 7 × 13. It is 9 px at the bottom, where the strip lies. Its texts have a black shadow.
 
 - the title on the left, in the display font: 14.5 px, letter spacing 0.05em, `--gold-pale`. It is the name of the set, or "Copies" for a unique and a runeword;
 - the count on the right, in the body font: 13 px, semi-bold, muted. A set has "n of N owned". The copies have their number alone;
-- for a runeword, the family of the bases (weapon, body armour, helm, shield) before the number, in normal weight: "Shield · 2";
-- a screen reader reads the whole count: "2 copies", "Shield · 2 copies";
-- a long title wraps on the left of the count. It never covers it.
+- for a runeword, the family of the bases (weapon, body armour, helm, shield) before the number, in normal weight: "Shields · 2";
+- a screen reader reads the whole count: "2 copies", "Shields · 2 copies", "3 lists";
+- a long title wraps on the left of the count. It never covers the count.
 
 **`SetPanel`** (the members of a set): one block per member, separated by a `--border` line.
 
