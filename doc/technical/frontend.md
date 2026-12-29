@@ -631,7 +631,7 @@ Above the list:
 Under the list, `.results-foot` stays visible:
 
 - `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there. After a new search that failed, the foot is empty;
-- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list. The next page also [loads by itself](#next-page-loaded-by-itself). The button serves the keyboard, and a new try after a failure.
+- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list. The next page also [loads by itself](#next-page-loaded-by-itself). The button serves the keyboard. It also serves to try again after a failure.
 
 ### Results read again
 
@@ -654,7 +654,7 @@ Under the list, `.results-foot` stays visible:
 - "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
-- When a new search succeeds, `replaceEntries` puts the list back at its top. Otherwise the scroll position of the former search could be near the end of the new list, and load its next page.
+- When a new search succeeds, `replaceEntries` puts the list back at its top. Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
@@ -663,9 +663,9 @@ Under the list, `.results-foot` stays visible:
 `useNearEnd(list, end, ready, load)` of `nearEnd.ts` calls `load` when the end of the list is near. `ItemsView` gives it `showMore`.
 
 - `end` is an empty element after the last row (`endEl`). An `IntersectionObserver` looks at it.
-- The margin of the observer is one height of the list, under what the list shows. So the page arrives before the user reaches the end.
-- The browser compares the places after each layout. So a scroll, an arrow, a closed group and a higher window all count.
-- The observer runs only while `ready()` is true. The browser gives the place of `end` each time it starts. So another page follows when the rows do not fill the list.
+- The margin of the observer is one height of the list, under the visible rows. So the page arrives before the user reaches the end.
+- The browser checks the place of `end` after each layout. So a scroll, an arrow, a closed group and a higher window all count.
+- The observer runs only while `ready()` is true. Each time the observer starts, the browser gives it the place of `end`. So another page follows when the rows do not fill the list.
 - Behind another tab, the page no longer holds the list, so nothing loads. The browser gives the place of `end` again when the tab comes back.
 - Nothing loads while the list has no height.
 
@@ -679,7 +679,7 @@ Under the list, `.results-foot` stays visible:
 | the last read started brings no row | false |
 | the last read started fails | false |
 
-So one page loads at a time, and a failure is not repeated. "Show more", a new search or `readAgain` puts `settled` back to true when it succeeds.
+So one page loads at a time. A load that failed does not start again by itself. "Show more", a new search or `readAgain` puts `settled` back to true when it brings rows.
 
 ### Results
 
@@ -813,7 +813,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 ### Keyboard
 
 - The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through `navigable`. This list holds the items of the rows loaded (`entries`), the copies of the closed groups included.
-- The arrows stop at the last row loaded. They scroll the list, so the [next page loads](#next-page-loaded-by-itself) before they reach this row. ↓ then goes on with the new rows. After a load that failed, ↓ stops there until "Show more" succeeds.
+- The arrows stop at the last row loaded. They scroll the list, so the [next page loads](#next-page-loaded-by-itself) before they reach this row. ↓ then goes on with the new rows. After a load that failed, ↓ stops there until another read succeeds.
 - Each move calls `goTo`. It opens the group of the item reached. It can also close the group left (table below).
 - After each keyboard move, `scrollIntoView({ block: 'nearest' })` brings the selected row (`.row.sel` of the `listEl` list) into view, after `nextTick`. It runs without animation, so as to keep up with key repeat.
 - A click does not scroll the list.

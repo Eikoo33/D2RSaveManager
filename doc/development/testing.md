@@ -534,8 +534,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
 - `src/intersectionObserver.fixture.ts` serves the tests of the Items tab. happy-dom never calls an `IntersectionObserver` either. `stubIntersectionObserver(isInside)` replaces it until `vi.unstubAllGlobals()`:
-  - `isInside(target, options)` is given by the test. It tells whether the element is in the zone watched;
-  - `nextFrame()` looks at the elements again, and tells the observers what has changed;
+  - the test gives `isInside(target, options)`. This function tells whether the element is in the zone watched;
+  - `nextFrame()` looks at the elements again. It tells the observers what has changed;
   - `observers()` gives the number of observers that still watch an element.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.

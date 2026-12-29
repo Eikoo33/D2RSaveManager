@@ -1544,9 +1544,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
-  - **Next page**: the list shows 150 rows at first. The next 150 rows load by themselves a little before the end of the list is reached, until every row is shown.
+  - **Next page**: the list shows 150 rows at first. The next 150 rows load by themselves, a little before the user reaches the end of the list. This goes on until the list shows every row.
     - The end can come near without a scroll: a group closes, the window gets higher, or the rows do not fill the list.
-    - One page loads at a time. Nothing loads during a search, just after typing, nor while another tab is shown.
+    - One page loads at a time.
+    - Nothing loads during a search, just after typing, nor while another tab is shown.
     - The rows shown, the scroll position, the open groups and the chosen item stay.
     - The foot follows each load. While rows remain, it holds "Show more (N remaining)" / "Afficher plus (N restants)". This button loads the next rows at once.
   - **Added rows**: they stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
@@ -1561,7 +1562,7 @@ The interface is a web application, served on the user's machine by the backend,
       - a scan finds a change;
       - an item enters or leaves the buffer, under "In the buffer only".
   - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when the next page fails to load.
-  - **After a failure**: the error shows once, and the next rows no longer load by themselves. They do again after a "Show more", a new search or a new reading that succeeds.
+  - **After a failure**: the error shows once. The next rows no longer load by themselves. They do again after a "Show more", a new search or a new reading that succeeds.
   - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
