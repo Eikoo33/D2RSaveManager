@@ -1505,10 +1505,15 @@ The card of the item shows the percent of step 2 as "Requirements ±x%". This pe
 
 Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon. It gives −15 % in a helm, a body armour or a shield. A runeword made with a Hel rune gets its percent from that rune. Breath of the Dying is an example.
 
-The game confirms the −20 % of the Hel rune of a runeword in a weapon. Two cases are deduced from the game, to check:
+The game confirms two cases, with the Hel rune of a runeword:
+
+- the −20 % in a weapon, on Breath of the Dying;
+- the −15 % in a body armour, on Authority.
+
+Two cases are still to check:
 
 - a Hel rune in the socket of an item without a runeword;
-- the −15 % in a helm, a body armour or a shield. This value comes from `gems.txt` only.
+- the −15 % in a helm or a shield. This value comes from `gems.txt`, as the one of the body armour.
 
 `gems.txt` has no property `levelreq`. So no rune nor gem changes the required level through a statistic.
 
@@ -1519,6 +1524,7 @@ Examples checked against the game:
 | The Redeemer (a Mighty Scepter) | 125 strength, 65 dexterity | −60 % | yes | 40 strength, 16 dexterity |
 | Dreadfang (a Legend Sword) | 175 strength, 100 dexterity | −33 % | yes | 108 / 57 |
 | Breath of the Dying on a War Pike | 165 strength, 106 dexterity | −20 %, from its Hel rune | yes | 122 / 75 |
+| Authority on a Mage Plate | 55 strength | −15 %, from its Hel rune | no | 47 strength |
 
 These values hold for the item alone. A Warlock sees lower requirements on weapons. The game shows 104 / 55 for Dreadfang on a Warlock. These are its values with 2 % less requirements. [Levitation Mastery](#lines-of-the-passive-skills) gives this percent.
 
