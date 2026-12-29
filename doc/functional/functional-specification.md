@@ -1544,7 +1544,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
-  - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
+  - **Next page**: the list shows 150 rows at first. The next 150 rows load by themselves, a little before the user reaches the end of the list. This goes on until the list shows every row.
+    - The end can come near without a scroll: a group closes, the window gets higher, or the rows do not fill the list.
+    - One page loads at a time.
+    - Nothing loads during a search, just after typing, nor while another tab is shown.
+    - The rows shown, the scroll position, the open groups and the chosen item stay.
+    - The foot follows each load. While rows remain, it holds "Show more (N remaining)" / "Afficher plus (N restants)". This button loads the next rows at once.
+  - **Back from another tab**: the list is where the user left it, and the return loads nothing. It is at its top when a new search has answered meanwhile.
+  - **Added rows**: they stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
   - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
     - The rows and the counts of the former search disappear. The card of its item closes.
     - The foot stays, but it is empty.
@@ -1555,7 +1562,8 @@ The interface is a web application, served on the user's machine by the backend,
       - the text, a filter or the sort changes;
       - a scan finds a change;
       - an item enters or leaves the buffer, under "In the buffer only".
-  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when "Show more" fails.
+  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when the next page fails to load.
+  - **After a failure**: the error shows once. The next rows no longer load by themselves. They do again after a "Show more", a new search or a new reading that succeeds.
   - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
@@ -1567,7 +1575,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
   - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).
-  - **Keyboard**: ↑ / ↓ go through the rows and through the copies of the groups. The list scrolls to the chosen row.
+  - **Keyboard**: ↑ / ↓ go through the rows and through the copies of the groups. The list scrolls to the chosen row. The next rows load when ↓ comes near the end ([EF-RECH-04](#ef-rech-04)).
 
     | Case | What the arrows do |
     |---|---|
@@ -1596,7 +1604,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
-  - **New search**: the list starts again with its first page of rows. The choice stays when this page holds the item. Otherwise the card closes, even if "Show more" would bring the item back.
+  - **New search**: the list goes back to its top, with its first page of rows. The choice stays when this page holds the item. Otherwise the card closes, even if a next page would bring the item back.
   - **Help line** above the results: "Click a row to see the item. ↑ ↓ to navigate." / "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer.".
 
 - <a id="ef-rech-07"></a>**EF-RECH-07** Windows of the Items tab. The tab holds two windows side by side: "Search" / "Recherche" and "Items" / "Objets".

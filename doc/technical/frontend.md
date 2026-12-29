@@ -619,7 +619,7 @@ Above the list:
 
 | Element | Content |
 |---|---|
-| `.toolbar` | the count, "searching…" while a new search or "Show more" waits for its answer, the sort |
+| `.toolbar` | the count, "searching…" while a new search or the next page waits for its answer, the sort |
 | `.filter-strip` | the active filters, then the help line `items.listHelp` |
 
 - The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, and after a new search that failed, it shows "… items".
@@ -631,7 +631,7 @@ Above the list:
 Under the list, `.results-foot` stays visible:
 
 - `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there. After a new search that failed, the foot is empty;
-- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list.
+- "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list. The next page also [loads by itself](#next-page-loaded-by-itself). The button serves the keyboard. It also serves to try again after a failure.
 
 ### Results read again
 
@@ -640,7 +640,7 @@ Under the list, `.results-foot` stays visible:
 | Function | When | Pages read | "searching…" | Open groups |
 |---|---|---|---|---|
 | `search` | the user changes the text, a filter or the sort, or clicks "Retry" | the first one | shown | closed |
-| `showMore` | "Show more" | the next one, added to the list | shown | kept |
+| `showMore` | "Show more", or the end of the list comes near | the next one, added to the list | shown | kept |
 | `showMore`, rows `outdated` | "Show more", when `readAgain` has not succeeded yet | every page shown and the next one, in place of the list | shown | kept |
 | `showMore`, text just typed | "Show more", during the 220 ms after a keystroke (`timer`) | the first one, through `search`, which cancels the wait | shown | closed |
 | `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
@@ -654,8 +654,47 @@ Under the list, `.results-foot` stays visible:
 - "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
+- When a new search succeeds, `replaceEntries` puts the list back at its top (`toTop` of [`useKeptScroll`](#scroll-position-kept-behind-another-tab)). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
+
+### Scroll position kept behind another tab
+
+The browser forgets the scroll position of an element that leaves the page. `onDeactivated` runs too late to read it. `useKeptScroll(list)` of `keptScroll.ts` keeps it for the list of `ItemsView`:
+
+1. It notes the position at each scroll. The event of a last scroll can come once the list has left the page. The list then has no height, and the event is ignored.
+2. `onActivated` puts the position back, before the browser draws and before it looks at the end of the list.
+
+| Behind another tab | Position on the way back |
+|---|---|
+| nothing changes | the one the user left |
+| `readAgain` reads the results again | the one the user left |
+| a new search answers | the top |
+
+`useKeptScroll` returns `toTop`. It puts the list at its top, and forgets the position noted.
+
+### Next page loaded by itself
+
+`useNearEnd(list, end, ready, load)` of `nearEnd.ts` calls `load` when the end of the list is near. `ItemsView` gives it `showMore`.
+
+- `end` is an empty element after the last row (`endEl`). An `IntersectionObserver` looks at it.
+- The margin of the observer is one height of the list, under the visible rows. So the page arrives before the user reaches the end.
+- The browser checks the place of `end` after each layout. So a scroll, an arrow, a closed group and a higher window all count.
+- The observer runs only while `ready()` is true. Each time the observer starts, the browser gives it the place of `end`. So another page follows when the rows do not fill the list.
+- Behind another tab, the page no longer holds the list, so nothing loads. The browser gives the place of `end` again when the tab comes back.
+- Nothing loads while the list has no height.
+
+`ready()` is true while rows remain and `settled` is true:
+
+| Event | `settled` |
+|---|---|
+| a read starts (`readFrom`) | false |
+| the user types in the search field | false until the answer of the search |
+| the last read started brings rows | true, except while a typed text waits to be searched |
+| the last read started brings no row | false |
+| the last read started fails | false |
+
+So one page loads at a time. A load that failed does not start again by itself. "Show more", a new search or `readAgain` puts `settled` back to true when it brings rows.
 
 ### Results
 
@@ -690,7 +729,7 @@ A click anywhere on the line of the banner calls `toggleGroup`:
 | closed | it opens. Nothing is selected, and the card shown stays |
 | open | it closes. When the selected item is one of its copies, the selection goes, and the card with it |
 
-A new search closes every group. "Show more" leaves them open. The arrows open and close groups too ([Keyboard](#keyboard)).
+A new search closes every group. A next page leaves them open. The arrows open and close groups too ([Keyboard](#keyboard)).
 
 `copyDifferences(copies)` gives the lines of each copy that are not on every copy, by the id of the copy:
 
@@ -789,7 +828,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 ### Keyboard
 
 - The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through `navigable`. This list holds the items of the rows loaded (`entries`), the copies of the closed groups included.
-- The arrows stop at the last row loaded. They do not load the next page: "Show more" does.
+- The arrows stop at the last row loaded. They scroll the list, so the [next page loads](#next-page-loaded-by-itself) before they reach this row. ↓ then goes on with the new rows. After a load that failed, ↓ stops there until another read succeeds.
 - Each move calls `goTo`. It opens the group of the item reached. It can also close the group left (table below).
 - After each keyboard move, `scrollIntoView({ block: 'nearest' })` brings the selected row (`.row.sel` of the `listEl` list) into view, after `nextTick`. It runs without animation, so as to keep up with key repeat.
 - A click does not scroll the list.
@@ -2192,6 +2231,8 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 |---|---|---|
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
 | `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
+| `useNearEnd(list, end, ready, load)` | `nearEnd.ts` | calls `load()` when the end of a list is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
+| `useKeptScroll(list)` | `keptScroll.ts` | keeps the scroll position of a list behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 
@@ -3091,6 +3132,8 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `cardAutoClose.ts` | the closing of a card 1 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
+| `keptScroll.ts` | the scroll position of a list, kept behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
+| `nearEnd.ts` | the next rows of a list, loaded when its end is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |

@@ -16,7 +16,9 @@ import DuplicateMark from '../common/item-list/DuplicateMark.vue'
 import FavouriteMark from '../common/item-list/FavouriteMark.vue'
 import { copyDifferences } from '../../copyDifferences'
 import { followBuffer, moveBuffer } from '../../moveBuffer'
+import { useKeptScroll } from '../../keptScroll'
 import { useListKeys } from '../../listKeys'
+import { useNearEnd } from '../../nearEnd'
 import { rereadItem } from '../../rereadItem'
 import { noSaveInMode } from '../../gameMode'
 
@@ -39,10 +41,17 @@ let newSearch = true
 let outdated = false
 /** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
+/**
+ * the last read has brought rows and nothing is awaited: the next page can load by itself. A failure, or a page without
+ * rows, leaves it false until another read brings rows: a load is never repeated in a loop
+ */
+const settled = ref(false)
 /** why the last new search failed: shown in place of the results, with a button that searches again */
 const failure = ref('')
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
+/** empty element after the last row */
+const endEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
 const labels = reactive(new Map<string, string>())
 /** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
@@ -72,6 +81,17 @@ function showMore() {
   return readFrom(outdated ? 0 : askedPage)
 }
 
+// the next page loads by itself when the end of the list is near
+useNearEnd(
+  listEl,
+  endEl,
+  () => settled.value && entries.value.length < result.value!.entryTotal,
+  () => void showMore(),
+)
+
+// back from another tab, the list is where the user left it
+const toTop = useKeptScroll(listEl)
+
 /** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
 function readAgain() {
   outdated = true
@@ -81,6 +101,7 @@ function readAgain() {
 /** reads the pages from `first` to the last one asked for: from the first one, they replace the list */
 async function readFrom(first: number) {
   const id = ++requestId
+  settled.value = false
   try {
     const pages = Array.from({ length: askedPage - first + 1 }, (_, i) => first + i)
     const read = await Promise.all(pages.map((page) => api.items({ ...query, page, size: PAGE_SIZE })))
@@ -91,6 +112,7 @@ async function readFrom(first: number) {
     const groups = read.flatMap((res) => res.entries)
     if (first) entries.value = [...entries.value, ...groups]
     else replaceEntries(groups)
+    settled.value = !timer && groups.length > 0
   } catch (e) {
     if (id !== requestId) return
     // the page asked for is not shown: the next new read leaves it out
@@ -119,7 +141,7 @@ function retry() {
   void search()
 }
 
-/** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
+/** replaces the rows: a new search goes back to the top and closes the groups; the chosen item stays if it is found */
 function replaceEntries(groups: ItemGroup[]) {
   entries.value = groups
   failure.value = ''
@@ -127,6 +149,8 @@ function replaceEntries(groups: ItemGroup[]) {
   if (resumeFrom()) void nextTick(keepFocus)
   if (newSearch) {
     newSearch = false
+    // the rows of the former search are not the place where this one starts
+    toTop()
     expanded.value = new Set()
     openedByArrow.clear()
   }
@@ -150,6 +174,7 @@ function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage)
 watch(
   () => query.q,
   () => {
+    settled.value = false
     clearTimeout(timer)
     timer = window.setTimeout(() => search(), 220)
   },
@@ -430,6 +455,7 @@ followFavourites()
               @select="selected = r"
             />
           </template>
+          <div ref="endEl" />
         </div>
         <ItemCardColumn
           v-if="selected"
