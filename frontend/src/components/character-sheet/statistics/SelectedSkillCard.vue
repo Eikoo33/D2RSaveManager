@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { DamageKind, DamageLine, SkillHit } from '../../../api'
-import { COLORED_BY_ATTACK, damageColor, damageName, damageValue } from '../../../damageText'
+import type { DamageLine } from '../../../api'
 import { useDropdown } from '../../../dropdown'
-import { formatNumber, levelText, t, tItem } from '../../../i18n'
+import { formatNumber, levelText, t } from '../../../i18n'
 import type { CardSkill, SkillCard, SkillGroup } from '../../../skillCards'
+import { cardSections } from '../../../skillRows'
 import SkillMenu from './SkillMenu.vue'
 import SkillPicture from './SkillPicture.vue'
 import SourcedValue from './SourcedValue.vue'
@@ -65,72 +65,9 @@ function choose(skillId: number) {
   close()
 }
 
-/** row of a value: what `SourcedValue` takes, a value without a detail having a null total */
-type Row = {
-  label: string
-  text: string
-  tone: unknown
-  detail: Pick<InstanceType<typeof SourcedValue>['$props'], 'lines' | 'damage' | 'total' | 'enhanced'>
-}
-/** rows of a weapon under its name, or rows alone */
-type Section = { weapon?: { name: string; itemId: string }; rows: Row[] }
-
-const damageRow = (label: string, lines: DamageLine[], enchanted?: boolean): Row => ({
-  label,
-  ...damageValue(lines, enchanted),
-})
-const attackRatingRow = ({ value, sources }: NonNullable<SkillHit['attackRating']>): Row => {
-  const base = sources.reduce((sum, l) => (l.kind === 'base' ? sum + l.value : sum), 0)
-  return {
-    label: tItem('stats.attackRating'),
-    text: formatNumber(value),
-    tone: { raised: value > base },
-    detail: { lines: sources, total: value, enhanced: 'attackRating' },
-  }
-}
-/** a skill of `COLORED_BY_ATTACK` has the colour of the normal attack, or of its own lines when the attack has none */
-const hitDamageRow = (lines: DamageLine[]): Row => {
-  const row = damageRow(tItem('stats.damage.total'), lines, props.enchanted)
-  const attackTone = COLORED_BY_ATTACK.includes(props.skill.id) ? damageColor(props.attack, props.enchanted) : []
-  return attackTone.length ? { ...row, tone: attackTone } : row
-}
-const hitRows = (hit: SkillHit): Row[] => [
-  ...(hit.attackRating ? [attackRatingRow(hit.attackRating)] : []),
-  ...(hit.damage?.length ? [hitDamageRow(hit.damage)] : []),
-]
-/** name of a type of damage, without the duration of the poison */
-const typeName = (kind: DamageKind) => tItem(`stats.damage.${kind}`)
-
-const sections = computed<Section[]>(() => {
-  const { hits, converted, ownDamage, perSecond, damage } = props.button.values
-  const twoWeapons = hits.length > 1
-  const rows: Row[] = [
-    ...(converted
-      ? [
-          {
-            label: `${typeName('physical')} → ${typeName(converted.kind)}`,
-            text: tItem('stats.percent', { n: formatNumber(converted.percent) }),
-            tone: damageColor([converted]),
-            detail: { total: null },
-          },
-        ]
-      : []),
-    ...(ownDamage ? [damageRow(tItem('stats.damage.own'), [ownDamage])] : []),
-    ...(perSecond
-      ? [damageRow(tItem('stats.damage.perSecond', { damage: typeName(perSecond.kind) }), [perSecond])]
-      : []),
-    ...damage.map((d) =>
-      damageRow(perSecond ? tItem('stats.damage.atOnce', { damage: typeName(d.kind) }) : damageName(d), [d]),
-    ),
-  ]
-  return [
-    ...hits.map((hit) => ({
-      weapon: twoWeapons ? { name: hit.name!, itemId: hit.itemId! } : undefined,
-      rows: hitRows(hit),
-    })),
-    { rows },
-  ].filter((section) => section.rows.length)
-})
+const sections = computed(() =>
+  cardSections(props.button.values, { skillId: props.skill.id, enchanted: props.enchanted, attack: props.attack }),
+)
 const sentence = computed(() => {
   if (props.note) return props.note
   if (props.button.values.kind === 'otherWeapon') return t('selectedSkills.otherWeapon')

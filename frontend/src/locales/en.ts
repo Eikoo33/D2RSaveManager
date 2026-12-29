@@ -967,6 +967,17 @@ const messages = {
   'timedSkills.hint': 'The save does not tell which skills are active. Choose the ones to count.',
   'timedSkills.needs': 'Needs {skill} active',
 
+  // summary of the key values, on the Overview of a character: its titles, then the names of its rows
+  'overview.summary': 'Key values',
+  'overview.survival': 'Survival',
+  'overview.hellResistances': 'Hell res.',
+  'overview.leftButton': 'Left button',
+  'overview.rightButton': 'Right button',
+  'overview.speeds': 'Speed and luck',
+  'overview.attackSpeed': 'Attack',
+  'overview.castRate': 'Cast',
+  'overview.runWalk': 'Run / walk',
+  'overview.magicFind': 'Magic items',
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',

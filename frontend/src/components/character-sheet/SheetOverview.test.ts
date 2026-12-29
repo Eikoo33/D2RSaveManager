@@ -3,7 +3,10 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterInfo, type ItemRecord, type Status } from '../../api'
 import {
+  answer,
+  type Answer,
   CHARACTER,
+  chooseWeaponSet,
   EMPTY_SHEET,
   resetSheet,
   overviewLayout,
@@ -15,10 +18,15 @@ import {
   overview,
   sheet,
   text,
+  type W,
+  WEARER_STATS,
   WITH_MERC,
 } from '../../characterSheet.fixture'
+import { ATTACK, skillButton, SMITE } from '../../selectedSkills.fixture'
+import { statsWithSkills } from '../../statValues.fixture'
 import { store } from '../../store'
 import CharacterDetail from './CharacterDetail.vue'
+import SheetOverview from './SheetOverview.vue'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
@@ -76,6 +84,73 @@ describe('Overview tab', () => {
     vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
     const copy = await sheet(CHARACTER, { backupDay: '20261216-ROTW' }, 'Overview')
     expect(copy.getComponent({ name: 'LayoutLegend' }).props('readOnly')).toBe(true)
+  })
+
+  describe('summary of the key values', () => {
+    const BUTTONS = { usable: [ATTACK, SMITE], left: skillButton(0), right: skillButton(97), auras: [] }
+    const SETS = { ...WEARER_STATS, skillButtons: [BUTTONS, { ...BUTTONS, left: skillButton(97) }] }
+    /** sheet rendered with its real layout, which holds the summary */
+    async function opened(over: Answer = {}, character = CHARACTER, extra: Record<string, unknown> = {}) {
+      answer({ stats: SETS, ...over })
+      const w = mount(CharacterDetail, {
+        props: { character, folders: [], ...extra },
+        global: { stubs: STUBS.filter((s) => s !== 'CharacterLayout') },
+      })
+      await flushPromises()
+      return w
+    }
+    const summaryOf = (w: W) => w.findComponent({ name: 'OverviewSummary' })
+    const values = (w: W) => text(summaryOf(w).text())
+
+    it('ends the layout, after the three columns', async () => {
+      const w = await opened()
+      expect(summaryOf(w).element).toBe(tabPanel(w).get('.layout-panels').element.lastElementChild)
+      expect(summaryOf(w).element.parentElement!.children).toHaveLength(4)
+      expect(tabPanel(w).get('.layout-panels').classes()).toContain('with-summary')
+    })
+
+    it('follows the weapon set shown', async () => {
+      const w = await opened()
+      expect(values(w)).toContain('Defense383')
+      expect(values(w)).toContain('Left buttonAttack')
+      await chooseWeaponSet(w, 'II')
+      expect(values(w)).toContain('Defense259')
+      expect(values(w)).toContain('Left buttonSmite')
+    })
+
+    it('takes the values of a new reading, like the one that a choice of the auras or of the skills asks', async () => {
+      const w = await opened()
+      const defense = { value: 5000, sources: [] }
+      answer({ stats: { ...SETS, withSkills: [statsWithSkills({ defense }), null] } })
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(values(w)).toContain('Defense5,000')
+    })
+
+    it('is on the sheet of a backup copy too', async () => {
+      vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, stats: SETS } as never)
+      expect(summaryOf(await opened({}, CHARACTER, { backupDay: '20261216-ROTW' })).exists()).toBe(true)
+    })
+
+    it.each<[string, Answer, CharacterInfo]>([
+      ['a mule', {}, { ...CHARACTER, name: 'MuleA' }],
+      ['a save that could not be read', { stats: WEARER_STATS }, { ...CHARACTER, classId: -1 }],
+    ])('is not there for %s', async (_, over, character) => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await opened(over, character)
+      expect(tabPanel(w).findAll('.layout-panels > .column').length).toBeGreaterThan(0)
+      expect(summaryOf(w).exists()).toBe(false)
+      expect(tabPanel(w).get('.layout-panels').classes()).not.toContain('with-summary')
+    })
+
+    it('is not there without statistics', () => {
+      const props = { character: CHARACTER, mule: false, items: [], hiddenCells: [], hiddenItems: [], weaponSet: 0 }
+      const w = mount(SheetOverview, {
+        props: { ...props, stats: null, mercenaryStats: null, filter: '', highlight: [] },
+      })
+      expect(w.findAll('.layout-panels > .column')).toHaveLength(3)
+      expect(w.findComponent({ name: 'OverviewSummary' }).exists()).toBe(false)
+    })
   })
 
   describe('free space of a mule', () => {

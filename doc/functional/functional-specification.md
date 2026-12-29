@@ -244,7 +244,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Tab | Content | Requirement |
     |---|---|---|
-    | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
+    | **Overview** | the filter, the dolls and the grids of the layout, every item at once, then a summary of the key values | below, [`EF-PERS-14`](#ef-pers-14) |
     | **Character** | its level and its experience, its equipment doll, the skills of its two buttons and its statistics | [`EF-PERS-08`](#ef-pers-08) |
     | **Mercenary** | its card, its doll, its skills, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
@@ -644,6 +644,38 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
   - The windows of the locations and of the list have a fixed width. An open sheet takes the rest.
+
+- <a id="ef-pers-14"></a>**EF-PERS-14** Summary of the key values of a character, at the bottom of the Overview tab. It has five parts, in this order:
+
+  | Part (en / fr) | Values |
+  |---|---|
+  | "Survival" / « Survie » | life, mana, defense |
+  | "Hell res." / « Rés. Enfer » | the resistances to fire, cold, lightning and poison in Hell |
+  | "Left button" / « Bouton gauche » | the skill of the left button, its level and its values |
+  | "Right button" / « Bouton droit » | the same for the right button |
+  | "Speed and luck" / « Vitesses et chance » | the bonuses of the items to the attack speed, the cast rate, the run/walk speed and the chance of magic items |
+
+  - **Values**: those of the Character tab ([`EF-PERS-08`](#ef-pers-08)). A value with the skills replaces the value with the items when there is one. The summary follows the weapon set shown, the auras chosen, the active skills chosen and the skills chosen for the buttons.
+  - **Speeds**: the speeds that a skill or an aura gives are not added. They keep their own lines in the advanced statistics of the Character tab ([`RG-PERS-06`](#rg-pers-06)).
+  - **Colours of the resistances**: a negative one is red. One at its maximum is gold.
+  - **Other colours**: those of the Character tab.
+  - **Skill of a button**: the values of its card, with fewer words.
+
+    | Skill | What the summary shows |
+    |---|---|
+    | Attack | no level |
+    | with one weapon | the attack rating, then the damage |
+    | with two weapons | one attack rating when both weapons have the same, otherwise one per weapon. Then the damage of each weapon, under its name |
+    | a spell | its damage, without an attack rating. With several types of damage, one line per type |
+    | a damage that lasts | the damage per second, then the damage dealt at once |
+    | a part of the damage dealt as another type | an arrow, the other type and the percent: "→ Magic damage 100%" |
+    | a skill with a damage of its own | "Damage of the skill itself", after the damage of the weapons |
+    | without a value | its name and its level only |
+
+  - **Languages**: the titles of the parts and the levels are in the interface language. The names of the rows, of the skills and of the weapons are in the item language.
+  - **Place**: under the inventory and the personal stash, at the right of the mercenary. In a narrow window, where the columns wrap, it goes under all the grids. Its parts wrap too.
+  - **Read only**: a click on the summary does nothing. The detail of a value is on the Character tab.
+  - **No summary**: for a mule, nor for a save that cannot be read. The sheet of a backup has one.
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:

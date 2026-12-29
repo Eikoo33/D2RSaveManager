@@ -14,6 +14,7 @@ The character sheet of the web application: its components, their props and even
   - [Help sentences](#help-sentences)
   - [Panels](#panels)
     - [Overview](#overview)
+    - [`OverviewSummary`](#overviewsummary)
     - [Character](#character)
     - [Mercenary](#mercenary)
   - [Skills](#skills)
@@ -105,7 +106,7 @@ The character sheet of the web application: its components, their props and even
 
 | Tab | Component | What it draws |
 |---|---|---|
-| Overview | `SheetOverview` | the free-space strip of a mule, the legend of the marks, the whole layout |
+| Overview | `SheetOverview` | the free-space strip of a mule, the legend of the marks, the whole layout, the summary of the key values |
 | Character | `SheetCharacter` | the legend of the colours, the doll, the skills of the buttons, the statistics |
 | Mercenary | `SheetMercenary` | the card of the mercenary, its doll, its skills, its statistics |
 | Skills | `SkillTreesPanel` | the skill trees and the skills from items |
@@ -137,6 +138,7 @@ flowchart TD
   left --> pickbar["MoveSelectionBar"]
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
+  overview -- "slot summary of CharacterLayout, except for a mule and for a save that could not be read" --> summary["OverviewSummary: the key values, without a detail"]
   panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice for the character then for the mercenary, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
@@ -386,7 +388,8 @@ Each tab says in one line what a click does. The texts are in the interface lang
 
 1. for a mule, the free-space strip (`FreeSpacePanel`);
 2. the legend of the marks of a tile ([`LayoutLegend`](#legendrow-and-layoutlegend));
-3. one whole `CharacterLayout`, with no `part` and no `movable`. It receives `filter` and `hide-weapon-sets`.
+3. one whole `CharacterLayout`, with no `part` and no `movable`. It receives `filter` and `hide-weapon-sets`;
+4. in the slot `summary` of this layout, [`OverviewSummary`](#overviewsummary).
 
 The layout has three columns:
 
@@ -406,6 +409,49 @@ The layout has three columns:
 `highlight` holds the free spots that the strip shows in green. `CharacterDetail` keeps it, and `SheetOverview` takes it as `v-model:highlight`.
 
 A click on an item opens its card over the layout (see [Floating cards of the sheet](#floating-cards-of-the-sheet)).
+
+#### `OverviewSummary`
+
+`OverviewSummary` draws the summary of the key values ([`EF-PERS-14`](../functional/functional-specification.md#ef-pers-14)). It is a pure component: it emits nothing.
+
+| Prop | What it holds |
+|---|---|
+| `stats` | the `CharacterStats` of the sheet |
+| `weaponSet` | the weapon set shown |
+| `cards` | the cards of the two buttons (`characterSkillCards`), those that the Character tab shows |
+
+`CharacterDetail` computes the cards (`skillCards`) and passes them to `SheetOverview`. They are null for a save that could not be read. `SheetOverview` fills the slot only with cards, and never for a mule.
+
+| Part | Where its values come from |
+|---|---|
+| survival | `withSkills[set]`, otherwise `equipped[set]`. For the defense, otherwise `defense[set].withItems` |
+| resistances | the third value of each resistance, Hell, and its maximum: `withSkills[set]`, otherwise `equipped[set]` |
+| buttons | `summaryRows` of `skillRows.ts` |
+| speeds and luck | `attackSpeed`, `castRate`, `runWalk` and `magicFind` of `equipped[set]` |
+
+- The lines `attackrate` and `velocitypercent` of the skills are not added to the speeds ([Speeds of the skills](../functional/business-rules.md#speeds-of-the-skills)).
+- A new choice of an aura or of a skill reads the sheet again. The summary then shows the values of the new answer.
+- `change` and `capped` of `statTone.ts` give the classes `raised`, `lowered` and `capped`. `StatsPanel` uses them too.
+- The block is a named `section`. Each part has an `h4`. Its rows are a `dl`: the name in a `dt`, the value in a `dd`.
+- Its keys are `overview.*`. The names of the resistances are the keys `skills.element.*`.
+
+**Rows of a skill.** `skillRows.ts` makes the rows of the card (`cardSections`) and those of the summary (`summaryRows`) from the same functions. So the values and the colours are the same. The summary has fewer words:
+
+| Values | Rows of the summary |
+|---|---|
+| two hits with the same attack rating | one row "Attack rating" |
+| two hits with different ones | one row per weapon: "Attack rating (Grief)" |
+| damage of two hits | one row per weapon, named by the weapon |
+| `converted` | "→ Magic damage" |
+| a single `damage`, without `perSecond` | "Damage", in the colour of its type |
+
+**Place.** `CharacterLayout` gets the class `with-summary` when its slot `summary` is filled. The tab panel of `SheetOverview` is the query container `overview`.
+
+- From 536 px, the layout is a grid. Its columns are 8, 10 and 10 cells wide. A cell is `min(34px, (100% - 32px) / 28)`: the size that the flex rules give.
+- The dolls span the two rows of the grid. The second row (`1fr`) takes the height that they add. So no gap opens above the summary.
+- Under 536 px, the layout keeps its flex rules. The summary takes a full row.
+
+Without the slot, the layout does not change. The Transfer tab never fills it.
 
 #### Character
 
@@ -1066,7 +1112,7 @@ Hatched cells:
 #### Frames and columns
 
 - A panel of a layout is a `section.grid-block`: a `div.panel-title`, then its `ItemGrid` or its `EquipmentDoll`. It has no frame. The recessed look belongs to the grid and to the slots of the doll (see [ui-design-character-sheet.md, Layout panels](ui-design-character-sheet.md#layout-panels)).
-- The global `.panel` rule draws the other blocks of the sheet: the statistics columns, the Skills block, the Auras panel, the skill trees, the quest tables. `style.css` holds its padding and its border, `textures.css` its gold strip and its background (see [ui-design.md, Panels](ui-design.md#panels)). `--panel-frame` is the width its transparent border and its padding take (26 px).
+- The global `.panel` rule draws the other blocks of the sheet: the summary of the Overview, the statistics columns, the Skills block, the Auras panel, the skill trees, the quest tables. `style.css` holds its padding and its border, `textures.css` its gold strip and its background (see [ui-design.md, Panels](ui-design.md#panels)). `--panel-frame` is the width its transparent border and its padding take (26 px).
 - The panels are laid out in columns (`.column`). `columnStyle` gives a column its width from the cell columns of its first panel. `panelWidth` gives a panel under the first one its share of this width. So its cells keep the same size.
 - The columns depend on `movable`:
 
@@ -1611,7 +1657,9 @@ At most one sentence stands under the values. The first case that applies gives 
 
 `selectedSkills.noDamage` also stands for a skill whose calculation is not known.
 
-`damageText.ts` gives the text, the colour and the name of a damage. `StatsPanel`, `StatSources` and this card share it.
+`cardSections` of `skillRows.ts` makes these rows. The [summary of the Overview](#overviewsummary) takes its rows from the same module.
+
+`damageText.ts` gives the text, the colour and the name of a damage. `StatsPanel`, `StatSources` and `skillRows.ts` share it.
 
 With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](#defense-attack-rating-and-damage). The rows of `ownDamage`, `perSecond` and `damage` keep the colour of their type. So the card of a spell and the card of an aura do not change.
 
@@ -1619,7 +1667,7 @@ The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour 
 
 - `COLORED_BY_ATTACK` of `damageText.ts` holds the ids of these three skills: 255, 275 and 111.
 - `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`.
-- For these three skills, the card calls `damageColor` with the lines of `attack`. When it gives no colour, the damage keeps the colour of the lines of the hit. The two kicks then have no colour, and Vengeance is blue. The text and the detail always come from the hit.
+- For these three skills, `skillRows.ts` calls `damageColor` with the lines of `attack`. When it gives no colour, the damage keeps the colour of the lines of the hit. The two kicks then have no colour, and Vengeance is blue. The text and the detail always come from the hit.
 
 `attackDamage` reads the statistics that the sheet already has:
 
@@ -1955,7 +2003,7 @@ A "With items" value is the cell, or the value before the parentheses of a resis
 Exceptions:
 
 - A damage never has `raised` nor `lowered`. Each value has the classes `damage <kind>` of one of its own elements ([Defense, attack rating and damage](#defense-attack-rating-and-damage)).
-- A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the style of `StatsPanel`. So the value is gold.
+- A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the styles of `StatsPanel` and of `OverviewSummary`. So the value is gold.
 - The base in parentheses keeps the class `base` only.
 
 The legends of the raised values and of the lowered values name the items and the skills. An active skill can lower a value. Example: Berserk brings the defense to 0.
