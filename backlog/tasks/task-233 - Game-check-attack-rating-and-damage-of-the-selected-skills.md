@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:54:05Z'
+updated_date: '2026-12-29T13:54:51Z'
 labels:
   - game-data
   - backend
@@ -494,4 +494,8 @@ Capture 25, correction of the reading of the plain attack: 285-367 and 882 count
 Second capture 29, Urdyl, weapon set I (Heart of the Oak): Firestorm 24, 1601-1828 per second, red, equal to the application. Plain attack 223-293, green, attack rating 220, defense 119.
 
 Capture 32, Zanya, weapon set I (Death's Fathom), every value equal to the one of the application: Blizzard 36, 9534-9944, blue; Ice Blast 34, 4635-4776, blue. The percent of the cold damage of the items counts in both. This was the last capture of the list.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | `feature/game-checks` is merged into `main` without another question, once the checks of the merged result are green | user |
 <!-- SECTION:NOTES:END -->
