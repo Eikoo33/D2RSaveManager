@@ -18,5 +18,8 @@ it('mounts the application in the #app element of the page', async () => {
     'Backups',
     'Scans',
   ])
+  // the page follows what moves the focus, for the checkboxes shown on hover
+  root.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  expect(document.documentElement.hasAttribute('data-pointer-focus')).toBe(true)
   vi.unstubAllGlobals()
 }, 90_000)

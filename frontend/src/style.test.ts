@@ -1740,3 +1740,19 @@ describe('page with a settings column', { tags: ['integration'] }, () => {
     expect(rule(css, selector)).toContain(`border-color: var(${border});`)
   })
 })
+
+describe('checkboxes shown on hover', { tags: ['integration'] }, () => {
+  it('shows a box when its row is hovered, when Tab reaches the box, and while a box of the list is ticked', () => {
+    const shown = withoutComments(css)
+      .split('}')
+      .map((text) => text.split('{'))
+      .filter(([selector, body]) => selector.includes('.hover-check') && body.includes('opacity: 1;'))
+      .flatMap(([selector]) => selector.trim().split(/,\n/))
+    // never `:focus-within` on the row: closing the card of an item gives the focus back to its row
+    expect(shown).toEqual([
+      '.hover-check-host:hover .hover-check',
+      ':root:not([data-pointer-focus]) .hover-check:is(:focus-visible, :has(:focus-visible))',
+      '.checking .hover-check',
+    ])
+  })
+})

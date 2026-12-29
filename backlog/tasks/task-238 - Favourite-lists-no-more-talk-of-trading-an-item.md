@@ -1,9 +1,10 @@
 ---
 id: TASK-238
 title: 'Favourite lists: no more talk of trading an item'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T10:22:00Z'
+updated_date: '2026-12-29T10:32:09Z'
 labels:
   - frontend
   - docs
@@ -31,7 +32,7 @@ Points to ask the user at the start: the new sentences, and the new name of the 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The points of the description are asked to the user before development
+- [x] #1 The points of the description are asked to the user before development
 - [ ] #2 No text of the interface, in English and in French, speaks of trading, selling or giving an item, names of the game excepted
 - [ ] #3 The user guide, its pictures and the documents follow the same rule
 <!-- AC:END -->
@@ -44,3 +45,26 @@ Points to ask the user at the start: the new sentences, and the new name of the 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `wt/no-trade`, created from `main`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | texts en and fr, tests, user guide, documents | | | in progress |
+| 2 | 2 | orchestrator | pictures of the guide taken once with those of TASK-237, PDF | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Decisions**
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | "Absent des sauvegardes, ou masqué par Réglages" / "No longer in the saves, or hidden by Settings" | user |
+| 2026-12-29 | The sample list of the pictures is named "Runewords" | user |
+| 2026-12-29 | Done in parallel with TASK-237 | user |
+<!-- SECTION:NOTES:END -->
