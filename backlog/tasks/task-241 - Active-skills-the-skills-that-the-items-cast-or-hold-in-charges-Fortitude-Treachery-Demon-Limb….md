@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
-updated_date: '2026-12-29T11:50:14Z'
+updated_date: '2026-12-29T11:54:25Z'
 labels:
   - backend
   - frontend
@@ -97,4 +97,18 @@ State on 2026-12-29: both increments started in parallel, stacked on the branche
 
 | 2026-12-29 | Delirium is added with the values of the tables. The user does not have the item, so it is not checked in the game | user |
 | 2026-12-29 | The items of the mercenary are in TASK-242 | user |
+
+**Checked in the game (capture of the user, 2026-12-29)**
+
+Valhara, in town, tab I, Chilling Armor just cast by Fortitude.
+
+| Value | Game | Application |
+| --- | --- | --- |
+| defense with Chilling Armor 15 | 6097 | 6097 |
+| attack rating | 5446 | 5446 |
+| damage of the attack, without the aura of the mercenary | 919-6302 | 902-6219 physical and 17-83 elemental: 919-6302 |
+| life, mana, stamina | 798, 407, 250 | the same |
+| resistances (fire, cold, lightning, poison) | 18, -13, 55, 3 | the same |
+
+Her items give +2 to all skills. The level 17 would give 6481. So the bonuses to skills do not raise the level of an item.
 <!-- SECTION:NOTES:END -->

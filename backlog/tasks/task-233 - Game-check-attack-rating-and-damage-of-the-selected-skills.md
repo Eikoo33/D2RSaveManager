@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T10:22:00Z'
+updated_date: '2026-12-29T11:54:26Z'
 labels:
   - game-data
   - backend
@@ -139,4 +139,14 @@ Left to check in the game after TASK-235 (rules marked "to check" in business-ru
 | Attack and run / walk speeds | whether the bonuses of the skills are added |
 | Equipment changed after the cast | whether the skill stays active |
 | Frenzy | two weapons to throw, one weapon |
+
+**Skills cast by the items (TASK-241, TASK-242), left to check in the game**
+
+| Rule | How |
+| --- | --- |
+| Battle Command does not raise the level of a skill cast by an item | a character with Battle Command and such an item |
+| the synergies and the masteries of the character count for a skill cast by an item | Enchant of an item on a Sorceress with Fire Mastery |
+| Mark of the Wolf, Mark of the Bear | Metamorphosis, on a Druid |
+| Delirium | the user does not have the item |
+| a mercenary does not use the charges of its items | a mercenary with such an item |
 <!-- SECTION:NOTES:END -->
