@@ -289,7 +289,8 @@ frontend/src/
                     skillChoice(), chooseSkill(), hasChosenSkills(), backToSavedSkills(), chooseMercenarySkill()
   timedSkillChoice.ts skills with a duration that the user says are active, remembered in the browser per game mode and
                     per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
-                    timedSkillsParameter() writes them for the request. Used by TimedSkillChoice and CharacterDetail
+                    timedSkillsParameter() writes them for the request. timedSkillGroups() puts together the skills
+                    that exclude each other. Used by TimedSkillChoice and CharacterDetail
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
                     groups of their menu. itemAuraCards() makes those of the auras of its items.
                     mercenarySkillCards() makes those of a mercenary
@@ -2491,7 +2492,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
 | Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: each aura of the items and of the mercenary, on or off. Used by CharacterDetail |
 | Statistics and skills of the wearer tabs | `TimedSkillChoice` | `character-sheet/statistics/` | choice of the skills with a duration that are active, such as Battle Orders. Used by CharacterDetail, on the Character and Mercenary tabs |
-| Statistics and skills of the wearer tabs | `ChoiceList` | `character-sheet/statistics/` | list of checkboxes under the statistics. Used by AuraChoice and TimedSkillChoice |
+| Statistics and skills of the wearer tabs | `ChoiceList` | `character-sheet/statistics/` | list of checkboxes under the statistics, with the groups of radio buttons of the lines that exclude each other. Used by AuraChoice and TimedSkillChoice |
+| Statistics and skills of the wearer tabs | `ChoiceLine` | `character-sheet/statistics/` | line of this list: a checkbox or a radio button, then its text. Used by ChoiceList |
 | Statistics and skills of the wearer tabs | `SelectedSkills` | `character-sheet/statistics/` | Skills block: one card per selected skill, and the link back to the first skills. Used by CharacterDetail, on the Character and Mercenary tabs |
 | Statistics and skills of the wearer tabs | `SelectedSkillCard` | `character-sheet/statistics/` | card of a selected skill: its level, its values, and what they count of the active skills. It opens SkillMenu |
 | Statistics and skills of the wearer tabs | `SkillMenu` | `character-sheet/statistics/` | menu of the skills that can take the place of the one of a card, in groups |

@@ -86,8 +86,8 @@ export function formatNumber(n: number): string {
   return n.toLocaleString(locale.value)
 }
 
-/** level inside a line: "lvl 32" */
-export const levelText = (n: number) => t('chars.level', { n: formatNumber(n) })
+/** level inside a line: "lvl 32", whose number never goes alone to the next line */
+export const levelText = (n: number) => t('chars.level', { n: formatNumber(n) }).replace(' ', '\u00a0')
 
 /** a text of the interface inside a line: only its first letter is lowered, the number of a weapon set keeps its own */
 export const inLine = (text: string) => text[0]!.toLocaleLowerCase(locale.value) + text.slice(1)

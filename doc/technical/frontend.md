@@ -3944,7 +3944,7 @@ These options have no `count`.
 
 `withSet(text, set)` writes a text with its weapon set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». `slotName` and `levelInSet` use it.
 
-`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it.
+`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it. `levelText(n)` of `i18n.ts` writes the level alone. A no-break space keeps its number on the line of its word.
 
 The sets I and II are the two weapon tabs of the game. `CharacterDetail.weaponSetInHand` of the API is the set in hand at the last save, 1 or 2.
 

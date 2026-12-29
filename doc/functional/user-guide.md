@@ -149,15 +149,18 @@ The full, numbered list of requirements is in the [functional specification](fun
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
       - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
-  - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Tick them in the list **Active skills**, under the auras.
+  - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Choose them in the list **Active skills**, under the auras.
 
     - The list holds the skills that your character can cast on itself. They come from its points or from its items. The list leaves out the skills that change no value of the sheet.
     - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand. The hexes of a Warlock need a weapon.
-    - At the start, no skill is ticked.
-    - The values **With skills** change as soon as you tick a skill. So do the values of the block **Skills**.
+    - At the start, no skill is active.
+    - The values **With skills** change as soon as you choose a skill. So do the values of the block **Skills**.
     - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
-    - Some skills cannot be active together, such as Fade and Burst of Speed. When you tick one, the other loses its tick.
-    - Feral Rage needs the shape of a werewolf. Maul needs the shape of a werebear. Tick the shape too. Without it, the line of the skill is greyed and says what is missing.
+    - Some items cast a skill by themselves, such as Fortitude with Chilling Armor. Other items hold charges of a skill. These skills are in the list too. Choose one to see your values while it lasts.
+    - When a skill comes from an item, the line names the item and what triggers the skill. For example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". When your character has the skill too, each of the two has its line, with its own level. Pick the one to count.
+    - Most skills have a checkbox. You can tick several of them.
+    - Some skills cannot be active together, such as Fade and Burst of Speed. They are together in a frame. Its heading names them: **Shadow disciplines: only one at a time**. Pick one of them, or **None**.
+    - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. When you tick one of these two skills, its shape is picked too. When you leave the shape, the skill loses its tick.
     - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
     - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
@@ -175,7 +178,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
-    - A Druid can use some skills both as a werewolf and as a werebear. Tick the shape in **Active skills**. Without a tick, the values are those of the werewolf.
+    - A Druid can use some skills both as a werewolf and as a werebear. Pick the shape in **Active skills**. Without a shape, the values are those of the werewolf.
     - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
     - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**. Sanctuary changes no other value of the sheet, so it has no checkbox there. Its card always shows.
     - Each weapon set has its own two skills.

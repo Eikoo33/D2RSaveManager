@@ -1283,7 +1283,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character and Mercenary tabs, and its card of a skill |
 | `SkillMenu`, `SkillPicture` | the menu of a card of the Skills block, the picture of a skill |
 | `AuraChoice`, `TimedSkillChoice` | the choice of the auras and of the active skills that count, under the statistics |
-| `ChoiceList` | their list of checkboxes |
+| `ChoiceList`, `ChoiceLine` | their list of checkboxes and of groups of radio buttons, and one line of it |
 | `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |

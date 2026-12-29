@@ -1008,7 +1008,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
   - **Level**: a skill stays active after a change of weapons. So its level is the highest one that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets. The level of a skill that an item casts is that of the item. Nothing raises it. When several items cast the same skill, the highest level counts.
   - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
-  - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape. The application tells that they do not count.
+  - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape.
   - **What they change**: every value with the skills ([`RG-PERS-03`](#rg-pers-03)). They also change:
     - the maximum life and the maximum mana;
     - the speeds of the advanced statistics ([`RG-PERS-06`](#rg-pers-06));
@@ -1020,11 +1020,42 @@ The interface is a web application, served on the user's machine by the backend,
     - the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value));
     - the skills that an item casts at a new level or at the death;
     - the skills that the items of the mercenary cast.
-  - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one checkbox per skill of the list.
+  - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
-    - **Tooltip of the title**: "The save does not tell which skills are active. Tick the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Cochez celles à compter. »
-    - **Exclusion**: ticking a skill unticks the skills that cannot be active with it.
-    - **Ticked skill that does not count**: its line is greyed and gives the reason. Examples: "Needs Werewolf active" / « Demande Hurleur nocturne actif », "Cannot be active with Fade" / « Impossible en même temps que Transparence ». The user can still click its checkbox.
+    - **Skill of an item**: when an item casts the skill or holds charges of it, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». When the character has the skill too, there are two lines: the one of the character, then the one of the item. Only one of the two can be active.
+
+      | What triggers the skill | English | French |
+      |---|---|---|
+      | an attack | "20% on attack" | « 20 % à l'attaque » |
+      | a hit on an enemy | "35% on striking" | « 35 % en touchant » |
+      | the death of an enemy | "30% on kill" | « 30 % en tuant » |
+      | a hit on the character | "20% when struck" | « 20 % quand vous êtes touché » |
+      | the player, with the charges of the item | "charges" | « charges » |
+
+    - **Tooltip of the title**: "The save does not tell which skills are active. Choose the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter. »
+    - **Control of a line**:
+
+      | Skill | Control |
+      |---|---|
+      | it excludes no skill of the block | a checkbox |
+      | it excludes another skill of the block | a radio button, in the group of these skills |
+      | it needs a shape (Feral Rage, Maul) | a checkbox under the line of its shape |
+
+    - **Group**: the skills that exclude each other are together in a frame, under the checkboxes. Its first choice is "None" / « Aucune », or « Aucun » for the hexes. It makes every skill of the group inactive.
+    - **Heading of a group**: it names the group, then gives the rule.
+
+      | Skills | English | French |
+      |---|---|---|
+      | Frozen Armor, Shiver Armor, Chilling Armor | "Cold armors: only one at a time" | « Armures de froid : une seule à la fois » |
+      | Burst of Speed, Fade | "Shadow disciplines: only one at a time" | « Disciplines de l'ombre : une seule à la fois » |
+      | Werewolf, Werebear | "Shapes: only one at a time" | « Métamorphoses : une seule à la fois » |
+      | the three hexes | "Hexes: only one at a time" | « Maléfices : un seul à la fois » |
+      | the same skill from the character and from an item, outside these groups | "Venom: only one source at a time" | « Venin : une seule source à la fois » |
+      | another group | "Only one at a time" | « Une seule à la fois » |
+
+    - **Shape in the block**: ticking Feral Rage or Maul also chooses its shape. Leaving the shape unticks the skill. When the character has only one of the two shapes, this shape has a checkbox. The rules are the same.
+    - **Two skills of a group in the choice**: this happens when a skill leaves the list, the user picks another one of its group, then the first one comes back. The first one of the list is selected.
+    - **Skill without its shape in the choice**: when the choice of the browser holds Feral Rage or Maul without its shape, the line of the skill is ticked and greyed. It gives the reason: "Needs Werewolf active" / « Demande Hurleur nocturne actif ».
     - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
     - **Change**: the application computes the values again. The former values stay until the new ones are there.
     - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).

@@ -1872,7 +1872,7 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12. So the hands of weapon set I come before those of weapon set II. The check uses the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12. For a character, the two hands of the weapon set that was not in hand at the last save come last. The check uses the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
