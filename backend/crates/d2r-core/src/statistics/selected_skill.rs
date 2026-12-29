@@ -151,8 +151,13 @@ const AROUND_THE_BEARER: u32 = 25;
 /// keeps a part of the damage of the weapon: that of Blade Fury.
 const OWN_DAMAGE_OF_A_BLADE: u32 = 24;
 
-/// The number of `descdam` of Echoing Strike, whose damage is not known.
-const ECHOING_STRIKE: u32 = 28;
+/// The number of `descdam` whose calculation adds the own damage of the skill to a part of that of
+/// the weapon before the percents, that raise both: that of Echoing Strike. The first formula of the
+/// screen gives a percent of the whole damage.
+///
+/// Verified in the game on Eikrop, but for the percent of the screen, which is 100 there. The
+/// percent `calc1` of the skill, "Damage", does not count on the screen.
+const OWN_DAMAGE_RAISED: u32 = 28;
 
 /// The `SrcDam` of a skill that keeps the whole damage of the weapon.
 const WHOLE_WEAPON: i64 = 128;
@@ -280,7 +285,7 @@ fn selected_skill(
         | ELEMENT_APART
         | PHYSICAL_ONLY
         | OWN_DAMAGE_OF_A_BLADE
-        | ECHOING_STRIKE
+        | OWN_DAMAGE_RAISED
         | OWN_DAMAGE_APART
         | OWN_DAMAGE_ADDED
         | WITH_CONCENTRATION
@@ -317,9 +322,10 @@ fn selected_skill(
             | AROUND_THE_BEARER
     );
     let is_apart = matches!(calculation, OWN_DAMAGE_APART | ELEMENT_APART);
+    let is_raised = calculation == OWN_DAMAGE_RAISED;
     let own = if calculation == AROUND_THE_BEARER {
         caster.around(skill_id, level)
-    } else if is_added || is_apart {
+    } else if is_added || is_apart || is_raised {
         caster.own_damages(skill_id, level, with_concentration)
     } else {
         Some(Vec::new())
@@ -350,7 +356,12 @@ fn selected_skill(
 
     let percent = match (calculation, &screen.damage_formulas[0]) {
         (DOUBLE_THROW, _) => value("clc1"),
+        (OWN_DAMAGE_RAISED, _) => Some(0),
         (_, formula) => value(formula),
+    };
+    let of_the_whole = match (calculation, &screen.damage_formulas[0]) {
+        (OWN_DAMAGE_RAISED, formula) => value(formula),
+        _ => Some(100),
     };
     let rating_percent = match skill_use.attack_rating_formula.as_str() {
         "" => value("toht"),
@@ -359,8 +370,8 @@ fn selected_skill(
     let added = SkillPercents {
         attack_rating: rating_percent,
         damage: percent.zip(value(&screen.damage_formulas[1])),
-        weapon_part: (calculation != ECHOING_STRIKE)
-            .then(|| skill_use.weapon_share.map_or(WHOLE_WEAPON, i64::from)),
+        weapon_part: skill_use.weapon_share.map_or(WHOLE_WEAPON, i64::from),
+        of_the_whole,
     };
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let added_by = Source::Skill {
@@ -389,27 +400,38 @@ fn selected_skill(
         // the damage of a potion is that of its explosion
         let is_known = weapon.is_none_or(|weapon| !weapon.base.throwing_potion);
         let with_weapon = || {
-            let part = added.weapon_part.filter(|_| is_known)?;
-            let (percent, flat) = added.damage?;
+            let (percent, flat) = added.damage.filter(|_| is_known)?;
+            let own = own.as_ref()?;
+            let part = added.weapon_part;
             let (min, max) = attacker.damage_before_percents(weapon, &totals);
             let lost = |whole: i64| (whole * part).div_euclid(WHOLE_WEAPON) - whole;
+            // the own damage that the percents raise: the line of the skill first, then its synergies
+            let raised = own.iter().take(usize::from(is_raised));
+            let mut raised = raised.flat_map(|own| own.steps.clone().shared());
+            let [own_min, own_max] = raised.next().map_or([0; 2], |(_, bounds)| bounds);
             let raises = of_the_skill(&[
                 ("damagepercent", percent),
-                ("mindamage", flat + lost(min)),
-                ("maxdamage", flat + lost(max)),
+                ("mindamage", flat + own_min + lost(min)),
+                ("maxdamage", flat + own_max + lost(max)),
             ]);
-            let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
+            let synergies = raised.map(|(source, [min, max])| {
+                let flat = [(id("mindamage"), min), (id("maxdamage"), max)];
+                (source, flat.into_iter().collect())
+            });
+            let raises: Vec<(Source, StatTotals)> =
+                std::iter::once(raises).chain(synergies).collect();
+            let hits = [&on_hits.damage[..], &shape, &raises].concat();
             let damages = attacker.damage(weapon, &totals, &hits);
             let normal = normal_damage(tables, &totals);
-            let mut damages = part_of_the_hit(damages, normal, part, &added_by);
+            let mut damages =
+                part_of_the_hit(damages, normal, (part, added.of_the_whole?), &added_by);
             if calculation == PHYSICAL_ONLY {
                 damages.retain(|damage| damage.kind == DamageKind::Physical);
             } else if calculation == ELEMENTAL_PARTS {
                 let parts = elemental_parts(&caster, &damages, &added_by, &value)?;
                 return joined(damages, &parts);
             }
-            let own = own.as_ref()?;
-            joined(damages, if is_apart { &[] } else { own })
+            joined(damages, if is_added { own } else { &[] })
         };
         let damage = if is_alone { own.clone() } else { with_weapon() };
         let damage = damage.map(in_whole_points);
@@ -456,8 +478,8 @@ fn elemental_parts(
     PARTS.into_iter().map(part).collect()
 }
 
-/// The damages `damages` of a hit of which the skill `source` keeps `part` / [`WHOLE_WEAPON`],
-/// those that are not 0. The percents of the physical damage are already in it, and so is the part
+/// The damages `damages` of a hit of which the skill `source` keeps `part` / [`WHOLE_WEAPON`], then
+/// `percent` % of the whole, those that are not 0. The percents of the physical damage are already in it, and so is the part
 /// of the damage that they raise. The part of its `normal` damage and of each elemental damage is
 /// taken here. What is lost goes to the line of the skill.
 ///
@@ -467,11 +489,11 @@ fn elemental_parts(
 fn part_of_the_hit(
     damages: Vec<DamageSteps>,
     normal: i64,
-    part: i64,
+    (part, percent): (i64, i64),
     source: &Source,
 ) -> Vec<DamageSteps> {
     // the unit of the exact values of the physical damage once its loss is in them
-    let mut unit = WHOLE_WEAPON;
+    let mut unit = WHOLE_WEAPON * 100;
     let mut exact = Vec::new();
     let mut kept = Vec::new();
     for damage in damages {
@@ -480,14 +502,14 @@ fn part_of_the_hit(
         let taken = if is_physical { [normal; 2] } else { whole };
         let lost = taken.map(|taken| taken * (part - WHOLE_WEAPON));
         let lost = Steps::of(vec![(source.clone(), lost)], WHOLE_WEAPON);
-        let steps = damage.steps.and(lost);
+        let steps = damage.steps.and(lost).scaled([percent; 2], 100);
         // the physical damage comes first
         exact.push(if is_physical {
             let (bounds, of_the_physical) = steps.exact();
             unit = of_the_physical;
             bounds
         } else {
-            whole.map(|whole| whole * part * (unit / WHOLE_WEAPON))
+            whole.map(|whole| whole * part * percent * (unit / (WHOLE_WEAPON * 100)))
         });
         kept.push(DamageSteps { steps, ..damage });
     }
@@ -506,7 +528,9 @@ struct SkillPercents {
     /// Its percent of the physical damage, and its flat damage.
     damage: Option<(i64, i64)>,
     /// The part of the damage of the weapon that it keeps, over [`WHOLE_WEAPON`].
-    weapon_part: Option<i64>,
+    weapon_part: i64,
+    /// Its percent of the whole damage, 100 but for [`OWN_DAMAGE_RAISED`].
+    of_the_whole: Option<i64>,
 }
 
 /// A weapon in a hand of a wearer.
@@ -1712,16 +1736,86 @@ mod tests {
         assert_eq!(selected(&amazon, "Lightning Fury"), needed);
     }
 
-    /// How the damages of Echoing Strike and of Lightning Bolt add up is not known. The screen
-    /// shows no attack rating for Lightning Bolt. Level 5: 5 × 10 = 50 %.
+    /// The capture of Eikrop, in memory: a weapon of 80–102 with 110 % of strength and 145 % of the
+    /// items, and 1–5 of lightning. The game shows 285–367 for Attack.
+    ///
+    /// Echoing Strike 27 has 127–194 with 200 %, so 381–582, and 116 / 128 of the weapon, 72–92.
+    /// 453–674 × 355 % = 1608.15–2392.7, and 0.91–4.53 of lightning. The game shows 1609–2397.
     #[tag(unit)]
     #[test]
-    fn a_missile_whose_damage_is_not_known_has_an_attack_rating_at_most() {
+    fn echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon() {
+        let points = ["Echoing Strike", "Mirrored Blades", "Blade Warp"].map(|name| (name, 20));
+        let ring = [
+            (ALL_SKILLS, 0, 5),
+            (ENHANCED_MIN, 0, 145),
+            (ENHANCED_MAX, 0, 145),
+            (LIGHTNING_MIN, 0, 1),
+            (LIGHTNING_MAX, 0, 5),
+        ];
+        let items = vec![weapon("hax", RIGHT, (77, 96)), worn("rin", 6, &ring)];
+        let warlock = Character {
+            strength: 110,
+            ..character(WARLOCK, &points, items)
+        };
+        assert_eq!(
+            with_kinds(&warlock, "Attack").1,
+            Some(vec![
+                (DamageKind::Physical, 284, 362),
+                (DamageKind::Lightning, 1, 5),
+            ])
+        );
+        assert_eq!(
+            with_kinds(&warlock, "Echoing Strike").1,
+            Some(vec![
+                (DamageKind::Physical, 1608, 2393),
+                (DamageKind::Lightning, 1, 4),
+            ])
+        );
+        let detail = hits(&warlock, "Echoing Strike").weapons.remove(0).damage;
+        let detail = detail.expect("a damage").remove(0).detail;
+        let of_a_skill = |name: &str| {
+            let is = |part: &&DamagePart| {
+                matches!(part.source, Source::Skill { skill_id, .. }
+                | Source::Synergy { skill_id, .. } if skill_id == id(name))
+            };
+            let parts: Vec<&DamagePart> = detail.iter().filter(is).collect();
+            assert_eq!(parts.len(), 1, "{name}");
+            (parts[0].min, parts[0].max)
+        };
+        // its 127–194 less the 8–10 of the weapon that it leaves, then 100 % for each other skill
+        assert_eq!(of_a_skill("Echoing Strike"), (119, 184));
+        assert_eq!(of_a_skill("Mirrored Blades"), (127, 194));
+        assert_eq!(of_a_skill("Blade Warp"), (127, 194));
+    }
+
+    /// With 10 points in Mirrored Blades, the screen gives 16 × 3 × 2 = 96 % of the damage. Level 5:
+    /// 20–32 with 50 % are 30–48, and the part of the axe is 18–90. 48–138 × 200 % × 96 % is
+    /// 92.16–264.96. The part of 11 of fire is 9.97 × 96 % = 9.57.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage() {
+        let points = [("Echoing Strike", 3), ("Mirrored Blades", 10)];
+        let ring = worn("rin", 6, &[(FIRE_MIN, 0, 11), (FIRE_MAX, 0, 11)]);
+        let warlock = character(WARLOCK, &points, vec![axe(RIGHT), ring]);
+        assert_eq!(
+            with_kinds(&warlock, "Echoing Strike"),
+            (
+                Some(705),
+                Some(vec![
+                    (DamageKind::Physical, 92, 265),
+                    (DamageKind::Fire, 9, 9),
+                ])
+            )
+        );
+    }
+
+    /// The screen shows no attack rating for Lightning Bolt, whose calculation is not known.
+    #[tag(unit)]
+    #[test]
+    fn echoing_strike_asks_for_a_weapon_and_lightning_bolt_has_no_value() {
         let bare = character(ASSASSIN, &[("Blade Fury", 3)], vec![]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
         assert_eq!(selected(&bare, "Blade Fury"), needed);
-        let warlock = character(WARLOCK, &[("Echoing Strike", 3)], vec![axe(RIGHT)]);
-        assert_eq!(shown(&warlock, "Echoing Strike"), [(Some(705), None)]);
         let warlock = character(WARLOCK, &[("Echoing Strike", 3)], vec![]);
         assert_eq!(selected(&warlock, "Echoing Strike"), needed);
         let amazon = character(AMAZON, &[("Lightning Bolt", 3)], vec![javelin()]);
@@ -2261,7 +2355,7 @@ mod tests {
         "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
         "27 damage per second: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
-        "28 attack rating alone: Echoing Strike",
+        "28 weapon: Echoing Strike",
     ];
 
     /// What the skill `name`, of `class_id`, gives with the first weapons, or the shield, and

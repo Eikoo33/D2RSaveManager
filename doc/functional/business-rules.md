@@ -4785,7 +4785,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot and Blade Shield](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4810,14 +4810,13 @@ flowchart TD
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
 | 24 | [a part of the damage of the weapon](#part-of-the-damage-of-the-weapon), then the physical damage of the skill, as for the calculation 5 | Blade Fury |
-| 28 | a part of the damage of the weapon, and the physical damage of the skill | Echoing Strike |
+| 28 | a [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) and the physical damage of the skill, with the percents on both. `ddam calc1` gives a percent of the whole damage | Echoing Strike |
 | 25 | the [damage around the bearer](#damage-of-an-aura-around-its-bearer). The weapon adds nothing | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
 | 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
 | 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 
-- The damage of the calculation 28 [is not calculated](#skills-without-a-value).
 - Enhanced Entropy has the calculation 5 and Thorns the calculation 6. They [have no value](#skills-without-a-value).
-- The guide does not describe the numbers 27 and 28. The meaning of the number 27 is deduced from the tables.
+- The guide does not describe the numbers 27 and 28. The meaning of the number 27 is deduced from the tables. The meaning of the number 28 is deduced from the tables and from a capture.
 
 | `descatt` | Attack rating shown |
 |---|---|
@@ -4870,15 +4869,16 @@ The items can add two different damages:
 
 The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
 
-Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. The part replaces the steps 4 to 6 above:
+Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. Echoing Strike keeps 116/128. The part replaces the steps 4 to 6 above:
 
 ```mermaid
 flowchart TD
     A["Damage of the weapon<br/>and flat damage of the items"] --> B["× part, rounded down"]
-    B --> C["× percents, not rounded"]
+    W["Echoing Strike:<br/>own damage of the skill, in full"] --> C
+    B --> C["Sum × percents, not rounded"]
     N["Normal damage of the items"] --> M["× part, not rounded"]
     E["Each elemental damage"] --> F["× part, not rounded"]
-    C --> S["Sum, rounded down once"]
+    C --> S["Sum, rounded down once.<br/>Echoing Strike: × percent of ddam calc1<br/>before the rounding"]
     M --> S
     F --> S
     S --> K["The types of damage share the whole points of the sum"]
@@ -4887,12 +4887,15 @@ flowchart TD
 
 | Rule | Source |
 |---|---|
-| the part applies to the damage before the percents, and the result is rounded down | deduced. A capture of Multiple Shot fits, but its part has no decimal there. To check |
+| the part applies to the damage before the percents, and the result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
 | the elemental damages of the items have the part too | the capture of Multiple Shot: 884–6066. With the whole elements it would be 888–6087 |
 | the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
 | the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
 | the normal damage has the part, after the percents | deduced. To check |
 | the own damage of Blade Shield counts in full, and the percents of the weapon do not raise it | a capture of Blade Shield: 975–1144 |
+| the percents of the weapon raise the own damage of Echoing Strike | the capture of Echoing Strike |
+| `calc1` of Echoing Strike, the line "Damage" of its description, does not count on the character screen | the same capture. With it the values are far too high |
+| `ddam calc1` of Echoing Strike is a percent of the whole damage | deduced. It is 100 in the capture. To check with another number of points in Mirrored Blades, such as 10, which gives 96 |
 | Blade Sentinel and Blade Fury follow Blade Shield | deduced from their columns and from their description, which are the same. To check |
 
 - **Types of damage.** Each type is rounded down. The points that miss go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
@@ -4914,6 +4917,17 @@ Calculation of Blade Shield 31 of an Assassin with bare hands. She has 81 % for 
 3. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
 4. The sum of the weapon is 30–54.31, so 30–54.
 5. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
+
+Calculation of Echoing Strike 27 of a Warlock. The game shows 285–367 for Attack, and 1609–2397 for Echoing Strike with an attack rating of 1892:
+
+1. The skill has 127–194 of its own. He has 20 points in Mirrored Blades and 20 in Blade Warp. Each point gives 5 %. The own damage is 127–194 × (100 + 200) / 100 = 381–582.
+2. His weapon and his items have 80–102. The part is 80 × 116 / 128 = 72 and 102 × 116 / 128 = 92.
+3. The percents are 355 %: 100, 110 for his strength, 84 for his items and 61 for Levitation Mastery.
+4. (381 + 72) × 355 / 100 = 1608.15 and (582 + 92) × 355 / 100 = 2392.7.
+5. His items have 1–5 of lightning. The part is 0.91–4.53.
+6. The sum is 1609.06–2397.23. The damage is 1609–2397.
+
+The whole lightning would give the same totals. The part comes from the capture of Multiple Shot.
 
 #### Weapon of a selected skill
 
@@ -5275,7 +5289,6 @@ The first rows are about the skill itself. The rows with a condition depend on t
 | 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
 | 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
 | 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon, and it has a damage of its own. It is not known how the two add up. The game shows no attack rating for it |
-| 28 | Echoing Strike | the damage. The attack rating is given | it keeps 116/128 of the damage of the weapon, and it has a damage of its own. It is not known how the two add up |
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
@@ -5286,7 +5299,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot and of Blade Shield. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|

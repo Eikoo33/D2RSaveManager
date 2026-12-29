@@ -490,7 +490,7 @@ mod tests {
         );
     }
 
-    /// As Echoing Strike, whose damage is not known.
+    /// As a kick with ethereal boots, whose damage is not known.
     #[tag(unit)]
     #[test]
     fn a_skill_can_have_an_attack_rating_alone() {
