@@ -4798,8 +4798,8 @@ flowchart TD
 | 11 | the damage of the weapon, then [three parts of the physical damage](#vengeance) as fire, cold and lightning | Vengeance |
 | 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
 | 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
-| 15 | the [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
-| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire | Dragon Tail |
+| 15 | the physical [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
+| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire and the elemental damages of the items | Dragon Tail |
 | 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
@@ -5058,10 +5058,10 @@ It is to check in the game. The screen may show the damage of the weapon beside 
 
 #### Smite and the kicks
 
-Smite hits with the shield. Dragon Talon, Dragon Flight and Dragon Tail are kicks. They hit with the boots. The weapon in hand does not hit.
+Smite hits with the shield. Dragon Talon, Dragon Flight and Dragon Tail are kicks. The boots and the attributes give their damage. The weapon in hand does not hit.
 
 - **Smite asks for a shield.** Without a shield that the character can use, Smite cannot be used. It has no value.
-- **A kick asks for nothing.** Without boots, it keeps its attack rating. Its damage [is not known](#skills-without-a-value).
+- **A kick asks for nothing.** Without boots, it has the damage of the attributes.
 
 ```mermaid
 flowchart TD
@@ -5070,13 +5070,14 @@ flowchart TD
     B -->|yes| C{"Ethereal shield, or weapon with<br/>a flat or a normal damage?"}
     C -->|yes| X["No value"]
     C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
-    A -->|kick| R["Attack rating"]
-    R --> D{"Boots that count,<br/>not ethereal?"}
-    D -->|no| Y["Attack rating alone"]
-    D -->|yes| K["Damage of the boots + flat damage,<br/>then the percents, then the normal damage"]
-    K --> F{"Dragon Tail?"}
-    F -->|yes| T["+ a part of the kick as fire"]
-    F -->|no| Z["Physical damage"]
+    A -->|kick| R["Attack rating,<br/>with the percent of one weapon in hand"]
+    R --> D{"Ethereal boots?"}
+    D -->|yes| Y["Attack rating alone"]
+    D -->|no| K["Damage of the boots, 0 without boots,<br/>+ flat damage, then the percents,<br/>then the normal damage"]
+    K --> G["+ damage of the attributes,<br/>with the percents but the one of the strength"]
+    G --> F{"Dragon Tail?"}
+    F -->|yes| T["+ a part of the kick as fire<br/>+ elemental damages of the items,<br/>of the auras and of the active skills"]
+    F -->|"no: Dragon Talon, Dragon Flight"| Z["Physical damage alone"]
 ```
 
 **Columns.** They are in `armor.txt`, for the shields and the boots:
@@ -5087,15 +5088,33 @@ flowchart TD
 | `StrBonus` | the percent that 100 points of strength give. It is 100 for the shields and 120 for the boots |
 | `DexBonus` | the same for the dexterity. It is empty for all of them, so the dexterity gives nothing |
 
-**Steps of the damage:**
+**Steps of the damage of Smite:**
 
-1. Take the damage of the shield or of the boots.
-2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
-3. For Smite, add the damage of Holy Shield when it is active. Take the level of the active skill.
+1. Take the damage of the shield.
+2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand.
+3. Add the damage of Holy Shield when it is active. Take the level of the active skill.
 4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
 5. Apply the sum of the percents once. Drop the remainder.
 6. Add the normal damage of the items other than the weapons in hand.
-7. For Dragon Tail, add the fire. It is the percent of the skill, applied to the damage of the kick. The percent of fire skill damage of the items raises the fire. Drop the remainder once.
+
+**Steps of the damage of a kick:**
+
+1. Calculate the damage of the boots:
+   1. Take the damage of the boots. It is 0 without boots.
+   2. Add the flat damage of the items other than the weapons in hand. Add their kick damage too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
+   3. Add up the percents: strength, enhanced damage of the other items, active skills, auras and percent of the skill. Without boots, the strength gives no percent.
+   4. Apply the sum of the percents once. Drop the remainder.
+   5. Add the normal damage of the items other than the weapons in hand.
+2. Calculate the damage of the attributes:
+   1. Add the strength and the dexterity, with the items. Subtract 20. The result is never below 0.
+   2. Divide it by 4 for the minimum and by 3 for the maximum. Drop the remainder.
+   3. Apply the percents of step 1, without the one of the strength. Drop the remainder.
+3. Add the two damages. The sum is the physical damage of the kick.
+4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage.
+5. For Dragon Tail, add the fire of the skill. It is the percent of the skill, applied to the sum of step 3. Drop the remainder. The percent of fire skill damage does not raise it.
+6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. They are calculated as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
+
+In the detail of the damage, the line "Base" is the damage of the attributes before the percents.
 
 | Skill | Percent of the skill | At level 1, then per level |
 |---|---|---|
@@ -5110,39 +5129,54 @@ In the game, this damage counts only while Holy Shield lasts. So it counts for S
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
-**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill).
+**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. It is the weapon of the right hand. It is the one of the left hand when the right hand holds no weapon.
 
 **Weapons in hand.** They do not hit. A kick has one value, even with two weapons. Some of their statistics still count for a kick:
 
 | Statistic of a weapon in hand | Does it count for a kick? |
 |---|---|
-| the statistics that act on the hits of the weapon (`damagerelated` of `itemstatcost.txt`): attack rating, enhanced damage, flat damage, normal damage, elemental damages | no |
-| the strength | yes. It raises the damage of the kick |
-| the dexterity | yes. It raises the attack rating of the kick |
+| the percent of attack rating (`item_tohit_percent`) | yes, for one weapon only |
+| the other statistics that act on the hits of the weapon (`damagerelated` of `itemstatcost.txt`): flat attack rating, enhanced damage, flat damage, normal damage, elemental damages | no |
+| the strength | yes. It raises the damage of the boots and the damage of the attributes |
+| the dexterity | yes. It raises the attack rating and the damage of the attributes |
 | the levels of skills | yes. They raise the level of the kick |
-| the percent of fire skill damage | yes, for the fire of Dragon Tail |
+| the percents of fire, cold, lightning and poison skill damage | yes, for the elemental damages of the items with Dragon Tail. They do not raise the fire of the skill |
 
 The [masteries of the weapons](#mastery-of-a-weapon) do not count.
 
-All the rules of this section are to check in the game:
+**Rules of the kicks that the game confirms.** Two captures of Anjali give them, with her weapon set II. She has two claws, each with 20 % of attack rating.
+
+| Rule | Evidence |
+|---|---|
+| the percent of attack rating of one weapon counts | the game shows 5362 and 2681. Without a claw, the values are 5208 and 2527. With both claws, they are 5515 and 2834 |
+| the attributes give a base damage | Dragon Talon shows 98–146. The boots alone give 12–31 |
+| the percent of the skill raises this base, the percent of the strength does not | the same capture |
+| the two damages are rounded apart | the same capture. A single rounding gives 99 as the minimum |
+| the percent of Dragon Tail applies to the whole kick and gives fire | Dragon Tail shows 222–386 |
+| the percent of fire skill damage does not raise this fire | the same capture. Her claws give 24 % |
+| the cold and the lightning of the items count for Dragon Tail, with their percents | the same capture |
+| Dragon Talon shows no elemental damage | its capture. Her items give cold and lightning |
+
+The other rules of this section are to check in the game:
 
 | Rule | Source |
 |---|---|
 | the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
-| the boots and the percent of the skill give the damage of a kick | the guide, for the calculations 15 and 16 |
 | the flat damage and the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the percents of the items, of the auras and of the active skills raise the damage of the attributes | deduced from the percent of the skill, which raises it |
+| without boots, the flat damage of the items counts, without the percent of the strength | deduced. `StrBonus` comes from the boots |
 | the percents raise the damage of Holy Shield | deduced from the flat damage of the items |
-| the elemental damages of the items and of the auras do not count | deduced. The guide names no elemental damage for these calculations. The `SrcDam` of these skills is empty |
-| the statistics of the weapons that act on their hits do not count | deduced from the column `damagerelated`, as for [two weapons](#two-weapons-in-hand) |
+| the elemental damages of the items and of the auras do not count for Smite | deduced. The guide names no elemental damage for this calculation. The `SrcDam` of Smite is empty |
+| Dragon Flight shows no elemental damage | deduced from Dragon Talon. The `EType` of both is empty |
+| the poison and the fire of the items, and the elements of the auras and of the active skills, count for Dragon Tail | deduced from the cold and the lightning of the items |
+| the weapon of the right hand gives the percent of attack rating | deduced. The two claws of the captures give the same percent |
+| the other statistics of the weapons that act on their hits do not count | deduced from the column `damagerelated`, as for [two weapons](#two-weapons-in-hand) |
 | the enhanced damage of the shield or of the boots raises their base damage alone | deduced from the enhanced damage of a weapon |
-| the dexterity gives nothing | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite and for the kicks |
-| a kick has no damage besides the one of the boots | deduced from `armor.txt`. The guide says that strength and dexterity give a base damage. No table gives it |
+| the dexterity gives no percent | `DexBonus` of `armor.txt`, empty for the shields and the boots. The guide names the dexterity for Smite |
 | Holy Shield counts only when the user says that it is active | choice of the application |
 | a kick has one value, whatever the weapons | `weapsel` of `skills.txt`, 4 for these skills, and `descatt` 5 |
-| the percent of Dragon Tail applies to the whole kick, after the other percents, and gives fire | deduced from its description, "Fire Damage: +x%", and from its `EType`, `fire` |
-| the percent of fire skill damage raises the fire of Dragon Tail | deduced from the [own damage of the other skills](#own-damage-of-a-skill-that-uses-the-weapon) |
 
-- **Fire of Dragon Tail.** The guide says that `calc1` raises the damage dealt. For the two other kicks, it says physical damage. The percent may instead apply to the damage of the boots alone. The fire is then lower.
+- **Base of the attributes.** No table of the game gives it. The guide says that strength and dexterity give a base damage. The numbers 20, 4 and 3 come from the captures of one character.
 - **Charges.** The kicks are finishing moves. They release the charges of the other skills. The application gives the value without a charge.
 - **Number of kicks.** Dragon Talon gives several kicks. The value is the one of a single kick.
 - **Unusable item.** A shield or boots that the character cannot use do not count.
@@ -5187,7 +5221,6 @@ The first rows are about the skill itself. The rows with a condition depend on t
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
-| 15, 16 | a kick without boots that count | the damage. The attack rating is given | the guide says that strength and dexterity give a kick a base damage. No table gives it |
 | any | a skill used with a throwing potion | the damage | the damage of a potion is the one of its explosion |
 
 - Every other class skill with a number in `descdam` has a value, when the character has the skill, the [weapon](#weapon-of-a-selected-skill) and the [shape](#skills-of-a-shape) that it asks for.
@@ -5195,7 +5228,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5217,10 +5250,10 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
 | Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
-| Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
-| Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
-| Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
-| Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
+| Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 86–128 | not checked |
+| Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 181–315: 47–72 physical, 117–180 of fire, 15–45 of cold, 2–18 of lightning | not checked |
+| Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5362 | 98–146 | yes |
+| Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2681 | 222–386: 47–72 physical, 155–237 of fire, 18–54 of cold, 2–23 of lightning | yes |
 | Anjali, I, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
 | Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
 | Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
@@ -5239,13 +5272,13 @@ Lydia does not have the strength nor the dexterity that her bow asks for. Her ar
 
 No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 22, 24 and 28.
 
-No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
+No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80). He has 159 strength and 154 dexterity. This case cannot be checked in the game with his save:
 
 | Skill | Percents of the skill: attack rating, damage | Attack rating | Damage |
 |---|---|---|---|
-| Dragon Talon 10 | 335 %, 68 % | 4719 | 139–293 |
-| Dragon Flight 10 | 285 %, 415 % | 4177 | 274–578 |
-| Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 372–782, of which 259–545 of fire |
+| Dragon Talon 10 | 335 %, 68 % | 4719 | 261–455 |
+| Dragon Flight 10 | 285 %, 415 % | 4177 | 649–1077 |
+| Dragon Tail 10 | 155 %, 230 % as fire | 2766 | 630–1157: 186–334 physical, 427–768 of fire, 15–45 of cold, 2–10 of lightning |
 
 Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 
@@ -5254,13 +5287,22 @@ Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
 4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
 
+Calculation of Dragon Talon of Anjali, weapon set II:
+
+1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %. Dragon Talon 17 gives 5 + 16 × 7 = 117 %.
+2. The boots give 4–10 × (100 + 98 + 117) / 100 = 12–31.
+3. Her dexterity is 98. The attributes give (82 + 98 − 20) / 4 = 40 and (82 + 98 − 20) / 3 = 53.
+4. They become 40–53 × (100 + 117) / 100 = 86–115.
+5. The sum is 98–146.
+6. Her attack rating is 766 without a percent. The skill gives 580 % and one claw 20 %. The result is 766 × (100 + 580 + 20) / 100 = 5362.
+
 Calculation of Dragon Tail of Anjali, weapon set II:
 
-1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
-2. The kick has 4–10 × (100 + 98) / 100 = 7–19.
-3. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire. Her two claws give 10 % and 14 % of fire skill damage.
-4. The fire is 7–19 × 330 / 100 × (100 + 24) / 100 = 28–77.
-5. The sum is 35–96.
+1. The boots give 4–10 × (100 + 98) / 100 = 7–19. The attributes give 40–53. The kick has 47–72.
+2. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire: 47–72 × 330 / 100 = 155–237.
+3. Her items have 15–45 of cold and 2–18 of lightning. Her two claws give 20 % and 29 % of skill damage: 18–54 of cold and 2–23 of lightning.
+4. The sum is 222–386.
+5. The attack rating is 766 × (100 + 230 + 20) / 100 = 2681.
 
 Calculation of Berserk of Picsou with Grief, weapon set I:
 

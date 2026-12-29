@@ -1315,7 +1315,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - Multiple Shot, Blade Fury, Blade Sentinel, Blade Shield and Echoing Strike;
   - Thorns, Lightning Bolt and Hunger;
   - Smite with an ethereal shield, or with a weapon that adds damage to every attack, such as Grief;
-  - the kicks of an Assassin without boots, or with ethereal boots;
+  - the kicks of an Assassin with ethereal boots;
   - the skill of a mercenary when one of its items raises the damage of the same element.
 - Many damages of the block **Skills** were calculated from the tables of the game, and were not compared with the game yet.
 - The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.

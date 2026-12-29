@@ -940,7 +940,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
     | Smite | the damage of the shield. The game shows no attack rating |
-    | a kick | its attack rating and its damage. The fire of Dragon Tail is apart from its physical damage |
+    | a kick | its attack rating and its damage, with boots or without. Dragon Talon and Dragon Flight have a physical damage alone. Dragon Tail also has fire and the elemental damages of the items, one line per type |
     | a skill whose damage is not known | its attack rating when the game shows one, as for Multiple Shot. Otherwise nothing, as for Lightning Bolt |
     | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |
     | Leap Attack, Charged Strike, Lightning Strike | the values of the hits, and the own damage of the skill apart |

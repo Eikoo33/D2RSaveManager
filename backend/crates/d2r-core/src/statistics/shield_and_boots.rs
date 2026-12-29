@@ -1,19 +1,23 @@
 //! Attack rating and damages of a selected skill that hits with the shield (Smite) or with a kick
 //! (Dragon Talon, Dragon Flight, Dragon Tail), not with the weapon. The shield or the boots take
 //! the place of the weapon in the calculation of the physical damage: their base damage, and the
-//! percents that strength and dexterity give with them, are in `armor.txt`.
+//! percents that strength and dexterity give with them, are in `armor.txt`. The strength and the
+//! dexterity give a base damage to a kick too.
 //!
-//! The rules are deduced from the tables and from a public guide to the files of the game: they
-//! are to check in the game.
+//! Two captures of the game give the rules of the kicks. The others are deduced from the tables and
+//! from a public guide to the files of the game: they are to check in the game.
 
 use d2r_save::character::Character;
 
 use super::attack::character_rating;
 use super::auras::{AuraChoice, character_level};
-use super::damage::{Damage, DamageKind, Weapon, hands, held_weapons, weapon_damage};
+use super::damage::{
+    Damage, DamageKind, DamageSteps, Weapon, hands, held_weapons, in_whole_points, kick_damage,
+    weapon_damage,
+};
 use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
-use super::spell_damage::Caster;
+use super::spell_damage::{Caster, joined};
 use super::timed_skills::HOLY_SHIELD;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
@@ -58,7 +62,8 @@ const DAMAGES_OF_A_WEAPON: [&str; 4] = [
 /// character does not have.
 ///
 /// A kick has one value, whatever the weapons. The statistics of the weapons in hand that act on
-/// their hits do not count, nor do their masteries. The charges are not counted. The damage of Holy
+/// their hits do not count, nor do their masteries, but for the percent of attack rating of one
+/// weapon. The charges are not counted. The damage of Holy
 /// Shield counts for Smite when `choice` makes it active.
 pub(super) fn character_strike(
     kind: GameKind,
@@ -79,6 +84,7 @@ pub(super) fn character_strike(
         character,
         weapon_set,
         totals: character_totals_without_weapons(kind, character, weapon_set, &weapons),
+        weapons,
         source: Source::Skill {
             skill_id,
             level: level.with_items,
@@ -108,6 +114,8 @@ struct Strike<'a> {
     bonuses: SkillBonuses,
     /// What its items give, but for the statistics of its weapons that act on their hits.
     totals: DetailedTotals,
+    /// The indexes of its weapons in hand, that of the right hand first.
+    weapons: Vec<usize>,
     /// The skill selected.
     source: Source,
 }
@@ -135,22 +143,46 @@ impl Strike<'_> {
     }
 
     /// The hit of a kick, that adds `rating` % to the attack rating, `percent` % to the damage and
-    /// `fire` % of it as fire. It has no damage without boots that count.
+    /// `fire` % of it as fire. It has no damage with ethereal boots: whether they deal more is not
+    /// known.
     fn kick(mut self, rating: i64, percent: i64, fire: Option<i64>) -> SkillHit {
-        let attack_rating = self.attack_rating(rating);
+        let attack_rating = self.kick_rating(rating);
         add_kick_damage(self.bonuses.tables, &mut self.totals);
         let boots = self.striker(&[FEET]);
-        let kick = boots
-            .as_ref()
-            .and_then(|boots| self.physical(boots, percent, None));
+        let is_known = boots.as_ref().is_none_or(|boots| !boots.ethereal);
+        let boots = boots.map(|boots| boots.hit);
+        let damages = is_known.then(|| self.kick_damages(boots.as_ref(), percent, fire));
         SkillHit {
-            index: boots.map(|boots| boots.hit.index),
+            index: boots.map(|boots| boots.index),
             attack_rating: Some(attack_rating),
-            damage: kick.map(|kick| {
-                let fire = fire.map(|share| self.fire(&kick, share));
-                std::iter::once(kick).chain(fire).collect()
-            }),
+            damage: damages.flatten().map(in_whole_points),
         }
+    }
+
+    /// The damages of a kick with `boots`, that the skill raises by `percent` %. The elemental
+    /// damages of the items, of the auras and of the active skills count for a kick that adds
+    /// `fire` % of its physical damage as fire, and no percent raises this fire.
+    fn kick_damages(
+        &self,
+        boots: Option<&Weapon>,
+        percent: i64,
+        fire: Option<i64>,
+    ) -> Option<Vec<DamageSteps>> {
+        let mut raises = self.bonuses.without_weapon();
+        raises.push(self.of_the_skill("damagepercent", percent));
+        let mut damages = kick_damage(self.kind, self.character, boots, &self.totals, &raises);
+        let is_physical = |damage: &DamageSteps| damage.kind == DamageKind::Physical;
+        let Some(share) = fire else {
+            damages.retain(is_physical);
+            return Some(damages);
+        };
+        let kick = damages.iter().find(|damage| is_physical(damage));
+        let fire = kick.map(|kick| {
+            let [min, max] = kick.steps.bounds();
+            let line = (self.source.clone(), min * share, max * share);
+            DamageSteps::of(DamageKind::Fire, vec![line], 100)
+        });
+        joined(damages, fire.filter(|fire| !fire.is_empty()).as_slice())
     }
 
     /// The shield or the boots that it can use on one of `slots`.
@@ -176,11 +208,20 @@ impl Strike<'_> {
         (self.source.clone(), std::iter::once(stat).collect())
     }
 
-    /// The attack rating, that the skill raises by `percent` %.
-    fn attack_rating(&self, percent: i64) -> ValueWithSkills {
+    /// The attack rating of a kick, that the skill raises by `percent` %. The percent of one weapon
+    /// in hand counts too: that of the right hand, or of the left hand when the right one holds no
+    /// weapon.
+    fn kick_rating(&self, percent: i64) -> ValueWithSkills {
         let mut raises = self.bonuses.without_weapon();
         raises.push(self.of_the_skill("item_tohit_percent", percent));
-        let bonuses = Bonuses::from(self.totals.clone()).and_skills(&raises);
+        let others = self.weapons.get(1..).unwrap_or_default();
+        let with_a_weapon =
+            character_totals_without_weapons(self.kind, self.character, self.weapon_set, others);
+        let percent = stat_id(self.bonuses.tables, "item_tohit_percent");
+        let mut totals = self.totals.clone();
+        let of_the_items = with_a_weapon.total.get(percent);
+        totals.total.set((percent, 0), of_the_items);
+        let bonuses = Bonuses::from(totals).and_skills(&raises);
         ValueWithSkills::of(character_rating(self.kind, self.character, &bonuses).detail)
     }
 
@@ -202,15 +243,6 @@ impl Strike<'_> {
         damages
             .find(|damage| damage.kind == DamageKind::Physical)
             .map(Damage::from)
-    }
-
-    /// The damage of fire that the skill adds to the physical damage `kick`: `share` % of it.
-    fn fire(&self, kick: &Damage, share: i64) -> Damage {
-        let caster = Caster::of(&self.bonuses, &self.totals.total);
-        let fire = crate::skills_and_classes::SkillElement::Fire;
-        caster
-            .part_of([kick.min, kick.max], fire, self.source.clone(), share)
-            .into()
     }
 }
 
@@ -305,7 +337,10 @@ mod tests {
     /// Identifiers of statistics (`itemstatcost.txt`): `dexterity`, `item_maxdamage_percent`,
     /// `item_mindamage_percent`, `mindamage`, `maxdamage`, `firemindam`, `firemaxdam`,
     /// `item_normaldamage`, `item_tohit_percent`, `item_kickdamage`,
-    /// `item_maxdamage_perlevel` and `passive_fire_mastery`.
+    /// `item_maxdamage_perlevel`, `tohit`, `lightmindam`, `lightmaxdam`, `coldmindam`,
+    /// `coldmaxdam`, `passive_fire_mastery`, `passive_ltng_mastery`,
+    /// `passive_cold_mastery`, `poisonmindam`, `poisonmaxdam`, `poisonlength` and
+    /// `item_nonclassskill`.
     const DEXTERITY: i32 = 2;
     const MAX_PERCENT: i32 = 17;
     const MIN_PERCENT: i32 = 18;
@@ -317,7 +352,18 @@ mod tests {
     const ATTACK_RATING_PERCENT: i32 = 119;
     const KICK_DAMAGE: i32 = 137;
     const MAX_DAMAGE_PER_LEVEL: i32 = 218;
+    const ATTACK_RATING: i32 = 19;
+    const LIGHTNING_MIN: i32 = 50;
+    const LIGHTNING_MAX: i32 = 51;
+    const COLD_MIN: i32 = 54;
+    const COLD_MAX: i32 = 55;
     const FIRE_SKILL_DAMAGE: i32 = 329;
+    const LIGHTNING_SKILL_DAMAGE: i32 = 330;
+    const COLD_SKILL_DAMAGE: i32 = 331;
+    const POISON_MIN: i32 = 57;
+    const POISON_MAX: i32 = 58;
+    const POISON_LENGTH: i32 = 59;
+    const ANY_CLASS_SKILL: i32 = 97;
 
     /// Item of base `code` on the slot `slot`, with `stats`: identifier and value.
     fn worn(code: &str, slot: u8, stats: &[(i32, i32)]) -> Item {
@@ -579,49 +625,48 @@ mod tests {
         Some(rating.value)
     }
 
-    /// The strength gives 120 %. The attack rating of the Assassin is 480.
+    /// The strength gives 120 % to the boots alone. The attributes give 180 / 4 and 180 / 3, 45–60.
+    /// The attack rating of the Assassin is 480.
     #[tag(unit)]
     #[test]
-    fn a_kick_has_the_damage_of_the_boots_with_the_percents_of_the_strength_and_of_the_skill() {
+    fn a_kick_has_the_damage_of_the_boots_and_that_of_the_attributes_with_their_percents() {
         let points = [("Dragon Talon", 5), ("Dragon Flight", 2)];
         let assassin = character(ASSASSIN, &points, vec![boots()]);
         // level 5: 5 + 4 × 7 = 33 %, and 20 + 4 × 35 = 160 %
         let talon = hit(&assassin, "Dragon Talon");
         assert_eq!((talon.index, rating(&talon)), (Some(0), Some(1248)));
-        // 37–64 × 253 %
-        assert_eq!(bounds(&talon), physical(93, 161));
+        // 37–64 × 253 % = 93–161, and 45–60 × 133 % = 59–79
+        assert_eq!(bounds(&talon), physical(152, 240));
         let of = |source| part(&talon, DamageKind::Physical, &source);
+        assert_eq!(of(Source::Base), Some((45, 60)));
         assert_eq!(of(Source::Item { index: 0 }), Some((37, 64)));
         assert_eq!(of(Source::Strength), Some((44, 76)));
         let source = Source::Skill {
             skill_id: id("Dragon Talon"),
             level: 5,
         };
-        assert_eq!(of(source.clone()), Some((12, 21)));
+        // 82 and 124 × 33 %
+        assert_eq!(of(source.clone()), Some((26, 40)));
         let lines = &talon.attack_rating.as_ref().expect("a rating").detail;
         let line = Contribution { source, value: 768 };
         assert!(lines.contains(&line), "{lines:?}");
         // level 2: 100 + 35 = 135 %, and 60 + 25 = 85 %
         let flight = hit(&assassin, "Dragon Flight");
         assert_eq!(rating(&flight), Some(888));
-        assert_eq!(bounds(&flight), physical(131, 227));
+        // 37–64 × 355 % = 131–227, and 45–60 × 235 % = 105–141
+        assert_eq!(bounds(&flight), physical(236, 368));
     }
 
     #[tag(unit)]
     #[test]
     fn a_kick_has_one_value_whatever_the_weapons_and_their_mastery() {
         let points = [("Dragon Talon", 5), ("Claw Mastery", 5)];
-        let stats = [
-            (MAX_DAMAGE, 50),
-            (MIN_PERCENT, 100),
-            (NORMAL_DAMAGE, 40),
-            (ATTACK_RATING_PERCENT, 30),
-        ];
+        let stats = [(MAX_DAMAGE, 50), (MIN_PERCENT, 100), (NORMAL_DAMAGE, 40)];
         let claws = [RIGHT, LEFT].map(|hand| worn("ktr", hand, &stats));
         let items = [&claws[..], &[boots()]].concat();
         let talon = hit(&character(ASSASSIN, &points, items), "Dragon Talon");
         assert_eq!((talon.index, rating(&talon)), (Some(2), Some(1248)));
-        assert_eq!(bounds(&talon), physical(93, 161));
+        assert_eq!(bounds(&talon), physical(152, 240));
         // the dexterity of a weapon counts: 5 points of attack rating each
         let claw = worn("ktr", RIGHT, &[(DEXTERITY, 10)]);
         let talon = hit(
@@ -630,20 +675,85 @@ mod tests {
         );
         // 530 × 260 %
         assert_eq!(rating(&talon), Some(1378));
-        assert_eq!(bounds(&talon), physical(93, 161));
+        // 190 / 4 and 190 / 3, 47–63 × 133 % = 62–83
+        assert_eq!(bounds(&talon), physical(155, 244));
     }
 
     #[tag(unit)]
     #[test]
-    fn a_kick_without_boots_that_count_has_an_attack_rating_alone() {
+    fn the_percent_of_attack_rating_of_one_weapon_counts_for_a_kick() {
+        let claw = |hand, percent| worn("ktr", hand, &[(ATTACK_RATING_PERCENT, percent)]);
+        let ring = worn("rin", RING, &[(ATTACK_RATING_PERCENT, 10)]);
+        for (weapons, expected) in [
+            // that of the right hand: 480 × (100 + 160 + 10 + 30) %
+            (vec![claw(RIGHT, 30), claw(LEFT, 50)], 1440),
+            (vec![claw(LEFT, 50), claw(RIGHT, 30)], 1440),
+            (vec![claw(RIGHT, 30)], 1440),
+            // that of the left hand: 480 × 320 %
+            (vec![claw(LEFT, 50)], 1536),
+            (vec![], 1296),
+        ] {
+            let items = [&weapons[..], std::slice::from_ref(&ring)].concat();
+            let assassin = character(ASSASSIN, &[("Dragon Talon", 5)], items);
+            let talon = hit(&assassin, "Dragon Talon");
+            assert_eq!(rating(&talon), Some(expected), "{weapons:?}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_kick_without_boots_that_count_has_the_damage_of_the_attributes() {
         // Myrmidon Greaves ask for 208 strength
         let too_heavy = worn("uhb", FEET, &[]);
         for items in [vec![], vec![shield()], vec![too_heavy]] {
             let assassin = character(ASSASSIN, &[("Dragon Talon", 5)], items);
             let talon = hit(&assassin, "Dragon Talon");
-            assert_eq!((talon.index, &talon.damage), (None, &None));
+            // 45–60 × 133 %
+            assert_eq!((talon.index, bounds(&talon)), (None, physical(59, 79)));
             assert_eq!(rating(&talon), Some(1248));
         }
+        // the flat damage of the items has no percent of the strength: 10 × 133 % = 13
+        let ring = worn("rin", RING, &[(MAX_DAMAGE, 10)]);
+        let assassin = character(ASSASSIN, &[("Dragon Talon", 5)], vec![ring]);
+        assert_eq!(bounds(&hit(&assassin, "Dragon Talon")), physical(59, 92));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn weak_attributes_give_a_kick_no_damage() {
+        let kick = |strength, dexterity, name| {
+            let weak = Character {
+                strength,
+                dexterity,
+                ..character(ASSASSIN, &[("Dragon Talon", 1), ("Dragon Tail", 1)], vec![])
+            };
+            bounds(&hit(&weak, name))
+        };
+        for name in ["Dragon Talon", "Dragon Tail"] {
+            for (strength, dexterity) in [(5, 5), (10, 10), (12, 10)] {
+                assert_eq!(kick(strength, dexterity, name), Some(vec![]), "{name}");
+            }
+        }
+        // 3 / 4 and 3 / 3. The fire, 50 % of it, is less than a point
+        assert_eq!(kick(13, 10, "Dragon Tail"), physical(0, 1));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_percents_of_the_items_raise_the_damage_of_the_attributes_but_those_of_the_boots() {
+        let percents = [(MIN_PERCENT, 50), (MAX_PERCENT, 50)];
+        let talon = |items| {
+            let assassin = character(ASSASSIN, &[("Dragon Talon", 5)], items);
+            bounds(&hit(&assassin, "Dragon Talon"))
+        };
+        let armour = worn("qui", 3, &percents);
+        // 37–64 × 303 % = 112–193, and 45–60 × 183 % = 82–109
+        assert_eq!(talon(vec![boots(), armour]), physical(194, 302));
+        // 55–96 × 253 % = 139–242, and 45–60 × 133 % = 59–79
+        assert_eq!(
+            talon(vec![worn("xtb", FEET, &percents)]),
+            physical(198, 321)
+        );
     }
 
     #[tag(unit)]
@@ -653,8 +763,8 @@ mod tests {
         let paladin_ring = ring.clone();
         let assassin = character(ASSASSIN, &[("Dragon Talon", 5)], vec![boots(), ring]);
         let talon = hit(&assassin, "Dragon Talon");
-        // (37–64 + 10) × 253 %
-        assert_eq!(bounds(&talon), physical(118, 187));
+        // (37–64 + 10) × 253 % = 118–187, and 45–60 × 133 % = 59–79
+        assert_eq!(bounds(&talon), physical(177, 266));
         let line = part(&talon, DamageKind::Physical, &Source::Item { index: 1 });
         assert_eq!(line, Some((10, 10)));
         // not for the shield
@@ -671,19 +781,189 @@ mod tests {
             let assassin = character(ASSASSIN, &[("Dragon Tail", 3)], items);
             hit(&assassin, "Dragon Tail")
         };
-        let kick = (DamageKind::Physical, 81, 140);
-        // 37–64 × 220 %, then 81–140 × 90 %
+        // 37–64 × 220 % = 81–140, and 45–60
+        let kick = (DamageKind::Physical, 126, 200);
         let plain = tail(&[]);
         assert_eq!(rating(&plain), Some(720));
-        let fire = (DamageKind::Fire, 72, 126);
+        // 126–200 × 90 %
+        let fire = (DamageKind::Fire, 113, 180);
         assert_eq!(bounds(&plain), Some(vec![kick, fire]));
-        // 81–140 × 90 % × 150 %. The fire of the items does not count
+        // the percent of the items only raises their own fire: 10–20 × 150 %
         let raised = tail(&[(FIRE_SKILL_DAMAGE, 50), (FIRE_MIN, 10), (FIRE_MAX, 20)]);
-        let fire = (DamageKind::Fire, 109, 189);
+        let fire = (DamageKind::Fire, 128, 210);
         assert_eq!(bounds(&raised), Some(vec![kick, fire]));
         let of = |source| part(&raised, DamageKind::Fire, &source);
         let skill_id = id("Dragon Tail");
-        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((73, 126)));
-        assert_eq!(of(Source::Percent), Some((36, 63)));
+        assert_eq!(of(Source::Skill { skill_id, level: 3 }), Some((113, 180)));
+        assert_eq!(of(Source::Item { index: 1 }), Some((10, 20)));
+        assert_eq!(of(Source::Percent), Some((5, 10)));
+    }
+
+    /// 100 / 256 of poison per frame over 75 frames, and 10–20 of fire.
+    #[tag(unit)]
+    #[test]
+    fn the_elements_of_the_items_count_for_dragon_tail_alone_but_those_of_a_weapon() {
+        let stats = [
+            (POISON_MIN, 100),
+            (POISON_MAX, 100),
+            (POISON_LENGTH, 75),
+            (FIRE_MIN, 10),
+            (FIRE_MAX, 20),
+        ];
+        let points = [
+            ("Dragon Talon", 5),
+            ("Dragon Flight", 2),
+            ("Dragon Tail", 3),
+        ];
+        // 45–60, and 45–60 × 90 % = 40–54
+        let kick = (DamageKind::Physical, 45, 60);
+        let with_a_claw = character(ASSASSIN, &points, vec![worn("ktr", RIGHT, &stats)]);
+        let fire = (DamageKind::Fire, 40, 54);
+        let tail = hit(&with_a_claw, "Dragon Tail");
+        assert_eq!(bounds(&tail), Some(vec![kick, fire]));
+        let with_a_ring = character(ASSASSIN, &points, vec![worn("rin", RING, &stats)]);
+        let fire = (DamageKind::Fire, 50, 74);
+        let poison = (DamageKind::Poison, 29, 29);
+        let tail = hit(&with_a_ring, "Dragon Tail");
+        assert_eq!(bounds(&tail), Some(vec![kick, fire, poison]));
+        // 45–60 × 133 %, and 45–60 × 235 %
+        assert_eq!(bounds(&hit(&with_a_ring, "Dragon Talon")), physical(59, 79));
+        assert_eq!(
+            bounds(&hit(&with_a_ring, "Dragon Flight")),
+            physical(105, 141)
+        );
+    }
+
+    /// Might of level 1 gives 40 %, Holy Fire of level 1 a damage of fire.
+    #[tag(unit)]
+    #[test]
+    fn the_auras_and_the_active_skills_count_for_a_kick() {
+        let mut amulet = worn("amu", 2, &[]);
+        amulet.stats = ["Dragon Talon", "Dragon Tail"]
+            .map(|name| ItemStat {
+                id: ANY_CLASS_SKILL,
+                layer: id(name),
+                value: 3,
+            })
+            .to_vec();
+        let points = [("Might", 1), ("Holy Fire", 1)];
+        let paladin = character(PALADIN, &points, vec![boots(), amulet]);
+        let kick = |aura: &str, name: &str| {
+            let choice = AuraChoice {
+                own: [Some(id(aura)); 2],
+                ..AuraChoice::default()
+            };
+            hit_with(&paladin, &choice, name)
+        };
+        // 37–64 × 260 % = 96–166, and 45–60 × 140 % = 63–84. Then 159–250 × 90 %
+        let damages = [
+            (DamageKind::Physical, 159, 250),
+            (DamageKind::Fire, 143, 225),
+        ];
+        let tail = kick("Might", "Dragon Tail");
+        assert_eq!(bounds(&tail), Some(damages.to_vec()));
+        // 126–200 of kick give 113–180. Holy Fire adds 6–18 to the attacks
+        let damages = [
+            (DamageKind::Physical, 126, 200),
+            (DamageKind::Fire, 119, 198),
+        ];
+        let tail = kick("Holy Fire", "Dragon Tail");
+        assert_eq!(bounds(&tail), Some(damages.to_vec()));
+        // level 3: 19 %. 37–64 × 239 % = 88–152, and 45–60 × 119 % = 53–71
+        assert_eq!(
+            bounds(&kick("Holy Fire", "Dragon Talon")),
+            physical(141, 223)
+        );
+        // Venom, a skill with a duration
+        let venom = AuraChoice {
+            timed: [id("Venom").into()].into(),
+            ..AuraChoice::default()
+        };
+        let points = [("Dragon Talon", 5), ("Dragon Tail", 3), ("Venom", 1)];
+        let assassin = character(ASSASSIN, &points, vec![]);
+        let tail = hit_with(&assassin, &venom, "Dragon Tail");
+        let kinds: Vec<DamageKind> = tail.damage.iter().flatten().map(|it| it.kind).collect();
+        let expected = [DamageKind::Physical, DamageKind::Fire, DamageKind::Poison];
+        assert_eq!(kinds, expected);
+        let talon = hit_with(&assassin, &venom, "Dragon Talon");
+        assert_eq!(bounds(&talon), physical(59, 79));
+    }
+
+    /// The character of the captures of the game: 82 strength, 98 dexterity, an attack rating of
+    /// 766, Heavy Boots (4–10) and two claws.
+    fn assassin_of_the_captures(points: &[(&str, u8)]) -> Character {
+        let percents = [
+            (ATTACK_RATING_PERCENT, 20),
+            (FIRE_SKILL_DAMAGE, 12),
+            (COLD_SKILL_DAMAGE, 10),
+        ];
+        let [mut right, left] = [RIGHT, LEFT].map(|hand| worn("ktr", hand, &percents));
+        right.stats.push(ItemStat {
+            id: LIGHTNING_SKILL_DAMAGE,
+            layer: 0,
+            value: 29,
+        });
+        let ring = [
+            (ATTACK_RATING, 296),
+            (COLD_MIN, 15),
+            (COLD_MAX, 45),
+            (LIGHTNING_MIN, 2),
+            (LIGHTNING_MAX, 18),
+        ];
+        let boots = worn("vbt", FEET, &[]);
+        Character {
+            level: 97,
+            strength: 82,
+            dexterity: 98,
+            ..character(
+                ASSASSIN,
+                points,
+                vec![right, left, boots, worn("rin", RING, &ring)],
+            )
+        }
+    }
+
+    /// A capture of the game: 5362 and 98–146. Dragon Talon of level 17 gives 580 % and 117 %.
+    #[tag(unit)]
+    #[test]
+    fn dragon_talon_adds_the_damage_of_the_attributes_to_that_of_the_boots() {
+        let talon = hit(
+            &assassin_of_the_captures(&[("Dragon Talon", 17)]),
+            "Dragon Talon",
+        );
+        // 766 × (100 + 580 + 20) %, the percent of one claw
+        assert_eq!(rating(&talon), Some(5362));
+        // 4–10 × (100 + 98 + 117) % = 12–31, and (82 + 98 − 20) / 4 and / 3, 40–53 × 217 % = 86–115
+        assert_eq!(bounds(&talon), physical(98, 146));
+        let base = part(&talon, DamageKind::Physical, &Source::Base);
+        assert_eq!(base, Some((40, 53)));
+        // the base is the first line, before the items
+        let damages = talon.damage.expect("a damage");
+        assert_eq!(damages[0].detail[0].source, Source::Base);
+        assert_eq!(damages[0].detail[1].source, Source::Item { index: 2 });
+    }
+
+    /// A capture of the game: 2681 and 222–386. Dragon Tail of level 15 gives 230 % and 330 %.
+    #[tag(unit)]
+    #[test]
+    fn dragon_tail_adds_its_fire_and_the_elements_of_the_items_to_its_kick() {
+        let tail = hit(
+            &assassin_of_the_captures(&[("Dragon Tail", 15)]),
+            "Dragon Tail",
+        );
+        assert_eq!(rating(&tail), Some(2681));
+        let damages = [
+            // 7–19 of the boots and 40–53 of the attributes
+            (DamageKind::Physical, 47, 72),
+            // 47–72 × 330 %, without the 24 % of the claws
+            (DamageKind::Fire, 155, 237),
+            // 15–45 × 120 %, and 2–18 × 129 %
+            (DamageKind::Cold, 18, 54),
+            (DamageKind::Lightning, 2, 23),
+        ];
+        assert_eq!(bounds(&tail), Some(damages.to_vec()));
+        let sum = |bound: fn(&(DamageKind, i64, i64)) -> i64| damages.iter().map(bound).sum();
+        let shown: (i64, i64) = (sum(|it| it.1), sum(|it| it.2));
+        assert_eq!(shown, (222, 386));
     }
 }

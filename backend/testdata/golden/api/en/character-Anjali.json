@@ -8421,10 +8421,18 @@
                     "damage": [
                       {
                         "kind": "physical",
-                        "min": 11,
-                        "max": 28,
+                        "min": 86,
+                        "max": 128,
                         "seconds": null,
                         "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 40,
+                            "max": 53
+                          },
                           {
                             "kind": "item",
                             "name": "Sander's Riprap",
@@ -8438,7 +8446,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 4,
+                            "min": 3,
                             "max": 9
                           },
                           {
@@ -8447,8 +8455,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 13,
-                            "min": 3,
-                            "max": 9
+                            "min": 39,
+                            "max": 56
                           }
                         ]
                       }
@@ -8855,7 +8863,7 @@
                     "name": "Sander's Riprap",
                     "itemId": "7f60db98",
                     "attackRating": {
-                      "value": 5208,
+                      "value": 5362,
                       "sources": [
                         {
                           "kind": "base",
@@ -8893,22 +8901,37 @@
                           "value": 300
                         },
                         {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 153
+                        },
+                        {
                           "kind": "skill",
                           "name": "Dragon Talon",
                           "itemId": null,
                           "pieces": null,
                           "level": 17,
-                          "value": 4442
+                          "value": 4443
                         }
                       ]
                     },
                     "damage": [
                       {
                         "kind": "physical",
-                        "min": 12,
-                        "max": 31,
+                        "min": 98,
+                        "max": 146,
                         "seconds": null,
                         "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 40,
+                            "max": 53
+                          },
                           {
                             "kind": "item",
                             "name": "Sander's Riprap",
@@ -8922,7 +8945,7 @@
                             "name": null,
                             "itemId": null,
                             "pieces": null,
-                            "min": 4,
+                            "min": 3,
                             "max": 10
                           },
                           {
@@ -8931,8 +8954,8 @@
                             "itemId": null,
                             "pieces": null,
                             "level": 17,
-                            "min": 4,
-                            "max": 11
+                            "min": 51,
+                            "max": 73
                           }
                         ]
                       }

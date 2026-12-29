@@ -1153,8 +1153,9 @@ mod tests {
         }
     }
 
-    /// Dragon Tail of Anjali, with the claws of her weapon set II. The game shows the sum of its two damages, 35–96: the kick, and the
-    /// fire that the kick adds.
+    /// Dragon Tail of Anjali, with the claws of her weapon set II. The game shows the sum of its
+    /// damages, 222–386: the kick, the fire that the kick adds, and the cold and the lightning of her
+    /// items.
     #[tag(integration)]
     #[test]
     fn dragon_tail_holds_its_kick_and_its_fire_apart() {
@@ -1170,12 +1171,17 @@ mod tests {
         assert_eq!(values.hits.len(), 1);
         let kick = &values.hits[0];
         assert_eq!(kick.name.as_deref(), Some("Matrice de Sander"));
-        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2527));
+        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2681));
         let damages = kick.damage.as_deref().expect("known");
         let shown: Vec<_> = damages.iter().map(|it| (it.kind, it.min, it.max)).collect();
         assert_eq!(
             shown,
-            [(DamageKind::Physical, 7, 19), (DamageKind::Fire, 28, 77)]
+            [
+                (DamageKind::Physical, 47, 72),
+                (DamageKind::Fire, 155, 237),
+                (DamageKind::Cold, 18, 54),
+                (DamageKind::Lightning, 2, 23)
+            ]
         );
     }
 
