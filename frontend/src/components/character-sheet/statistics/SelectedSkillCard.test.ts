@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { SkillButton, SkillValues, Status, UsableSkill } from '../../../api'
+import type { DamageLine, SkillButton, SkillValues, Status, UsableSkill } from '../../../api'
 import {
   ATTACK,
   damageLine,
@@ -177,6 +177,66 @@ describe('values of the skill', () => {
         ['Damage of the skill itself', 'lightning'],
         ['Poison damage (3 s)', 'poison'],
       ])
+    })
+  })
+
+  describe('damage of a skill that takes the colour of the normal attack', () => {
+    const PHYSICAL = damageLine('physical', 98, 146)
+    const FIRE = damageLine('fire', 1, 2)
+    const COLD = damageLine('cold', 18, 54)
+    const damageOf = (id: number, attack: DamageLine[], damage = [PHYSICAL], enchanted = false) => {
+      const values = skillValues({ kind: 'hits', hits: [skillHit({ attackRating: null, damage })] })
+      const skill = usableSkill(id, 'Skill')
+      const w = mount(SelectedSkillCard, {
+        props: { side: 'Left', skill, button: skillButton(id, { values }), attack, enchanted },
+      })
+      return w.getComponent({ name: 'SourcedValue' })
+    }
+
+    it.each([
+      ['Dragon Talon', 255],
+      ['Dragon Flight', 275],
+    ])('gives %s the first element of the attack; its value and its detail stay physical', (_, id) => {
+      const damage = damageOf(id, [PHYSICAL, damageLine('lightning', 2, 23), COLD])
+      expect(damage.classes()).toEqual(expect.arrayContaining(['damage', 'cold']))
+      expect(damage.text()).toContain('98–146')
+      expect(damage.props('damage')).toEqual([PHYSICAL])
+    })
+
+    it('leaves a kick without colour when the attack is physical only', () => {
+      expect(damageOf(255, [PHYSICAL]).classes()).not.toContain('damage')
+    })
+
+    it('gives a kick the red of an attack that counts an active Enchant', () => {
+      expect(damageOf(255, [PHYSICAL, FIRE, COLD], [PHYSICAL], true).classes()).toContain('fire')
+    })
+
+    it.each([
+      ['Dragon Tail', 270],
+      ['Smite', 97],
+    ])('leaves %s in the colour of its own damage', (_, id) => {
+      expect(damageOf(id, [PHYSICAL, COLD], [PHYSICAL, FIRE]).classes()).toContain('fire')
+      expect(damageOf(id, [PHYSICAL, COLD]).classes()).not.toContain('damage')
+    })
+
+    describe('with Vengeance, which adds fire, cold and lightning', () => {
+      const LIGHTNING = damageLine('lightning', 2, 8)
+      const OWN = [PHYSICAL, FIRE, COLD, LIGHTNING]
+
+      it('gives it the element of the attack; its value and its detail stay its own', () => {
+        const damage = damageOf(111, [PHYSICAL, LIGHTNING], OWN)
+        expect(damage.classes()).toEqual(expect.arrayContaining(['damage', 'lightning']))
+        expect(damage.text()).toContain('119–210')
+        expect(damage.props('damage')).toEqual(OWN)
+      })
+
+      it('leaves it in the colour of its own elements when the attack is physical only', () => {
+        expect(damageOf(111, [PHYSICAL], OWN).classes()).toContain('cold')
+      })
+
+      it('is red with an active Enchant', () => {
+        expect(damageOf(111, [PHYSICAL, FIRE, LIGHTNING], OWN, true).classes()).toContain('fire')
+      })
     })
   })
 

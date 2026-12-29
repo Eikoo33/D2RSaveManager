@@ -195,6 +195,7 @@ pub(super) fn mercenary_wearer<'a>(
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: auras,
         skill_damage: false,
+        flat_damage: true,
     }
 }
 
@@ -232,6 +233,26 @@ pub(super) fn weapon_damage(
 ) -> Vec<DamageSteps> {
     let wearer = character_wearer(character, weapon, skills);
     damages(CodecTables::game(kind), &wearer, detailed)
+}
+
+/// The physical damage of `character` that hits with its shield `shield`, the bonuses that count for
+/// it being `detailed` and what its skills and the auras switched on give `skills`.
+///
+/// The flat damage of the items does not count. Verified in the game on Qarom: a charm of 2 of
+/// maximum damage changes nothing to the 3–15 of his Smite. Whether their normal damage counts is to
+/// check in the game.
+pub(super) fn shield_damage(
+    kind: GameKind,
+    character: &Character,
+    shield: &Weapon,
+    detailed: &DetailedTotals,
+    skills: &[(Source, StatTotals)],
+) -> DamageSteps {
+    let wearer = Wearer {
+        flat_damage: false,
+        ..character_wearer(character, Some(shield), skills)
+    };
+    physical(CodecTables::game(kind), &wearer, detailed)
 }
 
 /// The damages of a kick of `character` with `boots`, `None` without boots that count, the bonuses
@@ -306,6 +327,7 @@ pub(super) fn character_wearer<'a>(
         weapon: weapon.map(|weapon| (weapon.index, base_damage(weapon))),
         skills,
         skill_damage: true,
+        flat_damage: true,
     }
 }
 
@@ -343,6 +365,8 @@ pub(super) struct Wearer<'a> {
     /// 232–323 of fire and 23–333 of lightning count without the 10 % and 15 % of its armour. For
     /// the cold and the poison, deduced from them.
     skill_damage: bool,
+    /// Whether the flat physical damage of its items counts: not when it hits with a shield.
+    flat_damage: bool,
 }
 
 impl Wearer<'_> {
@@ -614,8 +638,8 @@ struct Raise {
 }
 
 /// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
-/// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
-/// level resolved; the weapon with its base damage raised by its own enhanced damage), all
+/// in `tables`: its own damage, then each source with its flat damage when it counts (its maximum
+/// damage per level resolved; the weapon with its base damage raised by its own enhanced damage), all
 /// raised by the strength and dexterity bonuses, by the enhanced damage of the sources other
 /// than the weapon that add no damage of their own and by its skills, rounded down once. The flat
 /// damage of a selected skill is in the sum too, in the line of its percent (to check). The
@@ -699,7 +723,11 @@ pub(super) fn raised_lines(
     let own = (Source::Base, i64::from(own_min), i64::from(own_max));
     let of_the_items = detailed.sources.iter().map(|source| {
         let totals = &source.totals;
-        let (mut min, mut max) = flat_damage(tables, wearer, totals);
+        let (mut min, mut max) = if wearer.flat_damage {
+            flat_damage(tables, wearer, totals)
+        } else {
+            (0, 0)
+        };
         if let Some((_, (base_min, base_max))) = wearer.weapon_of(source) {
             let enhanced = enhanced_damage(tables, totals);
             min += enhance(base_min, enhanced.0);

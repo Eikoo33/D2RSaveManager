@@ -31,8 +31,10 @@ const VENGEANCE: i32 = 111;
 const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
 const BERSERK: i32 = 152;
+const TIGER_STRIKE: i32 = 254;
 const DRAGON_TALON: i32 = 255;
 const FISTS_OF_FIRE: i32 = 259;
+const DRAGON_CLAW: i32 = 260;
 const CLAWS_OF_THUNDER: i32 = 269;
 const DRAGON_TAIL: i32 = 270;
 const BLADES_OF_ICE: i32 = 274;
@@ -267,11 +269,11 @@ fn vengeance_of_a_reference_paladin_with_bare_hands() {
 }
 
 /// Smite of Qarom, 1 point, with 6 points in Holy Shield. His weapon set II only has his Ancient
-/// Shield, 10–82. His items have 2 of maximum damage. His elements do not count.
+/// Shield, 10–82. His charm of 2 of maximum damage does not count, nor do his elements.
 ///
 /// Smite is at level 6: 15 + 5 × 15 = 90 %. Holy Shield is at level 11: 3 + 7 × 2 + 3 × 3 = 26 and
 /// 6 + 7 × 2 + 3 × 3 = 29. His strength of 159 gives 159 %. (10 + 26) × 349 / 100 = 125, and
-/// (82 + 2 + 29) × 349 / 100 = 394.
+/// (82 + 29) × 349 / 100 = 387.
 #[tag(integration)]
 #[test]
 fn smite_of_the_reference_paladin_with_his_shield() {
@@ -286,9 +288,9 @@ fn smite_of_the_reference_paladin_with_his_shield() {
             kind, &qarom, Second, &choice, SMITE,
         )))
     };
-    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 394)]);
-    // 10 × 349 / 100, and 84 × 349 / 100
-    assert_eq!(smite(&[]), [(None, 34, 293)]);
+    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 387)]);
+    // 10 × 349 / 100, and 82 × 349 / 100
+    assert_eq!(smite(&[]), [(None, 34, 286)]);
     let without_a_shield = character_selected_skill(
         GameKind::Warlock,
         &qarom,
@@ -350,9 +352,27 @@ fn the_damage_of_holy_fire_that_its_tooltip_shows() {
     assert_eq!(around, (457, 1144));
 }
 
-/// The charges of Anjali, without a charge. The values are those of the application: they are not
-/// compared with the game yet. Her claws have 18–54 of cold and 2–23 of lightning with her items,
-/// which only count for Royal Strike.
+/// The same capture without his charm of 1 level of the offensive auras and of 2 of maximum
+/// damage: Holy Fire is at level 28. 119 and 150 half points × 720 % are 428.4 and 540.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm() {
+    let mut qarom = reference!("Qarom");
+    let count = qarom.items.len();
+    let is_the_charm = |item: &Item| {
+        item.stats
+            .iter()
+            .any(|stat| (stat.id, stat.value) == (22, 2))
+    };
+    qarom.items.retain(|item| !is_the_charm(item));
+    assert_eq!(qarom.items.len(), count - 1);
+    let [_, around] = with_the_aura(&qarom, HOLY_FIRE);
+    assert_eq!(around, (428, 1080));
+}
+
+/// The charges of Anjali, without a charge. Her claws have 178–377 and 181–386, and 18–54 of cold and
+/// 2–23 of lightning with her items. Captures of the game show both claws for Fists of Fire, and the
+/// first one for Royal Strike, that the game names Phoenix Strike.
 #[tag(integration)]
 #[test]
 fn the_charges_of_the_reference_assassin() {
@@ -362,7 +382,7 @@ fn the_charges_of_the_reference_assassin() {
         (CLAWS_OF_THUNDER, 4634),
         (BLADES_OF_ICE, 4557),
     ] {
-        let claws = [(Some(rating), 178, 377), (Some(rating), 181, 386)];
+        let claws = [(Some(rating), 198, 454), (Some(rating), 201, 463)];
         assert_eq!(alone(&anjali, Second, skill_id), claws);
         // her weapon set I has no claw
         let choice = AuraChoice::default();
@@ -373,6 +393,18 @@ fn the_charges_of_the_reference_assassin() {
     let claws = [(Some(4327), 198, 454), (None, 201, 463)];
     assert_eq!(royal_strike(Second), claws);
     assert_eq!(royal_strike(First), [(Some(3178), 18, 66)]);
+}
+
+/// Two skills of the claws of Anjali that captures of the game show. The game only shows the damage
+/// of the first claw for Tiger Strike.
+#[tag(integration)]
+#[test]
+fn dragon_claw_and_tiger_strike_of_the_reference_assassin() {
+    let anjali = reference!("Anjali");
+    let dragon_claw = [(Some(4596), 357, 790), (Some(4596), 362, 806)];
+    assert_eq!(alone(&anjali, Second, DRAGON_CLAW), dragon_claw);
+    let tiger_strike = [(Some(2872), 198, 454), (None, 201, 463)];
+    assert_eq!(alone(&anjali, Second, TIGER_STRIKE), tiger_strike);
 }
 
 /// The kicks of Anjali, an assassin. Captures of the game show the values of her weapon set II. She

@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="K extends string">
+import type { DamageLine } from '../../../api'
 import type { SkillCard } from '../../../skillCards'
 import { t } from '../../../i18n'
 import SelectedSkillCard from './SelectedSkillCard.vue'
@@ -15,6 +16,8 @@ defineProps<{
   backHint?: string
   /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
   enchanted?: boolean
+  /** damage of the normal attack (`attackDamage`): it gives its colour to some skills */
+  attack?: DamageLine[]
 }>()
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
@@ -39,6 +42,7 @@ const emit = defineEmits<{
         :note="card.note"
         :counted="card.counted"
         :enchanted="enchanted"
+        :attack="attack"
         @choose="emit('choose', card.key, $event)"
         @pick="emit('pick', $event)"
       />

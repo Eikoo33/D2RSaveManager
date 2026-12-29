@@ -296,7 +296,8 @@ frontend/src/
                     mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard. isEnchanted() tells whether Enchant is active, which gives its
-                    colour to the damages that count it
+                    colour to the damages that count it. attackDamage() gives the damage of the normal attack, whose
+                    colour the skills of COLORED_BY_ATTACK take
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
                     mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
@@ -1195,7 +1196,7 @@ It reads:
 | the passive skills and the auras | `skill_bonuses::SkillBonuses` |
 | the damage of Holy Shield | `spell_damage::Caster` |
 | the sum of the kick and of its fire | `spell_damage::joined` |
-| the values | `attack::character_rating`, `damage::weapon_damage` (Smite) and `damage::kick_damage` (a kick) |
+| the values | `attack::character_rating`, `damage::shield_damage` (Smite) and `damage::kick_damage` (a kick) |
 
 The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
 

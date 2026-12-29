@@ -2578,7 +2578,7 @@ The steps of each value:
 | Value | Steps |
 |---|---|
 | a statistic per level | the sum of the sources, rounded down to whole points |
-| the own damage of a skill | the synergies, the percents, then the points |
+| the own damage of a skill | the synergies, the percents, then the points. For Blessed Hammer, Concentration comes last |
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
 
@@ -3206,6 +3206,37 @@ The largest element does not decide. Examples:
 | Azula, with Enchant active | poison 50, fire 333–600, lightning 10–46896 | red |
 
 Source: deduced from the game. Six captures show Valhara and her mercenary. Two show Azula. A single capture shows the colour with Enchant.
+
+**Dragon Talon and Dragon Flight.** These two [kicks](#smite-and-the-kicks) are an exception. Their damage is physical only, but it is not in the usual colour of the text. It takes the colour of the damage of the normal attack:
+
+- The normal attack is the one of the same weapon set. It counts the items, the auras and the active skills. An active Enchant makes it red, and the kick too.
+- With two weapons in hand, the elements of both weapons count. The first case above that applies to one of them gives the colour.
+- When the normal attack is physical only, the kick has the usual colour of the text.
+- Only the colour changes. The value of the kick and its detail stay physical.
+
+| Rule | Source |
+|---|---|
+| Dragon Talon has the colour of the normal attack | deduced from a capture of Anjali with her weapon set II. Dragon Talon shows 98–146 in blue. This value is physical only. Her normal attack counts cold and lightning, so it is blue |
+| Dragon Flight has the colour of the normal attack | deduced from Dragon Talon, to check in the game |
+| the elements of both weapons count | choice of the application. The two claws of the capture have the same elements |
+| an active Enchant makes the kick red | deduced from the colour of the normal attack, to check in the game |
+
+Dragon Tail follows the general rule. Its own damage counts elements. The game shows it in blue for Anjali, whose items give cold.
+
+**Vengeance.** [This skill](#vengeance) is an exception too. It always adds fire, cold and lightning. With the general rule alone, it would be blue or green. The first case that applies gives its colour:
+
+1. an Enchant of the character is active: red;
+2. the normal attack of the same weapon set counts an elemental damage: the colour of the normal attack. The items, the auras and the active skills count, and both weapons too, as for the kicks above;
+3. the normal attack is physical only: the general rule, with the damages of Vengeance itself. They count cold, so the colour is blue.
+
+Only the colour changes. The value of Vengeance and its detail keep all its damages.
+
+| Rule | Source |
+|---|---|
+| Vengeance has the colour of the normal attack when an item gives an element | seen in the game with Clood, with bare hands. A charm "Adds 1-6 lightning damage" is his only item with an element. Vengeance is yellow |
+| Vengeance is blue when the normal attack is physical only | seen in the game with Clood, with the charm out of his inventory |
+| the elements that an aura or an active skill gives count too | deduced from the element of the charm, to check in the game |
+| an active Enchant makes Vengeance red | deduced from the colour of the normal attack, to check in the game |
 
 ##### Two weapons in hand
 
@@ -4746,7 +4777,7 @@ An aura without an invested point can go on the button too, when an item gives i
 | Picsou | Berserk, Battle Command | the same | none |
 | Ilda | Chain Lightning, Telekinesis | the same | none |
 
-Baltazar has two values of Blessed Hammer: 4658–4730 with the weapon set I, and 1709–1735 with the weapon set II. They are to check in the game.
+Baltazar has two values of Blessed Hammer: 4648–4719 with the weapon set I, and 1709–1735 with the weapon set II. A capture of the game confirms the first one. The second one is to check in the game.
 
 ### Values of a selected skill
 
@@ -4779,13 +4810,13 @@ flowchart TD
     E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury, Lightning Bolt"| O["No attack rating"]
     R --> D{"Is every part of the damage known?"}
     O --> D
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17, 22 and 26: own damage apart.<br/>Calculation 20: physical damage alone.<br/>Calculation 21: the damage as lightning"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17, 22 and 26: own damage apart.<br/>Calculation 21: the damage as lightning"]
     D -->|no| X["No damage. The attack rating<br/>stays when there is one"]
 ```
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), [Lightning Bolt](#lightning-bolt), [Charged Strike and Lightning Strike](#charged-strike-and-lightning-strike), [Plague Javelin and Lightning Fury](#javelins-of-the-amazon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The [examples of a selected skill](#examples-of-a-selected-skill) list the values that the game confirms. The game also confirms the damage of [Throw](#percent-of-the-element-of-an-aura). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4806,7 +4837,7 @@ flowchart TD
 | 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
-| 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
+| 20 | the damage of each weapon, elemental damages included. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 21 | the damage of the [thrown weapon as lightning](#lightning-bolt), with the lightning of the skill | Lightning Bolt |
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) as a second value | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), [Blood Boil](#blood-boil) |
@@ -4862,8 +4893,8 @@ The items can add two different damages:
 |---|---|
 | the percent of the skill adds to the other percents | deduced from the auras and the masteries, which add up this way. To check |
 | the percents raise the flat damage of Bash | deduced from the flat damage of the items. To check. The game may add it after the percents |
-| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. To check |
-| the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. To check |
+| the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. A [capture of Anjali](#charges-of-the-assassin) confirms it. She has a point in Claw Mastery |
+| the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. A [capture of Eikard](#examples-of-a-selected-skill) confirms it |
 | Whirlwind has the percent of its `ddam calc1` | `skilldesc.txt`. To check |
 
 #### Part of the damage of the weapon
@@ -4987,10 +5018,17 @@ The own damage follows the [steps of a spell](#steps-of-the-calculation): synerg
 
 | Rule | Source |
 |---|---|
-| the own damage adds to the damage of the weapon | the guide, for the calculation 5. A capture of [Blade Shield](#part-of-the-damage-of-the-weapon) confirms it. To check for the others |
-| the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. To check. The flat damage of Bash is raised |
+| the own damage adds to the damage of the weapon | the guide, for the calculation 5. The game confirms it for Magic Arrow, for Cold Arrow and for [Blade Shield](#part-of-the-damage-of-the-weapon). To check for the others |
+| the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. The game confirms it. The flat damage of Bash is raised |
 | the percent of the element of the items raises the damage of the items and the own damage | deduced from the damage of the items and from the damage of the spells. To check |
 | Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
+
+**What the game confirms.** Two captures of Valhara, with her weapon set I, show an attack rating of 7864 for both arrows. Her plain attack has 919–6302.
+
+| Skill | Own damage | Damage shown by the game |
+|---|---|---|
+| Magic Arrow 10 | 10 | 929–6312 |
+| Cold Arrow 10 | 22–23 of cold | 941–6325 |
 
 - **Rounding.** The two damages are whole points before their sum. The game may round once. The sum can then be 1 below the value of the game.
 - **Poison Dagger.** Its damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
@@ -5055,7 +5093,9 @@ Each percent is 70 % at level 1, then 6 % per level. Salvation adds 2 % per poin
 | the base is the physical damage alone, after its percents | deduced, as for [Dragon Tail](#smite-and-the-kicks) |
 | the percent of the element raises the three damages | deduced from the own damage of the other skills |
 
-These rules are to check in the game:
+**What the game confirms.** Clood has Vengeance 3 with bare hands. The game shows an attack rating of 798 and a damage of 4–14, seen in the game with his present items. The rule gives the same. His reference save has other items. It gives 4–13.
+
+These numbers are small. So these two rules are still to check in the game, with a weapon:
 
 - **Base.** The three percents may instead apply to the damage of the weapon before the other percents. The three damages are then lower.
 - **Rounding.** The physical damage is in whole points before step 2. The game may round once. Each damage can then be lower than the value of the game.
@@ -5115,19 +5155,33 @@ Two captures of Lightning Bolt 24 of the same Amazon confirm it. The spear has 1
 
 Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike build up charges. A finishing move releases them. The application gives the value of the hit without a charge, as for Tiger Strike.
 
+Royal Strike is the name in the tables. The game and the application show "Phoenix Strike".
+
 | Skill | Value |
 |---|---|
 | Royal Strike | the damage of the weapon, elemental damages included |
-| Fists of Fire, Claws of Thunder, Blades of Ice | the physical damage of each claw |
+| Fists of Fire, Claws of Thunder, Blades of Ice | the damage of each claw, elemental damages included |
 
 | Rule | Source |
 |---|---|
-| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128 |
-| the three others have the calculation of the two weapons, without the elemental damages | the guide, for the calculation 20 |
-| the elemental damages of the items do not count for them | deduced from the same sentence of the guide |
+| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128. A capture of the game confirms it |
+| Fists of Fire has the damage of each of the two weapons | the guide, for the calculation 20. A capture of the game confirms it |
+| the elemental damages of the items count for Fists of Fire | a capture of the game. The guide names a calculation without elemental damages. This sentence is about the damage of the skill |
+| Claws of Thunder and Blades of Ice follow the same rules | the calculation, which is the same. Captures of the game confirm it |
 | the damages of the charges are not counted | choice of the application. `p1dmmin` to `p3dmmax` of `skilldesc.txt` give them |
 
-These rules are to check in the game for the four skills. The sentence of the guide may only speak of the damage of the skill. The screen would then show the elemental damages of the items.
+**What the game confirms.** Captures of Anjali show skills of the claws, with her weapon set II. She has a claw in each hand, no charge and no active skill. Her items add 18–54 of cold and 2–23 of lightning.
+
+| Skill | Calculation | Attack rating | Damage shown by the game |
+|---|---|---|---|
+| Fists of Fire 34 | 20 | 4327, each claw | 198–454 and 201–463 |
+| Claws of Thunder 38 | 20 | 4634, each claw | 198–454 and 201–463 |
+| Blades of Ice 37 | 20 | 4557, each claw | 198–454 and 201–463 |
+| Royal Strike 34 | 18 | 4327 | 198–454 |
+| Dragon Claw 15 | 19 | 4596, each claw | 357–790 and 362–806 |
+| Tiger Strike 15 | 5 | 2872 | 198–454 |
+
+With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike. The application also gives the damage of the left hand, 201–463. This is a choice of the application.
 
 #### Part of the physical damage turned into another damage
 
@@ -5206,7 +5260,7 @@ flowchart TD
     B -->|no| U["The skill cannot be used"]
     B -->|yes| C{"Ethereal shield, or weapon with<br/>a flat or a normal damage?"}
     C -->|yes| X["No value"]
-    C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
+    C -->|no| S["Damage of the shield<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
     A -->|kick| R["Attack rating,<br/>with the percent of one weapon in hand"]
     R --> D{"Ethereal boots?"}
     D -->|yes| Y["Attack rating alone"]
@@ -5228,11 +5282,12 @@ flowchart TD
 **Steps of the damage of Smite:**
 
 1. Take the damage of the shield.
-2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand.
-3. Add the damage of Holy Shield when it is active. Take the level of the active skill.
-4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
-5. Apply the sum of the percents once. Drop the remainder.
-6. Add the normal damage of the items other than the weapons in hand.
+2. Add the damage of Holy Shield when it is active. Take the level of the active skill.
+3. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
+4. Apply the sum of the percents once. Drop the remainder.
+5. Add the normal damage of the items other than the weapons in hand.
+
+The [flat damage](#damage-of-a-selected-skill) of the items does not count. The [game confirms it](#flat-damage-of-the-items-and-smite).
 
 **Steps of the damage of a kick:**
 
@@ -5247,7 +5302,7 @@ flowchart TD
    2. Divide it by 4 for the minimum and by 3 for the maximum. Drop the remainder.
    3. Apply the percents of step 1, except the strength. Drop the remainder.
 3. Add the two damages. The sum is the physical damage of the kick.
-4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage.
+4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage. Their [colour](#colour-of-the-damage) is the one of the normal attack.
 5. For Dragon Tail, add the fire of the skill. It is the percent of the skill, applied to the sum of step 3. Drop the remainder. The percent of fire skill damage does not raise it.
 6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. Calculate them as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
 
@@ -5264,7 +5319,7 @@ In the detail of the damage, the line "Base" is the damage of the attributes bef
 
 In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell whether it is active. So the user tells it.
 
-Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
+Example: Smite of Qarom with his weapon set II gives 34–286 without Holy Shield, and 125–387 with it.
 
 **Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. The weapon of the right hand gives it. When the right hand holds no weapon, the weapon of the left hand gives it.
 
@@ -5306,11 +5361,11 @@ The other rules of this section are to check in the game:
 
 | Rule | Source |
 |---|---|
-| the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
-| the flat damage and the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the flat damage of the items counts for a kick | deduced from the damage of a weapon. It [does not count for Smite](#flat-damage-of-the-items-and-smite). No capture shows it for a kick |
+| the normal damage of the items counts for Smite and for a kick | deduced from the damage of a weapon |
 | the percents of the items, of the auras and of the active skills raise the damage of the attributes | deduced from the percent of the skill, which raises it |
 | without boots, the flat damage of the items counts, without the percent of the strength | deduced. `StrBonus` comes from the boots |
-| the percents raise the damage of Holy Shield | deduced from the flat damage of the items |
 | the elemental damages of the items and of the auras do not count for Smite | deduced. The guide names no elemental damage for this calculation. The `SrcDam` of Smite is empty |
 | Dragon Flight shows no elemental damage | deduced from Dragon Talon. The `EType` of both is empty |
 | the poison and the fire of the items, and the elements of the auras and of the active skills, count for Dragon Tail | deduced from the cold and the lightning of the items |
@@ -5325,6 +5380,37 @@ The other rules of this section are to check in the game:
 - **Charges.** The kicks are finishing moves. They release the charges of the other skills. The application gives the value without a charge.
 - **Number of kicks.** Dragon Talon gives several kicks. The value is the one of a single kick.
 - **Unusable item.** A shield or boots that the character cannot use do not count.
+
+##### Flat damage of the items and Smite
+
+Captures of the game show that the flat damage of the items does not count for Smite. Qarom has 159 strength, Smite 4 and a Tower Shield (1–5) without a damage statistic. He holds no weapon. Holy Shield is not active.
+
+In his inventory, he has a charm with "+2 to Maximum Damage" and "+1 to Offensive Auras". The second capture is taken without this charm:
+
+| Charm | Smite 4 | Holy Fire |
+|---|---|---|
+| in the inventory | 3–15 | 457–1144, level 29 |
+| taken out | 3–15 | 428–1080, level 28 |
+
+- Holy Fire changes, so the charm counts for the character. Smite does not change.
+- The percents are 159 % for the strength and 60 % for Smite 4. The damage is 1–5 × (100 + 159 + 60) / 100 = 3–15.
+- With the 2 points of the charm, the maximum would be 7 × 319 / 100 = 22.
+
+The captures show the maximum damage alone. For the minimum damage and the maximum damage per level, the rule is deduced from it.
+
+##### Holy Shield and Smite
+
+The game confirms two rules, with the same shield and Smite 4:
+
+- the shield, Holy Shield and the percent of the skill give the damage of Smite. The guide gives this rule for the calculation 10;
+- the percents raise the damage of Holy Shield.
+
+| Holy Shield | Smite 4 | Calculation |
+|---|---|---|
+| not active | 3–15 | 1–5 × 319 % |
+| level 9, 20–23 of damage | 66–89 | (1–5 + 20–23) × 319 % |
+
+The same captures show the [defense of Holy Shield](#skills-with-a-duration). On the right button, Holy Shield itself shows no value.
 
 #### Skills of a shape
 
@@ -5368,7 +5454,14 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike, the damage of Lightning Bolt, of Charged Strike, of Lightning Strike and of Lightning Fury, and the damage of Plague Javelin. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm these values:
+
+- the attack rating and the damage of the plain attack, of Strafe, of [Multiple Shot, of Blade Shield and of Echoing Strike](#part-of-the-damage-of-the-weapon), of Berserk with bare hands, of Cleave and of Mirrored Blades;
+- the damage of two [arrows](#own-damage-of-a-skill-that-uses-the-weapon), of [Lightning Bolt](#lightning-bolt), of [Charged Strike and of Lightning Strike](#charged-strike-and-lightning-strike), of [Plague Javelin and of Lightning Fury](#javelins-of-the-amazon);
+- the damage of [four auras](#captures-of-the-damage-around-the-bearer) and of [several spells](#examples-of-spells);
+- [Smite](#flat-damage-of-the-items-and-smite), the [skills of the claws](#charges-of-the-assassin) and two [kicks](#smite-and-the-kicks).
+
+The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5382,8 +5475,8 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | yes |
 | Valhara, I | Multiple Shot 29 | none, 240 % | 5446 | 884–6066: 871–6004 physical, 10–35 of fire, 2–5 of cold, 1–22 of lightning | yes |
 | Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 273–1169 | not checked |
-| Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | not checked |
-| Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | not checked |
+| Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | yes, without the magic part |
+| Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | yes, without the cold part |
 | Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |
 | Valhara, II | Cold Arrow 7 | 64 %, none | 7281 | 311–1249. 15 % of the physical damage is cold | not checked |
 | Valhara, I, with Might 18 and Concentration 20 of her mercenary | Strafe 29 | 282 %, 445 % | 12939 | 1999–13742 | not checked |
@@ -5391,18 +5484,24 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, II, bare hands | Attack | none | 570 | 2–8 | yes |
-| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
-| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
-| Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
+| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | yes, [with his present items](#vengeance) |
+| Qarom, I, with a Tower Shield | Smite 4, without Holy Shield | none, 60 % | none | 3–15 | [yes](#flat-damage-of-the-items-and-smite) |
+| Qarom, I, with a Tower Shield | Smite 4, with Holy Shield 9 | none, 60 % | none | 66–89 | [yes](#holy-shield-and-smite) |
+| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–286 | not checked |
+| Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–387 | not checked |
+| Eikard, a Warlock, I, with Wizardspike | Cleave 1 | 50 %, 20 % and his synergies | 2376 | 526–910, fire and poison of the items included | yes |
+| Eikard, a Warlock, I, with Wizardspike | Mirrored Blades 20 | 385 %, the one of `ddam calc1` | 6567 | 504–867, fire and poison of the items included | yes |
 | Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 86–128 | not checked |
 | Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 181–315: 47–72 physical, 117–180 of fire, 15–45 of cold, 2–18 of lightning | not checked |
 | Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5362 | 98–146 | yes |
 | Anjali, II | Dragon Tail 15 | 230 %, 330 % as fire | 2681 | 222–386: 47–72 physical, 155–237 of fire, 18–54 of cold, 2–23 of lightning | yes |
 | Anjali, I, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
-| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
-| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
+| Anjali, II | Fists of Fire 34 | 355 %, none | 4327, each claw | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | yes |
+| Anjali, II | Claws of Thunder 38 | 395 %, none | 4634, each claw | 198–454 and 201–463, with the same elements | yes |
+| Anjali, II | Blades of Ice 37 | 385 %, none | 4557, each claw | 198–454 and 201–463, with the same elements | yes |
+| Anjali, II | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, with the same elements | yes, for the [first claw](#charges-of-the-assassin) |
+| Anjali, II | Dragon Claw 15 | 390 %, 260 % | 4596, each claw | 357–790 and 362–806 | yes |
+| Anjali, II | Tiger Strike 15 | 165 %, none | 2872, first claw only | 198–454 and 201–463 | yes, for the [first claw](#charges-of-the-assassin) |
 
 Anjali has no claw in her weapon set I. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
 
@@ -5426,10 +5525,10 @@ No reference character has Dragon Flight. A test gives the three kicks to Qarom,
 
 Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 
-1. His Ancient Shield has 10–82. His items add 0–2.
-2. Holy Shield 11 adds 26–29. The sum is 36–113.
+1. His Ancient Shield has 10–82. The 2 of maximum damage of his charm do not count.
+2. Holy Shield 11 adds 26–29. The sum is 36–111.
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
-4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
+4. 36–111 × (100 + 159 + 90) / 100 = 125–387.
 
 Calculation of Dragon Talon of Anjali, weapon set II:
 
@@ -5470,7 +5569,7 @@ A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and it
 
 The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
-The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer). The percent of the element is not in these captures. The values of the other spells are to check in the game.
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [four auras](#captures-of-the-damage-around-the-bearer) and for [several spells](#examples-of-spells). They also confirm the percent of the element: the one of the items for Blizzard and Ice Blast, the one of a mastery for the lightning spells. The spells without a capture follow the same steps.
 
 ##### Blade Warp
 
@@ -5503,16 +5602,19 @@ flowchart TD
     T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies<br/>(not on a minimum that never grows)"]
     S --> E{"Damage of an element?"}
     E -->|yes| P["+ percent of the element:<br/>items and masteries added up"]
-    E -->|no, physical| H{"Blessed Hammer, with<br/>Concentration active?"}
-    P --> H
-    H -->|yes| C["+ half the percent of Concentration"]
-    H -->|no| O{"Poison?"}
-    C --> O
-    O -->|yes| L["× length in frames, / 256"]
-    O -->|no| W["/ 256"]
+    E -->|no, physical| O{"Poison?"}
+    P --> O
+    O -->|yes| L["× length in frames, / 256:<br/>whole points"]
+    O -->|no| W["/ 256: whole points"]
+    W --> H{"Blessed Hammer, with<br/>Concentration active?"}
+    L --> R["Damage of the spell"]
+    H -->|yes| C["+ half the percent of Concentration,<br/>rounded down"]
+    H -->|no| R
+    C --> R
 ```
 
-- Each step drops its remainder. The whole points come last.
+- Each step drops its remainder.
+- Concentration comes after the whole points. The other steps come before them.
 - The synergies do not raise [a minimum that never grows](#minimum-that-never-grows).
 - The points of the synergies are the points invested alone.
 - The level 0 has no value. A skill that an item gives has a value from level 1.
@@ -5566,8 +5668,29 @@ Blessed Hammer takes a part of the percent of damage of Concentration. Its formu
 
 - Concentration counts when it is active on the character. Any [origin](#where-the-auras-come-from) of the aura counts. This last point is to check in the game.
 - No other aura counts.
-- The guide links the calculation 12 to this bonus and to `calc1`. This is to check in the game.
-- The bonus multiplies the damage after the synergies and after the percent of the magic. The place of this step is to check.
+- The guide links the calculation 12 to this bonus and to `calc1`. A capture of the game confirms the bonus and its half.
+
+Steps:
+
+1. Calculate the damage with the synergies and the percent of the magic. Keep the whole points.
+2. Take half of the percent of Concentration. Round it down to a whole percent.
+3. Raise the whole points by this percent. Round the result down.
+
+Without Concentration, the damage is the one of the step 1.
+
+**What the game confirms.** Baltazar has Blessed Hammer 25 and Concentration 20. In town, the game shows 4648–4719.
+
+| Step | Minimum | Maximum |
+|---|---|---|
+| damage of the table | 259 | 263 |
+| synergies, 560 % | 1709.4 | 1735.8 |
+| whole points | 1709 | 1735 |
+| Concentration, 345 % / 2 = 172.5 %, so 172 % | 1709 × 2.72 = 4648.48 | 1735 × 2.72 = 4719.2 |
+| damage shown | 4648 | 4719 |
+
+- With the half kept, 172.5 %, the minimum would be 4657.
+- With the decimals of the points kept, 1709.4, the minimum would be 4649.
+- Baltazar has no percent of the magic. That this percent comes before Concentration is to check in the game.
 
 ##### What the damage of a spell does not count
 
@@ -5595,17 +5718,27 @@ The lines share the points of the damage ([Whole points of the parts](#whole-poi
 
 ##### Examples of spells
 
-These values come from the tables. "Not checked" means a value that was not compared with the game.
+These values come from the tables. The last column names those that a capture of the game confirms.
 
 | Character | Skill and level | What raises it | Damage | Shown by the game |
 |---|---|---|---|---|
 | Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 4–6314 | yes |
 | Ilda, weapon set I | Lightning 28, Charged Bolt 28, Nova 24 | synergies, Lightning Mastery 29: 386 % | 4–12783, 261–283, 841–1173 | yes |
-| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 4–4050 | not checked |
+| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 4–4050 | to check |
 | Nekryo, a Necromancer | Poison Nova 25 | synergies and the percents of poison | 3671–3925 | yes |
-| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 | not checked |
-| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 | not checked |
-| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 | not checked |
+| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 | to check |
+| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, [Concentration](#blessed-hammer-and-concentration) 172 % | 4648–4719 | yes |
+| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 | to check |
+| Eikar, weapon set I | Ring of Fire 29 | synergies 400 % | 1250–1450 | yes |
+| Yzurt, weapon set I | Tornado 24, physical | synergies 540 % | 2310–2476 | yes |
+| Urdyl, weapon set II | Armageddon 17, physical and fire | synergies 360 % for the physical damage, 560 % for the fire | 2994–3599: 915–1025 physical, 2079–2574 of fire | yes, the sum |
+| Urdyl, weapon set II | Volcano 21, physical and fire | his synergies | 798–818: 352–361 physical, 446–457 of fire | yes, the sum |
+| Eikard, weapon set I | Eldritch Blast 20 | his synergies | 1230–1276 | yes |
+| Zanya, weapon set I, with Death's Fathom | Blizzard 36 | synergies, percent of cold of the items | 9534–9944 | yes |
+| Zanya, weapon set I, with Death's Fathom | Ice Blast 34 | synergies, percent of cold of the items | 4635–4776 | yes |
+| Eikar, weapon set I | Flame Wave 29, its [damage at once](#examples-of-damages-per-second) | synergies 600 % | 2772–3101 | yes |
+
+For a spell with a physical damage and a damage of an element, such as Armageddon and Volcano, the game shows one value: the sum. The application gives each damage.
 
 The character screen of the game rounds a value to the nearest thousand from 10000: it shows 13K for 12783. The tooltip of the skill gives the whole value.
 
@@ -5639,9 +5772,9 @@ Steps:
 |---|---|
 | the percents of the minimum and of the maximum | `ddam calc1` and `ddam calc2` of `skilldesc.txt`: `0` and `par6`, or `par7` for Sanctuary. The parameter is 100 |
 | the damage depends on the distance of the enemy | the description of `Param6`, or `Param7` for Sanctuary, in `skills.txt`: from 100 % to 200 %, by how close the enemy is |
-| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
+| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock and Sanctuary |
 | the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
-| the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+| the damage of Sanctuary | the same columns and the same formulas. A [capture of the game](#captures-of-the-damage-around-the-bearer) confirms it |
 
 ##### Aura that an item gives
 
@@ -5673,7 +5806,9 @@ Clood has bare hands. The two lines of the screen are read with the aura active.
 | Clood | Holy Freeze 3 | none | 4–10 | 4–10 |
 | Clood | Holy Shock 22 | 72 %: 6 points in Resist Lightning | 1–604 | 1–604 |
 | Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
+| Clood | Sanctuary 3 | 7 %: 1 point in Cleansing | 17–50 | 17–50 |
 | Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
+| Qarom, weapon set I, [without a charm](#flat-damage-of-the-items-and-smite) | Holy Fire 28 | 620 % | 428–1080 | 428–1080 |
 
 **Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. Clood had 7 points when these values were read in the game. His save of that moment holds them. The reference save is an older copy. With 7 points, the application gives the four values of the game.
 
@@ -5683,18 +5818,17 @@ Calculation of the maximum of Holy Shock 22:
 2. The whole points are 302.
 3. 302 × 2 = 604. Without the step 2, the value would be 605.
 
-These values come from the application alone. They are to check in the game:
+This value comes from the application alone. It is to check in the game:
 
 | Character | Aura and level | Damage |
 |---|---|---|
-| Clood | Sanctuary 3 | 17–50 |
 | Qarom, weapon set II | Holy Fire 31 | 514–1274 |
 
 #### Damage per second of a spell
 
 Some spells hit again and again. Their description shows an "average" damage "per second". The application gives this damage, and says that it is per second. It is not a total.
 
-The meaning of the calculations is deduced from the tables. No capture of the game confirms these values. They are to check in the game.
+The meaning of the calculations is deduced from the tables. Captures of the game confirm the values of [Flame Wave, Arctic Blast and Firestorm](#examples-of-damages-per-second). They confirm the × 12 of the calculation 8 and the × 75 of the calculation 9. The other values are to check in the game.
 
 | `descdam` | Skills | Damage that counts | Times per second | Formula of the description (`skilldesc.txt`) |
 |---|---|---|---|---|
@@ -5722,7 +5856,7 @@ This is the case of the calculations 8 and 9.
 - `descmissile1` of Blaze and of Fire Wall names a missile without a damage. The damage comes from the skill.
 - The length of the cold of Arctic Blast does not count.
 - **Calculation 9.** The guide gives the same calculation as the descriptions: 25 frames, then × 3.
-- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty. So the value of the guide would be 25 / 12 of the one here. The application follows the descriptions. This is to check in the game first.
+- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty. So the value of the guide would be 25 / 12 of the one here. The application follows the descriptions. The game confirms it with Arctic Blast 5: 168–222 per second. The value of the guide would be 350–462.
 
 ##### Spell that leaves a missile
 
@@ -5741,20 +5875,23 @@ The damage per second has these steps:
 
 | Rule | Source |
 |---|---|
-| the missile has the level of the skill | deduced from the game, to check |
+| the missile has the level of the skill | a capture of the game confirms it for Flame Wave. To check for the three others |
 | the screen shows the missile, not the damage at once | deduced from Abyss alone: its `ddam calc1` and `ddam calc2` are the 25 and the 12 of its damage per second. These two cells are empty for the three others. To check |
-| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. To check |
+| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. A capture of the game confirms it for `m1en`, with Flame Wave. To check for `m1nm` |
 | the missile of Flame Wave does not have the percent of the fire | its description uses `m1en`, and the three others `m1nm`. To check with "+x% to Fire Skill Damage" on an item |
 | the whole points come before × 25 / 12 for Abyss | its description, where `m1nm` is in whole points. To check |
 
 ##### Examples of damages per second
 
-These values come from the tables. They are to check in the game.
+These values come from the tables. Captures of the game confirm both damages of Flame Wave 29, and the values of Arctic Blast 5, Firestorm 21 and Firestorm 24. The other values are to check in the game.
 
 | Character | Skill and level | What raises it | Damage per second | Damage at once |
 |---|---|---|---|---|
 | Eikar, weapon set I | Flame Wave 29 | synergies 400 % for the missile, 600 % for the skill | 1085–1450 | 2772–3101 |
 | Eikar, weapon set II | Flame Wave 26 | the same | 890–1190 | 2373–2660 |
+| Yzurt, weapon set I | Arctic Blast 5 | synergy 300 % | 168–222 | none |
+| Urdyl, weapon set II | Firestorm 21 | synergies 920 % | 1183–1374 | none |
+| Urdyl, weapon set I | Firestorm 24 | his synergies | 1601–1828 | none |
 | any | Inferno 20 | nothing | 217–238 | none |
 | any | Blaze 20 | nothing | 435–510 | none |
 | any | Fire Wall 20 | nothing | 1284–1307 | none |
@@ -6454,7 +6591,7 @@ In town, the game shows lower values:
 | the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
 | an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
 
-Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). What the own aura of a character does in town was not checked.
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). The own aura of a character acts in town too: the game shows it for the [Blessed Hammer of Baltazar](#blessed-hammer-and-concentration), with Concentration.
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 
@@ -6797,7 +6934,7 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 - **Frenzy.** Its description gives two bounds for each speed. The speeds grow with the hits. The table above gives the highest bound. The application counts this bound. The row holds no number of charges.
 - **Cloak of Shadows.** Its statistic is `item_armor_percent`, the percent of an armour. The description of the skill writes "Defense". So the application counts it as a percent of the whole defense.
 - **Lycanthropy.** It gives 20 + 5 × (L − 1) % of life to the two shapes, `L` being its own level. It gives nothing at level 0. Example: at level 5, Werewolf gives 65 % and Werebear 115 %.
-- **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense.
+- **Holy Shield.** The table gives the formula of the defense without the name of a statistic. The description of the skill writes "Defense" with the same formula (`calc1`). So the application counts it as a percent of the whole defense. A capture of the game confirms it: Holy Shield 9 gives 145 %, and the defense of Qarom goes from 471 to 1153.
 
 #### Charges of Feral Rage and of Maul
 
@@ -6976,7 +7113,7 @@ Some skills of the list also give a statistic without a value:
 
 #### Examples of skills with a duration
 
-The values follow from the tables, on the reference saves. A capture of the game confirms the defense of Valhara. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
+The values follow from the tables, on the reference saves. Captures of the game confirm the defense of Valhara, and that of Qarom with a Tower Shield. The others are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
 
 | Character | Active skill and level | Value without it | Value with it |
 |---|---|---|---|
@@ -6995,6 +7132,7 @@ The values follow from the tables, on the reference saves. A capture of the game
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
 | Valhara, weapon set I | Chilling Armor 15 of Fortitude: 186 % | defense 2132 | 2132 × 286 % = 6097 |
+| Qarom, weapon set I, with a Tower Shield | Holy Shield 9: 145 % | defense 471 | 471 × 245 % = 1153 |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 
 Source: `skills.txt`, `states.txt` and `skilldesc.txt`.

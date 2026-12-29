@@ -2031,6 +2031,20 @@ mod tests {
         }
     }
 
+    /// A capture of the game: Holy Shield of level 9 gives 145 %, and a defense of 471 becomes 1153. Here,
+    /// 25 of dexterity and 446 of the ring.
+    #[tag(unit)]
+    #[test]
+    fn holy_shield_raises_the_whole_defense_rounded_down() {
+        let items = vec![worn("buc", LEFT, &[]), worn("rin", RING, &[(31, 0, 446)])];
+        let paladin = character(PALADIN, &[("Holy Shield", 9)], items);
+        for kind in BOTH {
+            // 471 × 245 % = 1153.95
+            let defense = values(kind, &paladin, &["Holy Shield"]).defense;
+            assert_eq!(defense.expect("a defense").value, 1153);
+        }
+    }
+
     /// Enchant, level 10: 16 + 7 × 3 + 2 × 7 = 51 and 20 + 7 × 5 + 2 × 9 = 73 half points of fire,
     /// raised by 9 % for each of the 5 points of Warmth, then by the 44 % of Fire Mastery at level 3
     /// and the 20 % of the ring: 25.5 × 1.45 × 1.64 and 36.5 × 1.45 × 1.64, 60 and 86. The 64 % raise the

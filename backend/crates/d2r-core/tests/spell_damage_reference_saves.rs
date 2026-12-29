@@ -191,10 +191,10 @@ fn blessed_hammer_of_a_reference_paladin_with_and_without_concentration() {
     for weapon_set in [WeaponSet::First, WeaponSet::Second] {
         let hammer = |aura| spell("Baltazar", weapon_set, "Blessed Hammer", aura);
         assert_eq!(hammer(None), (DamageKind::Magic, 1709, 1735));
-        // Concentration 20: 60 + 19 × 15 = 345 %, half of it 172.5 %:
-        // 1709.4 × 2.725 = 4658.1 and 1735.8 × 2.725 = 4730.05
+        // Concentration 20: 60 + 19 × 15 = 345 %, half of it 172 %. A capture of the game shows
+        // these values: 1709 × 2.72 = 4648.5 and 1735 × 2.72 = 4719.2
         let concentration = hammer(Some("Concentration"));
-        assert_eq!(concentration, (DamageKind::Magic, 4658, 4730));
+        assert_eq!(concentration, (DamageKind::Magic, 4648, 4719));
     }
 }
 
@@ -302,4 +302,14 @@ fn flame_wave_of_the_reference_warlock() {
             (DamageKind::Fire, 2373, 2660)
         )
     );
+}
+
+/// Eikar, Warlock. Ring of Fire 29: 6 + 7 × 6 + 8 × 8 + 6 × 10 + 6 × 11 + 12 = 250 and 10 + 7 × 7 +
+/// 8 × 9 + 6 × 11 + 6 × 13 + 15 = 290. Flame Wave 20 and Apocalypse 20, 10 % per point: × 5. A
+/// capture of the game shows these values.
+#[tag(integration)]
+#[test]
+fn ring_of_fire_of_the_reference_warlock() {
+    let ring = spell("Eikar", WeaponSet::First, "Ring of Fire", None);
+    assert_eq!(ring, (DamageKind::Fire, 1250, 1450));
 }

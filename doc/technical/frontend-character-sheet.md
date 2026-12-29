@@ -1519,6 +1519,7 @@ A group is a list of `SkillBranch`:
 | prop `back: string \| null` | the text of the link back. Null hides the link |
 | prop `backHint: string` (optional) | the tooltip of the link back |
 | prop `enchanted: boolean` (optional) | Enchant is active. Each card receives it |
+| prop `attack: DamageLine[]` (optional) | the damage of the normal attack. Each card receives it. Only the Character tab gives it |
 | event `choose: [key, skillId]` | a skill was chosen on the card `key` |
 | event `reset` | the link was clicked |
 | event `pick: [itemId]` | an item was clicked in the values |
@@ -1613,6 +1614,21 @@ At most one sentence stands under the values. The first case that applies gives 
 `damageText.ts` gives the text, the colour and the name of a damage. `StatsPanel`, `StatSources` and this card share it.
 
 With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](#defense-attack-rating-and-damage). The rows of `ownDamage`, `perSecond` and `damage` keep the colour of their type. So the card of a spell and the card of an aura do not change.
+
+The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour of the normal attack](../functional/business-rules.md#colour-of-the-damage) when this attack has an element:
+
+- `COLORED_BY_ATTACK` of `damageText.ts` holds the ids of these three skills: 255, 275 and 111.
+- `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`.
+- For these three skills, the card calls `damageColor` with the lines of `attack`. When it gives no colour, the damage keeps the colour of the lines of the hit. The two kicks then have no colour, and Vengeance is blue. The text and the detail always come from the hit.
+
+`attackDamage` reads the statistics that the sheet already has:
+
+| Weapons in hand | Lines |
+|---|---|
+| two | those of each weapon of `stats.twoWeapons[set]`, put together |
+| any other case | those of the weapon set |
+
+In both cases, it takes `withSkills.damage`. When the skills do not change the damage, `withSkills` or its `damage` is null. It then takes `damage`, the value with the items.
 
 #### `SkillMenu`
 

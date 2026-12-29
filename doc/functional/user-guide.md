@@ -244,6 +244,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | fire | red |
   | physical damage only | the usual colour of the text |
 
+  - **Dragon Talon and Dragon Flight:** their damage is physical only, but it has the colour of the normal attack. The game does the same.
   - **Enchant:** tick it in **Active skills**, and the damage of the character with the skills turns red, whatever its other elements. The damage of the skills that hit with the weapon turns red too. The damage of the spells and of the auras keeps its colour.
   - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
   - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. The item names of this detail are not links. Under each type come, in this order:
@@ -308,6 +309,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 ![The mercenary of a character](images/user-guide/mercenary-sheet.png)
 
 *The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics. Under them are the other auras and the active skills of the character.*
+
+![The active skills of a mercenary](images/user-guide/mercenary-skills.png)
+
+*The block **Active skills of the mercenary**, for the mercenary of a sorceress. Its armor, Treachery, can cast Fade and Venom. Both are ticked. Venom raises the damage **With skills**. Fade raises the resistances. In Hell, the fire resistance goes from 27 to 75, its maximum.*
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 

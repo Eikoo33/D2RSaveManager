@@ -455,7 +455,7 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon.
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](business-rules.md#colour-of-the-damage)). The damage of Vengeance has this colour too when the normal attack has an elemental damage. Otherwise it is blue, because Vengeance adds cold.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
     An active skill can lower a value. Example: Berserk brings the defense to 0.
@@ -940,7 +940,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. The application shows both damages, by choice. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
     | Smite | the damage of the shield. The game shows no attack rating |
-    | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without |
+    | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without. This damage has the [colour of the normal attack](business-rules.md#colour-of-the-damage) |
     | a kick: Dragon Tail | its attack rating and its damage, with boots or without. The damage is physical, fire, and the elemental damages of the items, the auras and the active skills, one line per type. With ethereal boots, a kick has only its attack rating |
     | a skill whose damage is not known | its attack rating when the game shows one, as for a kick with ethereal boots. Otherwise nothing, as for Hunger |
     | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |

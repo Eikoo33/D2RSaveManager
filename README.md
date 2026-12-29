@@ -95,6 +95,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   </tr>
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/mercenary-sheet.png"><img src="doc/functional/images/user-guide/mercenary-sheet.png" alt="The mercenary of a character"></a><br><sub>The mercenary of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/mercenary-skills.png"><img src="doc/functional/images/user-guide/mercenary-skills.png" alt="The active skills of a mercenary"></a><br><sub>The active skills of a mercenary</sub></td>
   </tr>
 </table>
 

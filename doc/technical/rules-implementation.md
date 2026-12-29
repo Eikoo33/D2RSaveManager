@@ -1254,7 +1254,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | the damages of a hit with the part of the weapon (`part_of_the_hit`) | the one of the damage × 128 × 100 |
 | a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
 | the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
-| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × 800 for Concentration × the unit of `Count::whole_points` |
+| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × the unit of `Count::whole_points`, then × 100 for Concentration |
 | an advanced statistic (`advanced_lines`) | the one of `shown_fraction`: 128 for a percentage of 128ths, otherwise 1 |
 
 `Count::whole_points` turns the lines of a skill, in 256ths of a point, into points:
@@ -1268,7 +1268,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | Test | What it checks |
 |---|---|
 | the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, the share at each step, and every list of three ranges from 0 to 11 over the units 1 to 5 |
-| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step. A damage with a line for an aura or for a mastery is not computed again |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
@@ -1291,6 +1291,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
 | `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
+| `shield_damage` | the physical damage of the character that hits with its shield ([Smite](#smite-and-the-kicks)) |
 | `kick_damage` | the damages of a kick of the character, with or without boots ([Smite and the kicks](#smite-and-the-kicks)) |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
@@ -1764,7 +1765,7 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `EXPLOSION_ADDED` | 6 | the damage of the weapon and that of the explosion of the missile |
 | `ELEMENT_APART` | 17 | the own damage goes into `SkillHits.own_damage`, as for `OWN_DAMAGE_APART` |
 | `CHARGES_APART` | 18 | the damage of the weapon, without a charge |
-| `PHYSICAL_ONLY` | 20 | the physical damage. The other kinds of damage are taken out |
+| `CHARGES_OF_EACH_WEAPON` | 20 | the damage of each weapon, without a charge |
 | `WEAPON_AS_ITS_ELEMENT` | 21 | the damage of the thrown weapon and the own damage, as the element of the skill |
 | `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon. The own damage goes into `SkillHits.own_damage`, as for `ELEMENT_APART` |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
@@ -1793,6 +1794,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_synergies_only_raise_a_minimum_that_grows_with_the_level` | `tests/spell_damage_reference_saves.rs` | the captures of Lightning, of Charged Bolt and of Nova of Ilda |
 | `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
+| `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
@@ -1817,7 +1819,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | Boots and attributes | `damage::kick_damage` | the physical damage, then the elemental damages. It rounds the damage of the boots and the damage of the attributes apart, then adds them |
 | Base of the attributes | `damage::kick_base` | the damage of the strength and of the dexterity, with the percents of the skills and of the items. The line before the percents has `Source::Base`. The percent of the items has `Source::Percent`, and each skill keeps its own source |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
-| Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
+| Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item, or without a damage. It calls `damage::shield_damage` with `Weapon::shield_or_boots` in the place of the weapon |
+| Flat damage of the items and Smite | `Wearer.flat_damage` of `damage` | tells whether the flat damage of the items counts. `damage::shield_damage` alone sets it to `false`. The normal damage does not depend on it |
 | Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
 | Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield is not active |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
@@ -1831,6 +1834,9 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 |---|---|---|
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the damage of the attributes, the fire of Dragon Tail and the elements of the items, the two captures with a character in memory |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
+| `the_flat_damage_of_the_items_does_not_count_for_smite` | `src/statistics/shield_and_boots.rs` | the two captures of Smite, with and without the charm |
+| `the_percents_of_smite_raise_the_damage_of_holy_shield` | `src/statistics/shield_and_boots.rs` | the capture of Smite with Holy Shield active |
+| `the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm` | `tests/selected_skill_reference_saves.rs` | Holy Fire 28 of the second capture |
 | `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set. The captures of the game show those of the set II |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
@@ -1843,11 +1849,11 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
 | Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. They apply to the whole points of one hit (`Steps::scaled`). `None` when a formula is not calculated |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
-| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
+| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`). Concentration applies to the result of `Count::whole_points` |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
 | Vengeance | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
-| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
+| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration with the whole percent that the skill takes, and the eighths of this part (`clc1`) |
 | Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
 
 - `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
@@ -1858,7 +1864,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Test | File | What it checks |
 |---|---|---|
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
-| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
+| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration and its lines, with Might, without an aura. The half of the percent is rounded down |
+| `an_even_percent_of_concentration_raises_the_whole_points_of_blessed_hammer` | `src/statistics/spell_damage.rs` | a half without a remainder: only the points are rounded down first |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |
