@@ -34,5 +34,5 @@ The browser remembers the choices for each character. A link gives the buttons b
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
-| [frontend/src/components/character-sheet/statistics/SelectedSkills.vue](../../../../../../frontend/src/components/character-sheet/statistics/SelectedSkills.vue) | [frontend/src/components/character-sheet/CharacterDetail.vue](../../../../../../frontend/src/components/character-sheet/CharacterDetail.vue) | Invokes supplied callbacks: choose, pick, reset, shape | vue |
+| [frontend/src/components/character-sheet/statistics/SelectedSkills.vue](../../../../../../frontend/src/components/character-sheet/statistics/SelectedSkills.vue) | [frontend/src/components/character-sheet/CharacterDetail.vue](../../../../../../frontend/src/components/character-sheet/CharacterDetail.vue) | Invokes supplied callbacks: choose, pick, reset | vue |
 | [frontend/src/components/character-sheet/statistics/SkillMenu.vue](../../../../../../frontend/src/components/character-sheet/statistics/SkillMenu.vue) | [frontend/src/dropdown.ts](../../../../../../frontend/src/dropdown.ts) | Invokes supplied callback: escape | vue |

@@ -24,6 +24,7 @@ groma:
       file: backend/crates/d2r-app/src/scan/auras_dto.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/sheet_choice.rs
+      symbol: timed_skills_of
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/skill_buttons_dto.rs
     - scanner: rust
@@ -34,6 +35,8 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/passive_chances_dto.rs
       symbol: new
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/timed_skills_dto.rs
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects the scan fills
 ---

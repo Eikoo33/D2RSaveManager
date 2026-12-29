@@ -24,6 +24,7 @@ groma:
       file: backend/crates/d2r-core/src/statistics/spell_damage.rs
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/usable_skills.rs
+      symbol: usable_skills
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/skill_bonuses.rs
   technology: Rust, crate d2r-core
