@@ -646,6 +646,8 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 | a spell, the own damage of a skill, the aura of an item | the order of the table above |
 | the mercenary, which the Enchant of the character does not reach | the order of the table above |
 
+**Dragon Talon and Dragon Flight.** The damage of these two kicks is physical only. On their card, it has the colour of the normal attack of the same weapon set, as in the game. So it is blue when the normal attack counts cold, and red when it counts an active Enchant. With two weapons, the elements of both count. The detail of the kick keeps the normal text colour, because it only holds physical damage. Dragon Tail follows the general order, with its own elements.
+
 **The defense and the attack rating** open the detail block of the statistics (see "Detail of a value").
 
 **The damage** opens the same block, in two value columns with "Min" and "Max" headers:
@@ -784,7 +786,7 @@ The border of the icon turns `--gold` on hover and while the menu is open. The a
 **Values and colours of the card.**
 
 - The level is `--blue` when the items or Battle Command raise it, as in the skill trees.
-- An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics. With Enchant active, the damage of a hit with the weapon is red.
+- An attack rating is `--blue` when something raises it above its base. A damage has the colour of its element, as in the statistics. With Enchant active, the damage of a hit with the weapon is red. The damage of Dragon Talon and of Dragon Flight has the colour of the normal attack.
 - With two weapons, the name of each weapon is a link. Its rows are set back by 14 px, as in the statistics.
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.

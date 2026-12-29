@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DamageKind, DamageLine, SkillHit } from '../../../api'
-import { damageColor, damageName, damageValue } from '../../../damageText'
+import { damageColor, damageName, damageValue, PHYSICAL_KICKS } from '../../../damageText'
 import { useDropdown } from '../../../dropdown'
 import { formatNumber, levelText, t, tItem } from '../../../i18n'
 import type { CardSkill, SkillCard, SkillGroup } from '../../../skillCards'
@@ -18,22 +18,27 @@ import SourcedValue from './SourcedValue.vue'
  * the sentences in the one of the interface. Pure component: the values come from the props, the choices go to the
  * parent.
  */
-const props = defineProps<{
-  /** place of the skill: "Left", "Right", "Attack"… */
-  side: string
-  skill: CardSkill
-  button: SkillCard<string>['button']
-  /** sentence above the values: what they count of the active skills */
-  counted?: string
-  /** what the number in parentheses after the level is; no number without it */
-  baseHint?: string
-  /** skills of the menu, this one included; no menu without them */
-  groups?: SkillGroup[]
-  /** sentence under the values; it also replaces the one of a skill without a value */
-  note?: string
-  /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
-  enchanted?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** place of the skill: "Left", "Right", "Attack"… */
+    side: string
+    skill: CardSkill
+    button: SkillCard<string>['button']
+    /** sentence above the values: what they count of the active skills */
+    counted?: string
+    /** what the number in parentheses after the level is; no number without it */
+    baseHint?: string
+    /** skills of the menu, this one included; no menu without them */
+    groups?: SkillGroup[]
+    /** sentence under the values; it also replaces the one of a skill without a value */
+    note?: string
+    /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
+    enchanted?: boolean
+    /** damage of the normal attack (`attackDamage`): it gives its colour to the kicks of `PHYSICAL_KICKS` */
+    attack?: DamageLine[]
+  }>(),
+  { attack: () => [] },
+)
 const emit = defineEmits<{
   choose: [skillId: number]
   /** item clicked, by its `ItemRecord.id`: a weapon or the source of a value */
@@ -83,9 +88,14 @@ const attackRatingRow = ({ value, sources }: NonNullable<SkillHit['attackRating'
     detail: { lines: sources, total: value, enhanced: 'attackRating' },
   }
 }
+/** the colour of a kick of `PHYSICAL_KICKS` is the one of the normal attack, not the one of its own lines */
+const hitDamageRow = (lines: DamageLine[]): Row => {
+  const row = damageRow(tItem('stats.damage.total'), lines, props.enchanted)
+  return PHYSICAL_KICKS.includes(props.skill.id) ? { ...row, tone: damageColor(props.attack, props.enchanted) } : row
+}
 const hitRows = (hit: SkillHit): Row[] => [
   ...(hit.attackRating ? [attackRatingRow(hit.attackRating)] : []),
-  ...(hit.damage?.length ? [damageRow(tItem('stats.damage.total'), hit.damage, props.enchanted)] : []),
+  ...(hit.damage?.length ? [hitDamageRow(hit.damage)] : []),
 ]
 /** name of a type of damage, without the duration of the poison */
 const typeName = (kind: DamageKind) => tItem(`stats.damage.${kind}`)
