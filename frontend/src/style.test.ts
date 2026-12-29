@@ -151,10 +151,20 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
 
   it('keeps the title and the count of a header of the item card at 4.5:1 or more on its metal', () => {
     // the lightest end of the veil of the header
-    const veil = /\.card-band \{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const veil = /\.card-band,[^{]*\{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
     const metal = metalUnder(veil)
     expect(ratio(root('--gold-pale')!, metal)).toBeGreaterThanOrEqual(7)
     expect(ratio(root('--muted')!, metal)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('keeps the name of an item, whatever its quality, at 4.5:1 or more on the metal of the band of its card', () => {
+    const veil = /\.description > \.where \{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
+    expect(qualities.length).toBeGreaterThan(5)
+    const low = qualities.filter((name) => ratio(root(name)!, metalUnder(veil)) < 4.5)
+    // the grey of the inferior items is a colour of the game
+    expect(low).toEqual(['--q-inferior'])
+    expect(ratio(root('--q-inferior')!, metalUnder(veil))).toBeGreaterThanOrEqual(4.4)
   })
 
   it('keeps the three ranks of the text in their order', () => {

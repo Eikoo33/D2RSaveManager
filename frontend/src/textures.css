@@ -125,9 +125,10 @@
     0 1px 2px var(--black),
     0 0 6px var(--black);
 }
-/* header of a block of an item card: a plate of worn metal, light on its top edge, closed by a gold strip. This rule
-   only paints: another header takes the same plate by joining its selector */
-.card-band {
+/* headers of an item card, its first band included: a plate of worn metal, light on its top edge, closed by a gold
+   strip. This rule only paints */
+.card-band,
+.description > .where {
   background:
     url('./assets/textures/gold-trim.webp') left bottom / 128px 2px repeat-x,
     linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)),

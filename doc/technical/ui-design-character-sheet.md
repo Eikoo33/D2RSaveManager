@@ -1309,7 +1309,7 @@ On the Overview, Character and Mercenary tabs, the card of an item floats over t
 - **Width**: 300 px. In a window of 1300 px or less, 268 px.
 - **Blocks**: the description, the favourite lists, then the set or the copies. They are rounded and 6 px apart. An item in no list has no block of favourite lists.
 - **Description**: it is never cut. It has no scroll bar of its own.
-- **Band**: it shows the owner, the place and the size of the item. The pin then ✕, both `ghost`, are at its right end.
+- **Band**: it shows the portrait of the owner, the item, the owner, the place and the size. The fold button, the pin and ✕, all `ghost`, are at the right end of its first line.
 - **Highlight**: only the tile of the card focused last is highlighted.
 - **From one tab to the next**: an open card stays open. It opens beside the doll or the grid of the new tab, unless the user has moved it.
 
@@ -1334,12 +1334,12 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 
 - **Width**: 336 px. It is 306 px when the tab is 1002 px wide or less. The card stays beside the list at every width.
 - **Height**: the one of the tab. The card scrolls on its own.
-- **✕**: at the right end of the band. It closes the card. The list then takes the whole width.
+- **✕**: at the right end of the first line of the band. It closes the card. The list then takes the whole width.
 - Without a chosen item there is no card.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description | a band with the owner, the place and the size of the item, then the description of the item (`ItemTooltip`) | never |
+| 1. description | a band with the item, its owner, its place and its size, without a portrait, then the description of the item (`ItemTooltip`) | never |
 | 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item, with its number of items (`ItemFavouriteLists`). The name in a line is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 

@@ -879,14 +879,15 @@ The top band shows the same lines for every item:
 | an entry of the buffer | those that `bufferPlace` gives: [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets) |
 | an entry of the favourites panel | those of its first copy |
 
-The band holds, in order:
+The band holds the portrait of the owner (`OwnerPortrait`) on the left. On its right, in order:
 
-1. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
-2. the place (`locationLabel`);
-3. the inventory size of the item (`ItemSize`), when it has one;
-4. a `FolderBadge`, for an archived owner.
+1. the name of the item;
+2. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
+3. the place (`locationLabel`);
+4. the inventory size of the item (`ItemSize`), when it has one;
+5. a `FolderBadge` with the name of the folder, for an archived owner.
 
-Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
+Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its portrait nor its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
 #### Mark of the item shown
 
@@ -1094,7 +1095,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `characters` | the characters read by the page (`CharacterInfo[]`) |
 | `stashes` | the shared stashes read by the page (`StashInfo[]`) |
 
-`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
+`ItemPlace` is a type of the same module. It holds nine fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
 
 | Field of the result | Value for a buffer entry |
 |---|---|
@@ -1103,6 +1104,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `ownerId` | `entry.ownerId` |
 | `ownerName` | the name of the character or of the shared stash with that id. The id itself until the owners are read |
 | `ownerClass` | the `className` of the character. Null for a shared stash, and until the owners are read |
+| `ownerClassId` | the `classId` of the character, for its portrait. Null in the same cases |
 | `folder` | `entry.folder` |
 | `archived` | the `archived` of the character. False for a shared stash, and until the owners are read |
 | `locationLabel` | `entry.locationLabel` |

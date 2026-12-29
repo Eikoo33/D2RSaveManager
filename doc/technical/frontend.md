@@ -2898,7 +2898,7 @@ It is used by:
 - the header of `CharacterDetail` ("Archived in {folder}" / « Archivé dans {folder} »);
 - the hidden-folder badge of `CharactersView`;
 - the result rows of the Items tab (`ItemResultRow`);
-- the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
+- the top band of an item card (`ItemCardColumn`), for an item of an archived owner. It shows the name of the folder alone, and gives the sentence in its `title` and to a screen reader;
 - the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
 - the copies of a collection entry (`CollectionEntryDetail`).
 
@@ -3144,6 +3144,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `PickMark.vue` | the tick of an item picked for a move, on its tile |
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
+| `OwnerPortrait.vue` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
 | `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
@@ -3427,6 +3428,7 @@ It emits no event.
 | `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
+| `portrait` | `boolean`, true by default | false leaves the portrait of the owner out of the band. All the lines stay |
 | `copies` | `boolean`, true by default | false hides the third block |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
@@ -3444,23 +3446,37 @@ It emits no event.
 - The title of the pin is `itemCard.pin` ("Pin this card" / « Épingler cette fiche »). On a pinned card, it is `itemCard.unpin` ("Unpin this card" / « Détacher cette fiche »).
 - The title of the fold button is `itemCard.fold` ("Fold the card" / « Replier la fiche »). On a folded card, it is `itemCard.unfold` ("Unfold the card" / « Déplier la fiche »).
 - A floating card has `role="dialog"` and the name `itemCard.label` ("Item card" / « Carte de l'objet »).
-- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
+- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `ownerClassId`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
 The top band:
 
 | Case | Band |
 |---|---|
-| `place` given | the owner, the place, the size and the archive folder (see below) |
+| `place` given | the portrait, the item, the owner, the place, the size and the archive folder (see below) |
 | otherwise | no band, even on a floating card |
 
 A floating card without a band has no grip, no fold button, no pin and no ✕. So it cannot be moved. Every floating card of the application gets a `place`.
 
-With `place`, the band shows:
+With `place`, the band shows the portrait of the owner on the left (`OwnerPortrait`, below). On the right, `div.lines` holds one line each:
 
-1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
-2. the place (`items.locationLabel`, `locationLabel`);
-3. the size (`ItemSize`);
-4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
+1. the item (`items.itemLabel`), its name in the colour of its quality (`qualityClass`);
+2. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses. With `readOnly`, the owner is plain text;
+3. the place (`items.locationLabel`, `locationLabel`);
+4. the size (`ItemSize`);
+5. for an archived owner, a `FolderBadge` with the name of the folder alone. The sentence `items.archivedIn` ("Archived in “x”") is its `title`, and its `.sr-only` text for a screen reader.
+
+The buttons lie over the end of the first line. A floated box (`.lines::before`, as wide as the buttons, `--tools`) keeps their room on this line. The next lines take the whole width.
+
+`OwnerPortrait` (`common/owner/`) is decorative: `aria-hidden`, or an empty `alt`. The first case that applies counts:
+
+| Props | What it draws |
+|---|---|
+| `stash` true | a gold chest, an inline SVG |
+| `classId` with an image | the image of the class (`CLASS_IMAGE`), its border in the colour of the class (`classColor`). `draggable="false"`: a drag moves the card |
+| `classId` without an image | the first two letters of `className`, in the colour of the class |
+| `classId` null | an empty frame. The class of the owner of a buffer entry is not known until the characters are read. The lines do not move when it comes |
+
+The class is known by its identifier (`ownerClassId`), never by its text.
 
 The two looks:
 
@@ -3475,7 +3491,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 |---|---|
 | `ItemsView`, card of the selected item | `place`, `onClose` |
 | `CharacterDetail`, cards of the Overview, Character and Mercenary tabs | `place`, `wearer`, `read-only`, `floating`, then what `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) gives: `pinned`, `folded`, `offset`, `onPin`, `onFold`, `onClose` |
-| `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
+| `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `portrait`, `onClose`. `CharacterDetail` gives `portrait` false: the portrait is already at the top of its sheet. `StashDetail` keeps the chest |
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
@@ -3486,7 +3502,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 
 | Part | Folded |
 |---|---|
-| the band | keeps `CardTools` and the grip, without its lines |
+| the band | keeps `CardTools`, the grip and the metal plate, without its portrait nor its lines |
 | `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
 | `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
 
@@ -4207,7 +4223,7 @@ What the file holds:
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title` | the ornament band of the title strips |
-| `.card-band` | the header of a block of an item card: worn metal closed by a gold strip. The rule only paints. Another header takes the same plate by joining its selector |
+| `.card-band`, `.description > .where` | the headers of an item card, its first band included: worn metal closed by a gold strip. The rule only paints |
 | the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |

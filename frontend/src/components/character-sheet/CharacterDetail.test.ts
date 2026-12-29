@@ -1834,7 +1834,12 @@ describe('item card of the Overview, Character and Mercenary tabs, floating besi
     // above the frames of the page, at the corner of the positioned element from which its place is measured
     expect(card(w).element.parentElement).toBe(w.get('.body > .item-cards').element)
     expect(shown(w)).toBe('Épée')
-    expect(w.findAll('.where > div').map((d) => d.text())).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory'])
+    expect(w.findAll('.where .lines > div').map((d) => d.text())).toEqual([
+      'Item: Épée',
+      'Owner: Azula (Sorceress)',
+      'Location: Inventory',
+    ])
+    expect(w.find('.where .owner-portrait').exists()).toBe(true)
     expect(w.get('.where').findComponent({ name: 'ItemSize' }).props('item')).toMatchObject({ name: 'Épée' })
   })
 

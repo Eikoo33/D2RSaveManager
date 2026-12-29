@@ -1157,6 +1157,7 @@ const messages = {
   'items.more': 'Show more ({n} remaining)',
   'items.moreOne': 'Show more ({n} remaining)',
   'items.copies': '×{n} copies',
+  'items.itemLabel': 'Item:',
   'items.ownerLabel': 'Owner:',
   'items.locationLabel': 'Location:',
   'items.archivedIn': 'Archived in “{folder}”',

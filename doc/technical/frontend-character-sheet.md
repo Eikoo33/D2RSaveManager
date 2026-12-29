@@ -2373,7 +2373,7 @@ The props of each card:
 | Prop | Value |
 |---|---|
 | `item`, `item-id` | the `item` and the `id` of the record of the card |
-| `place` | the record itself: the band shows the owner, the place and the size |
+| `place` | the record itself: the band shows the portrait of the owner, the item, the owner, the place and the size |
 | `wearer` | `wearerOf` of the item (see [Requirements not met](#requirements-not-met)) |
 | `read-only` | `readOnly` |
 | `floating` | true |
@@ -2403,7 +2403,8 @@ On the Items tab, `SheetItems` docks the card of the chosen item at the right of
 | Prop or event | Value on the sheet |
 |---|---|
 | `item`, `item-id` | the `item` and the `id` of the chosen record |
-| `place` | the record itself: the band shows the owner, the place and the size |
+| `place` | the record itself: the band shows the item, the owner, the place and the size |
+| `portrait` | false: the portrait is already at the top of the sheet |
 | `wearer` | `wearerOf(selected)` (see [Requirements not met](#requirements-not-met)) |
 | `read-only` | `readOnly`: true on the sheet of a backup |
 | `@close` | the ✕ of the band |
@@ -2421,7 +2422,8 @@ The card is made of these components, in three blocks:
 
 | Block | Component | What it shows |
 |---|---|---|
-| 1 | `ItemSize` | the size of the item in the inventory, in the band at the top of the block |
+| 1 | `ItemCardColumn` itself | the band at the top of the block: the item, the owner, the place, the folder of an archived owner. No portrait here (`portrait` false): the sheet already shows it |
+| 1 | `ItemSize` | the size of the item in the inventory, in this band |
 | 1 | `ItemTooltip` | the description of the item |
 | 2 | `ItemFavouriteLists` | the favourite lists that hold the item, each one a link to the Favourites sub-tab |
 | 3 | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
@@ -2469,7 +2471,7 @@ The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcard
 
 - `CharacterDetail` renders it floating, once per open card, on the Overview, Character and Mercenary tabs (see [Floating cards of the sheet](#floating-cards-of-the-sheet)).
 - `SheetItems` renders it docked, for the chosen item (see [Docked card of the Items tab](#docked-card-of-the-items-tab)).
-- In both, its band shows the owner, the place and the size.
+- In both, its band shows the item, the owner, the place and the size. Only the floating one shows the portrait of the owner.
 - On the stash sheet, `StashDetail` renders it floating on the Overview. `SheetItems` renders it docked, as on the character sheet.
 
 #### `CopyList` and `CopiesPanel`

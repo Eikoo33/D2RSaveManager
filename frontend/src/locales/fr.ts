@@ -1162,6 +1162,7 @@ const messages: Record<Key, string> = {
   'items.more': 'Afficher plus ({n} restants)',
   'items.moreOne': 'Afficher plus ({n} restant)',
   'items.copies': '×{n} exemplaires',
+  'items.itemLabel': 'Objet :',
   'items.ownerLabel': 'Propriétaire :',
   'items.locationLabel': 'Emplacement :',
   'items.archivedIn': 'Archivé dans « {folder} »',

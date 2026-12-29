@@ -109,6 +109,11 @@ describe('textured elements', () => {
       'gold-trim',
     ],
     ['the title of a card block', '<div class="card-band" data-it></div>', 'metal-worn'],
+    [
+      'the first band of an item card',
+      '<div class="card-block description"><div class="where" data-it></div></div>',
+      'metal-worn',
+    ],
     ['the edge of the title of a card block', '<div class="card-band" data-it></div>', 'gold-trim'],
     ['the card of a character', '<article class="card character-card" data-it></article>', 'metal-worn'],
     ['the row of a character', '<article class="character-row" data-it></article>', 'metal-worn'],

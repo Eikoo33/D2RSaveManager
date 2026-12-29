@@ -488,13 +488,41 @@ describe('card of an item, a column of blocks', () => {
     expect(rule('ItemFavouriteLists', '.lists')).toContain(line)
   })
 
-  it('keeps its close button in the corner of its band, docked or floating', () => {
-    expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
+  it('keeps its buttons in the corner of its band, docked or floating, over the shared plate', () => {
+    const band = rule('ItemCardColumn', '.where')
+    expect(band).toContain('position: relative;')
+    // the metal and its gold strip are in textures.css: a background or a border here would hide them
+    expect(band).not.toMatch(/background|border/)
+  })
+
+  it('leaves the room of its buttons to the first line alone: the next ones take the whole width', () => {
+    expect(rule('ItemCardColumn', '.where.closable')).toContain('--tools: 26px;')
+    expect(rule('ItemCardColumn', '.where.pinnable')).toContain('--tools: 54px;')
+    expect(rule('ItemCardColumn', '.where.foldable')).toContain('--tools: 82px;')
+    const room = rule('ItemCardColumn', '.lines::before')
+    // the buttons end where the second line starts (padding of 9 px, line of 20 px): no text runs under them
+    expect(rule('CardTools', '.tools')).toMatch(/top: 8px;[^}]*height: 21px;/)
+    expect(room).toMatch(/float: right;\s*width: var\(--tools, 0\);\s*height: 20px;/)
+    expect(source('ItemCardColumn')).not.toContain('padding-right')
+  })
+
+  it('draws a smaller portrait in a narrow card, for its lines to keep their room', () => {
+    expect(source('ItemCardColumn')).toMatch(/\.where \{[^}]*container: item-band \/ inline-size;/)
+    expect(rule('OwnerPortrait', '.owner-portrait')).toMatch(/width: 64px;\s*height: 84px;/)
+    const narrow = source('OwnerPortrait').split('@container item-band (width <= 290px) {')[1]
+    expect(narrow).toMatch(/\.owner-portrait \{\s*width: 52px;\s*height: 68px;/)
+  })
+
+  it('wraps a long name of item or of owner inside its band, and shortens the one of a folder', () => {
+    expect(rule('ItemCardColumn', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(rule('ItemCardColumn', '.folder')).toContain('max-width: 100%;')
+    expect(rule('ItemCardColumn', '.folder-name')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
   })
 
   it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
+    const styles = [source('ItemCardColumn'), source('ItemTooltip')].join().replace(/\.folder-name \{[^}]*\}/, '')
+    expect(styles).not.toMatch(/overflow(-[xy])?:/)
   })
 
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {

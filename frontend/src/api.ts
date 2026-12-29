@@ -440,6 +440,8 @@ export interface ItemRecord {
   ownerId: string
   ownerName: string
   ownerClass: string | null
+  /** class identifier of the owner (`CharacterInfo.classId`); null for a shared stash */
+  ownerClassId: number | null
   folder: string
   archived: boolean
   location: string

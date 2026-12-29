@@ -92,7 +92,7 @@ describe('FavouritesView, lists and items', () => {
     const w = await view()
     await entries(w)[0].trigger('mouseenter')
     const band = w.get('.item-card .where.grip')
-    expect(band.findAll(':scope > div').map((d) => d.text())).toEqual([
+    expect(band.findAll('.lines > div + div').map((d) => d.text())).toEqual([
       'Owner: Eikar (Sorceress)',
       'Location: Personal stash',
       'Inventory size: 1 × 1 cells',

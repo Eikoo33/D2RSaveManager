@@ -655,6 +655,7 @@ async function restore() {
           :is-collapsed="isCollapsed"
           :selected="docked"
           :wearer="docked ? wearerOf(docked) : undefined"
+          :portrait="false"
           :read-only="readOnly"
           @select="selected = $event"
           @close="closeDocked"

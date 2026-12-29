@@ -324,7 +324,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list |
     | Skills, Quests and Waypoints | none |
 
-    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
+    The docked card gives the name of the item, its owner, its place and its size. It shows no portrait: the one of the character is already at the top of the sheet. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
 
   - **Side window**: three tabs have a side window.
 
@@ -557,7 +557,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [calculation-engine.md](calculation-engine.md#item-auras-of-the-mercenary) ("Item auras of the mercenary").
 
 - <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in three places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)), the values of two weapons in hand ([`RG-PERS-07`](#rg-pers-07)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
-  - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
+  - **Content**: the card is a column of rounded blocks. Its top band shows the portrait of the owner. Beside it, the band gives the name of the item, its owner, its place, its size and the folder of an archived owner. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
     3. the pieces of its set, or the copies of the unique or of the runeword.
@@ -591,7 +591,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the name of the base, when it differs from the name of the item | shown |
     | the line with the quality, the type, the tier and the level of the item | shown |
     | the grip, the fold button, the pin and ✕ | shown |
-    | the owner, the place, the size and the archive folder | hidden |
+    | in the band: the portrait, the name of the item, the owner, the place, the size and the archive folder | hidden |
     | the defence, the durability, the quantity and the requirements | hidden |
     | the line of an unidentified item | hidden |
     | the properties and the set bonuses | hidden |
@@ -1661,7 +1661,14 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.
   - **Without a chosen item**, there is no column. The rows take the whole width.
-  - **Top band**: the owner, the location and the size of the item, and the folder of an archived owner.
+  - **Top band**: the portrait of the owner on the left. On the right, one line each:
+    1. "Item:" / "Objet :", the name of the item in the colour of its quality;
+    2. "Owner:" / "Propriétaire :", a link to its sheet, with its class;
+    3. "Location:" / "Emplacement :";
+    4. "Inventory size:" / "Taille dans l'inventaire :";
+    5. for an archived owner, the name of the folder. Its tooltip is "Archived in “x”" / "Archivé dans « x »".
+
+    A shared stash has a drawing of a chest in place of the portrait.
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
@@ -2337,7 +2344,7 @@ Moving items between saves, and inside one save.
   - **After a move**: the owners are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
   - **Floating cards**: hovering an item opens its card over the windows. This works on a grid, on a doll, in the buffer and in the Favourites panel. A favourite opens the card of its first copy.
     - **Content**: the band, the description, then the favourite lists that hold the item. The card shows no copies.
-    - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
+    - **Band**: it shows the portrait of the owner, or a chest for a shared stash. It gives the name of the item, its owner, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.

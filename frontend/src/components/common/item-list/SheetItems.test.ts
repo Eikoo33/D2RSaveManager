@@ -206,6 +206,8 @@ describe('Items tab', () => {
       const w = await sheet()
       await row(w, 'Shako').trigger('click')
       expect(card(w).get('.where').text()).toContain('Location: Equipment — Head')
+      // the portrait of the character is already at the top of its sheet
+      expect(card(w).find('.owner-portrait').exists()).toBe(false)
     })
 
     it('closes with its cross: the row takes the focus, and the arrows go on from it', async () => {
