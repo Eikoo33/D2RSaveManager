@@ -458,11 +458,11 @@ The test `the_class_skills_that_have_a_value_are_these` also needs a change in t
 
 `best_result` also tries each skill with a shield and boots.
 
-The user can make a choice for a skill, such as Holy Shield for Smite. To add a new choice:
+An active skill with a duration can change the values of a selected skill, as Holy Shield does for Smite. To add another one:
 
-1. Add a field to `SkillOptions` (`statistics/selected_skill.rs`). Read it in the calculation.
-2. Add a parameter to `CharacterParams` (`d2r-http` `router/character.rs`).
-3. Add a field to `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`). It tells whether the choice makes sense.
+1. Add the skill to `TIMED_SKILLS` (`statistics/timed_skills.rs`), if it is not there.
+2. Read it among the active bonuses (`SkillBonuses::active`) in the calculation, as `holy_shield_damage` does (`statistics/shield_and_boots.rs`).
+3. Add a field to `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`), if the card of the skill must tell what counted.
 4. Update both `openapi.yaml`, then [api.md](../technical/api.md#skills-of-the-buttons).
 
 Then update [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).

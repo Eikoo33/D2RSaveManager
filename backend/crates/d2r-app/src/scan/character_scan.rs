@@ -450,7 +450,7 @@ fn wearers(
     };
     let [first, second] = held;
     let skill_buttons = [(first, &timed_skills[0]), (second, &timed_skills[1])]
-        .map(|(held, timed)| Some(held.with_values(&auras, choice.skills, timed, &skill_names)));
+        .map(|(held, timed)| Some(held.with_values(&auras, timed, &skill_names)));
     let timed_skills = timed_skills.map(|skills| {
         let options = skills.into_iter();
         options

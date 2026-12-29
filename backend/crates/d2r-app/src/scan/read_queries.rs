@@ -847,6 +847,7 @@ mod tests {
     fn the_buttons_hold_the_skills_chosen_with_their_values() {
         const MIGHT: i32 = 98;
         const SMITE: i32 = 97;
+        const HOLY_SHIELD: i32 = 117;
         let snapshot = reference_snapshot(&[
             (
                 "Qarom.d2s",
@@ -867,16 +868,16 @@ mod tests {
         choice.buttons[0].left = Some(SMITE);
         choice.buttons[1].left = Some(SMITE);
         choice.buttons[1].right = Some(MIGHT);
-        let smite = |holy_shield| {
+        let smite = |active: &[i32]| {
             let mut choice = choice.clone();
-            choice.skills.holy_shield = holy_shield;
+            choice.timed_skills = active.iter().copied().collect();
             buttons("Qarom", &choice)
         };
         let damage = |button: &SkillButton| {
             let damages = button.values.hits[0].damage.as_ref().expect("known");
             (damages[0].min, damages[0].max)
         };
-        let [first, second] = smite(false);
+        let [first, second] = smite(&[]);
         assert_eq!(first.left.values.kind, SkillValuesKind::OtherWeapon);
         assert_eq!(
             (second.left.skill_id, second.right.skill_id),
@@ -886,7 +887,7 @@ mod tests {
         assert_eq!(second.left.holy_shield, Some(false));
         // the damage of the other tests, raised by Might at level 12: 84 × (349 + 150) %
         assert_eq!(damage(&second.left), (49, 419));
-        let [_, active] = smite(true);
+        let [_, active] = smite(&[HOLY_SHIELD]);
         assert_eq!(active.left.holy_shield, Some(true));
         assert_eq!(damage(&active.left), (179, 563));
 

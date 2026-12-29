@@ -4990,7 +4990,7 @@ flowchart TD
 
 1. Take the damage of the shield or of the boots.
 2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand. For a kick, add the kick damage of the items too (`item_kickdamage`, "+N Kick Damage"). No item of the game gives it today.
-3. For Smite, add the damage of Holy Shield when the user says that it is active. Take its level with the items.
+3. For Smite, add the damage of Holy Shield when it is active. Take the level of the active skill.
 4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
 5. Apply the sum of the percents once. Drop the remainder.
 6. Add the normal damage of the items other than the weapons in hand.
@@ -5005,12 +5005,7 @@ flowchart TD
 
 **Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. It has its own line in the detail.
 
-In the game, this damage counts only while Holy Shield lasts. The save does not tell whether it is active. So the user tells it:
-
-- Without a choice, it does not count.
-- The choice makes sense when the selected skill is Smite and the character can use Holy Shield.
-- Otherwise the choice changes nothing.
-- Holy Shield counts too when it is one of the [active skills](#active-skill-and-selected-skill).
+In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell it. The user does.
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
@@ -5067,9 +5062,9 @@ Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul and Shock Wa
 - Shock Wave is a spell. It asks for its shape like the others. The percent of damage of the werebear does not raise its damage. The [other percents of damage](#percent-of-the-element-of-a-spell), such as the one of Might, do not raise a physical spell either.
 - A shape is possible for a skill when the skill accepts it and the character has the skill of this shape.
 - Fire Claws asks for Feral Rage and Maul. These two skills ask for the two shapes. A Druid who invests a point in Fire Claws therefore has both shapes.
-- The values depend on the shape. The save does not tell which one is used. So the user chooses the shape.
-- Without a choice, the shape is the [active one](#active-skill-and-selected-skill). When none is active and both are possible, it is the werewolf. This is a choice of the application.
-- When a single shape is possible, the skill has the values of this shape. The choice of the user does not count.
+- The values depend on the shape. The save does not tell which one is used. So the user makes the skill of a shape active.
+- The shape is the [active one](#active-skill-and-selected-skill). When none is active and both are possible, it is the werewolf. This is a choice of the application.
+- When a single shape is possible, the skill has the values of this shape. The other shape does not count, even when it is active.
 - Maul has the value without a charge. Each charge adds damage in the game. The application counts the charges only when Maul [is active](#active-skill-and-selected-skill).
 - These rules are to check.
 
@@ -6485,8 +6480,8 @@ Examples of Increased Speed, on a reference save. They are to check in the game:
 An active skill also counts for the [selected skill](#values-of-a-selected-skill). No bonus counts twice:
 
 - **Shape.** A skill that asks for a shape already has the bonus of this shape. So the bonus of the active shape counts once, at the level of the active skill. An active skill of the other shape gives nothing to the selected skill. Example: Fury ignores Werebear and Maul.
-- **Choice of the shape.** Fire Claws works in both shapes. Without a choice for the skill, it takes the active shape.
-- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks), as the choice of Smite does. It is added once, at the level of the active skill.
+- **Two shapes.** Fire Claws works in both shapes. It takes the active shape. Without an active shape, it takes [the default one](#skills-of-a-shape).
+- **Holy Shield.** An active Holy Shield adds its [damage to Smite](#smite-and-the-kicks). It is added once, at the level of the active skill.
 - **Concentrate and Berserk.** Their own percents of damage and of attack rating belong to their hit. The active skill only changes the defense.
 - **Maul.** The hit of Maul has no charge. An active Maul adds the damage of its charges to it.
 

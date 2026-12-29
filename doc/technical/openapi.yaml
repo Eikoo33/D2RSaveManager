@@ -309,8 +309,6 @@ paths:
         - $ref: '#/components/parameters/RightSkill1'
         - $ref: '#/components/parameters/LeftSkill2'
         - $ref: '#/components/parameters/RightSkill2'
-        - $ref: '#/components/parameters/DruidShape'
-        - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
       responses:
@@ -519,8 +517,6 @@ paths:
         - $ref: '#/components/parameters/RightSkill1'
         - $ref: '#/components/parameters/LeftSkill2'
         - $ref: '#/components/parameters/RightSkill2'
-        - $ref: '#/components/parameters/DruidShape'
-        - $ref: '#/components/parameters/HolyShield'
         - $ref: '#/components/parameters/MercenarySkill'
         - $ref: '#/components/parameters/TimedSkills'
       responses:
@@ -1724,25 +1720,6 @@ components:
         ignored: the button keeps the skill of the save. An aura goes on this button only: it is then the active aura of the character itself with this weapon set. Not
         an integer: 400 `BAD_REQUEST`
       schema: { type: integer, format: int32 }
-    DruidShape:
-      name: shape
-      in: query
-      required: false
-      description: |
-        shape of a Druid for the skills that it can use in both shapes. Absent, empty or not possible
-        for the skill: the shape of the active skills (`timedSkills`), or the first shape of
-        `SkillButton.shapes`. Another value: 400 `BAD_REQUEST`. Kept until the interface uses
-        `timedSkills`
-      schema: { type: string, enum: [werewolf, werebear] }
-    HolyShield:
-      name: holyShield
-      in: query
-      required: false
-      description: |
-        whether Holy Shield is active: its damage then counts for Smite (`SkillButton.holyShield`).
-        Absent or empty: `false`. Another value than `true` or `false`: 400 `BAD_REQUEST`. Kept until
-        the interface uses `timedSkills`, where Holy Shield also raises the defense
-      schema: { type: boolean, default: false }
     MercenarySkill:
       name: mercenarySkill
       in: query
@@ -2573,7 +2550,7 @@ components:
                 items: { $ref: '#/components/schemas/WeaponStats' }
               - type: 'null'
         skillButtons:
-          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2, timedSkills, shape and holyShield change them; both elements are null when the save could not be read'
+          description: 'the skills that the two buttons of the character can hold, those that they hold and their values, one element per weapon set, parallel to equipped (weapon set I, then II); the parameters leftSkill1 to rightSkill2 and timedSkills change them; both elements are null when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2684,11 +2661,11 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Shape' }
         shape:
-          description: 'the shape of the values; null when shapes is empty'
+          description: 'the shape that the values count: the active one of timedSkills, or the first one of shapes; null when shapes is empty'
           oneOf:
             - $ref: '#/components/schemas/Shape'
             - type: 'null'
-        holyShield: { type: [boolean, 'null'], description: 'whether the damage of Holy Shield is counted (parameter holyShield, or Holy Shield among those of timedSkills); null when the choice makes no sense: the skill is not Smite, or the character cannot use Holy Shield' }
+        holyShield: { type: [boolean, 'null'], description: 'whether the values count the damage of an active Holy Shield (timedSkills); null when the skill is not Smite, or when Holy Shield is not in CharacterStats.timedSkills of this weapon set' }
         values: { $ref: '#/components/schemas/SkillValues' }
     Shape:
       description: 'a shape of a Druid'

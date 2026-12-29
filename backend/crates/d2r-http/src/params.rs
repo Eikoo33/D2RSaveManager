@@ -109,8 +109,6 @@ pub(crate) enum ParameterType {
     CollectionShown,
     /// A choice of the dated collection: `keep` or `replace`.
     DatedChoice,
-    /// A shape of a Druid: `werewolf` or `werebear`.
-    Shape,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -157,7 +155,6 @@ impl ToErrorReport for InvalidParameter {
             ParameterType::DatedChoice => {
                 text(language, "error.parameter.datedChoiceExpected").to_owned()
             }
-            ParameterType::Shape => text(language, "error.parameter.shapeExpected").to_owned(),
         };
         ErrorReport {
             code: ErrorCode::BadRequest,
@@ -727,7 +724,7 @@ mod tests {
         let words = [("one", 1), ("two", 2)];
         let read = |value: Option<&str>| {
             let value = value.map(str::to_owned);
-            one_of("shape", value, &words, ParameterType::Shape)
+            one_of("dated", value, &words, ParameterType::DatedChoice)
         };
         for (value, expected) in [
             (None, None),
@@ -738,7 +735,7 @@ mod tests {
             assert_eq!(read(value), Ok(expected), "{value:?}");
         }
         for value in ["three", "One", " one"] {
-            let refused = invalid_parameter("shape", value, ParameterType::Shape);
+            let refused = invalid_parameter("dated", value, ParameterType::DatedChoice);
             assert_eq!(read(Some(value)), Err(refused));
         }
     }
@@ -790,11 +787,6 @@ mod tests {
                 invalid_parameter("dated", "both", ParameterType::DatedChoice),
                 "Invalid value of dated: 'both' (keep or replace expected)",
                 "Valeur invalide pour dated : « both » (keep ou replace attendu)",
-            ),
-            (
-                invalid_parameter("shape", "cat", ParameterType::Shape),
-                "Invalid value of shape: 'cat' (werewolf or werebear expected)",
-                "Valeur invalide pour shape : « cat » (werewolf ou werebear attendu)",
             ),
         ];
         for (error, english, french) in cases {

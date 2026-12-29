@@ -7,7 +7,7 @@
       "auras": "",
       "leftSkill2": "97",
       "rightSkill2": "98",
-      "holyShield": "true"
+      "timedSkills": "117"
     },
     "body": null
   },
@@ -4398,8 +4398,8 @@
               "reachesMercenary": false,
               "excludes": [],
               "asksFor": null,
-              "chosen": false,
-              "active": false
+              "chosen": true,
+              "active": true
             }
           ]
         ],
@@ -4938,7 +4938,61 @@
               "lightning": null,
               "poison": null
             },
-            "defense": null,
+            "defense": {
+              "value": 1661,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "String of Ears",
+                  "itemId": "2fc120a3",
+                  "pieces": null,
+                  "value": 109
+                },
+                {
+                  "kind": "item",
+                  "name": "Gore Rider",
+                  "itemId": "90a7ead3",
+                  "pieces": null,
+                  "value": 159
+                },
+                {
+                  "kind": "item",
+                  "name": "Dracul's Grasp",
+                  "itemId": "46186a40",
+                  "pieces": null,
+                  "value": 130
+                },
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "ab4205e8",
+                  "pieces": null,
+                  "value": 168
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "skill",
+                  "name": "Holy Shield",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 11,
+                  "value": 1057
+                }
+              ]
+            },
             "attackRating": null,
             "damage": [
               {

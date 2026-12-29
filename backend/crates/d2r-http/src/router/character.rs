@@ -3,11 +3,9 @@
 
 use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_core::statistics::button_choice::AskedButtons;
-use d2r_core::statistics::selected_skill::SkillOptions;
-use d2r_core::statistics::shapes::Shape;
 use serde::Deserialize;
 
-use crate::params::{InvalidParameter, ParameterType, boolean, number, one_of};
+use crate::params::number;
 
 /// Parameters of `GET /api/character` and of `GET /api/backup/copies/{day}/character`.
 #[derive(Deserialize)]
@@ -32,11 +30,6 @@ pub(super) struct CharacterParams {
     /// Skill of the right button with the weapon set II.
     #[serde(default, deserialize_with = "number")]
     right_skill2: Option<i32>,
-    /// Shape of a Druid: `werewolf` or `werebear`; the first one possible without it.
-    shape: Option<String>,
-    /// Whether Holy Shield is active; it is not without it.
-    #[serde(default, deserialize_with = "boolean")]
-    holy_shield: Option<bool>,
     /// Attack skill of the mercenary; its default one without it.
     #[serde(default, deserialize_with = "number")]
     mercenary_skill: Option<i32>,
@@ -57,11 +50,9 @@ pub(super) struct AskedSheet {
 }
 
 impl CharacterParams {
-    /// The sheet asked for, or the refusal of its shape.
-    pub(super) fn sheet(self) -> Result<AskedSheet, InvalidParameter> {
-        let shapes = [("werewolf", Shape::Werewolf), ("werebear", Shape::Werebear)];
-        let shape = one_of("shape", self.shape, &shapes, ParameterType::Shape)?;
-        Ok(AskedSheet {
+    /// The sheet asked for.
+    pub(super) fn sheet(self) -> AskedSheet {
+        AskedSheet {
             folder: self.folder.unwrap_or_default(),
             name: self.name,
             choice: SheetChoice {
@@ -76,13 +67,9 @@ impl CharacterParams {
                         right: self.right_skill2,
                     },
                 ],
-                skills: SkillOptions {
-                    shape,
-                    holy_shield: self.holy_shield.unwrap_or(false),
-                },
                 mercenary_skill: self.mercenary_skill,
                 timed_skills: SheetChoice::timed_skills_of(&self.timed_skills.unwrap_or_default()),
             },
-        })
+        }
     }
 }

@@ -106,7 +106,6 @@ Details of these cases:
 |---|---|---|
 | number | a decimal integer; surrounding whitespace is ignored | hexadecimal, inner spaces, decimals, values outside 32 bits |
 | boolean | exactly `true` or `false` | anything else |
-| shape of a Druid (`shape`) | exactly `werewolf` or `werebear` | anything else |
 
 A wrongly typed query parameter (`unique=abc`, `ethereal=maybe`) gives `{ code: "BAD_REQUEST", message }`. The message, in the interface language, names the parameter and the value received: `Invalid value of minSockets: 'abc' (integer expected)`, `Valeur invalide pour ethereal : « maybe » (true ou false attendu)`.
 
@@ -147,14 +146,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=&timedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&shape=&holyShield=&mercenarySkill=&timedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -414,8 +413,6 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 |---|---|
 | `auras` | [the auras that count](#auras-that-count) |
 | `leftSkill1`, `rightSkill1`, `leftSkill2`, `rightSkill2` | [the skill of each button](#skills-of-the-buttons), with the weapon set I, then II |
-| `shape` | [the shape of a Druid](#skills-of-the-buttons) |
-| `holyShield` | [whether Holy Shield is active](#skills-of-the-buttons) |
 | `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
 | `timedSkills` | [the active skills with a duration](#active-skills-with-a-duration) |
 
@@ -643,22 +640,12 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 |---|---|---|
 | `leftSkill1`, `rightSkill1` | the identifier of a skill (`*Id` of `skills.txt`), for the weapon set I. 0 is Attack | the skill of the save |
 | `leftSkill2`, `rightSkill2` | the same, for the weapon set II | the skill of the save |
-| `shape` | `werewolf` or `werebear`: the [shape](../functional/business-rules.md#skills-of-a-shape) of a Druid | the active shape of `timedSkills`, or the first possible shape of each skill |
-| `holyShield` | `true` or `false`: whether [Holy Shield](../functional/business-rules.md#smite-and-the-kicks) is active | `false` |
 
-- `shape` and `holyShield` hold for the two buttons and for the two weapon sets.
-- `shape` and `holyShield` are kept until the interface uses [`timedSkills`](#active-skills-with-a-duration). They change the values of the buttons only. `timedSkills` changes the values that count the skills. The [base values, `equipped`, `defense`, `attackRating` and `damage` of `stats`](#defense-attackrating-and-damage-of-stats) do not change.
 - A choice that makes no sense is ignored, without an error:
   - a skill that is not in `usable` of its weapon set;
-  - a skill that its button does not accept;
-  - a shape that is not possible for the skill;
-  - `holyShield` for a skill other than Smite;
-  - `holyShield` for a character that cannot use Holy Shield.
+  - a skill that its button does not accept.
 - When a skill is ignored, the button holds the skill of the save, or Attack.
-- A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request). Examples of messages:
-  - `Invalid value of shape: 'cat' (werewolf or werebear expected)`
-  - `Invalid value of leftSkill1: 'smite' (integer expected)`
-  - `Invalid value of holyShield: 'yes' (true or false expected)`
+- A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request). Example: `Invalid value of leftSkill1: 'smite' (integer expected)`.
 - An aura on the right button is the active aura of the character for this weapon set. So the button also changes every `withSkills` of this set. Those of `mercenaryStats` change too.
 
 #### Skill of the mercenary
@@ -677,6 +664,7 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 - Absent or empty: no skill is active.
 - The list holds for the character, for its mercenary and for the two weapon sets.
+- The [base values, `equipped`, `defense`, `attackRating` and `damage` of `stats`](#defense-attackrating-and-damage-of-stats) do not change.
 - An active skill changes:
   - every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`;
   - `passiveChances` and `passiveSkills` of `stats`, when Battle Command raises the levels;
@@ -885,8 +873,8 @@ Each element is a `SkillButtons { usable, left, right }`:
 - `usable` is the list of the skills that the character can put on a button. Each one has its name, its icon, its level, its place in the skill trees and the buttons that accept it.
 - `left` and `right` are each a `SkillButton { skillId, savedSkillId, shapes, shape, holyShield, values }`.
   - `skillId` is the skill that the button holds. `savedSkillId` is the one that it holds without a choice of the user. They differ when the user chose another skill.
-  - `shapes` holds the possible shapes of the skill. A client offers the choice when it has two elements. `shape` is the shape of the values. It is the active shape of [`timedSkills`](#active-skills-with-a-duration), unless the parameter `shape` asks for another one.
-  - `holyShield` tells whether Holy Shield counts. The parameter `holyShield` or `timedSkills` makes it count. It is null when the choice makes no sense. A client shows its box when it is not null.
+  - `shapes` holds the possible shapes of the skill. `shape` is the shape that the values count. It is the active shape of [`timedSkills`](#active-skills-with-a-duration). Without an active one, it is the first element of `shapes`.
+  - `holyShield` tells whether the values count the damage of Holy Shield. It is true when Holy Shield is active in [`timedSkills`](#active-skills-with-a-duration). It is null for a skill other than Smite. It is null too when Holy Shield is not in `stats.timedSkills` of the weapon set.
 
 `values` is a `SkillValues`. Its `kind` tells which fields are filled. The others are empty or null:
 
@@ -907,7 +895,7 @@ Each element is a `SkillButtons { usable, left, right }`:
 - Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has no `level`. Its `points` are the points invested in the other skill.
 - The physical damage and the elemental damages have the types of `DamageLine`. A spell or a converted part can also have the type `magic`.
 
-Example: Smite of the reference character Qarom, with the weapon set II. The values come from the golden file `character-Qarom-skills`. The parameters are `auras=&leftSkill2=97&rightSkill2=98&holyShield=true`. The right button holds Might. The example leaves out some sources.
+Example: Smite of the reference character Qarom, with the weapon set II. The values come from the golden file `character-Qarom-skills`. The parameters are `auras=&leftSkill2=97&rightSkill2=98&timedSkills=117`. The right button holds Might. The example leaves out some sources.
 
 ```json
 "left": {

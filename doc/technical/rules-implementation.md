@@ -1633,7 +1633,7 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 | Skills of the buttons in the API | `d2r-app` `skill_buttons_dto::HeldSkills::of_each_set(kind, character, asked)` | the usable skills and the skills of the buttons for each weapon set, without their values |
 | Skills of the buttons in the API | `HeldSkills::own_aura` | the active aura of the character |
 | Skills of the buttons in the API | `HeldSkills::with_values(auras, options, names)` | the `SkillButtons` of the API with their values |
-| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary |
+| Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration |
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
@@ -1670,10 +1670,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `SkillHit.attack_rating`, `SkillHit.damage` | the two values. Each one is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
-| `selected_skill::SkillOptions` | what the user tells about a skill. `shape` is its shape. `holy_shield` tells whether Holy Shield is active. The default has neither. The active skills of the `AuraChoice` count too. See [Skills with a duration](#skills-with-a-duration) |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
-| `shapes::shape_bonuses` | what the chosen shape gives. When the choice is not possible, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
+| `shapes::shape_bonuses` | what the active shape gives. When no active shape is one of the skill, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
 | `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
@@ -1730,13 +1729,13 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 
 | Rule | Function or type | What it does |
 |---|---|---|
-| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id, holy_shield)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
+| Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
 | Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
 | A kick | `Strike::kick` | the attack rating, then the damage of the boots and the fire |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
 | Steps of the damage | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
-| Holy Shield is a choice of the user | `selected_skill::holy_shield_can_count(kind, character, weapon_set, skill_id)` | true when the calculation of the skill is `SMITE` and the character has a level in Holy Shield. It gives `SkillButton.holyShield` of the API |
-| Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield does not count |
+| Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
+| Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield is not active |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
 | Fire of Dragon Tail | `Strike::fire` | the part of the kick, given by `Caster::part_of` |
 | Weapons in hand | `attributes::character_totals_without_weapons` | the bonuses of the items, without the `damagerelated` statistics of the weapons |
@@ -2099,7 +2098,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. `DamageLine` serves them as `seconds` and `tenths` |
 | Speeds of the skills | `advanced::speed_lines`, `SPEEDS` | the two lines of the speeds. They count the passive skills, the active auras and the active skills. `character_with_skills` and `mercenary_with_skills` add them to `WithSkills.advanced` |
 | Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level. The skills of the other shape do not count |
-| Selected skill | `holy_shield_damage` of `shield_and_boots` | an active Holy Shield counts for Smite at its own level. When it is not active, it counts if `SkillOptions.holy_shield` is true |
+| Selected skill | `holy_shield_damage` of `shield_and_boots` | an active Holy Shield counts for Smite at its own level |
 
 - `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` serves them as `life` and `mana`.
 - `available_timed_skills` counts an active Battle Command in the levels. The sources of the values hold the same levels.

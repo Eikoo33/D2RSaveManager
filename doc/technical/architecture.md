@@ -1116,10 +1116,9 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character, or of its mercenary, with a skill selected:
 
-- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
-- `selected_skill::SkillOptions` holds what the save does not tell. This is the shape of a Druid and the state of Holy Shield, active or not.
-- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character. The function is in `shield_and_boots`, and `selected_skill` exports it.
+- `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
@@ -1550,7 +1549,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield, the skill of the mercenary and the active skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -2324,7 +2323,7 @@ Every list is answered after each command, even while D2R runs. Missing body fie
   - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
 - `one_of` reads a text that must be one of a few words, and gives the value of the word. An absent or empty text gives none.
   - It refuses another word with the same `InvalidParameter`, of the type given by the route.
-  - The shape of a Druid (`shape`) and the choice of an import (`dated`) go through it.
+  - The choice of an import (`dated`) goes through it.
 
 **`views/`.**
 

@@ -823,8 +823,8 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `UsableSkill` | `buttons` | the buttons that accept it |
 | `SkillButton` | `skillId` | the skill that the button holds. It is always in `usable` |
 | `SkillButton` | `savedSkillId` | the skill that the button holds without a choice: the one of the save, or 0 (Attack) when the character cannot use it any more |
-| `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the shape of the values. The shape of the values is the active one, unless the parameter `shape` asks for another one. `[]` and null for a skill that asks for no shape |
-| `SkillButton` | `holyShield` | whether the damage of Holy Shield counts. The parameter `holyShield` makes it count, and so does an active Holy Shield. Null when the skill is not Smite, or when the character cannot use Holy Shield |
+| `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the shape that the values count. This one is the active shape, or the first element of `shapes`. `[]` and null for a skill that asks for no shape |
+| `SkillButton` | `holyShield` | whether the values count the damage of an active Holy Shield. Null when the skill is not Smite, or when Holy Shield is not in `timedSkills` of the weapon set |
 | `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |

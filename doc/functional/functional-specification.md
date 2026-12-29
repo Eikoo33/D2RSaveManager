@@ -947,8 +947,8 @@ The interface is a web application, served on the user's machine by the backend,
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
-  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the user can choose the shape. Without a choice, it is the werewolf.
-  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
+  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the shape that the user says active counts ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, it is the werewolf.
+  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says that Holy Shield is active ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
     - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items.
