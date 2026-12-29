@@ -135,13 +135,15 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
     - The list **Other auras** holds the auras of the items, of the mercenary and of the items of the mercenary.
+    - Each tab lists only the auras that have an effect there. The Holy Shock of a character does nothing for its mercenary, so it is not on the **Mercenary** tab.
     - The active aura of the character is not in this list. It is the aura on its right button (see **Skills of the two buttons** below).
     - At the start, all the auras are ticked. Untick those that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
-    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
+    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
     - The level of an aura is blue when an item gives it.
-    - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept. The aura is not greyed when another item gives it with the set shown.
+    - The level is the one of the weapon set displayed. The line names this set when the other set gives another level.
+    - A weapon can give an aura with its own weapon set only. Display this set to see the aura in the list. Its tick is kept when you display the other set.
     - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
       - The Paladin needs at least one point in the aura.
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
@@ -302,7 +304,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
-*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism: it is greyed, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism: it is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 

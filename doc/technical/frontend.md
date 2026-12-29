@@ -3091,7 +3091,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
-| `weaponSets.ts` | the two views of the choice of the weapon set, the name of a set inside a line, and whether the second set holds an item |
+| `weaponSets.ts` | the two views of the choice of the weapon set, a level with its set, and whether the second set holds an item |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
@@ -3941,12 +3941,7 @@ These options have no `count`.
 
 `layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `CharacterDetail` use it.
 
-Two functions write a weapon set inside a line. `AuraChoice` and `TimedSkillChoice` use them:
-
-| Function | Example |
-|---|---|
-| `weaponSetName(set)` | "weapon set II" / « jeu d'armes II » |
-| `levelInSet(level, set)` | "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) » |
+`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it.
 
 The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item.
 

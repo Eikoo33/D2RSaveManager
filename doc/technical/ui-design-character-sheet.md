@@ -794,7 +794,8 @@ The block is 10 px under the tables. Its title is "Other auras" / « Autres aura
 
 - The block has no frame, because it goes inside a box that has one.
 - Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
-- Without any of these auras, the block is absent.
+- A tab lists only the auras that have an effect on its wearer with the weapon set shown. Example: the Holy Shock of a character is not on the Mercenary tab.
+- Without any aura to list, the block is absent.
 
 **One line per aura**, 12.5 px, like the statistics:
 
@@ -805,32 +806,21 @@ The block is 10 px under the tables. Its title is "Other auras" / « Autres aura
 
 The parts are separated by " · ", in `--muted`.
 
-Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
+Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
 - A long line wraps under the name, not under the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
-**Aura of the other weapon set.** An item or the bonus of a whole set can give an aura with one weapon set only. While the sheet shows the other set:
+**Weapon set.** A line gives the level of the weapon set shown only. It names this set when the other one gives another level, or does not have the aura: "lvl 30 (weapon set II)". The origin leaves out the items in the hands of the other set. Example of an aura that two items give:
 
-- the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
-- a click and the keyboard do nothing on it;
-- the checkbox keeps its tick, so the choice stays visible;
-- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it."
+| Weapon set shown | Line |
+|---|---|
+| I | "Holy Shock · lvl 15 (weapon set I) · Dream (Azula, head)" |
+| II | "Holy Shock · lvl 30 (weapon set II) · Dream (Azula, head), Dream (Azula, left hand)" |
 
-What the origin of a greyed line shows:
-
-| What gives the aura | Origin | Weapon set in the origin |
-|---|---|---|
-| a weapon or a shield | "Mania (Valhara, right hand, weapon set II)" | yes |
-| another item | "Dream (Valhara, head)" | no |
-| the bonus of a whole set | "Warlord's Glory (Valhara)" | no |
-
-In the last two cases, only the tooltip names the weapon set. Examples of these cases:
-
-- another item: a helm that is usable only with the strength of the weapon of set II;
-- the bonus of a whole set: a set that is complete only with the weapon of set II.
+An aura that the set shown does not have is not in the list. It comes back with the other set, and its box has kept its state.
 
 ### Choice of the active skills
 
@@ -847,7 +837,7 @@ The lines are in one column. A skill has no icon there. So a long list stays eas
 
 **Skills that exclude each other.** A tick takes away the ticks of the skills that cannot be active with it. It happens at once, without a question.
 
-**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So this line does not have the 45 % opacity of an aura that cannot be clicked.
+**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So this line does not have the opacity of a control that cannot be clicked.
 
 ### Detail of a value
 

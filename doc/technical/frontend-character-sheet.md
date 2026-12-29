@@ -320,7 +320,7 @@ The user can also change a skill of the buttons, the attack skill of the mercena
 |---|---|
 | Overview | `MoveMenu`, the filter (`input.filter`), the choice of the weapon set |
 | Character | the level and the experience (`div.character-xp`), the choice of the weapon set |
-| Mercenary | the choice of the weapon set, when an aura can act on the mercenary (`weaponSetTabs`). Otherwise, no bar |
+| Mercenary | the choice of the weapon set, when an aura can act on the mercenary: one of `auras` has `reachesMercenary`, or a right button holds an aura (`weaponSetTabs`). Otherwise, no bar |
 | Skills | the help sentence `skills.detail.pick` (`p.help-line`), the choice of the weapon set |
 | the others | no bar |
 
@@ -1591,12 +1591,13 @@ At most one sentence stands under the values. The first case that applies gives 
 
 | Prop or event | What it is |
 |---|---|
-| prop `options: AuraOption[]` | the auras offered, `CharacterDetail.auras`, in the order they are drawn |
+| prop `options: AuraOption[]` | all the auras of the answer, `CharacterDetail.auras`, in the order they are drawn |
 | prop `mode: GameMode` | the game mode of the character |
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
 | prop `characterName: string` | the name of the character |
 | prop `mercenaryName: string \| undefined` | the name of its mercenary, undefined when the mercenary is not known |
+| prop `mercenary: boolean` (optional) | the block is on the Mercenary tab |
 | event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
 
 Without a known mercenary, there is no aura of a mercenary.
@@ -1612,13 +1613,21 @@ The type `AuraOption` is in `api.ts`:
 | `levels` | the level with each weapon set, I then II |
 | `sources` | the items that give the aura, for `item` and `mercenaryItem` |
 | `levelSources` | the items that only raise the level. The component does not use them |
+| `reachesCharacter`, `reachesMercenary` | whether the aura has an effect on the character, on its mercenary |
 
 An item of `sources` (`AuraSource`) has a `name`, an `itemId` and a `slot`. The `slot` is the number of its place on the equipment (1 to 12). It is null for a charm and for the bonuses of a set.
 
 - The component shows `name` as received.
 - A level is null for a weapon set without the aura. At least one level is known.
 
-The block is a [`ChoiceList`](#choicelist). Its title is `auras.others`, "Other auras" / « Autres auras ». It has one checkbox per aura, ticked by default. Without any option, the component draws nothing.
+The block is a [`ChoiceList`](#choicelist). Its title is `auras.others`, "Other auras" / « Autres auras ». It has one checkbox per aura, ticked by default. Without any aura to draw, there is no block.
+
+An aura is drawn when both conditions are true:
+
+- it has an effect on the wearer of the tab: `reachesCharacter` on the Character tab, `reachesMercenary` on the Mercenary tab;
+- the weapon set shown has it: `levels[weaponSet]` is not null.
+
+An aura that is not drawn keeps its state in the stored choice. When it is ticked, its key stays in the text of `change`, which counts all the `options`. So a change of tab or of weapon set asks for no new reading. The choice is the same for both tabs and both sets.
 
 Each line gives the name, the level, then the origin. The level is a `span.level`. When an item gives the aura (origins `item` and `mercenaryItem`), the level has the class `from-item`. This class colours it in `--blue`.
 
@@ -1627,33 +1636,22 @@ The level:
 | Case | Text |
 |---|---|
 | same level with both weapon sets | "lvl 20" (`chars.level`) |
-| a single set has the aura | its level alone: "lvl 1" |
-| two different levels | one text per set: "lvl 18 (weapon set I) · lvl 21 (weapon set II)" (`chars.level` and `layout.weaponSet`) |
+| the other set gives another level, or does not have the aura | the level of the set shown, with its name: "lvl 30 (weapon set II)" (`levelInSet` of `weaponSets.ts`) |
 
 The origin:
 
 | Case | Text |
 |---|---|
-| aura of an item | "Mania (Valhara, right hand, weapon set II)" |
+| aura of an item | "Mania (Valhara, right hand)" |
 | aura of the mercenary | "mercenary (Ilzan)" (`auras.mercenary`) |
 | aura of an item of the mercenary | "Pride (Ilzan, right hand)" |
 
 - The carrier comes first in the parentheses, then the place of the item.
 - The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`). Its first letter becomes lower case.
-- The weapon set is written only for a hand of the character: the slots 4, 5, 11 and 12. The mercenary has a single set.
-- The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
+- For an aura of the character's items, the items in the hands of the other weapon set are left out. These are the slots 11 and 12 with the set I, and the slots 4 and 5 with the set II. The mercenary has a single set.
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
 - The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
-
-An aura is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
-
-- Its `label` has the class `away`.
-- Its `label` also has a `title`, `auras.otherSet`: "This aura comes from weapon set II. Show this set to choose it."
-- Its checkbox is `disabled` and keeps its tick. The stored choice does not change.
-- When it is ticked, its key stays in the text of `change`. The API counts it for its own set only. So a change of the weapon set asks for no new reading.
-
-An aura of the mercenary or of its items has the same level with both sets. So it is never greyed.
 
 The component sends the event `change`:
 
@@ -1720,12 +1718,11 @@ flowchart TD
 |---|---|
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
-| prop `rows` | the lines. Each one has a `key` and `checked`. It can have `disabled` and a `title` |
+| prop `rows` | the lines. Each one has a `key` and `checked`. |
 | event `switch: [key, on]` | the user clicked the box of a line |
 | default slot, with `row` | the text of a line |
 
-- Without a line, it draws nothing.
-- A `disabled` line has the class `away`. Its checkbox cannot be clicked.
+Without a line, it draws nothing.
 
 #### `AdvancedStats`
 
@@ -2250,7 +2247,7 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 `ViewSelector` is the choice among a few views. `weaponSets.ts` holds these functions:
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
-- `weaponSetName(set)` and `levelInSet(level, set)` write a set inside a line: "weapon set II", "lvl 6 (weapon set II)";
+- `levelInSet(level, set)` writes a level with its set: "lvl 6 (weapon set II)";
 - `hasSecondWeaponSet(items)` tells whether the second set holds an item. Only `CharacterLayout` uses it, for the toggle of the Transfer tab.
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).

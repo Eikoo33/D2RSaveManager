@@ -474,7 +474,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **With its items**: the items it wears. It has no second weapon set.
   - **With the skills**: with its items, its passive skill, the auras that count ([`RG-PERS-03`](#rg-pers-03)) and some active skills of the character ([`RG-PERS-10`](#rg-pers-10)). The values have the same places as those of the character. The column, the rows and the lines show only when a skill or an aura changes a value.
   - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
-  - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
+  - **Choice of the auras**: it is under the main statistics. It lists only the auras that have an effect on the mercenary. It is the same choice as on the Character tab.
   - **Choice of the active skills**: it is under the choice of the auras. It offers only the skills that change the values of the mercenary. It is the same choice as on the Character tab ([`RG-PERS-10`](#rg-pers-10)).
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
@@ -704,25 +704,24 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
     - A character has one active aura of its own at a time. This list does not show it. It follows the skill buttons.
+    - **Auras of the list**: each tab lists only the auras that have an effect on its wearer with the weapon set shown. Examples:
+      - the Holy Shock that an item gives to the character is not on the Mercenary tab;
+      - the Holy Freeze of the mercenary is not on the Character tab;
+      - an aura that only a weapon of the set II gives is not listed while the sheet shows the set I.
+    - An aura that is not listed keeps its tick. It comes back in the other tab or with the other set.
     - Each line gives the name of the aura, its level and where it comes from. The name in parentheses is the one who carries the aura. For an item, the parentheses also give its place on the equipment.
 
       | Where the aura comes from | Example (en / fr) |
       |---|---|
-      | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu d'armes II) » |
+      | an item of the character | "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)" / « Fanatisme · niv. 1 (jeu d'armes II) · Mania (Valhara, main droite) » |
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
 
-    - The line gives the weapon set only for a weapon or a shield of the character.
-    - When several items give the same aura, the line names each one with its place.
+    - When several items give the same aura, the line names each one with its place. It leaves out the items in the hands of the other weapon set.
     - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
-    - The level can be different with each weapon set. The line then gives both: "lvl 1 (weapon set I) · lvl 2 (weapon set II)" / « niv. 1 (jeu d'armes I) · niv. 2 (jeu d'armes II) ».
-    - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
-      - No value shown counts this aura.
-      - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.
-      - Another item can give the same aura with the set shown. The line then stays normal.
-      - The mercenary has a single set. So its own aura and those of its items are never greyed.
-    - Without any aura, there is no choice.
+    - The level is the one of the weapon set shown. The line names this set when the other one gives another level, or does not have the aura: "lvl 30 (weapon set II)" / « niv. 30 (jeu d'armes II) ».
+    - Without any aura to list, there is no block.
     - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
 
       | Values in town | Auras to untick |
