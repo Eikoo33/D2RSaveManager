@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:00:45Z'
+updated_date: '2026-12-29T13:02:37Z'
 labels:
   - game-data
   - backend
@@ -253,4 +253,15 @@ Lightning Bolt: the maximum is 3/4 of 2336 = 2188 + 148. Two readings of the 148
 | 4 + the elements 54 + 90 (the physical part is nearly absent) | 1752 | 18 | maximum about 1752 |
 
 The capture without the belt decides. Another one is needed to know whether the minimum of every lightning spell stays at 1: Chain Lightning of Ilda (application: 15-6314).
+
+Capture of Qarom, weapon set I: Strong Tower Shield alone (Smite damage 1-5), no weapon, Holy Shield not active.
+
+| What | Game | Application (rule) | Result |
+| --- | --- | --- | --- |
+| attributes, life, mana, stamina, resistances in Hell | 159, 154, 266, 31, 1002, 223, 432, -40 / -37 / -41 / -38 | the same | confirmed |
+| Holy Fire 29 | 457-1144 | the same | confirmed |
+| Smite 4 | 3-15, no attack rating | 3-22 | to correct: the +2 maximum damage of a charm does not count. (1-5) x 319 % = 3-15 |
+| Smite without a shield | no line (said by the user) | no value | confirmed |
+
+Correction given to the agent of `wt/hammer`. The flat damage of the items in the kicks stays to check.
 <!-- SECTION:NOTES:END -->
