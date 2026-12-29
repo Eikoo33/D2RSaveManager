@@ -1,0 +1,55 @@
+---
+id: TASK-255
+title: 'Character tab: a button that simulates the exchange of the two weapons in hand'
+status: To Do
+assignee: []
+created_date: '2026-12-29T20:29:11Z'
+labels:
+  - backend
+  - frontend
+  - docs
+milestone: m-15
+dependencies:
+  - TASK-254
+type: feature
+ordinal: 263000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User request of 2026-12-29. On the Character tab, a button simulates the exchange of the two weapons in hand. The hand changes the values: only the weapon of the right hand gives its attack speed, its life stolen and the other statistics on the hits (TASK-254). The interface says clearly that the saves are not modified.
+
+Open point: the design of the button and of its notice. Several mockups are shown to the user, who chooses before the development.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The button appears only when the weapon set shown has two weapons in hand
+- [ ] #2 Once pressed, the Character tab shows the two weapons exchanged and all its values computed with this exchange
+- [ ] #3 While the simulation is on, a notice says that it is a simulation and that the saves are not modified; a second press puts the weapons back
+- [ ] #4 The Overview tab and the other tabs keep the real values
+- [ ] #5 The simulation lasts as long as the sheet is open: opened again, the sheet shows the real equipment
+- [ ] #6 No file of the saves is written: checked by a test
+- [ ] #7 The design is the one chosen by the user among the mockups
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | Release 1.10, after TASK-254 | user |
+| 2026-12-29 | The simulation shows on the Character tab only, not on the Overview | user |
+| 2026-12-29 | It lasts as long as the sheet is open | user |
+| 2026-12-29 | The design is chosen among several mockups | user |
+<!-- SECTION:NOTES:END -->
