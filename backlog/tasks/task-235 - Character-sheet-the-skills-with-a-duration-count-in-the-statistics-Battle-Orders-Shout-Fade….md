@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-28T22:35:09Z'
+updated_date: '2026-12-29T07:03:03Z'
 labels:
   - backend
   - frontend
@@ -64,6 +64,7 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #6 The guide pictures that show a card or a row of a character (new design of TASK-236) are retaken with those of the sheet, then the PDF: characters, new-version, archive, move-to, restore-backup and every picture with the list beside a sheet
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -72,8 +73,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
-| 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | | | in progress |
-| 3 | 2 | rust-developer | API: parameter, list of the skills, contract, golden files | | | to do |
+| 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
+| 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `0e8bcd56` (wip, speeds of the auras) | not run yet | paused on 2026-12-29: documents and checks of the speeds, then the scan, then the API |
 | 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | to do |
 | 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
@@ -92,4 +93,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-28 | Frenzy, Quickness and Blaze are in the list, with new lines for the attack speed and the run / walk speed given by the active skills | user |
 | 2026-12-28 | Feral Rage counts its charges: 52 % of life stolen at level 20, not the 88 % of its description. To check in the game | orchestrator |
 | 2026-12-28 | The three hexes and Cloak of Shadows are in the list: they also give a bonus to the one who casts them | developer, accepted by the orchestrator |
+| 2026-12-29 | The auras active on the sheet count in the lines of speed too (Fanaticism, Vigor…) | user |
+| 2026-12-29 | Frenzy is in the list only with a melee weapon in each hand in the set shown | user |
+| 2026-12-29 | A single line of run / walk speed: Increased Speed is one of its sources | orchestrator |
+| 2026-12-29 | The scan may cost at most 5 % more than before the task (measured 20 % more after increment 1b) | orchestrator |
 <!-- SECTION:NOTES:END -->

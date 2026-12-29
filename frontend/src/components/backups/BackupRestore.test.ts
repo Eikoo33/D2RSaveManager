@@ -305,7 +305,7 @@ describe('characters of a backup', () => {
     // rows of the Characters tab; read-only: no drag (style.test.ts checks that their box is hidden)
     const rows = w.findAllComponents(CharacterRow)
     expect(rows.map((c) => text(c.text()))).toHaveLength(4)
-    expect(text(rows[1].text())).toBe('LydiaSorceresslvl 90')
+    expect(text(rows[1].text())).toBe('LydiaSorceress · lvl 90')
     expect(rows.map((c) => c.attributes('draggable'))).toEqual(['false', 'false', 'false', 'false'])
     expect(w.findAll('.character > .go').map((m) => [m.text(), m.attributes('aria-hidden')])).toEqual(
       Array(4).fill(['›', 'true']),

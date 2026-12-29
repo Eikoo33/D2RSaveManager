@@ -14,6 +14,11 @@ groma:
       file: frontend/src/components/characters/FolderSidebar.vue
     - scanner: vue
       file: frontend/src/components/characters/SizeSelect.vue
+    - scanner: typescript
+      file: frontend/src/characterName.ts
+      symbol: nameSize
+    - scanner: vue
+      file: frontend/src/characterName.ts
   technology: Vue
 description: Character and stash cards, folders and filters
 ---

@@ -714,8 +714,6 @@ const messages = {
   'dead': 'Dead',
   'hardcore': 'Hardcore',
   'ladder': 'Ladder',
-  'rotw': 'RotW',
-  'rotwTitle': 'Reign of the Warlock',
   'partial': '⚠ partial read',
   'stash.section': 'Shared stash',
   'stash.none': 'No shared stash found.',

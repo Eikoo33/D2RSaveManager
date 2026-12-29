@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
+import { CLASS_COLOR } from './classIcons'
 import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
@@ -40,12 +41,13 @@ const scoped = (component: string) => byName[component].split('<style scoped>')[
 /** template of a component */
 const template = (component: string) => byName[component].split('</script>')[1].split('<style scoped>')[0]
 
-/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
- *  sheet or a detail, as in the mockups */
+/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names of the
+ *  sheets and of the details, of the cards and of the rows of the characters, as in the mockups */
 const TITLES = [
   '.app-name',
   '.sheet-name',
   '.detail-name',
+  '.character-name',
   '.window-title',
   '.title-strip > :is(h2, h3)',
   '.dialog-title',
@@ -103,17 +105,20 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
   })
 })
 
-/** contrast ratio (WCAG 2) of two colours of `:root`, written #rrggbb */
-const contrast = (text: string, background: string) => {
+/** contrast ratio (WCAG 2) of two colours written #rrggbb */
+const ratio = (text: string, background: string) => {
   const [dark, light] = [text, background]
-    .map((name) => {
-      const channels = /^#(..)(..)(..)$/.exec(root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
+    .map((colour) => {
+      const channels = /^#(..)(..)(..)$/.exec(colour)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
       const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     })
     .sort((a, b) => a - b)
   return (light + 0.05) / (dark + 0.05)
 }
+
+/** contrast ratio of two colours of `:root` */
+const contrast = (text: string, background: string) => ratio(root(text)!, root(background)!)
 
 describe('contrast of the texts', { tags: ['integration'] }, () => {
   const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
@@ -125,6 +130,17 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
   it.each(['--text', '--muted', '--faint'])('keeps %s at 7:1 or more on every background', (text) => {
     for (const background of backgrounds) {
       expect(contrast(text, background), background).toBeGreaterThanOrEqual(7)
+    }
+  })
+
+  it('keeps the names of the characters and their texts at 4.5:1 or more on the metal of a card and of a row', () => {
+    // lightest pixel of metal-worn.webp, under the lightest end of the veil of textures.css
+    const veil = /:is\(\.character-card, \.character-row\)[^{]*\{[^}]*?rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const metal = `#${[43, 45, 46].map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
+    const colours = [...CLASS_COLOR, 'var(--muted)', 'var(--faint)', 'var(--gold)']
+    for (const colour of colours) {
+      const text = /^var\((.*)\)$/.exec(colour)
+      expect(ratio(text ? root(text[1])! : colour, metal), colour).toBeGreaterThanOrEqual(4.5)
     }
   })
 
@@ -238,8 +254,6 @@ describe('fonts', { tags: ['integration'] }, () => {
   }
 
   it.each([
-    ['CharacterCard', 'character.name'],
-    ['CharacterRow', 'character.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
@@ -257,7 +271,9 @@ describe('fonts', { tags: ['integration'] }, () => {
   })
 
   it.each([
+    ['CharacterCard', 'character.name', '.character-name'],
     ['CharacterDetail', 'character.name', '.sheet-name'],
+    ['CharacterRow', 'character.name', '.character-name'],
     ['CopiesPanel', 'info.name', '.card-band'],
     ['MercenaryCard', 'mercenary.name', '.detail-name'],
     ['QuestDetails', 'chosen.q.name', '.detail-name'],
@@ -987,24 +1003,82 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
     )
   })
 
-  it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {
-    const row = scoped('CharacterRow')
-    expect(rule(row, '.class')).toContain('container: row-class / inline-size;')
-    const narrow = row.split('@container row-class (width < 42px) {')[1]?.split('\n}')[0] ?? ''
-    // transparent and not removed: a screen reader still reads it
-    expect(rule(narrow, '.class-name')).toContain('opacity: 0;')
-    // the gap before the class is inside it: without room for the class, the name takes the gap too
-    expect(rule(row, '.class')).toContain('margin-left: -8px;')
-    expect(rule(row, '.class-name')).toContain('padding-left: 8px;')
+  it('gives the rows the height of the mockup, 3 px apart, taller when their texts need it', () => {
+    const row = rule(scoped('CharacterRow'), '.character-row')!
+    expect(row).toContain('min-height: 46px;')
+    expect(row).not.toMatch(/[\s;]height:/)
+    expect(rule(view, '.rows')).toMatch(/display: flex;\s*flex-direction: column;\s*gap: 3px;/)
   })
 
-  it('keeps a character on one line: the class is cut before the name, the level never', () => {
+  it('cuts neither the name, nor the class, nor the level of a row: the marks go under them', () => {
     const row = scoped('CharacterRow')
-    expect(rule(row, '.name,\n.class-name')).toContain('white-space: nowrap;')
-    expect(rule(row, '.name')).not.toContain('flex')
-    expect(rule(row, '.class')).toContain('flex: 1 1 0;')
-    expect(rule(row, '.level')).toContain('flex: none;')
-    expect(rule(row, '.portrait')).toMatch(/width: 24px;\s*height: 24px;/)
+    expect(row).not.toContain('text-overflow')
+    expect(row).not.toContain('nowrap')
+    expect(rule(row, '.second')).toContain('flex-wrap: wrap;')
+  })
+
+  it('frames the row of the open sheet in gold, ticked or not', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.character-row.open')).toMatch(/border-color: var\(--gold\);\s*box-shadow: inset 0 0 0 1px/)
+    const frame = (selector: string) => row.indexOf(`\n${selector} {`)
+    // it comes after the other states, whose border it replaces
+    expect(frame('.character-row.open')).toBeGreaterThan(frame('.character-row.selected'))
+    expect(frame('.character-row.open')).toBeGreaterThan(frame('.character-row:hover'))
+  })
+})
+
+describe('names of the characters, on the cards and on the rows', { tags: ['integration'] }, () => {
+  const sizes = (component: string, selector: string) =>
+    [...rule(scoped(component), selector)!.matchAll(/(--name[\w-]*): ([\d.]+)px;/g)].map(([, name, px]) => [name, Number(px)])
+
+  it('follow one shared rule: a long name is smaller, one that still does not fit wraps', () => {
+    expect(rule(css, '.character-name')).toMatch(/font-size: var\(--name\);[^}]*overflow-wrap: anywhere;/)
+    expect(rule(css, '.character-name.long')).toContain('font-size: var(--name-long);')
+    expect(rule(css, '.character-name.longest')).toContain('font-size: var(--name-longest);')
+    for (const component of ['CharacterCard', 'CharacterRow'])
+      expect(rule(scoped(component), '.name')).not.toMatch(/font-size|letter-spacing/)
+  })
+
+  it('are never under 12 px, smaller where the banner or a narrow list takes the room', () => {
+    expect(sizes('CharacterCard', '.card')).toEqual([['--name', 15.5], ['--name-long', 14], ['--name-longest', 13]])
+    expect(sizes('CharacterCard', '.card.hardcore')).toEqual([['--name-long', 13], ['--name-longest', 12]])
+    expect(sizes('CharacterRow', '.texts')).toEqual([['--name', 14], ['--name-long', 13], ['--name-longest', 13]])
+    const narrow = scoped('CharacterRow').split('@container character-row (width < 210px) {')[1]?.split('\n}')[0] ?? ''
+    expect(narrow).toContain('--name-longest: 12px;')
+  })
+
+  it('keep the height of their line, whatever their size', () => {
+    expect(rule(scoped('CharacterCard'), '.name')).toContain('line-height: 21px;')
+    expect(rule(scoped('CharacterRow'), '.name')).toContain('line-height: 17.5px;')
+  })
+})
+
+describe('cards of the characters', { tags: ['integration'] }, () => {
+  const card = scoped('CharacterCard')
+
+  it('are at least 270 px wide, as in the mockup', () => {
+    expect(rule(scoped('CharactersView'), '.grid')).toContain('repeat(auto-fill, minmax(270px, 1fr))')
+  })
+
+  it('never cut a name, and keep it clear of the checkbox and of the banner', () => {
+    expect(rule(card, '.name')).toContain('padding-right: 20px;')
+    expect(rule(card, '.card.hardcore .name')).toContain('padding-right: 44px;')
+    expect(card).not.toContain('text-overflow')
+  })
+
+  it('never draw a portrait larger than its file, 100 px, in a card made taller by its badges', () => {
+    expect(rule(card, '.portrait')).toContain('width: 100px;')
+    expect(rule(card, '.avatar')).toMatch(/width: 100%;\s*height: 100px;/)
+  })
+
+  it('write the level over a veil that keeps it readable on the lightest portrait', () => {
+    const veil = /linear-gradient\(([^;]*)\);/.exec(rule(card, '.portrait::after')!)![1].replace(/\s+/g, ' ')
+    // the level is 23 px high from the bottom edge: the veil keeps its full strength until there
+    expect(veil).toBe('transparent, color-mix(in srgb, var(--black) 70%, transparent) 14px')
+    expect(rule(card, '.portrait::after')).toContain('height: 40px;')
+    expect(rule(card, '.level')).toMatch(/bottom: 4px;/)
+    // a white portrait behind the veil at 70%
+    expect(ratio('#e9dcc0', '#4d4d4d')).toBeGreaterThanOrEqual(4.5)
   })
 })
 
@@ -1286,7 +1360,6 @@ describe('vertical gold bar of a selection', () => {
     )
     expect(found.filter(([, , width]) => width !== WIDTH)).toEqual([])
     expect(found.map(([file, selector]) => `${file} ${selector}`).sort()).toEqual([
-      'CharacterRow.vue .character-row.open',
       'CollectionSelector.vue .choices li.on',
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
@@ -1485,6 +1558,13 @@ describe('page of the backups', { tags: ['integration'] }, () => {
 
   it('hides the box of the characters of a backup, which cannot be selected', () => {
     expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
+  })
+
+  it('spaces the framed rows of the characters of a backup, and lights the frame of the one hovered, its mark included', () => {
+    const restore = scoped('BackupRestore')
+    expect(rule(restore, '.character')).toContain('margin-top: 3px;')
+    expect(rule(restore, '.character')).not.toContain('border')
+    expect(rule(restore, '.character:hover > .character-row')).toContain('border-color: var(--border-strong);')
   })
 
   it('writes the result of a restore in a band of the full width, under the header of the sheet', () => {

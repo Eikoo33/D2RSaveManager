@@ -78,7 +78,7 @@ const COLOURS: Allowed = {
     '#5fd6cc': TURQUOISE,
   },
   BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
-  CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
+  CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW, '#fff': 'number of the level, over the portrait' },
   CharacterDetail: {
     '#3a2d20': PORTRAIT,
     '#19140f': PORTRAIT,

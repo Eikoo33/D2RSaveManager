@@ -234,9 +234,7 @@ For a version **below** 97:
 **Front internal**:
 
 - none for the format: `saveVersion` (`frontend/src/api.ts`) is not displayed;
-- for a new `gameVersion` only:
-  - `CharacterCard.vue` shows the "RotW" badge for `gameVersion === 3` only;
-  - `CharacterDetail.vue` shows `gameVersionLabel` (empty for an unknown value).
+- for a new `gameVersion` only: `CharacterDetail.vue` shows `gameVersionLabel` (empty for an unknown value).
 
 ## Procedure
 
@@ -561,9 +559,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 1. Backend:
    - `backend/crates/d2r-core/src/scan_labels.rs`: `game_version_label`, with a test in the same file;
    - the `gameVersion.*` keys of `translations/en.json` / `fr.json`.
-2. Front end:
-   - `frontend/src/components/characters/CharacterCard.vue`: the badge is shown for `gameVersion === 3` only, with the i18n keys `rotw` / `rotwTitle` of `frontend/src/locales/en.ts` and of every other `locales/<code>.ts`;
-   - its test `CharacterCard.test.ts`.
+2. Front end: nothing. `CharacterDetail.vue` shows the `gameVersionLabel` that the backend sends. A character card does not show the version.
 3. The expansion itself is still derived from `game_version > 1` (`character.rs`): check that it stays true.
 4. A new `gameVersion` is also a new kind of game, with its two game modes: follow [new-game-mode.md](new-game-mode.md).
 

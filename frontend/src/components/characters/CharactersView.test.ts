@@ -409,7 +409,7 @@ describe('Characters tab', () => {
   })
 
   describe('cards', () => {
-    it('carry the portrait, the name in the colour of the class, the class, the level, the badges and the date', async () => {
+    it('carry the portrait, the name in the colour of the class, the class, the level, the badges, the items and the date', async () => {
       characters([
         character('Azula', { classId: 0, className: 'Amazon', level: 90, hardcore: true, dead: true, lastModified: 1 }),
         character('Brutus', { classId: 4, className: 'Barbarian', ladder: true, gameVersion: 3, itemCount: 1 }),
@@ -418,18 +418,21 @@ describe('Characters tab', () => {
       ])
       const w = await page()
       const img = card(w, 'Azula').get('img.avatar')
-      expect(img.attributes('alt')).toBe('Amazon')
+      expect(img.attributes('alt')).toBe('')
       expect(img.attributes('title')).toBe('Amazon')
       expect(img.attributes('src')).toContain('amazon')
-      expect(img.attributes('style')).toContain('border-color: #d9b04e')
+      expect(card(w, 'Azula').get('.portrait').attributes('style')).toContain('border-color: #d9b04e')
       expect(card(w, 'Azula').get('.name').attributes('style')).toContain('color: #d9b04e')
-      expect(text(card(w, 'Azula').get('.muted').text())).toBe('Amazon · lvl 90')
+      expect(card(w, 'Azula').get('.class').text()).toBe('Amazon')
+      expect(card(w, 'Azula').get('.level').text()).toBe('lvl 90')
+      expect(card(w, 'Azula').get('.items').text()).toBe('3 items')
+      expect(card(w, 'Brutus').get('.items').text()).toBe('1 item')
       expect(card(w, 'Azula').get('.date').text()).not.toBe('')
       expect(card(w, 'Brutus').get('.date').text()).toBe('')
 
-      expect(tags(w, 'Azula')).toEqual(['Dead', '3 items'])
-      expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 item'])
-      expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
+      expect(tags(w, 'Azula')).toEqual(['Dead'])
+      expect(tags(w, 'Brutus')).toEqual(['Ladder'])
+      expect(tags(w, 'Cyra')).toEqual(['⚠ partial read'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
 
       // unknown class: no portrait, a "?" in the place of the abbreviation
@@ -736,7 +739,7 @@ describe('Characters tab', () => {
       const w = await page()
       expect(sectionTitles(w)).toEqual(['Played characters (2)', 'Mules (1)'])
       expect(names(w)).toEqual(['Azula', 'Brutus', 'MuleOne'])
-      expect(tags(w, 'MuleOne')).toEqual(['Mule', '3 items'])
+      expect(tags(w, 'MuleOne')).toEqual(['Mule'])
       expect(sidebar(w).props('kindCounts')).toEqual({ played: 2, mules: 1 })
       expect(sidebar(w).props('selected')).toBe('')
     })
@@ -864,7 +867,7 @@ describe('Characters tab', () => {
       expect(one.attributes('title')).toBe('On peut encore y ranger 1 objet 2×2 (inventaire et coffre personnel)')
     })
 
-    it('beside an open sheet, writes the number of spots alone before the level, next to the shape', async () => {
+    it('beside an open sheet, writes the number of spots alone after the class and the level, next to the shape', async () => {
       const w = await page()
       await size(w, '2x2')
       await card(w, 'MuleB').trigger('click')
@@ -873,7 +876,7 @@ describe('Characters tab', () => {
       expect(text(badge.text())).toBe('3')
       expect(badge.attributes('title')).toBe('3 more 2×2 items fit (inventory and personal stash)')
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
-      expect(badge.element.nextElementSibling!.textContent).toBe('lvl 80')
+      expect(text(badge.element.previousElementSibling!.textContent!)).toBe('Sorceress · lvl 80')
     })
 
     it.each([
@@ -1256,19 +1259,17 @@ describe('state badges of the character cards', () => {
     vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
   })
 
-  it('in English, the "Hardcore" banner, "Ladder" and "RotW" with the full name in a tooltip', async () => {
+  it('in English, the "Hardcore" banner and "Ladder"; Reign of the Warlock, named in the header, has no badge', async () => {
     const w = await view()
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Hardcore')
-    expect(tags(w).map((b) => b.text())).toEqual(['Ladder', 'RotW', '3 items'])
-    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
+    expect(tags(w).map((b) => b.text())).toEqual(['Ladder'])
   })
 
-  it('in French, the terms of the game « Extrême » and « Tournoi »; RotW stays a proper noun', async () => {
+  it('in French, the terms of the game « Extrême » and « Tournoi »', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
-    expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
-    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
+    expect(tags(w).map((b) => b.text())).toEqual(['Tournoi'])
   })
 })
 

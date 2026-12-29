@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100vh;display:block}</style><iframe id="f"></iframe><script>
+const q=new URLSearchParams(location.search);localStorage.setItem('tab','characters')
+const f=document.getElementById('f'),w=ms=>new Promise(r=>setTimeout(r,ms));f.src='/'
+f.onload=async()=>{const d=f.contentDocument,v=q.get('v');await w(2000)
+ // states for the picture: one card ticked, one hardcore and dead (class added by hand), one hovered
+ const cards=[...d.querySelectorAll('article.card')]
+ if(q.has('states')&&!q.has('open')){cards[1]?.querySelector('input').click();await w(400)}
+ const st=d.createElement('style');st.textContent='*{transition:none!important}'+(v?await(await fetch('/'+v+'.css')).text():'');d.head.append(st)
+ if(q.has('open')){[...d.querySelectorAll('article.card')].find(c=>c.textContent.includes('Lydia')).click();await w(1500);d.querySelectorAll('article.character-row')[1].querySelector('input').click();await w(300)
+  const two=q.get('row')==='2';for(const r of d.querySelectorAll('article.character-row')){if(!q.has('row'))break;r.classList.add('r','r'+q.get('row'));const p=r.querySelector('.portrait');r.style.setProperty('--class',p.style.borderColor)
+   if(two){const w2=d.createElement('span');w2.className='two';const n=r.querySelector('.name'),c=r.querySelector('.class'),l=r.querySelector('.level');n.before(w2);w2.append(n,c);c.querySelector('.class-name').textContent+=' · '+l.textContent;l.remove()}}
+  return}
+ if(!v||v==='0')return
+ for(const c of d.querySelectorAll('article.card')){c.classList.add('m')
+  const a=c.querySelector('.avatar'),sub=c.querySelector('.info>.muted'),col=a.style.borderColor;c.style.setProperty('--class',col)
+  const [cls,lv]=sub.textContent.split(' · ');if(v!=='c')sub.textContent=cls
+  const p=d.createElement('div');p.className='por';a.replaceWith(p);p.append(a)
+  const l=d.createElement('div');l.className='lv';l.innerHTML='<small>niv.</small><b>'+lv.replace(/\D/g,'')+'</b>';p.append(l)
+  const tags=c.querySelector('.tags'),date=c.querySelector('.date')
+  if(v==='b2'){for(const b of [...tags.children])if(b.textContent.trim()==='RotW')b.remove()
+   const n=tags.lastElementChild,k=d.createElement('div');k.className='date faint n';k.textContent=n.textContent.trim();n.remove();date.before(k)
+   const r=d.createElement('div');r.className='line';sub.replaceWith(r);r.append(sub,tags)}
+  else if(v!=='a'){for(const b of [...tags.children])if(b.textContent.trim()==='RotW')b.remove()
+   const n=tags.lastElementChild;const s=d.createElement('span');s.textContent=n.textContent.trim();n.remove();s.className='n';
+   date.textContent=date.textContent.trim();date.prepend(s,' · ');if(!tags.children.length)tags.remove()}
+ }}
+</script>
