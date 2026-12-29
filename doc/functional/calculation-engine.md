@@ -40,7 +40,7 @@ flowchart TD
     L1 --> L6
     L6 --> L7["7. Effects of the skills<br/>passive skills, masteries, auras,<br/>skills with a duration"]
     T --> L7
-    L5 --> L8["8. Values with the skills"]
+    L4 --> L8["8. Values with the skills"]
     L7 --> L8
     L8 --> L9["9. Selected skill<br/>attack rating and damage of a button"]
     L6 --> L9
