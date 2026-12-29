@@ -1330,7 +1330,7 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 | Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
 | Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced`, `passiveChances[weaponSet]`, `passiveSkills[weaponSet]` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds neither points, nor `passiveChances`, nor `passiveSkills` (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the skills change: the auras, the passive skill of the mercenary and the active skills of the character that reach it. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds neither points, nor `passiveChances`, nor `passiveSkills` (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one. Its values with the skills are those of the weapon set of the character.
 
@@ -2035,7 +2035,7 @@ With two weapons, each weapon has its own rows. They replace the single rows "At
 
 The last two rows look like those of a single weapon. Their labels are indented 14 px.
 
-For a mercenary, only the auras count in the `withSkills` of a sword. It is null when no aura changes its values.
+For a mercenary, the `withSkills` of a sword counts the auras and the active skills of the character that reach the mercenary. Among these skills, only Battle Command can change an attack rating or a damage. It raises the level of the auras that come from a skill. `withSkills` is null when nothing changes the values of the sword.
 
 #### Lines of `StatSources`
 

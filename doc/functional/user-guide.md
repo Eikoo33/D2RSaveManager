@@ -142,7 +142,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
     - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)".
     - The level of an aura is blue when an item gives it.
-    - The line gives the level of the aura with the weapon set displayed. It names this set when the other set gives another level.
+    - The line gives the level of the aura with the weapon set displayed. It names this set when the other set gives another level or does not give the aura.
     - A weapon can give an aura with its own weapon set only. Display this set to see the aura in the list. It keeps its tick when you display the other set.
     - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
       - The Paladin needs at least one point in the aura.
@@ -152,10 +152,10 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Active skills:** some skills last after you cast them, such as Battle Orders, Fade or Holy Shield. Your save does not tell which ones are active. Tick them in the list **Active skills**, under the auras.
 
     - The list holds the skills that your character can cast on itself. They come from its points or from its items. The list leaves out the skills that change no value of the sheet.
-    - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand.
+    - The list can change with the weapon set. Holy Shield needs a shield. Frenzy needs a melee weapon in each hand. The hexes of a Warlock need a weapon.
     - At the start, no skill is ticked.
     - The values **With skills** change as soon as you tick a skill. So do the values of the block **Skills**.
-    - A skill counts with both weapon sets, because it stays active when you change weapons in the game. Its level is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
+    - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
     - Some skills cannot be active together, such as Fade and Burst of Speed. When you tick one, the other loses its tick.
     - Feral Rage needs the shape of a werewolf. Maul needs the shape of a werebear. Tick the shape too. Without it, the line of the skill is greyed and says what is missing.
     - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
@@ -166,7 +166,8 @@ The full, numbered list of requirements is in the [functional specification](fun
     |---|---|
     | the top | the skill, its level, then the points you invested, in brackets |
     | the values | the attack rating and the damage of the skill |
-    | a sentence | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura |
+    | a sentence above the values | for Smite, whether Holy Shield counts. For a skill that a Druid can use in both shapes, the shape that counts |
+    | a sentence under the values | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura. On a card **Aura**, it says that the damage is around the character |
 
     - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
     - The level is blue when items raise it. Battle Command raises it too when you tick it in **Active skills**. The levels in the menu do not count Battle Command.

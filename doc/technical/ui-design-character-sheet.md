@@ -741,9 +741,17 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 **Card** (`SelectedSkillCard`). A block inside the block: a thin border, a darker background and no gold strip. Its padding is 7 × 8 px. From top to bottom:
 
 1. the head;
-2. a sentence in `--muted`, when the values depend on an [active skill](#choice-of-the-active-skills). Example: "With Holy Shield, ticked in “Active skills”.";
+2. a sentence in `--muted`, when the values depend on an [active skill](#choice-of-the-active-skills). Its forms are in the table below;
 3. the values, 12.5 px, one row per value. The name is at the left, the value at the right;
 4. a sentence in `--muted`, for an aura or for a skill without a value.
+
+The sentence above the values has three forms:
+
+| Skill of the card | Sentence |
+|---|---|
+| Smite, Holy Shield ticked | "With Holy Shield, ticked in “Active skills”." |
+| Smite, Holy Shield not ticked | "Without Holy Shield. To count it, tick it in “Active skills”." |
+| a skill that a Druid can use in both shapes | "Values with Werewolf. The shape is chosen in “Active skills”." |
 
 **Head of the card.** It holds, in this order:
 
@@ -839,6 +847,7 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 
 - Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
 - A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
+- The Mercenary tab lists only the skills that change the values of the mercenary: Shout, Battle Orders and Battle Command.
 - No box is ticked at first.
 - Without any skill to offer, the block is absent.
 
@@ -848,7 +857,14 @@ The lines are in one column, without icons. So a long list stays easy to read in
 
 **Skills that exclude each other.** Some skills cannot be active together. A tick on one unticks the others at once, without a question.
 
-**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So the line is not faded like a disabled control.
+**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics:
+
+| Why it does not count | Reason |
+|---|---|
+| its shape is not active | "Needs Werewolf active" |
+| another ticked skill excludes it | "Cannot be active with Fade" |
+
+The box stays ticked and can be clicked. So the line is not faded like a disabled control.
 
 ### Detail of a value
 
