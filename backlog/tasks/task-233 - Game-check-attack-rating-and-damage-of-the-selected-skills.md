@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:10:33Z'
+updated_date: '2026-12-29T13:15:02Z'
 labels:
   - game-data
   - backend
@@ -342,4 +342,14 @@ The same rule gives the minimum of 1 of Charged Strike and of Lightning Bolt (1 
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | Replaces the decision above on two weapons: the application keeps the damage of each weapon for a skill such as Berserk. The game shows the right hand only. The documents say it | user |
+
+Three captures of Ilda, weapon set I, on the screen and in the tooltips.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Charged Bolt 28 | 261-283 | the same | confirmed: the synergy raises the minimum |
+| Nova 24 | 841-1173 | the same | confirmed: the synergy raises the minimum |
+| Lightning 28 | 4-12783 in the tooltip, 4-13K on the screen | 26-12783 | maximum confirmed, minimum to correct |
+
+Rule: the synergies do not raise the minimum of a skill whose minimum in the table is 1 and never grows (`EMinLev` 0): Lightning, Chain Lightning, Charged Strike, Lightning Bolt are seen. The percent of the element raises it. The game shortens a value from 10000 on its screen (13K).
 <!-- SECTION:NOTES:END -->
