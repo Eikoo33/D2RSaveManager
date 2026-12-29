@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
-updated_date: '2026-12-29T11:54:25Z'
+updated_date: '2026-12-29T12:02:17Z'
 labels:
   - backend
   - frontend
@@ -111,4 +111,14 @@ Valhara, in town, tab I, Chilling Armor just cast by Fortitude.
 | resistances (fire, cold, lightning, poison) | 18, -13, 55, 3 | the same |
 
 Her items give +2 to all skills. The level 17 would give 6481. So the bonuses to skills do not raise the level of an item.
+
+Capture of the user, 2026-12-29: Kara in town, normal attack, before and after Venom 3 cast by the charges of Arachnid Mesh.
+
+| Value | Game | Application | Result |
+| --- | --- | --- | --- |
+| Attack damage, no active skill | 6-60 | 6-60 | confirmed |
+| Attack damage, Venom of the belt | 96-170 | 96-170 (poison 90-110 added) | confirmed |
+| Attack rating | 75 | 75 | confirmed |
+
+The charges follow the rule of the other skills cast by the items: the level written on the item counts, and the bonuses to the skills do not raise it. The game draws the damage in yellow before, in green with Venom.
 <!-- SECTION:NOTES:END -->

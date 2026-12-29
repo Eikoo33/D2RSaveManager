@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T11:54:26Z'
+updated_date: '2026-12-29T12:02:17Z'
 labels:
   - game-data
   - backend
@@ -149,4 +149,25 @@ Left to check in the game after TASK-235 (rules marked "to check" in business-ru
 | Mark of the Wolf, Mark of the Bear | Metamorphosis, on a Druid |
 | Delirium | the user does not have the item |
 | a mercenary does not use the charges of its items | a mercenary with such an item |
+
+Captures of the user, 2026-12-29: Dragon Tail 15 of Anjali on a button, tab II, and its tooltip (level 15, attack rating +230 %, fire damage +330 %). They replace the line "Still wanted: Dragon Tail 15".
+
+| Value | Game | Application today | Rules of the first capture | Result |
+| --- | --- | --- | --- | --- |
+| attack rating | 2681 | 2527 | 2681 | rule confirmed |
+| damage | 222-386 | 35-96 | 239-366 | base confirmed, two rules of the elements to change |
+
+| Part of the damage of Dragon Tail | Minimum | Maximum |
+| --- | --- | --- |
+| base of the strength and the dexterity: (82 + 98 - 20) / 4 and / 3 | 40 | 53 |
+| boots 4-10, with the percent of the strength (98 %) | 7 | 19 |
+| fire: 330 % of the kick (47 and 72), without the fire skill damage of the items (24 %) | 155 | 237 |
+| cold of the items, with their percent | 18 | 54 |
+| lightning of the items, with their percent | 2 | 23 |
+| total | 222 | 386 |
+
+- The fire skill damage of the items does not raise the fire of Dragon Tail on the character screen.
+- The cold and the lightning of the items count for Dragon Tail. They do not count for Dragon Talon (98-146 is the physical damage alone).
+- No capture shows Dragon Flight. It has no element of its own, like Dragon Talon: its damage is deduced from the one of Dragon Talon.
+- The two totals of Dragon Tail and the two of Dragon Talon are found exactly with one same base.
 <!-- SECTION:NOTES:END -->
