@@ -654,24 +654,9 @@ Under the list, `.results-foot` stays visible:
 - "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
-- When a new search succeeds, `replaceEntries` puts the list back at its top (`toTop` of [`useKeptScroll`](#scroll-position-kept-behind-another-tab)). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
+- When a new search succeeds, `replaceEntries` puts the list back at its top (`scrollTop = 0`). It also adds 1 to `searches`, the `data-shows` of the list ([Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab)). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
-
-### Scroll position kept behind another tab
-
-The browser forgets the scroll position of an element that leaves the page. `onDeactivated` runs too late to read it. `useKeptScroll(list)` of `keptScroll.ts` keeps it for the list of `ItemsView`:
-
-1. It notes the position at each scroll. The event of a last scroll can come once the list has left the page. The list then has no height, and the event is ignored.
-2. `onActivated` puts the position back, before the browser draws and before it looks at the end of the list.
-
-| Behind another tab | Position on the way back |
-|---|---|
-| nothing changes | the one the user left |
-| `readAgain` reads the results again | the one the user left |
-| a new search answers | the top |
-
-`useKeptScroll` returns `toTop`. It puts the list at its top, and forgets the position noted.
 
 ### Next page loaded by itself
 
@@ -2232,7 +2217,6 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
 | `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
 | `useNearEnd(list, end, ready, load)` | `nearEnd.ts` | calls `load()` when the end of a list is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
-| `useKeptScroll(list)` | `keptScroll.ts` | keeps the scroll position of a list behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 
@@ -2954,6 +2938,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 - Each tab is a `role="tab"` button. The tab shown has `aria-selected="true"`, which gives it the look of the open tab (see [Tabs and sub-tabs](#tabs-and-sub-tabs)).
 - The file of a view is loaded the first time its tab opens (see [Views loaded on demand](#views-loaded-on-demand)).
 - The loaded views stay alive between two tabs (`KeepAlive`).
+- Their scroll positions are kept too, see [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab).
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
@@ -2973,6 +2958,38 @@ The "?" is a link, not a button:
 - its `title` and `aria-label` are `userGuide`: "User guide (PDF)", "Guide utilisateur (PDF, en anglais)", since the guide exists only in English.
 
 `style.css` gives `a.ghost` the look of `button.ghost` (see [ui-design.md, Header of the application](ui-design.md#header-of-the-application)).
+
+### Scroll position kept behind another tab
+
+([`EF-NAV-03`](../functional/functional-specification.md#ef-nav-03))
+
+The browser forgets the scroll position of an element that leaves the page. `App.vue` keeps the positions of the whole tab, with the functions of `keptScroll.ts`. A component has nothing to do for its areas that scroll.
+
+1. The user clicks a tab. `setTab` calls `keepScroll(root)` before the view leaves the page. `root` is `div.content`. The function notes the position of each element that is not at its top left.
+2. Vue shows the other view.
+3. `putBackScroll(root)` runs after `nextTick`, before the browser draws. It puts the elements of the view back at the position noted.
+
+The positions are in a `WeakMap`, by element. An element removed meanwhile is forgotten with its position. No scroll is listened to.
+
+| Case | Position on the way back |
+|---|---|
+| the results or the saves were read again | the one the user left |
+| `data-shows` of the element has changed | the top |
+| the game mode shown has changed (`forgetScroll`) | the top, for every tab |
+| the tab is opened by `store.navigate` or `store.openFavourites` | the top. `openTab` shows the view without `putBackScroll`. The view then scrolls to what was asked for |
+
+An element keeps its place in the page when its content is replaced. It then says what it shows in the attribute `data-shows`:
+
+| Element | `data-shows` |
+|---|---|
+| grid of the characters (`CharactersView`) | the folder |
+| sheet of a character (`CharacterDetail`) | the tab shown |
+| results of the Items tab (`ItemsView`) | `searches`, the number of new searches shown |
+| items of a favourite list (`FavouriteEntries`) | the name of the list |
+
+A new area whose content can be replaced behind another tab gets this attribute too.
+
+The Collection tab reads its collection after its return. When the collection chosen no longer exists, the global one takes its place at the position kept.
 
 ### Game mode
 
@@ -3132,7 +3149,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `cardAutoClose.ts` | the closing of a card 1 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
-| `keptScroll.ts` | the scroll position of a list, kept behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
+| `keptScroll.ts` | the scroll positions of a tab, kept behind another one. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `nearEnd.ts` | the next rows of a list, loaded when its end is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |

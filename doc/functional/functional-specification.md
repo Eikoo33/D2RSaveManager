@@ -1550,7 +1550,7 @@ The interface is a web application, served on the user's machine by the backend,
     - Nothing loads during a search, just after typing, nor while another tab is shown.
     - The rows shown, the scroll position, the open groups and the chosen item stay.
     - The foot follows each load. While rows remain, it holds "Show more (N remaining)" / "Afficher plus (N restants)". This button loads the next rows at once.
-  - **Back from another tab**: the list is where the user left it, and the return loads nothing. It is at its top when a new search has answered meanwhile.
+  - **Back from another tab**: the list keeps its position ([EF-NAV-03](#ef-nav-03)), and the return loads no more rows. It is at its top when a new search has answered meanwhile.
   - **Added rows**: they stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
   - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
     - The rows and the counts of the former search disappear. The card of its item closes.
@@ -1656,6 +1656,10 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-nav-01"></a>**EF-NAV-01** Every character or stash name is a link, always underlined with a thin line. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
 
 - <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, card, set / unique box), the link also selects the item. It expands its location or opens the stash tab.
+
+- <a id="ef-nav-03"></a>**EF-NAV-03** Each tab of the header comes back where the user left it. Every area that scrolls keeps its position: the lists, the windows, the open sheet, the card of an item.
+  - **Same content only**: an area starts at its top when its content was replaced meanwhile. Examples: another game mode, another folder, another favourite list, a tab of the sheet that is gone.
+  - **Request from another tab**: the tab opened by a link does not take its former position. It shows what was asked for, a character, a stash, an item or a favourite list.
 
 ### 4.8 Archiving characters
 

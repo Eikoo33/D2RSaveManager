@@ -481,7 +481,7 @@ async function restore() {
 </script>
 
 <template>
-  <section class="detail scroll">
+  <section class="detail scroll" :data-shows="shownTab">
     <header>
       <img
         v-if="CLASS_IMAGE[character.classId]"

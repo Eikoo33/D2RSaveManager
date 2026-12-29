@@ -1712,68 +1712,6 @@ describe('search', () => {
     })
   })
 
-  describe('scroll position, back from another tab', () => {
-    /** the page of the tab, with 100 rows in the list, and `leave` and `comeBack` that do what the browser does */
-    async function tabs() {
-      const found = (prefix: string) => page(Array.from({ length: 100 }, (_, i) => [rec(`${prefix}${i}`)]))
-      items.mockImplementation(async () => found('i'))
-      let height = 600
-      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => height)
-      const shown = ref(true)
-      const w = mount(() => h(KeepAlive, null, [shown.value ? h(ItemsView) : h('p')]), {
-        global: { stubs: STUBS },
-        attachTo: document.body,
-      })
-      await flushPromises()
-      const list = w.get('.list').element
-      const scrollTo = (top: number) => {
-        list.scrollTop = top
-        list.dispatchEvent(new Event('scroll'))
-      }
-      const leave = async () => {
-        shown.value = false
-        await flushPromises()
-        // an element out of the page has no size nor position; the event of a last scroll can still come
-        height = 0
-        scrollTo(0)
-      }
-      const comeBack = async () => {
-        height = 600
-        shown.value = true
-        await flushPromises()
-      }
-      return { w, list, scrollTo, leave, comeBack, found }
-    }
-
-    it('is the one the user left, even when the results were read again meanwhile', async () => {
-      const { list, scrollTo, leave, comeBack } = await tabs()
-      scrollTo(900)
-      await leave()
-      await comeBack()
-      expect(list.scrollTop).toBe(900)
-      await leave()
-      store.revision++
-      await flushPromises()
-      await comeBack()
-      expect(list.scrollTop).toBe(900)
-      expect(items).toHaveBeenCalledTimes(2)
-    })
-
-    it('is the top when a new search has answered meanwhile', async () => {
-      const { w, list, scrollTo, leave, comeBack, found } = await tabs()
-      scrollTo(900)
-      const answer = deferred<ItemPage>()
-      items.mockReturnValueOnce(answer.promise)
-      await w.get('.toolbar select').setValue('owner')
-      await leave()
-      answer.resolve(found('z'))
-      await flushPromises()
-      await comeBack()
-      expect(list.scrollTop).toBe(0)
-      expect(w.get('.list .row').text()).toContain('z0')
-    })
-  })
-
   describe('a new search that fails', () => {
     const error = (w: W) => w.find('.list .error-text')
     const retry = (w: W) => w.get('.list .empty button')
