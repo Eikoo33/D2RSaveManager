@@ -88,6 +88,7 @@ const sheet = (...items: ItemRecord[]) =>
     hiddenCells: [] as OccupiedCells[],
     hiddenItems: [] as ItemRecord[],
     inventoryCarryConflicts: [],
+    weaponSetInHand: 1,
     stats: characterStats(),
     mercenaryStats: null,
     mercenary: null,

@@ -89,6 +89,7 @@ const sheet = (
     hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }, ...hiddenItems.map(cellOf)],
     hiddenItems,
     inventoryCarryConflicts,
+    weaponSetInHand: 1,
   }) as Awaited<ReturnType<typeof api.character>>
 /** detail of a shared stash as the API returns it: its hidden items, and one more hidden cell */
 const stashDetail = (items: ItemRecord[], hiddenItems: ItemRecord[] = []) => ({
