@@ -453,7 +453,7 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([`RG-PERS-10`](#rg-pers-10)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon.
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
     An active skill can lower a value. Example: Berserk brings the defense to 0.
@@ -491,7 +491,7 @@ The interface is a web application, served on the user's machine by the backend,
       | fire | red |
       | physical only | the usual colour of the text |
 
-      An active Enchant comes before all these cases. It gives red. The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
+      For the character only, an active Enchant comes before all these cases. The damage that counts it is red. Enchant does not reach the mercenary. The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
@@ -669,8 +669,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
 
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
-  - **Two values**: the values "with its items" never count the skills. The passive skills of the character, the passive skill of the mercenary and the auras give a second value, "with the skills".
-  - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
+  - **Two values**: the values "with its items" never count the skills. The passive skills of the character, the passive skill of the mercenary, the auras and the active skills give a second value, "with the skills".
+  - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set. An active Battle Command raises it ([`RG-PERS-10`](#rg-pers-10)). The Skills tab does not count Battle Command.
   - **When it exists**: a statistic has a value with the skills only when a passive skill, an aura or an active skill ([`RG-PERS-10`](#rg-pers-10)) changes it.
   - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
   - **Masteries of a weapon**: the mastery of a weapon asks for a type of weapon. It counts when the character holds a weapon of this type and can use it. With bare hands, no mastery counts. With two weapons, each weapon has its own mastery ([`RG-PERS-07`](#rg-pers-07)).
@@ -683,8 +683,8 @@ The interface is a web application, served on the user's machine by the backend,
     | defense | Iron Skin |
     | attack rating | Penetrate, and the mastery of the weapon |
     | damage | the mastery of the weapon |
-    | fire damage of the items | Fire Mastery |
-    | lightning damage of the items | Lightning Mastery |
+    | fire damage of the items, of Holy Fire and of Enchant | Fire Mastery |
+    | lightning damage of the items and of Holy Shock | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
   - **Lines of the passive skills**: some passive skills have an effect that no value of the sheet shows. A group of its own lists them under the advanced statistics of the character ([`RG-PERS-06`](#rg-pers-06)).
@@ -704,7 +704,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
     - A character has one active aura of its own at a time. This list does not show it. It follows the skill buttons.
-    - **Auras of the list**: each tab lists only the auras that have an effect on its wearer with the weapon set shown. Examples:
+    - **Auras of the list**: each tab lists an aura under two conditions. The aura has an effect on the wearer of the tab with one of the two weapon sets at least. It has a level with the weapon set shown. Examples:
       - the Holy Shock that an item gives to the character is not on the Mercenary tab;
       - the Holy Freeze of the mercenary is not on the Character tab;
       - an aura that only a weapon of the weapon set II gives is not listed while the sheet shows the weapon set I.
@@ -844,7 +844,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
-  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery or an aura changes them ([`RG-PERS-03`](#rg-pers-03)).
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery, an aura or an active skill changes them ([`RG-PERS-03`](#rg-pers-03), [`RG-PERS-10`](#rg-pers-10)).
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;
@@ -854,15 +854,17 @@ The interface is a web application, served on the user's machine by the backend,
     6. in a value with the skills, these lines:
        - each passive skill, with its level;
        - then each bonus of an aura that is not active, with the points invested in the aura;
-       - then each active aura, with its level.
+       - then each active aura, with its level;
+       - then each active skill, with its level.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
     - one line for the mastery of the weapon;
-    - one line for each aura that raises the physical damage;
+    - one line for each aura, then for each active skill, that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
     - one line for each aura that adds elemental damage, such as the fire damage of Holy Fire. This line is under the type of this damage. It comes after these lines:
       1. the items and the set bonuses;
       2. the skill damage bonus of the items;
-      3. Fire Mastery or Lightning Mastery.
+      3. Fire Mastery or Lightning Mastery;
+    - one line for each active skill that adds elemental damage, such as Enchant or Venom. This line is under the type of this damage, after the auras.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
     - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too. So do Fire Mastery and Lightning Mastery. These percents count twice in this damage ([rule](business-rules.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
@@ -904,9 +906,10 @@ The interface is a web application, served on the user's machine by the backend,
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
     | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with an elemental aura |
-    | damage of an element | Fire Mastery or Lightning Mastery together with an elemental aura |
+    | damage of the fire | the bonus "+x% to Fire Skill Damage" of the items together with Fire Mastery |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" or "+x% to Cold Skill Damage" of the items together with Holy Fire or Holy Freeze |
+    | damage of the fire | Fire Mastery together with Holy Fire |
+    | poison damage | the bonus "+x% to Poison Skill Damage" of the items together with Venom |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery |
     | attack rating and damage | that Levitation Mastery counts for a bow or a crossbow |
@@ -946,7 +949,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
-  - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)).
+  - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)). Neither has one that the right button holds at the same level or at a higher one.
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the values are those of the active shape ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, they are those of the werewolf.
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).
@@ -955,7 +958,8 @@ The interface is a web application, served on the user's machine by the backend,
     - **Auras of the items**: an item can give an aura that deals a damage around the character, such as Holy Shock. Such an aura has its own card "Aura", after those of the two buttons. The card gives the name of the aura, its level and its damage, one line per type, with their sources.
       - A sentence says what the damage is: "Damage around the character. The maximum is for the closest enemies." / « Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches. »
       - The card shows only an aura that counts with the weapon set shown. The user removes it by unticking the aura in "Other auras" ([`RG-PERS-03`](#rg-pers-03)).
-      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. Its card always shows ([rule](business-rules.md#aura-that-an-item-gives)).
+      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. So the user cannot remove its card ([rule](business-rules.md#aura-that-an-item-gives)).
+      - The right button can hold the same aura, Sanctuary included. The aura with the highest level acts. At the same level, it is the one of the button. When the button wins, the card of the item does not show.
       - There is no other skill to choose on this card.
     - **Active skill that changes the values**: a sentence above the values tells what they count. For Smite, it tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.
@@ -990,7 +994,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | every skill | it has a level of 1 or more with one of the two weapon sets |
     | Holy Shield | the character holds a shield with the weapon set shown |
-    | a hex of the Warlock | the character holds a weapon with the weapon set shown |
+    | a hex of the Warlock | the character holds a weapon other than a claw with the weapon set shown |
     | Frenzy | the character holds a melee weapon in each hand with the weapon set shown |
     | Feral Rage, Maul | the character has the skill of the shape that they ask for |
 
@@ -1018,7 +1022,12 @@ The interface is a web application, served on the user's machine by the backend,
     - **Untick them all**: the link "Back to the skills of the game" of the Character tab unticks all the active skills ([`RG-PERS-08`](#rg-pers-08)).
     - **Skill that disappears**: a skill can leave the list, for example with its item. It is ticked again when it comes back.
     - **Nothing to choose**: without a skill in the list, there is no block.
-  - **To check in the game**: these rules come from the game data.
+  - **To check in the game**: these rules come from the game data. The game confirms these points for Enchant:
+    - its attack rating;
+    - its fire damage together with Fire Mastery;
+    - the red of the damage.
+
+    The other rules are to check.
   - **Rules**: [Skills with a duration](business-rules.md#skills-with-a-duration).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.

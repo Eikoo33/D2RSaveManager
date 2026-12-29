@@ -883,7 +883,7 @@ Each element is a `SkillButtons { usable, left, right, auras }`:
 - `auras` holds the auras that the items give and that deal damage around the character: Holy Fire, Holy Freeze, Holy Shock and Sanctuary. Each one is an `ItemAura { skillId, name, icon, level, values }`. The list is empty without any.
   - `level` is the level of the aura with this weapon set. The levels of several items add up. Battle Command does not raise it.
   - `values` has the kind `spell`.
-  - An aura that the parameter [`auras`](#auras-that-count) switches off is not in the list. That parameter does not offer Sanctuary, which changes no value of the sheet. So Sanctuary is always there.
+  - An aura that the parameter [`auras`](#auras-that-count) switches off is not in the list. That parameter does not offer Sanctuary, which changes no value of the sheet. So the parameter never removes it.
   - The right button can hold the same aura. It is in the list only when the level of the items is higher.
 
 `values` is a `SkillValues`. Its `kind` tells which fields are filled. The others are empty or null:

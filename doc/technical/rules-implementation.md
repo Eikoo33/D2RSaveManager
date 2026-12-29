@@ -1250,7 +1250,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries and of the active auras |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries, of the active auras and of the active skills with a duration |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
 | `ELEMENTS` | the fire, the cold and the lightning, with the names of their statistics: minimum, maximum and percent |
@@ -1330,7 +1330,7 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 
 - `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
-- `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
+- `Wearer.skills` holds what the passive skills, the masteries, the active auras and the active skills with a duration give. `elemental` reads two things in it:
   - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
   - The elemental damage of the auras and of the active skills, such as Enchant. Their lines are `Source::Aura` and `Source::Skill`. The percents raise this damage together with the damage of the items.
 - `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/business-rules.md#percent-of-the-element-of-an-aura)):
@@ -1641,7 +1641,8 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
 | Skills of the buttons in the API | `d2r-app` `skill_buttons_dto::HeldSkills::of_each_set(kind, character, asked)` | the usable skills and the skills of the buttons for each weapon set, without their values |
 | Skills of the buttons in the API | `HeldSkills::own_aura` | the active aura of the character |
-| Skills of the buttons in the API | `HeldSkills::with_values(auras, options, names)` | the `SkillButtons` of the API with their values |
+| Skills of the buttons in the API | `HeldSkills::with_values(auras, timed, names)` | the `SkillButtons` of the API with their values. `timed` holds the `TimedSkill`s of the weapon set. They give the state of Holy Shield for Smite, and the active shape |
+| Auras of the items in the API | `SkillButtons.auras` | the `ItemAura`s of the API: the [auras of the items](#values-of-a-selected-skill) that `character_item_auras` gives, with their name and their icon |
 | Choices of the user | `d2r-app` `sheet_choice::SheetChoice` | what a request chooses: the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration |
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.

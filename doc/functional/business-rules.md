@@ -3135,9 +3135,9 @@ A damage line of the game includes the elemental damages:
 
 ##### Colour of the damage
 
-The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary. The first case that applies gives the colour:
+The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary, but for Enchant. The first case that applies gives the colour:
 
-1. the skill Enchant is active on the character: red;
+1. the damage of the character counts an active Enchant: red. [Enchant does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary), so this case is for the character only;
 2. a poison damage counts: green;
 3. a cold damage counts: blue;
 4. a lightning damage counts: yellow;
@@ -5388,9 +5388,9 @@ The character cannot select an aura that an item gives when equipped. The aura s
 
 - **Level.** It is the [level of the aura of the items](#item-auras) with the weapon set. The levels of several items add up. Battle Command and the bonuses to the skills do not raise it.
 - **Synergies.** They count the points that the character has invested.
-- **Percent of the element.** It adds up the percents of the items, the masteries and the active skills. It counts once.
+- **Percent of the element.** It adds up the percents of the items and those of the masteries. It counts once. No active skill gives such a percent. Only Battle Command changes it, because it raises the level of the masteries.
 - **Aura switched off.** An aura that the user leaves out of the [current choice](#auras-counted-by-default) has no value.
-- **Sanctuary.** It changes no value of the sheet, so the choice does not offer it. The application always gives its damage. The Azurewrath and the runeword Lawbringer have it.
+- **Sanctuary.** It changes no value of the sheet, so the choice does not offer it. So the user cannot leave it out. The Azurewrath and the runeword Lawbringer have it.
 - **Same aura on the right button.** One aura acts, at its [highest level](#several-auras). At the same level, it is the one of the button.
 - **Mercenary.** The auras of the items of a mercenary have no value around it.
 
@@ -5683,7 +5683,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
 | advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
-| fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is to check |
+| fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is confirmed for the lightning by the [capture of Azula](#percent-of-the-element-of-an-aura). It is to check for the fire |
 
 - **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
@@ -6399,7 +6399,7 @@ Some skills change the values of the one who uses them for some time. Shout is a
 - Several can be active together, unless [they exclude each other](#skills-that-exclude-each-other).
 - An active skill changes every value that it touches. These values are the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
 
-The rules of this section come from the tables. A capture confirms the fire damage and the attack rating of [Enchant](#percent-of-the-element-of-enchant-and-of-venom). The other rules are to check in the game. The sections below add what is less certain.
+The rules of this section come from the tables. A capture confirms three points for Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage. The other rules are to check in the game. The sections below add what is less certain.
 
 #### Which skills can be active
 
@@ -6430,7 +6430,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
 - **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
 - **Values that the skill changes.** They are those of the set shown. Example: Battle Orders at the level of the second set raises the life that the character has with the first set.
-- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The rule is in [Percent of the element of Enchant and of Venom](#percent-of-the-element-of-enchant-and-of-venom). The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. To check in the game.
+- **Percents of a damage.** Fire Mastery and the fire skill damage raise the fire of Enchant. The poison skill damage raises the poison of Venom. The rule is in [Percent of the element of Enchant and of Venom](#percent-of-the-element-of-enchant-and-of-venom). The formulas of the two skills name the damage "with Elemental Mastery". The tables do not say which weapon set gives these percents. The application takes those of the set shown. This choice of the set is to check in the game.
 - **Battle Command.** It is active when one set gives it. It then adds 1 to the level of the skills of both sets.
 - **Mercenary.** The same rule gives the level of the skills that reach it.
 
@@ -6466,8 +6466,8 @@ The table gives the formula, then the value at level 1 and at level 20. No syner
 | Maul | Druid | damage in percent | 30 for each charge | 90 | 390 |
 | Maul | Druid | attack speed in percent | 3 for each charge | 9 | 39 |
 | Cloak of Shadows | Assassin | defense in percent | 10 + 3 × (L − 1) | 10 | 67 |
-| Quickness | Assassin | speed of movement in percent | from 15 towards 70 (`dm12`) | 23 | 61 |
-| Quickness | Assassin | attack speed in percent | from 15 towards 60 (`dm34`) | 21 | 52 |
+| Burst of Speed (`Quickness`) | Assassin | speed of movement in percent | from 15 towards 70 (`dm12`) | 23 | 61 |
+| Burst of Speed | Assassin | attack speed in percent | from 15 towards 60 (`dm34`) | 21 | 52 |
 | Fade | Assassin | the four resistances | from 10 towards 75 (`dm12`) | 19 | 64 |
 | Fade | Assassin | physical damage reduced in percent | L | 1 | 20 |
 | Venom | Assassin | poison damage | the [damage of its element](#elemental-damage-of-a-skill) per frame, during 10 frames. The two values are the total of the 10 frames | 60–80 | 425–445 |
@@ -6501,7 +6501,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 | Group | Skills of the list |
 |---|---|
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
-| 2 | Quickness, Fade |
+| 2 | Burst of Speed, Fade |
 | 3 | Werewolf, Werebear, Feral Rage, Maul |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
 | 9 | Consume, alone |
@@ -6551,8 +6551,8 @@ The speeds that the skills give have two lines, after the other [advanced statis
 
 | Statistic | Text of the game | Passive skill | Auras | Skills with a duration |
 |---|---|---|---|---|
-| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Quickness, Werewolf, Maul, Hex Purge |
-| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Quickness, Blaze, Feral Rage, Consume |
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Burst of Speed, Werewolf, Maul, Hex Purge |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Burst of Speed, Blaze, Feral Rage, Consume |
 
 - A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
 - Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
@@ -6617,7 +6617,7 @@ The values follow from the tables, on the reference saves. They are to check in 
 | the mercenary of Picsou | Shout 13: 220 % | defense 1521 | 1521 × 320 % = 4867 |
 | Anjali, weapon set I | Fade 24: 67 | resistances in Hell −17, −47, −26 and 10 | 50, 20, 41 and 75, the maximum |
 | Anjali, weapon set I | Cloak of Shadows 8: 31 % | defense 308 | 403 |
-| Anjali, weapon set I | Quickness 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
+| Anjali, weapon set I | Burst of Speed 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
