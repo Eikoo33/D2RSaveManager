@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T23:25:12Z'
-updated_date: '2026-12-29T23:44:12Z'
+updated_date: '2026-12-29T23:46:15Z'
 labels:
   - frontend
 milestone: m-15
@@ -28,15 +28,15 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The button Show every list and the box Lists of the item are at the top of the window of the favourite lists, no longer in the strip under the header
-- [ ] #2 The button is above the box, at its natural width, with an arrow with two right angles that points back to the left
-- [ ] #3 An item that is in no list any more still shows the button and the box, with a sentence that says so
-- [ ] #4 A long name of item stays inside the box, and the button and the box stay in place while the lists scroll
-- [ ] #5 Without the lists of an item, the window of the lists is as today
-- [ ] #6 The result is compared with the mockup on a screenshot shown to the user
-- [ ] #7 The four back buttons (Show every list, All backups, Summary of the quests, Summary of the skills) have the same arrow with two right angles, from one shared component
-- [ ] #8 The buttons that reset, undo, close, move a character or change page keep their own sign
-- [ ] #9 The box holds the picture of the item without a frame, its name and the sentence that counts the lists that hold it, and nothing else
+- [x] #1 The button Show every list and the box Lists of the item are at the top of the window of the favourite lists, no longer in the strip under the header
+- [x] #2 The button is above the box, at its natural width, with an arrow with two right angles that points back to the left
+- [x] #3 An item that is in no list any more still shows the button and the box, with a sentence that says so
+- [x] #4 A long name of item stays inside the box, and the button and the box stay in place while the lists scroll
+- [x] #5 Without the lists of an item, the window of the lists is as today
+- [x] #6 The result is compared with the mockup on a screenshot shown to the user
+- [x] #7 The four back buttons (Show every list, All backups, Summary of the quests, Summary of the skills) have the same arrow with two right angles, from one shared component
+- [x] #8 The buttons that reset, undo, close, move a character or change page keep their own sign
+- [x] #9 The box holds the picture of the item without a frame, its name and the sentence that counts the lists that hold it, and nothing else
 <!-- AC:END -->
 
 ## Definition of Done
