@@ -267,24 +267,25 @@ ul {
   flex-direction: column;
   gap: var(--tile-gap);
 }
-/* the look of a tile (.tile-grid of style.css, which also gives the size of the image): one height whatever the size
-   of the item, more only when the texts need it */
+/* the look of a tile (.tile-grid of style.css, which also gives the size of the image; its stone is in textures.css):
+   one height whatever the size of the item, more only when the texts need it */
 .entry {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: var(--tile-height);
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--gold-dim);
   border-radius: var(--radius-float);
   background: var(--panel-2);
 }
 .entry:hover {
-  background: var(--panel-3);
+  border-color: var(--gold);
 }
-/* asked item: its row is outlined in gold */
+/* asked item: a gold frame twice as thick as the one of its neighbours */
 .entry.target {
   border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 /* item whose card was shown last: the lit row of style.css, in a gold frame */
 .entry.shown {
@@ -313,6 +314,9 @@ ul {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+}
+.name {
+  font-weight: 600;
 }
 .times {
   margin-left: 6px;

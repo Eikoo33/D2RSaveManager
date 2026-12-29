@@ -3116,7 +3116,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     1. the list clicked in the box under the card;
     2. the list already open, when it holds the item;
     3. the first list shown.
-  - **Row of the item**: it has a gold outline in the open list.
+  - **Row of the item**: it has a gold outline in the open list, thicker than the frame of the other rows.
   - **New list**: a list created in this view does not hold the item. Every list comes back, and the new one opens.
 
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.

@@ -132,6 +132,13 @@ describe('textured elements', () => {
     ],
     ['the top edge of a block of the character sheet', '<div class="panel" data-it></div>', 'gold-trim'],
     ['a floating collection entry', '<div class="entry-detail floats" data-it></div>', 'stone-page'],
+    ['an item of the buffer', '<ul class="tile-grid"><li data-it></li></ul>', 'stone-button'],
+    ['an item of "Move to…"', '<label class="item-frame" data-it></label>', 'stone-button'],
+    [
+      'an item of the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li data-it></li></ul></div>',
+      'stone-button',
+    ],
   ])('gives %s its texture', (_name, html, tile) => {
     expect(paint(sample(html))).toContain(`textures/${tile}.`)
   })
@@ -167,6 +174,12 @@ describe('textured elements', () => {
     ['a menu', '<ul class="options floats" data-it></ul>'],
     ['a message of the last action', '<div class="toast floats" data-it></div>'],
     ['a card docked in its page', '<div class="card-column"><div class="card-block" data-it></div></div>'],
+    ['the item shown, in the buffer', '<ul class="tile-grid"><li class="shown" data-it></li></ul>'],
+    [
+      'the item shown, in the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li class="shown" data-it></li></ul></div>',
+    ],
+    ['a result of "Add items"', '<div class="favourites-view"><ul><li class="result" data-it></li></ul></div>'],
     ['a field', '<input type="text" data-it>'],
     ['a list to choose from', '<select data-it></select>'],
   ])('leaves %s without texture', (_name, html) => {
@@ -240,6 +253,17 @@ describe('states and sizes of the textured elements', () => {
     ['the open favourite list', '<div class="window side"><ul class="lists"><li class="on" data-it></li></ul></div>'],
   ])('darkens the metal under %s', (_name, html) => {
     expect(paint(sample(html))).toContain('background: rgba(0, 0, 0, 0.42);')
+  })
+})
+
+describe('tiles of the items of the Transfer tab', () => {
+  const TILES = '#app .tile-grid > li:not(.shown), #app .item-frame, #app .favourites-view .entries > li:not(.shown)'
+
+
+  it('darkens the stone of the buttons under the texts, more towards the bottom', () => {
+    expect(rule(TILES)).toContain(
+      'linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.72))',
+    )
   })
 })
 

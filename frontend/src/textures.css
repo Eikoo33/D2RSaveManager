@@ -107,6 +107,17 @@
     -90px -300px;
 }
 
+/* item of the Transfer tab (buffer, favourites, "Move to…"): the stone of the buttons under a dark veil. Its lightest
+   end keeps the names of every quality readable (guard test in style.test.ts). The item shown stays flat, under its
+   gold */
+#app .tile-grid > li:not(.shown),
+#app .item-frame,
+#app .favourites-view .entries > li:not(.shown) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.72)),
+    var(--panel-2) url('./assets/textures/stone-button.webp') 0 0 / 256px 256px;
+}
+
 /* title band of a window or of a dialog: a row of embossed ornaments, as high as the band, closed by a gold strip
    between two dark lines. The strip takes the place of the gold border: the height does not change */
 .window > :is(.window-title, .title-strip),

@@ -70,7 +70,10 @@ function cancelRename() {
 
 /** the lists, which scroll */
 const body = ref<HTMLElement | null>(null)
-/** the button goes away with the asked item: the lists take its focus, and the next Tab reaches the first one */
+/**
+ * the button goes away with the asked item: the lists take its focus, and the next Tab reaches the first button of the
+ * first list (✎)
+ */
 function showAll() {
   body.value!.focus()
   emit('showAll')

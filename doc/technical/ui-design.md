@@ -126,8 +126,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
-| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a result of "Add items" in the Favourites sub-tab. Under the gold of the item shown: a tile of the buffer or of the favourites panel, a row of the open list |
+| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the results of "Add items", a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
 | `--border` | `#3a3127` | ordinary borders, separators, the border of a block inside a block of the character sheet |
@@ -472,6 +472,19 @@ States that dim a text are not text levels. They lower any ratio by design:
 | its number (`#fff`) | 8.52 | 8.60 |
 | its word (`--text`) | 6.27 | 6.33 |
 
+<a id="contrast-of-an-item-tile"></a>**On a tile of an item of the Transfer tab.** The lightest pixel of the button stone is `rgb(91, 90, 93)`. The lightest end of the veil (58 % black) turns it into `#262627`. A hovered tile has the same background.
+
+| Text | Ratio at the lightest point |
+|---|---|
+| `--q-inferior` | 4.56 |
+| `--q-magic` | 4.84 |
+| the names in the other quality colours | 6.74 to 12.11 |
+| `--muted`: owner and place | 7.07 |
+| `--faint`: place of a copy, in the open list | 6.72 |
+| `--duplicate`, `--buffer`, `--warn`, `--gold` | 6.44 to 10.14 |
+
+A guard test checks these colours. With a veil that starts at 55 % black, `--q-inferior` falls to 4.42.
+
 **On a block of the character sheet.** The veil of a block lies over the stone of the window ([Panels](#panels)). Its extreme points are:
 
 | Column | Point | Colour |
@@ -691,7 +704,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
-| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
+| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` has its own `--gold-dim` line and its stone ([Buffer panel](#buffer-panel)). It has no shadow |
 | the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
 | the items of the open list, in the Favourites sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
@@ -728,6 +741,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
 | floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
+| item of the Transfer tab, except the item shown: buffer, favourites panel, "Move to…", open list of the Favourites sub-tab | `.tile-grid > li`, `.item-frame`, `.favourites-view .entries > li` | `stone-button.webp`, under a veil that gets darker towards the bottom (58 % to 72 % black) | 256 × 256 px |
 | divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
 | divider under a bar of sub-tabs | `.subtabs` | `gold-trim.webp` | 128 × 2 px |
 
@@ -775,7 +789,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
 
 - **The buffer button and the star** have the plain dark plate and the hairline of `style.css`. With its menu open, the star has the background `--chosen-bg`.
-- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1.
+- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1. The tiles of the items of the Transfer tab use this stone under a dark veil ([ratios](#contrast-of-an-item-tile)).
 
 A table, a list or a text without a background of its own stands on the stone or the metal of its window.
 
@@ -960,7 +974,7 @@ These two vertical lines are not this bar:
     - a row of a sheet;
     - a row of the Items tab;
     - a closed group banner that holds the item shown;
-    - a row of the open list, in the Favourites sub-tab (it also has a gold border);
+    - a row of the open list, in the Favourites sub-tab (its border is also `--gold`);
     - a result of "Add items", in the same sub-tab.
   - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
@@ -990,8 +1004,8 @@ These two vertical lines are not this bar:
 
 | State | Look |
 |---|---|
-| included | ticked gold checkbox, 1 px **gold-dim** border |
-| excluded | empty checkbox, 1 px **dashed** `--border` border, whole tile at 45 % opacity |
+| included | ticked gold checkbox, 1 px **gold-dim** border, as any tile |
+| excluded | empty checkbox, 1 px **dashed** `--border` border (`--gold-dim` on hover), whole tile at 45 % opacity |
 | greyed (included but refused or warned) | image and text in grey (`grayscale`, 60 % opacity). Its reason underneath, in error text or in warning yellow |
 
 **Footprint of a dragged item.**
@@ -2091,10 +2105,10 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 1. **Title**, in the title strip.
 2. **The items of the series**, as tiles, always shown:
    - a grid of columns **220 px** wide at least (`--tile-width`), stretched to the width, gap 6 (`--tile-gap`). Each tile is as high as its content, aligned to the top;
-   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): corners of 12 px, padding 5 × 8, gap 8, `--panel-2` background, `--panel-3` on hover;
+   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): same frame, same stone, same hover, corners of 12 px, padding 5 × 8, gap 8;
    - a tile is 72 px high at least (`--tile-height`);
-   - a tile holds the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. Owner and container are muted, 12 px;
-   - the frame of the image has the sizes of the buffer: 40 px wide, 60 px high at most. So the image of a tall item stays inside its tile;
+   - a tile holds the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): image, name in semi-bold in its quality colour, owner, then container. Owner and container are muted, 12 px;
+   - the image has the area of the buffer: 40 × 56 px, without a frame. So the image of a tall item stays inside its tile;
    - states: section 4;
    - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
@@ -2499,29 +2513,22 @@ In a narrow window, the buttons go under the text.
 **The look of a tile:**
 
 - padding 5 × 8, gap 8;
-- a `--border` line, corners of 12 px as what floats;
-- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window. The tile of the item shown keeps its gold background on hover;
+- a 1 px `--gold-dim` line, corners of 12 px as what floats;
+- the stone of the buttons, under a dark veil ([Textures](#textures));
+- on hover, the line turns to `--gold`. The stone does not change. A lighter stone would take the contrast of the names;
+- the tile of the item shown has no stone. It has a flat gold background, which stays on hover;
 - a drag cursor.
 
 **The image of a tile:**
 
-- Its frame is 40 px wide. With a real image, its height follows the rows of the item:
-
-  | Rows of the item | Height of the frame |
-  |---|---|
-  | one or two | 40 px |
-  | three | 48 px |
-  | four | 60 px, the limit (`max-height`) |
-
-- This limit keeps the frame inside the tile.
-- With a pictogram, the frame is always 40 px high.
-- The image shrinks to fit in its frame. It keeps its proportions.
+- Its area is 40 × 56 px, whatever the size of the item. It has no frame nor background of its own.
+- The image is centred in this area. It is whole and keeps its proportions.
 
 **A tile**, left → right:
 
-1. the image in its frame;
+1. the image. The orange ⧉ of a duplicated identifier is in its top left corner;
 2. a text column of three lines, each on one line with ellipsis:
-   - the name, in its quality colour;
+   - the name, in semi-bold, in its quality colour;
    - the owner;
    - the place (container).
 
@@ -2534,8 +2541,9 @@ Shared pieces:
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
 | grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
-| frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
-| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
+| frame and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
+| stone of a tile: `textures.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
+| area of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab |
 
 The class `.item-frame` is for a tile that is not a direct child of a `.tile-grid`.
 
@@ -2665,8 +2673,8 @@ Differences with the buffer tiles:
 
 **A tile:**
 
-- the image in its frame, with the same sizes as in the buffer;
-- the name in its quality colour, in the body font;
+- the image, in the same area as in the buffer;
+- the name in semi-bold, in its quality colour, in the body font;
 - `×N` in the orange `--duplicate`, 6 px after it, when the item has several copies;
 - then the owner, then the place, each on its line with ellipsis (12 px, muted).
 
@@ -2729,15 +2737,15 @@ The two tool buttons:
 **The look of an item line** is the one of a tile of the [buffer](#buffer-panel):
 
 - padding 5 × 8, gap 8, 6 px between two lines (`--tile-gap`);
-- a 1 px `--border` border, corners of 12 px as what floats;
-- a flat `--panel-2` background, `--panel-3` on hover. It sets the line off from the stone of the window;
+- a 1 px `--gold-dim` border, corners of 12 px as what floats;
+- the same darkened stone and the same hover;
 - 72 px high at least (`--tile-height`). So the size of the item does not change the height of the line. Only its texts can make a line higher. The lines of two copies still fit, those of three copies do not.
 
 **An item line**, left → right:
 
-1. the image in its frame, with the same sizes as in a tile of the buffer. The frame never leaves the line. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
+1. the image, in the same area as in a tile of the buffer. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
-   - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
+   - the name in semi-bold, in its quality colour (`.item-name`), then `×N` in `--duplicate`;
    - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of `×N` gives it;
    - one 12 px line per copy: an `OwnerLink`, with the owner then the place. When the copy is in the buffer, "In the buffer" follows in `--buffer`;
 3. the buffer button of the first copy, then ✕ (`ghost`).
@@ -2752,10 +2760,11 @@ Each state of a line has its own look:
 
 | State | Look |
 |---|---|
-| hovered | `--panel-3` background |
-| item shown in the front card | gold border, gold bar on the left (2 px, border included), gold highlight over the background |
-| item of the filter | gold border only |
-| not found | image dimmed, same background |
+| hovered | 1 px `--gold` border |
+| item shown in the front card | 1 px `--gold` border, gold bar on the left (2 px, border included), gold highlight in place of the stone |
+| item of the filter | `--gold` frame of 2 px, on the stone |
+| item of the filter, shown in the front card | `--gold` frame of 2 px, gold highlight in place of the stone |
+| not found | image dimmed, same frame and stone |
 
 **The outcome of "Put in the buffer"** is a block with a square `--ok-border` line, 13.5 px:
 
@@ -2966,7 +2975,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The items of the Transfer tab show the image without the frame, in an area of 40 × 56 px (section 7.8): buffer, favourites panel, "Move to…", open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |

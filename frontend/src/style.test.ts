@@ -121,9 +121,11 @@ const ratio = (text: string, background: string) => {
 /** contrast ratio of two colours of `:root` */
 const contrast = (text: string, background: string) => ratio(root(text)!, root(background)!)
 
+/** a colour (red, green, blue) under a black veil of this opacity */
+const under = (pixel: number[], veil: string) =>
+  `#${pixel.map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
 /** lightest pixel of metal-worn.webp, under a black veil of this opacity */
-const metalUnder = (veil: string) =>
-  `#${[43, 45, 46].map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
+const metalUnder = (veil: string) => under([43, 45, 46], veil)
 
 describe('contrast of the texts', { tags: ['integration'] }, () => {
   const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
@@ -165,6 +167,17 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     // the grey of the inferior items is a colour of the game
     expect(low).toEqual(['--q-inferior'])
     expect(ratio(root('--q-inferior')!, metalUnder(veil))).toBeGreaterThanOrEqual(4.4)
+  })
+
+  it('keeps the names of every quality and the other texts of a tile at 4.5:1 or more on its stone', () => {
+    // the lightest pixel of stone-button.webp, under the lightest end of the veil of a tile
+    const veil = /#app \.item-frame,[^{]*\{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const stone = under([91, 90, 93], veil)
+    const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
+    expect(qualities.length).toBeGreaterThan(5)
+    for (const text of [...qualities, '--muted', '--faint', '--duplicate', '--warn', '--buffer', '--gold']) {
+      expect(ratio(root(text)!, stone), text).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('keeps the three ranks of the text in their order', () => {
@@ -1382,25 +1395,33 @@ describe('tiles of the buffer and of the favourites panel', { tags: ['integratio
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
 
-  it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
+  it('keeps the image of any item inside the tile, its padding and its border', () => {
     const padding = px(declared(TILE, 'padding')?.split(' ')[0])
-    // without a limit, the icon gives itself 64 px for an item of four rows
-    const frame = px(declared(IMAGE, 'max-height') ?? '64px')
-    expect(frame + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
+    // the height wins over the one that the icon writes on a tall item
+    const [, height] = /^(\d+)px !important$/.exec(declared(IMAGE, 'height')!)!
+    expect(Number(height) + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
     expect(rule(scoped('ItemTypeIcon'), 'img')).toContain('object-fit: contain;')
   })
 
-  it('gives 72 px to a tile, and a frame of 40 px at least to its image', () => {
+  it('gives 72 px to a tile, and 40 × 56 px to its image, whole, without a frame nor a background', () => {
     expect(root('--tile-height')).toBe('72px')
     expect(declared(TILE, 'padding')).toBe('5px 8px')
     expect(declared(IMAGE, 'width')).toBe('40px')
-    expect(declared(IMAGE, 'height')).toBe('40px')
-    expect(declared(IMAGE, 'max-height')).toBe('60px')
+    expect(declared(IMAGE, 'height')).toBe('56px !important')
+    expect(declared(IMAGE, 'border')).toBe('0')
+    expect(declared(IMAGE, 'background')).toBe('none')
+    expect(declared(`${IMAGE} img`, 'max-width')).toBe('100%')
+    expect(declared(`${IMAGE} img`, 'max-height')).toBe('100%')
   })
 
-  it('sets a tile off from the texture of its window, and keeps its hover and its gold mark apart', () => {
-    expect(declared(TILE, 'background')).toBe('var(--panel-2)')
-    expect(declared(`${TILE}:hover`, 'background')).toBe('var(--panel-3)')
+  it('writes the name of the item in semi-bold', () => {
+    expect(rule(scoped('ItemTile'), '.name')).toContain('font-weight: 600;')
+  })
+
+  it('frames a tile in thin gold, brighter on hover, and keeps its gold mark apart', () => {
+    expect(declared(TILE, 'border')).toBe('1px solid var(--gold-dim)')
+    // its stone is in textures.css, hovered or not: a lighter one would take the contrast of the names
+    expect(rule(css, `${TILE}:hover`)!.trim()).toBe('border-color: var(--gold);')
     // the gold is translucent: it lies on the background of the tile, not on the texture
     expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
   })
@@ -1426,10 +1447,12 @@ describe('tiles of "Move to…"', { tags: ['integration'] }, () => {
   })
 
   it('keep their states apart on this background', () => {
-    // included: gold line; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
-    expect(rule(style, '.member label')).toContain('border-color: var(--gold-dim);')
+    // included: the gold line of a tile; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
+    expect(rule(style, '.member label')).not.toContain('border')
     expect(rule(style, '.member.excluded label')).toContain('border: 1px dashed var(--border);')
     expect(rule(style, '.member.excluded label')).toContain('opacity: 0.45;')
+    // its dashes win over the hover of a tile: it has its own
+    expect(rule(style, '.member.excluded label:hover')).toContain('border-color: var(--gold-dim);')
     expect(rule(style, '.member.blocked .item-tile')).toContain('filter: grayscale(1);')
   })
 })
@@ -1441,21 +1464,33 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
 
   it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
-    expect(rule(css, IMAGE)).toContain('max-height: 60px;')
+    expect(IMAGE).toContain('.favourites-view .entries')
     expect(declared(entries, '.entry', 'padding')).toBe(declared(css, TILE, 'padding'))
     // a row grows with the number of its copies
     expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
     expect(declared(entries, '.entry', 'height')).toBeUndefined()
   })
 
-  it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
-    const background = declared(css, TILE, 'background')
-    const hovered = declared(css, `${TILE}:hover`, 'background')
-    expect(declared(entries, '.entry', 'background')).toBe(background)
-    expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
-    expect(declared(results, '.result', 'background')).toBe(background)
+  it('gives a row of the open list the look of a tile: its thin gold frame, its hover, its name in semi-bold', () => {
+    for (const name of ['border', 'border-radius', 'background']) {
+      expect(declared(entries, '.entry', name), name).toBe(declared(css, TILE, name))
+    }
+    expect(rule(entries, '.entry:hover')).toBe(rule(css, `${TILE}:hover`))
+    expect(rule(entries, '.name')).toContain('font-weight: 600;')
+  })
+
+  it('outlines the asked item in gold twice as thick as its neighbours, without the fill of the item shown', () => {
+    const asked = rule(entries, '.entry.target')!
+    expect(asked).toContain('border-color: var(--gold);')
+    expect(asked).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+    expect(asked).not.toContain('background')
+    expect(rule(entries, '.entry.shown')!.trim()).toBe('border-color: var(--gold);')
+  })
+
+  it('sets the results of the search off from the texture of their window by plain backgrounds', () => {
+    expect(declared(results, '.result', 'background')).toBe('var(--panel-2)')
     expect(declared(results, ".result:has(> .pick:hover:not(:disabled, [aria-disabled='true']))", 'background')).toBe(
-      hovered,
+      'var(--panel-3)',
     )
   })
 
