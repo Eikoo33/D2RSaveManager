@@ -4785,7 +4785,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4794,7 +4794,7 @@ flowchart TD
 | 4 | the damage of the weapon thrown with the left hand | Left Hand Throw |
 | 5 | the damage of the weapon, then the physical and the elemental damage of the skill. A [spell](#damage-of-a-selected-spell) takes nothing from the weapon | most spells, Magic Arrow, Fire Arrow, Cold Arrow, Ice Arrow, Power Strike, Poison Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike, Blade Sentinel, Blade Shield |
 | 6 | the same as 5. The own damage is the one of the explosion of the missile. [Blade Warp](#blade-warp) is a spell | [Exploding Arrow, Immolation Arrow, Freezing Arrow](#arrows-that-explode), Blade Warp |
-| 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
+| 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, [Multiple Shot](#part-of-the-damage-of-the-weapon), Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
 | 8 | the [damage per second](#damage-per-second-of-a-spell) of a flame that the character channels | Inferno, Arctic Blast, Inferno Sentry |
 | 9 | the [damage per second](#damage-per-second-of-a-spell) of a fire on the ground | Blaze, Fire Wall, Firestorm |
 | 10 | the [damage of the shield](#smite-and-the-kicks), with the one of Holy Shield and the percent of the skill | Smite |
@@ -4844,7 +4844,7 @@ The items can add two different damages:
 | flat damage (`mindamage`, `maxdamage`, and the maximum damage per level) | "+10 to Maximum Damage" | before the percents, which raise it |
 | normal damage (`item_normaldamage`) | "+400 Damage" of Grief | after the percents, which [do not raise it](#computation) |
 
-1. Take the damage of the weapon with the flat damage of the items.
+1. Take the damage of the weapon with the flat damage of the items. Multiple Shot keeps [a part of it](#part-of-the-damage-of-the-weapon).
 2. Add the flat damage of the skill. Only Bash has one.
 3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
 4. Apply the sum of the percents once. Drop the remainder.
@@ -4864,6 +4864,44 @@ The items can add two different damages:
 | the percent of Dragon Claw is the one of `ddam calc1` | `skilldesc.txt`. The formula `calc1` of `skills.txt` also has a synergy with Claw Mastery. `ddam calc1` does not have it. To check |
 | the percent of Mirrored Blades is the whole result of `ddam calc1`, which multiplies by the number of attacks | `skilldesc.txt`. To check |
 | Whirlwind has the percent of its `ddam calc1` | `skilldesc.txt`. To check |
+
+#### Part of the damage of the weapon
+
+The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
+
+Multiple Shot keeps 96/128. The part replaces the steps 4 to 6 above:
+
+```mermaid
+flowchart TD
+    A["Damage of the weapon<br/>and flat damage of the items"] --> B["× part, rounded down"]
+    B --> C["× percents, not rounded"]
+    N["Normal damage of the items"] --> M["× part, not rounded"]
+    E["Each elemental damage"] --> F["× part, not rounded"]
+    C --> S["Sum, rounded down once"]
+    M --> S
+    F --> S
+    S --> K["The types of damage share the whole points of the sum"]
+```
+
+| Rule | Source |
+|---|---|
+| the part applies to the damage before the percents, and the result is rounded down | deduced. A capture of Multiple Shot fits, but its part has no decimal there. To check |
+| the elemental damages of the items have the part too | the capture of Multiple Shot: 884–6066. With the whole elements it would be 888–6087 |
+| the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
+| the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
+| the normal damage has the part, after the percents | deduced. To check |
+
+- **Types of damage.** Each type is rounded down. The points that miss go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
+- **Type without a point.** A type of damage that has 0 on both bounds is left out.
+- **Detail.** The line of the skill holds its percent, less what the skill does not keep. It is negative for an elemental damage.
+
+Calculation of Multiple Shot 29 of Valhara, weapon set I:
+
+1. Her bow and her items have 108–744. The part is 108 × 96 / 128 = 81 and 744 × 96 / 128 = 558.
+2. The percents are 836 % without the skill. The skill gives 20 × 12 = 240 %, for her 20 points in Guided Arrow. This is the formula `ddam calc1`.
+3. 81–558 × 1076 / 100 = 871.56–6004.08.
+4. The elements have 17–83. The part is 12.75–62.25.
+5. The sum is 884.31–6066.33. The damage is 884–6066.
 
 #### Weapon of a selected skill
 
@@ -4898,7 +4936,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 
 #### Own damage of a skill that uses the weapon
 
-Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives the share of the damage of the weapon that the skill deals. 128 stands for the whole damage, 96 for three quarters. The unit comes from the guide, to check.
+Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives the [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) that the skill keeps.
 
 | Skills | Share of the weapon | Own damage |
 |---|---|---|
@@ -5222,11 +5260,10 @@ The first rows are about the skill itself. The rows with a condition depend on t
 |---|---|---|---|
 | empty | Left Hand Swing, and every skill without a damage on the screen, such as Might | everything | the tables give no calculation |
 | 5 | Enhanced Entropy | everything | it is a passive skill. The table gives it no damage |
-| 5 | Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`). It is not known whether this part applies to the total, to the percents or to the elemental damages |
+| 5 | Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps [96/128 of the damage of the weapon](#part-of-the-damage-of-the-weapon). It also has a damage of its own. It is not known whether the part and the percents apply to this damage |
 | 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
-| 7 | Multiple Shot | the damage. The attack rating is given | the same as Blade Sentinel |
 | 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
-| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon too. The game shows no attack rating for it |
+| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon, and it has a damage of its own, as Blade Sentinel. The game shows no attack rating for it |
 | 24 | Blade Fury | the damage. The attack rating is given | the same as Blade Sentinel |
 | 28 | Echoing Strike | the damage. The attack rating is given | the same as Blade Sentinel, with 116/128 |
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
@@ -5239,7 +5276,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe and of Multiple Shot. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5248,7 +5285,9 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Picsou, II | Attack | none | 968, each weapon | 85–158, each weapon | yes |
 | Picsou, II | Berserk 27 | 490 %, 890 % | 5711, each weapon | 157–318, each weapon | not checked |
 | Valhara, I | Attack | none | 5446 | 919–6302 | yes |
-| Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | not checked |
+| Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | yes |
+| Valhara, I | Multiple Shot 29 | none, 240 % | 5446 | 884–6066: 871–6004 physical, 10–35 of fire, 2–5 of cold, 1–22 of lightning | yes |
+| Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 273–1169 | not checked |
 | Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | not checked |
 | Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | not checked |
 | Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |

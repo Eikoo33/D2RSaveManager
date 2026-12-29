@@ -7,13 +7,14 @@ use d2r_save::character::Character;
 use super::attack::{AttackRating, character_rating, mercenary_rating};
 use super::auras::AuraChoice;
 use super::damage::{
-    DamageSteps, Weapon, held_weapons, mercenary_held_weapons, mercenary_weapon_damage,
-    weapon_damage,
+    DamageSteps, Weapon, Wearer, character_wearer, damages, held_weapons, mercenary_held_weapons,
+    mercenary_wearer, raised_lines, sums,
 };
 use super::selected_skill::{learned_level, level_of};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::{Bonuses, Source};
+use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_detailed_totals, character_hit_totals,
@@ -101,11 +102,30 @@ impl Attacker<'_> {
         totals: &DetailedTotals,
         skills: &[(Source, StatTotals)],
     ) -> Vec<DamageSteps> {
+        let wearer = self.wearer(weapon, skills);
+        damages(CodecTables::game(self.kind), &wearer, totals)
+    }
+
+    /// The minimum and the maximum of its physical damage with `weapon` before the percents: the
+    /// base damage of what hits and the flat damages of its items.
+    pub(super) fn damage_before_percents(
+        &self,
+        weapon: Option<&Weapon>,
+        totals: &DetailedTotals,
+    ) -> (i64, i64) {
+        let wearer = self.wearer(weapon, &[]);
+        sums(&raised_lines(CodecTables::game(self.kind), &wearer, totals))
+    }
+
+    /// Its own values when it hits with `weapon`, with what the skills give `skills`.
+    fn wearer<'s>(
+        &self,
+        weapon: Option<&Weapon>,
+        skills: &'s [(Source, StatTotals)],
+    ) -> Wearer<'s> {
         match self.mercenary {
-            Some(mercenary) => {
-                mercenary_weapon_damage(self.kind, mercenary, weapon, totals, skills)
-            }
-            None => weapon_damage(self.kind, self.character, weapon, totals, skills),
+            Some(mercenary) => mercenary_wearer(self.kind, mercenary, weapon, skills),
+            None => character_wearer(self.character, weapon, skills),
         }
     }
 }

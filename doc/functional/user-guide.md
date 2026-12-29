@@ -1312,7 +1312,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the same effects of the auras as for a character;
   - the stamina that Vigor gives and the mana regeneration that Meditation gives. The sheet of a mercenary shows neither stamina nor mana.
 - The block **Skills** shows no damage for some skills, because their calculation is not known or depends on an item:
-  - Multiple Shot, Blade Fury, Blade Sentinel, Blade Shield and Echoing Strike;
+  - Blade Fury, Blade Sentinel, Blade Shield and Echoing Strike;
   - Thorns, Lightning Bolt and Hunger;
   - Smite with an ethereal shield, or with a weapon that adds damage to every attack, such as Grief;
   - the kicks of an Assassin with ethereal boots;

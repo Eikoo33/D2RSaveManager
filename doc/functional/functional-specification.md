@@ -942,7 +942,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Smite | the damage of the shield. The game shows no attack rating |
     | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without |
     | a kick: Dragon Tail | its attack rating and its damage, with boots or without. The damage is physical, fire, and the elemental damages of the items, the auras and the active skills, one line per type. With ethereal boots, a kick has only its attack rating |
-    | a skill whose damage is not known | its attack rating when the game shows one, as for Multiple Shot. Otherwise nothing, as for Lightning Bolt |
+    | a skill whose damage is not known | its attack rating when the game shows one, as for Echoing Strike. Otherwise nothing, as for Lightning Bolt |
     | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |
     | Leap Attack, Charged Strike, Lightning Strike | the values of the hits, and the own damage of the skill apart |
     | a spell | its damage, one line per type |

@@ -1235,6 +1235,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | `shares::Steps` | the lines of a value computed in several steps. Each line keeps its exact value and its whole number after the last step. It holds one bound for a statistic, two for a damage |
 | `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
 | `Steps::bounds` | the value of the game after the last step |
+| `shares::shared_ranges(exact, unit)` | the whole points of several damages, a minimum and a maximum each. Each sum is rounded down once. No minimum goes above its maximum |
+| `Steps::exact`, `Steps::rounded_to(bounds)` | the exact value with its unit, then the same lines with the whole value that `shared_ranges` gives |
 | `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
 | `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
@@ -1249,6 +1251,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | percents of the defense (`raised_defense`) | 100 |
 | physical damage (`physical`), damage of an element (`elemental`) | 100 |
 | poison (`poison`) | 100 × 256 |
+| the damages of a hit with the part of the weapon (`part_of_the_hit`) | the one of the damage × 128 |
 | a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
 | the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
 | the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × 800 for Concentration × the unit of `Count::whole_points` |
@@ -1264,7 +1267,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 
 | Test | What it checks |
 |---|---|
-| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, and the share at each step |
+| the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, the share at each step, and every list of three ranges from 0 to 11 over the units 1 to 5 |
 | `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
@@ -1744,7 +1747,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
-- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
+- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`. It is `None` for a skill that keeps less and has an `own_damage` in `SkillUse`: the skill then has no damage.
+- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gets what the part takes away as a negative `mindamage` and `maxdamage`, so the percents of `damage::physical` need no change.
+- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1772,6 +1777,8 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
+| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
+| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, the normal damage, the poison, a type of damage at 0 |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
