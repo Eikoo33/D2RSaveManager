@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:34:57Z'
+updated_date: '2026-12-29T13:36:50Z'
 labels:
   - game-data
   - backend
@@ -436,4 +436,8 @@ Capture 21, Eikrud, weapon set I, Blood Boil 43 (calculation 23, no attack ratin
 | not on the sheet of the game | none | the physical damage of Blood Boil, 3070-4500 |
 
 So the first line of the calculation 23 is the damage of the weapon, and the second one is the element of the skill. The tooltip of the skill (`descline5`, `pnma` and `pxma`) is expected to give the physical damage: to check. Rabies has the same calculation: its first line is to check. What the application shows is the decision of the user.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | Blood Boil: the application keeps the total of the skill, physical and fire (6385-9360 for Eikrud). The documents say that the sheet of the game shows the plain attack, then the fire alone | user |
 <!-- SECTION:NOTES:END -->
