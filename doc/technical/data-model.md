@@ -524,7 +524,7 @@ The field `twoWeapons` of `MercenaryStats`:
 
 ```ts
 AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null)[],
-                  sources: AuraSource[], levelSources: AuraSource[] }
+                  reachesCharacter: boolean, reachesMercenary: boolean, sources: AuraSource[], levelSources: AuraSource[] }
 AuraSource      { name, itemId: string | null, slot: number | null }
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
@@ -539,6 +539,7 @@ An `AuraOption` is an aura that a user can switch on. Those of the character its
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number. An active Battle Command raises the level of the aura of the mercenary |
 | `sources` | the items that give the aura. See below |
+| `reachesCharacter`, `reachesMercenary` | whether the aura changes a value of the sheet of the character, and of the one of its mercenary, with one of the weapon sets at least ([rule](../functional/business-rules.md#on-whom-an-aura-has-an-effect)). `reachesMercenary` is false without a known mercenary |
 | `levelSources` | the items that only raise its level. See below |
 
 | `origin` | Where the aura comes from |

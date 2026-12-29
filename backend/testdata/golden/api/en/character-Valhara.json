@@ -13689,6 +13689,8 @@
             null,
             1
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Mania",
@@ -13707,6 +13709,8 @@
             18,
             18
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         },
@@ -13719,6 +13723,8 @@
             20,
             20
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Pride",

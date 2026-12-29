@@ -584,11 +584,12 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 
 #### `auras`
 
-The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
+The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
 - `origin` is `item` (the items of the character), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
+- `reachesCharacter` tells whether the aura changes a value of the sheet of the character. `reachesMercenary` tells the same for its mercenary ([rule](../functional/business-rules.md#on-whom-an-aura-has-an-effect)). One of the two is always true. A client can hide an aura on the sheet that it does not reach.
 - `sources` holds the items that give the aura. It is empty for `mercenary`.
 - `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
 - An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
@@ -600,10 +601,13 @@ Example: the reference character Valhara.
 ```json
 "auras": [
   { "key": "item:122", "skillId": 122, "name": "Fanaticism", "origin": "item", "levels": [null, 1],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [{ "name": "Mania", "itemId": "6926f596", "slot": 11 }], "levelSources": [] },
   { "key": "mercenary:98", "skillId": 98, "name": "Might", "origin": "mercenary", "levels": [18, 18],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [], "levelSources": [] },
   { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [{ "name": "Pride", "itemId": "2a69cdb4", "slot": 4 }], "levelSources": [] }
 ]
 ```

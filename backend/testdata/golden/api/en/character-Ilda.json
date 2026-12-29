@@ -10081,6 +10081,8 @@
             12,
             12
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": false,
           "sources": [
             {
               "name": "Insight",

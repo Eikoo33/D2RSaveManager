@@ -1965,11 +1965,11 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 
 | Rule | Function or type | What it does |
 |---|---|---|
-| Where the auras come from | `available_auras(kind, character, weapon_set)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
+| Where the auras come from | `available_auras(kind, character, weapon_set, choice)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
 | Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
 | Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
 | Where the auras come from | `skills::mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
-| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
+| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set, choice)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
 | Auras that act on the mercenary | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras and its passive skill change |
 | Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword. `HeldWeapon.with_skills` holds the values with the auras |
 | Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
@@ -2008,7 +2008,8 @@ Where the values take the auras:
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
 - `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of `levels_with` and `mercenary_skills_with`. `SkillBonuses` calls it with the same levels. So a list and the detail of a value show the same level when Battle Command is active. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
-- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
+- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary. So an `AuraOption` reaches the character when its aura is in the first list, and the mercenary when it is in the second one.
+- `available_mercenary_auras` leaves out an aura whose statistics are all in `NOT_FOR_A_MERCENARY` of `with_skills`, such as Meditation. It returns none without a known mercenary. The test `an_aura_is_available_to_a_wearer_when_it_changes_a_value_of_its_sheet` compares both functions with the values of the sheets, for every aura of the game.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
@@ -2020,7 +2021,7 @@ Where the values take the auras:
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
-- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. `auras_dto::aura_choice` builds the `AuraChoice` from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
+- `wearers` keeps the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets in an `AvailableAuras`. `auras_dto::aura_choice` builds the `AuraChoice` from all of them. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
 - `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`. This function gives the statistics, and the auras with their levels.
 - `auras_dto::aura_choice(available, keys, own, timed)` makes the `AuraChoice`:

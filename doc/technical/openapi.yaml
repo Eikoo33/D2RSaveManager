@@ -2404,7 +2404,7 @@ components:
       description: 'an aura of an item or of the mercenary, that acts on the character or on its mercenary with one of the two weapon sets at least'
       type: object
       additionalProperties: false
-      required: [key, skillId, name, origin, levels, sources, levelSources]
+      required: [key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources]
       properties:
         key: { type: string, pattern: '^(item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
@@ -2415,6 +2415,8 @@ components:
           type: array
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
+        reachesCharacter: { type: boolean, description: 'whether the aura changes a value of the sheet of the character, with one of the two weapon sets at least; still true when the same aura of another origin acts in its place' }
+        reachesMercenary: { type: boolean, description: 'the same for the sheet of the mercenary; false without a known mercenary' }
         sources:
           description: 'the items that give the aura (item, mercenaryItem), each item once; empty for mercenary'
           type: array

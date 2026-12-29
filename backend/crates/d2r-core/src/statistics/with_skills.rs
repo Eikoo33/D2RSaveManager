@@ -23,7 +23,7 @@ use crate::placement::attributes::{
 
 /// The advanced statistics of the mana and of the stamina: the sheet of a mercenary has neither, so
 /// Vigor and Meditation give it no line.
-const NOT_FOR_A_MERCENARY: [&str; 2] = ["staminarecoverybonus", "manarecoverybonus"];
+pub(super) const NOT_FOR_A_MERCENARY: [&str; 2] = ["staminarecoverybonus", "manarecoverybonus"];
 
 /// The values of a character, or of its mercenary, that its passive skills and the auras switched
 /// on change, with its items: for a character, those of a weapon set. A value that no skill

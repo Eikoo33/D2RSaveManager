@@ -9353,6 +9353,8 @@
             19,
             19
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

@@ -438,6 +438,8 @@ mod tests {
             name: "Might".to_owned(),
             origin: AuraOrigin::Mercenary,
             levels: [Some(18), Some(18)],
+            reaches_character: true,
+            reaches_mercenary: true,
             sources: Vec::new(),
             level_sources: Vec::new(),
         }
@@ -993,6 +995,9 @@ mod tests {
             assert_eq!(detail.auras.len(), 1);
             let aura = &detail.auras[0];
             assert_eq!(aura.key, "mercenary:114");
+            // its cold is for its bearer alone
+            let reaches = (aura.reaches_character, aura.reaches_mercenary);
+            assert_eq!(reaches, (false, true));
             assert_eq!(aura.level_sources, []);
             let mercenary = detail.mercenary_stats.expect("a known mercenary");
             let values = mercenary.with_skills[0].as_ref().expect("changed");

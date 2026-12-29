@@ -8908,6 +8908,8 @@
             16,
             16
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

@@ -5919,6 +5919,7 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 - The [other skills of a mercenary](#skills-of-the-mercenary) are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
 - The aura of the character itself is active when [one of its buttons holds it](#aura-of-the-buttons).
 - An aura that only an item gives as a skill counts too, without an invested point. Example: a scepter with +3 to Concentration gives Concentration at level 3 to a Paladin who has no point in it. This is a choice of the application.
+- Some auras change nothing on one of the two sheets. See [On whom an aura has an effect](#on-whom-an-aura-has-an-effect).
 - The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
 #### Auras that help
@@ -6199,6 +6200,24 @@ Where these rules come from:
 | an aura changes the values of the mercenary as those of the character | the same statistics of the tables. Checked in the game for the damage. The other values are to check |
 | an aura counts for each of two swords | deduced from the game, to check |
 | the auras [counted by default](#auras-counted-by-default) | a choice of the application |
+
+#### On whom an aura has an effect
+
+An aura of the items or of the mercenary has an effect on the character when it changes a value of its sheet. It has an effect on the mercenary when it changes a value of the sheet of the mercenary. One of the two weapon sets is enough. The client can then leave out an aura that changes nothing on the sheet shown.
+
+| Aura | Who bears it | Effect on the character | Effect on the mercenary |
+|---|---|---|---|
+| Holy Fire, Holy Freeze, Holy Shock | the character | yes | no: only the bearer gets the damage |
+| Holy Fire, Holy Freeze, Holy Shock | the mercenary | no | yes |
+| Meditation | either one | yes | no: the sheet of a mercenary has no mana |
+| every other aura of the list | either one | yes | yes |
+
+- Vigor has an effect on the mercenary. It gives it the [speed of movement](#speeds-of-the-skills).
+- The game has a second row for Holy Fire, Holy Freeze and Holy Shock, whose name starts with `Mon`. They follow the same rule.
+- An aura that changes nothing on both sheets is not in the list. Example: Conviction.
+- Two origins can give the same aura. Only one acts. The other one still has an effect: it acts as soon as the first one is switched off.
+- A character without a known mercenary has no sheet for it. No aura then has an effect on the mercenary.
+- The choice of auras stays the same for both. An aura without an effect on a sheet changes no value of it.
 
 #### What the game confirms for the auras
 

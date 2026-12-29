@@ -13,10 +13,11 @@ use d2r_save::character::Character;
 
 use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
 use super::timed_skills::{levels_with, mercenary_skills_with};
+use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
-use crate::placement::attributes::{StatTotals, WeaponSet};
+use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 use crate::skill_effects::{SkillEffects, StatFormula};
 use crate::skill_formulas::FormulaLevel;
 use crate::skills_and_classes::SkillsAndClasses;
@@ -154,16 +155,31 @@ pub fn available_auras(
 
 /// The auras that can act on the mercenary of `character`, dead or alive, like
 /// [`available_auras`]: the same origins, but what it bears comes first and gives it what a
-/// bearer gets. The auras of the character are those with its items of `weapon_set`.
+/// bearer gets. One that only gives values that the sheet of a mercenary does not have is left out
+/// too (Meditation). None without a known mercenary. The auras of the character are those with its items of `weapon_set`.
 pub fn available_mercenary_auras(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
     choice: &AuraChoice,
 ) -> Vec<AvailableAura> {
+    if mercenary_level(kind, character).is_none() {
+        return Vec::new();
+    }
     let levels = levels_with(kind, character, weapon_set, choice);
     let hired = mercenary_skills_with(kind, character, weapon_set, choice);
-    auras_at(Wearer::Mercenary, kind, character, &levels, &hired)
+    let mut auras = auras_at(Wearer::Mercenary, kind, character, &levels, &hired);
+    let tables = CodecTables::game(kind);
+    let mut shown = SHEET_STATS.to_vec();
+    shown.retain(|stat| !NOT_FOR_A_MERCENARY.contains(stat));
+    auras.retain(|aura| {
+        let gives = |stat: &str| {
+            aura.totals
+                .get(tables.stat_id(stat).expect("a stat of the game"))
+        };
+        shown.iter().any(|stat| gives(stat) != 0)
+    });
+    auras
 }
 
 /// The auras that can act on `wearer`, those it bears first, then in the order of their origins,
@@ -381,25 +397,30 @@ pub(super) fn character_level(
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
-    use d2r_save::character::{Character, read_d2s};
+    use d2r_save::character::{Character, FIXED_POINT, read_d2s};
     use d2r_save::item;
     use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
     use super::{
-        AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, active_auras, available_auras,
+        AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, Wearer, active_auras, available_auras,
         available_mercenary_auras, character_level, helps_allies, permanent_bonuses, totals_of,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::language::Language;
+    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::skill_effects::SkillEffects;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
+    use crate::statistics::with_skills::{character_with_skills, mercenary_with_skills};
     use crate::statistics::{SkillLevel, Source};
 
     const MIGHT: i32 = 98;
+    /// A barbarian of Harrogath (`hireling.txt`).
+    const BARBARIAN_MERCENARY: u16 = 24;
     const RESIST_FIRE: i32 = 100;
     const RESIST_COLD: i32 = 105;
     const HOLY_FIRE: i32 = 102;
@@ -854,6 +875,104 @@ mod tests {
             // the ring gives 3 levels, another of her items one
             assert_eq!(levels(&[]), of(4, 5, 19));
             assert_eq!(levels(&[command]), of(5, 5, 20));
+        }
+    }
+
+    /// Every aura of the game, given by an item of the character then of its mercenary: it is among
+    /// the auras of a wearer when it changes a value of its sheet, and only then. A wearer that has
+    /// no sheet, the mercenary of a character without one, has no aura.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_is_available_to_a_wearer_when_it_changes_a_value_of_its_sheet() {
+        const LEVEL: i32 = 20;
+        let changing = |kind, bearer: AuraOrigin, wearer: Wearer, hired: bool| {
+            let mut names = BTreeSet::new();
+            for (skill_id, _) in auras_of_the_game(kind) {
+                let ring = item::Item {
+                    code: "rin".to_owned(),
+                    stats: vec![item::ItemStat {
+                        id: ITEM_AURA,
+                        layer: skill_id,
+                        value: LEVEL,
+                    }],
+                    mode: item::Mode::Equipped,
+                    body_location: 6,
+                    ..item::Item::new(0)
+                };
+                // a barbarian mercenary: it has no aura of its own
+                let experience = Mercenaries::game(kind).level_experience(BARBARIAN_MERCENARY, 80);
+                let mut character = Character {
+                    level: 80,
+                    dexterity: 100,
+                    max_life: 500 * FIXED_POINT,
+                    max_stamina: 500 * FIXED_POINT,
+                    has_mercenary: hired,
+                    mercenary_type: hired.then_some(BARBARIAN_MERCENARY),
+                    mercenary_experience: experience
+                        .filter(|_| hired)
+                        .and_then(|points| u32::try_from(points).ok()),
+                    ..Character::default()
+                };
+                match bearer {
+                    Item => character.items.push(ring),
+                    _ => character.merc_items.push(ring),
+                }
+                let set = WeaponSet::First;
+                let choice = |others: &[(AuraOrigin, i32)]| AuraChoice {
+                    others: others.iter().copied().collect(),
+                    ..AuraChoice::default()
+                };
+                let values = |choice: &AuraChoice| match wearer {
+                    Wearer::Character => {
+                        character_with_skills(kind, &character, set, choice, Language::En)
+                    }
+                    Wearer::Mercenary => {
+                        mercenary_with_skills(kind, &character, set, choice, Language::En)
+                    }
+                };
+                let available = match wearer {
+                    Wearer::Character => available_auras,
+                    Wearer::Mercenary => available_mercenary_auras,
+                }(kind, &character, set, &AuraChoice::default());
+                let is_available = available.iter().any(|aura| aura.skill_id == skill_id);
+                let changes = values(&choice(&[(bearer, skill_id)])) != values(&choice(&[]));
+                let name = &SkillsAndClasses::game(kind)
+                    .skill(skill_id)
+                    .expect("named")
+                    .skill;
+                assert_eq!(is_available, changes, "{kind:?}, {name}, {bearer:?}");
+                if changes {
+                    names.insert(name.as_str());
+                }
+            }
+            names
+        };
+        let without = |all: &BTreeSet<&'static str>, some: &BTreeSet<&'static str>| {
+            Vec::from_iter(all.difference(some).copied())
+        };
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            // the damage of these three auras is for their bearer alone, and a mercenary has no mana
+            let of_the_bearer = [
+                "Holy Fire",
+                "Holy Freeze",
+                "Holy Shock",
+                "MonHolyFire",
+                "MonHolyFreeze",
+                "MonHolyShock",
+            ];
+            let character = changing(kind, Item, Wearer::Character, true);
+            let mercenary = changing(kind, Item, Wearer::Mercenary, true);
+            let mut only_the_character = without(&character, &mercenary);
+            only_the_character.retain(|name| *name != "Meditation");
+            assert_eq!(only_the_character, of_the_bearer);
+            assert!(!mercenary.contains("Meditation"));
+            assert_eq!(without(&mercenary, &character), [""; 0]);
+            let mercenary = changing(kind, MercenaryItem, Wearer::Mercenary, true);
+            let character = changing(kind, MercenaryItem, Wearer::Character, true);
+            assert_eq!(without(&mercenary, &character), of_the_bearer);
+            assert_eq!(without(&character, &mercenary), ["Meditation"]);
+            let none = changing(kind, Item, Wearer::Mercenary, false);
+            assert_eq!(none, BTreeSet::new());
         }
     }
 
