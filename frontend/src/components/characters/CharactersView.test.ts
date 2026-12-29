@@ -418,7 +418,7 @@ describe('Characters tab', () => {
       ])
       const w = await page()
       const img = card(w, 'Azula').get('img.avatar')
-      expect(img.attributes('alt')).toBe('Amazon')
+      expect(img.attributes('alt')).toBe('')
       expect(img.attributes('title')).toBe('Amazon')
       expect(img.attributes('src')).toContain('amazon')
       expect(card(w, 'Azula').get('.portrait').attributes('style')).toContain('border-color: #d9b04e')

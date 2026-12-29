@@ -62,7 +62,8 @@ describe('character card', () => {
       },
     })
     const img = w.get('img.avatar')
-    expect(img.attributes('alt')).toBe('Amazon')
+    // the class is written next to it: a screen reader reads it once
+    expect(img.attributes('alt')).toBe('')
     expect(img.attributes('title')).toBe('Amazon')
     expect(img.attributes('src')).toContain('amazon')
     // the bar on the left edge

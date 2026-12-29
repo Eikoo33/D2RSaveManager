@@ -48,7 +48,7 @@ const levelText = computed(() => t('chars.level', { n: '|' }).split('|'))
         v-if="CLASS_IMAGE[character.classId]"
         class="avatar"
         :src="CLASS_IMAGE[character.classId]"
-        :alt="character.className"
+        alt=""
         :title="character.className"
         draggable="false"
       />

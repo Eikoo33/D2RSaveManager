@@ -175,9 +175,10 @@ h3 {
   font-weight: 600;
 }
 
-/* the only texts in the display font: titles of windows, of grids and of groups, tabs, and the name that opens a sheet
-   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill). The other names (lists,
-   tiles, cards, collection entry) keep the body font, even in a heading: the class gives the font, never the tag */
+/* the only texts in the display font: titles of windows, of grids and of groups, tabs, the name that opens a sheet
+   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill), and the name of a
+   character on its card and on its row (.character-name). The other names (items, collection entry) keep the body
+   font, even in a heading: the class gives the font, never the tag */
 .app-name,
 .sheet-name,
 .detail-name,
