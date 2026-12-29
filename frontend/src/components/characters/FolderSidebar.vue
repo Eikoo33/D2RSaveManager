@@ -212,7 +212,7 @@ li.active {
   background: var(--panel-2);
   color: var(--gold);
 }
-/* gold bar of the selected entry (--selection-bar), like the one of an open row of CharacterRow. The border of the
+/* gold bar of the selected entry (--selection-bar), like the one of the open favourite list (FavouriteLists). The border of the
    entry draws its first pixel: the bar touches the edge and the text does not move. A drop target keeps its dashed
    frame alone */
 li.active:not(.drop) {

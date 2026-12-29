@@ -307,7 +307,7 @@ Case: an unknown `Class` in `hireling.txt`.
 | Case | Code | Result |
 |---|---|---|
 | Portrait | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`: `CLASS_IMAGE[classId]` undefined | falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
-| Colour | `classIcons.ts` `classColor` → `var(--gold)`. `CLASS_COLOR[classId]` (portrait border / abbreviation colour) → `undefined`, no inline colour | name in gold, "?" in the default text colour |
+| Colour | `classIcons.ts` `classColor` → `var(--gold)`. The bar of the portrait takes the same colour on a card and on a row | name and bar in gold. On a card, "?" in gold too |
 | Class filter of the Characters list | `CharactersView.vue`, `classes`, built from `classId` / `className` of the characters | an entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
 | Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | no class icon, the class stays in the text |

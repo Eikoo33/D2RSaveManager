@@ -88,6 +88,25 @@
   box-shadow: none;
 }
 
+/* card and row of a character: worn metal, darker towards the right. Its lightest end keeps the names of every class
+   readable (guard test in style.test.ts). Ticked or open, they stay flat. In the lists of
+   the Characters tab, the neighbours start at other places of the tile */
+#app :is(.character-card, .character-row):not(.selected, .open) {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.42)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+}
+#app :is(.character-card, .character-row):not(.selected, .open):nth-child(2n) {
+  background-position:
+    0 0,
+    -210px -140px;
+}
+#app :is(.character-card, .character-row):not(.selected, .open):nth-child(3n) {
+  background-position:
+    0 0,
+    -90px -300px;
+}
+
 /* title band of a window or of a dialog: a row of embossed ornaments, as high as the band, closed by a gold strip
    between two dark lines. The strip takes the place of the gold border: the height does not change */
 .window > :is(.window-title, .title-strip),

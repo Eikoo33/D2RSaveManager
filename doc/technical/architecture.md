@@ -268,6 +268,8 @@ frontend/src/
   copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
   classIcons.ts     images and tints of the classes, by class identifier
+  characterName.ts  nameSize(): step of the size of a character name, by its length. Used by CharacterCard and
+                    CharacterRow
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card. skillPaths(): pictogram of a skill without an image
                     (Attack and the throws). Used by SkillPicture
@@ -2397,7 +2399,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 |---|---|---|---|
 | Characters tab | `CharactersView` | `characters/` | the tab |
 | Characters tab | `CharacterCard` | `characters/` | a character card, while no character sheet is open |
-| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
+| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list, on two lines: small portrait, name, then class, level and alert marks. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
 | Characters tab | `FolderSidebar` | `characters/` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |

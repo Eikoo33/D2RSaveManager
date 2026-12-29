@@ -42,7 +42,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Characters tab:** two or three windows side by side:
   - on the left, the **Locations**: active characters (played characters, mules), the shared stash, and the archive folders;
   - in the middle, the cards of the characters, with the filters and the sorting;
-  - a click on a card opens the sheet of the character on the right. The cards then become a narrow list, with one line per character. ✕ closes the sheet and brings the cards back.
+  - a click on a card opens the sheet of the character on the right. The cards then become a narrow list, with one row per character. ✕ closes the sheet and brings the cards back.
 - **Items tab:** the **Search** window on the left, with its filters, and the results on the right. The card of the item you click is at the right of the rows.
 - **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game. The collections are on the left, the wall of every entry in the middle, the statistics on the right (see [Collection](#collection)).
 - **Transfer tab:** two sub-tabs, **Move** (two owners side by side, the move buffer between them, the favourites under them) and **Favourites** (your favourite lists of items).
@@ -86,8 +86,8 @@ The check needs internet access. Without it, the page shows neither the banner n
 The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
 
 **Characters**
-- **Cards:** class portrait and colour, level, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, Reign of the Warlock, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet. Hover it to see the other folders.
-- **Line of a character beside an open sheet:** its portrait, its name, its class and its level. Three signs warn you: ☠ a dead hardcore character, ⚠ a save read only in part, ⧉ a name that is also in another folder.
+- **Cards:** class portrait with the level on it, name in the colour of the class, class, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet. Hover it to see the other folders.
+- **Row of a character beside an open sheet:** its portrait and its name. Its class and its level are under the name. Three signs warn you: ☠ a dead hardcore character, ⚠ a save read only in part, ⧉ a name that is also in another folder.
 - **Filters and sorting:** filter by name and by class, sort by name, level or date last played. **Free space** finds the mules where an item of a given size still fits.
 - **Header of the sheet:** the name, the class, the level, and the gold carried (**Character**) and stored (**Personal stash**). An archived character has the mark **Archived in** with its folder, and the button **Back to active characters**. The date of the save is under the header. Hover it to see the files of the character.
 - **Character sheet in tabs:** a line on each tab says what a click does.
