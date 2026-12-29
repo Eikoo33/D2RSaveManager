@@ -430,7 +430,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item no longer in the saves is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
+- an item no longer in the saves stays in its list, but is not found any more ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -1872,7 +1872,7 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series. So the hands of weapon set I come before those of weapon set II. The slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12. So the hands of weapon set I come before those of weapon set II. The check uses the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
@@ -2015,7 +2015,7 @@ flowchart TD
 
 A character has two weapon sets, I and II. Its active items are worked out once for each set. For each set, only the two hands of that set count.
 
-Set I of the application is the tab I of the game, and set II is the tab II ([The two tabs of weapons](#the-two-tabs-of-weapons)).
+Set I of the application is tab I of the game. Set II is tab II (see [The two tabs of weapons](#the-two-tabs-of-weapons)).
 
 | Wearer | Active | Not active |
 | --- | --- | --- |
@@ -2025,8 +2025,9 @@ Set I of the application is the tab I of the game, and set II is the tab II ([Th
 
 This follows the game.
 
-- The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
-- The warnings shown when an item is put on a character use one weapon set:
+The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
+
+The application shows warnings when an item is put on a character. These warnings use one weapon set:
 
 | Slot that receives the item | Weapon set of the warnings |
 | --- | --- |
@@ -2034,7 +2035,7 @@ This follows the game.
 | a hand of set II (slots 11 and 12) | set II |
 | any other slot | the set in hand at the last save |
 
-This is a choice of the application.
+Which set the warnings use is a choice of the application.
 
 #### The two tabs of weapons
 
@@ -2045,11 +2046,18 @@ The game shows two tabs of weapons, I and II. The save does not keep them in thi
 | hands of the character | slots 4 and 5 | slots 11 and 12 |
 | skills of the two buttons | first pair, left then right | second pair, left then right |
 
-- When the player changes the weapon set, the game exchanges the items and the skills in the save.
-- The header of the `.d2s` tells which tab is in hand. It is the 32-bit number at offset 16. The value 0 is the tab I. The value 1 is the tab II.
-- Source: checked in the game, on characters saved with each tab in hand.
+When the player changes the weapon set, the game exchanges the items and the skills in the save.
 
-The application gives the tabs back:
+The header of the `.d2s` tells which tab is in hand. The 32-bit number at offset 16 gives it:
+
+| Value | Tab in hand |
+| --- | --- |
+| 0 | tab I |
+| 1 | tab II |
+
+Source: checked in the game, on characters saved with each tab in hand.
+
+The application puts the weapons and the skills back in the order of the tabs:
 
 ```mermaid
 flowchart TD
@@ -2058,11 +2066,16 @@ flowchart TD
     B -->|yes| D["Tab II in hand:<br/>4 and 11 exchanged, 5 and 12 exchanged,<br/>the two pairs of buttons exchanged"]
 ```
 
-- Any other value than 1 is read as the tab I. The save stays readable. This is a choice of the application.
+- The application reads any value other than 1 as tab I. The save stays readable. This is a choice of the application.
 - The items of the mercenary keep their slots. The mercenary has a single weapon set.
 - The items of a corpse keep the slots of the save.
-- An item moved to a hand of the character goes to the tab chosen. The application writes the slot of the save that holds this tab. Example: the tab II is in hand. An item for the right hand of the tab I is written in slot 11.
-- A move never changes the tab in hand.
+
+When an item is moved to a hand of the character:
+
+- The item goes to the tab chosen.
+- The application writes the item in the slot of the save that holds this tab. Example: tab II is in hand. An item for the right hand of tab I is written in slot 11.
+
+A move never changes the tab in hand.
 
 #### The stats counted on an active item
 
@@ -2296,7 +2309,7 @@ For the statistics, the character has two **weapon sets**, [the tabs I and II of
 
 - The charms of the inventory count in both.
 - The set pieces are counted on the active items of the weapon set chosen. A set weapon of the other weapon set is no piece, for the own and for the whole-set bonuses.
-- The equipment warnings use the set of the hand that receives the item, or the set in hand at the last save ([Which items are active](#which-items-are-active)).
+- When a hand receives the item, the equipment warnings use the set of this hand. For any other slot, they use the set in hand at the last save ([Which items are active](#which-items-are-active)).
 - The mercenary has no second set.
 
 #### Per character level stats
@@ -5848,6 +5861,7 @@ Examples, with the items of each weapon set:
 | Valhara | I and II | Dodge 7: 42 %. Avoid 7: 50 %. Evade 7: 42 % |
 | Picsou | I and II | none |
 | Anjali | I, no weapon | none |
+| Anjali | II, two claws | Weapon Block 7: 46 % |
 
 ##### Critical strike and pierce
 
@@ -7654,6 +7668,3 @@ Sources:
 
 - choices of the user: bringing back the dated collection and the trophies, the choice of the user, ending the dated collection in progress when a trophy of the backup already won it, restoring the rest when the dated collection of the backup cannot be read;
 - choices of the application: the replacement without a question on the same start date, the unreadable copies, the set-aside.
-
-
-| Anjali | II, two claws | Weapon Block 7: 46 % |
