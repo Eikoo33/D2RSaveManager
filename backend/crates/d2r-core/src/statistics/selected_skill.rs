@@ -5,18 +5,19 @@
 use d2r_save::character::Character;
 
 use super::attacker::Attacker;
-use super::auras::{AuraChoice, character_level};
+use super::auras::{AuraChoice, AuraOrigin, Wearer, auras_at, character_level};
 use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points};
 use super::lasting_damage::{Lasting, LastingSpell};
 use super::shapes::shape_bonuses;
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
-use super::skills::CharacterSkills;
+use super::skill_bonuses::SkillBonuses;
+use super::skills::{CharacterSkill, CharacterSkills};
 use super::spell_damage::{Caster, joined};
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
-use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
+use crate::placement::attributes::{StatTotals, WeaponSet, character_totals, mercenary_level};
 use crate::skill_formulas::{FormulaLevel, evaluate};
 use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
@@ -76,6 +77,17 @@ pub struct SkillHit {
     /// in the order of the game; `None` when a part of them is not known. Those of Rabies are its
     /// own alone.
     pub damage: Option<Vec<Damage>>,
+}
+
+/// An aura that the items of a character give when equipped, which deals damage around it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemAura {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Its level, those of several items added up.
+    pub level: i64,
+    /// The damage around the character, a spell.
+    pub values: SelectedSkill,
 }
 
 /// The skills that every character has, without a level: Attack, Throw and Left Hand Throw.
@@ -169,6 +181,56 @@ pub fn character_selected_skill(
         mercenary: None,
     };
     selected_skill(&attacker, choice, skill_id)
+}
+
+/// The auras that the items of `character` with `weapon_set` give, those that deal damage around it
+/// and that act, with this damage: the one of the same aura selected as a skill, at the level of the
+/// items.
+///
+/// `choice` can leave out an aura that it offers. It offers none that changes no value of the sheet
+/// (Sanctuary): such an aura always acts. When the character has the same aura active on its right
+/// button, the highest level acts, and the button wins at the same level.
+pub fn character_item_auras(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> Vec<ItemAura> {
+    let skills = SkillsAndClasses::game(kind);
+    let bonuses = SkillBonuses::of(kind, character, weapon_set, choice);
+    let items = character_totals(kind, character, weapon_set);
+    let caster = Caster::of(&bonuses, &items);
+    let levels = &bonuses.levels;
+    let offered = auras_at(Wearer::Character, kind, character, levels, &[]);
+    let acts = |aura: &CharacterSkill| {
+        let key = (AuraOrigin::Item, aura.skill_id);
+        let is_offered = offered
+            .iter()
+            .any(|aura| (aura.origin, aura.skill_id) == key);
+        let own = choice.own_with(weapon_set);
+        let own = own.filter(|&own| own == aura.skill_id);
+        let own = own.and_then(|own| learned_level(levels, own));
+        (choice.others.contains(&key) || !is_offered)
+            && own.is_none_or(|own| own.with_items < aura.level.with_items)
+    };
+    let auras = levels.auras.iter().filter(|aura| {
+        let screen = skills.skill_screen(aura.skill_id);
+        screen.is_some_and(|screen| screen.damage == Some(AROUND_THE_BEARER)) && acts(aura)
+    });
+    auras
+        .filter_map(|aura| {
+            let level = FormulaLevel {
+                base: aura.level.base,
+                with_items: aura.level.with_items,
+            };
+            let damages = caster.around(aura.skill_id, level)?;
+            Some(ItemAura {
+                skill_id: aura.skill_id,
+                level: level.with_items,
+                values: SelectedSkill::Spell(in_whole_points(damages)),
+            })
+        })
+        .collect()
 }
 
 /// The attack rating and the damages of the mercenary of `character` with its skill `skill_id`
@@ -503,12 +565,14 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{ConvertedPart, SelectedSkill, SkillHits, character_selected_skill};
+    use super::{
+        ConvertedPart, SelectedSkill, SkillHits, character_item_auras, character_selected_skill,
+    };
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
-    use crate::statistics::auras::AuraChoice;
+    use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
 
     /// Classes (`Character.class_id`).
@@ -527,6 +591,8 @@ mod tests {
     const MAX_DAMAGE: i32 = 22;
     const ALL_SKILLS: i32 = 127;
     const ANY_CLASS_SKILL: i32 = 97;
+    const ITEM_AURA: i32 = 151;
+    const LIGHTNING_PERCENT: i32 = 330;
 
     const RIGHT: u8 = 4;
     const LEFT: u8 = 5;
@@ -1426,9 +1492,14 @@ mod tests {
     /// The only damage of the spell `name` of `character`: its kind, its minimum and its maximum,
     /// to which its lines add up.
     fn spell_bounds(character: &Character, name: &str) -> Option<Bounds> {
-        match selected(character, name) {
+        bounds_of(selected(character, name))
+    }
+
+    /// The bounds of the only damage of the spell `selected`, whose detail adds up to them.
+    fn bounds_of(selected: Option<SelectedSkill>) -> Option<Bounds> {
+        match selected {
             Some(SelectedSkill::Spell(damages)) => {
-                assert_eq!(damages.len(), 1, "{name}");
+                assert_eq!(damages.len(), 1);
                 let Damage {
                     kind,
                     min,
@@ -1438,7 +1509,7 @@ mod tests {
                 } = damages[0];
                 let lines = detail.iter();
                 let sums = lines.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
-                assert_eq!(sums, (min, max), "{name}");
+                assert_eq!(sums, (min, max));
                 Some((kind, min, max))
             }
             _ => None,
@@ -1477,6 +1548,172 @@ mod tests {
         let druid = character(DRUID, &[], vec![gives_holy_shock]);
         let lightning = Some((DamageKind::Lightning, 1, 44));
         assert_eq!(spell_bounds(&druid, "Holy Shock"), lightning);
+    }
+
+    /// The aura `name` that an item gives when equipped, at `level`.
+    fn aura_of_an_item(name: &str, level: i32) -> (i32, i32, i32) {
+        (ITEM_AURA, id(name), level)
+    }
+
+    /// The auras of the items of `character` with a damage around it: the skill, the level and the
+    /// bounds, `own` being the aura of its right button and `chosen` those of its items that are
+    /// switched on. The detail adds up to the bounds.
+    fn item_auras(
+        character: &Character,
+        weapon_set: WeaponSet,
+        own: Option<&str>,
+        chosen: &[&str],
+    ) -> Vec<(i32, i64, Bounds)> {
+        let choice = AuraChoice {
+            own: match weapon_set {
+                WeaponSet::First => [own.map(id), None],
+                WeaponSet::Second => [None, own.map(id)],
+            },
+            others: chosen
+                .iter()
+                .map(|name| (AuraOrigin::Item, id(name)))
+                .collect(),
+            ..AuraChoice::default()
+        };
+        let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock]
+            .map(|kind| character_item_auras(kind, character, weapon_set, &choice));
+        assert_eq!(expansion, warlock);
+        let auras = expansion.into_iter();
+        auras
+            .map(|aura| {
+                let bounds = bounds_of(Some(aura.values)).expect("a spell");
+                (aura.skill_id, aura.level, bounds)
+            })
+            .collect()
+    }
+
+    /// A Sorceress with a helm and a shield of the weapon set II that give Holy Shock 15 each.
+    ///
+    /// Holy Shock 15: 1 and 10 + 7 × 6 + 7 × 8 = 108. Holy Shock 30: 1 and 10 + 7 × 6 + 8 × 8 +
+    /// 6 × 10 + 6 × 12 + 2 × 15 = 278. No synergy.
+    fn with_holy_shock(points: &[(&str, u8)], more: Vec<Item>) -> Character {
+        let holy_shock = aura_of_an_item("Holy Shock", 15);
+        let mut items = vec![
+            worn("cap", 1, &[holy_shock]),
+            worn("buc", 12, &[holy_shock]),
+        ];
+        items.extend(more);
+        character(SORCERESS, points, items)
+    }
+
+    /// Lightning Mastery 32: 50 + 31 × 12 = 422 %, and 6 % of the ring. 1 × 5.28 = 5.28 and
+    /// 278 × 5.28 = 1467.8, twice 1467. With the weapon set I, Lightning Mastery 33: 440 %.
+    /// 1 × 5.4 = 5.4 and 108 × 5.4 = 583.2, twice 583.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_of_the_items_has_its_damage_around_the_character_with_each_weapon_set() {
+        let more = vec![
+            worn("rin", 6, &[(LIGHTNING_PERCENT, 0, 6)]),
+            worn("ssd", RIGHT, &[(ALL_SKILLS, 0, 1)]),
+        ];
+        let sorceress = with_holy_shock(&[("Lightning Mastery", 30)], more);
+        let chosen = ["Holy Shock"];
+        let auras = |weapon_set| item_auras(&sorceress, weapon_set, None, &chosen);
+        let lightning =
+            |level, min, max| vec![(id("Holy Shock"), level, (DamageKind::Lightning, min, max))];
+        assert_eq!(auras(WeaponSet::First), lightning(15, 5, 1166));
+        assert_eq!(auras(WeaponSet::Second), lightning(30, 5, 2934));
+        // switched off
+        assert_eq!(item_auras(&sorceress, WeaponSet::Second, None, &[]), vec![]);
+        // without a mastery nor a percent
+        let sorceress = with_holy_shock(&[], vec![]);
+        assert_eq!(
+            item_auras(&sorceress, WeaponSet::Second, None, &chosen),
+            lightning(30, 1, 556)
+        );
+    }
+
+    /// The lines of the whole 1467: 278 of the aura, 16.68 of the ring and 1173.16 of the mastery,
+    /// so 278, 16 and 1173. Each one is then doubled.
+    #[tag(unit)]
+    #[test]
+    fn the_detail_of_an_aura_of_the_items_names_it_the_items_and_the_mastery() {
+        let ring = worn("rin", 6, &[(LIGHTNING_PERCENT, 0, 6)]);
+        let sorceress = with_holy_shock(&[("Lightning Mastery", 30)], vec![ring]);
+        let choice = AuraChoice {
+            others: [(AuraOrigin::Item, id("Holy Shock"))].into(),
+            ..AuraChoice::default()
+        };
+        let set = WeaponSet::Second;
+        let auras = character_item_auras(GameKind::Warlock, &sorceress, set, &choice);
+        assert_eq!(auras.len(), 1);
+        let part = |source, min, max| DamagePart { source, min, max };
+        let skill = |name, level| Source::Skill {
+            skill_id: id(name),
+            level,
+        };
+        let lightning = Damage {
+            kind: DamageKind::Lightning,
+            min: 5,
+            max: 2934,
+            frames: None,
+            detail: vec![
+                part(skill("Holy Shock", 30), 1, 556),
+                part(Source::Percent, 0, 32),
+                part(skill("Lightning Mastery", 32), 4, 2346),
+            ],
+        };
+        assert_eq!(auras[0].values, SelectedSkill::Spell(vec![lightning]));
+    }
+
+    /// The helm gives Holy Shock 5, and the amulet adds 2 levels to the skill of the character.
+    #[tag(unit)]
+    #[test]
+    fn the_highest_level_of_an_aura_of_the_items_and_of_the_right_button_acts() {
+        let helm = || worn("cap", 1, &[aura_of_an_item("Holy Shock", 5)]);
+        let with_points = |points| {
+            let points = [("Holy Shock", points), ("Resist Lightning", 1)];
+            let paladin = character(PALADIN, &points, vec![helm()]);
+            let own = Some("Holy Shock");
+            [WeaponSet::First, WeaponSet::Second]
+                .map(|set| item_auras(&paladin, set, own, &["Holy Shock"]))
+        };
+        // level 5: 1 and 10 + 4 × 6 = 34, 12 % for Resist Lightning: 1.12 and 38.08
+        let of_the_items = vec![(id("Holy Shock"), 5, (DamageKind::Lightning, 1, 76))];
+        assert_eq!(with_points(2), [of_the_items.clone(), of_the_items.clone()]);
+        assert_eq!(with_points(3), [vec![], vec![]]);
+        assert_eq!(with_points(4), [vec![], vec![]]);
+        // another aura on the button
+        let points = [("Holy Fire", 20), ("Resist Lightning", 1)];
+        let paladin = character(PALADIN, &points, vec![helm()]);
+        assert_eq!(
+            item_auras(
+                &paladin,
+                WeaponSet::First,
+                Some("Holy Fire"),
+                &["Holy Shock"]
+            ),
+            of_the_items
+        );
+    }
+
+    /// Sanctuary 3: 8 + 2 × 4 = 16 and 24. No choice offers it: it changes no value of the sheet.
+    #[tag(unit)]
+    #[test]
+    fn sanctuary_of_an_item_always_acts() {
+        let sword = worn("ssd", RIGHT, &[aura_of_an_item("Sanctuary", 3)]);
+        let auras = |points: &[(&str, u8)], own| {
+            let paladin = character(PALADIN, points, vec![sword.clone()]);
+            item_auras(&paladin, WeaponSet::First, own, &[])
+        };
+        let of_the_item = vec![(id("Sanctuary"), 3, (DamageKind::Magic, 16, 48))];
+        assert_eq!(auras(&[], None), of_the_item);
+        assert_eq!(auras(&[("Sanctuary", 1)], None), of_the_item);
+        assert_eq!(auras(&[("Sanctuary", 1)], Some("Sanctuary")), vec![]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_aura_of_an_item_without_a_damage_around_its_bearer_is_left_out() {
+        let names = ["Fanaticism", "Conviction", "Thorns"];
+        let auras = names.map(|name| aura_of_an_item(name, 12));
+        let paladin = character(PALADIN, &[], vec![worn("cap", 1, &auras)]);
+        assert_eq!(item_auras(&paladin, WeaponSet::First, None, &names), vec![]);
     }
 
     /// Fire Bolt, level 3: 6 + 2 × 3 and 12 + 2 × 3 half points.

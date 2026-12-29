@@ -1118,6 +1118,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
+- `selected_skill::character_item_auras(kind, character, WeaponSet, AuraChoice)` gives the auras of the items that deal damage around the character, with this damage.
 - `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.

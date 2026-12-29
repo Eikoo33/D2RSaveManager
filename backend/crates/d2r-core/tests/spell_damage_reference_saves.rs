@@ -7,11 +7,14 @@ use std::path::Path;
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::statistics::auras::AuraChoice;
-use d2r_core::statistics::damage::{Damage, DamageKind};
-use d2r_core::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+use d2r_core::statistics::Source;
+use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
+use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
+use d2r_core::statistics::selected_skill::{
+    ItemAura, SelectedSkill, character_item_auras, character_selected_skill,
+};
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::{Item, Mode};
+use d2r_save::item::{Item, ItemStat, Mode};
 use d2r_test_tag::tag;
 
 const KIND: GameKind = GameKind::Warlock;
@@ -83,6 +86,88 @@ fn chain_lightning_of_the_reference_sorceress() {
     assert_eq!(
         spell("Ilda", WeaponSet::Second, "Chain Lightning", None),
         (DamageKind::Lightning, 13, 4050)
+    );
+}
+
+/// Ilda with Holy Shock 15 on her helm and on a shield of the weapon set II, both added in memory.
+/// The aura has no synergy. The minimum is 1.
+#[tag(integration)]
+#[test]
+fn holy_shock_of_the_items_around_the_reference_sorceress() {
+    let mut ilda = reference("Ilda");
+    let holy_shock = || ItemStat {
+        id: 151,
+        layer: id("Holy Shock"),
+        value: 15,
+    };
+    let is_worn = |item: &Item| item.mode == Mode::Equipped;
+    let helm = ilda.items.iter_mut();
+    let mut helm = helm.filter(|item| is_worn(item) && item.body_location == 1);
+    helm.next().expect("a helm").stats.push(holy_shock());
+    ilda.items
+        .retain(|item| !is_worn(item) || item.body_location != 12);
+    ilda.items.push(Item {
+        code: "buc".to_owned(),
+        stats: vec![holy_shock()],
+        mode: Mode::Equipped,
+        body_location: 12,
+        ..Item::new(0)
+    });
+    let choice = AuraChoice {
+        others: [(AuraOrigin::Item, id("Holy Shock"))].into(),
+        ..AuraChoice::default()
+    };
+    let auras = |weapon_set| {
+        let mut auras = character_item_auras(KIND, &ilda, weapon_set, &choice);
+        assert_eq!(auras.len(), 1);
+        let ItemAura { level, values, .. } = auras.remove(0);
+        (level, values)
+    };
+    let lightning = |level, min, max, lines: &[(&str, i64, i64, i64)]| {
+        let lines = lines.iter().map(|&(name, level, min, max)| DamagePart {
+            source: Source::Skill {
+                skill_id: id(name),
+                level,
+            },
+            min,
+            max,
+        });
+        let damage = Damage {
+            kind: DamageKind::Lightning,
+            min,
+            max,
+            frames: None,
+            detail: lines.collect(),
+        };
+        (level, SelectedSkill::Spell(vec![damage]))
+    };
+    // level 15: 10 + 7 × 6 + 7 × 8 = 108. Lightning Mastery 29: 386 %. 1 × 4.86 = 4.86 and
+    // 108 × 4.86 = 524.88, twice 524. The lines: 108 + 416.88, so 108 + 416
+    assert_eq!(
+        auras(WeaponSet::First),
+        lightning(
+            15,
+            4,
+            1048,
+            &[
+                ("Holy Shock", 15, 1, 216),
+                ("Lightning Mastery", 29, 3, 832)
+            ]
+        )
+    );
+    // level 30: 10 + 7 × 6 + 8 × 8 + 6 × 10 + 6 × 12 + 2 × 15 = 278. Lightning Mastery 22: 302 %.
+    // 1 × 4.02 = 4.02 and 278 × 4.02 = 1117.56, twice 1117
+    assert_eq!(
+        auras(WeaponSet::Second),
+        lightning(
+            30,
+            4,
+            2234,
+            &[
+                ("Holy Shock", 30, 1, 556),
+                ("Lightning Mastery", 22, 3, 1678)
+            ]
+        )
     );
 }
 

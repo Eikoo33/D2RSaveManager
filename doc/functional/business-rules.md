@@ -5319,7 +5319,7 @@ Steps:
 - The game doubles the damage for the closest enemies. So the minimum is the damage to the farthest enemies. The maximum is the damage to the closest ones.
 - The damage of Sanctuary is magic. The points in Cleansing raise it.
 - An item can give one of these auras to a character of another class, as a skill. The rule is the same. The synergies count the points that this character has invested. A character of another class has none.
-- An aura that an item gives when equipped is not a skill that the character can select. It has no value here.
+- An [aura that an item gives](#aura-that-an-item-gives) when equipped has this damage too.
 
 | Rule | Source |
 |---|---|
@@ -5328,6 +5328,27 @@ Steps:
 | the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
 | the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
 | the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+
+##### Aura that an item gives
+
+The character cannot select an aura that an item gives when equipped. The aura still deals its damage around the character. The application gives this damage, with the steps above.
+
+- **Level.** It is the [level of the aura of the items](#item-auras) with the weapon set. The levels of several items add up. Battle Command and the bonuses to the skills do not raise it.
+- **Synergies.** They count the points that the character has invested.
+- **Percent of the element.** It adds up the percents of the items, the masteries and the active skills. It counts once.
+- **Aura switched off.** An aura that the user leaves out of the [current choice](#auras-counted-by-default) has no value.
+- **Sanctuary.** It changes no value of the sheet, so the choice does not offer it. The application always gives its damage. The Azurewrath and the runeword Lawbringer have it.
+- **Same aura on the right button.** One aura acts, at its [highest level](#several-auras). At the same level, it is the one of the button.
+- **Mercenary.** The auras of the items of a mercenary have no value around it.
+
+Example: Ilda, a Sorceress, with Holy Shock 15 on two items (runeword Dream). One counts with each weapon set, the other one with the weapon set II alone.
+
+| Weapon set | Level | Maximum of the table | Lightning Mastery | Calculation | Damage |
+|---|---|---|---|---|---|
+| I | 15 | 108 | 29: 386 % | 108 × 4.86 = 524.88, then 2 × 524 | 4–1048 |
+| II | 30 | 278 | 22: 302 % | 278 × 4.02 = 1117.56, then 2 × 1117 | 4–2234 |
+
+No capture shows this damage with a percent of the element. It is to check in the game.
 
 ##### Captures of the damage around the bearer
 

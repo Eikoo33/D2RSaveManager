@@ -2607,7 +2607,7 @@ components:
       description: 'the skills of the two buttons of a character with the items of a weapon set'
       type: object
       additionalProperties: false
-      required: [usable, left, right]
+      required: [usable, left, right, auras]
       properties:
         usable:
           description: 'the skills that it can put on a button: Attack, Throw and Left Hand Throw when it holds a weapon to throw, the skills of its class of level 1 or more in the order of the save, then the other skills that its items give, by identifier; a skill that asks for another weapon is there; the passive skills are not'
@@ -2615,6 +2615,21 @@ components:
           items: { $ref: '#/components/schemas/UsableSkill' }
         left: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the left button' }
         right: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the right button; when it is an aura, it is the active aura of the character itself with this weapon set' }
+        auras:
+          description: 'the auras that its items give and that deal damage around it, those that act, by identifier: neither one that the parameter auras switches off, nor one that the right button holds at the same level or a higher one; an aura that no choice offers (Sanctuary) always acts; empty without any'
+          type: array
+          items: { $ref: '#/components/schemas/ItemAura' }
+    ItemAura:
+      description: 'an aura that the items of a character give, with the damage that it deals around the character'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, icon, level, values]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language' }
+        icon: { type: string, description: 'key of its icon (see SkillCell.icon)' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level, those of several items added up; Battle Command does not raise it' }
+        values: { $ref: '#/components/schemas/SkillValues', description: 'its damage around the character; its kind is spell' }
     UsableSkill:
       description: 'a skill that a character can put on a button'
       type: object

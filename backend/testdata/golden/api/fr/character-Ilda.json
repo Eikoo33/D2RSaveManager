@@ -6385,7 +6385,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -6678,7 +6679,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },

@@ -126,6 +126,15 @@ impl AuraChoice {
             timed: BTreeSet::new(),
         }
     }
+
+    /// The active aura of the character itself with `weapon_set`.
+    pub(super) fn own_with(&self, weapon_set: WeaponSet) -> Option<i32> {
+        let [first, second] = self.own;
+        match weapon_set {
+            WeaponSet::First => first,
+            WeaponSet::Second => second,
+        }
+    }
 }
 
 /// Who the auras act on.
@@ -238,11 +247,7 @@ pub fn active_auras<'a>(
     choice: &AuraChoice,
     weapon_set: WeaponSet,
 ) -> Vec<&'a AvailableAura> {
-    let [first, second] = choice.own;
-    let own = match weapon_set {
-        WeaponSet::First => first,
-        WeaponSet::Second => second,
-    };
+    let own = choice.own_with(weapon_set);
     let is_chosen = |aura: &AvailableAura| match aura.origin {
         AuraOrigin::Own => own == Some(aura.skill_id),
         origin => choice.others.contains(&(origin, aura.skill_id)),

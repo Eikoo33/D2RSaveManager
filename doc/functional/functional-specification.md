@@ -946,6 +946,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
+  - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)).
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the shape that the user says active counts ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, it is the werewolf.
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says that Holy Shield is active ([`RG-PERS-10`](#rg-pers-10)).

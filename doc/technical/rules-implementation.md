@@ -1655,8 +1655,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 
 | Function or type | What it does |
 |---|---|
-| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id, options)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
-| `selected_skill::selected_skill(attacker, choice, skill_id, shape)` | the calculation itself. A character and its mercenary share it. `attacker::Attacker` gives what differs. The function is private |
+| `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
+| `selected_skill::selected_skill(attacker, choice, skill_id)` | the calculation itself. A character and its mercenary share it. `attacker::Attacker` gives what differs. The function is private |
+| `selected_skill::character_item_auras(kind, character, weapon_set, choice)` | the auras of the items that deal damage around the character and that act: a list of `ItemAura`, with `skill_id`, `level` and `values` |
 | `selected_skill::SelectedSkill` | the result. Its variants are in the next four rows |
 | `SelectedSkill::OtherWeaponNeeded` | the weapon condition is not met |
 | `SelectedSkill::Hits` | a skill that hits with a weapon |
@@ -1681,6 +1682,8 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
 | `d2r-app` `skill_buttons_dto::SkillValues::new(selected, names)` | the `SkillValues` of the API. Each variant of `SelectedSkill` has its `SkillValuesKind`. The kind is `None` without a value |
 
+- `character_item_auras` keeps the auras of `CharacterSkills.auras` whose `descdam` is `AROUND_THE_BEARER`, then calls `Caster::around` at the level of the items. The detail names the aura with `Source::Skill`.
+- `character_item_auras` asks `auras::auras_at` whether the choice offers the aura. An aura that is not offered, such as Sanctuary, always acts. `AuraChoice::own_with` gives the aura of the right button, whose level is compared.
 - The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
@@ -1718,6 +1721,8 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
+| `an_aura_of_the_items_has_its_damage_around_the_character_with_each_weapon_set`, `the_highest_level_of_an_aura_of_the_items_and_of_the_right_button_acts`, `sanctuary_of_an_item_always_acts` | `src/statistics/selected_skill.rs` | the auras of the items: their level, the choice, the button |
+| `holy_shock_of_the_items_around_the_reference_sorceress` | `tests/spell_damage_reference_saves.rs` | the example of Ilda |
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`. It is a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `shapes.rs` | `src/statistics/shapes.rs` | every class skill that asks for a shape, with and without it, Fire Claws in each shape and without a choice, the skills of one shape, Shock Wave, the possible shapes |
