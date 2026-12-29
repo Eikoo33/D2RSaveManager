@@ -3,10 +3,10 @@ id: TASK-261
 title: >-
   Favourites sub-tab: the lists of an item announced in the window of the lists,
   and one back button everywhere
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T23:25:12Z'
-updated_date: '2026-12-29T23:46:15Z'
+updated_date: '2026-12-29T23:56:04Z'
 labels:
   - frontend
 milestone: m-15
@@ -41,11 +41,11 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -53,11 +53,11 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The button and the box in the window of the lists, removed from the strip. Documents | f2c71d5d5 | 4783 tests (675 unit, 2982 component, 1126 integration), 224 files, 100 % of lines and branches, ledger empty, build OK | validated |
-| 1 | 2 | frontend-developer | One shared back button, used by the favourites, the backups, the quests and the skills | f2c71d5d5 | same run | validated |
-| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, text of the user guide | 599da78fb, 94d966208 | doc_links: 0 problem | done |
-| 2 | 4 | guide pictures agent | Pictures of the quests, the skills and the backups | 9c1f1ac2a | looked at | done |
-| 3 | 5 | orchestrator | Pictures of the Transfer tab and PDF, with TASK-262. Merge | | | to do |
+| 1 | 1 | frontend-developer | The button and the box in the window of the lists, removed from the strip. Documents | f2c71d5d5 / 4b8bc20a7 | 4783 tests, 100 %, build OK | done |
+| 1 | 2 | frontend-developer | One shared back button, used by the favourites, the backups, the quests and the skills | f2c71d5d5 / 4b8bc20a7 | same run | done |
+| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, text of the user guide | 599da78fb, 94d966208 / 4b8bc20a7 | doc_links: 0 problem | done |
+| 2 | 4 | guide pictures agent | Pictures of the quests, the skills and the backups | 9c1f1ac2a / 4b8bc20a7 | looked at | done |
+| 3 | 5 | orchestrator | PDF, merge with TASK-262 | 4b8bc20a7 | front end 4794 tests, Rust 4148 | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -76,3 +76,9 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 
 | 2026-12-30 | The picture of the item is on the left of the two lines of the box, without a frame. The picture of this task shows two boxes only to compare a long item and a square one | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Favourites sub-tab names the item whose lists are shown in a box at the top of the window of the lists, with its picture, under the button Show every list. One back button, with an arrow with two right angles, serves the favourites, the backups, the quests and the skills. Merge commit 4b8bc20a7, with TASK-262. Ships in 1.10. Runners green on the merge 4b8bc20a7: front end 4794 tests (675 unit, 2982 component, 1137 integration), 224 files, 100 % of lines and branches, build OK; Rust GATES OK, 4148 passed, 2 ignored. Groma: 32 findings, all accepted, BackButton put with the shared interface parts (user).
+<!-- SECTION:FINAL_SUMMARY:END -->

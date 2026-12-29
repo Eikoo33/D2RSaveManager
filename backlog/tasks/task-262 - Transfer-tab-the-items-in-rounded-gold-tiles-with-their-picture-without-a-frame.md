@@ -3,10 +3,10 @@ id: TASK-262
 title: >-
   Transfer tab: the items in rounded gold tiles, with their picture without a
   frame
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T23:37:26Z'
-updated_date: '2026-12-29T23:46:14Z'
+updated_date: '2026-12-29T23:56:05Z'
 labels:
   - frontend
 milestone: m-15
@@ -39,11 +39,11 @@ User request of 2026-12-30, with a screenshot of a tile. In the same spirit as t
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -51,10 +51,10 @@ User request of 2026-12-30, with a screenshot of a tile. In the same spirit as t
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The look of the tiles at the four places, tests of contrast, documents | d303293f7, 683cd1d2d (TASK-261 merged in) | 4794 tests (675 unit, 2982 component, 1137 integration), 224 files, 100 % of lines and branches, ledger empty, build OK | validated |
-| 2 | 2 | doc-reviewer, orchestrator | Wording of the documents, test figures | 3285e2966 and the next one | doc_links: 0 problem | done |
-| 2 | 3 | guide pictures agent | Pictures of the Transfer tab and of Move to, then the PDF | | | in progress: some need the game closed |
-| 3 | 4 | orchestrator | Merge with TASK-261, both runners on the merged result, Groma | | | to do |
+| 1 | 1 | frontend-developer | The look of the tiles at the four places, tests of contrast, documents | d303293f7 / 4b8bc20a7 | 4794 tests (675 unit, 2982 component, 1137 integration), 100 %, build OK | done |
+| 2 | 2 | doc-reviewer, orchestrator | Wording of the documents, test figures | 3285e2966, 587a5e330 / 4b8bc20a7 | doc_links: 0 problem | done |
+| 2 | 3 | guide pictures agent | Pictures transfer, favourites and move-to, then the PDF | 4b8bc20a7 | looked at | done |
+| 3 | 4 | orchestrator | Merge with TASK-261, both runners on the merged result, Groma | 4b8bc20a7 | front end 4794 tests, Rust 4148 | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -74,3 +74,9 @@ User request of 2026-12-30, with a screenshot of a tile. In the same spirit as t
 | 2026-12-30 | A dragged item has no look of its own, as before: the browser shows a copy of the tile. Not checked on a picture | developer |
 | 2026-12-30 | Merged with TASK-261 | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The items of the buffer, of the favourites panel, of the window Move to and of the open list of the Favourites sub-tab are in rounded tiles with a thin gold frame, on the darkened stone of the buttons, with a larger picture without a frame. Merge commit 4b8bc20a7, with TASK-261. Ships in 1.10. Runners green on the merge 4b8bc20a7: front end 4794 tests (675 unit, 2982 component, 1137 integration), 224 files, 100 % of lines and branches, build OK; Rust GATES OK, 4148 passed, 2 ignored. Groma: 32 findings, all accepted, BackButton put with the shared interface parts (user).
+<!-- SECTION:FINAL_SUMMARY:END -->
