@@ -115,7 +115,7 @@ watch(
   <section class="entries-column window">
     <h2 class="window-title">{{ list ? list.name : t('favourites.panelList') }}</h2>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <div class="window-body">
+    <div class="window-body" :data-shows="list?.name">
       <p v-if="!list" class="none-open muted">{{ t('favourites.noneOpen') }}</p>
       <p v-else-if="list.entries.length === 0" class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       <template v-else>

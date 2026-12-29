@@ -353,7 +353,8 @@ frontend/src/
                     useHoverCards() is used by MoveView and FavouritesView
   cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
-  keptScroll.ts     useKeptScroll(): keeps the scroll position of a list behind another tab. Used by ItemsView
+  keptScroll.ts     keepScroll(), putBackScroll(), forgetScroll(): keep, put back and forget the scroll positions of
+                    a tab behind another one. An element can say what it shows in data-shows. Used by App
   nearEnd.ts        useNearEnd(): loads the next rows of a list when its end is near. Used by ItemsView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds

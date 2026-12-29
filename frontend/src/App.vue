@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { closeToast, refreshStatus, store, type ToastAction } from './store'
 import { config, ensureConfig } from './config'
 import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import { USER_GUIDE } from './links'
 import { newerRelease } from './updateCheck'
+import { forgetScroll, keepScroll, putBackScroll } from './keptScroll'
 import { onDemand } from './onDemand'
 import { views } from './views'
 import SettingsDialog from './components/settings/SettingsDialog.vue'
@@ -51,16 +52,29 @@ const novelties = computed(() => store.status?.collectionNovelties ?? 0)
 /** game mode locked by the setting: GameModePicker shows no selector; not locked while the settings are not read */
 const modeLocked = computed(() => config.settings?.gameModeLocked ?? false)
 
-function setTab(t: Tab) {
+const content = useTemplateRef<HTMLElement>('content')
+
+/** shows a tab at its top, for what another view asks to see there */
+function openTab(t: Tab) {
+  keepScroll(content.value!)
   tab.value = t
   localStorage.setItem('tab', t)
 }
+
+/** the user chooses a tab: it comes back where it was left, before the browser draws it */
+function setTab(t: Tab) {
+  openTab(t)
+  void nextTick(() => putBackScroll(content.value!))
+}
+
+// the tabs show other saves
+watch([() => store.status?.gameMode.gameKind, () => store.status?.gameMode.hardcore], forgetScroll)
 
 // click on the name of a character or of a stash: its sheet opens in the Characters tab
 watch(
   () => store.navigate,
   (nav) => {
-    if (nav) setTab('characters')
+    if (nav) openTab('characters')
   },
 )
 
@@ -68,7 +82,7 @@ watch(
 watch(
   () => store.openFavourites,
   (request) => {
-    if (request) setTab('transfer')
+    if (request) openTab('transfer')
   },
 )
 
@@ -194,7 +208,7 @@ onUnmounted(() => clearTimeout(poll))
     </div>
     <UpdateBanner />
 
-    <div class="content">
+    <div ref="content" class="content">
       <!-- a view is kept alive once its file is loaded: `include` matches no name before. Left while its file loads, it
            would otherwise be mounted behind the tab shown, and Collection would mark its finds as seen -->
       <KeepAlive :include="/./">

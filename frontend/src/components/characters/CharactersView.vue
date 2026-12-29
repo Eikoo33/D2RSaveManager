@@ -377,7 +377,7 @@ function onMoved() {
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
 
-      <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }">
+      <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }" :data-shows="folder">
         <div v-if="loading || (spaceSize && spaceLoading && ordered.length === 0)" class="empty">
           {{ t('loading') }}
         </div>

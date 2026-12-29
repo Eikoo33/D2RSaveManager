@@ -6,12 +6,14 @@ import {
   ApiError,
   type BackupOverview,
   type CollectionView as Collection,
+  type ItemPage,
   type Settings,
   type Status,
 } from './api'
 import { openFavourites, openOwner, store, toast } from './store'
 import { config } from './config'
 import { CHARACTER, resetSheet } from './characterSheet.fixture'
+import { list, page } from './favourites.fixture'
 import { newScans, refreshScans, scanNow, scans } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
 import { dismissVersion, newUpdateCheck, updateCheck } from './updateCheck'
@@ -576,6 +578,185 @@ describe('views loaded on demand', () => {
     await flushPromises()
     expect(w.get('.transfer-view [aria-selected="true"]').text()).toBe('Favourites')
     expect(w.get('.transfer-view .item-filter').text()).toContain('Lists of Venom Grip')
+  })
+})
+
+describe('scroll position of a tab, back from another one', () => {
+  const FOLDER = { name: '', label: 'Saves', active: true, characterCount: 1, holdsOtherModes: false }
+  const NO_ITEM = page([])
+  const TAB_NAMES = ['Characters', 'Items', 'Collection', 'Transfer', 'Backups', 'Scans']
+
+  beforeEach(() => {
+    // the status is read by the application
+    resetSheet()
+    store.status = null
+    store.revision = 0
+    vi.spyOn(api, 'folders').mockResolvedValue([FOLDER, { ...FOLDER, name: 'Old', label: 'Old', active: false }])
+    const old = { ...CHARACTER, id: 'Old/Bor', name: 'Bor', folder: 'Old' }
+    vi.spyOn(api, 'characters').mockResolvedValue([CHARACTER, old])
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+  })
+
+  async function show(w: Wrapper, name: string) {
+    await tabButton(w, name).trigger('click')
+    await flushPromises()
+  }
+  /** scrolls elements of the tab shown */
+  function scroll(elements: Element[], top: number) {
+    for (const el of elements) el.scrollTop = top
+  }
+  /** another tab takes the place of the one shown: the browser forgets the position of what leaves the page */
+  async function leave(w: Wrapper) {
+    const left = [...w.get('.content').element.querySelectorAll('*')]
+    await show(w, left.some((el) => el.matches('scans-view-stub')) ? 'Backups' : 'Scans')
+    for (const el of left) el.scrollTo(0, 0)
+  }
+  async function newScan() {
+    store.revision++
+    await flushPromises()
+  }
+
+  it.each(TAB_NAMES)('%s comes back where it was left, up and down and sideways', async (name) => {
+    const w = await open({ CollectionView: true })
+    await show(w, name)
+    const area = w.get('.content > *').element
+    area.scrollTo(40, 300)
+    await leave(w)
+    await show(w, name)
+    expect(w.get('.content > *').element).toBe(area)
+    expect([area.scrollLeft, area.scrollTop]).toEqual([40, 300])
+    // back at its top, it forgets the former position
+    area.scrollTo(0, 0)
+    await leave(w)
+    await show(w, name)
+    expect([area.scrollLeft, area.scrollTop]).toEqual([0, 0])
+  })
+
+  it.each([
+    ['Characters', () => openOwner('character', '/Nobody')],
+    ['Transfer', () => openFavourites()],
+  ])('%s opens at its top when another tab asks it to show something', async (name, ask) => {
+    const w = await open()
+    await show(w, name)
+    const area = w.get('.content > *').element
+    scroll([area], 300)
+    await leave(w)
+    ask()
+    await flushPromises()
+    expect(w.get('.content > *').element).toBe(area)
+    expect(area.scrollTop).toBe(0)
+  })
+
+  it('stays after a new status, and is the top once another game mode is shown', async () => {
+    const w = await open()
+    const area = w.get('.content > *').element
+    const next = async (hardcore: boolean) => {
+      scroll([area], 300)
+      await leave(w)
+      store.status = status({ gameMode: { gameKind: 'rotw', hardcore } })
+      await flushPromises()
+      await show(w, 'Characters')
+      return area.scrollTop
+    }
+    expect(await next(false)).toBe(300)
+    expect(await next(true)).toBe(0)
+  })
+
+  it('the grid of the characters keeps it in the same folder, not once this folder is gone', async () => {
+    const w = await open({ CharactersView: false })
+    await w.findAll('.sidebar .label').find((l) => l.text() === 'Old')!.trigger('click')
+    const grid = w.get('.grid-wrap').element
+    scroll([grid], 300)
+    await leave(w)
+    await newScan()
+    await show(w, 'Characters')
+    expect(grid.scrollTop).toBe(300)
+    await leave(w)
+    vi.mocked(api.folders).mockResolvedValue([FOLDER])
+    await newScan()
+    await show(w, 'Characters')
+    expect(w.get('.grid-wrap').element).toBe(grid)
+    expect(grid.scrollTop).toBe(0)
+  })
+
+  it('the sheet of a character keeps it on the same tab, not once this tab is gone', async () => {
+    const w = await open({ CharactersView: false })
+    await w.get('.grid-wrap .card').trigger('click')
+    await flushPromises()
+    await show(w, 'Skills')
+    const sheet = w.get('.detail').element
+    scroll([sheet], 300)
+    await leave(w)
+    await newScan()
+    await show(w, 'Characters')
+    expect(sheet.scrollTop).toBe(300)
+    await leave(w)
+    // the character is now a mule, whose sheet has no Skills tab
+    store.status = status({ muleRegex: 'Azula' })
+    await flushPromises()
+    await show(w, 'Characters')
+    expect(w.get('.detail').element).toBe(sheet)
+    expect(sheet.scrollTop).toBe(0)
+  })
+
+  it('the items of a favourite list keep it, not once another list takes their place', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(NO_ITEM)
+    const lists = [list('For Ilda'), list('Magic find')]
+    vi.mocked(api.favourites).mockResolvedValue({ lists })
+    localStorage.setItem('transferTab', 'favourites')
+    const w = await open({ TransferView: false })
+    await show(w, 'Transfer')
+    const entries = w.get('.entries-column .window-body').element
+    scroll([entries], 300)
+    await leave(w)
+    await show(w, 'Transfer')
+    expect(entries.scrollTop).toBe(300)
+    await leave(w)
+    vi.mocked(api.favourites).mockResolvedValue({ lists: lists.slice(1) })
+    await newScan()
+    await show(w, 'Transfer')
+    expect(w.get('.entries-column .window-body').element).toBe(entries)
+    expect(entries.scrollTop).toBe(0)
+  })
+
+  describe('Items tab', () => {
+    /** the list of the Items tab, scrolled, and its reads */
+    async function items() {
+      const read = vi.spyOn(api, 'items').mockResolvedValue(NO_ITEM)
+      const w = await open({ ItemsView: false })
+      await show(w, 'Items')
+      const list = w.get('.results .list').element
+      scroll([list, w.get('.filters').element], 900)
+      read.mockClear()
+      return { w, list, read }
+    }
+
+    it('the list keeps it without another read, even when the results were read again meanwhile', async () => {
+      const { w, list, read } = await items()
+      const focus = document.activeElement
+      await leave(w)
+      await show(w, 'Items')
+      expect([list.scrollTop, w.get('.filters').element.scrollTop]).toEqual([900, 900])
+      expect(read).not.toHaveBeenCalled()
+      expect(document.activeElement).toBe(focus)
+      await leave(w)
+      await newScan()
+      expect(read).toHaveBeenCalled()
+      await show(w, 'Items')
+      expect(list.scrollTop).toBe(900)
+    })
+
+    it('the list is at its top when a new search has answered meanwhile, the filters stay', async () => {
+      const { w, list, read } = await items()
+      let answer!: (found: ItemPage) => void
+      read.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+      await w.get('.toolbar select').setValue('owner')
+      await leave(w)
+      answer(NO_ITEM)
+      await flushPromises()
+      await show(w, 'Items')
+      expect([list.scrollTop, w.get('.filters').element.scrollTop]).toEqual([0, 900])
+    })
   })
 })
 
