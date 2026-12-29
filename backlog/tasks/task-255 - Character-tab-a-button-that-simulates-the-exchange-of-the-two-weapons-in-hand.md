@@ -1,10 +1,10 @@
 ---
 id: TASK-255
 title: 'Character tab: a button that simulates the exchange of the two weapons in hand'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T20:29:11Z'
-updated_date: '2026-12-29T20:34:53Z'
+updated_date: '2026-12-29T20:46:27Z'
 labels:
   - backend
   - frontend
@@ -34,6 +34,7 @@ Open point: the design of the button and of its notice. Several mockups are show
 - [ ] #6 No file of the saves is written: checked by a test
 - [ ] #7 The design is the one chosen by the user among the mockups
 - [ ] #8 The button has a tooltip that explains what a click does, before and during the simulation, in the language of the interface, and says that the saves are not modified
+- [ ] #9 Each weapon set is simulated apart: the exchange of set I does not touch set II, and is still there when the user comes back to set I
 <!-- AC:END -->
 
 ## Definition of Done
@@ -44,6 +45,18 @@ Open point: the design of the button and of its notice. Several mockups are show
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | button, tooltip, notice, dashed outlines, two answers kept (real and simulated), on a mocked API | | | in progress |
+| 1 | 2 | rust-developer | parameters `exchangedHands1` and `exchangedHands2` of `GET /api/character`, contract, golden files | | | after TASK-254 |
+| 2 | 3 | orchestrator | merge, check on a copy of Picsou, user guide, picture, PDF | | | to do |
+
+Contract: `exchangedHands1=true` and `exchangedHands2=true` (default false) compute the values of this weapon set with the two weapons in hand exchanged. Only the values change: the items of the answer keep their real slots. A set without two usable weapons ignores the parameter. Nothing is written.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -68,4 +81,6 @@ Tooltip of the button (user request, 2026-12-29):
 |---|---|---|
 | before the click | Simulate the exchange of the two weapons: the values of this tab are computed again. Your saves are not modified. | Simuler l’échange des deux armes : les valeurs de cet onglet sont recalculées. Vos sauvegardes ne sont pas modifiées. |
 | during the simulation (proposed by the orchestrator) | Stop the simulation: put the two weapons back in place. | Arrêter la simulation : remettre les deux armes à leur place. |
+
+| 2026-12-29 | Each weapon set is simulated apart | user |
 <!-- SECTION:NOTES:END -->

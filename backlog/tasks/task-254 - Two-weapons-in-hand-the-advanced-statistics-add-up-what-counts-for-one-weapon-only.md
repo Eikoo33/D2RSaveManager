@@ -3,10 +3,10 @@ id: TASK-254
 title: >-
   Two weapons in hand: the advanced statistics add up what counts for one weapon
   only
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
-updated_date: '2026-12-29T20:26:34Z'
+updated_date: '2026-12-29T20:46:27Z'
 labels:
   - backend
   - docs
@@ -34,6 +34,9 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 - [ ] #4 A wearer with one weapon, or a weapon and a shield, does not change
 - [ ] #5 business-rules.md gives the rule, its source, its captures and what stays deduced
 - [ ] #6 The weapon that counts is the one of the right hand: Picsou, set I, has 9 % of life and mana stolen with Shadowfang there, and neither line with Suicide Branch there
+- [ ] #7 The line of critical strike and the pierce of each weapon count the bonus of this weapon, not the one of the other hand
+- [ ] #8 The chances to cast and the reanimations of the two weapons are both shown
+- [ ] #9 A mercenary with two swords follows the same rule, marked as deduced
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,4 +54,10 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-29 | The right hand counts, proven by two captures of Picsou with the weapons exchanged | game check |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | Deadly Strike and pierce: each weapon counts its own. Source: Maxroll, Attack Modifiers | user |
+| 2026-12-29 | Chances to cast and reanimations: those of the two weapons stay shown. Source: players on the Blizzard forum and diablo2.io; nothing found on the reanimations | user |
+| 2026-12-29 | Mercenary with two swords: same rule as the character, deduced, no source | user |
 <!-- SECTION:NOTES:END -->
