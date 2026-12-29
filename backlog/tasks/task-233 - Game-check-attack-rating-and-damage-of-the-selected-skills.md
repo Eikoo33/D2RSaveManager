@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:32:23Z'
+updated_date: '2026-12-29T13:34:57Z'
 labels:
   - game-data
   - backend
@@ -426,4 +426,14 @@ Three captures in town, every value equal to the one of the application:
 | Yzurt, I | Tornado 24 | none | 2310-2476, usual colour of the text |
 | Urdyl, II | Firestorm 21 | none | 1183-1374 (per second), red |
 | Urdyl, II | Armageddon 17 | none | 2994-3599, red |
+
+Capture 21, Eikrud, weapon set I, Blood Boil 43 (calculation 23, no attack rating). The game shows two lines, the application one total of 6385-9360:
+
+| Line | Game | Application |
+| --- | --- | --- |
+| first, blue | 252-350 | the plain attack of the staff: physical 225-259, fire 23-73, cold 3-6, lightning 1-12, so 252-350. It is not in the value of Blood Boil |
+| second, red | 3315-4860 | the fire of Blood Boil, 3315-4860: equal |
+| not on the sheet of the game | none | the physical damage of Blood Boil, 3070-4500 |
+
+So the first line of the calculation 23 is the damage of the weapon, and the second one is the element of the skill. The tooltip of the skill (`descline5`, `pnma` and `pxma`) is expected to give the physical damage: to check. Rabies has the same calculation: its first line is to check. What the application shows is the decision of the user.
 <!-- SECTION:NOTES:END -->
