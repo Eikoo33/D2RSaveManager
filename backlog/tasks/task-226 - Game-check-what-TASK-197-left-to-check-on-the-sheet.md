@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: To Do
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-28T08:17:24Z'
+updated_date: '2026-12-29T14:00:00Z'
 labels:
   - game-data
   - docs
@@ -36,6 +36,10 @@ Open points to ask the user when the task starts: which characters and items to 
 - [ ] #3 A rule found wrong gets its bug task
 - [ ] #4 business-rules.md and the table To check in the game of RG-PERS-07 say the same thing for each case, without the mark on a confirmed one
 - [ ] #5 The five points of wording are settled in the documents
+- [ ] #6 Every proven point of section 1 of the pass of 2026-12-29 is written as confirmed in the documents
+- [ ] #7 Each test of section 2 has a result in the notes: confirmed, wrong or left out by the user
+- [ ] #8 The rule of Warmth is found, or its disagreement stays described with the new captures
+- [ ] #9 The user has chosen what to do with the tests of section 3
 <!-- AC:END -->
 
 ## Definition of Done
@@ -53,4 +57,134 @@ Open points to ask the user when the task starts: which characters and items to 
 Two more points of wording, found while closing TASK-227 (2026-12-28): api.md, in the description of the sources of a damage, cites the rounding line for the physical damage and the poison only, while the fire, cold and lightning damage of a character can have one too; functional-specification.md (RG-PERS-06 and the table of the Character tab) and user-guide.md say that the lines that vary with the time of day in the game are left out, without saying that it is not checked whether the game shows them.
 
 Three more points of wording (2026-12-28, reviewer of TASK-227): in business-rules.md the row "any other item in the other hand, usable or not" of the table "Weapon in hand" says "deduced from the game" and, read to the letter, covers the item of unknown base, which is a choice of the application; no document says that the bonuses of an item of unknown base count for nothing (the test checks it for the maximum damage); the user guide says that a rounding line can end each type, which is true for a character but not for the fire, cold and lightning damage of a mercenary.
+
+## Complete pass of 2026-12-29: what is left to check in the game
+
+Request of the user: one complete list, kept here. Source: every "to check", "not checked" and "deduced" of `business-rules.md` and `functional-specification.md`, on the branch of TASK-233. The expected values come from the application, on a copy of the saves of 2026-12-29. They are for a character in town, without mercenary and without aura, unless the row says so. They change when an item, a point or a level changes: calculate them again before the test if the character was played.
+
+### 1. Already proven by a capture: only the documents are to correct
+
+| Point | Proof |
+| --- | --- |
+| case 1 of the description: the enhanced damage of a weapon counts for this weapon only | the two Mosaic of Anjali have the same base (Scissors Quhab) and 223 % and 230 %. The game shows 198-454 and 201-463, as the application. With a shared percent the two lines would be the same |
+| the bonus of attack rating against demons does not count | Urdyl holds Heart of the Oak (+100 against demons). The game shows 220, as the application, which leaves it out |
+| base of the defense of a Paladin | Qarom, set I: 471 in the game and in the application, 30 of base |
+| Levitation Mastery raises the attack rating and the damage | Eikrop, set I: 882 and 285-367, with +85 % and +61 % |
+| the percent of a mastery adds to the percent of the items (attack rating) | Eikrop: 374 x (100 + 51 + 85) / 100 = 882 |
+| two weapons: each button has its two lines | captures of Anjali (Blades of Ice and Claws of Thunder) and of Picsou |
+| Enchant: attack rating, fire with Fire Mastery, red colour | confirmed earlier on Ella (EF-PERS on the skills with a duration) |
+
+### 2. To do with the present items
+
+**First choice: a rule that no capture shows**
+
+| # | Character, set | What to do | What to read | Expected | Rule proven |
+| --- | --- | --- | --- | --- | --- |
+| 34 | Picsou, I | nothing, then Battle Orders | life, mana, stamina | 1707, 181, 1135, then 3750, 368, 1770 | percent of the life and of the mana of an active skill, with the 10 % of mana of an item |
+| 35 | Picsou, I | Shout in addition | defense | 374, then 788 | Shout and Iron Skin add up |
+| 36 | Picsou, I | Battle Command first, then Battle Orders and Shout | life, mana, stamina, defense | 3799, 372, 1862, 827 | Battle Command raises the skills cast after it |
+| 37 | Eikard, II | Attack. Buriza-Do Kyanon is in red and the other hand is empty | attack rating, damage | 1251, 281-416 | case 2 of the description |
+| 38 | Vara, I | Venom | Attack | 1667, 41-73 without Venom, 343-395 with it | Venom gives its length to the poison of the items |
+| 39 | Eikrop, I | Venom, from the charges of Arachnid Mesh | Attack | 882, 285-367 without Venom, 425-538 with it | the poison percent of Trang-Oul's Claws counts twice in Venom |
+| 40 | Qarom, II | Smite, without then with Holy Shield | damage, defense | 34-286 and 604, then 125-387 and 1661 | Smite with another shield |
+| 41 | Qarom, II | Holy Fire on the right button | second line of damage | 514-1274 | rounding of the damage around the bearer |
+| 42 | Valhara, II | Multiple Shot | attack rating, damage | 5549, 273-1169 (281-1169 would mean that the part is taken after the percents) | order of the 96/128 |
+| 43 | Baltazar, I | Defiance on the right button | defense | 27, then 45 | percent of an aura on the defense |
+| 44 | Zanya or Eikrud, I | with their mercenary, who has Defiance | defense | Zanya 1568, then 5331. Eikrud 1315, then 4734 | the same, from a mercenary |
+| 45 | Eikrop, I | with his mercenary, who has Might | Attack | 485-622 | Might adds to the percent of a mastery |
+| 46 | Eikrop, I | Hex: Bane | attack rating | 882, then 1832 | the percent of a hex adds to those of the items and of the mastery. The nearest test of case 4 without moving an item |
+| 47 | Eikar or Eikrop, I | Consume (a demon is needed) | life | Eikar 1897, then 2081. Eikrop 1504, then 1804 | percent of the life of Consume |
+| 48 | Eikrud, II | Battle Orders of Call to Arms, then the same after Battle Command | life, mana, stamina | 3254, 625, 1119 with both | a skill of an item. If Battle Command raises Battle Orders, the application is wrong |
+| 49 | Azula, I | one cold armour at a time | defense | 1429 without, Frozen Armor 2357, Shiver Armor 2672, Chilling Armor 3186 | percent of defense of each armour |
+| 50 | Zanya, I | Frozen Armor, then Chilling Armor | defense | 3136, then 4625 | the same, at a higher level |
+| 51 | Anjali, II | Cloak of Shadows | defense | 308, then 403 | percent of defense of the skill |
+
+**Second choice: another value of a calculation already confirmed**
+
+| # | Character, set | Skill | Attack rating | Damage |
+| --- | --- | --- | --- | --- |
+| 52 | Anjali, I | Dragon Talon 13, Dragon Tail 11 | 4136, 2068 | 86-128, 181-315 |
+| 53 | Baltazar, I | Blessed Hammer 25, without Concentration | none | 1709-1735 |
+| 54 | Baltazar, I | Attack with Blessed Aim, with Concentration, with Might on the right button | 2415, 1050, 1050 | 3-6, 6-13, 3-7 |
+| 55 | Clood, II | Fist of the Heavens 22, Holy Bolt 22 | none | 1836-1956, 2442-2750 |
+| 56 | Kara, I | Nova 24 (Lightning Mastery and +5 % of an item: the sum of the two percents) | none | 1405-1959 |
+| 57 | Valhara, II | Strafe 26 | 12452 | 438-1818 |
+| 58 | Valhara, I | Guided Arrow 29 | none | 1390-9546 |
+| 59 | Qarom, II | Zeal 25, Sacrifice 8, no aura on the right button | 3797, 1833 | 21-71, 22-76 |
+| 60 | Tanya, I | Power Strike 32, Jab 13 | 4332, 2309 | 25-15662, 24-176 |
+| 61 | Tanya, I | Poison Javelin 13 | 1439 | 41-193, then 1062-1187 |
+| 62 | Picsou, I | Bash 7, Stun 7, Concentrate 7 | 2352, 2303, 2981 | right hand 116-234, 92-200, 104-253 |
+| 63 | Eikar, I | Ring of Fire 29, Apocalypse 27 | none | 1250-1450, 6990-8000 |
+| 64 | Urdyl, I | Molten Boulder 24, Fissure 24 | none | 1055-1230 (physical and fire), 1653-1722 |
+| 65 | Yzurt, I | Twister 24, Hurricane 24 | none | 687-697, 1168-1283 |
+| 66 | Nekryo, I | Teeth 6, Poison Explosion 25 | none | 7-9, 18079-20617 |
+| 67 | Zanya, I | Glacial Spike 34, Ice Bolt 34, Frost Nova 15 | none | 2159-2280, 1558-1853, 250-295 |
+| 68 | Azula, I | Fire Ball 7, Thunder Storm 13 | none | 88-115, 1533-2787 |
+| 69 | Vara, I | Fire Blast 12, Shock Web 12 | none | 42-62, 1-73 |
+
+**On the screen Advanced Stats**
+
+| # | Character | What to read | Why |
+| --- | --- | --- | --- |
+| 70 | Azula, Ella, Kara, Zanya | "Regenerate Mana x%" | Warmth does not agree with the game on Ilda (75 % seen, 183 % by the rule). Several levels of Warmth are needed to find the rule: Azula 11, Ella 28 (20 points), Kara 9, Zanya 12 |
+| 71 | Valhara, Lydia, Picsou | chance of critical strike, pierce | the successive rolls, the sum of the pierce |
+| 72 | Anjali with Burst of Speed, Baltazar with Vigor | speeds, stamina | the sum of the speeds. Vigor gives 3337 of stamina to Baltazar |
+| 73 | any character, by day then by night | a line that changes with the time | the four statistics that vary with the time of day |
+
+**On a tooltip or on the panel of the mercenary**
+
+| # | What | Expected |
+| --- | --- | --- |
+| 74 | panel of the mercenary of Baltazar, Eikrud or Eikrop: defense, damage | compare with the Mercenary tab |
+| 75 | panel of the mercenary of Qarom: fire resistance | the 20 points of Qarom in Resist Fire raise the maximum of his mercenary by 20 |
+| 76 | panel of the mercenary of Urdyl, with an elemental aura near | no element of the character in the damage |
+| 77 | tooltip of the runeword Authority of Eikzar, in his stash | 47 of strength: the -15 % of a Hel rune in an armour |
+| 78 | Throwing Mastery, tooltip | the order of its lines. No character has it today |
+
+### 3. To do only with an item to move, or a character to create
+
+A move in the real saves is done on the request of the user only.
+
+| Rule | What is needed |
+| --- | --- |
+| case 3 of the description: enhanced defense of an own set bonus | Milabrega's Robe or Orb, Immortal King's Soul Cage or Detail. Sigon's Sabot has no such bonus in the tables. TotoXV has Immortal King's Soul Cage and Picsou wears Immortal King's Will: the bonus of the armour (+50 %) comes from its fifth level, so more pieces are needed |
+| case 4 of the description: an aura and an attack rating percent of an item | an item with "x% Bonus to Attack Rating" on Baltazar with Blessed Aim, for example Herald of Zakarum, if his strength allows it |
+| masteries of the axe, the mace, the pole arm and the spear | a Barbarian with a point in one of them |
+| weapon that cannot be used and mastery | Picsou with a sword in red |
+| normal damage (+400) with bare hands, with Smite, with a kick, on a mercenary | Grief in the other set, or on the mercenary |
+| flat damage of the items for a kick | a charm with a maximum damage on Anjali |
+| Vengeance with a weapon: base and rounding | a weapon that Clood can use |
+| Blade Sentinel, Blade Fury | a weapon that Vara can use |
+| Exploding, Immolation and Freezing Arrow, Fire Arrow, Ice Arrow | a bow that Lydia can use |
+| fire, poison and auras with Lightning Bolt and with Dragon Tail | an item with fire or poison damage on Tanya, on Anjali |
+| Echoing Strike with fewer points in Mirrored Blades | other points: 10 instead of 20 give 96 % |
+| enhanced damage of a jewel in an armour or a helm (three readings) | the three jewels of the table of "Physical damage" |
+| two poisons in one item | a Trident of Blight with a Tal rune |
+| Hel rune in an item that is not a runeword | such an item: none in the saves of the characters |
+| bonuses per level against demons or undead, percent of attack rating per level | such an item |
+| Penetrate or Critical Strike with another weapon, Weapon Block with one claw | another weapon in hand |
+| Rabies, Maul, Feral Rage, Fire Claws, Shock Wave, the shapes | a Druid with these skills |
+| Leap Attack, Whirlwind, Double Swing, Frenzy, Double Throw, Throwing Mastery | a Barbarian with these skills |
+| Inferno, Blaze, Fire Wall, Meteor, Miasma, Abyss | a Sorceress or a Warlock with these skills |
+| Dragon Flight | a point in it |
+| auras not listed above, Metamorphosis, Delirium | the skill or the item |
+| resistances after one or two scrolls of Malah, state of a quest | a character at this point of the game |
+
+### 4. The game does not show it: nothing to do
+
+These points stay "deduced" in the documents. They are not tests.
+
+- the symbols of the formulas and the meaning of the columns: they are proven one by one by the values above;
+- the attack rating of a mercenary, and the values of its skills;
+- a bonus "+N to Cold Skills", an item that raises the level of an item aura: no such item exists;
+- the length of the elemental damage of a missile, the missiles of the monsters;
+- the choices of the application, such as the item of an unknown base.
+
+### 5. Order proposed to the user
+
+1. First evening: 34 to 39. They prove the active skills and case 2.
+2. Then 40 to 51, character by character.
+3. 70, to find the rule of Warmth: the only known disagreement that is still open.
+4. 52 to 69 when a character is played anyway.
+5. The table of the items to move: the user chooses.
 <!-- SECTION:NOTES:END -->
