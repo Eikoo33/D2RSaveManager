@@ -14,7 +14,7 @@ use super::{
     Destination, Executed, Game, LYDIA, SaveFile, equip, execute, grid, hash, item, owner, preview,
     store,
 };
-use crate::item_move::move_service::{MoveService, SeriesMove};
+use crate::item_move::move_service::{MoveService, SeriesMove, Target};
 use crate::scan::MiscItems;
 use crate::scan::item_id::ItemId;
 use crate::testing::save_rewriter::FakeRewriter;
@@ -224,4 +224,47 @@ fn a_series_to_several_hands_fills_the_tabs_that_its_moves_fill_one_by_one() {
     assert_eq!(hands(&by_tab(clood).items), codes);
     let codes = [(4, "dgr"), (5, "xsh"), (11, "7dg"), (12, "pa9")];
     assert_eq!(hands(&as_written(clood).items), codes);
+}
+
+#[tag(integration)]
+#[test]
+fn a_series_without_a_slot_fills_the_tab_in_hand_then_the_other_one() {
+    // a dagger and a shield of Lydia, then a dagger of the mule; the shield of Clood takes the left hand of
+    // the tab I, or of the tab II once the tab I is in hand
+    let series: Vec<SeriesMove> = [
+        item("Lydia", 48),
+        item("Lydia", 47),
+        item("Mule-OneHand", 17),
+    ]
+    .into_iter()
+    .map(|item| SeriesMove {
+        item,
+        target: Target::FreeSlot {
+            wearer: Wearer::Character,
+        },
+    })
+    .collect();
+    for (clood, expected) in [
+        (CLOOD.to_vec(), [11, 12, 4]),
+        (with_tab_i_in_hand(CLOOD), [4, 5, 11]),
+    ] {
+        let previews = MoveService::new(
+            store(&saves_with(clood)),
+            Game(false),
+            FakeRewriter::default(),
+            (),
+        )
+        .preview_series(
+            Path::new(SAVES),
+            MiscItems::Hidden,
+            &owner("", "Clood"),
+            &series,
+        )
+        .expect("a series");
+        let slots: Vec<Placement> = previews
+            .into_iter()
+            .map(|previewed| previewed.expect("a possible move").placement)
+            .collect();
+        assert_eq!(slots, expected.map(|slot| Placement::Equipped { slot }));
+    }
 }

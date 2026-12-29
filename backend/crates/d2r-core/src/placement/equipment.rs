@@ -282,8 +282,9 @@ fn attribute_warnings(
     ]
 }
 
-/// The first slot, in the order of their numbers, where `wearer` of `character` can equip
-/// `item` by every rule of [`check_equip`], and its warnings. When none can, the first refusal
+/// The first slot where `wearer` of `character` can equip `item` by every rule of
+/// [`check_equip`], and its warnings. The slots are tried in the order of their numbers, the
+/// hands of the weapon set that was not in hand at the last save after all the others. When none can, the first refusal
 /// by a rule (the other hand, a class…, or an item every slot refuses), and
 /// [`EquipRefusal::SlotTaken`] when every slot that takes the type of the item is taken.
 pub fn first_free_slot(
@@ -293,8 +294,13 @@ pub fn first_free_slot(
     required_level: Option<u32>,
     wearer: Wearer,
 ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
+    let mut slots = Slot::ALL;
+    slots.sort_by_key(|slot| {
+        slot.weapon_set()
+            .is_some_and(|weapon_set| weapon_set != character.weapon_set_in_hand)
+    });
     let mut refusal = None;
-    for slot in Slot::ALL {
+    for slot in slots {
         match check_equip(kind, character, item, required_level, wearer, slot) {
             Ok(warnings) => return Ok((slot, warnings)),
             Err(EquipRefusal::WrongSlot { .. } | EquipRefusal::NotAMercenarySlot) => {}
@@ -2417,6 +2423,58 @@ mod tests {
                     actual: 1
                 }]
             ))
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_item_without_a_slot_goes_to_a_hand_of_the_set_in_hand_then_of_the_other_one() {
+        let first = [Slot::RightHand, Slot::LeftHand];
+        let second = [Slot::RightHandSwap, Slot::LeftHandSwap];
+        for (weapon_set_in_hand, in_hand, other) in [
+            (WeaponSet::First, first, second),
+            (WeaponSet::Second, second, first),
+        ] {
+            let mut worn_items = vec![];
+            for (code, slot) in [
+                ("dgr", in_hand[0]),
+                ("buc", in_hand[1]),
+                ("dgr", other[0]),
+                ("buc", other[1]),
+            ] {
+                let armed = Character {
+                    weapon_set_in_hand,
+                    strength: 99,
+                    dexterity: 99,
+                    ..character(SORCERESS, &worn_items)
+                };
+                assert_eq!(
+                    first_free(&armed, code, None, Wearer::Character),
+                    Ok((slot, vec![]))
+                );
+                worn_items.push((code, slot));
+            }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_first_free_hand_of_the_mercenary_does_not_follow_the_set_in_hand() {
+        let naked = Character {
+            weapon_set_in_hand: WeaponSet::Second,
+            ..mercenary(DESERT, &[])
+        };
+        assert_eq!(
+            first_free(&naked, "spr", None, Wearer::Mercenary),
+            Ok((Slot::RightHand, vec![]))
+        );
+        let armed = Character {
+            weapon_set_in_hand: WeaponSet::Second,
+            ..mercenary(DESERT, &[("spr", Slot::RightHand)])
+        };
+        assert_eq!(
+            first_free(&armed, "spr", None, Wearer::Mercenary),
+            Err(EquipRefusal::SlotTaken)
         );
     }
 

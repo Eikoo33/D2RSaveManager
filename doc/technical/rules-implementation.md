@@ -881,7 +881,7 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
-`first_free_slot` tries the slots one by one. When no slot takes the item, the refusals it met decide which one it returns:
+`first_free_slot` tries the slots one by one, in the order of their numbers. The two hands of the weapon set that was not in hand at the last save (`Character.weapon_set_in_hand`) come last. When no slot takes the item, the refusals it met decide which one it returns:
 
 | Refusal met on a slot | What `first_free_slot` does |
 |---|---|
@@ -925,6 +925,8 @@ These tests of `placement/equipment.rs` check `first_free_slot`:
 | Test | What it checks | Result |
 |---|---|---|
 | `a_ring_goes_to_the_first_free_ring_slot` | a ring, with no ring worn, then with one on the right | the right ring slot, then the left one |
+| `an_item_without_a_slot_goes_to_a_hand_of_the_set_in_hand_then_of_the_other_one` | a dagger and a shield, with each weapon set in hand | the hands of the set in hand, then those of the other set |
+| `the_first_free_hand_of_the_mercenary_does_not_follow_the_set_in_hand` | a spear for a desert mercenary, the weapon set II of its character in hand | the right hand, then refused, `EquipRefusal::SlotTaken` |
 | `the_first_free_slot_comes_with_its_warnings` | a helm above the level of the character | the head, with the level warning |
 | `a_two_handed_weapon_goes_to_the_first_set_whose_other_hand_is_free` | an axe (`lax`), with a shield in the left hand | the right hand of the second weapon set |
 | `a_shield_refused_by_the_first_weapon_set_goes_to_the_second_one` | a shield next to a staff, for each class, with an empty second weapon set | the right hand of the second weapon set |
