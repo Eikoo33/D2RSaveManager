@@ -131,13 +131,10 @@ impl<const N: usize> Steps<N> {
         (self.sums(|line| &line.exact), self.unit)
     }
 
-    /// The same exact lines, the value of the game being `bounds`: less than one point from the
-    /// exact value.
+    /// The same exact lines, the value of the game being `bounds`: that of the last step, or one that
+    /// the exact lines can share.
     pub(super) fn rounded_to(self, bounds: [i64; N]) -> Steps<N> {
-        let exact: Vec<[i64; N]> = self.lines.iter().map(|line| line.exact).collect();
-        let whole = each_bound(&exact, |bound, exact| {
-            shared_to(exact, self.unit, bounds[bound]).expect("the exact value rounded")
-        });
+        let whole = self.shared_at(bounds);
         let lines = self.lines.into_iter().zip(whole);
         Steps {
             lines: lines.map(|(line, whole)| Line { whole, ..line }).collect(),
@@ -208,18 +205,21 @@ impl<const N: usize> Steps<N> {
         Steps { lines, unit }
     }
 
-    /// The lines in whole points, that add up to the value of the game. They are shared once, from
-    /// their exact values. When this cannot give the value, they are those of the steps, shared at
-    /// each one.
+    /// The lines in whole points, that add up to the value of the game ([`Steps::shared_at`]).
     pub(super) fn shared(self) -> Vec<(Source, [i64; N])> {
-        let value = self.bounds();
+        let lines = self.shared_at(self.bounds());
+        let sources = self.lines.into_iter().map(|line| line.source);
+        sources.zip(lines).collect()
+    }
+
+    /// The whole points of the lines, that add up to `value`. They are shared once, from their exact
+    /// values. When this cannot give the value, they are those of the steps, shared at each one.
+    fn shared_at(&self, value: [i64; N]) -> Vec<[i64; N]> {
         let exact: Vec<[i64; N]> = self.lines.iter().map(|line| line.exact).collect();
-        let lines = each_bound(&exact, |bound, exact| {
+        each_bound(&exact, |bound, exact| {
             let of_the_steps = || self.lines.iter().map(|line| line.whole[bound]).collect();
             shared_to(exact, self.unit, value[bound]).unwrap_or_else(of_the_steps)
-        });
-        let sources = self.lines.iter().map(|line| line.source.clone());
-        sources.zip(lines).collect()
+        })
     }
 }
 

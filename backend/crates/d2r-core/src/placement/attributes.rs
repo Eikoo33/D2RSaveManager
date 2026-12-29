@@ -28,7 +28,7 @@ use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 pub use d2r_save::weapon_set::WeaponSet;
 
-use crate::codec_tables::{Category, CodecTables};
+use crate::codec_tables::{Category, CodecTables, StatDef};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;
@@ -571,6 +571,18 @@ pub(crate) fn character_hit_totals(
     hit_totals(kind, raw, &[other], character.level)
 }
 
+/// The bonuses of the items active on `character` with `weapon_set` that count for what its sheet
+/// gives once, the weapon of its left hand being the item `left` ([`sheet_totals`]).
+pub(crate) fn character_sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    left: usize,
+) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    sheet_totals(kind, raw, left, character.level)
+}
+
 /// The bonuses of the items active on `character` with `weapon_set` that count for it when it
 /// hits without its weapons, the items `weapons`: with its shield or with its boots
 /// ([`hit_totals`]).
@@ -597,24 +609,59 @@ pub(crate) fn mercenary_hit_totals(
     hit_totals(kind, raw, &[other], mercenary.1)
 }
 
+/// The bonuses of the items that count for what the sheet of the mercenary of `character`, of type
+/// and level `mercenary`, gives once, the weapon of its left hand being the item `left`
+/// ([`sheet_totals`]).
+pub(crate) fn mercenary_sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+    left: usize,
+) -> DetailedTotals {
+    let raw = mercenary_source_stats(kind, character, mercenary);
+    sheet_totals(kind, raw, left, mercenary.1)
+}
+
 /// The bonuses of the stats `raw` by source that count for a hit of a wearer of `level`, its
 /// weapons that do not hit being the items `others`: their stats that act on the hits
 /// (`damagerelated`, read in the tables of `kind`) are left out.
 fn hit_totals(
     kind: GameKind,
-    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    raw: Vec<(ItemSource, Vec<ItemStat>)>,
     others: &[usize],
     level: u8,
 ) -> DetailedTotals {
+    totals_without(kind, raw, others, level, |stat| stat.damage_related)
+}
+
+/// The bonuses of the stats `raw` by source that count for what the sheet of a wearer of `level`
+/// gives once, the weapon of its left hand being the item `left`: like [`hit_totals`] for the right
+/// hand, but the left weapon keeps what it does by itself ([`StatDef::acts_by_itself`]).
+fn sheet_totals(
+    kind: GameKind,
+    raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    left: usize,
+    level: u8,
+) -> DetailedTotals {
+    totals_without(kind, raw, &[left], level, |stat| {
+        stat.damage_related && !stat.acts_by_itself()
+    })
+}
+
+/// The bonuses of the stats `raw` by source of a wearer of `level`, without the stats of the items
+/// `items` that `is_left_out` finds, read in the tables of `kind`.
+fn totals_without(
+    kind: GameKind,
+    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    items: &[usize],
+    level: u8,
+    is_left_out: impl Fn(&StatDef) -> bool,
+) -> DetailedTotals {
     let tables = CodecTables::game(kind);
     for (source, stats) in &mut raw {
-        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if others.contains(index))
+        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if items.contains(index))
         {
-            stats.retain(|stat| {
-                tables
-                    .stat(stat.id)
-                    .is_none_or(|definition| !definition.damage_related)
-            });
+            stats.retain(|stat| !tables.stat(stat.id).is_some_and(&is_left_out));
         }
     }
     totals_of(kind, &raw, level)

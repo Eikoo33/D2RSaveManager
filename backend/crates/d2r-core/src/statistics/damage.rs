@@ -15,7 +15,8 @@ use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, SourceTotals, StatTotals, WeaponSet, character_counted_items,
-    character_detailed_totals, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
+    character_detailed_totals, character_sheet_totals, mercenary_counted,
+    mercenary_items_detailed_totals, mercenary_level, mercenary_sheet_totals,
 };
 
 /// The kind of a damage, in the order of the game.
@@ -499,6 +500,38 @@ pub(super) fn character_weapons(
 ) -> Option<[Weapon; 2]> {
     let [right, left] = held_weapons(kind, character, weapon_set);
     right.zip(left).map(|(right, left)| [right, left])
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for the values that
+/// its sheet gives once, whatever the weapon: with a weapon that it can use in each hand, the stats
+/// of the left one that act on the hits (`damagerelated`) are left out, but its chances to cast and
+/// its reanimations.
+///
+/// Verified in the game on Anjali, whose two claws give the attack speed and the life stolen of one,
+/// and on Picsou, whose sword only steals life and mana from the right hand. The game does not show
+/// the chances to cast nor the reanimations: that both weapons give them is a choice.
+pub(super) fn sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> DetailedTotals {
+    match character_weapons(kind, character, weapon_set) {
+        Some([_, left]) => character_sheet_totals(kind, character, weapon_set, left.index),
+        None => character_detailed_totals(kind, character, weapon_set),
+    }
+}
+
+/// The same for the items that the mercenary of `character`, of type and level `mercenary`, wears.
+/// Deduced from the character: to check on a mercenary with two swords.
+pub(super) fn sheet_totals_of_the_mercenary(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+) -> DetailedTotals {
+    match mercenary_weapons(kind, character, mercenary) {
+        Some([_, left]) => mercenary_sheet_totals(kind, character, mercenary, left.index),
+        None => mercenary_items_detailed_totals(kind, character, mercenary),
+    }
 }
 
 /// The weapon that `character` can use in its right hand and the one in its left hand with

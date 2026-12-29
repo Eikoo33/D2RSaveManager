@@ -68,6 +68,14 @@ pub struct StatDef {
     pub row: usize,
 }
 
+impl StatDef {
+    /// Whether the stat makes an item act by itself, with a chance: cast a skill (`descfunc` 15) or
+    /// reanimate a monster (`descfunc` 23).
+    pub(crate) fn acts_by_itself(&self) -> bool {
+        matches!(self.desc_func, 15 | 23)
+    }
+}
+
 /// Category of an item, from its type.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Category {

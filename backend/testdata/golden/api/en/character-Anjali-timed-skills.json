@@ -3985,7 +3985,7 @@
               "lightning": 75,
               "poison": 75
             },
-            "attackSpeed": 80,
+            "attackSpeed": 60,
             "castRate": 20,
             "hitRecovery": 32,
             "runWalk": 40,
@@ -6338,13 +6338,6 @@
                 "itemId": "fa83c733",
                 "pieces": null,
                 "value": 20
-              },
-              {
-                "kind": "item",
-                "name": "Mosaic",
-                "itemId": "4f2fa067",
-                "pieces": null,
-                "value": 20
               }
             ],
             "castRate": [
@@ -6694,21 +6687,14 @@
             {
               "stat": "lifedrainmindam",
               "layer": 0,
-              "text": "14% Life stolen per hit",
-              "value": 14,
+              "text": "7% Life stolen per hit",
+              "value": 7,
               "numbered": true,
               "sources": [
                 {
                   "kind": "item",
                   "name": "Mosaic",
                   "itemId": "fa83c733",
-                  "pieces": null,
-                  "value": 7
-                },
-                {
-                  "kind": "item",
-                  "name": "Mosaic",
-                  "itemId": "4f2fa067",
                   "pieces": null,
                   "value": 7
                 }
@@ -6791,8 +6777,8 @@
             {
               "stat": "item_fasterattackrate",
               "layer": 0,
-              "text": "+80% Increased Attack Speed",
-              "value": 80,
+              "text": "+60% Increased Attack Speed",
+              "value": 60,
               "numbered": true,
               "sources": [
                 {
@@ -6813,13 +6799,6 @@
                   "kind": "item",
                   "name": "Mosaic",
                   "itemId": "fa83c733",
-                  "pieces": null,
-                  "value": 20
-                },
-                {
-                  "kind": "item",
-                  "name": "Mosaic",
-                  "itemId": "4f2fa067",
                   "pieces": null,
                   "value": 20
                 }
@@ -6884,20 +6863,13 @@
               "stat": "item_preventheal",
               "layer": 0,
               "text": "Prevent Monster Heal",
-              "value": 2,
+              "value": 1,
               "numbered": false,
               "sources": [
                 {
                   "kind": "item",
                   "name": "Mosaic",
                   "itemId": "fa83c733",
-                  "pieces": null,
-                  "value": 1
-                },
-                {
-                  "kind": "item",
-                  "name": "Mosaic",
-                  "itemId": "4f2fa067",
                   "pieces": null,
                   "value": 1
                 }

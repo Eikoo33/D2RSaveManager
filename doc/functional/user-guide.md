@@ -222,9 +222,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
   - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. So the block shows two lines of attack rating and two lines of damage. The right hand comes first. A click on the name opens the card of the weapon.
 - **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it.
+  - **Two weapons:** the two weapons do not add up for everything. The attack speed, the life stolen and the mana stolen are those of the right hand, as in the game. So are the other statistics that act on the hits. The right hand is on the left of the equipment, because the character faces you. The rest adds up, such as the cast rate. The chances to cast a spell of both weapons are shown. The two swords of a mercenary follow the same rule.
   - **Critical strike and pierce:** a passive skill can give such a chance. The group **Passive skills**, at the end of this block, then shows it first. The line counts the skills and the items together. Click the line to see where the chance comes from.
     - **Several rolls:** a critical strike can have several chances, one after the other. The next one only counts when the first one fails. Example: Critical Strike gives 63%. The items give 33% of Deadly Strike. It counts for the rest only, so it adds 12%. The total is 75%.
-    - **Two weapons:** a Barbarian with a sword and an axe has one line per weapon. Each line names the mastery of its weapon.
+    - **Two weapons:** each weapon counts its own mastery, its own Deadly Strike and its own pierce. When their chances differ, there is one line per weapon, the right hand first.
     - **Thrown weapons:** Throwing Mastery gives a line of its own, with the words "thrown weapons".
     - **Lines of the items:** Deadly Strike and Piercing Attack then leave the lines of the items, so that they show once only. Deadly Strike stays there beside a line for thrown weapons alone, because it also counts in melee.
   - **Passive skills:** the last group of this block, for a character only. After these chances, it gives the passive skills whose effect no other value shows, such as Dodge. Each row gives the skill, its level with the items and its effect. Example: "Dodge (level 7)", then "42% chance". A skill that needs a type of weapon shows only when the character holds this weapon. Example: Claw Mastery needs a claw. So the group can change with the weapon set.
@@ -1327,7 +1328,6 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the kicks of an Assassin with ethereal boots;
   - the skill of a mercenary when one of its items raises the damage of the same element.
 - Many damages of the block **Skills** were calculated from the tables of the game, and were not compared with the game yet.
-- The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
 - The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.

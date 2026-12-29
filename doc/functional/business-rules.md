@@ -2585,6 +2585,7 @@ The steps of each value:
 | a statistic per level | the sum of the sources, rounded down to whole points |
 | the own damage of a skill | the synergies, the percents, then the points. For Blessed Hammer, Concentration comes last |
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
+| the damage of a skill that keeps a [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) | the percents, then the part |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
 
 - The life that a vitality per level gives starts from the whole points of this vitality.
@@ -2648,13 +2649,15 @@ In each capture, the lines of the items are the same in the game and in the appl
 
 - what the auras give, such as the "Regenerate Mana 575%" of the mercenary of Ilda;
 - the lines that the application adds;
-- what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda. Her items give 45 %. See [Warmth does not agree with the game](#warmth-does-not-agree-with-the-game).
+- what the skills give. Example: the game shows "Regenerate Mana 75%" for Ilda. Her items give 45 %. Her skill [Warmth](#warmth-counts-the-invested-points-only) gives 30 %.
 
 The other statistics of the table are to check.
 
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
 **Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too. The game confirms it on Ilda, with the whole set of Tal Rasha. An item whose requirements are not met gives nothing.
+
+<a id="advanced-statistics-with-two-weapons"></a>**Two weapons in hand.** The statistics of a weapon that act on the hits count for the right hand only. The other statistics of the two weapons add up. The rule, its captures and its exceptions are in [What the sheet gives once](#what-the-sheet-gives-once).
 
 **Kinds of statistic.**
 
@@ -3262,9 +3265,42 @@ Only the colour changes. The value of Vengeance and its detail keep all its dama
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
+A character holds two weapons when it can use the weapon of each hand. This section gathers what is known about two weapons. Each table gives the source of a fact. A report of a player is not a proof: the table then says "reported".
 
-The rules come from two captures of the Character screen. Both show Picsou with the plain Attack:
+**Who can hold two weapons.**
+
+| Wearer | Weapons | Source |
+|---|---|---|
+| Barbarian | two weapons that he can hold in one hand | behaviour of the game ([Hands](#hands)) |
+| Assassin | two claws | behaviour of the game ([Hands](#hands)) |
+| mercenary of act 5, a Barbarian | two swords | [What each kind wears](#what-each-kind-wears) |
+
+**The hands on the screen.** The character faces the player. So its right hand is on the left of the screen.
+
+| Hand | Cell of the equipment | Slot, weapon set I | Slot, weapon set II | Source |
+|---|---|---|---|---|
+| right | the left one | 4 | 11 | captures of Picsou, whose two weapons were exchanged. The [captures of a mercenary](#what-the-game-confirms-for-the-two-swords) agree |
+| left | the right one | 5 | 12 | the same captures |
+
+**What the Character screen of the game shows.**
+
+| Skill | Attack rating | Damage | Source |
+|---|---|---|---|
+| Attack | one per weapon, the right hand first | one per weapon, the right hand first | captures of Picsou, below. The order is also checked [for a mercenary](#what-the-game-confirms-for-the-two-swords) |
+| Berserk | one per weapon, the right hand first | the right hand only | captures of Picsou, below |
+| Tiger Strike, Royal Strike | one value | the right hand only | captures of [Anjali](#charges-of-the-assassin) |
+| Fists of Fire, Claws of Thunder, Blades of Ice, Dragon Claw | one per weapon | one per weapon | captures of [Anjali](#charges-of-the-assassin) |
+
+The application shows the damage of each weapon that the skill can use. This is a choice of the application.
+
+Two captures of Picsou show Berserk 26, with Shadowfang and Suicide Branch. The weapons are exchanged between them:
+
+| Right hand | Left hand | Damage shown | Attack ratings shown |
+|---|---|---|---|
+| Shadowfang | Suicide Branch | 127–356 | 6417, then 5566 |
+| Suicide Branch | Shadowfang | 155–316 | 5566, then 6417 |
+
+The rules of the plain Attack come from two other captures of the Character screen. Both show Picsou:
 
 - **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. In this section, "the capture" is this one.
 - **Weapon set II.** He holds two wands Suicide Branch. The game shows 85–158 and an attack rating of 968, twice.
@@ -3273,12 +3309,26 @@ The rules come from two captures of the Character screen. Both show Picsou with 
 
 | Bonus | Counts for | Source |
 |---|---|---|
-| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating. The others are to check |
+| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating and for the enhanced damage. The others are to check |
 | the percents of a weapon for the damage of an element, such as "+x% to Cold Skill Damage" | both weapons | `damagerelated` is empty for them. [Confirmed by a capture of Anjali](#percent-of-an-element) for the cold and the lightning |
 | the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
 | the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
 
 The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
+
+The enhanced damage is checked on the two Mosaic of Anjali. Both are Scissors Quhab, so they have the same base damage. Their enhanced damages are 223 % and 230 %. The game shows two damages, 198–454 and 201–463.
+
+The table applies to these statistics of the hits:
+
+| Statistic of a weapon | Counts for | Source |
+|---|---|---|
+| damage and attack rating | the hits of this weapon | the table above |
+| life and mana stolen, Open Wounds, slow | the hits of this weapon | deduced from the column `damagerelated`. The application shows no value per weapon for them |
+| Deadly Strike, pierce | the hits of this weapon | the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. Not checked in the game |
+| chances to cast a spell when the wearer attacks, kills or strikes | the hits of this weapon: each weapon casts its own | reported by players, not proven: [first discussion](https://us.forums.blizzard.com/en/d2r/t/how-does-dual-wielding-work-in-d2r/66063), [second discussion](https://diablo2.io/forums/chance-to-cast-stacking-t1208085.html) |
+| reanimations | each weapon its own | no source. Choice of the application |
+
+**Skills that strike several times.** A [report of a player](https://us.forums.blizzard.com/en/d2r/t/dual-wielded-sequence-skills-only-use-primary-hands-chance-to-hit/137434) describes a bug. With a skill that strikes in sequence, both weapons would use the chance to hit of the right hand. This is not checked. The application does not apply it: each weapon keeps its own attack rating.
 
 The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
 
@@ -3295,6 +3345,13 @@ The value with the items alone leaves the mastery out. The value with the skills
 | Picsou, weapon set II | right hand: Suicide Branch | 968 | none | 85–158 | none | yes |
 | | left hand: Suicide Branch | 968 | none | 85–158 | none | yes |
 
+A third capture of the plain Attack shows two different weapons with weapon set I. Picsou has one more level of mastery than in the reference save:
+
+| Weapon | Attack rating | Damage |
+|---|---|---|
+| right hand: Shadowfang | 1819 | 92–199 |
+| left hand: Suicide Branch | 968 | 85–158 |
+
 The damages with the skills of weapon set I:
 
 | Kind | Grief | Phase Blade |
@@ -3308,6 +3365,30 @@ The damages with the skills of weapon set I:
 
 Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has no level in it. So no skill changes the values of weapon set II.
 
+###### What the sheet gives once
+
+The advanced statistics and the attack speed have one value for the two weapons. The statistics of a weapon that act on the hits (`damagerelated` = 1) then count for the right hand only. Examples: the attack speed, the life and the mana stolen, the crushing blow, the open wounds, the Deadly Strike and the pierce. The other statistics of the two weapons add up.
+
+Captures of the Advanced Stats screen:
+
+| Character | Right hand | Left hand | Shown by the game |
+|---|---|---|---|
+| Anjali, weapon set II | Mosaic: 20 % of attack speed, 7 % of life stolen, 50 % for the charges | Mosaic: the same | attack speed 60 %, of which 40 from two other items. Life stolen 7 %. Charges 100 % |
+| Picsou, weapon set I | Shadowfang: 9 % of life and of mana stolen | Suicide Branch: cast rate 50 % | life and mana stolen 9 %, cast rate 50 %, light radius +12 |
+| Picsou, weapon set I | Suicide Branch | Shadowfang | no life nor mana stolen, cast rate 50 %, light radius +12 |
+
+| Rule | Source |
+|---|---|
+| the life and the mana stolen are those of the right hand | the captures above |
+| the attack speed is that of the right hand | the capture of Anjali. [Players](https://diablo2.io/forums/question-about-attack-speed-with-frenzy-t662818.html) say it too |
+| the attack speed of the statistics and its detail follow the same rule | it is the same statistic |
+| the other statistics with `damagerelated` at 1 follow the same rule | deduced from the column |
+| the chances to cast and the reanimations of both weapons stay, although their `damagerelated` is 1 | choice of the application. Each weapon casts its own, and the game shows none of these lines |
+| a weapon alone gives all its statistics, in either hand, with or without a shield | deduced: no other weapon hits |
+| a mercenary with two swords follows the same rules | deduced from the character. No capture and no source |
+
+The [chances of critical strike and of pierce](#two-weapons-and-critical-strike) of the skills have their own rules.
+
 ###### Two weapons of a mercenary
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
@@ -3315,6 +3396,7 @@ The Barbarian is the only mercenary that can hold two swords ([What each kind we
 These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The normal damage of a sword is to check in the game. The game does not show the [attack rating of a mercenary](#attack-rating-of-the-mercenary). So the attack rating of each sword cannot be checked in the game.
 
 - The table "What counts for each weapon" applies to each sword, except the row of the percents of an element. These percents [do not count for a mercenary](#elements-of-a-mercenary).
+- The advanced statistics and the attack speed follow the [rule of the right hand](#what-the-sheet-gives-once).
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
 - The normal damage of a sword counts for this sword alone. It is added after the percents.
 - The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.
@@ -4913,12 +4995,12 @@ The items can add two different damages:
 | flat damage (`mindamage`, `maxdamage`, and the maximum damage per level) | "+10 to Maximum Damage" | before the percents, which raise it |
 | normal damage (`item_normaldamage`) | "+400 Damage" of Grief | after the percents, which [do not raise it](#computation) |
 
-1. Take the damage of the weapon with the flat damage of the items. Some skills, such as Multiple Shot, keep [a part of it](#part-of-the-damage-of-the-weapon).
+1. Take the damage of the weapon with the flat damage of the items.
 2. Add the flat damage of the skill. Only Bash has one.
 3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
 4. Apply the sum of the percents once. Drop the remainder.
 5. Add the normal damage of the items.
-6. Add the elemental damages of the items and of the auras. The skill does not change them.
+6. Add the elemental damages of the items and of the auras. The skill does not change them. Some skills, such as Multiple Shot, then keep [a part of the whole](#part-of-the-damage-of-the-weapon).
 7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 24. For the calculations 17, 22 and 26, it is a second value.
 
 - **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
@@ -4938,17 +5020,27 @@ The items can add two different damages:
 
 The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
 
-Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. Echoing Strike keeps 116/128. Lightning Bolt keeps 96/128 too, with [its own steps](#lightning-bolt). The part replaces the steps 4 to 6 above:
+| Skills | Part | Order |
+|---|---|---|
+| Multiple Shot, Blade Shield, Blade Sentinel, Blade Fury | 96/128 | the percents, then the part |
+| Echoing Strike | 116/128 | the part, then the percents |
+| Lightning Bolt | 96/128 | the percents, then the part, with [its own steps](#lightning-bolt) |
+
+For Multiple Shot and the blades, the part comes after the step 6 above. For Echoing Strike, it replaces the steps 4 to 6:
 
 ```mermaid
 flowchart TD
-    A["Damage of the weapon<br/>and flat damage of the items"] --> B["× part, rounded down"]
-    W["Echoing Strike:<br/>own damage of the skill, in full"] --> C
-    B --> C["Sum × percents, not rounded"]
-    N["Normal damage of the items"] --> M["× part, not rounded"]
+    A["Damage of the weapon<br/>and flat damage of the items"] --> Q{"Echoing Strike?"}
+    Q -->|"no: Multiple Shot<br/>and the blades"| P["× percents, rounded down"]
+    P --> N["+ normal damage of the items"]
+    N --> B["× part, not rounded"]
+    Q -->|yes| C["× part, rounded down"]
+    C --> D["+ own damage of the skill, in full"]
+    D --> G["× percents, not rounded"]
+    G --> H["+ normal damage of the items × part,<br/>not rounded"]
+    B --> S["Sum, rounded down once.<br/>Echoing Strike: × percent of ddam calc1<br/>before the rounding"]
+    H --> S
     E["Each elemental damage"] --> F["× part, not rounded"]
-    C --> S["Sum, rounded down once.<br/>Echoing Strike: × percent of ddam calc1<br/>before the rounding"]
-    M --> S
     F --> S
     S --> K["The types of damage share the whole points of the sum"]
     K --> O["+ own damage of the skill, in full:<br/>the three skills of blades"]
@@ -4956,13 +5048,14 @@ flowchart TD
 
 | Rule | Source |
 |---|---|
-| the part applies to the damage before the percents. The result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
-| Multiple Shot and the blades follow the same order | deduced from Echoing Strike. Their captures also fit another order: the part after the percents, as for Lightning Bolt. To check on Valhara, weapon set II. Multiple Shot has 273–1169 with the first order, and 281–1169 with the other one |
-| the elemental damages of the items have the part too | the capture of Multiple Shot: 884–6066. With the whole elements it would be 888–6087 |
-| the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
+| Multiple Shot: the part applies after the percents | a capture of Multiple Shot 26: 293–1220. With the part before the percents, it would be 285–1220 |
+| Multiple Shot and the blades: the damage is rounded down after the percents, before the part | a capture of Blade Shield: 975–1144. Without this rounding it would be 976–1145 |
+| Echoing Strike: the part applies before the percents. The result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
+| the elemental damages of the items have the part too | a capture of Multiple Shot 29: 884–6066. With the whole elements it would be 888–6086 |
+| the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6064 |
 | the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
-| the normal damage has the part, after the percents | deduced. To check |
-| the own damage of Blade Shield counts in full. The percents of the weapon do not raise it | a capture of Blade Shield: 975–1144 |
+| the normal damage is added after the percents. It has the part | deduced from the order of the steps. To check |
+| the own damage of Blade Shield counts in full. The percents of the weapon do not raise it | the capture of Blade Shield |
 | the percents of the weapon raise the own damage of Echoing Strike | the capture of Echoing Strike |
 | `calc1` of Echoing Strike does not count on the character screen. It is the line "Damage" of its description | the same capture. With `calc1`, the values are far too high |
 | `ddam calc1` of Echoing Strike is a percent of the whole damage | deduced. It is 100 in the capture. To check with another number of points in Mirrored Blades. For example, 10 points give 96 |
@@ -4970,23 +5063,34 @@ flowchart TD
 
 - **Types of damage.** Each type is rounded down. The missing points go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
 - **Type without a point.** A type of damage that has 0 on both bounds is left out.
-- **Detail.** The line of the skill holds the percent of the skill. What the skill does not keep is subtracted from it. The line is negative for an elemental damage.
+- **Detail.** The line of the skill holds the percent of the skill. What the skill does not keep is subtracted from it. The line is negative for an elemental damage. It is negative for the physical damage too, when the skill takes away more than its percent gives.
 
 Calculation of Multiple Shot 29 of Valhara, weapon set I:
 
-1. Her bow and her items have 108–744. The part is 108 × 96 / 128 = 81 and 744 × 96 / 128 = 558.
+1. Her bow and her items have 108–744.
 2. The percents are 836 % without the skill. The skill gives 20 × 12 = 240 %, for her 20 points in Guided Arrow. This is the formula `ddam calc1`.
-3. 81–558 × 1076 / 100 = 871.56–6004.08.
-4. The elements have 17–83. The part is 12.75–62.25.
-5. The sum is 884.31–6066.33. The damage is 884–6066.
+3. 108–744 × 1076 / 100 = 1162.08–8005.44, so 1162–8005.
+4. The part is 1162 × 96 / 128 = 871.5 and 8005 × 96 / 128 = 6003.75.
+5. The elements have 17–83. The part is 12.75–62.25.
+6. The sum is 884.25–6066. The damage is 884–6066.
+
+Calculation of Multiple Shot 26 of Valhara, weapon set II, with the Fanaticism 1 of her bow:
+
+1. Her bow and her items have 33–136.
+2. The percents are 846 % without the skill and the aura. The skill gives 240 % and Fanaticism gives 50 %. The sum is 1136 %.
+3. 33–136 × 1136 / 100 = 374.88–1544.96, so 374–1544.
+4. The part is 374 × 96 / 128 = 280.5 and 1544 × 96 / 128 = 1158.
+5. The elements have 17–83. The part is 12.75–62.25.
+6. The sum is 293.25–1220.25. The damage is 293–1220.
 
 Calculation of Blade Shield 31 of an Assassin with bare hands. She has 81 % for her strength. The game shows 41–73 for Attack and 975–1144 for Blade Shield. The attack rating of both is 1667:
 
 1. The skill has 189–218 of its own. She has 40 points in Blade Sentinel and Blade Fury. Each point gives 10 %. The own damage is 189–218 × (100 + 400) / 100 = 945–1090.
-2. Her hands have 1–2. The part is 0–1. The percents give 0–1.81.
-3. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
-4. The sum of the weapon is 30–54.31, so 30–54.
-5. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
+2. Her hands have 1–2. The percents give 1.81–3.62, so 1–3.
+3. The part is 0.75–2.25.
+4. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
+5. The sum of the weapon is 30.75–54.75, so 30–54.
+6. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
 
 Calculation of Echoing Strike 27 of a Warlock. The game shows 285–367 for Attack and 1609–2397 for Echoing Strike. The attack rating of Echoing Strike is 1892:
 
@@ -5029,7 +5133,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 - Captures confirm the bare hands for Attack (`weap`) and for Berserk (`mele`). Picsou without his wands has 75–134 for Attack and 84–152 for Berserk. The other skills that ask for `mele` follow Berserk. This is deduced.
 - The game shows no value for Charged Strike when the character cannot use her javelin. It shows no value for Poison Dagger without a dagger. The other skills that ask for `spea` follow Charged Strike. This is deduced.
 - The types of the table do not bind a mercenary. It uses Jab with any weapon and with bare hands. This is a choice of the application.
-- **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. A capture of Picsou shows it. Shadowfang, in the right hand, has 6417 and 127–356. Suicide Branch, in the left hand, has 5566 and no damage. For Attack, the game shows the two damages.
+- **Two weapons.** The application shows the attack rating and the damage of each weapon that the skill uses. This is a choice of the application. What the game shows, with its captures, is in [Two weapons in hand](#two-weapons-in-hand).
 - Throw looks at the right hand, or at the only weapon. This is to check.
 - Blade Fury accepts every weapon and is ranged. So the application refuses bare hands for it. This is to check.
 - With an empty `itypeb1`, the table names no type for the other hand. The single claw is deduced from it. Dragon Claw fills this column and asks for two claws. This is to check.
@@ -5175,7 +5279,9 @@ flowchart TD
 | Rule | Source |
 |---|---|
 | the weapon is thrown | `anim` of `skills.txt`, `TH`, and the captures below |
-| the part 96/128 applies to the sum | `SrcDam` of `skills.txt`, 96, and the captures. The steps of [Multiple Shot](#part-of-the-damage-of-the-weapon) would give 17–1751 in place of 18–1752 |
+| the part 96/128 applies to the sum | `SrcDam` of `skills.txt`, 96, and the captures |
+| the part comes after the percents and their rounding, as for [Multiple Shot](#part-of-the-damage-of-the-weapon) | the captures. With the part before the percents, the first one would be 17–1751 in place of 18–1752 |
+| the own damage of the skill has the part, unlike that of the blades | the captures |
 | the percent of the items does not raise their lightning here | the captures |
 | the cold of the items does not count | the captures |
 | the fire and the poison of the items, of the auras and of the active skills do not count | deduced from the cold: the skill keeps the damage of its own element. To check |
@@ -5219,7 +5325,7 @@ Royal Strike is the name in the tables. The game and the application show "Phoen
 | Dragon Claw 15 | 19 | 4596, each claw | 357–790 and 362–806 |
 | Tiger Strike 15 | 5 | 2872 | 198–454 |
 
-With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike. The application also gives the damage of the left hand, 201–463. This is a choice of the application.
+With two weapons, the game only shows the damage of the right hand for Royal Strike and Tiger Strike ([Two weapons in hand](#two-weapons-in-hand)). The application also gives the damage of the left hand, 201–463.
 
 #### Part of the physical damage turned into another damage
 
@@ -5516,7 +5622,8 @@ The other values are to check. "Not checked" means a value of the application th
 | Valhara, I | Attack | none | 5446 | 919–6302 | yes |
 | Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | yes |
 | Valhara, I | Multiple Shot 29 | none, 240 % | 5446 | 884–6066: 871–6004 physical, 10–35 of fire, 2–5 of cold, 1–22 of lightning | yes |
-| Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 273–1169 | not checked |
+| Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 281–1169 | not checked |
+| Valhara, II, with the Fanaticism 1 of her bow | Multiple Shot 26 | none, 240 % | 6632 | 293–1220 | yes |
 | Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | yes, without the magic part |
 | Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | yes, without the cold part |
 | Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |
@@ -6093,7 +6200,7 @@ A skill counts when all these conditions are met:
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
 | it asks for no type of weapon. A skill that asks for a type counts only as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
-| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
+| its level is 1 or more, with the items of the weapon set. [Warmth](#warmth-counts-the-invested-points-only) needs an invested point | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
 - A skill without a point invested counts as soon as the items raise it to level 1. A capture of the game confirms it. Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what Fire Mastery gives at level 11 and what Cold Mastery gives at level 10.
@@ -6102,7 +6209,7 @@ A skill counts when all these conditions are met:
 
 #### What each passive skill gives
 
-The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
+The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. [Warmth](#warmth-counts-the-invested-points-only) is the exception. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
 
 | Skill | Class | Statistic | Formula and parameters | What it changes |
 |---|---|---|---|---|
@@ -6123,7 +6230,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | resistances | its points, to those of the items | confirmed by a capture of the game (Picsou) |
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the percents of Penetrate and of the items is to check. For a [mastery](#mastery-of-a-weapon), the sum is confirmed (Eikrop) |
-| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
+| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries and for [Warmth](#warmth-counts-the-invested-points-only) |
 | fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is confirmed for the lightning by the [capture of Azula](#percent-of-the-element-of-an-aura). It is to check for the fire |
 
 - **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
@@ -6132,24 +6239,26 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 - **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
 - **Advanced statistics**: a statistic that no item gives has a line with the skill alone.
 
-#### Warmth does not agree with the game
+#### Warmth counts the invested points only
 
-A capture of the Advanced Stats screen of Ilda, with weapon set I, shows "Regenerate Mana 75%". The rule above gives 183 %: 45 from her items and 138 from Warmth at level 10. The rule of the game is not known. The gap was seen on Ilda only. Her items raise her Warmth. No capture shows a Warmth that the items do not raise.
+The mana regeneration of Warmth (`manarecoverybonus`) comes from the invested points only. The levels that the items add do not count for it.
 
-- 75 is 45 + 30. 30 is what Warmth gives at level 1. Ilda has 1 point in Warmth, and her items add 9 levels.
-- The same screen shows the three masteries at their full level, with the items. The level 6 of the three passive skills of Picsou also counts in full. He has 1 point in each of them.
-- Warmth and the three masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
-- `skills.txt` has other differences. None is known to change the level that counts:
-  - `InTown` is 1 for Warmth. Of the other passive skills, only Pierce has it. The column seems to say that the skill works in town;
-  - `reqlevel`, the required level, is 1 for Warmth and 30 for the masteries;
-  - `attackrank` is 0 for Warmth and 3 or 5 for the masteries. It is 0 too for the passive skills of Picsou, which count in full.
+| Character, weapon set I | Points in Warmth | Level with the items | Warmth gives | Items | Shown by the game |
+|---|---|---|---|---|---|
+| Ilda | 1 | 10 | 30 | 45 % | 75 % |
+| Azula | 5 | 11 | 30 + 4 × 12 = 78 | 7 % | 85 % |
 
-| Reading | What would show it |
+| Rule | Source |
 |---|---|
-| the levels from the items do not count for Warmth | a Sorceress with several points in Warmth: the line follows her points |
-| Warmth always counts as level 1 | the same Sorceress: the line stays at 30 % above her items |
-| the line depends on the place of the character (`InTown`) | the line of Ilda in town, then outside |
-| the game did not update the state of Warmth when the items raised its level | Ilda puts her items on again, or leaves the game and comes back: the line changes |
+| only the invested points count | the two captures of the Advanced Stats screen above |
+| the three masteries of the Sorceress and the other passive skills count their full level | the capture of Ilda for the masteries. The captures of Picsou for three passive skills. The others are deduced |
+| without an invested point, Warmth gives nothing, even when the items raise its level | deduced. To check |
+| Battle Command does not raise the mana regeneration of Warmth | deduced: it adds levels, not points. To check |
+
+- **Reason.** It is not known. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`. The column `InTown` of `skills.txt` is 1 for Warmth. It is 1 for Pierce too, among the passive skills. Nothing shows that this column plays a part.
+- **Detail.** The line of Warmth shows the invested points as its level.
+- **Skills tab.** It shows the full level of Warmth, with the items.
+- **Synergies.** They do not change. The other skills already count the invested points of Warmth.
 
 #### Lines of the detail with the skills
 
@@ -6275,7 +6384,7 @@ So the successive rolls and the sum of the pierce cannot be read on this screen.
 
 | Line | When it exists | Text of the game |
 |---|---|---|
-| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons of different masteries [have one line each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
+| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons whose chances differ [have one line each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
 | critical strike of a thrown weapon | a skill gives `passive_mastery_throw_crit` (Throwing Mastery) | the same text |
 | pierce | a skill gives `skill_pierce` | "98% Chance to Pierce" |
 
@@ -6291,7 +6400,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 - A roll that nothing gives is left out.
 - The chance of a roll is the sum of its sources, at most 100. The line of the cap takes off what is above 100.
-- The chance of the items is the value of their [advanced statistic](#advanced-statistics). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
+- The chance of the items is the value of their [advanced statistic](#advanced-statistics). With two weapons, each weapon [has its own](#two-weapons-and-critical-strike). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
 - Throwing Mastery only counts for the throws. Its chance is never in the same line as the mastery of the weapon in the hand. The Deadly Strike of the items is in both lines.
 
 **Computation:**
@@ -6306,11 +6415,11 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | Valhara | I and II | pierce 98 % | Pierce 65 + items 33 |
 | Lydia | I and II | critical strike 51 % | Critical Strike 25 %, then 35 % of the 75 % left: 51.25. The parts are 25 and 26 |
 | Lydia | I and II | pierce 75 % | Pierce 42 + items 33 |
-| Picsou | I, two swords | critical strike 35 % | Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
+| Picsou | I, two swords | critical strike 35 % for Grief, 19 % for the [other sword](#two-weapons-and-critical-strike) | Grief: Blade Mastery 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 |
 | Picsou | II, two wands | none | Blade Mastery does not count without a blade |
 | Anjali | II, two claws | critical strike 14 % | Claw Mastery alone |
 
-**No double.** A line that exists replaces the others for this weapon set:
+**No double.** A line that exists replaces the others for this weapon set. With two weapons, the line [of the right hand](#two-weapons-and-critical-strike) does it:
 
 | Line | What leaves the sheet |
 |---|---|
@@ -6324,30 +6433,51 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 ###### Two weapons and critical strike
 
-A hit uses one weapon. So the masteries of two weapons never add up. This is to check in the game.
+A hit uses one weapon. So each weapon has its own chances. The masteries of two weapons never add up. This is deduced: the game shows no total with the skills.
 
-| Weapons in the hands | Lines of critical strike |
+Each weapon counts:
+
+- the skills that ask for no weapon, such as Critical Strike;
+- its own mastery;
+- its own Deadly Strike or pierce;
+- the Deadly Strike or the pierce of the other items, the charms and the sets. The other weapon is left out.
+
+The source of the last two points is the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. This is not checked in the game.
+
+| Chances of the two weapons | Lines |
 |---|---|
-| two weapons of different masteries, such as a sword and an axe | one per weapon: the right hand, then the left hand |
-| two weapons of the same mastery, such as two swords | one |
-| one weapon with a mastery, the other without | one, that of the mastery. The hits of the other weapon do not have this chance |
-| two weapons without a mastery | one if the character has the skill Critical Strike, otherwise none |
-| two weapons that can be thrown | the rows above for the hits in the hand. With Throwing Mastery, one more line for the throws |
+| different values | one per weapon: the right hand, then the left hand. Each line names its weapon |
+| the same value, by different masteries, such as a sword and an axe | one per weapon |
+| the same value, by the same skills | one, without the name of a weapon. Its detail shows the items of the right hand |
+| only one weapon has the chance | one, with the name of this weapon |
 
-The throws have a single line because Throwing Mastery is a single skill.
+The four cases apply to the critical strike, to the critical strike of a thrown weapon and to the pierce. When a weapon has the chance:
+
+| Line | The weapon has it when |
+|---|---|
+| critical strike | the character has Critical Strike, or a mastery of this weapon |
+| critical strike of a thrown weapon | the character has Throwing Mastery, and this weapon can be thrown |
+| pierce | a skill gives a pierce that counts for this weapon. That of Throwing Mastery only counts for a weapon that can be thrown |
 
 A mastery that the character does not have counts as no mastery.
 
-Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items.
+**Lines of the items.** The lines Deadly Strike and Piercing Attack of the advanced statistics are [those of the right hand](#what-the-sheet-gives-once). They only leave when a chance of the right hand counts them. Example: a mace in the right hand and a sword in the left hand, with Blade Mastery. The chance is that of the sword. The Deadly Strike of the mace keeps its line. This is a choice of the application.
 
-Example: a Barbarian holds a sword in the right hand and an axe in the left hand. His items give 20 % of Deadly Strike.
+**Limit.** A weapon of the left hand without such a skill has no line. Its own Deadly Strike is then not on the sheet.
+
+Example: a Barbarian holds a sword in the right hand and an axe in the left hand. An amulet gives 20 % of Deadly Strike.
 
 | Weapon | Mastery | Computation | Line |
 |---|---|---|---|
 | sword | Blade Mastery 6: 19 % | 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 | 35 % |
 | axe | Axe Mastery 12: 25 % | 25 %, then 20 % of the 75 % left: 40. The parts are 25 and 15 | 40 % |
 
-**To check.** The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. The column `damagerelated` of `itemstatcost.txt` marks both statistics. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
+Example with one mastery: Picsou holds two swords with weapon set I. Grief gives 20 % of Deadly Strike. The Phase Blade gives none.
+
+| Weapon | Computation | Line |
+|---|---|---|
+| right hand: Grief | 19 %, then 20 % of the 81 % left: 35.2 | 35 % |
+| left hand: Phase Blade | 19 % | 19 % |
 
 #### What the passive skills do not change
 
@@ -6414,7 +6544,8 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 |---|---|---|---|---|
 | Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 | not checked |
 | Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 | yes |
-| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % | no: 75 % ([above](#warmth-does-not-agree-with-the-game)) |
+| Ilda, weapon set I | Warmth, 1 [invested point](#warmth-counts-the-invested-points-only): 30 | mana regeneration 45 % | 75 % | yes |
+| Azula, weapon set I | Warmth, 5 invested points: 30 + 4 × 12 = 78 | mana regeneration 7 % | 85 % | yes |
 | Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
@@ -6681,7 +6812,7 @@ Particular cases:
 - **Bare hands.** The auras also count for a character without a usable weapon. The percents of the auras raise its [damage](#damage-of-the-character) of 1–2. The auras also add their elemental damage.
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
-- **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
+- **Mana regeneration of Meditation.** The computation adds it to the value of [Warmth](#warmth-counts-the-invested-points-only). It counts the full level of the aura.
 - **Fire, lightning and cold skill damage.** The items can give these three percents. Fire Mastery also gives the fire percent. Lightning Mastery also gives the lightning percent. The cold percent comes from the items only. These percents raise the [damage of the items](#percent-of-an-element). They also raise the damage of Holy Fire, Holy Shock and Holy Freeze, [twice](#percent-of-the-element-of-an-aura). They change nothing for a [mercenary](#elements-of-a-mercenary).
 
 #### Auras that act on the mercenary
@@ -6814,7 +6945,7 @@ The next table tells what some of these auras change. Each line names its active
 | Valhara, weapon set II | Fanaticism 1, Might 18 and Concentration 20 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 605) % = 478–1973 |
 | Valhara, weapon set II | Fanaticism 1 | attack rating 2707 | 2707 × (100 + 105 of Penetrate + 40) % = 6632 |
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
-| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
+| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 30 of Warmth + 575 = 650 % |
 
 The game confirms these lines:
 

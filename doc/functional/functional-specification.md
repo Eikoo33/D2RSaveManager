@@ -784,7 +784,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+  - **Warmth**: this skill raises the mana regeneration by its invested points only. The levels that the items add do not count, as in the game. The detail shows the invested points as the level ([details](business-rules.md#warmth-counts-the-invested-points-only)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count. Some skills that the character casts count ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
@@ -858,6 +858,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
+  - **Two weapons in hand**: some statistics of a weapon act on its hits only, such as the attack speed and the life stolen. They count for the weapon of the right hand only, as in the game. The other statistics of the two weapons add up. The chances to cast a spell and the reanimations of both weapons stay too. The two swords of a mercenary follow the same rule. This is deduced from the character ([details](business-rules.md#what-the-sheet-gives-once)).
   - **With the skills**: a passive skill, an aura or an active skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
@@ -870,10 +871,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
     - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll.
-    - A hit uses one weapon. With two weapons of different masteries, such as a sword and an axe, each weapon has its own line of critical strike. The right hand comes first. With one mastery, there is one line. This is to check in the game.
+    - A hit uses one weapon. With two weapons, each one counts its own mastery, its own Deadly Strike and its own pierce. When their chances differ, each weapon has its line, with its name. The right hand comes first. When they are the same, there is one line.
     - The chances to pierce add up, at most 100 %.
     - The game shows the part of the items alone, on two lines: Deadly Strike and Piercing Attack. It shows no total with the skills. So the whole chances are a computation of the application. They cannot be read in the game.
-    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. With two weapons, these two lines are those of the right hand. They stay when the right hand has no such chance. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
     - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
     - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
@@ -958,7 +959,7 @@ The interface is a web application, served on the user's machine by the backend,
     | poison damage | an item with several poisons, worn with another poison |
     | damage and attack rating with two weapons | the other bonuses of a weapon, such as the strength. They count for both weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
-    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
+    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the enhanced damage, the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
   - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
 
@@ -4043,7 +4044,6 @@ API errors are rendered in the interface language.
 
 - The statistics of a character leave out some skills and some effects of the auras. The list is in [`RG-PERS-03`](#rg-pers-03).
 - The statistics of a mercenary leave out the skills that it casts. They also leave out the effects of the auras that the statistics of a character leave out. The sheet of a mercenary has neither stamina nor mana. So the stamina of Vigor and the mana regeneration of Meditation do not count for it ([`RG-PERS-03`](#rg-pers-03)).
-- The mana regeneration of a character with the skill Warmth can be higher than in the game. This was seen on one character ([`RG-PERS-03`](#rg-pers-03)).
 - The game may let a Warlock use a weapon that the application shows as unusable. Levitation Mastery lowers the requirements of his items. The application does not count this ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).

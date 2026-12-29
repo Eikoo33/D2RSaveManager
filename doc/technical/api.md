@@ -1020,14 +1020,17 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 
 This field gives the chances of critical strike and of pierce that the passive skills of the character give, with those of its items ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
 
-- A list holds one `PassiveChance { kind, value, text, rolls }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
-- `criticalStrike` is there twice when the character holds two weapons of different masteries: the weapon of the right hand, then the one of the left hand. The skill in `sources` tells them apart.
+- A list holds one `PassiveChance { kind, value, text, rolls, weapon }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
+- With a usable weapon in each hand, each weapon counts its own mastery and what the items give to its own hits. The list then holds, for each kind:
+  - one chance per weapon that has it, when their values or their skills differ. The weapon of the right hand comes first. `weapon` names the weapon: `{ name, itemId }`;
+  - a single chance without `weapon`, when both weapons have the same one. The items in its `sources` are those of the right hand.
+- `weapon` is absent with a single weapon and with bare hands.
 - `value` is the whole chance, in percent. `text` is the text of the game for it, in the item language.
 - `rolls` holds the successive rolls, `ChanceRoll { chance, value, sources }`:
   - `chance` is the chance of this roll alone. Its `sources` are `SourceLine`s that add up to it;
   - `value` is what the roll adds to the whole chance. The values of the rolls add up to the `value` of the chance.
 - `pierce` has one roll.
-- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced).
+- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced). This line is that of the right hand. It also stays when only the left hand has a chance.
 - Both lists are empty when the save could not be read.
 - The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
 
@@ -1051,7 +1054,20 @@ Example: the reference character Picsou, a Barbarian. He holds two swords with t
             { "kind": "item", "name": "Grief", "itemId": "044c2505", "pieces": null, "value": 20 }
           ]
         }
-      ]
+      ],
+      "weapon": { "name": "Grief", "itemId": "044c2505" }
+    },
+    {
+      "kind": "criticalStrike", "value": 19, "text": "19% Chance of Critical Strike",
+      "rolls": [
+        {
+          "chance": 19, "value": 19,
+          "sources": [
+            { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "value": 19 }
+          ]
+        }
+      ],
+      "weapon": { "name": "Phase Blade", "itemId": "f6382abc" }
     }
   ],
   []
