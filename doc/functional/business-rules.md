@@ -4809,7 +4809,7 @@ flowchart TD
 | 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 21 | the damage of the [thrown weapon as lightning](#lightning-bolt), with the lightning of the skill | Lightning Bolt |
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
-| 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
+| 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), [Blood Boil](#blood-boil) |
 | 24 | [a part of the damage of the weapon](#part-of-the-damage-of-the-weapon), then the physical damage of the skill, as for the calculation 5 | Blade Fury |
 | 28 | a [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) and the physical damage of the skill, with the percents on both. `ddam calc1` gives a percent of the whole damage | Echoing Strike |
 | 25 | the [damage around the bearer](#damage-of-an-aura-around-its-bearer). The weapon adds nothing | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
@@ -4889,6 +4889,7 @@ flowchart TD
 | Rule | Source |
 |---|---|
 | the part applies to the damage before the percents, and the result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
+| Multiple Shot and the blades follow the same order | deduced from Echoing Strike. Their captures also fit the part taken after the percents, as for Lightning Bolt. To check on Valhara, weapon set II: Multiple Shot has 273–1169 with this order, and 281–1169 with the other one |
 | the elemental damages of the items have the part too | the capture of Multiple Shot: 884–6066. With the whole elements it would be 888–6087 |
 | the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
 | the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
@@ -5163,6 +5164,23 @@ This last rule is deduced. The sources do not all agree:
 | the guide | the skill also attacks the target, and its `calc1` raises the physical damage. `calc1` is 0 |
 
 It is to check in the game. The screen may show the damage of the weapon beside the poison.
+
+#### Blood Boil
+
+Blood Boil has the calculation 23. The application shows the whole damage of the skill: its physical damage and its fire. It does not show the plain attack.
+
+The character sheet of the game shows something else: the plain attack, then the fire. The tooltip of the skill shows the two parts of its damage. The table compares them for Blood Boil at level 43:
+
+| Damage | Character sheet of the game | Tooltip of the game | Application |
+|---|---|---|---|
+| plain attack | 252–350 | not shown | not shown |
+| physical damage of the skill | not shown | 3070–4500 | 3070–4500 |
+| fire of the skill | 3315–4860 | 3315–4860 | 3315–4860 |
+| whole damage of the skill | not shown | not shown | 6385–9360 |
+
+The tooltip confirms the two parts. The whole damage is their sum.
+
+These captures say nothing about [Rabies](#rabies), which has the same calculation. What the character sheet of the game shows for Rabies is to check in the game.
 
 #### Smite and the kicks
 
