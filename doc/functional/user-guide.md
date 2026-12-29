@@ -246,7 +246,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     1. The items that give it.
     2. For a character, the line "% to Fire Skill Damage". It shows when items raise the damage of the element, with a bonus such as "+10% to Fire Skill Damage". The other elements and the poison have the same kind of line.
     3. In a value with the skills, Fire Mastery or Lightning Mastery, under its element.
-    4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)".
+    4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Might (level 18, mercenary)".
 
     The physical damage has more lines. They come in this order:
     1. **Base**: the damage of the bare hands, or the mercenary's own damage.
@@ -291,7 +291,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -303,7 +303,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The mercenary of a character](images/user-guide/mercenary-sheet.png)
 
-*The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics.*
+*The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics. Under them are the other auras and the active skills of the character.*
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
