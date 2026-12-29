@@ -431,7 +431,7 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 | buttons | `summaryRows` of `skillRows.ts` |
 | speeds and luck | `attackSpeed`, `castRate`, `runWalk` and `magicFind` of `equipped[set]` |
 
-- The lines `attackrate` and `velocitypercent` of the skills are not added to the speeds ([Speeds of the skills](../functional/business-rules.md#speeds-of-the-skills)).
+- The lines `attackrate` and `velocitypercent` of the skills are not added to the speeds ([Speeds of the skills](../functional/calculation-engine.md#speeds-of-the-skills)).
 - A new choice of an aura or of a skill reads the sheet again. The summary then shows the values of the new answer.
 - `change` and `capped` of `statTone.ts` give the classes `raised`, `lowered` and `capped`. `StatsPanel` uses them too.
 - The block is a named `section`. Each part has an `h4`. Its rows are a `dl`: the name in a `dt`, the value in a `dd`.
@@ -1661,7 +1661,7 @@ At most one sentence stands under the values. The first case that applies gives 
 
 With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](#defense-attack-rating-and-damage). The rows of `ownDamage`, `perSecond` and `damage` keep the colour of their type. So the card of a spell and the card of an aura do not change.
 
-The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour of the normal attack](../functional/business-rules.md#colour-of-the-damage) when this attack has an element:
+The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour of the normal attack](../functional/calculation-engine.md#colour-of-the-damage) when this attack has an element:
 
 - `COLORED_BY_ATTACK` of `damageText.ts` holds the ids of these three skills: 255, 275 and 111.
 - `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`. `OverviewSummary` calls it too.
@@ -1911,7 +1911,7 @@ flowchart TD
 
 #### `AdvancedStats`
 
-`AdvancedStats` draws the [advanced statistics](../functional/business-rules.md#advanced-statistics) of a wearer. `SheetCharacter` and `SheetMercenary` use it.
+`AdvancedStats` draws the [advanced statistics](../functional/calculation-engine.md#advanced-statistics) of a wearer. `SheetCharacter` and `SheetMercenary` use it.
 
 | Prop or event | What it is |
 |---|---|
@@ -2024,7 +2024,7 @@ A [`SourcedValue`](#sourcedvalue) draws each "With items" value. It opens the de
 1. one row per `SourceLine`, in the order received: label, then value;
 2. a total row (`tr.total`, `stats.source.total`), equal to the value.
 
-The parts received add up exactly to the value ([Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts)). The component computes no part and adds no row for a difference.
+The parts received add up exactly to the value ([Whole points of the parts](../functional/calculation-engine.md#whole-points-of-the-parts)). The component computes no part and adds no row for a difference.
 
 A value with an empty list, the unused points and every value without `sources` have no detail.
 

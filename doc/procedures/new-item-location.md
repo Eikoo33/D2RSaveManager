@@ -81,7 +81,7 @@ The markers of a `.d2s` named below:
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
 | `item_position.rs` | `Placement::in_file` | the slot of the file for a hand given by tab |
-| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/business-rules.md#the-two-tabs-of-weapons) |
+| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/calculation-engine.md#the-two-tabs-of-weapons) |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
 | `item_position.rs` | `LAST_CELL` | the last column or row that fits in 4 bits: 15 |
 | `item_position.rs` | `SLOTS` | the slots that can be written: `1..=12` |
@@ -628,7 +628,7 @@ First ask the user:
    - `ItemMoveDialog.test.ts`: preview on the doll.
 7. **Documents**:
    - `data-model.md` slot table;
-   - `business-rules.md` "Equipment slots", "Active items", "Where an item lies" (1 to 12);
+   - `business-rules.md` "Equipment slots", "Where an item lies" (1 to 12), and `calculation-engine.md` "Active items";
    - `functional-specification.md` ([`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06));
    - `api.md`, if a parameter description changes;
    - `CLAUDE.md` "Item positions" (the slot list);
@@ -755,7 +755,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 | Document | What to write |
 |---|---|
-| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items", "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
+| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items" (in `calculation-engine.md`), "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
 | [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) / [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) / [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) / [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) (sources, destinations, grids, slots), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) (free room), [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (formats) |
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |

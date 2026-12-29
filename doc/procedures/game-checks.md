@@ -12,7 +12,7 @@ Manual procedure. It compares the values that the application computes with thos
 - a character gets an item or a skill of the second list;
 - a patch of the game changes a skill or an item, after [Updating the game data after a D2R patch](game-data-update.md).
 
-None of these checks blocks a release. The first list only gives another example of a calculation already confirmed. The rules of the second list are marked "to check" in [business-rules.md](../functional/business-rules.md).
+None of these checks blocks a release. The first list only gives another example of a calculation already confirmed. The rules of the second list are marked "to check" in [calculation-engine.md](../functional/calculation-engine.md) and in [business-rules.md](../functional/business-rules.md).
 
 ## Before a check
 
@@ -42,11 +42,11 @@ Three points explain most of the false differences:
 
 | Result | What to do |
 |---|---|
-| the same values | write them in `business-rules.md`, beside the rule: the character, the weapon set and the values read. Remove the words "to check". Remove the row from this page |
+| the same values | write them in `calculation-engine.md`, beside the rule: the character, the weapon set and the values read. Remove the words "to check". Remove the row from this page |
 | other values | keep the capture and the tooltip of the skill. Create a task of type `bug`, with the values of the game and of the sheet |
 | the game does not show the value | write it beside the rule, which stays deduced. Remove the row from this page |
 
-`functional-specification.md` also has tables "To check in the game". They must say the same thing as `business-rules.md`.
+`functional-specification.md` also has tables "To check in the game". They must say the same thing as `calculation-engine.md`.
 
 ## Checks with the present items
 

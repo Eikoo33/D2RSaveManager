@@ -423,7 +423,7 @@ What to do for a new numbered column:
 4. In the test `every_numbered_column_of_the_tables_is_read`, change the expected number of `ELevLen` columns. This 3 is written in the test.
 5. If `missiles.txt` has the new column, raise the range `1..=3` of `missile_columns` in `tests/game_tables_per_kind.rs`.
 
-Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
+Then update [Formulas of a skill](../functional/calculation-engine.md#formulas-of-a-skill).
 
 **The selected skills.** The tests of these files read the new tables:
 
@@ -465,7 +465,7 @@ An active skill with a duration can change the values of a selected skill, as Ho
 3. Add a field to `SkillButton` (`d2r-app` `scan/skill_buttons_dto.rs`), if the card of the skill must tell what counted.
 4. Update both `openapi.yaml`, then [api.md](../technical/api.md#skills-of-the-buttons).
 
-Then update [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).
+Then update [Values of a selected skill](../functional/calculation-engine.md#values-of-a-selected-skill).
 
 **The skill buttons.** The tests of `skill_buttons.rs` read the columns `leftskill` and `rightskill`:
 
@@ -504,7 +504,7 @@ For a new class, raise the range `0..8` of `no_button_accepts_a_passive_skill_an
 1. Ask the user for the rule.
 2. Change `ChosenButtons::own_aura` of `statistics/button_choice.rs`.
 
-Then update [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons).
+Then update [Skills of the two buttons](../functional/calculation-engine.md#skills-of-the-two-buttons).
 
 **The missiles of the skills.** The tests of `missiles.rs` read `missiles.txt` and `skilldesc.txt`:
 
@@ -514,7 +514,7 @@ Then update [Skills of the two buttons](../functional/business-rules.md#skills-o
 | `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`. This column holds the synergy of its physical damage | read this column in `Missile::read`, and add it to the physical damage |
 | the tests of the damage and of the length | the values of a missile changed | check the new values by hand from the table |
 
-Then update [Damage of a missile](../functional/business-rules.md#damage-of-a-missile).
+Then update [Damage of a missile](../functional/calculation-engine.md#damage-of-a-missile).
 
 **The passive skills of the statistics.** The code counts every passive skill that asks for no weapon in the values with the skills. No list in the code names these skills. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
 
@@ -536,9 +536,9 @@ A new statistic may change a value of the sheet that no skill changed before. Th
 - `passive_mastery_melee_th`, the percent of the attack rating;
 - `passive_mastery_melee_dmg`, the percent of the damage.
 
-Add the new mastery to [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon).
+Add the new mastery to [Mastery of a weapon](../functional/calculation-engine.md#mastery-of-a-weapon).
 
-Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
+Then update [Passive skills in the statistics](../functional/calculation-engine.md#passive-skills-in-the-statistics).
 
 **The auras.** The code finds the auras in the tables. No list in the code names them. The tests of `statistics/auras.rs` show what is new:
 
@@ -557,7 +557,7 @@ For a new statistic that has a value on the sheet:
 2. Check that `with_skills` counts it. A new speed also goes into `SPEEDS` of `statistics/advanced.rs`, with the key of its text.
 3. Add an example to `tests/auras_on_the_sheet.rs`.
 
-Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
+Then update [Auras that act on a character](../functional/calculation-engine.md#auras-that-act-on-a-character).
 
 **The skills with a duration.** The list `TIMED_SKILLS` of `statistics/timed_skills.rs` names them. The tests of this file show what is new:
 
@@ -580,7 +580,7 @@ For a new skill that has a value on the sheet:
 3. When its statistics grow with its charges, add its name to `CHARGED`.
 4. Add a test with a value computed by hand.
 
-Then update [Skills with a duration](../functional/business-rules.md#skills-with-a-duration).
+Then update [Skills with a duration](../functional/calculation-engine.md#skills-with-a-duration).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
@@ -854,7 +854,7 @@ Languages of the names:
 
 | Document | What to write |
 |---|---|
-| `doc/functional/business-rules.md`, "Skills" | the list of classes of `CLASS_CODES`; the skill identifiers of the new class in "Order of the skills in a save"; its `SkillCategory` order in "Names"; any new hand rule in "Game rules about items"; the source of each rule |
+| `doc/functional/business-rules.md`, "Skills", and `doc/functional/calculation-engine.md`, "Skills and auras", for what a skill gives | the list of classes of `CLASS_CODES`; the skill identifiers of the new class in "Order of the skills in a save"; its `SkillCategory` order in "Names"; any new hand rule in "Game rules about items"; the source of each rule |
 | `doc/functional/functional-specification.md` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) (portraits and colours); [`RG-SKL-01`](../functional/functional-specification.md#rg-skl-01) if the trees change shape; the user guide's limits if a class is partly supported |
 | `doc/technical/architecture.md` | the `d2r-save` row (`CLASS_SKILL_COUNT` if changed) and the `skills_and_classes` / `mercenaries` descriptions |
 | `doc/technical/frontend.md` | `classIcons.ts`, skill icons |
@@ -905,4 +905,4 @@ Languages of the names:
 - [ ] Golden files regenerated and reviewed; `openapi.yaml` copies identical if touched
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
-- [ ] Documents updated: `business-rules.md`, `functional-specification.md`, `architecture.md`, `frontend.md`, `ui-design.md`, user guide if the screens changed
+- [ ] Documents updated: `business-rules.md`, `calculation-engine.md`, `functional-specification.md`, `architecture.md`, `frontend.md`, `ui-design.md`, user guide if the screens changed
