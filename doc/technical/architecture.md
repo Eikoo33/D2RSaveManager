@@ -704,7 +704,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 
 #### missiles
 
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
 
 | Function or type | What it does |
 |---|---|

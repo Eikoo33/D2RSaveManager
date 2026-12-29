@@ -1091,7 +1091,7 @@ On the columns the application reads, the patches 3.3 and 3.4 changed:
 - the full bonuses of two sets;
 - the element of two skills.
 
-The details are in [Tables of each kind of game](#tables-of-each-kind-of-game). The bonuses of the sets reach the statistics of the wearer (all skills, run and walk speed, hit recovery), not its strength nor its dexterity (see `business-rules.md`, "Active items").
+The details are in [Tables of each kind of game](#tables-of-each-kind-of-game). The bonuses of the sets reach the statistics of the wearer (all skills, run and walk speed, hit recovery), not its strength nor its dexterity (see `calculation-engine.md`, "Active items").
 
 The other changes of these patches are on columns the application does not read:
 
@@ -1229,7 +1229,7 @@ A stat read like the existing ones (an identifier, a layer, a value), and descri
    | is a pair **described on one line** (minimum and maximum) | add it to `ELEMENTAL_DAMAGES` (or a new `Pair`), with a test in that file's `mod tests` | `describe/stats.rs` |
    | is **per character level** but not named so | change the condition (on `op`, for example), with a test (see below) | `describe/stat.rs` |
    | is in a **description group** (`dgrp`) | check the group's function (see below) | `describe/stats.rs` |
-   | changes the **character's statistics** (strength, dexterity, defense, resistances…) | check `d2r-core` `placement::attributes` and `statistics`, which read stats by identifier; see `business-rules.md` ("Active items", "Statistics of a wearer") | `d2r-core` `placement` |
+   | changes the **character's statistics** (strength, dexterity, defense, resistances…) | check `d2r-core` `placement::attributes` and `statistics`, which read stats by identifier; see `calculation-engine.md` ("Active items", "Statistics of a wearer") | `d2r-core` `placement` |
 
    - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift.
    - **Description group**: `groups` (`describe/stats.rs`) builds the lines of the description groups. It assumes that the group's function always gives a text (`.expect("text of a group")`). A group whose function can return `None` (13, 14) would panic.
@@ -1491,7 +1491,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 |---|---|---|
 | `README.md` | always | "Sources and licences": the source commits and dates; the game version the tables come from |
 | `backend/crates/*/donnees/LICENSE-*.txt` | the source's notice names a commit | the commit |
-| `doc/functional/business-rules.md` | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
+| `doc/functional/business-rules.md`, or `doc/functional/calculation-engine.md` for a rule of calculation | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
 | `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | the requirement |
 | `doc/technical/architecture.md` | a module or a file added to `d2r-core` / `d2r-save` | the tree and the table |
 | `doc/development/testing.md` | tests added or changed (once the checks are green) | "Current state" |

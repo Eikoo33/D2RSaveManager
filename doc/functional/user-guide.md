@@ -83,7 +83,7 @@ The check needs internet access. Without it, the page shows neither the banner n
 
 ## What the application does
 
-The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
+The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md). How the numbers of the character sheet are computed is in [calculation-engine.md](calculation-engine.md).
 
 **Characters**
 - **Cards:** class portrait with the level on it, name in the colour of the class, class, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet. Hover it to see the other folders.

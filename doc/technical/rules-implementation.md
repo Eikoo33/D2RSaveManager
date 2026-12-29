@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
+Where each rule of [business-rules.md](../functional/business-rules.md) and of [calculation-engine.md](../functional/calculation-engine.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in these two documents. The sections carry the titles of the rules.
 
 ## Archiving
 

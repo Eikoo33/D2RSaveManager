@@ -854,7 +854,7 @@ Languages of the names:
 
 | Document | What to write |
 |---|---|
-| `doc/functional/business-rules.md`, "Skills" | the list of classes of `CLASS_CODES`; the skill identifiers of the new class in "Order of the skills in a save"; its `SkillCategory` order in "Names"; any new hand rule in "Game rules about items"; the source of each rule |
+| `doc/functional/business-rules.md`, "Skills", and `doc/functional/calculation-engine.md`, "Skills and auras", for what a skill gives | the list of classes of `CLASS_CODES`; the skill identifiers of the new class in "Order of the skills in a save"; its `SkillCategory` order in "Names"; any new hand rule in "Game rules about items"; the source of each rule |
 | `doc/functional/functional-specification.md` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) (portraits and colours); [`RG-SKL-01`](../functional/functional-specification.md#rg-skl-01) if the trees change shape; the user guide's limits if a class is partly supported |
 | `doc/technical/architecture.md` | the `d2r-save` row (`CLASS_SKILL_COUNT` if changed) and the `skills_and_classes` / `mercenaries` descriptions |
 | `doc/technical/frontend.md` | `classIcons.ts`, skill icons |
@@ -905,4 +905,4 @@ Languages of the names:
 - [ ] Golden files regenerated and reviewed; `openapi.yaml` copies identical if touched
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
-- [ ] Documents updated: `business-rules.md`, `functional-specification.md`, `architecture.md`, `frontend.md`, `ui-design.md`, user guide if the screens changed
+- [ ] Documents updated: `business-rules.md`, `calculation-engine.md`, `functional-specification.md`, `architecture.md`, `frontend.md`, `ui-design.md`, user guide if the screens changed

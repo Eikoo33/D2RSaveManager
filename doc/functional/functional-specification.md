@@ -554,7 +554,7 @@ The interface is a web application, served on the user's machine by the backend,
     - no weapon-set rows.
   - **Close the detail**: "Close" / « Fermer », or a click on the chosen aura again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character. Choosing an item keeps it.
-  - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
+  - **Rules**: [calculation-engine.md](calculation-engine.md#item-auras-of-the-mercenary) ("Item auras of the mercenary").
 
 - <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in three places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)), the values of two weapons in hand ([`RG-PERS-07`](#rg-pers-07)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
   - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
@@ -714,7 +714,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Only usable items count** (checked in the game): when the wearer does not meet the level, class, strength or dexterity of an item, the item gives nothing, not even as a piece of its set.
     - Its strength and dexterity are counted without the item's own bonus.
     - Dropping one item can make another one drop.
-  - **Detail**: [business-rules.md](business-rules.md) ("Active items", "Statistics of a wearer", "Mercenaries").
+  - **Detail**: [calculation-engine.md](calculation-engine.md) ("Active items", "Statistics of a wearer", "Base of a mercenary").
 
 - <a id="rg-pers-02"></a>**RG-PERS-02** Resistances.
   - **Per difficulty**: each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty applied to the base value plus the items:
@@ -819,7 +819,7 @@ The interface is a web application, served on the user's machine by the backend,
     - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](calculation-engine.md#percent-of-the-life-and-of-the-mana)).
   - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana. Some [skills with a duration](#rg-pers-10) change them.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
-  - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+  - **Exact formula**: [calculation-engine.md](calculation-engine.md) ("Statistics of a wearer").
 
 - <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" or "with the skills" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
   - **Opening**:
@@ -870,7 +870,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Annihilus | yellow |
 
   - **Level of the mercenary's variant skill** ([`EF-PERS-10`](#ef-pers-10)): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
-  - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+  - **Computation**: [calculation-engine.md](calculation-engine.md) ("Statistics of a wearer").
 
 - <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
   - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
@@ -1258,7 +1258,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Aura from an item**: an aura that an active item gives when equipped ("Level 1 Fanaticism Aura When Equipped") is listed among the skills from items, even for a skill of the class.
     - Its level is the level of the item alone: no skill bonus raises it.
     - The levels of a same aura given by several items add up, its composition one line per item.
-  - **Rules and sources**: [business-rules.md](business-rules.md), "Skills".
+  - **Rules and sources**: [calculation-engine.md](calculation-engine.md), "Skills and auras", and [business-rules.md](business-rules.md), "Skills".
 
 - <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. They are in the side window of the **Skills** tab ([`EF-PERS-05`](#ef-pers-05)). This tab never shows the card of an item.
   - **Summary**, shown by default:

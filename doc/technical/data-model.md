@@ -307,7 +307,7 @@ SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' |
                   itemId: string | null, pieces: number | null }
 ```
 
-The `kind` of a bonus names the statistic of `itemstatcost.txt` it comes from. Rules in business-rules.md.
+The `kind` of a bonus names the statistic of `itemstatcost.txt` it comes from. Rules in [calculation-engine.md](../functional/calculation-engine.md#the-bonuses).
 
 | `kind` | Statistic | What it is |
 |---|---|---|
@@ -349,7 +349,7 @@ SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requ
 | `requires` | the ids of `reqskill1` to `reqskill3` of `skills.txt`, its prerequisite skills |
 | `element` | a `SkillElement`, its damage element |
 | `base` | the points invested |
-| `levels` | the level with the active items of weapon set I, then II. Computed by `d2r-core` `statistics::skills`. Rules in business-rules.md |
+| `levels` | the level with the active items of weapon set I, then II. Computed by `d2r-core` `statistics::skills`. Rules in [calculation-engine.md](../functional/calculation-engine.md#level-of-a-skill-of-the-class) |
 | `sources` | the parts of each level, adding up to it: a base line when `base` > 0, then each item and set bonus, named in the item language |
 
 ```ts

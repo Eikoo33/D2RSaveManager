@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, export and import of the data, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, export and import of the data, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The rules that compute the statistics, the damage and the skills are in another document: the [calculation engine](calculation-engine.md). The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -1989,6 +1989,24 @@ A warning gives both the effective value and the base value.
 
 **Warnings, not refusals.** The class, the level, the strength and the dexterity do not refuse a move: they are warnings. The interface does not move an item with warnings.
 
+### Statistics of a character and of its mercenary
+
+The [calculation engine](calculation-engine.md) holds these rules. It explains how the items of a wearer become the numbers of the character sheet.
+
+| Question | Rule |
+|---|---|
+| Which items count for a wearer? | [Active items](calculation-engine.md#active-items) |
+| What does an item give when its wearer cannot use it? | [An item counts only if its wearer can use it](calculation-engine.md#an-item-counts-only-if-its-wearer-can-use-it) |
+| When do the bonuses of a set count? | [Own set bonuses of a set item](calculation-engine.md#own-set-bonuses-of-a-set-item), [Bonuses of the whole set](calculation-engine.md#bonuses-of-the-whole-set) |
+| What do the runes and the gems give? | [Runes and gems in sockets](calculation-engine.md#runes-and-gems-in-sockets) |
+| How are life, mana and stamina computed? | [Life, mana and stamina](calculation-engine.md#life-mana-and-stamina) |
+| How are the resistances computed? | [Resistances](calculation-engine.md#resistances) |
+| How is the defense computed? | [Defense of the character](calculation-engine.md#defense-of-the-character), [Defense of the mercenary](calculation-engine.md#defense-of-the-mercenary) |
+| How is the attack rating computed? | [Attack rating of the character](calculation-engine.md#attack-rating-of-the-character), [Attack rating of the mercenary](calculation-engine.md#attack-rating-of-the-mercenary) |
+| How is the damage computed? | [Damage of the character](calculation-engine.md#damage-of-the-character), [Damage of the mercenary](calculation-engine.md#damage-of-the-mercenary) |
+| What does each of two weapons count for? | [Two weapons in hand](calculation-engine.md#two-weapons-in-hand) |
+| Which lines have the advanced statistics? | [Advanced statistics](calculation-engine.md#advanced-statistics) |
+
 ### Experience of a character
 
 Source: the table `experience.txt`, converted with every column from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06` (`LICENSE-d2data.txt`).
@@ -2055,6 +2073,8 @@ This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin
 - Every kind wears any helm and any body armour.
 - No kind wears a neck item, rings, a belt, boots or gloves, nor has a second weapon set.
 
+The base values of a mercenary at its level are in the calculation engine: [Base values at level L](calculation-engine.md#base-values-at-level-l). They are its attributes, its life, its damage, its attack rating and its resistances.
+
 ### Mercenary identity
 
 ([`EF-PERS-10`](functional-specification.md#ef-pers-10))
@@ -2068,7 +2088,7 @@ What the application shows of who the mercenary is.
 | kind | the column `Hireling` of its row, in the interface language (see below) |
 | act | the column `Act` of its row |
 | difficulty | the column `Difficulty` of its row: the difficulty in which it was hired |
-| variant | the skill of the column `Skill2` of its row (see below) |
+| variant | the skill of the column `Skill2` of its row (see below). The calculation engine gives the [level of this skill](calculation-engine.md#level-of-the-variant-skill) |
 
 #### Name
 
@@ -2384,6 +2404,20 @@ Shown in the detail of a chosen quest.
 Rules of the skills of a character, taken from the game data (feature "Skill trees", Backlog task TASK-15).
 
 Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#skills).
+
+This section says what the skills are and how the save holds them. The [calculation engine](calculation-engine.md#skills-and-auras) says what they give:
+
+| Question | Rule |
+|---|---|
+| What is the level of a skill with the items? | [Level of a skill of the class](calculation-engine.md#level-of-a-skill-of-the-class) |
+| What do the skills and the auras of the items give? | [Skills from items outside the class](calculation-engine.md#skills-from-items-outside-the-class), [Item auras](calculation-engine.md#item-auras) |
+| How is a formula of `skills.txt` read? | [Formulas of a skill](calculation-engine.md#formulas-of-a-skill) |
+| Which skills can a mouse button hold? | [Skills of the two buttons](calculation-engine.md#skills-of-the-two-buttons) |
+| What are the attack rating and the damage of a skill? | [Values of a selected skill](calculation-engine.md#values-of-a-selected-skill) |
+| What do the skills of the mercenary give? | [Skills of the mercenary](calculation-engine.md#skills-of-the-mercenary) |
+| What do the passive skills change on the sheet? | [Passive skills in the statistics](calculation-engine.md#passive-skills-in-the-statistics) |
+| Which auras act, and on whom? | [Auras that act on a character](calculation-engine.md#auras-that-act-on-a-character) |
+| What do Battle Orders, Shout and the like change? | [Skills with a duration](calculation-engine.md#skills-with-a-duration) |
 
 ### Layout of the skill trees
 

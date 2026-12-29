@@ -628,7 +628,7 @@ First ask the user:
    - `ItemMoveDialog.test.ts`: preview on the doll.
 7. **Documents**:
    - `data-model.md` slot table;
-   - `business-rules.md` "Equipment slots", "Active items", "Where an item lies" (1 to 12);
+   - `business-rules.md` "Equipment slots", "Where an item lies" (1 to 12), and `calculation-engine.md` "Active items";
    - `functional-specification.md` ([`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06));
    - `api.md`, if a parameter description changes;
    - `CLAUDE.md` "Item positions" (the slot list);
@@ -755,7 +755,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 | Document | What to write |
 |---|---|
-| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items", "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
+| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items" (in `calculation-engine.md`), "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
 | [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) / [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) / [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) / [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) (sources, destinations, grids, slots), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) (free room), [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (formats) |
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |
