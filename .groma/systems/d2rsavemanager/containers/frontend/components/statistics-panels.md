@@ -49,6 +49,8 @@ groma:
       file: frontend/src/timedSkillChoice.ts
     - scanner: vue
       file: frontend/src/components/character-sheet/statistics/TimedSkillChoice.vue
+    - scanner: vue
+      file: frontend/src/components/character-sheet/statistics/ChoiceLine.vue
   technology: Vue
 description: Statistics with their sources, mercenary card and experience
 ---

@@ -1,6 +1,6 @@
 ---
 type: C4 Component
-title: LastInput
+title: Last input
 status: stable
 groma:
   id: lastinput
@@ -11,4 +11,5 @@ groma:
       symbol: followLastInput
     - scanner: vue
       file: frontend/src/lastInput.ts
+description: Remembers whether the last action came from the mouse or from the keyboard, so that a checkbox reached with the Tab key stays visible.
 ---
