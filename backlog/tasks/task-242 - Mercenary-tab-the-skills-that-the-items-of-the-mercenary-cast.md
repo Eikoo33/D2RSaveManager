@@ -4,6 +4,7 @@ title: 'Mercenary tab: the skills that the items of the mercenary cast'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:50:03Z'
+updated_date: '2026-12-29T12:07:56Z'
 labels:
   - backend
   - frontend
@@ -63,4 +64,17 @@ The mercenary tab already shows the active skills of the character that reach th
 | 2026-12-29 | The skills in charges are left out: a mercenary does not use charges. To check in the game | orchestrator, told to the user |
 | 2026-12-29 | `mercenaryTimedSkills` in the answer and in the query, with the ids of TASK-241 | orchestrator |
 | 2026-12-29 | A skill that the items of the mercenary cast changes the values of the mercenary only | orchestrator |
+
+Capture of the user, 2026-12-29: Hoku, Barbarian of act 5 (Iron Skin), level 91, mercenary of Eikard, after Treachery cast its skills. He holds a War Sword of Blight (7 poison damage over 3 seconds) and a Static Dimensional Blade (1-94 lightning). Application: the build in progress of wt/merc-casts-backend, on a copy of the save.
+
+| Value | Game | Application without the skills | Application with Venom 15 of Treachery | Result |
+| --- | --- | --- | --- | --- |
+| damage, War Sword of Blight | 562-634 | 264-316 | 562-634 | confirmed |
+| damage, Static Dimensional Blade | 579-776 | 274-451 | 579-776 | confirmed |
+| defense, with Iron Skin 16 | 7411 | 7411 | 7411 | confirmed |
+| life, strength, dexterity | 2311, 222, 144 | the same | the same | confirmed |
+
+- Venom 15 adds 305-325 of poison to both weapons.
+- The 7 poison damage of the War Sword no longer count once Venom is active: the short length of Venom applies to them too, and less than 1 point is left.
+- Fade is not proved by this capture. The four resistances are at the cap of 75 %. In Hell only, fire, lightning and poison are at 74 % without Fade, and at 75 % with it.
 <!-- SECTION:NOTES:END -->
