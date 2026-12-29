@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:19:04Z'
+updated_date: '2026-12-29T20:21:48Z'
 labels:
   - game-data
   - docs
@@ -218,4 +218,6 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 49 | right for the three armours (one capture, two readings confirmed by the user) | Azula, set I, level 7: Shiver Armor 2586, Chilling Armor 3058 and 37-43 of damage, all as calculated |
 | 2026-12-29 | 70 | **different**, rule found, TASK-253 (capture) | Azula, set I, in town: Regenerate Mana 85 % = 7 of the items + 78 for her 5 points in Warmth. The application gives 157 %. The 13 other whole lines of the screen are right |
 | 2026-12-29 | 51 | right, confirmed by the user | Anjali, set II, Cloak of Shadows: defense 308, then 403 |
+| 2026-12-29 | 72 | **different**, TASK-254 (capture) | Anjali, set II, two Mosaic: +60 % of attack speed and 7 % of life stolen, the application gives 80 % and 14 %. The rest is right: Dragon Talon 98-146 and 5362 (level 17), defense 308, life, mana, stamina, attributes, resistances and the other lines. Burst of Speed adds nothing to the lines of speed: the application shows it apart, 41 % and 47 % |
+| 2026-12-29 | 52 | Dragon Talon right (same capture, set II instead of I); Dragon Tail left | 98-146 and 5362 at level 17 |
 <!-- SECTION:NOTES:END -->
