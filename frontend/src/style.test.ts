@@ -82,6 +82,7 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
     ['--muted', '#bcb09a'],
     ['--faint', '#b4ac9e'],
     ['--gold', '#c9a45c'],
+    ['--gold-bright', '#ffc433'],
     ['--gold-pale', '#e3c98a'],
     ['--gold-dim', '#8a6d3b'],
     ['--gold-deep', '#6e5630'],
@@ -1173,6 +1174,22 @@ describe('recessed grids', { tags: ['integration'] }, () => {
     }
   })
 
+  it('outlines the exchanged weapons with gold dashes, which leave their place to the outline of the focus', () => {
+    const exchanged = rule(scoped('EquipmentDoll'), '.tile.exchanged:not(:focus-visible)')
+    expect(exchanged).toContain('outline: 2px dashed var(--gold);')
+  })
+
+  it('keeps the exchange button in the free cells of the doll, and lights its sign alone during the simulation', () => {
+    const style = scoped('WeaponExchange')
+    const button = rule(style, '.exchange')!
+    // column 3, beside the four rows of the right hand; a content larger than the cell would widen it
+    expect(button).toContain('grid-area: 2 / 3 / span 4 / span 1;')
+    expect(button).toMatch(/width: 100%;\s*min-width: 0;/)
+    expect(button).toContain('padding: 0;')
+    expect(rule(style, ".exchange[aria-pressed='true'] svg")).toContain('color: var(--gold-bright);')
+    expect(style).not.toContain('background')
+  })
+
   it('outlines the free spots of a size with green dashes, over a very light fill', () => {
     const spot = rule(scoped('ItemGrid'), '.spot')
     expect(spot).toContain('border: 2px dashed var(--spot-line);')
@@ -1425,6 +1442,8 @@ describe('vertical gold bar of a selection', () => {
       'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
       'QuestsPanel.vue tbody tr.selected > :first-child',
+      // no selection: the notice of the simulated exchange of the weapons, with the same bar
+      'SheetCharacter.vue .simulation',
       'SkillDetails.vue .facts tr.shown > :first-child',
       'style.css #app .result:has(> .row.child.sel)',
       'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',

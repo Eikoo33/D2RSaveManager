@@ -95,11 +95,11 @@ pub(super) fn counted_passives(
         asked.is_empty() || weapons.any(|weapon| is_of_type(tables, weapon.as_ref(), asked))
     };
     passive_statistics(tables, skills, &levels, has_weapon)
-        .filter(|(skill, _)| {
+        .filter(|(skill, ..)| {
             let skill_use = skills.skill_use(skill.skill_id);
             has_both_weapons(tables, &weapons, skill_use.expect("a skill with effects"))
         })
-        .map(|(skill, totals)| (skill.clone(), totals))
+        .map(|(skill, _, totals)| (skill.clone(), totals))
         .collect()
 }
 

@@ -830,7 +830,8 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes(kind, character, WeaponSet)`, `mercenary_attributes` | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
-| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` and `statistics::passive_chances` |
+| `character_sheet_totals(kind, character, WeaponSet, left)`, `mercenary_sheet_totals(kind, character, mercenary, left)` | crate-internal | the statistics of the items for the values that the sheet gives once with two weapons. `left` is the index of the weapon of the left hand. Its statistics that act on the hits are left out, but its chances to cast and its reanimations (`StatDef::acts_by_itself`). Read by `statistics::damage` |
 | `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. `weapons` gives the weapons in hand. The function leaves out their statistics that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
@@ -967,8 +968,8 @@ Values of a wearer:
 
 | Function or type | What it gives |
 |---|---|
-| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
-| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears). None without a mercenary of known type and experience |
+| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `damage::sheet_totals`) |
+| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears, from `damage::sheet_totals_of_the_mercenary`). None without a mercenary of known type and experience |
 | `StatValues` | the values (below) |
 | `character_breakdown(kind, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
 | `mercenary_breakdown` | `Option<Breakdown>`, the same for the mercenary |
@@ -1106,7 +1107,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
 
-**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. With two weapons, it also takes the statistics of the hits of the left one (`attributes::character_hit_totals`). It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
@@ -1134,7 +1135,9 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
 - `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The skill of the mercenary itself does not count, except an aura: no passive skill of a mercenary changes these values. The `WeaponSet` is that of the character. It changes the auras of the character.
 
-Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
+`two_weapons::with_hands_exchanged(kind, character, exchanged)` gives a copy of the character with its two weapons exchanged, for the simulation of the sheet.
+
+The first two give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
 
 | What | For the character | For the mercenary |
 |---|---|---|
@@ -1558,7 +1561,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics and the levels of its auras for the choices of a user (`SheetChoice`) |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics and the levels of its auras for the choices of a user (`SheetChoice`), the simulated exchange of the two weapons included |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1578,11 +1581,11 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
-| `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
+| `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`, `ChanceWeapon`. They are a part of `CharacterStats` |
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`, with its `TimedSkillItem`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary, the skills with a duration, and those that the items of the mercenary cast. `SheetChoice::timed_skills_of` reads the last two from the text of a request. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary, the skills with a duration, those that the items of the mercenary cast, and the simulated exchange of the two weapons in hand. `SheetChoice::timed_skills_of` reads the two kinds of skills with a duration from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -2452,6 +2455,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout, summary |
 | Sheets | `OverviewSummary` | `character-sheet/` | summary of the key values of a character, under the grids of the Overview: survival, resistances in Hell, skills of the buttons, speeds and luck |
 | Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, skills of the buttons, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
+| Sheets | `WeaponExchange` | `character-sheet/` | button of the Character tab that simulates the exchange of the two weapons in hand. It stands on the doll |
 | Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, its skills, the same three blocks of statistics |
 | Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |

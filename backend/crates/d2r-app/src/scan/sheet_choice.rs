@@ -23,6 +23,9 @@ pub struct SheetChoice {
     pub timed_skills: BTreeSet<TimedSkillId>,
     /// Those that the user chose among the skills that the items of the mercenary cast.
     pub mercenary_timed_skills: BTreeSet<TimedSkillId>,
+    /// Whether the two weapons in hand are exchanged, with the weapon set I, then II: a simulation,
+    /// that a set without two weapons ignores.
+    pub exchanged_hands: [bool; 2],
 }
 
 impl SheetChoice {

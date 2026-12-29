@@ -27,6 +27,8 @@ const props = withDefaults(
     total: number | { min: number; max: number } | null
     /** names the `percent` line of this value: enhanced defense or damage, bonus of the attack rating */
     enhanced?: 'defense' | 'attackRating' | 'damage'
+    /** name of the weapon whose hits have this value, when each of two weapons has its own */
+    weapon?: string
   }>(),
   { tag: 'td', lines: () => [] },
 )
@@ -75,6 +77,7 @@ useSheetPart({ isOpen: () => open.value && pinned.value, close: unpin })
       :rolls="rolls"
       :total="total"
       :enhanced="enhanced"
+      :weapon="weapon"
       :pickable="pinned && !damage"
       @pick="emit('pick', $event)"
     />

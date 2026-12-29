@@ -4,6 +4,8 @@
 //! Counted: every passive skill (`passive`) of its class or named by its items, as soon as its
 //! level is 1. Those that ask for no weapon (`passiveitype` empty) are apart from those that
 //! ask for one, the masteries of a weapon. Not counted: the auras and the skills that are cast.
+//!
+//! The regeneration of mana, that of Warmth, only counts the points invested ([`OF_THE_POINTS`]).
 
 use super::Source;
 use super::damage::Weapon;
@@ -12,6 +14,13 @@ use crate::codec_tables::CodecTables;
 use crate::placement::attributes::StatTotals;
 use crate::skill_formulas::FormulaLevel;
 use crate::skills_and_classes::SkillsAndClasses;
+
+/// The statistic of the passive skills that the levels of the items do not raise
+/// (`itemstatcost.txt`): the regeneration of mana. Only Warmth gives it.
+///
+/// Seen in the game on two Sorceresses. With 1 point in Warmth and 45 % of the items, the game shows
+/// 75 %. With 5 points and 7 %, it shows 85 %. No column of `skills.txt` tells it.
+const OF_THE_POINTS: &str = "manarecoverybonus";
 
 /// The bonuses of each passive skill of `levels` that asks for no weapon, its effects read in
 /// `skills` and its statistics in `tables`.
@@ -76,10 +85,10 @@ fn bonuses(
     counts: impl Fn(&str) -> bool,
 ) -> Vec<(Source, StatTotals)> {
     passive_statistics(tables, skills, levels, counts)
-        .map(|(skill, totals)| {
+        .map(|(skill, level, totals)| {
             let source = Source::Skill {
                 skill_id: skill.skill_id,
-                level: skill.level.with_items,
+                level,
             };
             (source, totals)
         })
@@ -87,25 +96,34 @@ fn bonuses(
 }
 
 /// The statistics of each passive skill of `levels` whose type of weapon (`passiveitype`, empty
-/// without one) is one that `counts`, at its level: those of the class, then those of the items.
+/// without one) is one that `counts`, with the level that counts: those of the class, then those of
+/// the items. This level is the one with the items, or the points invested ([`OF_THE_POINTS`]).
 pub(super) fn passive_statistics<'a>(
     tables: &'a CodecTables,
     skills: &'a SkillsAndClasses,
     levels: &'a CharacterSkills,
     counts: impl Fn(&str) -> bool + 'a,
-) -> impl Iterator<Item = (&'a CharacterSkill, StatTotals)> {
+) -> impl Iterator<Item = (&'a CharacterSkill, i64, StatTotals)> {
     levels
         .class
         .iter()
         .chain(&levels.items)
-        .filter(|skill| skill.level.with_items > 0)
         .filter_map(move |skill| {
             let effects = skills
                 .skill_effects(skill.skill_id)
                 .filter(|effects| effects.passive && counts(&effects.passive_item_type))?;
+            let mut stats = effects.passive_stats.iter();
+            let counted = if stats.any(|line| line.stat == OF_THE_POINTS) {
+                skill.level.base
+            } else {
+                skill.level.with_items
+            };
+            if counted <= 0 {
+                return None;
+            }
             let level = FormulaLevel {
                 base: skill.level.base,
-                with_items: skill.level.with_items,
+                with_items: counted,
             };
             let totals = effects
                 .passive_stats
@@ -115,7 +133,7 @@ pub(super) fn passive_statistics<'a>(
                     Some((id, line.value(&effects.numbers, level, &|_| None)?))
                 })
                 .collect();
-            Some((skill, totals))
+            Some((skill, counted, totals))
         })
 }
 
@@ -141,6 +159,11 @@ mod tests {
     const COLD_RESISTANCE: i32 = 43;
     /// Identifier of Penetrate, a passive skill of the Amazon (`skills.txt`).
     const PENETRATE: i32 = 23;
+
+    /// Identifier of `manarecoverybonus`.
+    const MANA_REGENERATION: i32 = 27;
+    /// Identifier of Warmth, a passive skill of the Sorceress.
+    const WARMTH: i32 = 37;
 
     /// Identifiers of passive skills that ask for a weapon: Blade Mastery, which the table also
     /// marks as an aura, Pole Arm Mastery, Claw Mastery and Levitate.
@@ -191,6 +214,22 @@ mod tests {
                 bonuses(kind, vec![skill(PENETRATE, 1, 2)]),
                 [given(PENETRATE, 2, &[(ATTACK_RATING_PERCENT, 45)])]
             );
+        }
+    }
+
+    /// Two captures of the game: Ilda has 1 point and Azula 5, that their items raise to 10 and 11.
+    #[tag(unit)]
+    #[test]
+    fn only_the_invested_points_of_warmth_count() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            // ln12 with 30 and 12: 30, then 30 + 4 × 12
+            for (points, level, percent) in [(1, 10, 30), (5, 11, 78)] {
+                assert_eq!(
+                    bonuses(kind, vec![skill(WARMTH, points, level)]),
+                    [given(WARMTH, points, &[(MANA_REGENERATION, percent)])]
+                );
+            }
+            assert_eq!(bonuses(kind, vec![skill(WARMTH, 0, 9)]), []);
         }
     }
 

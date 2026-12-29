@@ -11,7 +11,8 @@ import SourcedValue from './SourcedValue.vue'
  * its detail by source like any value of the sheet; the sources of a text without a number are only named.
  * The lines that the passive skills change or add follow, under their title.
  * The last group is the one of the passive skills of a character. Its first rows give the chances of critical strike
- * and of pierce, with the text of the game and the detail of their rolls. The next ones give the skills whose effect no
+ * and of pierce, with the text of the game and the detail of their rolls. With two weapons whose chances differ, each
+ * line names its weapon, whose name opens its card. The next ones give the skills whose effect no
  * other value shows, without a detail.
  */
 const props = withDefaults(
@@ -34,22 +35,8 @@ const lists = computed(() => [
   ...(props.withSkills.length ? [{ skilled: true, lines: props.withSkills }] : []),
 ])
 
-/** names of the skills of a chance */
-const skillsOf = (c: PassiveChance) =>
-  c.rolls.flatMap((r) => r.sources.filter((l) => l.kind === 'skill').map((l) => l.name))
-/**
- * what tells a chance from another one with the same text, or nothing: the thrown weapons, or, for the critical strike
- * of each of two weapons, the skills that the other one does not have (its mastery)
- */
-const precision = (c: PassiveChance) => {
-  if (c.kind === 'thrownCriticalStrike') return tItem('stats.thrownWeapons')
-  const others = props.passiveChances.filter((o) => o !== c && o.kind === c.kind)
-  if (!others.length) return ''
-  const shared = others.flatMap(skillsOf)
-  return skillsOf(c)
-    .filter((name) => !shared.includes(name))
-    .join(', ')
-}
+/** what tells the chance of the thrown weapons from another one with the same text; nothing for the others */
+const precision = (c: PassiveChance) => (c.kind === 'thrownCriticalStrike' ? tItem('stats.thrownWeapons') : '')
 const chances = computed(() => props.passiveChances.map((chance) => ({ ...chance, precision: precision(chance) })))
 </script>
 
@@ -68,12 +55,29 @@ const chances = computed(() => props.passiveChances.map((chance) => ({ ...chance
   <template v-if="chances.length || passiveSkills.length">
     <h5>{{ t('stats.passiveSkills') }}</h5>
     <ul>
-      <!-- two critical strikes have the same kind: the place of a chance is its key -->
+      <!-- two critical strikes have the same kind: the place of a chance is its key. The name of a weapon takes its own
+           click and focus: they do not pin the detail of the row -->
       <li v-for="(c, i) in chances" :key="i">
-        <SourcedValue tag="span" :rolls="c.rolls" :total="c.value" @pick="emit('pick', $event)">
+        <SourcedValue
+          tag="span"
+          :rolls="c.rolls"
+          :total="c.value"
+          :weapon="c.weapon?.name"
+          @pick="emit('pick', $event)"
+        >
           <template #default>{{ c.text }}</template>
-          <template v-if="c.precision" #after
-            >{{ ' ' }}<span class="precision">({{ c.precision }})</span></template
+          <template v-if="c.precision || c.weapon" #after
+            >{{ ' ' }}<span class="precision"
+              >({{ c.precision }}<template v-if="c.weapon"
+                >{{ c.precision && ', ' }}<button
+                  type="button"
+                  class="link"
+                  @focusin.stop
+                  @click.stop="emit('pick', c.weapon.itemId)"
+                  >{{ c.weapon.name }}</button
+                ></template
+              >)</span
+            ></template
           >
         </SourcedValue>
       </li>
@@ -127,6 +131,10 @@ li :deep(.sources) {
 /* what tells two chances with the same text apart */
 .precision {
   color: var(--muted);
+}
+/* name of a weapon: a link underlined at rest, like in the main statistics */
+.precision .link {
+  text-decoration-color: var(--gold-deep);
 }
 .none {
   margin: 2px 4px;

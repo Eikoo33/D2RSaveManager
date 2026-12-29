@@ -223,6 +223,11 @@ fn requests() -> Vec<Request> {
             &[("name", "Picsou"), ("timedSkills", "149,138")],
         ),
         get(
+            "character-Picsou-exchanged-hands",
+            "/api/character",
+            &[("name", "Picsou"), ("exchangedHands1", "true")],
+        ),
+        get(
             "character-Anjali-timed-skills",
             "/api/character",
             &[("name", "Anjali"), ("timedSkills", "267")],
@@ -465,6 +470,8 @@ fn sheet_choice(request: &Request) -> SheetChoice {
         mercenary_timed_skills: SheetChoice::timed_skills_of(
             &request.param("mercenaryTimedSkills").unwrap_or_default(),
         ),
+        exchanged_hands: ["exchangedHands1", "exchangedHands2"]
+            .map(|name| request.param(name).as_deref() == Some("true")),
     }
 }
 

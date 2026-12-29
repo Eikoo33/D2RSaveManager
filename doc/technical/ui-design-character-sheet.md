@@ -594,6 +594,18 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 - A mule has neither the doll nor the Skills block.
 - The values stay close to their labels, since no block passes its width.
 
+**Exchange of the two weapons.** The button (`WeaponExchange`) stands on the equipment doll, in the free cells between the right hand and the armor. It changes neither the size nor the place of the doll.
+
+| Part | Look |
+|---|---|
+| button | framed, on the stone plate of a text button. As wide as one cell, in the proportion 7 : 5. In the middle of the height of the right hand. No padding |
+| sign | two opposite arrows (⇄), an inline SVG as wide as half the button. It has the colour of the text |
+| sign during the simulation | `--gold-bright`. The background and the frame of the button do not change |
+| the two weapons during the simulation | each one in the cell of the other, at its own size. A 2 px dashed `--gold` outline lies over the border. A tile that has the keyboard focus shows the outline of the focus instead |
+| notice during the simulation | under the doll, above the Skills block. A dark band (34 % black) with a `--gold` bar on its left edge (`--selection-bar`). The word "Simulation." is bold, in `--gold` |
+
+The button is icon-only but framed. It has a `title` and an `aria-label`, which say what the next click does.
+
 **Blocks of statistics**. Each statistics column of the Character and Mercenary tabs is a block (`.panel`, see "Frames of the character sheet").
 
 - Its title is inside the block. It has the panel-title style, like the title above the equipment doll next to it.
@@ -767,7 +779,8 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - then the passive skills of a character. Their title is "Passive skills" / « Compétences passives », in the same style. Without any row, there is no title;
 - in this group, first the chances of critical strike and of pierce, one row per chance:
   - the text is the text of the game, underlined with muted dots. The row opens its detail;
-  - two rows can have the same text. Words in parentheses tell them apart, in `--muted`, not underlined: "(thrown weapons)" or the mastery of the weapon, "(Blade Mastery)";
+  - two rows can have the same text. Words in parentheses tell them apart, in `--muted`. For the thrown weapons, they are "(thrown weapons)", not underlined;
+  - when two weapons have different chances, each row names its weapon in these parentheses: "(Grief)", "(thrown weapons, Grief)". The name is a link in `--muted`, underlined in `--gold-deep` like in the main statistics. A click opens the card of the weapon, not the detail of the row;
 - in this group, then the skills whose effect no other value shows:
   - one row per skill, in `--text`. The name and the level are on the left: "Dodge (level 7)". What the skill gives is on the right: "42% chance";
   - several lines of a skill are one under the other, aligned on the right;
@@ -969,7 +982,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is not a link. It is in the normal text colour. In the detail of a damage, its label is in `--muted`, like the other sources.
 
-The detail of a chance of critical strike or of pierce gives percents. A critical strike can have several rolls. Each roll after the first one has these rows:
+The detail of a chance of critical strike or of pierce gives percents. When the chance is the one of a single weapon of two, the name of this weapon is above the rows, semi-bold, on the left. A critical strike can have several rolls. Each roll after the first one has these rows:
 
 - a row in the normal text colour, with what the roll adds to the chance: "Deadly Strike: 33% of the rest", "+12%";
 - under it, its sources, indented 14 px. Their label and their percent are in `--muted`, without a sign. So the reader does not add them to the other rows.

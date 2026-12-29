@@ -28,7 +28,9 @@ use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::timed_skills::{
     available_mercenary_timed_skills, available_timed_skills,
 };
-use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
+use d2r_core::statistics::two_weapons::{
+    character_two_weapons, mercenary_two_weapons, with_hands_exchanged,
+};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
@@ -347,7 +349,7 @@ fn with_names<T>(
 }
 
 /// The statistics of `character` and of its mercenary, if known, with the auras and the skills of
-/// `choice`, and the auras that act on them, at the levels that this choice gives. `info` is the information of that character, read from its save
+/// `choice` and the hands that it exchanges, and the auras that act on them, at the levels that this choice gives. `info` is the information of that character, read from its save
 /// `bytes` by a scan whose item keys were `keys`.
 pub(crate) fn statistics_with(
     info: &CharacterInfo,
@@ -369,8 +371,10 @@ pub(crate) fn statistics_with(
         ui: languages.ui,
     };
     let (items, _) = described_items(kind, character, bytes, &owner, languages.items);
+    // the items keep their real slots: only the values are those of the hands exchanged
+    let simulated = with_hands_exchanged(kind, character, choice.exchanged_hands);
     let values = with_names(kind, &items, languages.items, |names| {
-        wearers(kind, character, &items, names, languages, choice)
+        wearers(kind, &simulated, &items, names, languages, choice)
     });
     (values.stats, values.mercenary_stats, values.auras)
 }
@@ -1134,9 +1138,20 @@ mod tests {
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
         let stats = scan(&store, file, "", FRENCH_ITEMS).stats;
         let [first, second] = &stats.passive_chances;
-        assert_eq!(first.len(), 1);
+        // one for each sword
+        let values: Vec<_> = first
+            .iter()
+            .map(|chance| {
+                let weapon = chance.weapon.as_ref().expect("one of two weapons");
+                (chance.kind, chance.value, weapon.name.as_str())
+            })
+            .collect();
+        let kind = PassiveChanceKind::CriticalStrike;
+        assert_eq!(
+            values,
+            [(kind, 35, "Grand chagrin"), (kind, 19, "Épée de phase")]
+        );
         let critical_strike = &first[0];
-        assert_eq!(critical_strike.kind, PassiveChanceKind::CriticalStrike);
         assert_eq!(
             critical_strike.text,
             "35% de chances d’infliger un coup critique"

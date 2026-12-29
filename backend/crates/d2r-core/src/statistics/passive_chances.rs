@@ -1,20 +1,20 @@
 //! The chances that the passive skills of a character share with its items: the critical strike,
 //! in the hand and with a thrown weapon, and the pierce. The chances of a critical strike are
 //! successive rolls: a roll only counts when the ones before it failed. Those of the pierce add
-//! up. These two rules are to check in the game: no table gives them.
+//! up. No table gives these two rules, and the game shows no total with the skills.
 
 use d2r_save::character::Character;
 
-use super::advanced::AdvancedLine;
+use super::advanced::{AdvancedLine, advanced_lines};
 use super::auras::AuraChoice;
-use super::damage::{Weapon, held_weapons};
+use super::damage::{Weapon, character_weapons};
 use super::passive_lines::counted_passives;
-use super::{Detail, Source, close, detail};
+use super::{Contribution, Detail, Source, close, detail};
 use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
-use crate::placement::attributes::WeaponSet;
+use crate::placement::attributes::{WeaponSet, character_hit_totals};
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 
@@ -45,6 +45,9 @@ pub struct PassiveChance {
     pub text: String,
     /// The rolls that make it, in their order, those without a source left out.
     pub rolls: Vec<Roll>,
+    /// The index in `Character.items` of the weapon whose hits have it, when it is that of one of
+    /// two weapons; `None` when both have it, or with a single weapon.
+    pub weapon: Option<usize>,
 }
 
 /// A roll of a chance.
@@ -58,13 +61,46 @@ pub struct Roll {
     pub detail: Detail,
 }
 
+/// The sources of a roll, each one with its chance.
+type Chances = Vec<(Source, i64)>;
+
+/// The hits of a character with a weapon.
+struct Hits {
+    /// The weapon, one of two; `None` when the character has no more than one weapon.
+    weapon: Option<Weapon>,
+    /// The Deadly Strike of the items that counts for these hits.
+    deadly_strike: Chances,
+    /// The pierce of the items that counts for them.
+    pierce: Chances,
+}
+
+impl Hits {
+    /// The hits with `weapon`, `lines` being the advanced statistics of the items for them.
+    fn new(weapon: Option<Weapon>, lines: &[AdvancedLine]) -> Self {
+        let of_items = |stat: &str| -> Chances {
+            let lines = lines.iter().filter(|line| line.stat == stat);
+            lines
+                .flat_map(|line| &line.detail)
+                .map(|part| (part.source.clone(), part.value))
+                .collect()
+        };
+        Hits {
+            weapon,
+            deadly_strike: of_items(DEADLY_STRIKE),
+            pierce: of_items(ITEM_PIERCE),
+        }
+    }
+}
+
 /// The chances that the passive skills of `character` give with its items of `weapon_set` and the
 /// active skills of `choice`, their texts in `language`, and the lines of `advanced`, the advanced statistics of its items with
 /// this weapon set, but those that these chances count.
 ///
-/// A hit uses one weapon: two weapons of different masteries have a critical strike each, the one
-/// of the right hand first. This rule is to check in the game. The line of the Deadly Strike of the
-/// items stays beside the critical strike of a thrown weapon alone: it counts in the hand too.
+/// A hit uses one weapon. Each of two weapons counts its own mastery, and what the items give to its
+/// own hits: a line each, the one of the right hand first, or a single one when they are the same.
+/// The lines of `advanced` are those of the right hand: they only leave for a chance of this hand.
+/// The line of the Deadly Strike of the items stays beside the critical strike of a thrown weapon
+/// alone: it counts in the hand too.
 pub fn character_passive_chances(
     kind: GameKind,
     character: &Character,
@@ -76,11 +112,18 @@ pub fn character_passive_chances(
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
     let passives = counted_passives(kind, character, weapon_set, choice);
-    let of_those = |stat: &str, counts: &dyn Fn(i32) -> bool| -> Vec<(Source, i64)> {
+    // the passives that count ask for one of the weapons: with two, not always for that of the hits
+    let counts = |skill_id: i32, hits: &Hits| {
+        let effects = skills.skill_effects(skill_id);
+        let asked = &effects.expect("a skill with effects").passive_item_type;
+        let is_asked = |weapon: &Weapon| tables.is_type(&weapon.base.type_code, asked);
+        asked.is_empty() || hits.weapon.as_ref().is_none_or(is_asked)
+    };
+    let of_skills = |stat: &str, hits: &Hits| -> Chances {
         let id = tables.stat_id(stat).expect("a stat of the game");
         passives
             .iter()
-            .filter(|(skill, _)| counts(skill.skill_id))
+            .filter(|(skill, _)| counts(skill.skill_id, hits))
             .map(|(skill, totals)| {
                 let source = Source::Skill {
                     skill_id: skill.skill_id,
@@ -91,63 +134,88 @@ pub fn character_passive_chances(
             .filter(|&(_, chance)| chance != 0)
             .collect()
     };
-    let of_skills = |stat: &str| of_those(stat, &|_| true);
-    let mastery_of = |weapon: &Weapon| {
-        of_those("passive_mastery_melee_crit", &|skill_id| {
-            let effects = skills.skill_effects(skill_id);
-            let asked = &effects.expect("a skill with effects").passive_item_type;
-            tables.is_type(&weapon.base.type_code, asked)
-        })
+    let (first, second) = match character_weapons(kind, character, weapon_set) {
+        Some([right, left]) => {
+            let of_the_left = character_hit_totals(kind, character, weapon_set, right.index);
+            let of_the_left = advanced_lines(kind, &of_the_left.into(), language);
+            let left = Hits::new(Some(left), &of_the_left);
+            (Hits::new(Some(right), &advanced), Some(left))
+        }
+        None => (Hits::new(None, &advanced), None),
     };
-    let of_items = |stat: &str| -> Vec<(Source, i64)> {
-        let lines = advanced.iter().filter(|line| line.stat == stat);
-        lines
-            .flat_map(|line| &line.detail)
-            .map(|part| (part.source.clone(), part.value))
-            .collect()
+    let critical_strike = |hits: &Hits| {
+        let skill = of_skills("passive_critical_strike", hits);
+        let mastery = of_skills("passive_mastery_melee_crit", hits);
+        let is_given = !(skill.is_empty() && mastery.is_empty());
+        is_given.then(|| vec![skill, mastery, hits.deadly_strike.clone()])
     };
-    let critical_strike = of_skills("passive_critical_strike");
-    let weapons = held_weapons(kind, character, weapon_set);
-    let masteries = weapons.iter().flatten().map(mastery_of);
-    let mut masteries: Vec<_> = masteries.filter(|mastery| !mastery.is_empty()).collect();
-    // two weapons of the same mastery
-    masteries.dedup();
-    if masteries.is_empty() && !critical_strike.is_empty() {
-        masteries.push(Vec::new());
-    }
-    let throwing_mastery = of_skills("passive_mastery_throw_crit");
-    let pierce = of_skills("skill_pierce");
-    let deadly_strike = of_items(DEADLY_STRIKE);
-    let item_pierce = of_items(ITEM_PIERCE);
+    let thrown_critical_strike = |hits: &Hits| {
+        let mastery = of_skills("passive_mastery_throw_crit", hits);
+        let skill = of_skills("passive_critical_strike", hits);
+        (!mastery.is_empty()).then(|| vec![skill, mastery, hits.deadly_strike.clone()])
+    };
+    let pierce = |hits: &Hits| {
+        let given = of_skills("skill_pierce", hits);
+        (!given.is_empty()).then(|| vec![[given, hits.pierce.clone()].concat()])
+    };
 
-    let mut chances = Vec::new();
-    let mut counted = Vec::new();
-    for mastery in masteries {
-        let rolls = vec![critical_strike.clone(), mastery, deadly_strike.clone()];
-        chances.push(chance(PassiveChanceKind::CriticalStrike, rolls, language));
-        counted.push(DEADLY_STRIKE);
+    // the advanced lines are those of the first hits
+    if critical_strike(&first).is_some() {
+        advanced.retain(|line| line.stat != DEADLY_STRIKE);
     }
-    if !throwing_mastery.is_empty() {
-        let rolls = vec![critical_strike, throwing_mastery, deadly_strike];
-        let kind = PassiveChanceKind::ThrownCriticalStrike;
-        chances.push(chance(kind, rolls, language));
+    if pierce(&first).is_some() {
+        advanced.retain(|line| line.stat != ITEM_PIERCE);
     }
-    if !pierce.is_empty() {
-        let rolls = vec![[pierce, item_pierce].concat()];
-        chances.push(chance(PassiveChanceKind::Pierce, rolls, language));
-        counted.push(ITEM_PIERCE);
+    let hits: Vec<Hits> = [Some(first), second].into_iter().flatten().collect();
+    let of = |kind, rolls: &dyn Fn(&Hits) -> Option<Vec<Chances>>| {
+        lines_of(kind, &hits, rolls, language)
+    };
+    let chances = [
+        of(PassiveChanceKind::CriticalStrike, &critical_strike),
+        of(
+            PassiveChanceKind::ThrownCriticalStrike,
+            &thrown_critical_strike,
+        ),
+        of(PassiveChanceKind::Pierce, &pierce),
+    ];
+    (chances.concat(), advanced)
+}
+
+/// The chances for `kind` of the `hits`, whose `rolls` are `None` for the hits without this chance,
+/// their texts in `language`. Two weapons that have the same chance by the same skills have one line,
+/// with the items of the right hand in its detail.
+fn lines_of(
+    kind: PassiveChanceKind,
+    hits: &[Hits],
+    rolls: &dyn Fn(&Hits) -> Option<Vec<Chances>>,
+    language: Language,
+) -> Vec<PassiveChance> {
+    let lines = hits.iter().filter_map(|hits| {
+        Some(PassiveChance {
+            weapon: hits.weapon.as_ref().map(|weapon| weapon.index),
+            ..chance(kind, rolls(hits)?, language)
+        })
+    });
+    let mut lines: Vec<PassiveChance> = lines.collect();
+    if let [right, left] = &lines[..]
+        && right.value == left.value
+        && skills_of(right) == skills_of(left)
+    {
+        lines.truncate(1);
+        lines[0].weapon = None;
     }
-    advanced.retain(|line| !counted.contains(&line.stat));
-    (chances, advanced)
+    lines
+}
+
+/// The parts that the skills give to `chance`.
+fn skills_of(chance: &PassiveChance) -> Vec<&Contribution> {
+    let parts = chance.rolls.iter().flat_map(|roll| &roll.detail);
+    parts.filter(|part| part.source.is_skill()).collect()
 }
 
 /// The chance for `kind` that the successive `rolls` make, each one given by its sources, with
 /// its text in `language`.
-fn chance(
-    kind: PassiveChanceKind,
-    rolls: Vec<Vec<(Source, i64)>>,
-    language: Language,
-) -> PassiveChance {
+fn chance(kind: PassiveChanceKind, rolls: Vec<Chances>, language: Language) -> PassiveChance {
     // the chance that every roll failed is `failed` out of `outcomes`
     let (mut failed, mut outcomes, mut value) = (1, 1, 0);
     let rolls = rolls
@@ -178,11 +246,12 @@ fn chance(
         value,
         text: format(text, &[Arg::Int(value)]),
         rolls,
+        weapon: None,
     }
 }
 
 /// The sum of `sources`, at most 100, and its parts, closed by the cap.
-fn capped(mut sources: Vec<(Source, i64)>) -> (i64, Detail) {
+fn capped(mut sources: Chances) -> (i64, Detail) {
     let sum: i64 = sources.iter().map(|(_, part)| part).sum();
     let chance = sum.min(100);
     close(&mut sources, Source::Cap, chance);
@@ -312,6 +381,7 @@ mod tests {
                     detail: vec![item(0, 35)],
                 },
             ],
+            weapon: None,
         };
         for kind in [GameKind::Expansion, GameKind::Warlock] {
             assert_eq!(
@@ -504,6 +574,150 @@ mod tests {
         );
     }
 
+    /// The kind, the value and the weapon of each of `chances`.
+    fn by_weapon(chances: &[PassiveChance]) -> Vec<(PassiveChanceKind, i64, Option<usize>)> {
+        let chances = chances.iter();
+        chances
+            .map(|chance| (chance.kind, chance.value, chance.weapon))
+            .collect()
+    }
+
+    /// The left weapon is the item 0 and the right one the item 1. Both are of base `left` and
+    /// `right`, and give the Deadly Strike or the pierce `stat` of the second value.
+    fn in_hands(stat: &str, left: (&str, i32), right: (&str, i32)) -> Vec<Item> {
+        vec![
+            giving(left.0, LEFT_HAND, stat, left.1),
+            giving(right.0, RIGHT_HAND, stat, right.1),
+        ]
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn each_of_two_weapons_of_the_same_mastery_counts_its_own_deadly_strike() {
+        let with = |left, right| {
+            let mut items = in_hands(DEADLY_STRIKE, ("lsd", left), ("lsd", right));
+            items.push(giving("amu", NECK, DEADLY_STRIKE, 10));
+            with_two_masteries(items)
+        };
+        let (chances, kept) = with(20, 5);
+        // 19 %, then 15 % and 30 % of the 81 others: 12.15 and 24.3
+        assert_eq!(
+            by_weapon(&chances),
+            [(CriticalStrike, 31, Some(1)), (CriticalStrike, 43, Some(0))]
+        );
+        let of_the_items: Vec<_> = chances.iter().map(|c| c.rolls[1].detail.clone()).collect();
+        assert_eq!(
+            of_the_items,
+            [
+                vec![item(2, 10), item(1, 5)],
+                vec![item(2, 10), item(0, 20)]
+            ]
+        );
+        assert!(kept.is_empty());
+        // the same value: one line, that names no weapon
+        let (chances, kept) = with(5, 5);
+        assert_eq!(by_weapon(&chances), [(CriticalStrike, 31, None)]);
+        assert!(kept.is_empty());
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn two_weapons_without_a_mastery_count_their_own_deadly_strike_after_critical_strike() {
+        let mut items = in_hands(DEADLY_STRIKE, ("clb", 20), ("clb", 5));
+        items.push(worn("amu", NECK, &[("Critical Strike", 1)]));
+        // 16 %, then 5 % and 20 % of the 84 others: 4.2 and 16.8
+        assert_eq!(
+            by_weapon(&with_two_masteries(items).0),
+            [(CriticalStrike, 20, Some(1)), (CriticalStrike, 32, Some(0))]
+        );
+    }
+
+    /// Both masteries have the same chance: the lines name different skills.
+    #[tag(unit)]
+    #[test]
+    fn two_masteries_of_the_same_chance_have_a_line_each() {
+        let points = [("Blade Mastery", 6), ("Axe Mastery", 6)];
+        let weapons = in_hands(DEADLY_STRIKE, ("hax", 5), ("lsd", 5));
+        assert_eq!(
+            by_weapon(&chances(&character(BARBARIAN, &points, weapons)).0),
+            [(CriticalStrike, 23, Some(1)), (CriticalStrike, 23, Some(0))]
+        );
+    }
+
+    /// The Deadly Strike of the advanced statistics is that of the right hand: it stays when no
+    /// chance counts it.
+    #[tag(unit)]
+    #[test]
+    fn the_deadly_strike_of_a_right_weapon_without_a_mastery_keeps_its_line() {
+        let with = |left, right| {
+            let (chances, kept) =
+                with_two_masteries(in_hands(DEADLY_STRIKE, (left, 20), (right, 5)));
+            (by_weapon(&chances), kept)
+        };
+        assert_eq!(
+            with("lsd", "clb"),
+            (vec![(CriticalStrike, 35, Some(0))], vec![DEADLY_STRIKE])
+        );
+        assert_eq!(
+            with("clb", "lsd"),
+            (vec![(CriticalStrike, 23, Some(1))], vec![])
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_thrown_weapon_counts_its_own_bonuses_beside_a_weapon_that_is_not_thrown() {
+        let points = [("Throwing Mastery", 6)];
+        let of = |stat, left, right| {
+            let weapons = in_hands(stat, left, right);
+            let (chances, kept) = chances(&character(BARBARIAN, &points, weapons));
+            (by_weapon(&chances), kept)
+        };
+        let (knife, sword) = (("tkf", 20), ("lsd", 5));
+        for (left, right, thrown, kept) in [(knife, sword, 0, true), (sword, knife, 1, false)] {
+            // 19 %, then 20 % of the 81 others: 35.2
+            let throws = |critical, pierce| {
+                vec![
+                    (ThrownCriticalStrike, critical, Some(thrown)),
+                    (Pierce, pierce, Some(thrown)),
+                ]
+            };
+            assert_eq!(
+                of(DEADLY_STRIKE, left, right),
+                (throws(35, 30), vec![DEADLY_STRIKE])
+            );
+            // the pierce of the sword counts for its hits: its line stays
+            let kept = if kept { vec![ITEM_PIERCE] } else { vec![] };
+            assert_eq!(of(ITEM_PIERCE, left, right), (throws(19, 50), kept));
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn two_thrown_weapons_with_different_bonuses_have_a_line_each() {
+        let points = [("Throwing Mastery", 6)];
+        let of = |stat| {
+            let weapons = in_hands(stat, ("tax", 20), ("tkf", 5));
+            by_weapon(&chances(&character(BARBARIAN, &points, weapons)).0)
+        };
+        assert_eq!(
+            of(DEADLY_STRIKE),
+            [
+                (ThrownCriticalStrike, 23, Some(1)),
+                (ThrownCriticalStrike, 35, Some(0)),
+                (Pierce, 30, None),
+            ]
+        );
+        assert_eq!(
+            of(ITEM_PIERCE),
+            [
+                (ThrownCriticalStrike, 19, None),
+                (Pierce, 35, Some(1)),
+                (Pierce, 50, Some(0)),
+            ]
+        );
+    }
+
     #[tag(unit)]
     #[test]
     fn the_pierce_adds_the_skills_and_the_items_up_to_100() {
@@ -522,6 +736,7 @@ mod tests {
                 value,
                 detail,
             }],
+            weapon: None,
         };
         let own = || skill("Pierce", 1, 23);
         assert_eq!(with(33), pierce(56, vec![own(), item(0, 33)]));

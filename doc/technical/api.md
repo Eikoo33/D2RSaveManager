@@ -146,14 +146,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). The others [choose the skills of the buttons](#skills-of-the-buttons) |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=&exchangedHands1=&exchangedHands2=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count). `mercenarySkill` [chooses the skill of the mercenary](#skill-of-the-mercenary). `timedSkills` [chooses the active skills with a duration](#active-skills-with-a-duration). `exchangedHands1` and `exchangedHands2` [exchange the two weapons in hand](#exchange-of-the-two-weapons). The others [choose the skills of the buttons](#skills-of-the-buttons) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=&leftSkill1=&rightSkill1=&leftSkill2=&rightSkill2=&mercenarySkill=&timedSkills=&mercenaryTimedSkills=&exchangedHands1=&exchangedHands2=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -416,6 +416,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `mercenarySkill` | [the attack skill of the mercenary](#skill-of-the-mercenary) |
 | `timedSkills` | [the active skills with a duration](#active-skills-with-a-duration) |
 | `mercenaryTimedSkills` | [the active skills that the items of the mercenary cast](#active-skills-of-the-items-of-the-mercenary) |
+| `exchangedHands1`, `exchangedHands2` | [the simulated exchange of the two weapons in hand](#exchange-of-the-two-weapons), with the weapon set I, then II |
 
 The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
@@ -708,6 +709,24 @@ Example: the reference character Ilda, with `mercenaryTimedSkills=267i,278i` (Fa
 | resistances in Hell | 27, 75, 57 and 85, `withSkills[0]` is null | 75, 75, 75 and 85 |
 | poison damage of its attack skill | 75, in 5 seconds | 311–331, in 0.4 second |
 
+#### Exchange of the two weapons
+
+`exchangedHands1=true` gives the values of the weapon set I as if its two weapons were exchanged. `exchangedHands2=true` does the same for the weapon set II. It is a simulation: nothing is written. Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand).
+
+- It changes the elements of `stats` for this weapon set. The weapon that goes to the right hand comes first in `twoWeapons`, `passiveChances` and the `hits` of `skillButtons`.
+- The other weapon set does not change. Nor do the other fields of the answer.
+- `items` keep their real slots.
+- A weapon set without a weapon that the character can use in each hand ignores the parameter. Its element of `twoWeapons` is null.
+- `false`, empty or absent: the real values. Any other value than `true` or `false` is refused with 400 [`BAD_REQUEST`](#bad-request).
+
+Example: the reference character Picsou, with `exchangedHands1=true`. The values come from the golden file `character-Picsou-exchanged-hands`.
+
+| Value of the weapon set I | Without the parameter | With it |
+|---|---|---|
+| weapon of the right hand, `twoWeapons[0][0].name` | Grief | Phase Blade |
+| attack speed, `equipped[0].attackSpeed` | 46 | 10 |
+| critical strike, `passiveChances[0]` | 35 for Grief, then 19 | 19, then 35 for Grief |
+
 #### `defense`, `attackRating` and `damage` of `stats`
 
 Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count. The values that the passive skills, the auras and the [active skills with a duration](#active-skills-with-a-duration) change are in [`withSkills`](#withskills-of-stats).
@@ -991,7 +1010,7 @@ See [data-model.md](data-model.md).
 
 The advanced statistics are the lines of the Advanced Stats screen of the game, with these choices of the application:
 
-- The application gives no line to the statistics that vary with the time of day in the game. It is not checked whether the game shows them.
+- The application gives no line to the statistics that vary with the time of day in the game. No item of the game gives them, so no line is missing.
 - The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them.
 
 Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics).
@@ -1020,14 +1039,17 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 
 This field gives the chances of critical strike and of pierce that the passive skills of the character give, with those of its items ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
 
-- A list holds one `PassiveChance { kind, value, text, rolls }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
-- `criticalStrike` is there twice when the character holds two weapons of different masteries: the weapon of the right hand, then the one of the left hand. The skill in `sources` tells them apart.
+- A list holds one `PassiveChance { kind, value, text, rolls, weapon }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
+- With a usable weapon in each hand, each weapon counts its own mastery and what the items give to its own hits. The list then holds, for each kind:
+  - one chance per weapon that has it, when their values or their skills differ. The weapon of the right hand comes first. `weapon` names the weapon: `{ name, itemId }`;
+  - a single chance without `weapon`, when both weapons have the same one. The items in its `sources` are those of the right hand.
+- `weapon` is absent with a single weapon and with bare hands.
 - `value` is the whole chance, in percent. `text` is the text of the game for it, in the item language.
 - `rolls` holds the successive rolls, `ChanceRoll { chance, value, sources }`:
   - `chance` is the chance of this roll alone. Its `sources` are `SourceLine`s that add up to it;
   - `value` is what the roll adds to the whole chance. The values of the rolls add up to the `value` of the chance.
 - `pierce` has one roll.
-- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced).
+- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced). This line is that of the right hand. It also stays when only the left hand has a chance.
 - Both lists are empty when the save could not be read.
 - The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
 
@@ -1051,7 +1073,20 @@ Example: the reference character Picsou, a Barbarian. He holds two swords with t
             { "kind": "item", "name": "Grief", "itemId": "044c2505", "pieces": null, "value": 20 }
           ]
         }
-      ]
+      ],
+      "weapon": { "name": "Grief", "itemId": "044c2505" }
+    },
+    {
+      "kind": "criticalStrike", "value": 19, "text": "19% Chance of Critical Strike",
+      "rolls": [
+        {
+          "chance": 19, "value": 19,
+          "sources": [
+            { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "value": 19 }
+          ]
+        }
+      ],
+      "weapon": { "name": "Phase Blade", "itemId": "f6382abc" }
     }
   ],
   []

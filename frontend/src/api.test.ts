@@ -240,6 +240,20 @@ describe('routes', { tags: ['unit'] }, () => {
       undefined,
     ],
     [
+      'character (weapons in hand exchanged)',
+      () => api.character('', 'Azula', { exchangedHands1: true, exchangedHands2: true }),
+      'GET',
+      '/api/character?folder=&name=Azula&exchangedHands1=true&exchangedHands2=true',
+      undefined,
+    ],
+    [
+      'backupCharacter (weapons in hand exchanged)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { exchangedHands2: true }),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&exchangedHands2=true',
+      undefined,
+    ],
+    [
       'character (what is not chosen is not sent)',
       () => api.character('', 'Azula', { auras: undefined, leftSkill1: undefined }),
       'GET',
@@ -279,7 +293,7 @@ describe('routes', { tags: ['unit'] }, () => {
       { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'inventory' } },
     ],
     [
-      'previewItemMove (emplacement)',
+      'previewItemMove (slot)',
       () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'mercenary', slot: 4 }),
       'POST',
       '/api/items/move/preview',
@@ -533,7 +547,8 @@ const contractNames = (schema: string, key: string) =>
 describe('chances of the passive skills', { tags: ['integration'] }, () => {
   it('the front end knows exactly the fields and the kinds of the contract openapi.yaml', () => {
     // vue-tsc checks that these lists hold every field and every kind of the types
-    const chance: Record<keyof PassiveChance, true> = { kind: true, value: true, text: true, rolls: true }
+    // `weapon` is optional, so it is not in the required fields of the contract
+    const chance: Record<Exclude<keyof PassiveChance, 'weapon'>, true> = { kind: true, value: true, text: true, rolls: true }
     const roll: Record<keyof ChanceRoll, true> = { chance: true, value: true, sources: true }
     const kinds: Record<PassiveChance['kind'], true> = {
       criticalStrike: true,

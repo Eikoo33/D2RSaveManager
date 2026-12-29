@@ -83,6 +83,7 @@ The character sheet of the web application: its components, their props and even
     - [Charm sources](#charm-sources)
   - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
     - [Two weapons in hand](#two-weapons-in-hand)
+    - [Exchange of the two weapons](#exchange-of-the-two-weapons)
     - [Lines of `StatSources`](#lines-of-statsources)
   - [Floating cards of the sheet](#floating-cards-of-the-sheet)
   - [Docked card of the Items tab](#docked-card-of-the-items-tab)
@@ -139,7 +140,7 @@ flowchart TD
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
   overview -- "slot summary of CharacterLayout, except for a mule and for a save that could not be read" --> summary["OverviewSummary: the key values, without a detail"]
-  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
+  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment with WeaponExchange, notice of the simulation, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice for the character then for the mercenary, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
@@ -1237,7 +1238,7 @@ Each wearer has its own tab (character sheet in tabs).
 
 | Block | Content | `flex` |
 |---|---|---|
-| `.equipment-column` | the doll of the character, then the slot `skills` with the block [`SelectedSkills`](#selectedskills) | `0 1 272px` |
+| `.equipment-column` | the doll of the character with the button [`WeaponExchange`](#exchange-of-the-two-weapons), the notice of its simulation, then the slot `skills` with the block [`SelectedSkills`](#selectedskills) | `0 1 272px` |
 | `.stats-main` | the main statistics, the [combat table](#defense-attack-rating-and-damage), then [`AuraChoice`](#aurachoice) and [`TimedSkillChoice`](#timedskillchoice) | `0 1 340px` |
 | `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-advanced` (`0 1 340px`) | `1 1 440px` |
 
@@ -1946,15 +1947,21 @@ The shares and the total of a line have no percent sign. The API does not give t
 
 Each `PassiveChance` is one `li`. It is a [`SourcedValue`](#sourcedvalue) that shows the `text` as received. Its `rolls` give the detail ([Rolls of a chance](#rolls-of-a-chance)).
 
-Two chances can have the same text. Words in parentheses then follow the text, in `.precision`. They are not underlined.
+With two weapons whose chances differ, the API gives one chance per weapon, the right hand first. Each one then has the field `weapon`: the `name` of the weapon in the item language, and its `itemId`. Without this field, the chance holds for every hit.
+
+Two chances can have the same text. Words in parentheses then follow the text, in `.precision`:
 
 | Chance | Words | Example |
 |---|---|---|
+| with `weapon` | the name of the weapon | "98% Chance to Pierce (Grief)" |
+| `thrownCriticalStrike` with `weapon` | the key `stats.thrownWeapons`, then the name of the weapon | "19% Chance of Critical Strike (thrown weapons, Grief)" |
 | `thrownCriticalStrike` | the key `stats.thrownWeapons` | "19% Chance of Critical Strike (thrown weapons)" / « (armes lancées) » |
-| `criticalStrike`, twice in the list: one per weapon | the names of its skills that the other chance does not have, so its mastery | "19% Chance of Critical Strike (Blade Mastery)" |
 | any other | none | "98% Chance to Pierce" |
 
-The key of a chance is its place in the list, because `criticalStrike` can come twice.
+- The name of a weapon is a `button.link`. A click emits `pick` with its `itemId`, so `CharacterDetail` opens the card of the weapon.
+- Its click and its focus do not reach the `SourcedValue` of the row. So they do not pin the detail of the chance.
+- The detail names the weapon too: `SourcedValue` gives the prop `weapon` to `StatSources`, which writes it in a `caption` above the lines.
+- The key of a chance is its place in the list, because the same `kind` can come twice.
 
 #### Formats and labels
 
@@ -2081,6 +2088,7 @@ A value and its detail by source. Four components use it:
 | `rolls` | the rolls of a chance, in percent. They replace `lines` |
 | `total` | the value, or `{ min, max }` for damage. Null for a text without a number |
 | `enhanced: 'defense' \| 'attackRating' \| 'damage'` | chooses the label of the `percent` line, see [Lines of `StatSources`](#lines-of-statsources) |
+| `weapon: string` | the name of the weapon that has this value, written above the lines of the detail. Only for a [chance of one of two weapons](#chances-of-critical-strike-and-of-pierce) |
 | default slot | the value |
 | slot `after` | what follows the value in the cell: the base of a resistance |
 | event `pick: [itemId]` | an item was clicked in the detail |
@@ -2163,7 +2171,7 @@ These props draw `table.stats.combat`, under the main table:
   - without an element, the value has none of these classes.
 - Enchant changes this order for the damage with the skills. `damageColor(lines, enchanted)` then puts `fire` first. A damage without fire does not count Enchant, so it keeps its colour.
   - `isEnchanted(options)` of `damageText.ts` tells whether Enchant is active. It looks for the `skillId` 52 with `active` true.
-  - `SheetCharacter` gives it `stats.timedSkills[weaponSet]` for the `StatsPanel` of the main statistics. `CharacterDetail` does the same for the `SelectedSkills` of the character.
+  - `SheetCharacter` gives it `stats.timedSkills[weaponSet]` for the `StatsPanel` of the main statistics. `CharacterDetail` does the same for the `SelectedSkills` of the character. During the [exchange of the two weapons](#exchange-of-the-two-weapons), these values are the simulated ones.
   - The value with the items never receives `enchanted`. The Mercenary tab does not pass it either, because Enchant does not reach the mercenary.
 - The two values of the Damage row can have different colours. Example: an aura adds cold damage to a physical damage. Only the value with the skills is then blue.
 - The kind `magic` of `DamageKind` (`api.ts`) never comes in this row. Only a skill of the buttons has it. The magic damage of the items does not count.
@@ -2189,6 +2197,56 @@ With two weapons, each weapon has its own rows. They replace the single rows "At
 The last two rows look like those of a single weapon. Their labels are indented 14 px.
 
 For a mercenary, the `withSkills` of a sword counts the auras and the active skills of the character that reach the mercenary. Among these skills, only Battle Command can change an attack rating or a damage. It raises the level of the auras that come from a skill. `withSkills` is null when nothing changes the values of the sword.
+
+#### Exchange of the two weapons
+
+The Character tab simulates the exchange of the two weapons in hand ([`EF-PERS-15`](../functional/functional-specification.md#ef-pers-15)). The front end only reads. Nothing goes to the saves, to the settings nor to the storage of the browser.
+
+**Components**
+
+| Component | Its part |
+|---|---|
+| `WeaponExchange` | the button. Prop `exchanged`: the simulation is on. Event `toggle`: a click. It has `aria-pressed`. Its `title` and its `aria-label` are `exchange.start` or `exchange.stop` |
+| `SheetCharacter` | puts the button in the slot `hands` of `CharacterLayout` when `stats.twoWeapons` has the weapon set shown. Draws the notice (`p.simulation`) while its prop `exchanged` is true. Relays the click with its event `exchange` |
+| `CharacterLayout` | gives its slot `hands` and its prop `exchanged` to the doll of the character. No other parent uses them |
+| `EquipmentDoll` | draws the slot `hands` in its grid. With `exchanged`, draws the item of each hand in the slot of the other hand, with the class `exchanged` |
+| `CharacterDetail` | keeps the state and reads the simulated values |
+
+`EquipmentDoll` only changes the place of the two tiles. The `ItemRecord` stays the same, with its real `x`. So the event `select` gives the right item with its real slot.
+
+**State of `CharacterDetail`**
+
+| Name | What it holds |
+|---|---|
+| `exchanges` | for each weapon set, whether the user asked for the exchange |
+| `simulation` | the statistics of the last simulated answer, and the weapon sets exchanged in it |
+| `exchanged` | whether the exchange of the weapon set shown is drawn: asked, and present in `simulation` |
+| `characterTabStats` | the statistics of the Character tab: those of `simulation` when `exchanged`, else `stats` |
+| `characterTabCards` | the cards of the Skills block, made from `characterTabStats` |
+
+The other tabs use `stats`, which always holds the real values.
+
+**Reading**
+
+The request of the sheet takes two more parameters, `exchangedHands1` and `exchangedHands2` (`SheetChoice`). They are sent only when they are true. `load` reads the real sheet first, then the simulated one with the same choices. It shows both answers in the same step. So the tiles never move without their values.
+
+```mermaid
+flowchart TD
+  click["click on the button"] --> on{"simulation of this set on?"}
+  on -- yes --> stop["the set goes back to stats, without a request"]
+  on -- no --> real["load reads the real sheet"]
+  other["new scan, choice of an aura or of a skill"] --> real
+  real --> asked{"a set exchanged that still has twoWeapons?"}
+  asked -- no --> show["the sheet shows the real answer"]
+  asked -- yes --> simulated["load reads the simulated sheet"]
+  simulated -- answer --> both["the sheet takes both answers, the Character tab shows the simulated one"]
+  simulated -- failure --> error["message of the error, every simulation stops"]
+  error --> show
+```
+
+- The number of the last reading (`lastReading`) makes `load` ignore a late answer and a late failure.
+- When the real sheet cannot be read, the former values stay. An exchange that has no values yet is given up.
+- Another character empties `exchanges` and `simulation`.
 
 #### Lines of `StatSources`
 

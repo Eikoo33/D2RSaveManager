@@ -146,6 +146,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the title of a skill tree, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
+| `--gold-bright` | `#ffc433` | the sign of a simulation that is on |
 | `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items or by a skill; "Unidentified". Never for the text of an error message |
 | `--game-red` | `#ff4d4d` | the red of the texts of the game |
 | `--error` | `#ff6b5e` | text of an error message only |
@@ -178,6 +179,7 @@ Where each one is used:
   - the amount of a gold line, the plate of the pick mark.
 - **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees, the line under the title of a skill tree.
 - **`--gold-deep`**: the hairline of a text button, the frame and the bands of an item card, the left rule of a list of copies, the thumb of the scroll bars, the lower line of the header.
+- **`--gold-bright`**: the sign ⇄ of the exchange of the two weapons (`WeaponExchange`) during the simulation, and nothing else. It is brighter than the other golds, so that it stands out on the stone of its button.
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
@@ -919,6 +921,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 **Vertical gold bar of a selection.** A `--gold` bar on the left edge tells which line of a list is selected.
 
 - It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
+- One bar is not a selection: the notice of the simulated exchange of the two weapons has the same bar.
 - It takes no room: the text of the line does not move.
 - On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make the bar wider.
 
@@ -1082,6 +1085,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
+- **Exception: the exchange of the two weapons.** `WeaponExchange` is icon-only but **framed**, on the stone plate of a text button. Its look: [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - **Exception: the star of an item row** *(favourite lists)*. `FavouriteButtons` is icon-only but **framed** (`small star`). It has the size of the buffer button beside it. Its look:
   - the same flat dark plate, without the button stone;
   - 32 × 28 px, the star at 15 px;

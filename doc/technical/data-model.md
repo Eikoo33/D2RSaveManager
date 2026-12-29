@@ -20,7 +20,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `backend/crates/d2r-app/src/scan/auras_dto.rs` | `AuraOption`, and the text of the origin of an aura. Made from the auras of `d2r_core::statistics::auras` for both weapon sets |
-| `backend/crates/d2r-app/src/scan/passive_chances_dto.rs` | `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. Made from `d2r_core::statistics::passive_chances` |
+| `backend/crates/d2r-app/src/scan/passive_chances_dto.rs` | `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`, `ChanceWeapon`. Made from `d2r_core::statistics::passive_chances` |
 | `backend/crates/d2r-app/src/scan/passive_skills_dto.rs` | `PassiveSkill`. Made from `d2r_core::statistics::passive_lines` |
 | `backend/crates/d2r-app/src/scan/skill_buttons_dto.rs` | `SkillButtons`, `UsableSkill`, `TreePlace`, `Buttons`, `SkillButton`, `SkillValues`, `SkillValuesKind`, `SkillHit`, `ConvertedPart`. Made from `usable_skills`, `button_choice`, `selected_skill` and `shapes` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/mercenary_skills_dto.rs` | `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill`. Made from `mercenary_skills` and `selected_skill` of `d2r_core::statistics` |
@@ -587,7 +587,7 @@ An `AuraSource` is an item or the bonuses of a whole set:
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
 ```
 
-A line of the advanced statistics. It gives the sum of one statistic over the active items. Most lines are those of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them. The application gives no line to the statistics that vary with the time of day in the game. It is not checked whether the game shows them. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
+A line of the advanced statistics. It gives the sum of one statistic over the active items. Most lines are those of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them. The application gives no line to the statistics that vary with the time of day in the game. No item of the game gives them, so no line is missing. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
 
 | Field | Meaning |
 |---|---|
@@ -612,18 +612,20 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 - **Whole points.** The parts are whole numbers that add up to `value`. The points that the decimals make go to the parts with the largest decimals ([rule](../functional/business-rules.md#whole-points-of-the-parts)).
 
 ```ts
-PassiveChance   { kind: "criticalStrike" | "thrownCriticalStrike" | "pierce", value, text, rolls: ChanceRoll[] }
+PassiveChance   { kind: "criticalStrike" | "thrownCriticalStrike" | "pierce", value, text, rolls: ChanceRoll[], weapon?: ChanceWeapon }
 ChanceRoll      { chance, value, sources: SourceLine[] }
+ChanceWeapon    { name, itemId }
 ```
 
 A chance that a passive skill of a character gives, with what its items add to it ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). A mercenary has none. Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce). Computed by `d2r-core` `statistics::passive_chances`.
 
 | Field | Meaning |
 |---|---|
-| `kind` | what the chance is for: a critical strike, a critical strike with a thrown weapon, or a missile that passes through its target. The kinds are in this order. `criticalStrike` is there twice with two weapons of different masteries: the right hand, then the left hand. The two others are there once at most |
+| `kind` | what the chance is for: a critical strike, a critical strike with a thrown weapon, or a missile that passes through its target. The kinds are in this order. With two weapons whose chances differ, a kind is there once per weapon that has it: the right hand, then the left hand. Otherwise it is there once at most |
 | `value` | the whole chance, in percent, rounded down |
 | `text` | the text of the game for it, in the item language |
 | `rolls` | the successive rolls, at least one. The pierce has one |
+| `weapon` | the weapon whose hits have this chance: its `name` in the item language and its `itemId` (`ItemRecord.id`). Absent when both weapons have the same chance, and without two weapons |
 | `chance` | the chance of a roll alone, in percent, at most 100 |
 | `value` of a roll | what the roll adds to the whole chance. The values of the rolls add up to it. It can be 0 after a roll of 100 |
 | `sources` | the parts of `chance`, adding up to it: the skills, then the items, then the `cap` above 100 |

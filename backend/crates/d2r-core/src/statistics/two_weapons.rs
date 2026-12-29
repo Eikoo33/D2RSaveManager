@@ -89,6 +89,25 @@ pub fn character_two_weapons(
     }))
 }
 
+/// `character` with its two weapons exchanged, with the weapon set I, then II, for each one that
+/// `exchanged` asks for: a simulation. A weapon set without a weapon it can use in each hand stays
+/// as it is.
+pub fn with_hands_exchanged(
+    kind: GameKind,
+    character: &Character,
+    exchanged: [bool; 2],
+) -> Character {
+    let mut simulated = character.clone();
+    let sets = [WeaponSet::First, WeaponSet::Second].into_iter();
+    for (weapon_set, _) in sets.zip(exchanged).filter(|&(_, asked)| asked) {
+        if let Some([right, left]) = character_weapons(kind, character, weapon_set) {
+            simulated.items[right.index].body_location = character.items[left.index].body_location;
+            simulated.items[left.index].body_location = character.items[right.index].body_location;
+        }
+    }
+    simulated
+}
+
 /// The values of the mercenary of `character` with each of the two weapons it holds: the one of
 /// the right hand, then the one of the left hand. They count the auras of `choice` and the skills
 /// with a duration that it makes active: those of the character that reach the mercenary, with its
@@ -166,13 +185,18 @@ mod tests {
 
     use super::{
         AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
+        with_hands_exchanged,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
+    use crate::statistics::advanced::character_advanced_lines;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, character_damage};
+    use crate::statistics::selected_skill::character_selected_skill;
+    use crate::statistics::selected_skill::tests::hits_of;
     use crate::statistics::timed_skills::TimedSkillId;
 
     /// Identifiers of skills (`skills.txt`).
@@ -246,6 +270,99 @@ mod tests {
             weapon_set,
             &AuraChoice::default(),
         )
+    }
+
+    /// The items of `character` with the hands of the weapon sets `exchanged`.
+    fn exchanged(character: &Character, exchanged: [bool; 2]) -> Character {
+        with_hands_exchanged(GameKind::Warlock, character, exchanged)
+    }
+
+    /// The slot of each item of `character`.
+    fn slots(character: &Character) -> Vec<u8> {
+        let items = character.items.iter();
+        items.map(|item| item.body_location).collect()
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_two_weapons_of_each_weapon_set_are_exchanged_apart() {
+        let items = [4, 5, 11, 12, 1].map(|slot| match slot {
+            1 => worn("cap", slot, &[]),
+            _ => worn("hax", slot, &[]),
+        });
+        let barbarian = character(BARBARIAN, &[], items.into());
+        for (sets, expected) in [
+            ([false, false], [4, 5, 11, 12, 1]),
+            ([true, false], [5, 4, 11, 12, 1]),
+            ([false, true], [4, 5, 12, 11, 1]),
+            ([true, true], [5, 4, 12, 11, 1]),
+        ] {
+            let once = exchanged(&barbarian, sets);
+            assert_eq!(slots(&once), expected);
+            assert_eq!(exchanged(&once, sets), barbarian);
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_wearer_without_two_weapons_it_can_use_exchanges_nothing() {
+        for items in [
+            vec![],
+            vec![worn("hax", 4, &[])],
+            vec![worn("hax", 5, &[])],
+            vec![worn("hax", 4, &[]), worn("buc", 5, &[])],
+            // a Colossus Blade asks for more strength than he has
+            vec![worn("hax", 11, &[]), worn("7gd", 12, &[])],
+        ] {
+            let barbarian = Character {
+                strength: 50,
+                ..character(BARBARIAN, &[], items)
+            };
+            assert_eq!(exchanged(&barbarian, [true, true]), barbarian);
+        }
+    }
+
+    /// The captures of Picsou with Shadowfang and Suicide Branch, which are those of its weapon set
+    /// II here, then with the two weapons exchanged: life and mana stolen, then the attack rating and
+    /// the damage of each weapon with Berserk 26. The game only shows the damage of the right hand.
+    #[tag(integration)]
+    #[test]
+    fn the_captures_of_picsou_follow_the_exchange_of_his_two_weapons() {
+        const BERSERK: i32 = 152;
+        const STOLEN: [(i32, i32); 2] = [(60, 9), (62, 9)];
+        let mut picsou = picsou();
+        let shadowfang = worn(
+            "2hs",
+            11,
+            &[&STOLEN[..], &[(17, 100), (18, 100), (54, 10), (55, 30)]].concat(),
+        );
+        picsou.items.retain(|item| item.body_location != 11);
+        picsou.items.push(shadowfang);
+        let (kind, set) = (GameKind::Warlock, WeaponSet::Second);
+        let stolen = |character: &Character| {
+            let lines = character_advanced_lines(kind, character, set, Language::En);
+            let lines = lines
+                .iter()
+                .filter(|line| line.stat.ends_with("drainmindam"));
+            lines.map(|line| line.value).collect::<Vec<_>>()
+        };
+        let berserk = |character: &Character| {
+            let choice = AuraChoice::default();
+            let hits = character_selected_skill(kind, character, set, &choice, BERSERK);
+            let hits = hits_of(hits).expect("Berserk hits with a weapon");
+            let hits = hits.weapons.into_iter();
+            hits.map(|hit| {
+                let rating = hit.attack_rating.expect("an attack rating").value;
+                (rating, total(&hit.damage.expect("a damage")))
+            })
+            .collect::<Vec<_>>()
+        };
+        let (fang, branch) = ((6417, (127, 356)), (5566, (155, 316)));
+        assert_eq!(stolen(&picsou), [9, 9]);
+        assert_eq!(berserk(&picsou), [fang, branch]);
+        let picsou = exchanged(&picsou, [false, true]);
+        assert!(stolen(&picsou).is_empty());
+        assert_eq!(berserk(&picsou), [branch, fang]);
     }
 
     /// The two weapons of `character` with the weapon set I.

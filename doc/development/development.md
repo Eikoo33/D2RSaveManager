@@ -57,7 +57,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 134 GET of the golden files sent to two servers, first gap per request
+                                      # the 135 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -124,12 +124,12 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 239 of the index (134 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 240 of the index (135 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 228 requests are sent: the 134 GET and 94 writes.
+   - None of these eleven is a GET. So 229 requests are sent: the 135 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
@@ -139,7 +139,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 134 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 135 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -420,7 +420,7 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 41 screenshots weigh about 26 MB as palette PNG. As Edge writes them, they would weigh much more.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 42 screenshots weigh about 26 MB as palette PNG. As Edge writes them, they would weigh much more.
    - Convert each file with the Node library `sharp`:
      ```js
      await sharp(file).png({ palette: true, quality: 90, effort: 10 }).toFile(output)

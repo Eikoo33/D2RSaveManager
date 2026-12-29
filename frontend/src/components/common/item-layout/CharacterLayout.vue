@@ -55,6 +55,8 @@ const props = defineProps<{
   hideWeaponSets?: boolean
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
+  /** the two weapons of the character are drawn in the hand of each other (simulation of the Character tab) */
+  exchanged?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -65,8 +67,11 @@ const emit = defineEmits<{
   /** place where the item is dropped: equipment slot or cell of a grid */
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
-/** `summary`: a single block under the grids, beside the dolls when the columns hold on one row (Overview) */
-defineSlots<{ summary?(): unknown }>()
+/**
+ * - `summary`: a single block under the grids, beside the dolls when the columns hold on one row (Overview);
+ * - `hands`: what stands between the right hand and the torso of the character, in its doll (Character tab)
+ */
+defineSlots<{ summary?(): unknown; hands?(): unknown }>()
 
 /**
  * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
@@ -191,11 +196,14 @@ const columns = computed(() => {
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
+            :exchanged="exchanged"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
             @drop="emit('drop', { place: 'equipped', slot: $event })"
-          />
+          >
+            <template #hands><slot name="hands" /></template>
+          </EquipmentDoll>
         </template>
         <template v-else-if="p.key === 'mercenary'">
           <!-- in the block of the mercenary, its doll is its equipment -->
