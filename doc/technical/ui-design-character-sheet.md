@@ -644,7 +644,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 | the card of a skill that hits with the weapon | red |
 | the column "With items" | the order of the table above |
 | a spell, the own damage of a skill, the aura of an item | the order of the table above |
-| the mercenary, which Enchant does not reach | the order of the table above |
+| the mercenary, which the Enchant of the character does not reach | the order of the table above |
 
 **The defense and the attack rating** open the detail block of the statistics (see "Detail of a value").
 

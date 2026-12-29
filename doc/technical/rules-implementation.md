@@ -881,7 +881,7 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
-`first_free_slot` tries the slots one by one, in the order of their numbers. The two hands of the weapon set that was not in hand at the last save (`Character.weapon_set_in_hand`) come last. When no slot takes the item, the refusals it met decide which one it returns:
+`first_free_slot` tries the slots one by one, in the order of their numbers. `Character.weapon_set_in_hand` is the weapon set in hand at the last save. The two hands of the other set come last. When no slot takes the item, the refusals it met decide which one it returns:
 
 | Refusal met on a slot | What `first_free_slot` does |
 |---|---|
@@ -1155,12 +1155,12 @@ Reading a save:
 
 Moving an item:
 
-- `WeaponSet::exchange_hands` serves both directions: from the file to the tabs, and from the tabs to the file.
+- `WeaponSet::exchange_hands` serves both directions, from the file to the tabs and back.
 - Only `placement_in_file` calls `Placement::in_file`. It acts on the list of a character only.
 - The checks, the preview, the series, the answer and the log keep the slots by tab.
 - `check_equip` chooses the set of the warnings with `Slot::weapon_set`. For a slot that is not a hand, it takes `weapon_set_in_hand`.
 
-For the hands of a character, a slot number means a slot of the file only in the bytes that `d2r-save` reads and writes. Everywhere else it is a slot by tab.
+The bytes that `d2r-save` reads and writes hold the slots of the file. Everywhere else, the slot of a hand of a character is a slot by tab.
 
 | Test | What it checks |
 |---|---|
@@ -1792,10 +1792,10 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | Smite and the kicks | `character_strike(kind, character, weapon_set, choice, skill_id)` | the value of the skill, always with one `SkillHit`. `OtherWeaponNeeded` for Smite without a shield that counts |
 | Smite | `Strike::smite` | the damage of the shield. `None` when a weapon in hand gives one of `DAMAGES_OF_A_WEAPON` |
 | A kick | `Strike::kick` | the attack rating, then the damages. No damage with ethereal boots |
-| Attack rating of a kick | `Strike::kick_rating` | puts back the `item_tohit_percent` of one weapon, the first of `Strike.weapons`. It calls `character_totals_without_weapons` with the other weapon alone |
+| Attack rating of a kick | `Strike::kick_rating` | puts back the `item_tohit_percent` of one weapon, the first of `Strike.weapons`. It calls `character_totals_without_weapons`, which then leaves out the `damagerelated` statistics of the other weapon alone |
 | Damages of a kick | `Strike::kick_damages` | calls `damage::kick_damage`. It keeps the physical damage alone for Dragon Talon and Dragon Flight. For Dragon Tail, it adds the fire of the skill with `spell_damage::joined` |
-| Boots and attributes | `damage::kick_damage` | the physical damage of the boots and that of the attributes, rounded apart then added, and the elemental damages |
-| Base of the attributes | `damage::kick_base` | the damage of the strength and of the dexterity, with the percents of the skills and of the items. Its source is `Source::Base` |
+| Boots and attributes | `damage::kick_damage` | the physical damage, then the elemental damages. It rounds the damage of the boots and the damage of the attributes apart, then adds them |
+| Base of the attributes | `damage::kick_base` | the damage of the strength and of the dexterity, with the percents of the skills and of the items. The line before the percents has `Source::Base`. The percent of the items has `Source::Percent`, and each skill keeps its own source |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
 | Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
 | Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
@@ -2135,20 +2135,20 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds a `TimedSkillId` per line of the list. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it. The field `mercenary_timed` holds the choice among the skills that the items of the mercenary cast.
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds the `TimedSkillId` of each line chosen. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it. The items of the mercenary cast skills too. The field `mercenary_timed` holds the ones chosen.
 
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
 | Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `item`, `reaches_the_mercenary`, `excludes`, `group`, `asks_for` and `active` |
 | Which skills can be active | `TimedSkillOption` of `timed_skills_dto` (`d2r-app`), field `timedSkills` of `CharacterStats` | the same for the API, with the name, the icon and `chosen` |
-| Skills that the items cast or hold in charges | `CharacterSkills.casts` of `statistics::skills` | an `ItemCast` per statistic of an item that counts: `skill_id`, `level`, `trigger`, `chance` and `source`. `item_casts` reads them in the statistics that already give the levels of the skills |
+| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon that the skill asks for. The weapon set shown counts. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
+| Skills that the items cast or hold in charges | `CharacterSkills.casts` of `statistics::skills` | an `ItemCast` per statistic of an item that counts: `skill_id`, `level`, `trigger`, `chance` and `source`. An item without a charge left gives none. `item_casts` reads them in the statistics that already give the levels of the skills |
 | Skills that the items cast or hold in charges | `CastTrigger::of_stat` | the statistics that count, and what casts the skill |
 | Skills that the items cast or hold in charges | `TimedSkillId`, `TimedSkill::id` | the name of a line: `skill_id` and `of_an_item`. It is written `60` or `60i` |
 | Skills that the items cast or hold in charges | `of_the_character`, `of_the_items` | the line of the character and the line of the items for a skill |
 | Skills that the items cast or hold in charges | `TimedSkillItem` of `timed_skills_dto` | the item for the API |
-| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon that the skill asks for. The weapon set shown counts. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
-| Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the `TimedSkillId`s of the text. A text that is not one is ignored. `aura_choice` puts them in `AuraChoice.timed` |
+| Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | reads each `TimedSkillId` of the text. It ignores a text that has another form. `aura_choice` puts them in `AuraChoice.timed` |
 | Weapon set that gives the level | `of_both_sets`, `given_skills` | the levels with each weapon set, then the lines at their highest level, in the order of the list. `TimedSkill.weapon_set` is the set that gives this level. When both sets give the same level, it is the set shown |
 | Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` gives the percents of a damage, with the set shown |
 | What each skill gives | `SHEET_STATS` | the statistics that the sheet has a value for |
@@ -2157,12 +2157,12 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | What each skill gives | `spell_damage::param_of` | the parameters of another skill or of a missile, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt`. `TimedSkill.group` holds it. The API serves it as `group` of `TimedSkillOption` |
-| Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts. One whose shape is not active does not count |
+| Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts. A skill that asks for a shape does not count without it |
 | Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character, and those of its mercenary. An active Battle Command raises them |
-| Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it, and those that its items cast. A skill that comes from both counts once, at its highest level |
+| Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the active skills give to the mercenary. They are the skills of the character that reach it and the skills that its items cast. A skill that comes from both counts once, at its highest level |
 | Skills that the items of the mercenary cast | `skills::mercenary_item_casts` | the `ItemCast`s of the items that the mercenary can use, without the charges |
-| Skills that the items of the mercenary cast | `available_mercenary_timed_skills(kind, character, choice)` | their list of `TimedSkill`. `listed` and `active` make it, as for the character, but without looking at the hands |
-| Skills that the items of the mercenary cast | `casts_of_the_mercenary` | levels without any skill but these casts. So no point of the character counts in a formula |
+| Skills that the items of the mercenary cast | `available_mercenary_timed_skills(kind, character, choice)` | their list of `TimedSkill`. `listed` and `active` make it, as for the character. They do not look at the hands |
+| Skills that the items of the mercenary cast | `casts_of_the_mercenary` | the levels that the formulas read. They hold these casts alone. So no point of the character counts in a formula |
 | Skills that the items of the mercenary cast | `SheetChoice.mercenary_timed_skills`, from the parameter `mercenaryTimedSkills`, and the field `mercenaryTimedSkills` of `CharacterStats` | the choice and the list for the API |
 | How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
 | Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
@@ -2177,7 +2177,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 - `available_timed_skills` counts an active Battle Command in the levels. The sources of the values hold the same levels.
 - `holds_what_it_asks_for` reads the items only for a skill that asks for one. The scan of every save calls it.
 - `shapes::active_shape_of` gives the active shape, when the selected skill asks for it. `HeldSkills::with_values` uses it for `SkillButton.shape`.
-- `Source::Skill` does not hold the weapon set nor the item. A reader finds them in the active `TimedSkill` of the same `skill_id`.
+- `Source::Skill` holds neither the weapon set nor the item. A reader finds them in the active `TimedSkill` of the same `skill_id`. For the mercenary, this skill is in the list of the character (`timedSkills`) or in the list of its items (`mercenaryTimedSkills`).
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
 - `counted_level` and `counted_level_of_the_mercenary` give the level at which a skill counts. An active Battle Command raises this level. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
 - These lists do not count Battle Command: the skill trees (`skills::character_skills`), the skills to choose for a button (`usable_skills`) and the skills of the mercenary (`mercenary_skills`).
