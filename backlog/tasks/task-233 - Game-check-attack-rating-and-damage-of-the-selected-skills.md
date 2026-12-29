@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T09:11:07Z'
+updated_date: '2026-12-29T09:12:32Z'
 labels:
   - game-data
   - backend
@@ -119,4 +119,8 @@ Capture of the user, 2026-12-29: Clood on the tab I of the game, Herald of Zakar
 | resistances in Hell | -56, -70, -59, -70 | the same | confirmed |
 
 The game shows no attack rating for Fist of the Heavens. The synergy of 20 points in Holy Shock is so confirmed for this skill.
+
+Tooltip of Dragon Talon of Anjali, capture of the user, 2026-12-29: level 17, 3 kicks, attack rating +580 %, kick damage +117 %. The two percents of the application are confirmed. The error is only in the claw left out and in the base damage of the kick.
+
+Still wanted: Dragon Tail 15 of Anjali on a button. With the rules found, the sheet would show an attack rating of 2681 and a damage of 239-366 (application today: 2527 and 35-96).
 <!-- SECTION:NOTES:END -->
