@@ -6,7 +6,9 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::statistics::auras::{AuraChoice, available_auras, available_mercenary_auras};
+use d2r_core::statistics::auras::{
+    AuraChoice, AuraOrigin, available_auras, available_mercenary_auras,
+};
 use d2r_core::statistics::damage::DamageKind;
 use d2r_core::statistics::selected_skill::{
     SelectedSkill, SkillHits, character_selected_skill, mercenary_selected_skill,
@@ -28,6 +30,7 @@ const HOLY_FIRE: i32 = 102;
 const HOLY_SHIELD: i32 = 117;
 const ZEAL: i32 = 106;
 const VENGEANCE: i32 = 111;
+const FANATICISM: i32 = 122;
 const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
 const BERSERK: i32 = 152;
@@ -204,17 +207,25 @@ fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() 
 /// and no percent of attack rating. It keeps 96 / 128 of the whole damage, rounded down once.
 ///
 /// - weapon set I, a capture of the game: 108–744 × (836 + 240) / 100 = 1162–8005, and 17–83 of
-///   elements for the whole weapon. The part is 81–558 × 1076 / 100 = 871.56–6004.08, and
-///   12.75–62.25. Their sum is 884.31–6066.33. Each kind rounded down apart would give 882–6065.
-/// - weapon set II: 33–136 × 96 / 128 = 24–102, × (846 + 240) / 100 = 260.64–1107.72, and
-///   12.75–62.25. The sum is 273.39–1169.97. The attack rating is 2707 × 205 / 100 = 5549.
+///   elements for the whole weapon. The part is 871.5–6003.75 and 12.75–62.25. Their sum is
+///   884.25–6066. Each kind rounded down apart would give 882–6064.
+/// - weapon set II: 33–136 × (846 + 240) / 100 = 358–1476. The part is 268.5–1107 and 12.75–62.25.
+///   The sum is 281.25–1169.25. The attack rating is 2707 × 205 / 100 = 5549.
+/// - weapon set II with the Fanaticism 1 of her bow, a capture of the game: 50 % more are 1136 %, so
+///   374–1544. The part is 280.5–1158, and the sum 293.25–1220.25.
 #[tag(integration)]
 #[test]
 fn multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage() {
     let valhara = reference!("Valhara");
     let shot = |weapon_set| alone(&valhara, weapon_set, MULTIPLE_SHOT);
     assert_eq!(shot(First), [(Some(5446), 884, 6066)]);
-    assert_eq!(shot(Second), [(Some(5549), 273, 1169)]);
+    assert_eq!(shot(Second), [(Some(5549), 281, 1169)]);
+    let fanaticism = AuraChoice {
+        others: [(AuraOrigin::Item, FANATICISM)].into(),
+        ..AuraChoice::default()
+    };
+    let with_the_aura = screen(&hits(&valhara, Second, &fanaticism, MULTIPLE_SHOT));
+    assert_eq!(with_the_aura, [(Some(6632), 293, 1220)]);
 }
 
 /// Magic Arrow and Cold Arrow of Valhara, 1 point each. Her plain attack has 919–6302 with the

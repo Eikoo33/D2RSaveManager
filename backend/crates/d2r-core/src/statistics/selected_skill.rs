@@ -420,8 +420,10 @@ fn selected_skill(
             let (percent, flat) = added.damage.filter(|_| is_known)?;
             let own = own.as_ref()?;
             let part = added.weapon_part;
+            // the percents raise the part of the weapon only with the own damage of the skill
+            let before = if is_raised { part } else { WHOLE_WEAPON };
             let (min, max) = attacker.damage_before_percents(weapon, &totals);
-            let lost = |whole: i64| (whole * part).div_euclid(WHOLE_WEAPON) - whole;
+            let lost = |whole: i64| (whole * before).div_euclid(WHOLE_WEAPON) - whole;
             // the own damage that the percents raise: the line of the skill first, then its synergies
             let raised = own.iter().take(usize::from(is_raised));
             let mut raised = raised.flat_map(|own| own.steps.clone().shared());
@@ -439,13 +441,8 @@ fn selected_skill(
                 std::iter::once(raises).chain(synergies).collect();
             let hits = [&on_hits.damage[..], &shape, &raises].concat();
             let damages = attacker.damage(weapon, &totals, &hits);
-            let normal = normal_damage(tables, &totals);
-            let damages = part_of_the_hit(
-                damages,
-                Some(normal),
-                (part, added.of_the_whole?),
-                &added_by,
-            );
+            let normal = is_raised.then(|| normal_damage(tables, &totals));
+            let damages = part_of_the_hit(damages, normal, (part, added.of_the_whole?), &added_by);
             if calculation == ELEMENTAL_PARTS {
                 let parts = elemental_parts(&caster, &damages, &added_by, &value)?;
                 return joined(damages, &parts);
@@ -521,13 +518,14 @@ fn elemental_parts(
 /// The damages `damages` of a hit of which the skill `source` keeps `part` / [`WHOLE_WEAPON`], then
 /// `percent` % of the whole, those that are not 0. What is lost goes to the line of the skill.
 ///
-/// With `normal`, the physical damage already has the part of the damage that the percents raise:
-/// only the part of its normal damage, `normal`, is taken here. Without it, the part is taken from
-/// the whole points of the physical damage, as from those of each element.
+/// The part is taken from the whole points of the physical damage, after its percents, as from those
+/// of each element. With `normal`, that of [`OWN_DAMAGE_RAISED`], the physical damage already has the
+/// part of the damage that the percents raise: only the part of its normal damage, `normal`, is
+/// taken here.
 ///
 /// The sum of the damages is rounded down once: the kinds share its whole points
-/// ([`shared_ranges`]). Verified in the game on Valhara: 81–558 with 1076 % and 17–83 × 96 / 128 of
-/// elements are 884.31–6066.33, and Multiple Shot has 884–6066.
+/// ([`shared_ranges`]). Verified in the game on Valhara: 33–136 with 1136 % are 374–1544, 96 / 128 of
+/// them and of 17–83 of elements are 293.25–1220.25, and Multiple Shot has 293–1220.
 fn part_of_the_hit(
     damages: Vec<DamageSteps>,
     normal: Option<i64>,
@@ -955,7 +953,8 @@ mod tests {
     /// The capture of Valhara, in memory: a bow of 108–744 with 736 % and the 240 % of the skill,
     /// 13–46 of fire, 3–7 of cold and 1–30 of lightning. The game shows 884–6066.
     ///
-    /// The kinds have 871.56, 9.75, 2.25 and 0.75, then 6004.08, 34.5, 5.25 and 22.5.
+    /// The bow has 1162.08 and 8005.44, rounded down. The kinds then have 871.5, 9.75, 2.25 and 0.75,
+    /// and 6003.75, 34.5, 5.25 and 22.5.
     #[tag(unit)]
     #[test]
     fn a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once() {
@@ -982,12 +981,60 @@ mod tests {
                 (DamageKind::Lightning, 1, 22),
             ])
         );
-        // the 240 % of the skill, 194.4 and 1339.2, less the 27 and 186 of the bow that it leaves;
+        // the 240 % of the skill, 259.2 and 1785.6, less the quarter that it leaves of 1162 and 8005;
         // then a quarter of each element
         assert_eq!(
             lines_of(&amazon, "Multiple Shot", 22),
-            [(167, 1153), (-3, -11), (-1, -2), (0, -8)]
+            [(-32, -216), (-3, -11), (-1, -2), (0, -8)]
         );
+    }
+
+    /// The capture of Valhara with her second weapon set and her aura Fanaticism, in memory: a bow of
+    /// 33–136 with 1136 %, the 240 % of the skill in it, and 17–83 of elements. The game shows
+    /// 293–1220.
+    ///
+    /// The bow has 374.88 and 1544.96, rounded down before the part 96 / 128: 280.5 and 1158.
+    #[tag(unit)]
+    #[test]
+    fn the_part_of_the_weapon_is_taken_after_the_percents() {
+        let elements = [
+            (ENHANCED_MIN, 0, 696),
+            (ENHANCED_MAX, 0, 696),
+            (FIRE_MIN, 0, 13),
+            (FIRE_MAX, 0, 46),
+            (COLD_MIN, 0, 3),
+            (COLD_MAX, 0, 7),
+            (LIGHTNING_MIN, 0, 1),
+            (LIGHTNING_MAX, 0, 30),
+        ];
+        let points = [("Guided Arrow", 20), ("Multiple Shot", 20)];
+        let items = vec![weapon("sbw", RIGHT, (32, 132)), worn("rin", 6, &elements)];
+        let amazon = character(AMAZON, &points, items);
+        assert_eq!(
+            with_kinds(&amazon, "Multiple Shot").1,
+            Some(vec![
+                (DamageKind::Physical, 280, 1158),
+                (DamageKind::Fire, 10, 35),
+                (DamageKind::Cold, 2, 5),
+                (DamageKind::Lightning, 1, 22),
+            ])
+        );
+    }
+
+    /// The bow has 22–100 with 112 %: 46.64 and 212, so 46 and 212, then 34.5 and 159. The line of
+    /// the skill has 2.64 − 11.5: with 22 for the bow and 22 for the dexterity, the lines rounded
+    /// down would already make 35.
+    #[tag(unit)]
+    #[test]
+    fn the_lines_of_a_part_add_up_when_their_exact_values_exceed_it() {
+        let points = [("Guided Arrow", 1), ("Multiple Shot", 1)];
+        let bow = weapon("sbw", RIGHT, (21, 96));
+        let amazon = character(AMAZON, &points, vec![bow]);
+        assert_eq!(
+            with_kinds(&amazon, "Multiple Shot").1,
+            Some(vec![(DamageKind::Physical, 34, 159)])
+        );
+        assert_eq!(lines_of(&amazon, "Multiple Shot", 3), [(-10, -41)]);
     }
 
     /// What the skill `name`, at `level`, gives to each damage of `character` with its only weapon.
@@ -1008,8 +1055,8 @@ mod tests {
             .collect()
     }
 
-    /// 20–100 with 100 % of dexterity: 15–75, so 30–150. No percent raises the 10 of normal damage.
-    /// The items give 1 of cold and 25 of poison too: 0.75 and 18.75.
+    /// 20–100 with 100 % of dexterity: 40–200. No percent raises the 10 of normal damage: 50–210, and
+    /// the part is 37.5–157.5. The items give 1 of cold and 25 of poison too: 0.75 and 18.75.
     #[tag(unit)]
     #[test]
     fn a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison() {
@@ -1046,7 +1093,7 @@ mod tests {
         assert_eq!(poison.frames, Some(50));
     }
 
-    /// 15–75 with 100 % of dexterity, and 0.75 of cold.
+    /// 40–200 with 100 % of dexterity, so 30–150, and 0.75 of cold.
     #[tag(unit)]
     #[test]
     fn a_kind_of_which_the_part_has_no_point_is_left_out() {
@@ -1545,7 +1592,8 @@ mod tests {
         assert!(rating.is_some());
     }
 
-    /// The three skills keep 96 / 128 of the damage of the weapon: 15–75 × 250 % = 37.5–187.5. Their
+    /// The three skills keep 96 / 128 of the damage of the weapon: 20–100 × 250 % = 50–250, so
+    /// 37.5–187.5. Their
     /// own damage counts in full, without the percents of the weapon. Level 5, and 10 % per point
     /// of the two others: 18–22, 21–50 and 20–22, with 30 %, 30 % and 60 %.
     #[tag(unit)]
@@ -1572,7 +1620,8 @@ mod tests {
 
     /// The capture of Vara, in memory: bare hands with 81 % of strength, 15–45 of cold and 25 of
     /// poison. The game shows 41–73 for Attack. Blade Shield 31 has 189–218 with 400 %, so 945–1090,
-    /// and the part of the hands is 0–1.81 + 11.25–33.75 + 18.75 = 30–54. The game shows 975–1144.
+    /// and the hands have 1–2 × 181 % = 1–3. The part is 0.75–2.25 + 11.25–33.75 + 18.75 = 30–54. The
+    /// game shows 975–1144. Without the rounding of the hands, the minimum would be 976.
     #[tag(unit)]
     #[test]
     fn blade_shield_with_bare_hands_has_the_damage_that_the_game_shows() {
@@ -1600,8 +1649,8 @@ mod tests {
         assert_eq!(
             with_kinds(&assassin, "Blade Shield").1,
             Some(vec![
-                (DamageKind::Physical, 945, 1092),
-                (DamageKind::Cold, 12, 34),
+                (DamageKind::Physical, 946, 1092),
+                (DamageKind::Cold, 11, 34),
                 (DamageKind::Poison, 18, 18),
             ])
         );

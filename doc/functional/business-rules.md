@@ -2580,6 +2580,7 @@ The steps of each value:
 | a statistic per level | the sum of the sources, rounded down to whole points |
 | the own damage of a skill | the synergies, the percents, then the points. For Blessed Hammer, Concentration comes last |
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
+| the damage of a skill that keeps a [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) | the percents, then the part |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
 
 - The life that a vitality per level gives starts from the whole points of this vitality.
@@ -4901,17 +4902,27 @@ The items can add two different damages:
 
 The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
 
-Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. Echoing Strike keeps 116/128. Lightning Bolt keeps 96/128 too, with [its own steps](#lightning-bolt). The part replaces the steps 4 to 6 above:
+| Skills | Part | Order |
+|---|---|---|
+| Multiple Shot, Blade Shield, Blade Sentinel, Blade Fury | 96/128 | the percents, then the part |
+| Echoing Strike | 116/128 | the part, then the percents |
+| Lightning Bolt | 96/128 | the percents, then the part, with [its own steps](#lightning-bolt) |
+
+For Multiple Shot and the blades, the part comes after the step 6 above. For Echoing Strike, it replaces the steps 4 to 6:
 
 ```mermaid
 flowchart TD
-    A["Damage of the weapon<br/>and flat damage of the items"] --> B["× part, rounded down"]
-    W["Echoing Strike:<br/>own damage of the skill, in full"] --> C
-    B --> C["Sum × percents, not rounded"]
-    N["Normal damage of the items"] --> M["× part, not rounded"]
+    A["Damage of the weapon<br/>and flat damage of the items"] --> Q{"Echoing Strike?"}
+    Q -->|"no: Multiple Shot<br/>and the blades"| P["× percents, rounded down"]
+    P --> N["+ normal damage of the items"]
+    N --> B["× part, not rounded"]
+    Q -->|yes| C["× part, rounded down"]
+    C --> D["+ own damage of the skill, in full"]
+    D --> G["× percents, not rounded"]
+    G --> H["+ normal damage of the items × part,<br/>not rounded"]
+    B --> S["Sum, rounded down once.<br/>Echoing Strike: × percent of ddam calc1<br/>before the rounding"]
+    H --> S
     E["Each elemental damage"] --> F["× part, not rounded"]
-    C --> S["Sum, rounded down once.<br/>Echoing Strike: × percent of ddam calc1<br/>before the rounding"]
-    M --> S
     F --> S
     S --> K["The types of damage share the whole points of the sum"]
     K --> O["+ own damage of the skill, in full:<br/>the three skills of blades"]
@@ -4919,13 +4930,14 @@ flowchart TD
 
 | Rule | Source |
 |---|---|
-| the part applies to the damage before the percents. The result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
-| Multiple Shot and the blades follow the same order | deduced from Echoing Strike. Their captures also fit another order: the part after the percents, as for Lightning Bolt. To check on Valhara, weapon set II. Multiple Shot has 273–1169 with the first order, and 281–1169 with the other one |
-| the elemental damages of the items have the part too | the capture of Multiple Shot: 884–6066. With the whole elements it would be 888–6087 |
-| the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
+| Multiple Shot: the part applies after the percents | a capture of Multiple Shot 26: 293–1220. With the part before the percents, it would be 285–1220 |
+| Multiple Shot and the blades: the damage is rounded down after the percents, before the part | a capture of Blade Shield: 975–1144. Without this rounding it would be 976–1145 |
+| Echoing Strike: the part applies before the percents. The result is rounded down | a capture of Echoing Strike: 1609–2397. Without this rounding it would be 1610–2398 |
+| the elemental damages of the items have the part too | a capture of Multiple Shot 29: 884–6066. With the whole elements it would be 888–6086 |
+| the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6064 |
 | the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
-| the normal damage has the part, after the percents | deduced. To check |
-| the own damage of Blade Shield counts in full. The percents of the weapon do not raise it | a capture of Blade Shield: 975–1144 |
+| the normal damage is added after the percents. It has the part | deduced from the order of the steps. To check |
+| the own damage of Blade Shield counts in full. The percents of the weapon do not raise it | the capture of Blade Shield |
 | the percents of the weapon raise the own damage of Echoing Strike | the capture of Echoing Strike |
 | `calc1` of Echoing Strike does not count on the character screen. It is the line "Damage" of its description | the same capture. With `calc1`, the values are far too high |
 | `ddam calc1` of Echoing Strike is a percent of the whole damage | deduced. It is 100 in the capture. To check with another number of points in Mirrored Blades. For example, 10 points give 96 |
@@ -4933,23 +4945,34 @@ flowchart TD
 
 - **Types of damage.** Each type is rounded down. The missing points go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
 - **Type without a point.** A type of damage that has 0 on both bounds is left out.
-- **Detail.** The line of the skill holds the percent of the skill. What the skill does not keep is subtracted from it. The line is negative for an elemental damage.
+- **Detail.** The line of the skill holds the percent of the skill. What the skill does not keep is subtracted from it. The line is negative for an elemental damage. It is negative for the physical damage too, when the skill takes away more than its percent gives.
 
 Calculation of Multiple Shot 29 of Valhara, weapon set I:
 
-1. Her bow and her items have 108–744. The part is 108 × 96 / 128 = 81 and 744 × 96 / 128 = 558.
+1. Her bow and her items have 108–744.
 2. The percents are 836 % without the skill. The skill gives 20 × 12 = 240 %, for her 20 points in Guided Arrow. This is the formula `ddam calc1`.
-3. 81–558 × 1076 / 100 = 871.56–6004.08.
-4. The elements have 17–83. The part is 12.75–62.25.
-5. The sum is 884.31–6066.33. The damage is 884–6066.
+3. 108–744 × 1076 / 100 = 1162.08–8005.44, so 1162–8005.
+4. The part is 1162 × 96 / 128 = 871.5 and 8005 × 96 / 128 = 6003.75.
+5. The elements have 17–83. The part is 12.75–62.25.
+6. The sum is 884.25–6066. The damage is 884–6066.
+
+Calculation of Multiple Shot 26 of Valhara, weapon set II, with the Fanaticism 1 of her bow:
+
+1. Her bow and her items have 33–136.
+2. The percents are 846 % without the skill and the aura. The skill gives 240 % and Fanaticism gives 50 %. The sum is 1136 %.
+3. 33–136 × 1136 / 100 = 374.88–1544.96, so 374–1544.
+4. The part is 374 × 96 / 128 = 280.5 and 1544 × 96 / 128 = 1158.
+5. The elements have 17–83. The part is 12.75–62.25.
+6. The sum is 293.25–1220.25. The damage is 293–1220.
 
 Calculation of Blade Shield 31 of an Assassin with bare hands. She has 81 % for her strength. The game shows 41–73 for Attack and 975–1144 for Blade Shield. The attack rating of both is 1667:
 
 1. The skill has 189–218 of its own. She has 40 points in Blade Sentinel and Blade Fury. Each point gives 10 %. The own damage is 189–218 × (100 + 400) / 100 = 945–1090.
-2. Her hands have 1–2. The part is 0–1. The percents give 0–1.81.
-3. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
-4. The sum of the weapon is 30–54.31, so 30–54.
-5. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
+2. Her hands have 1–2. The percents give 1.81–3.62, so 1–3.
+3. The part is 0.75–2.25.
+4. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
+5. The sum of the weapon is 30.75–54.75, so 30–54.
+6. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
 
 Calculation of Echoing Strike 27 of a Warlock. The game shows 285–367 for Attack and 1609–2397 for Echoing Strike. The attack rating of Echoing Strike is 1892:
 
@@ -5137,7 +5160,9 @@ flowchart TD
 | Rule | Source |
 |---|---|
 | the weapon is thrown | `anim` of `skills.txt`, `TH`, and the captures below |
-| the part 96/128 applies to the sum | `SrcDam` of `skills.txt`, 96, and the captures. The steps of [Multiple Shot](#part-of-the-damage-of-the-weapon) would give 17–1751 in place of 18–1752 |
+| the part 96/128 applies to the sum | `SrcDam` of `skills.txt`, 96, and the captures |
+| the part comes after the percents and their rounding, as for [Multiple Shot](#part-of-the-damage-of-the-weapon) | the captures. With the part before the percents, the first one would be 17–1751 in place of 18–1752 |
+| the own damage of the skill has the part, unlike that of the blades | the captures |
 | the percent of the items does not raise their lightning here | the captures |
 | the cold of the items does not count | the captures |
 | the fire and the poison of the items, of the auras and of the active skills do not count | deduced from the cold: the skill keeps the damage of its own element. To check |
@@ -5474,7 +5499,8 @@ The other values are to check. "Not checked" means a value of the application th
 | Valhara, I | Attack | none | 5446 | 919–6302 | yes |
 | Valhara, I | Strafe 29 | 282 %, 445 % | 12939 | 1400–9613 | yes |
 | Valhara, I | Multiple Shot 29 | none, 240 % | 5446 | 884–6066: 871–6004 physical, 10–35 of fire, 2–5 of cold, 1–22 of lightning | yes |
-| Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 273–1169 | not checked |
+| Valhara, II | Multiple Shot 26 | none, 240 % | 5549 | 281–1169 | not checked |
+| Valhara, II, with the Fanaticism 1 of her bow | Multiple Shot 26 | none, 240 % | 6632 | 293–1220 | yes |
 | Valhara, I | Magic Arrow 10 | 91 %, none | 7864 | 929–6312. 23 % of the physical damage is magic | yes, without the magic part |
 | Valhara, I | Cold Arrow 10 | 91 %, none | 7864 | 941–6325. 21 % of the physical damage is cold | yes, without the cold part |
 | Valhara, II | Magic Arrow 7 | 64 %, none | 7281 | 303–1240. 17 % of the physical damage is magic | not checked |

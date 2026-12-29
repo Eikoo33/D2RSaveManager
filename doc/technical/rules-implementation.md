@@ -1236,8 +1236,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
 | `Steps::bounds` | the value of the game after the last step |
 | `shares::shared_ranges(exact, unit)` | the whole points of several damages. Each damage has a minimum and a maximum. The sum of the minimums is rounded down once, and so is the sum of the maximums. No minimum goes above its maximum |
-| `Steps::exact`, `Steps::rounded_to(bounds)` | `exact` gives the exact value with its unit. `rounded_to` keeps the lines and gives them the whole value of `shared_ranges` |
-| `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
+| `Steps::exact`, `Steps::rounded_to(bounds)` | `exact` gives the exact value with its unit. `rounded_to` keeps the lines and gives them the whole value of `shared_ranges`. It shares the points as `Steps::shared` does |
+| `Steps::shared`, `Steps::shared_at(value)` | the lines shown. `shared_at` calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
 | `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
 | `Bonuses::from` | the bonuses of the items by source. The sources share the points of each statistic per level. All the details of the statistics start from it |
@@ -1750,15 +1750,18 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
 - `SkillUse::accepts_bare_hands` tells whether a character without a weapon can use a skill. It reads the types of weapons of the skill. `selected_skill` calls it when `used_weapons` gives bare hands. It does not call it for a mercenary.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.
-- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gives what the part takes away as a negative `mindamage` and `maxdamage`. So the percents of `damage::physical` need no change.
-- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` then adds the own damage of the skill. It does so for each calculation that adds this damage, such as the blades and the arrows.
+- `part_of_the_hit` takes the part of the whole points of each damage. The physical damage already has its percents, its rounding and its normal damage. `shares::shared_ranges` then rounds the sum down once. `joined` then adds the own damage of the skill. It does so for each calculation that adds this damage, such as the blades and the arrows.
 - For `WEAPON_AS_ITS_ELEMENT`, `selected_skill` follows these steps:
   1. It removes the percent of the element from the totals of the items.
   2. It keeps the physical damage and the damage of the element.
   3. It joins the own damage.
-  4. It calls `part_of_the_hit` without a `normal` damage. This function then takes the part of the whole points of each damage.
+  4. It calls `part_of_the_hit`, as for Multiple Shot. The own damage then has the part too.
 - `Cast::raised` looks at `DamageByLevel.steps` of the minimum. When they are all 0, the lines of the synergies add 0 to the minimum. The spells, the own damages of the skills and the missiles all use `Cast::raised`.
-- For `OWN_DAMAGE_RAISED`, `damage::physical` gets the lines of the own damage as flat damages (`mindamage`, `maxdamage`). The percents then raise them. `SkillPercents.of_the_whole` holds the percent of `ddam calc1`. `part_of_the_hit` applies this percent to the whole damage and to each line.
+- For `OWN_DAMAGE_RAISED`, `damage::physical` gets the lines of the own damage as flat damages (`mindamage`, `maxdamage`). The percents then raise them. The part of the weapon comes before these percents:
+  1. `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines.
+  2. The skill gives what the part takes away as a negative `mindamage` and `maxdamage`.
+  3. `part_of_the_hit` gets the normal damage (`damage::normal_damage`) in its `normal` argument. For the physical damage, it takes the part of this normal damage only.
+- `SkillPercents.of_the_whole` holds the percent of `ddam calc1`. `part_of_the_hit` applies this percent to the whole damage and to each line.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1787,8 +1790,9 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
-| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
-| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, then the normal damage and the poison, then a type of damage at 0 |
+| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the two captures of Multiple Shot of Valhara: her weapon set I, then her weapon set II with Fanaticism. Also her weapon set II without an aura |
+| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the first capture in memory with its lines, then the normal damage and the poison, then a type of damage at 0 |
+| `the_part_of_the_weapon_is_taken_after_the_percents`, `the_lines_of_a_part_add_up_when_their_exact_values_exceed_it` | `src/statistics/selected_skill.rs` | the second capture in memory, then a detail whose exact lines exceed the value of the game |
 | `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
 | `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
