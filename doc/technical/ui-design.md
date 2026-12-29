@@ -181,7 +181,8 @@ Where each one is used:
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
-  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel` and of `OverviewSummary`, which also has it on a negative resistance;
+  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel` and of `OverviewSummary`;
+  - a negative resistance in the summary of the Overview: `.lowered` of `OverviewSummary` too;
   - the faint background of a scan of the history with an error (6 % of `--red`).
 - **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
