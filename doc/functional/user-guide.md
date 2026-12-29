@@ -157,7 +157,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - The values **With skills** change as soon as you choose a skill. So do the values of the block **Skills**.
     - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
     - Most skills have a checkbox. You can tick several of them.
-    - Some skills cannot be active together, such as Fade and Burst of Speed. They are in a frame named **Only one at a time**. Pick one of them, or **None**.
+    - Some skills cannot be active together, such as Fade and Burst of Speed. They are together in a frame. Its heading names them: **Shadow disciplines: only one at a time**. Pick one of them, or **None**.
     - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. When you tick one of these two skills, its shape is picked too. When you leave the shape, the skill loses its tick.
     - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
     - Your browser remembers your choices for each character.

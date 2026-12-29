@@ -1736,7 +1736,7 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 | Character | `timedSkills.title`: "Active skills" / « Compétences actives » | all the options |
 | Mercenary | `timedSkills.titleMercenary`: "Active skills of the character" / « Compétences actives du personnage » | those that also change the values of the mercenary (`reachesMercenary`) |
 
-- The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Tick the ones to count."
+- The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Choose the ones to count."
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
 
@@ -1751,23 +1751,19 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 
 **Several skills of a group.** The browser can hold several of them. Example: a skill leaves the list, the user picks another one, then the first one comes back. The radio button selected is then the first one in the order of the options. The API counts the same one.
 
-**Skill that does not count.** The API decides it. A line is greyed when all these conditions are true:
+**Heading of a group.** The field `group` of the first skill chooses the text. It is the `group` of the state of the skill in `states.txt`. It only names the group: `excludes` makes the groups.
 
-- its skill is ticked;
-- the answer has `chosen` true for this skill;
-- the answer has `active` false for it.
-
-The text of the line then has the class `inactive`. A reason (`span.reason`) stands under it. The first case that applies gives the reason:
-
-| Case | Key | Text |
+| `group` | Key | Text |
 |---|---|---|
-| the shape that the skill asks for (`asksFor`) is not active | `timedSkills.needs` | "Needs Werewolf active" |
-| another chosen skill excludes it | `timedSkills.excluded` | "Cannot be active with Fade" |
+| 1 | `timedSkills.coldArmors` | "Cold armors: only one at a time" / « Armures de froid : une seule à la fois » |
+| 2 | `timedSkills.shadowDisciplines` | "Shadow disciplines: only one at a time" / « Disciplines de l'ombre : une seule à la fois » |
+| 3 | `timedSkills.shapes` | "Shapes: only one at a time" / « Métamorphoses : une seule à la fois » |
+| 6 | `timedSkills.hexes` | "Hexes: only one at a time" / « Maléfices : un seul à la fois » |
+| another one, or null | `timedSkills.oneAtATime` | "Only one at a time" / « Une seule à la fois » |
 
-The controls do not lead to these cases. They depend on what the browser holds:
+Each text is a whole sentence, because its grammar depends on the group.
 
-- the first case shows when the choice holds a skill without its shape;
-- the second case shows when the choice holds two skills that exclude each other, and the user picks the second one. The reason then shows until the answer of the API.
+**Skill without its shape.** The choice of the browser can hold a skill without the shape that it asks for (`asksFor`). The API does not count this skill. Its line is ticked and greyed: its text has the class `inactive`. The reason (`span.reason`) stands under it: `timedSkills.needs`, "Needs Werewolf active". It goes away as soon as the user picks the shape or unticks the skill.
 
 ```mermaid
 flowchart TD
@@ -1783,9 +1779,6 @@ flowchart TD
   store --> change["Event change"]
   change --> load["CharacterDetail reads the sheet with timedSkills"]
   load --> values["New values with the skills, in the two tabs"]
-  load --> state{"Skill chosen but not active?"}
-  state -- "yes" --> grey["Greyed line, with its reason"]
-  state -- "no" --> normal["Normal line"]
 ```
 
 #### `ChoiceList`
@@ -1797,13 +1790,13 @@ flowchart TD
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
 | prop `rows` | the lines with a checkbox. Each one has a `key` and `checked`. With `under`, the line is set in under the one above |
-| prop `groups` (optional) | the lines that exclude each other. Each group has a `key` and its `rows`. A line has a radio button, or a checkbox with `under` |
+| prop `groups` (optional) | the lines that exclude each other. Each group has a `key`, a `title` and its `rows`. A line has a radio button, or a checkbox with `under` |
 | event `switch: [key, on]` | the user clicked the box or the radio button of a line |
 | event `none: [key]` | the user picked "None" in the group of this key |
 | default slot, with `row` | the text of a line |
 
 - Without a line nor a group, it draws nothing.
-- A group is a `fieldset` in the one of the list. Its `legend` is `timedSkills.oneAtATime`, "Only one at a time" / « Une seule à la fois ». Its first line is `timedSkills.none`, "None" / « Aucune », selected when no radio button of the group is.
+- A group is a `fieldset` in the one of the list. Its `legend` is its `title`. Its first line is `timedSkills.none`, "None" / « Aucune », selected when no radio button of the group is.
 - The radio buttons of a group share a `name`. It is made of `useId()` and of the key of the group. So two lists of the page never share a group.
 - `ChoiceLine` draws one line: its `label`, with a checkbox or a radio button, then its text.
 

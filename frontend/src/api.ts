@@ -774,6 +774,8 @@ export interface TimedSkillOption {
   reachesMercenary: boolean
   /** `skillId` of the skills of the list that cannot be active with it */
   excludes: number[]
+  /** group of its state (`group` of states.txt), which names the skills that exclude each other; null without one */
+  group: number | null
   /** `skillId` of the skill of the list that gives the shape it asks for, null when it asks for none */
   asksFor: number | null
   /** the request names it */

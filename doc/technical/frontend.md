@@ -3941,7 +3941,7 @@ These options have no `count`.
 
 `layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `CharacterDetail` use it.
 
-`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it.
+`levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it. `levelText(n)` of `i18n.ts` writes the level alone. A no-break space keeps its number on the line of its word.
 
 The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item.
 

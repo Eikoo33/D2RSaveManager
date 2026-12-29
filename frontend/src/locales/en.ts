@@ -948,12 +948,15 @@ const messages = {
   'auras.mercenary': 'mercenary',
   // skills with a duration that the user says are active on a character
   'timedSkills.oneAtATime': 'Only one at a time',
+  'timedSkills.coldArmors': 'Cold armors: only one at a time',
+  'timedSkills.shadowDisciplines': 'Shadow disciplines: only one at a time',
+  'timedSkills.shapes': 'Shapes: only one at a time',
+  'timedSkills.hexes': 'Hexes: only one at a time',
   'timedSkills.none': 'None',
   'timedSkills.title': 'Active skills',
   'timedSkills.titleMercenary': 'Active skills of the character',
-  'timedSkills.hint': 'The save does not tell which skills are active. Tick the ones to count.',
+  'timedSkills.hint': 'The save does not tell which skills are active. Choose the ones to count.',
   'timedSkills.needs': 'Needs {skill} active',
-  'timedSkills.excluded': 'Cannot be active with {skill}',
 
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',

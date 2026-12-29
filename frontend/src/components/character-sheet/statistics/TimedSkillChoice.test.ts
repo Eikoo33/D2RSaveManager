@@ -61,7 +61,7 @@ describe('choice of the active skills', () => {
     const w = block(BARBARIAN)
     expect(w.get('legend').text()).toBe('Active skills')
     expect(w.get('legend').attributes('title')).toBe(
-      'The save does not tell which skills are active. Tick the ones to count.',
+      'The save does not tell which skills are active. Choose the ones to count.',
     )
     expect(lines(w)).toEqual([
       '[ ] Shout · lvl 13 (weapon set II)',
@@ -71,6 +71,10 @@ describe('choice of the active skills', () => {
     expect(w.findAll('input:disabled')).toHaveLength(0)
     await w.setProps({ weaponSet: 1 })
     expect(lines(w)[0]).toBe('[ ] Shout · lvl 13')
+  })
+
+  it('keeps the number of a level with its word, at the end of a line too', () => {
+    expect(block([BATTLE_ORDERS]).get('label').text()).toContain('lvl\u00a032 (weapon set II)')
   })
 
   it('remembers each tick for the character, and tells it to the parent', async () => {
@@ -95,8 +99,25 @@ describe('choice of the active skills', () => {
         '( ) Chilling Armor · lvl 7',
       ])
       const group = w.get('fieldset fieldset')
-      expect(group.get('legend').text()).toBe('Only one at a time')
+      expect(group.get('legend').text()).toBe('Cold armors: only one at a time')
       expect(group.findAll('input')).toHaveLength(4)
+    })
+
+    it.each([
+      [1, 'Cold armors: only one at a time', 'Armures de froid\u00a0: une seule à la fois'],
+      [2, 'Shadow disciplines: only one at a time', "Disciplines de l'ombre\u00a0: une seule à la fois"],
+      [3, 'Shapes: only one at a time', 'Métamorphoses\u00a0: une seule à la fois'],
+      [6, 'Hexes: only one at a time', 'Maléfices\u00a0: un seul à la fois'],
+      [7, 'Only one at a time', 'Une seule à la fois'],
+      [null, 'Only one at a time', 'Une seule à la fois'],
+    ])('name their group %s of the game, or only say the rule without a known name', (group, en, fr) => {
+      const heading = () =>
+        block([FROZEN_ARMOR, SHIVER_ARMOR].map((o) => ({ ...o, group })))
+          .get('fieldset fieldset legend')
+          .text()
+      expect(heading()).toBe(en)
+      store.status = { language: 'fr' } as Status
+      expect(heading()).toBe(fr)
     })
 
     it('have their block without any box', () => {
@@ -222,25 +243,11 @@ describe('choice of the active skills', () => {
       expect(dimmed(w)).toEqual(['Needs Werewolf active'])
     })
 
-    it('is a line like the others once its shape is active', () => {
-      choose(WEREWOLF, FERAL_RAGE)
-      expect(dimmed(block([asked(WEREWOLF, true), WEREBEAR, asked(FERAL_RAGE, true)]))).toEqual([])
-    })
-
-    it('names the skill in its place, not its shape, when its shape is active', () => {
-      choose(WEREWOLF, FERAL_RAGE)
-      const rage = { ...FERAL_RAGE, excludes: [228, 138] }
-      const w = block([asked(WEREWOLF, true), WEREBEAR, asked(SHOUT, true), asked(rage, false)])
-      expect(dimmed(w)).toEqual(['Cannot be active with Shout'])
-    })
-
-    it('names the one of an older choice that the last answer counted, until the next answer', async () => {
-      localStorage.setItem('d2r.timedSkills.rotw.softcore./Picsou', '[223,228]')
-      const w = block([asked(WEREWOLF, true), asked(WEREBEAR, false)])
-      expect(dimmed(w)).toEqual([])
-      await tick(w, 'Werebear')
-      expect(dimmed(w)).toEqual(['Cannot be active with Werewolf'])
-      await w.setProps({ options: [WEREWOLF, asked(WEREBEAR, true)] })
+    it('is a line like the others as soon as its shape is picked, before the answer', async () => {
+      choose(FERAL_RAGE)
+      const w = block([WEREWOLF, WEREBEAR, asked(FERAL_RAGE, false)])
+      await tick(w, 'Werewolf')
+      expect(states(w).slice(1, 3)).toEqual(['(x) Werewolf', '  [x] Feral Rage'])
       expect(dimmed(w)).toEqual([])
     })
 
@@ -271,7 +278,7 @@ describe('choice of the active skills', () => {
     ])
     expect(block([SHOUT], { mercenary: true }).get('legend').text()).toBe('Compétences actives du personnage')
     const group = block(DRUID).get('fieldset fieldset')
-    expect(group.get('legend').text()).toBe('Une seule à la fois')
+    expect(group.get('legend').text()).toBe('Métamorphoses\u00a0: une seule à la fois')
     expect(group.get('label').text()).toBe('Aucune')
   })
 })

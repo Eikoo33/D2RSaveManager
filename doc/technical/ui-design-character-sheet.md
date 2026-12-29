@@ -856,19 +856,19 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 `TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user chooses there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame around it, the same style of title, the same lines and the same checkboxes.
 
 - Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
-- A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
+- A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Choose the ones to count."
 - The Mercenary tab lists only the skills that change the values of the mercenary: Shout, Battle Orders and Battle Command.
 - No skill is active at first.
 - Without any skill to offer, the block is absent.
 
 **One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
 
-The lines are in one column, without icons. So a long list stays easy to read in a narrow column.
+The lines are in one column, without icons. So a long list stays easy to read in a narrow column. The word "lvl" and its number stay on the same line.
 
 **Skills that exclude each other.** They form a group, under the checkboxes. The group must be understood without a click:
 
 - a thin frame surrounds it: 1 px, `--gold-deep`, 8 px under the line above. Its left side is aligned with the checkboxes;
-- its heading is cut into the top line of the frame: "Only one at a time" / « Une seule à la fois », 11 px, in `--gold`;
+- its heading is cut into the top line of the frame, 11 px, in `--gold`. It names the group, then gives the rule: "Cold armors: only one at a time" / « Armures de froid : une seule à la fois »;
 - each choice has a radio button, 14 px, gold `accent-color`, on its own line;
 - the first choice is "None" / « Aucune », in `--muted`. It is selected at first;
 - the line of the selected skill has the background `--chosen-bg`. "None" never has it: nothing is active then.

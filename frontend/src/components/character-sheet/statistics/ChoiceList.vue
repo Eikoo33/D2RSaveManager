@@ -13,6 +13,8 @@ export interface ChoiceRow {
 /** lines of which a single one can be chosen: radio buttons, and the boxes under them */
 export interface ChoiceGroup<R extends ChoiceRow> {
   key: R['key']
+  /** heading of its frame */
+  title: string
   rows: R[]
 }
 
@@ -52,7 +54,7 @@ const id = useId()
       <slot :row="row" />
     </ChoiceLine>
     <fieldset v-for="group in groups" :key="group.key" class="group">
-      <legend>{{ t('timedSkills.oneAtATime') }}</legend>
+      <legend>{{ group.title }}</legend>
       <ChoiceLine
         class="none"
         :radio="`${id}-${group.key}`"

@@ -3000,13 +3000,13 @@ describe('skills chosen for the buttons', () => {
         const last = () => tabPanel(w).findAll('.skill-card').at(-1)!
         expect(last().findAll('.note').map((note) => note.text())).toEqual([AROUND])
         expect(last().find('.trigger').exists()).toBe(false)
-        expect(last().get('.levels').text()).toBe('lvl 15')
+        expect(last().get('.levels').text()).toBe('lvl\u00a015')
         expect(last().findAll('.values tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
           ['Lightning damage', '1–450'],
         ])
         expect(w.find('.selected-skills .reset').exists()).toBe(false)
         await chooseWeaponSet(w, 'II')
-        expect(last().get('.levels').text()).toBe('lvl 30')
+        expect(last().get('.levels').text()).toBe('lvl\u00a030')
       })
 
       it('open the card of the item named in the detail of the damage', async () => {

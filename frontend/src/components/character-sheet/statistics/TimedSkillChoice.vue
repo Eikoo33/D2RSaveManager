@@ -9,8 +9,8 @@ import ChoiceList from './ChoiceList.vue'
 /**
  * Choice of the active skills of a character, such as Battle Orders: a box per skill with a duration that it can have
  * with the weapon set shown, and radio buttons for those that exclude each other. A skill that asks for a shape is a
- * box under this shape: it is active with it only. The browser remembers the choice (`timedSkillChoice.ts`), which shows
- * at once. A ticked skill that does not count says why: the backend decides it. In the tab of the mercenary, only the
+ * box under this shape: it is active with it only. The browser remembers the choice (`timedSkillChoice.ts`), which
+ * shows at once. A ticked skill without its shape does not count: it says so. In the tab of the mercenary, only the
  * skills that change its values too, in the same choice. Nothing drawn without a skill.
  */
 const props = defineProps<{
@@ -65,33 +65,34 @@ function pickNone(first: number) {
 /** level, with the weapon set that gives it when the sheet shows the other one */
 const level = (o: TimedSkillOption) =>
   o.weaponSet - 1 === props.weaponSet ? levelText(o.level) : levelInSet(o.level, o.weaponSet - 1)
-/** why a chosen skill does not count: its shape is not active, or another chosen skill counts in its place */
-const reason = (o: TimedSkillOption) => {
-  const shape = o.asksFor === null ? null : option(o.asksFor)
-  return shape && !shape.active
-    ? t('timedSkills.needs', { skill: shape.name })
-    : t('timedSkills.excluded', { skill: o.excludes.map(option).find((other) => other.chosen)!.name })
-}
-
-const row = (o: TimedSkillOption, checked: boolean, under: boolean) => ({
+/** line of a skill; `missing`: the shape without which it does not count */
+const row = (o: TimedSkillOption, checked: boolean, under: boolean, missing?: TimedSkillOption) => ({
   key: o.skillId,
   checked,
   under,
   name: o.name,
   level: level(o),
-  reason: checked && o.chosen && !o.active ? reason(o) : null,
+  reason: checked && missing ? t('timedSkills.needs', { skill: missing.name }) : null,
 })
 /** lines of a group: each skill, then those that ask for it */
 const lines = (group: SkillBranch[]) =>
   group.flatMap(({ option: o, dependents }) => [
     row(o, o === picked(group), false),
-    ...dependents.map((d) => row(d, isChosen(d), true)),
+    ...dependents.map((d) => row(d, isChosen(d), true, o === picked(group) ? undefined : o)),
   ])
 const boxes = computed(() => groups.value.filter((group) => group.length === 1).flatMap(lines))
+/** heading of a group by its number in the game: its name, then the rule. A whole sentence each, for its grammar */
+const HEADINGS: Record<number, Parameters<typeof t>[0]> = {
+  1: 'timedSkills.coldArmors',
+  2: 'timedSkills.shadowDisciplines',
+  3: 'timedSkills.shapes',
+  6: 'timedSkills.hexes',
+}
+const heading = (group: number | null) => t((group !== null && HEADINGS[group]) || 'timedSkills.oneAtATime')
 const exclusive = computed(() =>
   groups.value
     .filter((group) => group.length > 1)
-    .map((group) => ({ key: group[0]!.option.skillId, rows: lines(group) })),
+    .map((group) => ({ key: group[0]!.option.skillId, title: heading(group[0]!.option.group), rows: lines(group) })),
 )
 </script>
 

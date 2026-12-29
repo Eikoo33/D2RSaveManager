@@ -956,12 +956,15 @@ const messages: Record<Key, string> = {
   'auras.mercenary': 'mercenaire',
   // skills with a duration that the user says are active on a character
   'timedSkills.oneAtATime': 'Une seule à la fois',
+  'timedSkills.coldArmors': 'Armures de froid\u00a0: une seule à la fois',
+  'timedSkills.shadowDisciplines': "Disciplines de l'ombre\u00a0: une seule à la fois",
+  'timedSkills.shapes': 'Métamorphoses\u00a0: une seule à la fois',
+  'timedSkills.hexes': 'Maléfices\u00a0: un seul à la fois',
   'timedSkills.none': 'Aucune',
   'timedSkills.title': 'Compétences actives',
   'timedSkills.titleMercenary': 'Compétences actives du personnage',
-  'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Cochez celles à compter.',
+  'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter.',
   'timedSkills.needs': 'Demande {skill} actif',
-  'timedSkills.excluded': 'Impossible en même temps que {skill}',
 
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
