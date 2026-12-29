@@ -1,0 +1,48 @@
+---
+id: TASK-240
+title: 'Lists of items: a checkbox stays visible after Escape'
+status: In Progress
+assignee: []
+created_date: '2026-12-29T10:56:17Z'
+labels:
+  - frontend
+milestone: m-15
+dependencies: []
+type: bug
+ordinal: 248000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+In a list of items of a sheet, the checkbox of a row shows on hover. After the user selects an item and presses Escape, the checkbox of this row stays visible, although nothing is selected any more. Seen by the user on 2026-12-29 (Items tab of a character).
+
+Cause: `.hover-check-host:focus-within .hover-check` of `style.css`. Escape closes the card and gives the focus back to the row, so the row still holds the focus. The cards and the rows of the characters use the same rule.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 After an item is selected then Escape is pressed, no checkbox stays visible, unless the mouse is over the row
+- [ ] #2 After a box is ticked with the mouse then unticked by Escape, no checkbox stays visible, unless the mouse is over the row
+- [ ] #3 A checkbox reached with the Tab key is visible
+- [ ] #4 The cards and the rows of the characters behave the same way
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `wt/check-escape`, created from `main`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | the checkbox shows on hover, when it holds the keyboard focus itself, or while a box of the list is ticked | | | in progress |
+<!-- SECTION:PLAN:END -->
