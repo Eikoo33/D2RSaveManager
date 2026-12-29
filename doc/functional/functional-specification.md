@@ -2828,7 +2828,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Row of an item not found** ([RG-FAV-03](#rg-fav-03)). Only its image is dimmed. Its texts stay readable. It has no buffer button. It shows:
     - "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". `{place}` is the owner and the place where a scan last found it, as in "Bob (Mules) · Equipment — Head". The equipment slot has the same name as on the doll;
     - "Not found" / "Introuvable" alone, when no scan ever found it;
-    - "Traded, destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Échangé, détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
+    - "No longer in the saves, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Absent des sauvegardes, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
     - the button "Remove from the list" / "Retirer de la liste".
   - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". Without an open list, the title is "Add items" / "Ajouter des objets" alone. Its search field uses the engine of the Items tab, with the syntax of [EF-RECH-02](#ef-rech-02).
     - A blank field searches nothing. The window then says "Type a name or a property." / "Saisissez un nom ou une propriété." under the field.
@@ -2960,7 +2960,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
   | hidden item while the setting hides them ([RG-OBJ-01](#rg-obj-01)) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
 
-- <a id="rg-fav-03"></a>**RG-FAV-03** An item no longer in the saves (traded, destroyed, or hidden by the setting) stays in its list.
+- <a id="rg-fav-03"></a>**RG-FAV-03** An item no longer in the saves, or hidden by the setting, stays in its list.
   - It is marked "Not found", with its name, its dimmed image and the last place it was seen in. That place is unknown when no scan has found the entry since it was kept.
   - Only the user removes it, after a confirmation ([EF-FAV-07](#ef-fav-07)). It cannot be put back: an addition needs an item of the saves.
   - The copies are those of the last scan: an item moved since is found again at the next scan.
@@ -3322,7 +3322,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the collection of the mode is not started | the scan starts it when it found saves of the mode ([EF-COL-01](#ef-col-01)) |
-  | an item found disappears (sold, lost, destroyed) | it stays found |
+  | an item found disappears from the saves | it stays found |
   | the collection cannot be written | its new finds are kept and written at the next scan |
   | the collection cannot be read | nothing is recorded until the application restarts |
 
@@ -3400,7 +3400,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   |---|---|
   | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube too, though the saves hold it ([EF-COL-09](#ef-col-09)) |
   | owned | found, and at least one copy is in the saves of the last scan |
-  | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
+  | no longer owned | found, but no copy is in the saves any more: shown with a discreet mark |
 
   A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
 
@@ -3681,7 +3681,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | Found during the pause | Counts |
     |---|---|
     | an item still in the saves | never: it joins the items held at the start |
-    | an item sold or dropped during the pause | never |
+    | an item no longer in the saves at the resume | never |
     | a rune picked up during the pause | never |
     | a find of the Chronicle dated in the pause | never, even later |
 

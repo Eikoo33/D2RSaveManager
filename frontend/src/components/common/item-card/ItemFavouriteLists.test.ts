@@ -20,11 +20,11 @@ beforeEach(() => {
 
 describe('block of the favourite lists of an item, under its description', () => {
   it('names every list that holds the item, one chip each and in their order, after a title with a golden ★', () => {
-    favourites.lists = [list('Runes', 'a'), list('Sorc', 'b', 'a'), list('Vide'), list('Trade', 'a')]
+    favourites.lists = [list('Runes', 'a'), list('Sorc', 'b', 'a'), list('Vide'), list('Runewords', 'a')]
     const box = chips('a').get('section.item-favourite-lists')
     expect(box.get('.title').text()).toBe('★ Favourite lists')
     expect(box.get('.title .star').text()).toBe('★')
-    expect(box.findAll('li').map((li) => li.text())).toEqual(['Runes', 'Sorc', 'Trade'])
+    expect(box.findAll('li').map((li) => li.text())).toEqual(['Runes', 'Sorc', 'Runewords'])
   })
 
   it('opens the favourites on the list clicked, among the lists of the item', async () => {
