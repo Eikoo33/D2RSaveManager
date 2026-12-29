@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T19:48:58Z'
+updated_date: '2026-12-29T19:53:27Z'
 labels:
   - game-data
   - docs
@@ -201,4 +201,8 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 36 | right, confirmed by the user | Picsou, set I, Battle Command first, then Battle Orders and Shout: 3799 / 372 / 1862, defense 827 |
 | 2026-12-29 | 37 | right, confirmed by the user | Eikard, set II, normal attack with Buriza in red and the other hand empty: 1251, 281-416 |
 | 2026-12-29 | 38 | right, confirmed by the user | Vara, set I, normal attack: 1667, 41-73, then 343-395 with Venom |
+| 2026-12-29 | 39 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Venom by the charges of Arachnid Mesh: 882, 285-367, then 425-538 |
+| 2026-12-29 | 45 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, with the aura Might of the mercenary: 485-622 |
+| 2026-12-29 | 46 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Hex: Bane: 882, then 1832 |
+| 2026-12-29 | 47 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Consume: life 1504, then 1804 |
 <!-- SECTION:NOTES:END -->
