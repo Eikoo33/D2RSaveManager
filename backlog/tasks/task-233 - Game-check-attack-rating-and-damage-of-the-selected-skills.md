@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:51:21Z'
+updated_date: '2026-12-29T12:52:48Z'
 labels:
   - game-data
   - backend
@@ -218,4 +218,11 @@ Rule of Multiple Shot: the part of 96/128 applies to the total, elemental damage
 
 - Blessed Hammer: whole points of the skill (1709-1735), then half of the percent of Concentration, rounded down (172 %).
 - Blade Shield: its own damage counts in full, 189-218 with 400 % of synergies = 945-1090. Only the damage of the weapon has the part of 96/128: 30 and 54. Blade Sentinel and Blade Fury follow by deduction.
+
+| Character, tab | Skill | Game | Application | Result |
+| --- | --- | --- | --- | --- |
+| Eikrop, I | Attack | 882, 285-367 | the same | confirmed |
+| Eikrop, I | Echoing Strike 27 | 1892, 1609-2397 | 1892, no damage | rule found |
+
+Echoing Strike: ((own damage 127-194 with 200 % of synergies) + base of the weapon 80-102 x 116/128 rounded down) x 355 % + elements. (381 + 72) x 3.55 + 1 = 1609 and (582 + 92) x 3.55 + 5 = 2397. The "Damage %" of its tooltip does not count on the character screen.
 <!-- SECTION:NOTES:END -->
