@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T10:22:00Z'
+updated_date: '2026-12-29T10:22:40Z'
 labels:
   - backend
   - frontend
@@ -78,15 +78,15 @@ Open points, to ask the user through the question dialog when the task starts:
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
 | 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `6d4b33aa`..`e15fdbb9` / `8492fb2b` | GATES OK, 4028 passed, 0 failed, 2 ignored | done |
-| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 6 | 3g | rust-developer | Measure and optimisation of the scan | `07c4a8e6`..`1f3ead50` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | `dd81814a`, `708fe1b8` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
-| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | `791fe0f8`..`b1c8abe7` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3g | rust-developer | Measure and optimisation of the scan | `07c4a8e6`..`1f3ead50` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | `dd81814a`, `708fe1b8` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | `791fe0f8`..`b1c8abe7` / `4b49edb0` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -154,5 +154,5 @@ The user ticks the skills with a duration that are active on a character. Every 
 
 Runners on the merged result: front end 4529 passed; Rust GATES OK, 4048 passed, 2 ignored. Groma: 32 findings, all accepted.
 
-Merged into main by b468ef77. Ships in release 1.10. What is left to check in the game is in TASK-233.
+Merged into main by 4b49edb0 (b468ef77 only held the first increments). Ships in release 1.10. What is left to check in the game is in TASK-233.
 <!-- SECTION:FINAL_SUMMARY:END -->
