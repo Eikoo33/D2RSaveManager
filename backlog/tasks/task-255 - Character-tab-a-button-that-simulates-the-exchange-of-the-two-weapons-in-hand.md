@@ -4,7 +4,7 @@ title: 'Character tab: a button that simulates the exchange of the two weapons i
 status: In Progress
 assignee: []
 created_date: '2026-12-29T20:29:11Z'
-updated_date: '2026-12-29T20:46:27Z'
+updated_date: '2026-12-29T21:07:09Z'
 labels:
   - backend
   - frontend
@@ -51,9 +51,10 @@ Open point: the design of the button and of its notice. Several mockups are show
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | button, tooltip, notice, dashed outlines, two answers kept (real and simulated), on a mocked API | | | in progress |
-| 1 | 2 | rust-developer | parameters `exchangedHands1` and `exchangedHands2` of `GET /api/character`, contract, golden files | | | after TASK-254 |
-| 2 | 3 | orchestrator | merge, check on a copy of Picsou, user guide, picture, PDF | | | to do |
+| 1 | 1 | frontend-developer | button, tooltip, notice, dashed outlines, two answers kept (real and simulated), on a mocked API | cff8a232b / | green: 4728 tests (672 unit, 2960 component, 1096 integration), 100 % lines and branches, build | done, to merge |
+| 1 | 2 | frontend-developer | brighter yellow of the sign; name of the weapon on the lines of chance (TASK-254) | | | in progress |
+| 2 | 3 | rust-developer | parameters `exchangedHands1` and `exchangedHands2` of `GET /api/character` and of `GET /api/backup/copies/{day}/character`, contract, golden files | | | after TASK-254 |
+| 3 | 4 | orchestrator | merge, check on a copy of Picsou, exception of the button in CLAUDE.md, figures of testing.md, user guide, picture, PDF | | | to do |
 
 Contract: `exchangedHands1=true` and `exchangedHands2=true` (default false) compute the values of this weapon set with the two weapons in hand exchanged. Only the values change: the items of the answer keep their real slots. A set without two usable weapons ignores the parameter. Nothing is written.
 <!-- SECTION:PLAN:END -->
