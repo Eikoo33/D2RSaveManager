@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-28T23:59:35Z'
+updated_date: '2026-12-29T07:03:03Z'
 labels:
   - backend
   - frontend
@@ -64,6 +64,7 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #6 The guide pictures that show a card or a row of a character (new design of TASK-236) are retaken with those of the sheet, then the PDF: characters, new-version, archive, move-to, restore-backup and every picture with the list beside a sheet
 <!-- DOD:END -->
 
 ## Implementation Plan
