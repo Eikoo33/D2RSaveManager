@@ -3,8 +3,7 @@
 use d2r_save::character::Character;
 
 use super::SkillLevel;
-use super::auras::AuraChoice;
-use super::selected_skill::{SelectedSkill, character_selected_skill};
+use super::selected_skill::holds_a_weapon_to_throw;
 use super::skills::{CharacterSkill, character_skills};
 use crate::game_mode::GameKind;
 use crate::placement::attributes::WeaponSet;
@@ -48,7 +47,7 @@ pub fn usable_skills(
     let without_level = |skill_id| (skill_id, None, None);
     let throws = [THROW, LEFT_HAND_THROW]
         .into_iter()
-        .filter(|&skill_id| has_the_weapon(kind, character, weapon_set, skill_id));
+        .filter(|&skill_id| holds_a_weapon_to_throw(kind, character, weapon_set, skill_id));
     let level_of = |skill: CharacterSkill| {
         let SkillLevel {
             base, with_items, ..
@@ -79,18 +78,6 @@ pub fn usable_skills(
         })
         .filter(|skill| skill.buttons != AcceptedButtons::default())
         .collect()
-}
-
-/// Whether `character` holds with `weapon_set` the weapon that the skill `skill_id` asks for.
-fn has_the_weapon(
-    kind: GameKind,
-    character: &Character,
-    weapon_set: WeaponSet,
-    skill_id: i32,
-) -> bool {
-    let no_aura = AuraChoice::default();
-    let values = character_selected_skill(kind, character, weapon_set, &no_aura, skill_id);
-    values != Some(SelectedSkill::OtherWeaponNeeded)
 }
 
 #[cfg(test)]

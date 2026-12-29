@@ -536,6 +536,30 @@ fn used_weapons(
     }
 }
 
+/// Whether `character` holds with `weapon_set` the weapon that the skill `skill_id`, one that throws,
+/// asks for.
+pub(super) fn holds_a_weapon_to_throw(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    skill_id: i32,
+) -> bool {
+    let attacker = Attacker {
+        kind,
+        character,
+        weapon_set,
+        mercenary: None,
+    };
+    let skills = SkillsAndClasses::game(kind);
+    let first_only = skills
+        .skill_screen(skill_id)
+        .is_some_and(|screen| screen.damage == Some(THROW));
+    skills.skill_use(skill_id).is_some_and(|skill_use| {
+        let hands = Held::by(&attacker, true);
+        used_weapons(CodecTables::game(kind), skill_use, hands, first_only).is_some()
+    })
+}
+
 /// The level of the skill `skill_id` among `levels`, those of a character: `None` for a skill that
 /// it does not have.
 pub(super) fn level_of(levels: &CharacterSkills, skill_id: i32) -> Option<FormulaLevel> {
