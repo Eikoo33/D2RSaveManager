@@ -4,6 +4,7 @@ title: 'Overview of the character sheet: a summary of the key values under the g
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:11:57Z'
+updated_date: '2026-12-29T18:14:15Z'
 labels:
   - frontend
 milestone: m-15
@@ -60,4 +61,7 @@ Three mockups were shown: frames around the grids, a summary above, a summary be
 | 2026-12-29 | in 1.10, now | user |
 | 2026-12-29 | plain values, without the detail of the sources, which stays on the Character tab | orchestrator |
 | 2026-12-29 | the sheet of a backup copy has the summary too | orchestrator |
+
+| 2026-12-29 | mockup of the exact choice accepted (Valhara, Picsou, Ilda) | user |
+| 2026-12-29 | a click on the summary does nothing | user |
 <!-- SECTION:NOTES:END -->
