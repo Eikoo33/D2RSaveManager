@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: To Do
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T14:00:00Z'
+updated_date: '2026-12-29T14:00:44Z'
 labels:
   - game-data
   - docs
@@ -187,4 +187,6 @@ These points stay "deduced" in the documents. They are not tests.
 3. 70, to find the rule of Warmth: the only known disagreement that is still open.
 4. 52 to 69 when a character is played anyway.
 5. The table of the items to move: the user chooses.
+
+Correction of section 3, set bonuses read in `setitems.txt`: the own enhanced defense comes with 2 pieces for Milabrega's Robe (+100 %), 3 for Milabrega's Orb (+50 %), 4 for Immortal King's Detail (+100 %) and 6 for Immortal King's Soul Cage (+50 %). Milabrega's Robe with one other piece is the easiest test. The user has a French copy of this list, to tick while playing.
 <!-- SECTION:NOTES:END -->
