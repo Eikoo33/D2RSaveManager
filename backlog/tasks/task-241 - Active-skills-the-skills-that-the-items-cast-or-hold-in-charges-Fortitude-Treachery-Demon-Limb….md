@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
-updated_date: '2026-12-29T12:02:17Z'
+updated_date: '2026-12-29T12:30:03Z'
 labels:
   - backend
   - frontend
@@ -47,13 +47,13 @@ The curses (Decrepify, Amplify Damage…) act on the monsters. Bone Armor, Cyclo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An item worn that casts a skill with a duration (on striking, on attack, on kill, when struck) puts this skill in the list
-- [ ] #2 The charges of an item do the same
-- [ ] #3 A skill given by the character and by an item has one line, at the highest level, and the line names the item when it gives this level
-- [ ] #4 The line tells what triggers the skill, with its chance, or that it comes from charges
-- [ ] #5 An active skill of an item changes the same values as the skill of the character, at the level of the item
-- [ ] #6 Mark of the Wolf, Mark of the Bear and Delirium Change are studied, and counted or left out with a reason
-- [ ] #7 No item is named in the code
+- [x] #1 An item worn that casts a skill with a duration (on striking, on attack, on kill, when struck) puts this skill in the list
+- [x] #2 The charges of an item do the same
+- [x] #3 The line tells what triggers the skill, with its chance, or that it comes from charges
+- [x] #4 An active skill of an item changes the same values as the skill of the character, at the level of the item
+- [x] #5 Mark of the Wolf, Mark of the Bear and Delirium Change are studied, and counted or left out with a reason
+- [x] #6 No item is named in the code
+- [x] #7 A skill given by the character and by an item has two lines, each at its own level, and only one of them can be active
 <!-- AC:END -->
 
 ## Definition of Done
@@ -68,15 +68,14 @@ The curses (Decrepify, Amplify Damage…) act on the monsters. Bone Armor, Cyclo
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Starts when the backend parts of TASK-237 and TASK-239 are together: it changes the same code.
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | skills of the items in the list and in the values, item and trigger in the API, golden files, documents | | | to do |
-| 1 | 2 | frontend-developer | line with the item and the trigger, documents, screenshots | | | to do |
-| 2 | 3 | orchestrator | merge, runners, guide, Groma | | | to do |
-
-State on 2026-12-29: both increments started in parallel, stacked on the branches of TASK-239 (`wt/item-casts-backend`, `wt/item-casts-front`).
+| 1 | 1 | rust-developer | skills of the items in the list and in the values, item and trigger in the API | `5d75aa13` / `4cdf9ee2` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 1 | 2 | frontend-developer | line with the item and the trigger, one line for the character and one for the item | `837ce765`, `9f3ebfa4` / `8c5807bb` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 3 | rust-developer | Delirium | `cb34e0c0` / `40e04dd7` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 3 | 4 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

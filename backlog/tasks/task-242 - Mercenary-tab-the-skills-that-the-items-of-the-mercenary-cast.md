@@ -4,7 +4,7 @@ title: 'Mercenary tab: the skills that the items of the mercenary cast'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:50:03Z'
-updated_date: '2026-12-29T12:09:23Z'
+updated_date: '2026-12-29T12:30:04Z'
 labels:
   - backend
   - frontend
@@ -26,12 +26,12 @@ The mercenary tab already shows the active skills of the character that reach th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Mercenary tab offers the skills with a duration that the items of the mercenary cast (Fortitude, Treachery…), with the item, the trigger and the chance
-- [ ] #2 A chosen skill changes the values of the mercenary, and never those of the character
-- [ ] #3 The choice is kept by the browser per character, apart from the one of the character
-- [ ] #4 The skills that exclude each other are in a group, as in the Character tab
-- [ ] #5 The skills in charges are left out
-- [ ] #6 The level of the item is fixed, without the points nor the masteries of the character
+- [x] #1 The Mercenary tab offers the skills with a duration that the items of the mercenary cast (Fortitude, Treachery…), with the item, the trigger and the chance
+- [x] #2 A chosen skill changes the values of the mercenary, and never those of the character
+- [x] #3 The choice is kept by the browser per character, apart from the one of the character
+- [x] #4 The skills that exclude each other are in a group, as in the Character tab
+- [x] #5 The skills in charges are left out
+- [x] #6 The level of the item is fixed, without the points nor the masteries of the character
 <!-- AC:END -->
 
 ## Definition of Done
@@ -46,11 +46,13 @@ The mercenary tab already shows the active skills of the character that reach th
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
+
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | list of the skills that the items of the mercenary cast, values of the mercenary, parameter of the API, golden files, documents | | | in progress |
-| 1 | 2 | frontend-developer | block of the Mercenary tab, choice kept by the browser, documents, screenshots | | | in progress |
-| 2 | 3 | orchestrator | merge, runners, wording, pictures of the guide, Groma | | | to do |
+| 1 | 1 | rust-developer | list of the skills that the items of the mercenary cast, values, parameter of the API, golden files, documents | `0f843327` / `40e04dd7` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 1 | 2 | frontend-developer | second block of the Mercenary tab, choice kept by the browser, documents | `d2196472` / `fb1ca004` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 3 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

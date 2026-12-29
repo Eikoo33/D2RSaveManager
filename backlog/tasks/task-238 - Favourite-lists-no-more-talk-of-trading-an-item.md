@@ -4,7 +4,7 @@ title: 'Favourite lists: no more talk of trading an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T10:22:00Z'
-updated_date: '2026-12-29T10:32:09Z'
+updated_date: '2026-12-29T12:30:01Z'
 labels:
   - frontend
   - docs
@@ -33,7 +33,7 @@ Points to ask the user at the start: the new sentences, and the new name of the 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The points of the description are asked to the user before development
-- [ ] #2 No text of the interface, in English and in French, speaks of trading, selling or giving an item, names of the game excepted
+- [x] #2 No text of the interface, in English and in French, speaks of trading, selling or giving an item, names of the game excepted
 - [ ] #3 The user guide, its pictures and the documents follow the same rule
 <!-- AC:END -->
 
@@ -49,12 +49,13 @@ Points to ask the user at the start: the new sentences, and the new name of the 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch `wt/no-trade`, created from `main`.
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | frontend-developer | texts en and fr, tests, user guide, documents | | | in progress |
-| 2 | 2 | orchestrator | pictures of the guide taken once with those of TASK-237, PDF | | | to do |
+| 1 | 1 | frontend-developer | texts en and fr, tests, user guide, documents | `28b05fd2` / `4c3be95f` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 2 | doc-reviewer | wording of the documents | `7e5226d1` / `0b10036b` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 3 | 3 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

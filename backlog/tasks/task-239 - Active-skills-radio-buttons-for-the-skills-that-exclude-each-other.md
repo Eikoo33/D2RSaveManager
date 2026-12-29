@@ -4,7 +4,7 @@ title: 'Active skills: radio buttons for the skills that exclude each other'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T10:33:28Z'
-updated_date: '2026-12-29T11:07:14Z'
+updated_date: '2026-12-29T12:30:01Z'
 labels:
   - frontend
 milestone: m-15
@@ -32,11 +32,11 @@ The API already tells what each skill excludes (`excludes`) and the shape it ask
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The skills that exclude each other are drawn as a group of radio buttons, with a choice None
+- [x] #1 The skills that exclude each other are drawn as a group of radio buttons, with a choice None
 - [ ] #2 The group can be understood without a click: the user approves the design on screenshots
-- [ ] #3 Feral Rage and Maul are checkboxes under their shape; ticking one chooses its shape, and leaving the shape unticks it
-- [ ] #4 A skill alone in its group, and a skill without a group, keep their checkbox
-- [ ] #5 The choices already kept by the browser stay valid
+- [x] #3 Feral Rage and Maul are checkboxes under their shape; ticking one chooses its shape, and leaving the shape unticks it
+- [x] #4 A skill alone in its group, and a skill without a group, keep their checkbox
+- [x] #5 The choices already kept by the browser stay valid
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,14 +51,13 @@ The API already tells what each skill excludes (`excludes`) and the shape it ask
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch `wt/skill-groups`, created from `main`.
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | frontend-developer | groups with radio buttons, tests, front documents, screenshots | | | in progress |
-| 2 | 2 | orchestrator | design shown to the user, merge after TASK-237, runners, pictures of the guide | | | to do |
-
-| 1 | 3 | rust-developer | `group` of a skill with a duration in the API | | | in progress |
+| 1 | 1 | frontend-developer | groups with radio buttons, name of each group, bold gold titles | `29266d0c`, `430cdf54`, `84df0128`, `04f8d7c5`, `34201994` / `8c5807bb` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 1 | 2 | rust-developer | `group` of a skill with a duration in the API | `df91a822` / `4cdf9ee2` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 3 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

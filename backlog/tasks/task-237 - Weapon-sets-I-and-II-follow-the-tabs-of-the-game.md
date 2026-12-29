@@ -4,7 +4,7 @@ title: Weapon sets I and II follow the tabs of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
-updated_date: '2026-12-29T11:07:15Z'
+updated_date: '2026-12-29T12:30:00Z'
 labels:
   - backend
   - frontend
@@ -57,9 +57,9 @@ Only Azula confirms its meaning so far.
 - [x] #1 The meaning of the field is checked in the game on a character saved on the tab I, then on the tab II
 - [x] #2 The order of the skills of the buttons in the save is checked on the same two saves
 - [x] #3 The points of the description are asked to the user before development
-- [ ] #4 Weapon sets I and II of the application are the tabs I and II of the game, whichever set was in hand at the last save
-- [ ] #5 A move to a weapon slot puts the item on the tab that the user chose, whichever set was in hand at the last save
-- [ ] #6 business-rules.md, api.md and the procedures that name the slots describe the new rule
+- [x] #4 Weapon sets I and II of the application are the tabs I and II of the game, whichever set was in hand at the last save
+- [x] #5 A move to a weapon slot puts the item on the tab that the user chose, whichever set was in hand at the last save
+- [x] #6 business-rules.md, api.md and the procedures that name the slots describe the new rule
 <!-- AC:END -->
 
 ## Definition of Done
@@ -74,13 +74,15 @@ Only Azula confirms its meaning so far.
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch `feature/weapon-tabs`, created from `main`.
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | field of the header read, slots and skill buttons numbered by tab, slot of the file worked out at the write, warnings with the set aimed at, `weaponSetInHand` in the API, golden files, contract, backend documents | | | in progress |
-| 1 | 2 | frontend-developer | sheet and Transfer tab open on the set in hand, front documents | | | in progress |
-| 2 | 3 | orchestrator | merge, runners, wording review, user guide if needed, Groma | | | to do |
+| 1 | 1 | rust-developer | weapon sets by tab of the game: reading, write, warnings, `weaponSetInHand`, golden files, contract, documents | `87c72859`, `453789a5`, `d8c573a1`, `b8287297`, `3a32f825` / `682a2471` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 1 | 2 | frontend-developer | sheet and Transfer tab open on the set in hand, `hasSecondWeaponSet` removed, documents | `d4247c94`, `aa304bb8`, `95ce655e`, `ff86c985`, `a7314eb5` / `505995ab` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 3 | rust-developer | an item without a slot goes first to a hand of the set in hand | `953442b3`, `849a9229` / `771ccd17` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 4 | doc-reviewer | wording of the documents | `7e5226d1` / `0b10036b` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 3 | 5 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

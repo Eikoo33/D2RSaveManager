@@ -4,6 +4,7 @@ title: 'Lists of items: a checkbox stays visible after Escape'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T10:56:17Z'
+updated_date: '2026-12-29T12:30:02Z'
 labels:
   - frontend
 milestone: m-15
@@ -22,10 +23,10 @@ Cause: `.hover-check-host:focus-within .hover-check` of `style.css`. Escape clos
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 After an item is selected then Escape is pressed, no checkbox stays visible, unless the mouse is over the row
-- [ ] #2 After a box is ticked with the mouse then unticked by Escape, no checkbox stays visible, unless the mouse is over the row
-- [ ] #3 A checkbox reached with the Tab key is visible
-- [ ] #4 The cards and the rows of the characters behave the same way
+- [x] #1 After an item is selected then Escape is pressed, no checkbox stays visible, unless the mouse is over the row
+- [x] #2 After a box is ticked with the mouse then unticked by Escape, no checkbox stays visible, unless the mouse is over the row
+- [x] #3 A checkbox reached with the Tab key is visible
+- [x] #4 The cards and the rows of the characters behave the same way
 <!-- AC:END -->
 
 ## Definition of Done
@@ -40,9 +41,10 @@ Cause: `.hover-check-host:focus-within .hover-check` of `style.css`. Escape clos
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch `wt/check-escape`, created from `main`.
+All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/active-skills`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | frontend-developer | the checkbox shows on hover, when it holds the keyboard focus itself, or while a box of the list is ticked | | | in progress |
+| 1 | 1 | frontend-developer | the checkbox shows on hover, when it holds the keyboard focus itself, or while a box of the list is ticked | `79788290` / `b8e7540c` | backend `14fb84e9`: GATES OK, 4093 passed; front end `fb1ca004`: 4592 passed, coverage without a gap, build OK | done |
+| 2 | 2 | orchestrator | pictures and PDF of the guide, Groma, merge into `main` | | | in progress |
 <!-- SECTION:PLAN:END -->

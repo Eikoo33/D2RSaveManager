@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:02:17Z'
+updated_date: '2026-12-29T12:30:05Z'
 labels:
   - game-data
   - backend
@@ -170,4 +170,19 @@ Captures of the user, 2026-12-29: Dragon Tail 15 of Anjali on a button, tab II, 
 - The cold and the lightning of the items count for Dragon Tail. They do not count for Dragon Talon (98-146 is the physical damage alone).
 - No capture shows Dragon Flight. It has no element of its own, like Dragon Talon: its damage is deduced from the one of Dragon Talon.
 - The two totals of Dragon Tail and the two of Dragon Talon are found exactly with one same base.
+
+**Kicks corrected**, on the branch `feature/active-skills`: work `a709feec`, merge `14fb84e9`. Runner: GATES OK, 4093 passed. Mutants of the diff: 119, 0 missed. The save of Anjali gives the values of the two captures.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | the percent of attack rating of a kick comes from the weapon of the right hand, else from the one of the left hand | orchestrator, to check |
+| 2026-12-29 | Dragon Flight has no elemental damage, like Dragon Talon | orchestrator, to check |
+| 2026-12-29 | the poison, the fire of the items and the elements of the auras and of the active skills count for Dragon Tail | orchestrator, to check |
+| 2026-12-29 | without boots, the flat damage of the items counts, without the percent of the strength | developer, to check |
+| 2026-12-29 | the elemental damage of the weapon in hand does not count for Dragon Tail | developer, to check with a claw that has one |
+
+| Left to check | How |
+| --- | --- |
+| colour of the damage of a mercenary when one of its items casts Enchant (red is not applied for now) | a mercenary with such an item |
+| colour of the damage of a kick: the game draws Dragon Talon in blue, although its cold damage does not count | the captures of Anjali already show it: the application must decide |
 <!-- SECTION:NOTES:END -->
