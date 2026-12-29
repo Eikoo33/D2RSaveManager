@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T22:00:38Z'
+updated_date: '2026-12-29T22:02:11Z'
 labels:
   - game-data
   - docs
@@ -234,4 +234,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | – | Eikrop, set I: right | Character screen in the camp: damage 285-367, attack rating 882, defense 1210, life 1504, mana 276, stamina 582, strength 110, dexterity 64, vitality 405, energy 65, resistances 27 / 15 / -26 / 2 in Hell. All equal to the application without the aura Might of the mercenary. So this aura does not reach the character in the camp |
 | 2026-12-29 | 74 | Eikrop with the aura: right | Zanarhi with his aura Might 22 visible at his feet, in the camp: damage 1297-6790, as the application. The other rows do not change. So the panel counts the aura of the mercenary, in the camp too. This corrects the row of the Character screen of Eikrop above: in that capture no aura shows at the feet of Eikrop, so the aura did not reach him. The camp is not the reason |
 | 2026-12-29 | 74 | Eikrud with the aura: right. Check 74 done | Jemali with his aura Defiance 20 active, out of the town: defense 10004, as the application. The other rows do not change |
+| 2026-12-29 | 77 | right | Authority on a Mage Plate of Eikzar: 47 of strength, Requirements -15%. 55 - 8 (55 x 15 / 100 truncated). The -15 % of a Hel rune in a body armour is confirmed |
 <!-- SECTION:NOTES:END -->
