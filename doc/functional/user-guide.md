@@ -295,7 +295,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the block **Active skills**. Here, Shout, Battle Orders and Battle Command are ticked. The column **With skills** counts them. The last two skills, Blaze and Venom, come from items. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
@@ -311,7 +311,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
-*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism. This aura is not in the list, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two. Under the auras are the active skills that her items cast. Burst of Speed and Fade are in a group, because only one of them can be active.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
@@ -612,7 +612,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, Magic find and Runewords. The last box lists where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row. The card of the selected copy gives its owner, location and inventory size, then its description. A box names the favourite lists that hold it, For Ilda and Magic find. The last box lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -726,7 +726,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Runewords.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
 
 ### Collection
 
