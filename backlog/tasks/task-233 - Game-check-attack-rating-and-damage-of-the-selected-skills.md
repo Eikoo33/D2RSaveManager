@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:05:50Z'
+updated_date: '2026-12-29T13:07:00Z'
 labels:
   - game-data
   - backend
@@ -301,4 +301,13 @@ Capture of Picsou, weapon set II (two Suicide Branch), Barbarian level 75, in to
 | Berserk | attack rating 5711 twice, damage 157-318 once, green | 5711 and 157-318 for each weapon | values and colour confirmed. The game shows a single damage: which weapon gives it is to check with two different weapons (weapon set I) |
 
 Berserk has `descdam` 7 and `descatt` 2. Attack has `descdam` 1. So the calculation 7 may show the damage of one weapon only.
+
+Capture of Picsou, weapon set II emptied: bare hands.
+
+| Skill | Game | Rule | Result |
+| --- | --- | --- | --- |
+| Attack | 968, 75-134, green | elements 74-132 + 1-2 of the bare hands x 148 % | confirmed |
+| Berserk, two levels less without the wands | 5420, 84-152, green | the values of the bare hands with the percents of the skill: elements 74-132 + 10-20 | confirmed: a skill whose `itypea1` is `mele` works with bare hands |
+
+With the capture of Tanya (Charged Strike, `spea`, shows no value), the rule of the bare hands is settled: a skill that accepts any weapon (`weap`), any melee weapon (`mele`) or names no type works with bare hands. A skill that names a kind of weapon does not. Only the case `spea` is seen in the game, the other kinds are deduced.
 <!-- SECTION:NOTES:END -->
