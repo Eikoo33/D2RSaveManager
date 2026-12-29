@@ -1,10 +1,10 @@
 ---
 id: TASK-226
 title: 'Game check: what TASK-197 left to check on the sheet'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T22:02:11Z'
+updated_date: '2026-12-29T22:29:58Z'
 labels:
   - game-data
   - docs
@@ -31,25 +31,25 @@ Open points to ask the user when the task starts: which characters and items to 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points are asked to the user through the question dialog before any work
-- [ ] #2 Each of the four cases is compared with a capture of the game, or with an existing capture when it proves it, and noted confirmed or wrong
-- [ ] #3 A rule found wrong gets its bug task
-- [ ] #4 business-rules.md and the table To check in the game of RG-PERS-07 say the same thing for each case, without the mark on a confirmed one
-- [ ] #5 The five points of wording are settled in the documents
-- [ ] #6 Every proven point of section 1 of the pass of 2026-12-29 is written as confirmed in the documents
-- [ ] #7 Each test of section 2 has a result in the notes: confirmed, wrong or left out by the user
-- [ ] #8 The rule of Warmth is found, or its disagreement stays described with the new captures
-- [ ] #9 The user has chosen what to do with the tests of section 3
-- [ ] #10 Every result of the checks in the game, right or different, is written in the document of its rule with its proof: the character, the weapon set and the values read (user request, 2026-12-29)
+- [x] #1 The open points are asked to the user through the question dialog before any work
+- [x] #2 Each of the four cases is compared with a capture of the game, or with an existing capture when it proves it, and noted confirmed or wrong
+- [x] #3 A rule found wrong gets its bug task
+- [x] #4 business-rules.md and the table To check in the game of RG-PERS-07 say the same thing for each case, without the mark on a confirmed one
+- [x] #5 The five points of wording are settled in the documents
+- [x] #6 Every proven point of section 1 of the pass of 2026-12-29 is written as confirmed in the documents
+- [x] #7 Each test of section 2 has a result in the notes: confirmed, wrong or left out by the user
+- [x] #8 The rule of Warmth is found, or its disagreement stays described with the new captures
+- [x] #9 The user has chosen what to do with the tests of section 3
+- [x] #10 Every result of the checks in the game, right or different, is written in the document of its rule with its proof: the character, the weapon set and the values read (user request, 2026-12-29)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -236,3 +236,15 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 74 | Eikrud with the aura: right. Check 74 done | Jemali with his aura Defiance 20 active, out of the town: defense 10004, as the application. The other rows do not change |
 | 2026-12-29 | 77 | right | Authority on a Mage Plate of Eikzar: 47 of strength, Requirements -15%. 55 - 8 (55 x 15 / 100 truncated). The -15 % of a Hel rune in a body armour is confirmed |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The rules of the character sheet were compared with captures of the game. Every result is written beside its rule, with the character, the weapon set and the values read.
+
+- Four differences were found and corrected in 1.10: TASK-252 (part of the weapon of Multiple Shot), TASK-253 (Warmth), TASK-254 (two weapons), and the test made possible by TASK-255 (exchange of the two weapons). They were merged by e06d03d27.
+- The enhanced defense of an own set bonus was not compared: it needs an armour of a set that the user does not wear. The rule stays marked "to check".
+- User decision of 2026-12-29: the task is closed. The checks left, all optional, are in doc/procedures/game-checks.md.
+
+No code in this task itself. Runners green on the code of the four tasks: 4148 Rust tests, 4730 front-end tests. Ships in 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->
