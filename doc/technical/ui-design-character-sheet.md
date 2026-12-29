@@ -965,20 +965,30 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 **The three trees side by side, as in the game.**
 
-- Each tree is a block (`.panel`). Its panel title, centred, is the tree name.
-- Each is a grid of 3 columns × 6 rows. The three trees have the same width. No line separates two neighbours. On one row, their gold strips make a single strip.
+- Each tree is a block (`.panel`). Its panel title is the tree name.
+- Each is a grid of 3 columns × 6 rows. The three trees have the same width. On one row, their gold strips make a single strip.
+- Three marks tell the trees apart:
+
+  | Mark | Look |
+  |---|---|
+  | line between two neighbours | vertical, 2 px, `--gold`. It starts at the gold strip and fades out at the very bottom |
+  | band of the title | as wide as the tree: a light gold gradient on a dark veil, closed by a 1 px `--gold-dim` line. The title is centred, in `--gold-pale` |
+  | middle tree | a very slightly lighter background, tinted with gold |
+
+- A long title takes two lines in a narrow tab. The bands of its row then take its height, with their titles centred in height. So the first icons of the row stay aligned.
+- A tree that starts a row has no line at its left. So there is no line at all when the trees stand one per row.
 - The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
   | Window | Column | Row |
   |---|---|---|
   | 1100 px wide, summary under the trees | 61 px | 84 px |
   | 1440 × 900, summary under the trees | 90 px | 84 px |
-  | 1610 × 900, summary at the side | 80 px | 92 px |
-  | 1920 × 1080, summary at the side, sizes before the zoom of the page | 86 px | 98 px |
+  | 1610 × 900, summary at the side | 80 px | 90 px |
+  | 1920 × 1080, summary at the side, sizes before the zoom of the page | 86 px | 96 px |
 
 - A column is never narrower than 60 px, nor a row lower than 84 px. In a window that is too low, the whole sheet scrolls.
-- The block stops growing at 1030 px wide and 710 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
-- A tree has a side margin of 6 px. It has none in a tab narrower than 580 px.
+- The block stops growing at 1030 px wide and 722 px high: columns and rows of about 110 px. Beyond, the arrows would only get longer.
+- A tree has a side margin of 6 px. It has none in a tab narrower than 580 px. The band of the title covers this margin.
 - They wrap when the tab is narrower than 544 px. Each tree is then 182 px wide:
 
   | Trees on one row | Width of the block |
@@ -1070,7 +1080,7 @@ The pointer on the level turns the frame of the icon `--gold-dim`, like the poin
 
 A block below the three trees, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
 
-- In the style of a tree (`.panel`, title centred): "Skills from items" / « Compétences des objets ».
+- In a block (`.panel`), with a centred `--gold` title, without the band of a tree: "Skills from items" / « Compétences des objets ».
 - Shown only when items give skills outside the class with a level for the shown weapon set.
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.
