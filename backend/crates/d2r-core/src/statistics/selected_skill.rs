@@ -699,7 +699,7 @@ pub(super) fn learned_level(levels: &CharacterSkills, skill_id: i32) -> Option<F
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
@@ -848,7 +848,7 @@ mod tests {
     }
 
     /// The hits of `selected`, `None` when it does not hit.
-    fn hits_of(selected: Option<SelectedSkill>) -> Option<SkillHits> {
+    pub(in crate::statistics) fn hits_of(selected: Option<SelectedSkill>) -> Option<SkillHits> {
         match selected {
             Some(SelectedSkill::Hits(hits)) => Some(hits),
             _ => None,

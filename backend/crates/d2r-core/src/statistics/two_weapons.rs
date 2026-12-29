@@ -195,7 +195,8 @@ mod tests {
     use crate::statistics::Source;
     use crate::statistics::advanced::character_advanced_lines;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, character_damage};
-    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+    use crate::statistics::selected_skill::character_selected_skill;
+    use crate::statistics::selected_skill::tests::hits_of;
     use crate::statistics::timed_skills::TimedSkillId;
 
     /// Identifiers of skills (`skills.txt`).
@@ -348,9 +349,7 @@ mod tests {
         let berserk = |character: &Character| {
             let choice = AuraChoice::default();
             let hits = character_selected_skill(kind, character, set, &choice, BERSERK);
-            let Some(SelectedSkill::Hits(hits)) = hits else {
-                panic!("Berserk hits with a weapon: {hits:?}");
-            };
+            let hits = hits_of(hits).expect("Berserk hits with a weapon");
             let hits = hits.weapons.into_iter();
             hits.map(|hit| {
                 let rating = hit.attack_rating.expect("an attack rating").value;
