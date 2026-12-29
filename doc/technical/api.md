@@ -489,7 +489,7 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. For a mercenary, the auras and its passive skill count. They count in `withSkills`. The auras also count in the `withSkills` of each weapon of `twoWeapons`.
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. For a mercenary, three things count in `withSkills`: the auras, its passive skill and the active skills with a duration of the character that [reach the mercenary](#active-skills-with-a-duration), such as Battle Orders. The auras and these active skills also count in the `withSkills` of each weapon of `twoWeapons`.
 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line. The bonuses against demons and undead do not count.
@@ -497,7 +497,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds. A poison of less than a second also has `tenths`, its length in tenths of a second. The field is absent otherwise.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity and percent for the physical damage. The lines are whole numbers ([rule](../functional/business-rules.md#whole-points-of-the-parts)). See [data-model.md](data-model.md).
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
-- **`withSkills`**: the values that the auras and the passive skill of the mercenary change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `mana` and `stamina` are always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
+- **`withSkills`**: the values that the auras, the passive skill of the mercenary and the active skills of the character change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when no value changes. `mana` and `stamina` are always null, and `advanced` has no line of mana nor of stamina. The only passive skill of a mercenary is Iron Skin. It changes `defense`, whatever the auras. Its line has no `origin`.
 
 `twoWeapons` is an array of two `MercenaryWeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array is not split by weapon set. Its elements have the fields of those of [`twoWeapons` of `stats`](#twoweapons-of-stats), except `withSkills`. Here `withSkills` is an array of two elements, one per weapon set of the character. Each one is a `WeaponStatsWithSkills`, or null.
 
@@ -584,11 +584,12 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 
 #### `auras`
 
-The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
+The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
 - `origin` is `item` (the items of the character), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
+- `reachesCharacter` tells whether the aura changes a value of the sheet of the character. `reachesMercenary` tells the same for its mercenary ([rule](../functional/business-rules.md#on-whom-an-aura-has-an-effect)). One of the two is always true. A client can hide an aura on the sheet that it does not reach.
 - `sources` holds the items that give the aura. It is empty for `mercenary`.
 - `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
 - An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
@@ -600,10 +601,13 @@ Example: the reference character Valhara.
 ```json
 "auras": [
   { "key": "item:122", "skillId": 122, "name": "Fanaticism", "origin": "item", "levels": [null, 1],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [{ "name": "Mania", "itemId": "6926f596", "slot": 11 }], "levelSources": [] },
   { "key": "mercenary:98", "skillId": 98, "name": "Might", "origin": "mercenary", "levels": [18, 18],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [], "levelSources": [] },
   { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20],
+    "reachesCharacter": true, "reachesMercenary": true,
     "sources": [{ "name": "Pride", "itemId": "2a69cdb4", "slot": 4 }], "levelSources": [] }
 ]
 ```
@@ -868,7 +872,7 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
 
 This field gives the skills of the two buttons and their values ([`RG-PERS-08`](../functional/functional-specification.md#rg-pers-08)). It is an array of two elements, one per weapon set, parallel to `equipped`. Both are null when the save could not be read.
 
-Each element is a `SkillButtons { usable, left, right }`:
+Each element is a `SkillButtons { usable, left, right, auras }`:
 
 - `usable` is the list of the skills that the character can put on a button. Each one has its name, its icon, its level, its place in the skill trees and the buttons that accept it.
 - `left` and `right` are each a `SkillButton { skillId, savedSkillId, level, shapes, shape, holyShield, values }`.
@@ -876,6 +880,11 @@ Each element is a `SkillButtons { usable, left, right }`:
   - `level` is the level of the skill in its values. An active Battle Command of [`timedSkills`](#active-skills-with-a-duration) raises it. The `level` of `usable` does not count Battle Command. Both are null for Attack and the throws.
   - `shapes` holds the possible shapes of the skill. `shape` is the shape that the values count. It is the active shape of [`timedSkills`](#active-skills-with-a-duration). Without an active one, it is the first element of `shapes`.
   - `holyShield` tells whether the values count the damage of Holy Shield. It is true when Holy Shield is active in [`timedSkills`](#active-skills-with-a-duration). It is null for a skill other than Smite. It is null too when Holy Shield is not in `stats.timedSkills` of the weapon set.
+- `auras` holds the auras that the items give and that deal damage around the character: Holy Fire, Holy Freeze, Holy Shock and Sanctuary. Each one is an `ItemAura { skillId, name, icon, level, values }`. The list is empty without any.
+  - `level` is the level of the aura with this weapon set. The levels of several items add up. Battle Command does not raise it.
+  - `values` has the kind `spell`.
+  - An aura that the parameter [`auras`](#auras-that-count) switches off is not in the list. That parameter does not offer Sanctuary, which changes no value of the sheet. So Sanctuary is always there.
+  - The right button can hold the same aura. It is in the list only when the level of the items is higher.
 
 `values` is a `SkillValues`. Its `kind` tells which fields are filled. The others are empty or null:
 

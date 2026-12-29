@@ -5569,7 +5569,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -5885,7 +5886,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -8908,6 +8910,8 @@
             16,
             16
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

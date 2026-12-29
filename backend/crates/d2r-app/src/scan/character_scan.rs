@@ -37,7 +37,7 @@ use d2r_save::item::Item;
 
 use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{FileMetadata, SaveError};
-use crate::scan::auras_dto::{AuraOption, aura_choice};
+use crate::scan::auras_dto::{AuraOption, AvailableAuras, aura_choice};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::mercenary_skills_dto::MercenarySkills;
@@ -426,13 +426,11 @@ fn wearers(
         timed: choice.timed_skills.clone(),
         ..AuraChoice::default()
     };
-    let available = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        let mut auras = available_auras(kind, character, weapon_set, &chosen);
-        auras.extend(available_mercenary_auras(
-            kind, character, weapon_set, &chosen,
-        ));
-        auras
-    });
+    let sets = [WeaponSet::First, WeaponSet::Second];
+    let available = AvailableAuras {
+        character: sets.map(|set| available_auras(kind, character, set, &chosen)),
+        mercenary: sets.map(|set| available_mercenary_auras(kind, character, set, &chosen)),
+    };
     let held = HeldSkills::of_each_set(kind, character, choice.buttons);
     let own = held.each_ref().map(HeldSkills::own_aura);
     let auras = aura_choice(

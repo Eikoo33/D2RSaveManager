@@ -2687,7 +2687,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -2807,7 +2808,8 @@
                 "damage": [],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },

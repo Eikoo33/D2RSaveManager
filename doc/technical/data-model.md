@@ -509,7 +509,7 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 The field `withSkills` of `MercenaryStats`:
 
 - It has one element per weapon set of the character (I, then II). The auras of the character depend on its weapon set.
-- An element is null when neither the auras nor the passive skill of the mercenary change a value.
+- An element is null when no value changes. The auras, the passive skill of the mercenary and the active skills of the character that reach the mercenary can change one. `reachesMercenary` of [`timedSkills`](api.md#active-skills-with-a-duration) names these skills.
 - The `stamina` of an element is always null. Its `advanced` has no line of the mana regeneration nor of the stamina recovery.
 - The [passive skill of the mercenary](../functional/business-rules.md#passive-skill-of-the-mercenary) counts, whatever the auras. Its line in `defense` has no `origin`.
 
@@ -524,7 +524,7 @@ The field `twoWeapons` of `MercenaryStats`:
 
 ```ts
 AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null)[],
-                  sources: AuraSource[], levelSources: AuraSource[] }
+                  reachesCharacter: boolean, reachesMercenary: boolean, sources: AuraSource[], levelSources: AuraSource[] }
 AuraSource      { name, itemId: string | null, slot: number | null }
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
@@ -539,6 +539,7 @@ An `AuraOption` is an aura that a user can switch on. Those of the character its
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number. An active Battle Command raises the level of the aura of the mercenary |
 | `sources` | the items that give the aura. See below |
+| `reachesCharacter`, `reachesMercenary` | whether the aura changes a value of the sheet of the character, and of the one of its mercenary, with one of the weapon sets at least ([rule](../functional/business-rules.md#on-whom-an-aura-has-an-effect)). `reachesMercenary` is false without a known mercenary |
 | `levelSources` | the items that only raise its level. See below |
 
 | `origin` | Where the aura comes from |
@@ -797,7 +798,8 @@ The lines of a `DamageLine` add up to its `min` and to its `max`, each bound apa
 #### Skills of the buttons
 
 ```ts
-SkillButtons    { usable: UsableSkill[], left: SkillButton, right: SkillButton }
+SkillButtons    { usable: UsableSkill[], left: SkillButton, right: SkillButton, auras: ItemAura[] }
+ItemAura        { skillId, name, icon, level, values: SkillValues }
 UsableSkill     { id, name, icon, element, base, level: number | null, cell: TreePlace | null, aura: boolean,
                   buttons: { left: boolean, right: boolean } }
 TreePlace       { tree: 1–3, row: 1–6, column: 1–3 }
@@ -826,6 +828,9 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `SkillButton` | `level` | the level of the skill in `values`: the one of `usable`, raised by an active Battle Command. Null for Attack, Throw and Left Hand Throw |
 | `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the shape that the values count. This one is the active shape, or the first element of `shapes`. `[]` and null for a skill that asks for no shape |
 | `SkillButton` | `holyShield` | whether the values count the damage of an active Holy Shield. Null when the skill is not Smite, or when Holy Shield is not in `timedSkills` of the weapon set |
+| `SkillButtons` | `auras` | the auras of the items that deal damage around the character and that act. `[]` without any. Rule: [Aura that an item gives](../functional/business-rules.md#aura-that-an-item-gives) |
+| `ItemAura` | `level` | its level with the items of the weapon set. The levels of several items add up. Battle Command does not raise it |
+| `ItemAura` | `values` | its damage around the character. Its `kind` is always `spell` |
 | `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
 | `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |

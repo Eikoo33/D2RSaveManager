@@ -6385,7 +6385,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           },
           {
             "usable": [
@@ -6678,7 +6679,8 @@
                 ],
                 "perSecond": null
               }
-            }
+            },
+            "auras": []
           }
         ]
       },
@@ -10081,6 +10083,8 @@
             12,
             12
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": false,
           "sources": [
             {
               "name": "Spiritualité",

@@ -2404,7 +2404,7 @@ components:
       description: 'an aura of an item or of the mercenary, that acts on the character or on its mercenary with one of the two weapon sets at least'
       type: object
       additionalProperties: false
-      required: [key, skillId, name, origin, levels, sources, levelSources]
+      required: [key, skillId, name, origin, levels, reachesCharacter, reachesMercenary, sources, levelSources]
       properties:
         key: { type: string, pattern: '^(item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
@@ -2415,6 +2415,8 @@ components:
           type: array
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
+        reachesCharacter: { type: boolean, description: 'whether the aura changes a value of the sheet of the character, with one of the two weapon sets at least; still true when the same aura of another origin acts in its place' }
+        reachesMercenary: { type: boolean, description: 'the same for the sheet of the mercenary; false without a known mercenary' }
         sources:
           description: 'the items that give the aura (item, mercenaryItem), each item once; empty for mercenary'
           type: array
@@ -2532,7 +2534,7 @@ components:
             type: array
             items: { type: string }
         withSkills:
-          description: 'the values that the passive skills of the character and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
+          description: 'the values that the passive skills of the character, the auras that count (parameter auras, and the aura of the right button) and its active skills with a duration (parameter timedSkills) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2605,7 +2607,7 @@ components:
       description: 'the skills of the two buttons of a character with the items of a weapon set'
       type: object
       additionalProperties: false
-      required: [usable, left, right]
+      required: [usable, left, right, auras]
       properties:
         usable:
           description: 'the skills that it can put on a button: Attack, Throw and Left Hand Throw when it holds a weapon to throw, the skills of its class of level 1 or more in the order of the save, then the other skills that its items give, by identifier; a skill that asks for another weapon is there; the passive skills are not'
@@ -2613,6 +2615,21 @@ components:
           items: { $ref: '#/components/schemas/UsableSkill' }
         left: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the left button' }
         right: { $ref: '#/components/schemas/SkillButton', description: 'the skill of the right button; when it is an aura, it is the active aura of the character itself with this weapon set' }
+        auras:
+          description: 'the auras that its items give and that deal damage around it, those that act, by identifier: neither one that the parameter auras switches off, nor one that the right button holds at the same level or a higher one; an aura that no choice offers (Sanctuary) always acts; empty without any'
+          type: array
+          items: { $ref: '#/components/schemas/ItemAura' }
+    ItemAura:
+      description: 'an aura that the items of a character give, with the damage that it deals around the character'
+      type: object
+      additionalProperties: false
+      required: [skillId, name, icon, level, values]
+      properties:
+        skillId: { type: integer, format: int32, minimum: 0, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language' }
+        icon: { type: string, description: 'key of its icon (see SkillCell.icon)' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level, those of several items added up; Battle Command does not raise it' }
+        values: { $ref: '#/components/schemas/SkillValues', description: 'its damage around the character; its kind is spell' }
     UsableSkill:
       description: 'a skill that a character can put on a button'
       type: object
@@ -2746,7 +2763,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the passive skills and the auras change, the mastery of the weapon among them; null when they change none'
+          description: 'the values that the passive skills, the auras and the active skills with a duration change, the mastery of the weapon among them; null when they change none'
           oneOf:
             - $ref: '#/components/schemas/WeaponStatsWithSkills'
             - type: 'null'
@@ -2764,7 +2781,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the auras change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          description: 'the values that the auras and the active skills of the character that reach the mercenary change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:
@@ -2931,7 +2948,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the passive skill of the mercenary (Iron Skin) and the auras that count (parameter auras, and the aura of the right button) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin), the auras that count (parameter auras, and the aura of the right button) and the active skills of the character that reach the mercenary (parameter timedSkills) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:

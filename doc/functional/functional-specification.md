@@ -864,7 +864,7 @@ The interface is a web application, served on the user's machine by the backend,
       2. the skill damage bonus of the items;
       3. Fire Mastery or Lightning Mastery.
   - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
-    - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
+    - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too, with Fire Mastery and Lightning Mastery. They count twice in it ([rule](business-rules.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
@@ -946,6 +946,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
+  - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)).
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the values are those of the active shape ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, it is the werewolf.
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).

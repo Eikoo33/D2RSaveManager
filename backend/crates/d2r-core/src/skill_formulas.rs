@@ -131,6 +131,28 @@ pub(crate) fn evaluate_with_params(
         level,
         skill_level,
         named_param: param,
+        element_percent: 0,
+    };
+    reader.whole()
+}
+
+/// The value of `formula`, as [`evaluate`] gives it, for one whose damage "with Elemental Mastery"
+/// (`enms`, `exms`) counts `percent` % more: the sum of the percents of the element of the skill.
+pub(crate) fn evaluate_with_percent(
+    formula: &str,
+    numbers: &SkillNumbers,
+    level: FormulaLevel,
+    skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
+    percent: i64,
+) -> Option<i64> {
+    let reader = Reader {
+        rest: formula,
+        params: &numbers.params,
+        numbers: Some(numbers),
+        level,
+        skill_level,
+        named_param: &|_, _| None,
+        element_percent: percent,
     };
     reader.whole()
 }
@@ -150,6 +172,8 @@ struct Reader<'a> {
     skill_level: &'a dyn Fn(&str) -> Option<FormulaLevel>,
     /// The parameter of a skill or of a missile, by its name and its number.
     named_param: &'a dyn Fn(Named, usize) -> Option<i64>,
+    /// The percent of the element that `enms` and `exms` count.
+    element_percent: i64,
 }
 
 impl<'a> Reader<'a> {
@@ -245,8 +269,8 @@ impl<'a> Reader<'a> {
         match word {
             "toht" => return self.attack_rating(),
             "edmn" => return Some(self.damage(|damage| &damage.min)? / 256),
-            "enms" => return self.damage(|damage| &damage.min),
-            "exms" => return self.damage(|damage| &damage.max),
+            "enms" => return self.with_mastery(|damage| &damage.min),
+            "exms" => return self.with_mastery(|damage| &damage.max),
             _ => {}
         }
         if let Some(pair) = word.strip_prefix("ln") {
@@ -282,14 +306,19 @@ impl<'a> Reader<'a> {
     }
 
     /// The elemental damage of the skill at its level, in 256ths of a point: the bound that
-    /// `bound` chooses, shifted, then raised by the percentage of the other skills. The
-    /// percent of the element of the character ("+x% to Fire Skill Damage"), which `enms` and
-    /// `exms` may hold in the game, is not added.
+    /// `bound` chooses, shifted, then raised by the percentage of the other skills. The percent of
+    /// the element is not added.
     fn damage(&self, bound: fn(&ElementalDamage) -> &DamageByLevel) -> Option<i64> {
         let damage = &self.numbers?.damage;
         let shifted = bound(damage).in_256ths(damage.hit_shift, self.level.with_items)?;
         let percentage = self.synergy(&damage.synergy)?;
         shifted.checked_add(shifted.checked_mul(percentage)? / 100)
+    }
+
+    /// The elemental damage of the skill, raised by the percent of the element.
+    fn with_mastery(&self, bound: fn(&ElementalDamage) -> &DamageByLevel) -> Option<i64> {
+        let percent = 100 + self.element_percent;
+        Some(self.damage(bound)?.checked_mul(percent)? / 100)
     }
 
     /// The percentage that the formula `formula` gives from the levels of the other skills, 0
@@ -305,6 +334,7 @@ impl<'a> Reader<'a> {
             level: self.level,
             skill_level: self.skill_level,
             named_param: self.named_param,
+            element_percent: 0,
         };
         reader.whole()
     }

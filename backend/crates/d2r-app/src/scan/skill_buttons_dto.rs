@@ -8,7 +8,8 @@ use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::button_choice::{AskedButtons, ChosenButtons};
 use d2r_core::statistics::lasting_damage::LastingSpell;
 use d2r_core::statistics::selected_skill::{
-    SelectedSkill, SkillHit as CoreHit, SkillHits, character_selected_skill, holy_shield_changes,
+    ItemAura as CoreItemAura, SelectedSkill, SkillHit as CoreHit, SkillHits, character_item_auras,
+    character_selected_skill, holy_shield_changes,
 };
 use d2r_core::statistics::shapes::{Shape, active_shape_of, possible_shapes};
 use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill, counted_level};
@@ -29,6 +30,26 @@ pub struct SkillButtons {
     pub left: SkillButton,
     /// The skill of the right button.
     pub right: SkillButton,
+    /// The auras that its items give and that deal damage around it, those that act: neither one
+    /// that the user switched off, nor one that the right button holds at the same level or a higher
+    /// one. Empty without any.
+    pub auras: Vec<ItemAura>,
+}
+
+/// An aura that the items of a character give, with the damage that it deals around the character.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemAura {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Its name, in the item language.
+    pub name: String,
+    /// Key of its icon (`frontend/src/assets/skills/`).
+    pub icon: String,
+    /// Its level, those of several items added up.
+    pub level: i64,
+    /// Its damage around the character, of the kind [`SkillValuesKind::Spell`].
+    pub values: SkillValues,
 }
 
 /// A skill that a character can put on a button.
@@ -251,6 +272,23 @@ impl<'a> HeldSkills<'a> {
             usable: usable.map(|skill| UsableSkill::new(skill, names)).collect(),
             left: button(self.chosen.left, self.saved.left),
             right: button(self.chosen.right, self.saved.right),
+            auras: character_item_auras(self.kind, self.character, self.weapon_set, auras)
+                .into_iter()
+                .map(|aura| ItemAura::new(aura, names))
+                .collect(),
+        }
+    }
+}
+
+impl ItemAura {
+    /// The aura of the API, named by `names`.
+    fn new(aura: CoreItemAura, names: &SkillNames<'_>) -> Self {
+        ItemAura {
+            skill_id: aura.skill_id,
+            name: names.skill(aura.skill_id),
+            icon: names.skills.skill_icon(aura.skill_id),
+            level: aura.level,
+            values: SkillValues::new(Some(aura.values), names.sources),
         }
     }
 }
@@ -339,7 +377,7 @@ mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::skills_and_classes::SkillsAndClasses;
-    use d2r_core::statistics::auras::AuraChoice;
+    use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
     use d2r_core::statistics::button_choice::AskedButtons;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::lasting_damage::LastingSpell;
@@ -555,6 +593,19 @@ mod tests {
     /// The buttons of the weapon set I of `character`, `left` asked for on the left one, the skills
     /// with a duration `active` being active.
     fn buttons(character: &Character, left: Option<&str>, active: &[&str]) -> super::SkillButtons {
+        let choice = AuraChoice {
+            timed: active.iter().map(|name| id(name)).collect(),
+            ..AuraChoice::default()
+        };
+        buttons_with(character, left, &choice)
+    }
+
+    /// The same buttons, the auras and the skills of `choice` being active.
+    fn buttons_with(
+        character: &Character,
+        left: Option<&str>,
+        choice: &AuraChoice,
+    ) -> super::SkillButtons {
         let kind = GameKind::Warlock;
         let asked = AskedButtons {
             left: left.map(id),
@@ -568,12 +619,8 @@ mod tests {
             sources: &NAMES,
         };
         let [held, _] = HeldSkills::of_each_set(kind, character, [asked, AskedButtons::default()]);
-        let choice = AuraChoice {
-            timed: active.iter().map(|name| id(name)).collect(),
-            ..AuraChoice::default()
-        };
-        let [timed, _] = available_timed_skills(kind, character, &choice);
-        held.with_values(&choice, &timed, &names)
+        let [timed, _] = available_timed_skills(kind, character, choice);
+        held.with_values(choice, &timed, &names)
     }
 
     #[tag(unit)]
@@ -614,6 +661,44 @@ mod tests {
         };
         assert_eq!(left(None), (holy_bolt, holy_bolt));
         assert_eq!(left(Some("Smite")), (smite, holy_bolt));
+    }
+
+    /// Holy Fire 3 of the helm: 2 + 2 × 1 = 4 and 6 + 2 × 2 = 10 half points, twice for the maximum.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_of_the_items_tells_its_name_its_level_and_its_damage() {
+        let mut paladin = character(PALADIN, &[("Holy Bolt", 1)]);
+        let holy_fire = id("Holy Fire");
+        paladin.items = vec![Item {
+            code: "cap".to_owned(),
+            mode: Mode::Equipped,
+            body_location: 1,
+            stats: vec![ItemStat {
+                id: 151,
+                layer: holy_fire,
+                value: 3,
+            }],
+            ..Item::new(0)
+        }];
+        let auras = |others: &[i32]| {
+            let choice = AuraChoice {
+                others: others.iter().map(|&id| (AuraOrigin::Item, id)).collect(),
+                ..AuraChoice::default()
+            };
+            let auras = buttons_with(&paladin, None, &choice).auras;
+            serde_json::to_value(auras).expect("serializable")
+        };
+        let mut line = damage_line("fire", 2, 10);
+        line["sources"][0]["name"] = json!("Skill 102");
+        line["sources"][0]["level"] = json!(3);
+        assert_eq!(
+            auras(&[holy_fire]),
+            json!([{
+                "skillId": 102, "name": "Feu sacré", "icon": "holyfire", "level": 3,
+                "values": values("spell", json!({ "damage": [line] })),
+            }])
+        );
+        assert_eq!(auras(&[]), json!([]));
     }
 
     /// The level is the one of the source of the skill in its values.
