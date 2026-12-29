@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T09:08:09Z'
+updated_date: '2026-12-29T09:09:16Z'
 labels:
   - backend
   - frontend
@@ -85,6 +85,7 @@ Open points, to ask the user through the question dialog when the task starts:
 | 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` | | coded, check on real answers in progress |
 | 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` | | coded, runner to come |
 | 6 | 3g | rust-developer | Measure and optimisation of the scan | | | in progress |
+| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | | | to do |
 | 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -124,4 +125,6 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | Sanctuary given by an item changes no other value of the sheet: its card is always shown, without a checkbox | user |
 | 2026-12-29 | The scan is optimised before the merge | user |
 | 2026-12-29 | The names of the weapon sets I and II are corrected in a task of their own, after this one | user |
+| 2026-12-29 | The percent of the element counts twice for Enchant. Capture of the user: Azula, Enchant 9 (54-79 in its tooltip), Throw 580 becomes 673. Counted once: 634 | game |
+| 2026-12-29 | With Enchant active, the damage is red although a poison damage counts. Without it, it is green | game |
 <!-- SECTION:NOTES:END -->
