@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T08:18:21Z'
+updated_date: '2026-12-29T08:22:33Z'
 labels:
   - backend
   - frontend
@@ -55,6 +55,7 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #3 Each value they change shows it, and its detail names the skill and its level
 - [ ] #4 business-rules.md gives the rule of each skill and its source
 - [ ] #5 The values are compared with captures of the game, or marked to check
+- [ ] #6 Each tab lists in Other auras only the auras that change a value of its sheet
 <!-- AC:END -->
 
 ## Definition of Done
@@ -78,7 +79,8 @@ Open points, to ask the user through the question dialog when the task starts:
 | 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` | | coded, runner to come |
 | 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | in progress |
 | 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | | | in progress |
-| 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | | | in progress |
+| 6 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -104,4 +106,7 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | The link of the Mercenary tab unticks nothing | orchestrator |
 | 2026-12-29 | The card of a selected skill shows the level that its values count, Battle Command included. The menus and the Skills tab keep the level without it | orchestrator |
 | 2026-12-29 | The parameters `shape` and `holyShield` leave the API. The fields of the answer stay: the cards read them | orchestrator |
+| 2026-12-29 | The Mercenary tab does not list an aura that has no effect on the mercenary (Holy Shock of Azula, from Dream). Same for every aura without an effect | user |
+| 2026-12-29 | The Character tab follows the same rule (Holy Freeze of the mercenary). An aura that only gives mana, stamina or speed is not listed for the mercenary, whose sheet shows none of them. The choice stays common to both tabs | orchestrator |
+| 2026-12-29 | This correction is made in this task: it touches the same files | orchestrator |
 <!-- SECTION:NOTES:END -->
