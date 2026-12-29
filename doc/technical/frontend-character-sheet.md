@@ -129,7 +129,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set, hidden while a character is read for the first time. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]

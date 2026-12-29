@@ -125,8 +125,8 @@ let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
 /**
- * weapon set chosen: the one in hand at the last save when the sheet opens and on each change of character, set with the
- * first reading (`load`); a new reading of the character shown keeps it
+ * weapon set chosen: the one in hand at the last save when the sheet opens and on each change of character, set with
+ * the first reading (`load`); a new reading of the character shown keeps it
  */
 const chosenWeaponSet = ref(0)
 /**

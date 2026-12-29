@@ -308,8 +308,8 @@ const layoutItems = computed(() => [
   ...arriving.value,
 ])
 /**
- * weapon set shown (0 = I, 1 = II): the one of the hand where an item arrives (4 and 5: I; 11 and 12: II), the set II if
- * items arrive in both; otherwise the one in hand at the last save, or the set I when the set II is empty
+ * weapon set shown (0 = I, 1 = II): the one of the hand where an item arrives (4 and 5: I; 11 and 12: II), the set II
+ * if items arrive in both; otherwise the one in hand at the last save, or the set I when the set II is empty
  */
 const weaponSet = computed(() => {
   const slots = arriving.value.map((r) => r.x)

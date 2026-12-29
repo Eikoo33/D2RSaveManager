@@ -1249,7 +1249,12 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
   /** the Shako in the first tab of the shared stash, under its new id, where the answer of the move puts it */
   const ARRIVED = { ...SHAKO, id: '/Shared.d2i#7', ownerId: '/Shared.d2i', location: 'stash-tab-1', x: 4, y: 2 }
   const read = (items: ItemRecord[]) => ({ items, hiddenCells: [], hiddenItems: [] })
-  const sheet = (items: ItemRecord[]) => ({ character: CHARACTERS[0], ...read(items), inventoryCarryConflicts: [], weaponSetInHand: 1 })
+  const sheet = (items: ItemRecord[]) => ({
+    character: CHARACTERS[0],
+    ...read(items),
+    inventoryCarryConflicts: [],
+    weaponSetInHand: 1,
+  })
   /** the next readings give the Shako in the shared stash */
   const arrivesInStash = () => {
     characterSheet.mockResolvedValue(sheet([RING]))

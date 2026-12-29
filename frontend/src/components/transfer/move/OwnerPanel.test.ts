@@ -464,7 +464,7 @@ describe('panel of an owner: reading again', () => {
       expect(shown(w)).toEqual(['I', 'Objet 4'])
     })
 
-    it('shows the set I when the last weapon of the set II shown leaves, the set II again if it comes back', async () => {
+    it('shows the set I when the last weapon of the set II leaves, the set II again if it comes back', async () => {
       const w = open()
       characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
       await choose(w, '/Azula')
