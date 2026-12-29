@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:20:32Z'
+updated_date: '2026-12-29T13:21:45Z'
 labels:
   - game-data
   - backend
@@ -379,4 +379,12 @@ Increments of the corrections, on `feature/game-checks`:
 | Smite without the flat damage of the items | `84478585` | the same merge | the same run | merged |
 | Multiple Shot, blades, Echoing Strike, Lightning Bolt, minimum of the lightning, bare hands | `wt/multiple-shot` | | | in progress |
 | Fists of Fire with the elemental damages | `wt/charges` | | | in progress |
+
+Two captures of Qarom, weapon set I, Strong Tower Shield alone, before and after Holy Shield 9 is cast.
+
+| Value | Before | After | Rule | Result |
+| --- | --- | --- | --- | --- |
+| Smite 4 | 3-15 | 66-89 | (1-5 of the shield + 20-23 of Holy Shield) x 319 % | confirmed: the percents raise the damage of Holy Shield too |
+| Defense | 471 | 1153 | 471 x (100 + 145) % | confirmed: Holy Shield raises the whole defense |
+| Holy Shield on a button | no value | no value | a skill without damage | confirmed |
 <!-- SECTION:NOTES:END -->
