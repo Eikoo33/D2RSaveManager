@@ -3223,6 +3223,21 @@ Source: deduced from the game. Six captures show Valhara and her mercenary. Two 
 
 Dragon Tail follows the general rule. Its own damage counts elements. The game shows it in blue for Anjali, whose items give cold.
 
+**Vengeance.** [This skill](#vengeance) is an exception too. It always adds fire, cold and lightning. With the general rule alone, it would be blue or green. The first case that applies gives its colour:
+
+1. an Enchant of the character is active: red;
+2. the normal attack of the same weapon set counts an elemental damage: the colour of the normal attack. The items, the auras and the active skills count, and both weapons too, as for the kicks above;
+3. the normal attack is physical only: the general rule, with the damages of Vengeance itself. They count cold, so the colour is blue.
+
+Only the colour changes. The value of Vengeance and its detail keep all its damages.
+
+| Rule | Source |
+|---|---|
+| Vengeance has the colour of the normal attack when an item gives an element | seen in the game with Clood, with bare hands. A charm "Adds 1-6 lightning damage" is his only item with an element. Vengeance is yellow |
+| Vengeance is blue when the normal attack is physical only | seen in the game with Clood, with the charm out of his inventory |
+| the elements that an aura or an active skill gives count too | deduced from the element of the charm, to check in the game |
+| an active Enchant makes Vengeance red | deduced from the colour of the normal attack, to check in the game |
+
 ##### Two weapons in hand
 
 A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
