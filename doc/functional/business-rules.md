@@ -3401,6 +3401,8 @@ Captures of the Advanced Stats screen:
 
 The [chances of critical strike and of pierce](#two-weapons-and-critical-strike) of the skills have their own rules.
 
+**Simulated exchange.** The application can compute the values of a character with its two weapons exchanged. The same rules apply, with the other weapon in the right hand.
+
 ###### Two weapons of a mercenary
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
