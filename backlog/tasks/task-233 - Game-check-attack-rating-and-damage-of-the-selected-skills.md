@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:47:04Z'
+updated_date: '2026-12-29T13:49:32Z'
 labels:
   - game-data
   - backend
@@ -467,4 +467,12 @@ Captures 23 and 24, Anjali, weapon set II, equal to the application with the cor
 | Claws of Thunder 38 | 4634 twice | 198-454 and 201-463, blue |
 
 The rule of the calculation 20 is now confirmed for its three skills.
+
+Captures 28, 31 and 33, Eikard, weapon set I (Wizardspike), every value equal to the one of the application:
+
+| Skill | Attack rating | Damage |
+| --- | --- | --- |
+| Cleave 1 | 2376 | 526-910, green (poison of the items) |
+| Mirrored Blades 20 | 6567 | 504-867, green (poison of the items) |
+| Eldritch Blast 20 | none | 1230-1276, blue (magic: the application keeps its orange, decision of the user) |
 <!-- SECTION:NOTES:END -->
