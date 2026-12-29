@@ -4,9 +4,11 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
+updated_date: '2026-12-29T22:42:33Z'
 labels:
   - backend
-dependencies: []
+dependencies:
+  - TASK-259
 type: refactor
 ordinal: 266000
 ---
@@ -18,7 +20,7 @@ User request of 2026-12-29. The code that computes the numbers of the character 
 
 **Why.** The compiler then keeps the border: the rest of the application only reaches what the crate makes public. The engine gets one clear input (a wearer, its items, the choices of auras, of active skills and of exchanged weapons) and one output (the values with their detail). Trying an item on a character (TASK-249, TASK-199) and the runeword workshop (TASK-250) need such an entry. The tests and the mutations of the engine can also run alone.
 
-**When.** No version is set. It comes before TASK-249 and TASK-250. The orchestrator advises to do it after release 1.10 and once `feature/overlay` is merged, since that branch changes `placement/attributes.rs` and `statistics/damage.rs`.
+**When.** No version is set. It comes after TASK-259, the crate of the tables of the game, and before TASK-249 and TASK-250. The orchestrator advises to do it after release 1.10 and once `feature/overlay` is merged, since that branch changes `placement/attributes.rs` and `statistics/damage.rs`.
 
 **What is known on 2026-12-29.**
 
@@ -38,9 +40,9 @@ User request of 2026-12-29. The code that computes the numbers of the character 
 **Open points, to ask the user when the task starts.**
 
 1. Name of the crate. Proposal: `d2r-engine`.
-2. Direction of the dependency. Proposal: `d2r-engine` depends on `d2r-core`. The other way is a third crate for the tables, which moves more code.
+2. Direction of the dependency. The user chose on 2026-12-29 a crate of the tables at the bottom (TASK-259). `d2r-engine` then depends on `d2r-tables`, `d2r-save` and `d2r-core`.
 3. `placement/attributes`: the item move also uses the attributes for its warnings. Proposal: decide after reading its callers.
-4. Whether `skill_effects`, `skill_screen` and `missiles`, which read tables, stay in `d2r-core` with the tables. Proposal: yes, which also cuts one of the two links.
+4. Whether `skill_effects`, `skill_screen` and `missiles`, which read tables, go with the tables. Settled by TASK-259: they go with the tables. The two links above are cut there.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

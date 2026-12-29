@@ -1,0 +1,82 @@
+---
+id: TASK-259
+title: A crate of its own for the tables of the game
+status: To Do
+assignee: []
+created_date: '2026-12-29T22:42:24Z'
+labels:
+  - backend
+  - game-data
+dependencies: []
+type: refactor
+ordinal: 267000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User request of 2026-12-29. Every file of the game and the code that reads it go into one crate (working name `d2r-tables`), at the bottom of the workspace. It answers one question: what do the files of the game say? It knows nothing of a character nor of the screen. No value and no text of the application changes.
+
+**Why.**
+
+- The files of the game are in two folders today: `d2r-save/donnees/` (1.3 MB) and `d2r-core/donnees/` (2.8 MB). A patch of the game then touches one crate for the files and their reading.
+- The crate of the calculation engine (TASK-258) needs these tables. With them below, every dependency goes one way.
+- The other crates use public functions, never the raw files.
+
+**Target.**
+
+| Crate | Role | Depends on |
+|---|---|---|
+| `d2r-tables` | the files of the game and their reading | no crate of the application |
+| `d2r-save` | reading of the saves | `d2r-tables` |
+| `d2r-core` | description, placement, search | both |
+| `d2r-engine` (TASK-258) | numbers of the character sheet | the three |
+
+**What is known on 2026-12-29** (links between modules read in the code, nothing compiled nor measured).
+
+- `d2r-save` has five tables per save version (97, 99, 105, and 105 of the Expansion): `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`. They give the width in bits of each statistic and the family of each base. A save cannot be read without them. `d2r-core` has no copy: its `codec_tables` reads those of the version 105.
+- Modules of `d2r-core` that read tables, about 9,400 lines with their tests: `language`, `game_mode`, `per_kind`, `string_table`, `codec_tables`, `affixes`, `gems`, `properties`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `skill_buttons`, `skill_description`, `skill_effects`, `skill_formulas`, `skill_screen`, `skill_use`, `missiles`, `states`, `mercenaries`, `experience`, `rune_upgrades`, `quest_names`, `chronicle_sources`.
+- From `d2r-save` they take `txt_table::TxtTable` and `codec_tables`, which move with them.
+
+Links to cut:
+
+| Module | Link | Way out |
+|---|---|---|
+| `codec_tables` | `d2r_save::item::Item` (`knows`) | take the code of the base |
+| `properties` | `d2r_save::item::ItemStat` | a type of the tables, or the function stays in `d2r-core` |
+| `mercenaries` | `d2r_save::character::Character` | take the type and the experience |
+| `mercenaries` | `statistics::Elements` | the type moves with the tables |
+| `codec_tables`, `mercenaries` | `translations`, the texts of the application | these functions stay in `d2r-core`, or the caller gives the text |
+
+**Drawbacks accepted.** `d2r-save` is no longer independent. A change of the tables builds nearly everything again. Many internal functions become public.
+
+**Open points, to ask the user when the task starts.**
+
+1. Name of the crate. Proposal: `d2r-tables`.
+2. `game_mode` and `language` are used everywhere (more than 80 uses each in `d2r-app`). Proposal: they move, and `d2r-core` does not export them again.
+3. The two lists kept by hand in `donnees/collection/` are not files of the game. Proposal: they stay in `d2r-core` with the collection.
+4. One delivery with TASK-258 or two. Proposal: two, this one first.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The open points of the description are asked to the user through the question dialog before any code
+- [ ] #2 Every file taken from the game is in one folder, that of the new crate, with its licences. The other crates embed none, except in tests
+- [ ] #3 The new crate depends on no other crate of the application, apart from the crate of the test tags
+- [ ] #4 No value changes: the golden files and the contract openapi.yaml have no difference
+- [ ] #5 No test is lost: the number of tests of each type is the same before and after, except the tests added
+- [ ] #6 tools/game-data/extract.sh compares with the files at their new place
+- [ ] #7 The notice of the licences shipped with the installer still holds those of the game data
+- [ ] #8 The time of a build after a change of the tables and after a change of the engine is measured before and after, and written in the notes
+- [ ] #9 The gates of cargo xtask verify, the coverage, the mutations and the shards of the CI cover the new crate
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
+<!-- DOD:END -->
