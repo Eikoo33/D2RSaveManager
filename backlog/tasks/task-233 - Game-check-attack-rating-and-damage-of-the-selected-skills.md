@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:37:52Z'
+updated_date: '2026-12-29T13:39:03Z'
 labels:
   - game-data
   - backend
@@ -442,4 +442,6 @@ So the first line of the calculation 23 is the damage of the weapon, and the sec
 | 2026-12-29 | Blood Boil: the application keeps the total of the skill, physical and fire (6385-9360 for Eikrud). The documents say that the sheet of the game shows the plain attack, then the fire alone | user |
 
 Capture 21 bis, tooltip of Blood Boil 43 of Eikrud, weapon set I: Damage 3070-4500, Fire Damage 3315-4860. Both parts are equal to the ones of the application, so its total of 6385-9360 is confirmed.
+
+Capture 22, tooltips of the passive skills of Valhara, every value equal to the one of the application: Critical Strike 15, 63 %; Dodge 7, 42 %; Avoid 7, 50 %; Evade 7, 42 %. Pierce 8 (65 % in the application) was not captured.
 <!-- SECTION:NOTES:END -->
