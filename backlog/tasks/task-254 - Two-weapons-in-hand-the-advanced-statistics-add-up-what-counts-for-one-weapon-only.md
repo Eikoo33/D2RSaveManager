@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
+updated_date: '2026-12-29T20:26:34Z'
 labels:
   - backend
   - docs
@@ -22,7 +23,7 @@ Seen in the game on 2026-12-29 (check 72 of TASK-226). Anjali holds two Mosaic w
 
 The column `damagerelated` of `itemstatcost.txt` tells which statistics of a weapon act on its hits only. It is 1 for the attack speed and the life stolen. It is empty for the chance not to consume the charges, whose line shows 100 %, 50 for each Mosaic. The application already follows this column for the damage and the attack rating of each weapon.
 
-Open point: which weapon counts when the two differ. A capture of Picsou, set I, is asked (Shadowfang in the right hand, 9 % of life and mana stolen).
+The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set II). Two captures of Picsou, set I, prove it. Shadowfang in the right hand and Suicide Branch in the left hand: 9 % of life and 9 % of mana stolen. The two weapons exchanged: both lines disappear. The other lines stay the same, among them +50 % of cast rate (Suicide Branch) and +12 to light radius (Shadowfang gives -2).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -32,6 +33,7 @@ Open point: which weapon counts when the two differ. A capture of Picsou, set I,
 - [ ] #3 The other statistics of the two weapons still add up: 100 % for the charges
 - [ ] #4 A wearer with one weapon, or a weapon and a shield, does not change
 - [ ] #5 business-rules.md gives the rule, its source, its captures and what stays deduced
+- [ ] #6 The weapon that counts is the one of the right hand: Picsou, set I, has 9 % of life and mana stolen with Shadowfang there, and neither line with Suicide Branch there
 <!-- AC:END -->
 
 ## Definition of Done
@@ -42,3 +44,11 @@ Open point: which weapon counts when the two differ. A capture of Picsou, set I,
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | The right hand counts, proven by two captures of Picsou with the weapons exchanged | game check |
+<!-- SECTION:NOTES:END -->

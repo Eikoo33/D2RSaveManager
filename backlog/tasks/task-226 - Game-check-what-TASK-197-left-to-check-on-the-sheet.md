@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:21:48Z'
+updated_date: '2026-12-29T20:26:34Z'
 labels:
   - game-data
   - docs
@@ -220,4 +220,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 51 | right, confirmed by the user | Anjali, set II, Cloak of Shadows: defense 308, then 403 |
 | 2026-12-29 | 72 | **different**, TASK-254 (capture) | Anjali, set II, two Mosaic: +60 % of attack speed and 7 % of life stolen, the application gives 80 % and 14 %. The rest is right: Dragon Talon 98-146 and 5362 (level 17), defense 308, life, mana, stamina, attributes, resistances and the other lines. Burst of Speed adds nothing to the lines of speed: the application shows it apart, 41 % and 47 % |
 | 2026-12-29 | 52 | Dragon Talon right (same capture, set II instead of I); Dragon Tail left | 98-146 and 5362 at level 17 |
+| 2026-12-29 | 72 | rule found for TASK-254 (two captures) | Picsou, set I. Shadowfang right, Suicide Branch left: 9 % of life and mana stolen. Weapons exchanged: both lines disappear, the other visible lines do not change. The statistics on the hits come from the right hand only. Berserk shows 127-356 and 6417 / 5566, then 155-316 and 5566 / 6417: not compared yet, the save read held no weapon in set I |
 <!-- SECTION:NOTES:END -->
