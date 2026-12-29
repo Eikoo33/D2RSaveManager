@@ -1,9 +1,10 @@
 ---
 id: TASK-263
 title: 'Icons on the text buttons: move, list, unfold, buffer, backup, folder'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-12-29T23:56:50Z'
+updated_date: '2026-12-29T23:57:31Z'
 labels:
   - frontend
 milestone: m-15
@@ -72,4 +73,6 @@ User request of 2026-12-30, with screenshots of seven text buttons without an ic
 | 2026-12-30 | Column A for Put in the buffer, Back up now and Open the backup folder | user |
 | 2026-12-30 | The seven buttons and the same actions elsewhere | user |
 | 2026-12-30 | A task of its own, in release 1.10, at once | user |
+
+| 2026-12-30 | Development stopped a few minutes after its start: it resumes tomorrow | user |
 <!-- SECTION:NOTES:END -->
