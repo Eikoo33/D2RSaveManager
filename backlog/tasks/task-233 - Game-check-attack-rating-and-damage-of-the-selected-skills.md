@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:25:05Z'
+updated_date: '2026-12-29T13:27:13Z'
 labels:
   - game-data
   - backend
@@ -397,4 +397,13 @@ Capture of Nekryo, weapon set I, a dagger bought or picked up in the right hand.
 | Poison Dagger without a dagger | nothing (said by the user) | the values of the bare hands | to correct: `knif` does not work with bare hands. It confirms the rule deduced from `spea` |
 
 The screen rounds to the nearest thousand from 10000: 10684 gives 11K, 12783 gives 13K.
+
+Capture of Clood, weapon set I, bare hands (a shield that he cannot use), in town.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Vengeance 3 | 798, 4-14, yellow | 798, 4-14 | values confirmed. Colour to settle: the cold of the skill (0-1 here) should make it blue by our rule |
+| Sanctuary 3 | 17-50, blue | 17-50, orange | values confirmed. The magic damage stays orange (user decision) |
+
+Colour of Vengeance, two readings: the game drops a cold damage below one point, or it looks at the elements of the items only (here lightning 1-6), without the three parts of the skill. The weapon set II, whose cold part is larger, decides: blue for the first reading, yellow for the second.
 <!-- SECTION:NOTES:END -->
