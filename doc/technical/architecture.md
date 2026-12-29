@@ -367,8 +367,8 @@ frontend/src/
                     folder of a component is in frontend.md, Folders of the components
     shell/             the application itself: choice of the game mode, About window, new version banner
     characters/        Characters tab
-    character-sheet/   sheet of a character. wearer.css: the doll and the statistics columns of the Mercenary tab,
-                       loaded by SheetMercenary
+    character-sheet/   sheet of a character. wearer.css: layout of the doll and of the statistics blocks of the
+                       Character and Mercenary tabs, loaded by SheetCharacter and SheetMercenary
       skills/          Skills tab of the sheet
       statistics/      statistics of the sheet and detail of a value
     stash/             sheet of a shared stash

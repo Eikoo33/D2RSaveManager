@@ -511,8 +511,12 @@ The interface is a web application, served on the user's machine by the backend,
     - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
-    2. a first row: its equipment doll with its skills under it, then a **Statistics** panel, with its defense, its attack rating and its damage;
-    3. a second row: **Resistances** and **Advanced statistics** side by side, one under the other on a narrow window.
+    2. its equipment doll with its skills under it;
+    3. a **Statistics** panel, with its defense, its attack rating and its damage;
+    4. **Resistances**;
+    5. **Advanced statistics**.
+
+    The blocks are placed as in the **Character** tab. In a wide window, the resistances and the advanced statistics are at the right of the statistics. In a narrower one, they go under them.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 

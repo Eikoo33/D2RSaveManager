@@ -381,7 +381,7 @@ Which panels appear:
 - In the Transfer tab, the cells go from **24 to 34 px** with the width of the owner window. The columns have a width of `cols` cells, and wrap without shrinking.
 - The Overview takes the whole width of the sheet. So its columns reach their 34 px width by themselves.
 - The doll of the Character tab and the Skills block under it have a set width of 272 px. They only shrink when the tab is narrower (see "Character tab").
-- On the Mercenary tab, the doll and the Skills block share one column (`.equipment-column`). It is 272 px wide at most and shrinks to 204 px, the width of a doll with cells of 34 px. So the statistics stay beside it as long as this doll fits.
+- On the Mercenary tab, the doll and the Skills block share one column (`.equipment-column`). It is 272 px wide at most and shrinks to 204 px, the width of a doll with cells of 34 px. So the statistics stay beside it as long as this doll fits (see "Wearer blocks").
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
@@ -559,30 +559,39 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 ### Wearer blocks
 
-*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
+*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. Both tabs have the same blocks, in the same places:
 
-- **First row**: the doll with the Skills block under it, then the main statistics. The Skills block is 272 px wide. It shrinks to 204 px, the width of the doll, before the statistics go under it.
-- **Second row**, 12 px below: Resistances and Advanced statistics side by side.
+1. the doll, with the Skills block under it;
+2. Statistics;
+3. Resistances, then Advanced statistics.
 
-Widths of the statistics columns of the Mercenary tab, with 16 px between columns:
+The Mercenary tab has the identity card and the help sentence above them. The widths of the blocks and the gaps are the same on both tabs (see "Character tab" above). A block of statistics is never stretched. It only shrinks when the tab itself is narrower than it.
 
-| Column | Width |
-|---|---|
-| Statistics | 340 px |
-| Resistances | 440 px |
-| Advanced statistics | 340 px |
+**The doll of the mercenary** has a width of its own. It is 272 px wide, as on the Character tab. It shrinks to 204 px before another block goes to the next row. The Skills block follows its width.
 
-They are left-aligned and never stretched. A column only shrinks when the tab itself is narrower than it.
-
-**Rows by width.** The rows wrap when the tab is too narrow for them:
+**Rows by width.** The width of the Mercenary tab chooses its rows. The side window of the auras is not part of this width.
 
 | Width of the tab | Rows |
 |---|---|
-| 796 px or more | Resistances and Advanced statistics side by side (440 + 16 + 340) |
-| under 796 px | Advanced statistics go under Resistances |
-| under 560 px | Statistics go under the doll and the Skills block too (doll of 6 columns, 204 px, + 16 + 340) |
+| 1084 px or more | the doll, Statistics, then Resistances above Advanced statistics |
+| from 1016 to 1084 px | the same row, with a narrower doll (204 + 16 + 340 + 16 + 440 = 1016) |
+| from 796 to 1016 px | the doll and Statistics, then Resistances and Advanced statistics (440 + 16 + 340 = 796) |
+| from 560 to 796 px | the doll and Statistics, then Resistances, then Advanced statistics |
+| under 560 px | one block per row (204 + 16 + 340 = 560) |
 
-- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px.
+**Windows with a single row.** In the Characters tab, the width of the browser window decides. The page is enlarged in a large window, so it holds fewer pixels of the sheet:
+
+| Enlargement of the page | Character | Mercenary without auras | Mercenary with the side window of the auras |
+|---|---|---|---|
+| none | 1676 px or more | 1608 px or more | 1890 px or more, in a window under 900 px high |
+| 115% | 1926 px or more | 1848 px or more | 2172 px or more |
+| 130% | always | always | 2454 px or more |
+| 145% | always | always | 2736 px or more |
+
+The sheet of a backup is 900 px wide at most. It never has a single row, except for a mule without auras.
+
+- The mercenary of a mule has no doll. Its statistics are on a single row from 796 px.
+- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px, or between 1016 and 1084 px.
 - The CSS rules of these blocks: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
 
 ### Mercenary card

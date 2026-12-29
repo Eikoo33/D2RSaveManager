@@ -280,10 +280,10 @@ export const columns = (w: W, who: 'character' | 'mercenary') =>
   wearer(w, who)
     .findAll('.stats-column')
     .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-/** blocks of the Character tab, side by side, or rows of the Mercenary tab (those of its `.merc-body`), each one the
- * list of its cells: the doll ("doll") or the subtitles of a statistics column */
+/** blocks of the Character or Mercenary tab, side by side in a wide tab, each one the list of its cells: the doll
+ * ("doll") or the subtitles of a statistics column */
 export const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
-  [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
+  [...tabPanel(w).get(`.wearer.${who}.wearer-body, .wearer.${who} > .wearer-body`).element.children].map((row) =>
     [row, ...row.querySelectorAll('*')]
       .filter((c) => c.matches('.wearer-doll, .stats-column'))
       .map((c) =>

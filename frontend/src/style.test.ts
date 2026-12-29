@@ -649,19 +649,41 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
+  // layout of the Character and Mercenary tabs, in the style sheet that both load
+  const wearer = components['./components/character-sheet/wearer.css']
+  const basis = (source: string, selector: string) =>
+    Number(/flex: \d+ 1 (\d+)px;/.exec(rule(source, selector)!)![1])
+  const blockGap = () => Number(/gap: 12px (\d+)px;/.exec(rule(wearer, '.wearer-body')!)![1])
+
   it('gives the blocks of the Character tab their full size, on two rows at 1440 px', () => {
-    const tab = scoped('SheetCharacter')
-    const basis = (selector: string) => Number(/flex: [01] 1 (\d+)px;/.exec(rule(tab, selector)!)![1])
-    const gap = Number(/gap: 12px (\d+)px;/.exec(rule(tab, '.character')!)![1])
+    const gap = blockGap()
     // eight columns of cells of 34 px, the largest of CharacterLayout
-    expect(basis('.equipment-column')).toBe(8 * 34)
-    expect([basis('.stats-main,\n.stats-advanced'), basis('.stats-resistances')]).toEqual([340, 440])
+    expect(basis(wearer, '.equipment-column')).toBe(8 * 34)
+    const main = basis(wearer, '.stats-main,\n.stats-advanced')
+    const resistances = basis(wearer, '.stats-resistances')
+    expect([main, resistances]).toEqual([340, 440])
     // under the doll and the statistics, the resistances and the advanced statistics are side by side; on the same line
     // as them, one above the other. 844 px: window of a backup, narrower than the 848 px of the tab without its scroll
     // bar
-    expect(rule(tab, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
-    expect(basis('.equipment-column') + gap + 340).toBeLessThanOrEqual(844)
-    expect(basis('.stats-resistances') + gap + 340).toBeLessThanOrEqual(844 - 10)
+    expect(rule(wearer, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
+    expect(basis(wearer, '.equipment-column') + gap + main).toBeLessThanOrEqual(844)
+    expect(resistances + gap + main).toBeLessThanOrEqual(844 - 10)
+  })
+
+  it('takes the layout of the Character and Mercenary tabs from one style sheet', () => {
+    for (const tab of ['SheetCharacter', 'SheetMercenary']) {
+      expect(byName[tab], tab).toContain('<style scoped src="./wearer.css"></style>')
+      expect(scoped(tab), tab).not.toMatch(/\.stats-|\.wearer/)
+    }
+    expect(scoped('SheetCharacter')).not.toContain('.equipment-column')
+  })
+
+  it('shrinks the doll of the mercenary down to six columns, so that its statistics stay beside it', () => {
+    const column = rule(scoped('SheetMercenary'), '.mercenary .equipment-column')!
+    expect(basis(scoped('SheetMercenary'), '.mercenary .equipment-column')).toBe(6 * 34)
+    // it takes the room left on its line before the resistances do, up to its width on the Character tab
+    expect(Number(/flex: (\d+) /.exec(column)![1])).toBeGreaterThan(100)
+    expect(column).toContain(`max-width: ${basis(wearer, '.equipment-column')}px;`)
   })
 
   it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {

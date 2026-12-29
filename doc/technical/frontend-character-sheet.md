@@ -155,7 +155,7 @@ flowchart TD
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
 ```
 
-`SheetMercenary` also uses a file of its own, `components/character-sheet/wearer.css`. It is the scoped style of the doll and of the statistics columns.
+`SheetCharacter` and `SheetMercenary` both load `components/character-sheet/wearer.css` in their scope. It is the layout of their doll and of their blocks of statistics.
 
 The sheet stands in a window of its page. The parent gives the frame, with the global class `window` of `style.css`:
 
@@ -1186,7 +1186,7 @@ Each wearer has its own tab (character sheet in tabs).
 `SheetCharacter` draws, from top to bottom:
 
 1. the legend of the colours of the values, a [`LegendRow`](#legendrow-and-layoutlegend);
-2. `section.wearer.character`: three blocks in a wrapping flex, with gaps of 12 and 16 px.
+2. `section.wearer.character.wearer-body`: three blocks in a wrapping flex, with gaps of 12 and 16 px. The class `wearer-body` and the blocks take their rules from `wearer.css`, like the Mercenary tab.
 
 | Block | Content | `flex` |
 |---|---|---|
@@ -1206,31 +1206,24 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
 
 1. `MercenaryCard`, when `mercenary` is not null;
 2. the [help sentence](#help-sentences), when the statistics are known;
-3. `div.merc-body`, with two rows:
-   - `.wearer-body`: `.equipment-column`, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table. [`AuraChoice`](#aurachoice) and [`TimedSkillChoice`](#timedskillchoice) come under it, in the same panel;
-   - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
+3. `div.wearer-body`, with the same three blocks as the [Character tab](#character-tab): `.equipment-column`, `.stats-main` and `.stats-side`.
 
-`.equipment-column` holds the doll, then the slot `skills` with the block [`SelectedSkills`](#selectedskills). The mercenary of a mule has neither doll nor skills.
+- `.equipment-column` holds the doll, then the slot `skills` with the block [`SelectedSkills`](#selectedskills). The mercenary of a mule has neither doll nor skills.
+- Only the `StatsPanel` of `.stats-main` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table. [`AuraChoice`](#aurachoice) and [`TimedSkillChoice`](#timedskillchoice) come under it, in the same panel.
+- `.stats-side` holds the resistances (`.stats-resistances`), then the advanced statistics (`.stats-advanced`).
 
 When `mercenaryStats` is null, the tab has no statistics. So it has neither `AuraChoice`, nor `TimedSkillChoice`, nor skills. The bar under the tabs still offers the weapon set when an aura can act.
 
-The widths come from `components/character-sheet/wearer.css`:
+The layout comes from `components/character-sheet/wearer.css`, which both tabs load. `SheetMercenary` changes one rule, the width of `.equipment-column`:
 
-| Block | Width |
-|---|---|
-| `.equipment-column` | from 204 to 272 px (`1 1 204px`), depending on the room beside the main statistics |
-| the main statistics, the advanced statistics | 340 px |
-| the resistances | 440 px |
+| Tab | `flex` of `.equipment-column` | Effect |
+|---|---|---|
+| Character | `0 1 272px` | the doll keeps its width while another block is beside it |
+| Mercenary | `999 1 204px`, 272 px at most | the doll shrinks to 204 px before a block goes to the next row |
 
-A column shrinks only when the tab itself is narrower. The columns wrap when the tab is narrower than the row.
+The large `999` gives the free room of the row to the doll first. `.stats-side`, which also grows, takes the rest.
 
-The width of the tab decides the shape:
-
-| Width of the tab | Shape |
-|---|---|
-| 796 px or more | both rows whole |
-| from 560 to 796 px | the advanced statistics go under the resistances |
-| under 560 px | the statistics go under the doll too |
+The rows by width are in [ui-design-character-sheet.md, Wearer blocks](ui-design-character-sheet.md#wearer-blocks).
 
 The auras are in the side window ([`MercenaryAuras`](#mercenaryauras)).
 
