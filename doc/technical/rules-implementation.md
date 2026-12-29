@@ -1747,9 +1747,9 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
-- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`. It is `None` for a skill that keeps less and has an `own_damage` in `SkillUse`: the skill then has no damage.
+- `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`. It is `None` for `ECHOING_STRIKE`, which then has no damage.
 - `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gets what the part takes away as a negative `mindamage` and `maxdamage`, so the percents of `damage::physical` need no change.
-- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once.
+- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` adds the own damage of the blades after it.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1763,9 +1763,9 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `PHYSICAL_ONLY` | 20 | the physical damage. The other kinds of damage are taken out |
 | `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon and the own damage |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
-| `WEAPON_PART` | 24 | no damage: the part of the weapon that counts is not known |
+| `OWN_DAMAGE_OF_A_BLADE` | 24 | the same as `OWN_DAMAGE_ADDED`, for Blade Fury |
 | `AROUND_THE_BEARER` | 25 | the damage of an aura around its bearer, given by `Caster::around` |
-| `WEAPON_PART_OF_THE_WARLOCK` | 28 | the same as `WEAPON_PART` |
+| `ECHOING_STRIKE` | 28 | no damage: how the damage of the weapon and the own damage add up is not known |
 
 A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has a `descatt`, and `Spell` when it has none:
 
@@ -1779,6 +1779,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
 | `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
 | `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, the normal damage, the poison, a type of damage at 0 |
+| `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |

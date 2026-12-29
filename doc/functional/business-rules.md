@@ -4785,7 +4785,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot and Blade Shield](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4809,12 +4809,13 @@ flowchart TD
 | 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
-| 24, 28 | a part of the damage of the weapon, then the physical damage of the skill | Blade Fury, Echoing Strike |
+| 24 | [a part of the damage of the weapon](#part-of-the-damage-of-the-weapon), then the physical damage of the skill, as for the calculation 5 | Blade Fury |
+| 28 | a part of the damage of the weapon, and the physical damage of the skill | Echoing Strike |
 | 25 | the [damage around the bearer](#damage-of-an-aura-around-its-bearer). The weapon adds nothing | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
 | 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
 | 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 
-- The damage of the calculations 24 and 28 [is not calculated](#skills-without-a-value).
+- The damage of the calculation 28 [is not calculated](#skills-without-a-value).
 - Enhanced Entropy has the calculation 5 and Thorns the calculation 6. They [have no value](#skills-without-a-value).
 - The guide does not describe the numbers 27 and 28. The meaning of the number 27 is deduced from the tables.
 
@@ -4850,7 +4851,7 @@ The items can add two different damages:
 4. Apply the sum of the percents once. Drop the remainder.
 5. Add the normal damage of the items.
 6. Add the elemental damages of the items and of the auras. The skill does not change them.
-7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 22.
+7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6, 22 and 24.
 
 - **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
 - **Skill of an item.** A skill that an item gives counts too.
@@ -4869,7 +4870,7 @@ The items can add two different damages:
 
 The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
 
-Multiple Shot keeps 96/128. The part replaces the steps 4 to 6 above:
+Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. The part replaces the steps 4 to 6 above:
 
 ```mermaid
 flowchart TD
@@ -4881,6 +4882,7 @@ flowchart TD
     M --> S
     F --> S
     S --> K["The types of damage share the whole points of the sum"]
+    K --> O["+ own damage of the skill, in full:<br/>the three skills of blades"]
 ```
 
 | Rule | Source |
@@ -4890,6 +4892,8 @@ flowchart TD
 | the sum is rounded down once | the same capture. With a rounding for each type of damage it would be 882–6065 |
 | the poison, and the elemental damages of the auras and of the active skills, have the part | deduced from the elemental damages of the items. To check |
 | the normal damage has the part, after the percents | deduced. To check |
+| the own damage of Blade Shield counts in full, and the percents of the weapon do not raise it | a capture of Blade Shield: 975–1144 |
+| Blade Sentinel and Blade Fury follow Blade Shield | deduced from their columns and from their description, which are the same. To check |
 
 - **Types of damage.** Each type is rounded down. The points that miss go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
 - **Type without a point.** A type of damage that has 0 on both bounds is left out.
@@ -4902,6 +4906,14 @@ Calculation of Multiple Shot 29 of Valhara, weapon set I:
 3. 81–558 × 1076 / 100 = 871.56–6004.08.
 4. The elements have 17–83. The part is 12.75–62.25.
 5. The sum is 884.31–6066.33. The damage is 884–6066.
+
+Calculation of Blade Shield 31 of an Assassin with bare hands. She has 81 % for her strength. The game shows 41–73 for Attack, 1667 for the attack rating of both, and 975–1144 for Blade Shield:
+
+1. The skill has 189–218 of its own. She has 40 points in Blade Sentinel and Blade Fury. Each point gives 10 %. The own damage is 189–218 × (100 + 400) / 100 = 945–1090.
+2. Her hands have 1–2. The part is 0–1. The percents give 0–1.81.
+3. Her items have 15–45 of cold and 25 of poison. The part is 11.25–33.75 and 18.75.
+4. The sum of the weapon is 30–54.31, so 30–54.
+5. The damage is 945 + 30 = 975 and 1090 + 54 = 1144.
 
 #### Weapon of a selected skill
 
@@ -4936,7 +4948,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 
 #### Own damage of a skill that uses the weapon
 
-Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives the [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) that the skill keeps.
+Some skills of the calculations 5, 6, 22 and 24 have a `SrcDam`. This column gives the [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) that the skill keeps.
 
 | Skills | Share of the weapon | Own damage |
 |---|---|---|
@@ -4946,7 +4958,7 @@ Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives t
 | Poison Dagger, Poison Javelin, Plague Javelin | whole | poison |
 | Magic Arrow | whole | physical, 1 point per level |
 | Conversion, Tiger Strike, Cobra Strike | whole | none |
-| Blade Sentinel, Blade Shield | three quarters | physical. The damage is not calculated |
+| Blade Sentinel, Blade Shield, Blade Fury | three quarters | physical |
 
 The own damage follows the [steps of a spell](#steps-of-the-calculation): synergies, then percent of the element. Then it joins the damage of the weapon:
 
@@ -4955,7 +4967,7 @@ The own damage follows the [steps of a spell](#steps-of-the-calculation): synerg
 
 | Rule | Source |
 |---|---|
-| the own damage adds to the damage of the weapon | the guide, for the calculation 5. To check |
+| the own damage adds to the damage of the weapon | the guide, for the calculation 5. A capture of [Blade Shield](#part-of-the-damage-of-the-weapon) confirms it. To check for the others |
 | the percents of the weapon do not raise the 1 point per level of Magic Arrow | deduced from its description, which shows it apart from the damage of the weapon. To check. The flat damage of Bash is raised |
 | the percent of the element of the items raises the damage of the items and the own damage | deduced from the damage of the items and from the damage of the spells. To check |
 | Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
@@ -5260,12 +5272,10 @@ The first rows are about the skill itself. The rows with a condition depend on t
 |---|---|---|---|
 | empty | Left Hand Swing, and every skill without a damage on the screen, such as Might | everything | the tables give no calculation |
 | 5 | Enhanced Entropy | everything | it is a passive skill. The table gives it no damage |
-| 5 | Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps [96/128 of the damage of the weapon](#part-of-the-damage-of-the-weapon). It also has a damage of its own. It is not known whether the part and the percents apply to this damage |
 | 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
 | 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
-| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon, and it has a damage of its own, as Blade Sentinel. The game shows no attack rating for it |
-| 24 | Blade Fury | the damage. The attack rating is given | the same as Blade Sentinel |
-| 28 | Echoing Strike | the damage. The attack rating is given | the same as Blade Sentinel, with 116/128 |
+| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon, and it has a damage of its own. It is not known how the two add up. The game shows no attack rating for it |
+| 28 | Echoing Strike | the damage. The attack rating is given | it keeps 116/128 of the damage of the weapon, and it has a damage of its own. It is not known how the two add up |
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
@@ -5276,7 +5286,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe and of Multiple Shot. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot and of Blade Shield. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|

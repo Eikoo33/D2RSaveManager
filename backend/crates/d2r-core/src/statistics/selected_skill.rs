@@ -20,7 +20,7 @@ use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_totals, mercenary_level};
 use crate::skill_formulas::{FormulaLevel, evaluate};
-use crate::skill_use::{OwnDamage, SkillUse, WeaponChoice, WeaponTypes};
+use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 pub use super::shield_and_boots::holy_shield_changes;
@@ -147,10 +147,12 @@ const OWN_DAMAGE_ALONE: u32 = 23;
 /// attacks is not in it.
 const AROUND_THE_BEARER: u32 = 25;
 
-/// The numbers of `descdam` of a missile that keeps a part of the damage of the weapon and has a
-/// damage of its own: that of Blade Fury and that of Echoing Strike. Their damage is not known.
-const WEAPON_PART: u32 = 24;
-const WEAPON_PART_OF_THE_WARLOCK: u32 = 28;
+/// The number of `descdam` whose calculation is that of [`OWN_DAMAGE_ADDED`] for a missile that
+/// keeps a part of the damage of the weapon: that of Blade Fury.
+const OWN_DAMAGE_OF_A_BLADE: u32 = 24;
+
+/// The number of `descdam` of Echoing Strike, whose damage is not known.
+const ECHOING_STRIKE: u32 = 28;
 
 /// The `SrcDam` of a skill that keeps the whole damage of the weapon.
 const WHOLE_WEAPON: i64 = 128;
@@ -277,8 +279,8 @@ fn selected_skill(
         | CHARGES_APART
         | ELEMENT_APART
         | PHYSICAL_ONLY
-        | WEAPON_PART
-        | WEAPON_PART_OF_THE_WARLOCK
+        | OWN_DAMAGE_OF_A_BLADE
+        | ECHOING_STRIKE
         | OWN_DAMAGE_APART
         | OWN_DAMAGE_ADDED
         | WITH_CONCENTRATION
@@ -307,6 +309,7 @@ fn selected_skill(
     let is_added = matches!(
         calculation,
         OWN_DAMAGE_ADDED
+            | OWN_DAMAGE_OF_A_BLADE
             | EXPLOSION_ADDED
             | OWN_DAMAGE_THROWN
             | WITH_CONCENTRATION
@@ -356,8 +359,8 @@ fn selected_skill(
     let added = SkillPercents {
         attack_rating: rating_percent,
         damage: percent.zip(value(&screen.damage_formulas[1])),
-        weapon_part: Some(skill_use.weapon_share.map_or(WHOLE_WEAPON, i64::from))
-            .filter(|&part| part == WHOLE_WEAPON || skill_use.own_damage == OwnDamage::default()),
+        weapon_part: (calculation != ECHOING_STRIKE)
+            .then(|| skill_use.weapon_share.map_or(WHOLE_WEAPON, i64::from)),
     };
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let added_by = Source::Skill {
@@ -502,8 +505,7 @@ struct SkillPercents {
     attack_rating: Option<i64>,
     /// Its percent of the physical damage, and its flat damage.
     damage: Option<(i64, i64)>,
-    /// The part of the damage of the weapon that it keeps, over [`WHOLE_WEAPON`]. How a skill that
-    /// has a damage of its own keeps a part is not known.
+    /// The part of the damage of the weapon that it keeps, over [`WHOLE_WEAPON`].
     weapon_part: Option<i64>,
 }
 
@@ -876,14 +878,6 @@ mod tests {
         let points = [("Guided Arrow", 3), ("Multiple Shot", 4)];
         let arrow = character(AMAZON, &points, vec![bow()]);
         assert_eq!(shown(&arrow, "Guided Arrow"), [(None, Some((55, 276)))]);
-    }
-
-    /// Blade Sentinel keeps 96 / 128 of the damage of the weapon and has a damage of its own.
-    #[tag(unit)]
-    #[test]
-    fn a_skill_with_its_own_damage_and_a_part_of_the_weapon_has_an_attack_rating_alone() {
-        let assassin = character(ASSASSIN, &[("Blade Sentinel", 4)], vec![claw(RIGHT)]);
-        assert_eq!(shown(&assassin, "Blade Sentinel"), [(Some(480), None)]);
     }
 
     /// The capture of Valhara, in memory: a bow of 108–744 with 736 % and the 240 % of the skill,
@@ -1440,17 +1434,66 @@ mod tests {
         assert!(rating.is_some());
     }
 
-    /// Blade Sentinel and Blade Shield keep 96 / 128 of the damage of the weapon.
+    /// The three skills keep 96 / 128 of the damage of the weapon: 15–75 × 250 % = 37.5–187.5. Their
+    /// own damage counts in full, without the percents of the weapon. Level 5, and 10 % per point
+    /// of the two others: 18–22, 21–50 and 20–22, with 30 %, 30 % and 60 %.
     #[tag(unit)]
     #[test]
-    fn the_blades_of_the_assassin_have_an_attack_rating_alone() {
+    fn the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon() {
         let points = [("Blade Sentinel", 3), ("Blade Shield", 3)];
         let assassin = character(ASSASSIN, &points, vec![claw(RIGHT)]);
-        for name in ["Blade Sentinel", "Blade Shield"] {
-            assert_eq!(shown(&assassin, name), [(Some(480), None)], "{name}");
+        let blades = [("Blade Sentinel", (60, 215)), ("Blade Shield", (64, 252))];
+        for (name, damage) in blades {
+            assert_eq!(
+                shown(&assassin, name),
+                [(Some(480), Some(damage))],
+                "{name}"
+            );
             // the fourth formula of Blade Sentinel is its length: it is not a magic damage
             assert_eq!(hits(&assassin, name).converted, None, "{name}");
         }
+        // 5 × 10 = 50 % of attack rating
+        let points = [&points[..], &[("Blade Fury", 3)]].concat();
+        let assassin = character(ASSASSIN, &points, vec![claw(RIGHT)]);
+        let fury = [(Some(720), Some((69, 222)))];
+        assert_eq!(shown(&assassin, "Blade Fury"), fury);
+    }
+
+    /// The capture of Vara, in memory: bare hands with 81 % of strength, 15–45 of cold and 25 of
+    /// poison. The game shows 41–73 for Attack. Blade Shield 31 has 189–218 with 400 %, so 945–1090,
+    /// and the part of the hands is 0–1.81 + 11.25–33.75 + 18.75 = 30–54. The game shows 975–1144.
+    #[tag(unit)]
+    #[test]
+    fn blade_shield_with_bare_hands_has_the_damage_that_the_game_shows() {
+        let points = ["Blade Sentinel", "Blade Fury", "Blade Shield"].map(|name| (name, 20));
+        let ring = [
+            (ALL_SKILLS, 0, 9),
+            (COLD_MIN, 0, 15),
+            (COLD_MAX, 0, 45),
+            (POISON_MIN, 0, 128),
+            (POISON_MAX, 0, 128),
+            (POISON_LENGTH, 0, 50),
+        ];
+        let assassin = Character {
+            strength: 81,
+            ..character(ASSASSIN, &points, vec![worn("rin", 6, &ring)])
+        };
+        assert_eq!(
+            with_kinds(&assassin, "Attack").1,
+            Some(vec![
+                (DamageKind::Physical, 1, 3),
+                (DamageKind::Cold, 15, 45),
+                (DamageKind::Poison, 25, 25),
+            ])
+        );
+        assert_eq!(
+            with_kinds(&assassin, "Blade Shield").1,
+            Some(vec![
+                (DamageKind::Physical, 945, 1092),
+                (DamageKind::Cold, 12, 34),
+                (DamageKind::Poison, 18, 18),
+            ])
+        );
     }
 
     /// The bow has 20–100 × 200 %, and the attack rating of the Amazon is 470.
@@ -1669,13 +1712,11 @@ mod tests {
         assert_eq!(selected(&amazon, "Lightning Fury"), needed);
     }
 
-    /// Blade Fury and Lightning Bolt keep 96 / 128 of the damage of the weapon, Echoing Strike
-    /// 116 / 128. The screen shows no attack rating for Lightning Bolt. Level 5: 5 × 10 = 50 %.
+    /// How the damages of Echoing Strike and of Lightning Bolt add up is not known. The screen
+    /// shows no attack rating for Lightning Bolt. Level 5: 5 × 10 = 50 %.
     #[tag(unit)]
     #[test]
-    fn a_missile_that_keeps_a_part_of_the_damage_of_the_weapon_has_an_attack_rating_at_most() {
-        let assassin = character(ASSASSIN, &[("Blade Fury", 3)], vec![claw(RIGHT)]);
-        assert_eq!(shown(&assassin, "Blade Fury"), [(Some(720), None)]);
+    fn a_missile_whose_damage_is_not_known_has_an_attack_rating_at_most() {
         let bare = character(ASSASSIN, &[("Blade Fury", 3)], vec![]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
         assert_eq!(selected(&bare, "Blade Fury"), needed);
@@ -2146,9 +2187,8 @@ mod tests {
         assert_eq!(results(GameKind::Warlock), WARLOCK_KIND);
     }
 
-    const EXPANSION: [&str; 26] = [
+    const EXPANSION: [&str; 25] = [
         "1 weapon: Whirlwind, Maul",
-        "5 attack rating alone: Blade Sentinel, Blade Shield",
         "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
             Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
             Spike, Meteor, Thunder Storm, Blizzard, Chilling Armor, Hydra, Frozen Orb, \
@@ -2157,7 +2197,7 @@ mod tests {
             Volcano, Tornado, Armageddon, Hurricane, Fire Trauma, Psychic Hammer, Shock \
             Field, Lightning Sentry, Mind Blast, Death Sentry",
         "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
-            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+            Dagger, Conversion, Fire Claws, Tiger Strike, Blade Sentinel, Cobra Strike, Blade Shield",
         "6 nothing: Thorns",
         "6 weapon: Exploding Arrow, Immolation Arrow, Freezing Arrow",
         "7 weapon: Jab, Multiple Shot, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
@@ -2178,13 +2218,12 @@ mod tests {
         "21 nothing: Lightning Bolt",
         "22 weapon: Poison Javelin, Plague Javelin, Lightning Fury",
         "23 weapon: Rabies",
-        "24 attack rating alone: Blade Fury",
+        "24 weapon: Blade Fury",
         "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
     ];
-    const WARLOCK_KIND: [&str; 31] = [
+    const WARLOCK_KIND: [&str; 30] = [
         "1 weapon: Whirlwind, Maul",
-        "5 attack rating alone: Blade Sentinel, Blade Shield",
         "5 nothing: Enhanced Entropy",
         "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
             Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
@@ -2195,7 +2234,7 @@ mod tests {
             Field, Lightning Sentry, Mind Blast, Death Sentry, Eldritch Blast, Ring of \
             Fire, Apocalypse",
         "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
-            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+            Dagger, Conversion, Fire Claws, Tiger Strike, Blade Sentinel, Cobra Strike, Blade Shield",
         "6 nothing: Thorns",
         "6 spell: Blade Warp",
         "6 weapon: Exploding Arrow, Immolation Arrow, Freezing Arrow",
@@ -2218,7 +2257,7 @@ mod tests {
         "22 weapon: Poison Javelin, Plague Javelin, Lightning Fury",
         "23 spell: Blood Boil",
         "23 weapon: Rabies",
-        "24 attack rating alone: Blade Fury",
+        "24 weapon: Blade Fury",
         "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
         "27 damage per second: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
