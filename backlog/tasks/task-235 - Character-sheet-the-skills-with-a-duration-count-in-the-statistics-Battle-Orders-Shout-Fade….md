@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T07:03:03Z'
+updated_date: '2026-12-29T09:09:16Z'
 labels:
   - backend
   - frontend
@@ -55,6 +55,9 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #3 Each value they change shows it, and its detail names the skill and its level
 - [ ] #4 business-rules.md gives the rule of each skill and its source
 - [ ] #5 The values are compared with captures of the game, or marked to check
+- [ ] #6 Each tab lists in Other auras only the auras that change a value of its sheet
+- [ ] #7 In Other auras, the level and the items of an aura are those of the weapon set shown
+- [ ] #8 The Character tab shows the damage around the character of an aura given by an item, with the masteries and the percents of the items in its detail
 <!-- AC:END -->
 
 ## Definition of Done
@@ -74,9 +77,16 @@ Open points, to ask the user through the question dialog when the task starts:
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
-| 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `0e8bcd56` (wip, speeds of the auras) | not run yet | paused on 2026-12-29: documents and checks of the speeds, then the scan, then the API |
-| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | to do |
-| 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+| 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `6d4b33aa`..`e15fdbb9` / `8492fb2b` | GATES OK, 4028 passed, 0 failed, 2 ignored | done |
+| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` | | coded, runner to come |
+| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | coded, runner to come |
+| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` | | coded, runner to come |
+| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` | | coded, check on real answers in progress |
+| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` | | coded, check on real answers in progress |
+| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` | | coded, runner to come |
+| 6 | 3g | rust-developer | Measure and optimisation of the scan | | | in progress |
+| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | | | to do |
+| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -97,4 +107,24 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | Frenzy is in the list only with a melee weapon in each hand in the set shown | user |
 | 2026-12-29 | A single line of run / walk speed: Increased Speed is one of its sources | orchestrator |
 | 2026-12-29 | The scan may cost at most 5 % more than before the task (measured 20 % more after increment 1b) | orchestrator |
+| 2026-12-29 | The look of the block Active skills is approved on pictures | user |
+| 2026-12-29 | The link "Back to the skills of the game" of the Character tab also unticks the active skills | user |
+| 2026-12-29 | The link of the Mercenary tab unticks nothing | orchestrator |
+| 2026-12-29 | The card of a selected skill shows the level that its values count, Battle Command included. The menus and the Skills tab keep the level without it | orchestrator |
+| 2026-12-29 | The parameters `shape` and `holyShield` leave the API. The fields of the answer stay: the cards read them | orchestrator |
+| 2026-12-29 | The Mercenary tab does not list an aura that has no effect on the mercenary (Holy Shock of Azula, from Dream). Same for every aura without an effect | user |
+| 2026-12-29 | The Character tab follows the same rule (Holy Freeze of the mercenary). An aura that only gives mana, stamina or speed is not listed for the mercenary, whose sheet shows none of them. The choice stays common to both tabs | orchestrator |
+| 2026-12-29 | This correction is made in this task: it touches the same files | orchestrator |
+| 2026-12-29 | In Other auras, an aura shows only the level of the weapon set shown, with the mention of that set | user |
+| 2026-12-29 | Its items are those that count with the weapon set shown. An aura that this set does not have is not listed, and keeps its ticked state | orchestrator |
+| 2026-12-29 | The Character tab shows the damage that an aura given by an item deals around the character, masteries and percents of the items included | user |
+| 2026-12-29 | This damage is a third card "Aura" of the block Skills, after Left and Right | user |
+| 2026-12-29 | This addition is made in this task, before its merge | user |
+| 2026-12-29 | The card is there only for an aura ticked in Other auras. The auras of the items of the mercenary have no such card | orchestrator |
+| 2026-12-29 | The percent of the element counts twice for the damage that Holy Shock adds to the attacks. Capture of the user: Azula, Throw 580-48K; the application gave 576-3087, the corrected rule gives 580-47918 | game |
+| 2026-12-29 | Sanctuary given by an item changes no other value of the sheet: its card is always shown, without a checkbox | user |
+| 2026-12-29 | The scan is optimised before the merge | user |
+| 2026-12-29 | The names of the weapon sets I and II are corrected in a task of their own, after this one | user |
+| 2026-12-29 | The percent of the element counts twice for Enchant. Capture of the user: Azula, Enchant 9 (54-79 in its tooltip), Throw 580 becomes 673. Counted once: 634 | game |
+| 2026-12-29 | With Enchant active, the damage is red although a poison damage counts. Without it, it is green | game |
 <!-- SECTION:NOTES:END -->
