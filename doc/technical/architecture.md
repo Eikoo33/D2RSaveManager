@@ -413,6 +413,7 @@ frontend/src/
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
+                    itemCount() (text of the number of items of a list),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
                     thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
                     gives what became of each item), outcomeParts() (the outcomes to write)

@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
 import { api, type FavouriteList, type FavouritesBufferResult, type FavouritesView, type ItemRecord } from './api'
-import { t } from './i18n'
+import { t, tCount } from './i18n'
 import { showBuffer } from './moveBuffer'
 import { store, toast, toastError } from './store'
 
@@ -11,6 +11,7 @@ import { store, toast, toastError } from './store'
  *   once per change of the saves (`store.revision`) while a view is open, however many they are;
  * - `favourites.lists` (reactive), `listNames()`, `listsOf(id)`: what is read; `listsOf` also names, on the card of an
  *   item, the lists that hold it;
+ * - `itemCount(list)`: the text of its number of items, wherever a list is named;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
  * - `createList`, `renameList`, `deleteList`, `addToList`, `putBackInList`, `removeFromList`, `favouritesToBuffer`:
@@ -76,6 +77,11 @@ export function outcomeParts(outcome: BufferOutcome) {
 /** names of the lists, in the order of the backend (by name, whatever the case) */
 export function listNames(): string[] {
   return favourites.lists.map((l) => l.name)
+}
+
+/** number of items of a list, as the interface writes it: "6 items" */
+export function itemCount({ entries }: FavouriteList): string {
+  return tCount('count.items', entries.length, { n: entries.length })
 }
 
 /** names of the lists that hold the item: those with an item one copy of which has this id */

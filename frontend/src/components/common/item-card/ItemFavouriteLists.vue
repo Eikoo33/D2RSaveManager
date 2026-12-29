@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { FavouriteList } from '../../../api'
-import { favourites, listsOf } from '../../../favourites'
+import { favourites, itemCount, listsOf } from '../../../favourites'
 import { t, tCount } from '../../../i18n'
 import { openFavourites } from '../../../store'
 import BandCount from './BandCount.vue'
@@ -19,8 +18,6 @@ const lists = computed(() => {
   const names = listsOf(props.itemId)
   return favourites.lists.filter((list) => names.includes(list.name))
 })
-
-const size = ({ entries }: FavouriteList) => tCount('count.items', entries.length, { n: entries.length })
 </script>
 
 <template>
@@ -35,7 +32,7 @@ const size = ({ entries }: FavouriteList) => tCount('count.items', entries.lengt
         <button type="button" class="link" @click="openFavourites({ id: itemId, name }, list.name)">
           {{ list.name }}
         </button>
-        <span class="size">{{ size(list) }}</span>
+        <span class="size">{{ itemCount(list) }}</span>
       </li>
     </ul>
   </section>

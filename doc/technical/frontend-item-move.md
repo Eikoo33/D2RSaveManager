@@ -1239,6 +1239,7 @@ Each view that shows the lists calls `followFavourites()` in its `setup`:
 |---|---|
 | `listNames()` | the names, in the order of the backend: by name regardless of case |
 | `listsOf(itemId)` | the lists that hold an entry with a copy of that `ItemRecord.id` |
+| `itemCount(list)` | the text of the number of items of a list (`count.items`): "6 items". Every view that shows this number uses it |
 
 #### Actions
 
@@ -1326,7 +1327,7 @@ Its content:
   - the number of lists (`BandCount`): the number alone. A screen reader reads `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
 - under the header, a `ul.lists`:
   - one `li` per list of `listsOf(itemId)`, in the order of the lists;
-  - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`count.items`);
+  - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`itemCount`);
   - a click on the name calls `openFavourites({ id: itemId, name }, list)`;
   - a long name is cut with "…". The `title` of its line gives the whole name;
   - the block shows four lines at most. Beyond four, the lines scroll.
@@ -1398,7 +1399,7 @@ Pure: props `lists`, `checked?`; events `toggle`, `add`, `create`, `manage`, `es
 It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu stands under its button, aligned on the right edge of the button. It holds, in order:
 
 1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
-2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
+2. one line per list (`.lines`): the name of the list and its number of items (`itemCount`). The lines scroll when there are many;
 3. the form `.create-form`, always visible:
    - a field (`favourites.newPlaceholder`);
    - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
@@ -1479,7 +1480,7 @@ From top to bottom:
 2. with a filter, `.holding` (`favourites.holding`): how many lists hold the item;
 3. `ul.lists`, one `li` per list. The open one has the class `on`, which gives it the gold bar (`--selection-bar`). Each `li` holds:
    - its name;
-   - its number of items (`count.items`), then `favourites.notFoundCount` when an item is not found;
+   - its number of items (`itemCount`), then `favourites.notFoundCount` when an item is not found;
    - ✎ (`ghost small rename`), which mounts `ListRename` in the row;
    - the bin (`ghost small delete`, `BinIcon`). It asks a `confirmDialog` (`favourites.deleteTitle`, `favourites.deleteText`, `danger`);
 4. without any list to show, one sentence:
