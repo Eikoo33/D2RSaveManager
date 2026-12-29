@@ -893,11 +893,11 @@ mod tests {
         );
         assert_eq!(second.left.saved_skill_id, of_the_save[1].left.skill_id);
         assert_eq!(second.left.holy_shield, Some(false));
-        // the damage of the other tests, raised by Might at level 12: 84 × (349 + 150) %
-        assert_eq!(damage(&second.left), (49, 419));
+        // the damage of the other tests, raised by Might at level 12: 82 × (349 + 150) %
+        assert_eq!(damage(&second.left), (49, 409));
         let [_, active] = smite(&[HOLY_SHIELD]);
         assert_eq!(active.left.holy_shield, Some(true));
-        assert_eq!(damage(&active.left), (179, 563));
+        assert_eq!(damage(&active.left), (179, 553));
 
         // what he does not have is ignored
         choice = SheetChoice::default();
@@ -909,7 +909,7 @@ mod tests {
         let hammer = |choice| buttons("Baltazar", &choice)[0].left.values.damage[0].max;
         let mut attack = SheetChoice::default();
         attack.buttons[0].right = Some(0);
-        assert_eq!(hammer(SheetChoice::default()), 4730);
+        assert_eq!(hammer(SheetChoice::default()), 4719);
         assert_eq!(hammer(attack.clone()), 1735);
 
         // without any aura, the values of the sheet have no change of the damage

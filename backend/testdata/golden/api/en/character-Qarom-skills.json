@@ -5810,7 +5810,7 @@
                       {
                         "kind": "physical",
                         "min": 179,
-                        "max": 563,
+                        "max": 553,
                         "seconds": null,
                         "sources": [
                           {
@@ -5822,20 +5822,12 @@
                             "max": 82
                           },
                           {
-                            "kind": "item",
-                            "name": "Captain's Grand Charm of Quality",
-                            "itemId": "e578ae1a",
-                            "pieces": null,
-                            "min": 0,
-                            "max": 2
-                          },
-                          {
                             "kind": "strength",
                             "name": null,
                             "itemId": null,
                             "pieces": null,
                             "min": 57,
-                            "max": 179
+                            "max": 176
                           },
                           {
                             "kind": "skill",
@@ -5845,7 +5837,7 @@
                             "level": 12,
                             "origin": "own",
                             "min": 54,
-                            "max": 169
+                            "max": 166
                           },
                           {
                             "kind": "skill",
@@ -5863,7 +5855,7 @@
                             "pieces": null,
                             "level": 6,
                             "min": 32,
-                            "max": 102
+                            "max": 100
                           }
                         ]
                       }

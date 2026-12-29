@@ -71,22 +71,34 @@ fn spell(
 }
 
 /// Ilda, Sorceress. Synergies of Chain Lightning, 4 % per point: Charged Bolt 20, Lightning 20
-/// and Nova 16, 224 %.
+/// and Nova 16, 224 %. They do not raise its minimum. The first value is a capture of the game.
 #[tag(integration)]
 #[test]
 fn chain_lightning_of_the_reference_sorceress() {
     // level 28: 1, and 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401. Lightning Mastery 29:
-    // 386 %. 1 × 3.24 × 4.86 = 15.7 and 401 × 3.24 × 4.86 = 6314.3
+    // 386 %. 1 × 4.86 = 4.86 and 401 × 3.24 × 4.86 = 6314.3
     assert_eq!(
         spell("Ilda", WeaponSet::First, "Chain Lightning", None),
-        (DamageKind::Lightning, 15, 6314)
+        (DamageKind::Lightning, 4, 6314)
     );
     // level 22: 1 and 311. Lightning Mastery 22: 50 + 21 × 12 = 302 %.
-    // 1 × 3.24 × 4.02 = 13.02 and 311 × 3.24 × 4.02 = 4050.7
+    // 1 × 4.02 = 4.02 and 311 × 3.24 × 4.02 = 4050.7
     assert_eq!(
         spell("Ilda", WeaponSet::Second, "Chain Lightning", None),
-        (DamageKind::Lightning, 13, 4050)
+        (DamageKind::Lightning, 4, 4050)
     );
+}
+
+/// Captures of the game, on Ilda. The minimum of Lightning is 1 at every level: the synergies do not
+/// raise it. Those of Charged Bolt and of Nova grow with the level: the synergies raise them.
+#[tag(integration)]
+#[test]
+fn the_synergies_only_raise_a_minimum_that_grows_with_the_level() {
+    let of = |skill| spell("Ilda", WeaponSet::First, skill, None);
+    let lightning = |min, max| (DamageKind::Lightning, min, max);
+    assert_eq!(of("Lightning"), lightning(4, 12783));
+    assert_eq!(of("Charged Bolt"), lightning(261, 283));
+    assert_eq!(of("Nova"), lightning(841, 1173));
 }
 
 /// Ilda with Holy Shock 15 on her helm and on a shield of the weapon set II, both added in memory.
@@ -179,10 +191,10 @@ fn blessed_hammer_of_a_reference_paladin_with_and_without_concentration() {
     for weapon_set in [WeaponSet::First, WeaponSet::Second] {
         let hammer = |aura| spell("Baltazar", weapon_set, "Blessed Hammer", aura);
         assert_eq!(hammer(None), (DamageKind::Magic, 1709, 1735));
-        // Concentration 20: 60 + 19 × 15 = 345 %, half of it 172.5 %:
-        // 1709.4 × 2.725 = 4658.1 and 1735.8 × 2.725 = 4730.05
+        // Concentration 20: 60 + 19 × 15 = 345 %, half of it 172 %. A capture of the game shows
+        // these values: 1709 × 2.72 = 4648.5 and 1735 × 2.72 = 4719.2
         let concentration = hammer(Some("Concentration"));
-        assert_eq!(concentration, (DamageKind::Magic, 4658, 4730));
+        assert_eq!(concentration, (DamageKind::Magic, 4648, 4719));
     }
 }
 
@@ -290,4 +302,14 @@ fn flame_wave_of_the_reference_warlock() {
             (DamageKind::Fire, 2373, 2660)
         )
     );
+}
+
+/// Eikar, Warlock. Ring of Fire 29: 6 + 7 × 6 + 8 × 8 + 6 × 10 + 6 × 11 + 12 = 250 and 10 + 7 × 7 +
+/// 8 × 9 + 6 × 11 + 6 × 13 + 15 = 290. Flame Wave 20 and Apocalypse 20, 10 % per point: × 5. A
+/// capture of the game shows these values.
+#[tag(integration)]
+#[test]
+fn ring_of_fire_of_the_reference_warlock() {
+    let ring = spell("Eikar", WeaponSet::First, "Ring of Fire", None);
+    assert_eq!(ring, (DamageKind::Fire, 1250, 1450));
 }

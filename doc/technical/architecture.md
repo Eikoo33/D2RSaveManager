@@ -296,7 +296,8 @@ frontend/src/
                     mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard. isEnchanted() tells whether Enchant is active, which gives its
-                    colour to the damages that count it
+                    colour to the damages that count it. attackDamage() gives the damage of the normal attack, whose
+                    colour the skills of COLORED_BY_ATTACK take
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
                     mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
@@ -1144,7 +1145,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
-- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
+- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike, Lightning Strike and the javelins of the Amazon have one.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`. It gives the damage per second of a spell. It also gives its damage at once when the spell leaves a missile.
 
@@ -1195,7 +1196,7 @@ It reads:
 | the passive skills and the auras | `skill_bonuses::SkillBonuses` |
 | the damage of Holy Shield | `spell_damage::Caster` |
 | the sum of the kick and of its fire | `spell_damage::joined` |
-| the values | `attack::character_rating`, `damage::weapon_damage` (Smite) and `damage::kick_damage` (a kick) |
+| the values | `attack::character_rating`, `damage::shield_damage` (Smite) and `damage::kick_damage` (a kick) |
 
 The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
 

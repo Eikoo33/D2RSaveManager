@@ -6,13 +6,14 @@ use d2r_save::character::Character;
 
 use super::attacker::Attacker;
 use super::auras::{AuraChoice, AuraOrigin, Wearer, auras_at, character_level};
-use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points};
+use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points, normal_damage};
 use super::lasting_damage::{Lasting, LastingSpell};
 use super::shapes::shape_bonuses;
+use super::shares::{Steps, shared_ranges};
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::{CharacterSkill, CharacterSkills};
-use super::spell_damage::{Caster, joined};
+use super::spell_damage::{Caster, joined, mastery};
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
@@ -109,10 +110,10 @@ const PARTS: [(SkillElement, &str); 3] = [
 /// releases: that of Royal Strike. The value is the one without a charge.
 const CHARGES_APART: u32 = 18;
 
-/// The number of `descdam` whose calculation is the physical damage of each weapon, without any
-/// elemental damage: that of the charges of fire, of lightning and of cold. The value is the one
-/// without a charge.
-const PHYSICAL_ONLY: u32 = 20;
+/// The number of `descdam` whose calculation is the damage of each weapon, then what each charge
+/// releases: that of the charges of fire, of lightning and of cold. The value is the one without a
+/// charge.
+const CHARGES_OF_EACH_WEAPON: u32 = 20;
 
 /// The numbers of `descdam` whose calculation is the damage of a thrown weapon: that of Throw, of
 /// Left Hand Throw and of Double Throw.
@@ -126,6 +127,18 @@ const OWN_DAMAGE_APART: u32 = 26;
 
 /// The same for the lightning of Charged Strike and of Lightning Strike.
 const ELEMENT_APART: u32 = 17;
+/// The same with a thrown weapon, for the poison or the lightning of the javelins of the Amazon.
+///
+/// Verified in the game on Tanya for Plague Javelin and Lightning Fury.
+const OWN_DAMAGE_THROWN: u32 = 22;
+
+/// The number of `descdam` whose calculation turns the damage of the thrown weapon into the element
+/// of the skill: that of Lightning Bolt. The physical damage, raised by its percents, joins the
+/// damage of this element of the items, without the percents of the element, and the own damage of
+/// the skill. The part `SrcDam` applies to their sum. The other elements do not count.
+///
+/// Verified in the game on Tanya for the lightning and the cold of the items.
+const WEAPON_AS_ITS_ELEMENT: u32 = 21;
 
 /// The number of `descdam` whose calculation adds the own damage of the skill to that of the
 /// weapon: that of the arrows, and that of most spells, which take nothing from the weapon.
@@ -133,8 +146,6 @@ const OWN_DAMAGE_ADDED: u32 = 5;
 /// The same, the own damage being that of the explosion of the missile: that of the arrows that
 /// explode and of Blade Warp.
 const EXPLOSION_ADDED: u32 = 6;
-/// The same with a thrown weapon: that of the javelins of the Amazon.
-const OWN_DAMAGE_THROWN: u32 = 22;
 /// The same, the own damage being raised by Concentration: that of Blessed Hammer.
 const WITH_CONCENTRATION: u32 = 12;
 /// The number of `descdam` whose calculation is the own damage of the skill, each kind apart:
@@ -146,13 +157,20 @@ const OWN_DAMAGE_ALONE: u32 = 23;
 /// attacks is not in it.
 const AROUND_THE_BEARER: u32 = 25;
 
-/// The numbers of `descdam` of a missile that keeps a part of the damage of the weapon and has a
-/// damage of its own: that of Blade Fury and that of Echoing Strike. Their damage is not known.
-const WEAPON_PART: u32 = 24;
-const WEAPON_PART_OF_THE_WARLOCK: u32 = 28;
+/// The number of `descdam` whose calculation is that of [`OWN_DAMAGE_ADDED`] for a missile that
+/// keeps a part of the damage of the weapon: that of Blade Fury.
+const OWN_DAMAGE_OF_A_BLADE: u32 = 24;
+
+/// The number of `descdam` whose calculation adds the own damage of the skill to a part of that of
+/// the weapon before the percents, that raise both: that of Echoing Strike. The first formula of the
+/// screen gives a percent of the whole damage.
+///
+/// Verified in the game on Eikrop, but for the percent of the screen, which is 100 there. The
+/// percent `calc1` of the skill, "Damage", does not count on the screen.
+const OWN_DAMAGE_RAISED: u32 = 28;
 
 /// The `SrcDam` of a skill that keeps the whole damage of the weapon.
-const WHOLE_WEAPON: u32 = 128;
+const WHOLE_WEAPON: i64 = 128;
 
 /// The attack rating and the damages of `character` with the skill `skill_id` selected and the
 /// weapons of `weapon_set`, its passive skills, the auras and the active skills of `choice` counted.
@@ -275,16 +293,16 @@ fn selected_skill(
         | ELEMENTAL_PARTS
         | CHARGES_APART
         | ELEMENT_APART
-        | PHYSICAL_ONLY
-        | WEAPON_PART
-        | WEAPON_PART_OF_THE_WARLOCK
+        | CHARGES_OF_EACH_WEAPON
+        | OWN_DAMAGE_OF_A_BLADE
+        | OWN_DAMAGE_RAISED
         | OWN_DAMAGE_APART
         | OWN_DAMAGE_ADDED
         | WITH_CONCENTRATION
         | OWN_DAMAGE_ALONE
         | EXPLOSION_ADDED
         | AROUND_THE_BEARER => false,
-        THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN => true,
+        THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN | WEAPON_AS_ITS_ELEMENT => true,
         _ => return None,
     };
     let mut bonuses = attacker.bonuses(choice);
@@ -306,16 +324,21 @@ fn selected_skill(
     let is_added = matches!(
         calculation,
         OWN_DAMAGE_ADDED
+            | OWN_DAMAGE_OF_A_BLADE
             | EXPLOSION_ADDED
-            | OWN_DAMAGE_THROWN
             | WITH_CONCENTRATION
             | OWN_DAMAGE_ALONE
             | AROUND_THE_BEARER
     );
-    let is_apart = matches!(calculation, OWN_DAMAGE_APART | ELEMENT_APART);
+    let is_apart = matches!(
+        calculation,
+        OWN_DAMAGE_APART | ELEMENT_APART | OWN_DAMAGE_THROWN
+    );
+    let is_raised = calculation == OWN_DAMAGE_RAISED;
+    let is_an_element = calculation == WEAPON_AS_ITS_ELEMENT;
     let own = if calculation == AROUND_THE_BEARER {
         caster.around(skill_id, level)
-    } else if is_added || is_apart {
+    } else if is_added || is_apart || is_raised || is_an_element {
         caster.own_damages(skill_id, level, with_concentration)
     } else {
         Some(Vec::new())
@@ -340,13 +363,21 @@ fn selected_skill(
     };
 
     let hands = Held::by(attacker, thrown);
-    let Some(used) = used_weapons(tables, skill_use, hands, calculation == THROW) else {
+    let used = used_weapons(tables, skill_use, hands, calculation == THROW);
+    // the types of the table do not bind a mercenary
+    let is_free = attacker.mercenary.is_some() || skill_use.accepts_bare_hands();
+    let Some(used) = used.filter(|used| used[0].is_some() || is_free) else {
         return Some(SelectedSkill::OtherWeaponNeeded);
     };
 
     let percent = match (calculation, &screen.damage_formulas[0]) {
         (DOUBLE_THROW, _) => value("clc1"),
+        (OWN_DAMAGE_RAISED, _) => Some(0),
         (_, formula) => value(formula),
+    };
+    let of_the_whole = match (calculation, &screen.damage_formulas[0]) {
+        (OWN_DAMAGE_RAISED, formula) => value(formula),
+        _ => Some(100),
     };
     let rating_percent = match skill_use.attack_rating_formula.as_str() {
         "" => value("toht"),
@@ -355,9 +386,8 @@ fn selected_skill(
     let added = SkillPercents {
         attack_rating: rating_percent,
         damage: percent.zip(value(&screen.damage_formulas[1])),
-        keeps_the_weapon: skill_use
-            .weapon_share
-            .is_none_or(|part| part == WHOLE_WEAPON),
+        weapon_part: skill_use.weapon_share.map_or(WHOLE_WEAPON, i64::from),
+        of_the_whole,
     };
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let added_by = Source::Skill {
@@ -368,6 +398,7 @@ fn selected_skill(
         let stats = stats.iter().map(|&(name, value)| (id(name), value));
         (added_by.clone(), stats.collect())
     };
+    let element = skills.skill_element(skill_id);
     let hit = |(position, held): (usize, Option<Held>)| {
         let weapon = held.as_ref().map(|held| &held.weapon);
         let totals = attacker.hit_totals(held.as_ref().and_then(|held| held.other));
@@ -384,27 +415,66 @@ fn selected_skill(
             ValueWithSkills::of(attacker.rating(&bonuses).detail)
         });
         // the damage of a potion is that of its explosion
-        let is_known =
-            added.keeps_the_weapon && weapon.is_none_or(|weapon| !weapon.base.throwing_potion);
+        let is_known = weapon.is_none_or(|weapon| !weapon.base.throwing_potion);
         let with_weapon = || {
             let (percent, flat) = added.damage.filter(|_| is_known)?;
+            let own = own.as_ref()?;
+            let part = added.weapon_part;
+            let (min, max) = attacker.damage_before_percents(weapon, &totals);
+            let lost = |whole: i64| (whole * part).div_euclid(WHOLE_WEAPON) - whole;
+            // the own damage that the percents raise: the line of the skill first, then its synergies
+            let raised = own.iter().take(usize::from(is_raised));
+            let mut raised = raised.flat_map(|own| own.steps.clone().shared());
+            let [own_min, own_max] = raised.next().map_or([0; 2], |(_, bounds)| bounds);
             let raises = of_the_skill(&[
                 ("damagepercent", percent),
-                ("mindamage", flat),
-                ("maxdamage", flat),
+                ("mindamage", flat + own_min + lost(min)),
+                ("maxdamage", flat + own_max + lost(max)),
             ]);
-            let hits = [&on_hits.damage[..], &shape, &[raises]].concat();
-            let mut damages = attacker.damage(weapon, &totals, &hits);
-            if calculation == PHYSICAL_ONLY {
-                damages.retain(|damage| damage.kind == DamageKind::Physical);
-            } else if calculation == ELEMENTAL_PARTS {
+            let synergies = raised.map(|(source, [min, max])| {
+                let flat = [(id("mindamage"), min), (id("maxdamage"), max)];
+                (source, flat.into_iter().collect())
+            });
+            let raises: Vec<(Source, StatTotals)> =
+                std::iter::once(raises).chain(synergies).collect();
+            let hits = [&on_hits.damage[..], &shape, &raises].concat();
+            let damages = attacker.damage(weapon, &totals, &hits);
+            let normal = normal_damage(tables, &totals);
+            let damages = part_of_the_hit(
+                damages,
+                Some(normal),
+                (part, added.of_the_whole?),
+                &added_by,
+            );
+            if calculation == ELEMENTAL_PARTS {
                 let parts = elemental_parts(&caster, &damages, &added_by, &value)?;
                 return joined(damages, &parts);
             }
-            let own = own.as_ref()?;
-            joined(damages, if is_apart { &[] } else { own })
+            joined(damages, if is_added { own } else { &[] })
         };
-        let damage = if is_alone { own.clone() } else { with_weapon() };
+        let as_an_element = || {
+            let own = own.as_ref()?;
+            let element = element?;
+            let mut totals = totals.clone();
+            totals.total.set((id(mastery(element)), 0), 0);
+            let mut damages = attacker.damage(weapon, &totals, &on_hits.damage);
+            let kinds = [DamageKind::Physical, DamageKind::from(element)];
+            damages.retain(|damage| kinds.contains(&damage.kind));
+            let damages = joined(damages, own)?;
+            Some(part_of_the_hit(
+                damages,
+                None,
+                (added.weapon_part, 100),
+                &added_by,
+            ))
+        };
+        let damage = if is_alone {
+            own.clone()
+        } else if is_an_element {
+            as_an_element()
+        } else {
+            with_weapon()
+        };
         let damage = damage.map(in_whole_points);
         SkillHit {
             index: weapon.map(|weapon| weapon.index),
@@ -412,12 +482,11 @@ fn selected_skill(
             damage,
         }
     };
-    let element = skills.skill_element(skill_id);
     let converted = match screen.converted_percent.as_str() {
         "" if element == Some(SkillElement::Magic) => value("clc4"),
         formula => value(formula),
     };
-    // physical for Leap Attack, lightning for Charged Strike and Lightning Strike
+    // physical for Leap Attack, of the element of the skill for the others
     let apart = own.iter().flatten().find(|_| is_apart).cloned();
     Some(SelectedSkill::Hits(SkillHits {
         weapons: used.into_iter().enumerate().map(hit).collect(),
@@ -449,14 +518,61 @@ fn elemental_parts(
     PARTS.into_iter().map(part).collect()
 }
 
+/// The damages `damages` of a hit of which the skill `source` keeps `part` / [`WHOLE_WEAPON`], then
+/// `percent` % of the whole, those that are not 0. What is lost goes to the line of the skill.
+///
+/// With `normal`, the physical damage already has the part of the damage that the percents raise:
+/// only the part of its normal damage, `normal`, is taken here. Without it, the part is taken from
+/// the whole points of the physical damage, as from those of each element.
+///
+/// The sum of the damages is rounded down once: the kinds share its whole points
+/// ([`shared_ranges`]). Verified in the game on Valhara: 81–558 with 1076 % and 17–83 × 96 / 128 of
+/// elements are 884.31–6066.33, and Multiple Shot has 884–6066.
+fn part_of_the_hit(
+    damages: Vec<DamageSteps>,
+    normal: Option<i64>,
+    (part, percent): (i64, i64),
+    source: &Source,
+) -> Vec<DamageSteps> {
+    // the unit of the exact values of the physical damage once its loss is in them
+    let mut unit = WHOLE_WEAPON * 100;
+    let mut exact = Vec::new();
+    let mut kept = Vec::new();
+    for damage in damages {
+        let whole = damage.steps.bounds();
+        let normal = normal.filter(|_| damage.kind == DamageKind::Physical);
+        let taken = normal.map_or(whole, |normal| [normal; 2]);
+        let lost = taken.map(|taken| taken * (part - WHOLE_WEAPON));
+        let lost = Steps::of(vec![(source.clone(), lost)], WHOLE_WEAPON);
+        let steps = damage.steps.and(lost).scaled([percent; 2], 100);
+        // the physical damage comes first
+        exact.push(if normal.is_some() {
+            let (bounds, of_the_physical) = steps.exact();
+            unit = of_the_physical;
+            bounds
+        } else {
+            whole.map(|whole| whole * part * percent * (unit / (WHOLE_WEAPON * 100)))
+        });
+        kept.push(DamageSteps { steps, ..damage });
+    }
+    let rounded = kept.into_iter().zip(shared_ranges(&exact, unit));
+    let rounded = rounded.map(|(damage, bounds)| DamageSteps {
+        steps: damage.steps.rounded_to(bounds),
+        ..damage
+    });
+    rounded.filter(|damage| !damage.is_empty()).collect()
+}
+
 /// What a skill adds to the values of the sheet; `None` for what is not calculated.
 struct SkillPercents {
     /// Its percent of the attack rating.
     attack_rating: Option<i64>,
     /// Its percent of the physical damage, and its flat damage.
     damage: Option<(i64, i64)>,
-    /// Whether it keeps the whole damage of the weapon: how it keeps a part of it is not known.
-    keeps_the_weapon: bool,
+    /// The part of the damage of the weapon that it keeps, over [`WHOLE_WEAPON`].
+    weapon_part: i64,
+    /// Its percent of the whole damage, 100 but for [`OWN_DAMAGE_RAISED`].
+    of_the_whole: Option<i64>,
 }
 
 /// A weapon in a hand of a wearer.
@@ -504,8 +620,9 @@ impl Held {
 ///
 /// A skill of both hands only asks for two weapons when the table names those of the other hand.
 ///
-/// Bare hands are enough for a melee skill of either hand, but for those that the table keeps from them: the
-/// plain attack asks for a weapon in the table, and the game shows it with bare hands.
+/// Bare hands are enough here for a melee skill of either hand, but for those that ask for a weapon
+/// (`requiresweapon`). [`SkillUse::accepts_bare_hands`] tells whether its types let a character use
+/// them.
 fn used_weapons(
     tables: &CodecTables,
     skill_use: &SkillUse,
@@ -629,6 +746,10 @@ mod tests {
     const FIRE_PERCENT: i32 = 329;
     const LIGHTNING_PERCENT: i32 = 330;
     const COLD_PERCENT: i32 = 331;
+    const COLD_MIN: i32 = 54;
+    const COLD_MAX: i32 = 55;
+    const ENHANCED_MAX: i32 = 17;
+    const ENHANCED_MIN: i32 = 18;
 
     const RIGHT: u8 = 4;
     const LEFT: u8 = 5;
@@ -772,6 +893,11 @@ mod tests {
             let sums = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
             assert_eq!(sums, (damage.min, damage.max), "{name} {:?}", damage.kind);
         }
+        rating_and_damages(hit)
+    }
+
+    /// The attack rating of `hit` and its damages, with their kinds.
+    fn rating_and_damages(hit: SkillHit) -> (Option<i64>, Option<Vec<Bounds>>) {
         let bounds = |damage: Damage| (damage.kind, damage.min, damage.max);
         let damages = hit.damage.map(|all| all.into_iter().map(bounds).collect());
         (hit.attack_rating.map(|rating| rating.value), damages)
@@ -826,13 +952,110 @@ mod tests {
         assert_eq!(shown(&arrow, "Guided Arrow"), [(None, Some((55, 276)))]);
     }
 
-    /// Multiple Shot keeps 96 / 128 of the damage of the weapon, in a way that is not known.
+    /// The capture of Valhara, in memory: a bow of 108–744 with 736 % and the 240 % of the skill,
+    /// 13–46 of fire, 3–7 of cold and 1–30 of lightning. The game shows 884–6066.
+    ///
+    /// The kinds have 871.56, 9.75, 2.25 and 0.75, then 6004.08, 34.5, 5.25 and 22.5.
     #[tag(unit)]
     #[test]
-    fn a_skill_that_keeps_a_part_of_the_damage_of_the_weapon_has_an_attack_rating_alone() {
-        let points = [("Guided Arrow", 3), ("Multiple Shot", 4)];
-        let amazon = character(AMAZON, &points, vec![bow()]);
-        assert_eq!(shown(&amazon, "Multiple Shot"), [(Some(470), None)]);
+    fn a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once() {
+        let elements = [
+            (ENHANCED_MIN, 0, 636),
+            (ENHANCED_MAX, 0, 636),
+            (FIRE_MIN, 0, 13),
+            (FIRE_MAX, 0, 46),
+            (COLD_MIN, 0, 3),
+            (COLD_MAX, 0, 7),
+            (LIGHTNING_MIN, 0, 1),
+            (LIGHTNING_MAX, 0, 30),
+        ];
+        let points = [("Guided Arrow", 20), ("Multiple Shot", 20)];
+        let bow = weapon("sbw", RIGHT, (107, 740));
+        let ring = worn("rin", 6, &elements);
+        let amazon = character(AMAZON, &points, vec![bow, ring]);
+        assert_eq!(
+            with_kinds(&amazon, "Multiple Shot").1,
+            Some(vec![
+                (DamageKind::Physical, 871, 6004),
+                (DamageKind::Fire, 10, 35),
+                (DamageKind::Cold, 2, 5),
+                (DamageKind::Lightning, 1, 22),
+            ])
+        );
+        // the 240 % of the skill, 194.4 and 1339.2, less the 27 and 186 of the bow that it leaves;
+        // then a quarter of each element
+        assert_eq!(
+            lines_of(&amazon, "Multiple Shot", 22),
+            [(167, 1153), (-3, -11), (-1, -2), (0, -8)]
+        );
+    }
+
+    /// What the skill `name`, at `level`, gives to each damage of `character` with its only weapon.
+    fn lines_of(character: &Character, name: &str, level: i64) -> Vec<(i64, i64)> {
+        let source = Source::Skill {
+            skill_id: id(name),
+            level,
+        };
+        let hit = hits(character, name).weapons.remove(0);
+        let parts = hit
+            .damage
+            .into_iter()
+            .flatten()
+            .flat_map(|damage| damage.detail);
+        parts
+            .filter(|part| part.source == source)
+            .map(|part| (part.min, part.max))
+            .collect()
+    }
+
+    /// 20–100 with 100 % of dexterity: 15–75, so 30–150. No percent raises the 10 of normal damage.
+    /// The items give 1 of cold and 25 of poison too: 0.75 and 18.75.
+    #[tag(unit)]
+    #[test]
+    fn a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison() {
+        let mut bow = bow();
+        let normal = ItemStat {
+            id: NORMAL_DAMAGE,
+            layer: 0,
+            value: 10,
+        };
+        bow.stats.push(normal);
+        let ring = worn(
+            "rin",
+            6,
+            &[
+                (COLD_MIN, 0, 1),
+                (COLD_MAX, 0, 1),
+                (POISON_MIN, 0, 128),
+                (POISON_MAX, 0, 128),
+                (POISON_LENGTH, 0, 50),
+            ],
+        );
+        let amazon = character(AMAZON, &[("Multiple Shot", 4)], vec![bow, ring]);
+        // 37.5 + 0.75 + 18.75 = 57, and 157.5 + 0.75 + 18.75 = 177
+        assert_eq!(
+            with_kinds(&amazon, "Multiple Shot").1,
+            Some(vec![
+                (DamageKind::Physical, 38, 157),
+                (DamageKind::Cold, 1, 1),
+                (DamageKind::Poison, 18, 19),
+            ])
+        );
+        let hit = hits(&amazon, "Multiple Shot").weapons.remove(0);
+        let poison = hit.damage.expect("a damage").remove(2);
+        assert_eq!(poison.frames, Some(50));
+    }
+
+    /// 15–75 with 100 % of dexterity, and 0.75 of cold.
+    #[tag(unit)]
+    #[test]
+    fn a_kind_of_which_the_part_has_no_point_is_left_out() {
+        let ring = worn("rin", 6, &[(COLD_MIN, 0, 1), (COLD_MAX, 0, 1)]);
+        let amazon = character(AMAZON, &[("Multiple Shot", 4)], vec![bow(), ring]);
+        assert_eq!(
+            with_kinds(&amazon, "Multiple Shot").1,
+            Some(vec![(DamageKind::Physical, 30, 150)])
+        );
     }
 
     #[tag(unit)]
@@ -1060,6 +1283,45 @@ mod tests {
         }
     }
 
+    /// The game shows Berserk (`mele`) with both hands empty, and no value for Charged Strike
+    /// (`spea`) with a javelin that the character cannot use.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands() {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        let bare = |class_id: u8| -> Vec<&str> {
+            let names = skills.class_skill_ids(class_id).into_iter();
+            let names = names.map(|id| skills.skill(id).expect("a skill").skill.as_str());
+            let works = |name: &&str| {
+                let shapes = [("Wearwolf", 1)];
+                let character = character(class_id, &[&[(*name, 1)], &shapes[..]].concat(), vec![]);
+                hits_if_any(&character, name).is_some_and(|hits| hits.weapons[0].index.is_none())
+            };
+            names.filter(works).collect()
+        };
+        assert_eq!(bare(AMAZON), Vec::<&str>::new());
+        assert_eq!(bare(NECROMANCER), Vec::<&str>::new());
+        let paladin = ["Sacrifice", "Zeal", "Charge", "Vengeance", "Conversion"];
+        assert_eq!(bare(PALADIN), paladin);
+        let barbarian = [
+            "Bash",
+            "Stun",
+            "Leap Attack",
+            "Concentrate",
+            "Whirlwind",
+            "Berserk",
+        ];
+        assert_eq!(bare(BARBARIAN), barbarian);
+        // a weapon that the character cannot use counts as bare hands
+        let jab = |strength| {
+            let amazon = character(AMAZON, &[("Jab", 1)], vec![worn("hpk", RIGHT, &[])]);
+            selected(&Character { strength, ..amazon }, "Jab")
+        };
+        let needed = Some(SelectedSkill::OtherWeaponNeeded);
+        assert_eq!(jab(10), needed);
+        assert_ne!(selected(&character(AMAZON, &[], vec![]), "Attack"), needed);
+    }
+
     #[tag(unit)]
     #[test]
     fn a_skill_asks_for_its_weapon() {
@@ -1283,17 +1545,66 @@ mod tests {
         assert!(rating.is_some());
     }
 
-    /// Blade Sentinel and Blade Shield keep 96 / 128 of the damage of the weapon.
+    /// The three skills keep 96 / 128 of the damage of the weapon: 15–75 × 250 % = 37.5–187.5. Their
+    /// own damage counts in full, without the percents of the weapon. Level 5, and 10 % per point
+    /// of the two others: 18–22, 21–50 and 20–22, with 30 %, 30 % and 60 %.
     #[tag(unit)]
     #[test]
-    fn the_blades_of_the_assassin_have_an_attack_rating_alone() {
+    fn the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon() {
         let points = [("Blade Sentinel", 3), ("Blade Shield", 3)];
         let assassin = character(ASSASSIN, &points, vec![claw(RIGHT)]);
-        for name in ["Blade Sentinel", "Blade Shield"] {
-            assert_eq!(shown(&assassin, name), [(Some(480), None)], "{name}");
+        let blades = [("Blade Sentinel", (60, 215)), ("Blade Shield", (64, 252))];
+        for (name, damage) in blades {
+            assert_eq!(
+                shown(&assassin, name),
+                [(Some(480), Some(damage))],
+                "{name}"
+            );
             // the fourth formula of Blade Sentinel is its length: it is not a magic damage
             assert_eq!(hits(&assassin, name).converted, None, "{name}");
         }
+        // 5 × 10 = 50 % of attack rating
+        let points = [&points[..], &[("Blade Fury", 3)]].concat();
+        let assassin = character(ASSASSIN, &points, vec![claw(RIGHT)]);
+        let fury = [(Some(720), Some((69, 222)))];
+        assert_eq!(shown(&assassin, "Blade Fury"), fury);
+    }
+
+    /// The capture of Vara, in memory: bare hands with 81 % of strength, 15–45 of cold and 25 of
+    /// poison. The game shows 41–73 for Attack. Blade Shield 31 has 189–218 with 400 %, so 945–1090,
+    /// and the part of the hands is 0–1.81 + 11.25–33.75 + 18.75 = 30–54. The game shows 975–1144.
+    #[tag(unit)]
+    #[test]
+    fn blade_shield_with_bare_hands_has_the_damage_that_the_game_shows() {
+        let points = ["Blade Sentinel", "Blade Fury", "Blade Shield"].map(|name| (name, 20));
+        let ring = [
+            (ALL_SKILLS, 0, 9),
+            (COLD_MIN, 0, 15),
+            (COLD_MAX, 0, 45),
+            (POISON_MIN, 0, 128),
+            (POISON_MAX, 0, 128),
+            (POISON_LENGTH, 0, 50),
+        ];
+        let assassin = Character {
+            strength: 81,
+            ..character(ASSASSIN, &points, vec![worn("rin", 6, &ring)])
+        };
+        assert_eq!(
+            with_kinds(&assassin, "Attack").1,
+            Some(vec![
+                (DamageKind::Physical, 1, 3),
+                (DamageKind::Cold, 15, 45),
+                (DamageKind::Poison, 25, 25),
+            ])
+        );
+        assert_eq!(
+            with_kinds(&assassin, "Blade Shield").1,
+            Some(vec![
+                (DamageKind::Physical, 945, 1092),
+                (DamageKind::Cold, 12, 34),
+                (DamageKind::Poison, 18, 18),
+            ])
+        );
     }
 
     /// The bow has 20–100 × 200 %, and the attack rating of the Amazon is 470.
@@ -1368,6 +1679,26 @@ mod tests {
         }
     }
 
+    /// The game shows no value either when the weapon is in red. The military pick asks for 49 of
+    /// strength.
+    #[tag(unit)]
+    #[test]
+    fn blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use() {
+        let blade_warp = |strength| {
+            let items = vec![worn("mpi", RIGHT, &[])];
+            let warlock = character(WARLOCK, &[("Blade Warp", 3)], items);
+            selected(
+                &Character {
+                    strength,
+                    ..warlock
+                },
+                "Blade Warp",
+            )
+        };
+        assert_eq!(blade_warp(48), Some(SelectedSkill::OtherWeaponNeeded));
+        assert!(matches!(blade_warp(49), Some(SelectedSkill::Spell(_))));
+    }
+
     /// The table gives Thorns a minimum damage, without a maximum nor an element.
     #[tag(unit)]
     #[test]
@@ -1407,8 +1738,8 @@ mod tests {
     }
 
     /// Charged Strike, level 5: 1 and 30 + 4 × 12 = 78, with 14 % per point of Lightning Strike
-    /// and of Power Strike: 142 %, 1.4 and 110.7. Lightning Strike, level 4: 1 and 25 + 3 × 10 =
-    /// 55, with 11 % per point of Charged Strike and of Power Strike: 144 %, 1.4 and 79.2.
+    /// and of Power Strike: 142 %, 110.7. Lightning Strike, level 4: 1 and 25 + 3 × 10 = 55, with
+    /// 11 % per point of Charged Strike and of Power Strike: 144 %, 79.2. No synergy raises the 1.
     #[tag(unit)]
     #[test]
     fn the_lightning_of_some_strikes_is_apart_from_the_hit_of_the_spear() {
@@ -1427,7 +1758,7 @@ mod tests {
             assert_eq!(with_kinds(&amazon, name), (None, Some(vec![physical])));
             assert_eq!(own(&amazon, name), (DamageKind::Lightning, 1, max));
         }
-        // 10–20 of lightning and 50 % more: 15–30 for the hit, and 2.1–166.1 for the bolts
+        // 10–20 of lightning and 50 % more: 15–30 for the hit, and 1.5–166.1 for the bolts
         let ring = worn("rin", 6, &[(50, 0, 10), (51, 0, 20), (330, 0, 50)]);
         let amazon = character(AMAZON, &points, vec![spear(), ring]);
         let of_the_ring = (DamageKind::Lightning, 15, 30);
@@ -1435,7 +1766,12 @@ mod tests {
             with_kinds(&amazon, "Charged Strike"),
             (None, Some(vec![physical, of_the_ring]))
         );
-        let bolts = (DamageKind::Lightning, 2, 166);
+        let bolts = (DamageKind::Lightning, 1, 166);
+        assert_eq!(own(&amazon, "Charged Strike"), bolts);
+        // the percent of the element raises the minimum
+        let ring = worn("rin", 6, &[(LIGHTNING_PERCENT, 0, 100)]);
+        let amazon = character(AMAZON, &points, vec![spear(), ring]);
+        let bolts = (DamageKind::Lightning, 2, 221);
         assert_eq!(own(&amazon, "Charged Strike"), bolts);
         let amazon = character(AMAZON, &points, vec![bow()]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
@@ -1445,19 +1781,26 @@ mod tests {
     /// Without a charge. Level 5: 25 + 4 × 10 = 65 %. The attributes give 75 % each.
     #[tag(unit)]
     #[test]
-    fn the_elemental_charges_hit_with_the_physical_damage_of_one_or_two_claws() {
+    fn the_elemental_charges_hit_with_the_whole_damage_of_one_or_two_claws() {
         let names = ["Fists of Fire", "Claws of Thunder", "Blades of Ice"];
         let points = names.map(|name| (name, 3));
-        // 10–20 of fire, that the screen does not add
+        // 10–20 of fire, that count too
         let ring = || worn("rin", 6, &[(48, 0, 10), (49, 0, 20)]);
         let assassin =
             |weapons: Vec<Item>| character(ASSASSIN, &points, [weapons, vec![ring()]].concat());
-        let each = (Some(792), Some((50, 250)));
+        let physical = (DamageKind::Physical, 50, 250);
+        let whole = vec![physical, (DamageKind::Fire, 10, 20)];
+        let each = (Some(792), Some(whole));
+        let of_the_claws = |weapons: Vec<Item>, name: &str| -> Vec<_> {
+            let weapons = hits(&assassin(weapons), name).weapons.into_iter();
+            weapons.map(rating_and_damages).collect()
+        };
         for name in names {
-            let two = assassin(vec![claw(RIGHT), claw(LEFT)]);
-            assert_eq!(shown(&two, name), [each, each], "{name}");
+            let two = of_the_claws(vec![claw(RIGHT), claw(LEFT)], name);
+            assert_eq!(two, [each.clone(), each.clone()], "{name}");
             for hand in [RIGHT, LEFT] {
-                assert_eq!(shown(&assassin(vec![claw(hand)]), name), [each], "{name}");
+                let one = of_the_claws(vec![claw(hand)], name);
+                assert_eq!(one, std::slice::from_ref(&each), "{name}");
             }
             for weapons in [vec![], vec![axe(RIGHT)]] {
                 let needed = Some(SelectedSkill::OtherWeaponNeeded);
@@ -1472,10 +1815,17 @@ mod tests {
         weapon("jav", RIGHT, (14, 86))
     }
 
+    /// The own damage of the skill `name` of `character`, shown apart from its hits: its kind, its
+    /// bounds and its length.
+    fn own_damage(character: &Character, name: &str) -> (DamageKind, i64, i64, Option<i64>) {
+        let own = hits(character, name).own_damage.expect("a damage");
+        (own.kind, own.min, own.max, own.seconds())
+    }
+
     /// The javelin has 20–100 × 250 %.
     #[tag(unit)]
     #[test]
-    fn a_javelin_adds_the_own_damage_of_its_skill_to_that_of_the_throw() {
+    fn the_own_damage_of_the_skill_of_a_javelin_is_apart_from_that_of_the_throw() {
         let points = [
             ("Poison Javelin", 3),
             ("Plague Javelin", 3),
@@ -1488,46 +1838,276 @@ mod tests {
         // Javelin: 136 %, 130 and 152 at each of the 200 + 4 × 50 = 400 frames
         assert_eq!(
             with_kinds(&amazon, "Poison Javelin"),
-            (
-                Some(470),
-                Some(vec![physical, (DamageKind::Poison, 203, 237)])
-            )
+            (Some(470), Some(vec![physical]))
         );
+        let poison = (DamageKind::Poison, 203, 237, Some(16));
+        assert_eq!(own_damage(&amazon, "Poison Javelin"), poison);
         // level 5: 30 + 4 × 9 = 66 %. 12 + 4 × 8 = 44 and 50, HitShift 3, with 14 % per point of
         // Poison Javelin: 142 %, 499 and 568 at each of the 75 + 4 × 5 = 95 frames
         assert_eq!(
             with_kinds(&amazon, "Plague Javelin"),
-            (
-                Some(780),
-                Some(vec![physical, (DamageKind::Poison, 185, 210)])
-            )
+            (Some(780), Some(vec![physical]))
         );
+        let poison = (DamageKind::Poison, 185, 210, Some(3));
+        assert_eq!(own_damage(&amazon, "Plague Javelin"), poison);
         // level 5: 1 and 40 + 4 × 20 = 120, with 1 % per point of Power Strike
         assert_eq!(
             with_kinds(&amazon, "Lightning Fury"),
-            (None, Some(vec![physical, (DamageKind::Lightning, 1, 126)]))
+            (None, Some(vec![physical]))
         );
+        let lightning = (DamageKind::Lightning, 1, 126, None);
+        assert_eq!(own_damage(&amazon, "Lightning Fury"), lightning);
         let amazon = character(AMAZON, &points, vec![knife(RIGHT)]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
         assert_eq!(selected(&amazon, "Lightning Fury"), needed);
     }
 
-    /// Blade Fury and Lightning Bolt keep 96 / 128 of the damage of the weapon, Echoing Strike
-    /// 116 / 128. The screen shows no attack rating for Lightning Bolt. Level 5: 5 × 10 = 50 %.
+    /// The capture of Eikrop, in memory: a weapon of 80–102 with 110 % of strength and 145 % of the
+    /// items, and 1–5 of lightning. The game shows 285–367 for Attack.
+    ///
+    /// Echoing Strike 27 has 127–194 with 200 %, so 381–582, and 116 / 128 of the weapon, 72–92.
+    /// 453–674 × 355 % = 1608.15–2392.7, and 0.91–4.53 of lightning. The game shows 1609–2397.
     #[tag(unit)]
     #[test]
-    fn a_missile_that_keeps_a_part_of_the_damage_of_the_weapon_has_an_attack_rating_at_most() {
-        let assassin = character(ASSASSIN, &[("Blade Fury", 3)], vec![claw(RIGHT)]);
-        assert_eq!(shown(&assassin, "Blade Fury"), [(Some(720), None)]);
+    fn echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon() {
+        let points = ["Echoing Strike", "Mirrored Blades", "Blade Warp"].map(|name| (name, 20));
+        let ring = [
+            (ALL_SKILLS, 0, 5),
+            (ENHANCED_MIN, 0, 145),
+            (ENHANCED_MAX, 0, 145),
+            (LIGHTNING_MIN, 0, 1),
+            (LIGHTNING_MAX, 0, 5),
+        ];
+        let items = vec![weapon("hax", RIGHT, (77, 96)), worn("rin", 6, &ring)];
+        let warlock = Character {
+            strength: 110,
+            ..character(WARLOCK, &points, items)
+        };
+        assert_eq!(
+            with_kinds(&warlock, "Attack").1,
+            Some(vec![
+                (DamageKind::Physical, 284, 362),
+                (DamageKind::Lightning, 1, 5),
+            ])
+        );
+        assert_eq!(
+            with_kinds(&warlock, "Echoing Strike").1,
+            Some(vec![
+                (DamageKind::Physical, 1608, 2393),
+                (DamageKind::Lightning, 1, 4),
+            ])
+        );
+        let detail = hits(&warlock, "Echoing Strike").weapons.remove(0).damage;
+        let detail = detail.expect("a damage").remove(0).detail;
+        let of_a_skill = |name: &str| {
+            let is = |part: &&DamagePart| {
+                matches!(part.source, Source::Skill { skill_id, .. }
+                | Source::Synergy { skill_id, .. } if skill_id == id(name))
+            };
+            let parts: Vec<&DamagePart> = detail.iter().filter(is).collect();
+            assert_eq!(parts.len(), 1, "{name}");
+            (parts[0].min, parts[0].max)
+        };
+        // its 127–194 less the 8–10 of the weapon that it leaves, then 100 % for each other skill
+        assert_eq!(of_a_skill("Echoing Strike"), (119, 184));
+        assert_eq!(of_a_skill("Mirrored Blades"), (127, 194));
+        assert_eq!(of_a_skill("Blade Warp"), (127, 194));
+    }
+
+    /// With 10 points in Mirrored Blades, the screen gives 16 × 3 × 2 = 96 % of the damage. Level 5:
+    /// 20–32 with 50 % are 30–48, and the part of the axe is 18–90. 48–138 × 200 % × 96 % is
+    /// 92.16–264.96. The part of 11 of fire is 9.97 × 96 % = 9.57.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage() {
+        let points = [("Echoing Strike", 3), ("Mirrored Blades", 10)];
+        let ring = worn("rin", 6, &[(FIRE_MIN, 0, 11), (FIRE_MAX, 0, 11)]);
+        let warlock = character(WARLOCK, &points, vec![axe(RIGHT), ring]);
+        assert_eq!(
+            with_kinds(&warlock, "Echoing Strike"),
+            (
+                Some(705),
+                Some(vec![
+                    (DamageKind::Physical, 92, 265),
+                    (DamageKind::Fire, 9, 9),
+                ])
+            )
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_missile_that_adds_the_damage_of_the_weapon_asks_for_one() {
         let bare = character(ASSASSIN, &[("Blade Fury", 3)], vec![]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
         assert_eq!(selected(&bare, "Blade Fury"), needed);
-        let warlock = character(WARLOCK, &[("Echoing Strike", 3)], vec![axe(RIGHT)]);
-        assert_eq!(shown(&warlock, "Echoing Strike"), [(Some(705), None)]);
         let warlock = character(WARLOCK, &[("Echoing Strike", 3)], vec![]);
         assert_eq!(selected(&warlock, "Echoing Strike"), needed);
-        let amazon = character(AMAZON, &[("Lightning Bolt", 3)], vec![javelin()]);
-        assert_eq!(selected(&amazon, "Lightning Bolt"), None);
+        let amazon = |weapons| character(AMAZON, &[("Lightning Bolt", 3)], weapons);
+        for weapons in [vec![], vec![spear()]] {
+            assert_eq!(selected(&amazon(weapons), "Lightning Bolt"), needed);
+        }
+    }
+
+    /// Tanya, in memory: a short spear of 2–14, 10–23 when it is thrown, with 62 of strength,
+    /// `dexterity`, and `max_damage` on her belt. Her items give 19–54 of cold, 1–75 of lightning
+    /// and 21 % of lightning skill damage, and 12 levels to her skills.
+    fn tanya(dexterity: u32, max_damage: i32) -> Character {
+        let points = [
+            ("Charged Strike", 20),
+            ("Lightning Strike", 20),
+            ("Power Strike", 20),
+            ("Lightning Fury", 20),
+            ("Lightning Bolt", 12),
+            ("Plague Javelin", 1),
+            // Lightning Bolt, which Plague Javelin asks for, asks for it
+            ("Poison Javelin", 1),
+        ];
+        let ring = [
+            (ALL_SKILLS, 0, 10),
+            (COLD_MIN, 0, 19),
+            (COLD_MAX, 0, 54),
+            (LIGHTNING_MIN, 0, 1),
+            (LIGHTNING_MAX, 0, 75),
+            (LIGHTNING_PERCENT, 0, 21),
+        ];
+        let items = vec![
+            weapon("ssp", RIGHT, (0, 1)),
+            worn("lbl", 8, &[(MAX_DAMAGE, 0, max_damage)]),
+            worn("rin", 6, &ring),
+        ];
+        Character {
+            strength: 62,
+            dexterity,
+            ..character(AMAZON, &points, items)
+        }
+    }
+
+    /// The only hit of the skill `name` of `character` as the game shows it, the sum of the damages
+    /// of every kind.
+    fn sum_of_the_kinds(character: &Character, name: &str) -> (i64, i64) {
+        let (rating, damages) = with_kinds(character, name);
+        assert_eq!(rating, None);
+        let damages = damages.expect("a damage").into_iter();
+        damages.fold((0, 0), |sum, (_, min, max)| (sum.0 + min, sum.1 + max))
+    }
+
+    /// Four captures of the game. The percents of the spear are 225 with 106 of dexterity, and 214
+    /// with 91.
+    #[tag(unit)]
+    #[test]
+    fn charged_strike_has_the_two_values_that_the_game_shows() {
+        // 1 and 772 with 728 % of synergies and 21 %: 1.21 and 6191
+        for (character, hit) in [(tanya(106, 10), (24, 198)), (tanya(91, 0), (24, 173))] {
+            assert_eq!(sum_of_the_kinds(&character, "Charged Strike"), hit);
+            let own = hits(&character, "Charged Strike").own_damage;
+            let own = own.expect("a damage");
+            assert_eq!(
+                (own.kind, own.min, own.max),
+                (DamageKind::Lightning, 1, 6191)
+            );
+            let lines = own.detail.iter().map(|part| part.min);
+            assert_eq!(lines.collect::<Vec<_>>(), [1, 0, 0, 0, 0]);
+        }
+    }
+
+    /// The poison of the items stays in the hit, with its own length. 128 in 256ths over 50 frames.
+    #[tag(unit)]
+    #[test]
+    fn the_poison_of_the_items_does_not_change_the_own_poison_of_a_javelin() {
+        let poison = [
+            (POISON_MIN, 0, 128),
+            (POISON_MAX, 0, 128),
+            (POISON_LENGTH, 0, 50),
+        ];
+        let items = vec![javelin(), worn("rin", 6, &poison)];
+        let amazon = character(AMAZON, &[("Poison Javelin", 3)], items);
+        let physical = (DamageKind::Physical, 50, 250);
+        assert_eq!(
+            with_kinds(&amazon, "Poison Javelin"),
+            (
+                Some(470),
+                Some(vec![physical, (DamageKind::Poison, 25, 25)])
+            )
+        );
+        // level 5, without a synergy: 96 and 112 at each of the 400 frames
+        let own = (DamageKind::Poison, 150, 175, Some(16));
+        assert_eq!(own_damage(&amazon, "Poison Javelin"), own);
+    }
+
+    /// Three captures of the game, with 91 of dexterity: 21–49 when the spear is thrown, with the
+    /// cold and the lightning of the items.
+    #[tag(unit)]
+    #[test]
+    fn the_javelins_have_the_two_values_that_the_game_shows() {
+        let amazon = tanya(91, 0);
+        let sum = |name| {
+            let damages = with_kinds(&amazon, name).1.expect("a damage").into_iter();
+            damages.fold((0, 0), |sum, (_, min, max)| (sum.0 + min, sum.1 + max))
+        };
+        let (lightning, poison) = (DamageKind::Lightning, DamageKind::Poison);
+        for (name, hit, own) in [
+            ("Lightning Fury", (41, 193), (lightning, 1, 2414, None)),
+            ("Plague Javelin", (41, 193), (poison, 711, 740, Some(5))),
+            ("Lightning Strike", (24, 173), (lightning, 1, 4919, None)),
+        ] {
+            assert_eq!(sum(name), hit, "{name}");
+            assert_eq!(own_damage(&amazon, name), own, "{name}");
+        }
+    }
+
+    /// Four captures of the game. The own lightning is 1–532 with 240 % and 21 %, so 1–2188.
+    /// The cold of the items does not count, and nor does the 21 % for their lightning.
+    #[tag(unit)]
+    #[test]
+    fn lightning_bolt_has_the_damage_that_the_game_shows() {
+        // 10–33 × 225 % = 22–74, then 22 + 1 + 1 and 74 + 75 + 2188 with 96 / 128
+        let with_the_belt = tanya(106, 10);
+        assert_eq!(
+            sum_of_the_kinds(&with_the_belt, "Lightning Bolt"),
+            (18, 1752)
+        );
+        // 10–23 × 214 % = 21–49, then 21 + 1 + 1 and 49 + 75 + 2188
+        let without = tanya(91, 0);
+        assert_eq!(sum_of_the_kinds(&without, "Lightning Bolt"), (17, 1734));
+        assert_eq!(
+            with_kinds(&with_the_belt, "Lightning Bolt").1,
+            Some(vec![
+                (DamageKind::Physical, 17, 55),
+                (DamageKind::Lightning, 1, 1697),
+            ])
+        );
+        // the whole physical damage becomes lightning
+        let lightning = converted(DamageKind::Lightning, 100);
+        assert_eq!(hits(&with_the_belt, "Lightning Bolt").converted, lightning);
+        // it is thrown: nothing in the left hand counts, and the weapon is the one of the hit
+        assert_eq!(
+            hits(&with_the_belt, "Lightning Bolt").weapons[0].index,
+            Some(0)
+        );
+    }
+
+    /// The lightning of an aura counts like that of the items. Holy Shock 6 of an item gives 1–290.
+    #[tag(unit)]
+    #[test]
+    fn the_lightning_of_an_aura_counts_in_lightning_bolt() {
+        let holy_shock = id("Holy Shock");
+        let mut amazon = tanya(106, 10);
+        let ring = worn("rin", 7, &[(ITEM_AURA, holy_shock, 6)]);
+        amazon.items.push(ring);
+        let choice = AuraChoice {
+            others: [(AuraOrigin::Item, holy_shock)].into(),
+            ..AuraChoice::default()
+        };
+        let kind = GameKind::Warlock;
+        let bolt = id("Lightning Bolt");
+        let selected = character_selected_skill(kind, &amazon, WeaponSet::First, &choice, bolt);
+        let hit = hits_of(selected).expect("a hit").weapons.remove(0);
+        let damages = hit.damage.expect("a damage");
+        let damages = damages.iter().map(|damage| (damage.min, damage.max));
+        // 22 + 1 + 1 + 1 and 74 + 75 + 290 + 2188 with 96 / 128: 18.75 and 1970.25
+        let sum = damages.fold((0, 0), |sum, (min, max)| (sum.0 + min, sum.1 + max));
+        assert_eq!(sum, (18, 1970));
     }
 
     /// The only damage of the spell `name` of `character`: its kind, its minimum and its maximum,
@@ -1989,9 +2569,8 @@ mod tests {
         assert_eq!(results(GameKind::Warlock), WARLOCK_KIND);
     }
 
-    const EXPANSION: [&str; 27] = [
+    const EXPANSION: [&str; 25] = [
         "1 weapon: Whirlwind, Maul",
-        "5 attack rating alone: Blade Sentinel, Blade Shield",
         "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
             Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
             Spike, Meteor, Thunder Storm, Blizzard, Chilling Armor, Hydra, Frozen Orb, \
@@ -2000,11 +2579,10 @@ mod tests {
             Volcano, Tornado, Armageddon, Hurricane, Fire Trauma, Psychic Hammer, Shock \
             Field, Lightning Sentry, Mind Blast, Death Sentry",
         "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
-            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+            Dagger, Conversion, Fire Claws, Tiger Strike, Blade Sentinel, Cobra Strike, Blade Shield",
         "6 nothing: Thorns",
         "6 weapon: Exploding Arrow, Immolation Arrow, Freezing Arrow",
-        "7 attack rating alone: Multiple Shot",
-        "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
+        "7 weapon: Jab, Multiple Shot, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury",
         "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
         "9 damage per second: Blaze, Fire Wall, Firestorm",
@@ -2019,16 +2597,15 @@ mod tests {
         "18 weapon: Royal Strike",
         "19 weapon: Double Swing, Frenzy, Dragon Claw",
         "20 weapon: Fists of Fire, Claws of Thunder, Blades of Ice",
-        "21 nothing: Lightning Bolt",
+        "21 weapon: Lightning Bolt",
         "22 weapon: Poison Javelin, Plague Javelin, Lightning Fury",
         "23 weapon: Rabies",
-        "24 attack rating alone: Blade Fury",
+        "24 weapon: Blade Fury",
         "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
     ];
-    const WARLOCK_KIND: [&str; 32] = [
+    const WARLOCK_KIND: [&str; 30] = [
         "1 weapon: Whirlwind, Maul",
-        "5 attack rating alone: Blade Sentinel, Blade Shield",
         "5 nothing: Enhanced Entropy",
         "5 spell: Fire Bolt, Charged Bolt, Ice Bolt, Telekinesis, Frost Nova, Ice \
             Blast, Fire Ball, Nova, Lightning, Shiver Armor, Chain Lightning, Glacial \
@@ -2039,12 +2616,11 @@ mod tests {
             Field, Lightning Sentry, Mind Blast, Death Sentry, Eldritch Blast, Ring of \
             Fire, Apocalypse",
         "5 weapon: Magic Arrow, Fire Arrow, Cold Arrow, Power Strike, Ice Arrow, Poison \
-            Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike",
+            Dagger, Conversion, Fire Claws, Tiger Strike, Blade Sentinel, Cobra Strike, Blade Shield",
         "6 nothing: Thorns",
         "6 spell: Blade Warp",
         "6 weapon: Exploding Arrow, Immolation Arrow, Freezing Arrow",
-        "7 attack rating alone: Multiple Shot",
-        "7 weapon: Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
+        "7 weapon: Jab, Multiple Shot, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, \
             Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades",
         "8 damage per second: Inferno, Arctic Blast, Inferno Sentry",
         "9 damage per second: Blaze, Fire Wall, Firestorm",
@@ -2059,15 +2635,15 @@ mod tests {
         "18 weapon: Royal Strike",
         "19 weapon: Double Swing, Frenzy, Dragon Claw",
         "20 weapon: Fists of Fire, Claws of Thunder, Blades of Ice",
-        "21 nothing: Lightning Bolt",
+        "21 weapon: Lightning Bolt",
         "22 weapon: Poison Javelin, Plague Javelin, Lightning Fury",
         "23 spell: Blood Boil",
         "23 weapon: Rabies",
-        "24 attack rating alone: Blade Fury",
+        "24 weapon: Blade Fury",
         "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
         "27 damage per second: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
-        "28 attack rating alone: Echoing Strike",
+        "28 weapon: Echoing Strike",
     ];
 
     /// What the skill `name`, of `class_id`, gives with the first weapons, or the shield, and
@@ -2094,7 +2670,8 @@ mod tests {
                 match character_selected_skill(kind, &character, set, &choice, skill_id) {
                     Some(SelectedSkill::Spell(_)) => return "spell",
                     Some(SelectedSkill::Lasting(_)) => return "damage per second",
-                    Some(SelectedSkill::Hits(hits)) if hits.weapons[0].damage.is_some() => {
+                    Some(SelectedSkill::Hits(hits)) => {
+                        assert!(hits.weapons[0].damage.is_some(), "{name}");
                         // none with bare hands
                         let index = hits.weapons[0].index;
                         return match index.map(|index| character.items[index].code.as_str()) {
@@ -2103,7 +2680,6 @@ mod tests {
                             _ => "weapon",
                         };
                     }
-                    Some(SelectedSkill::Hits(_)) => return "attack rating alone",
                     Some(SelectedSkill::OtherWeaponNeeded) | None => {}
                 }
             }

@@ -1,6 +1,7 @@
 //! Attack rating and damages of the reference characters (`backend/testdata/saves/`) with a skill
-//! selected. The values of the plain attack are those that captures of the game show. The others
-//! follow from the tables of the game: they are to check in the game.
+//! selected. The values of the plain attack, and those that the comment of a test names a capture,
+//! are those that captures of the game show. The others follow from the tables of the game: they are
+//! to check in the game.
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
@@ -19,6 +20,7 @@ const ATTACK: i32 = 0;
 const MAGIC_ARROW: i32 = 6;
 const JAB: i32 = 10;
 const COLD_ARROW: i32 = 11;
+const MULTIPLE_SHOT: i32 = 12;
 const STRAFE: i32 = 26;
 const SMITE: i32 = 97;
 const RESIST_FIRE: i32 = 100;
@@ -29,8 +31,10 @@ const VENGEANCE: i32 = 111;
 const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
 const BERSERK: i32 = 152;
+const TIGER_STRIKE: i32 = 254;
 const DRAGON_TALON: i32 = 255;
 const FISTS_OF_FIRE: i32 = 259;
+const DRAGON_CLAW: i32 = 260;
 const CLAWS_OF_THUNDER: i32 = 269;
 const DRAGON_TAIL: i32 = 270;
 const BLADES_OF_ICE: i32 = 274;
@@ -156,10 +160,22 @@ fn berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons() {
     );
 }
 
+/// Captures of the game: Picsou with both hands empty. Berserk has 25 levels without his wands.
+#[tag(integration)]
+#[test]
+fn berserk_with_bare_hands_has_the_values_that_the_game_shows() {
+    let mut picsou = reference!("Picsou");
+    let is_in_a_hand =
+        |item: &Item| item.mode == Mode::Equipped && [11, 12].contains(&item.body_location);
+    picsou.items.retain(|item| !is_in_a_hand(item));
+    assert_eq!(alone(&picsou, Second, ATTACK), [(Some(968), 75, 134)]);
+    assert_eq!(alone(&picsou, Second, BERSERK), [(Some(5420), 84, 152)]);
+}
+
 /// Strafe of Valhara, 20 points, with 20 points in Guided Arrow and 20 in Multiple Shot, and her
 /// Penetrate at 105 %:
 ///
-/// - weapon set I, level 29: 5 + 28 × 5 + 20 × 10 + 20 × 5 = 445 % of damage and
+/// - weapon set I, level 29, a capture of the game: 5 + 28 × 5 + 20 × 10 + 20 × 5 = 445 % of damage and
 ///   30 + 28 × 9 = 282 % of attack rating. Her bow has 108–744 × (836 + 445) / 100 = 1383–9530,
 ///   and 17–83 of elements. The attack rating is 2657 × (205 + 282) / 100 = 12939.
 /// - weapon set II, level 26: 430 % and 255 %. Her bow has 33–136 × (846 + 430) / 100 = 421–1735,
@@ -182,6 +198,23 @@ fn strafe_of_the_reference_amazon_with_and_without_the_auras_of_her_mercenary() 
         screen(&hits(&valhara, First, &choice, STRAFE)),
         [(Some(12939), 1999, 13742)]
     );
+}
+
+/// Multiple Shot of Valhara, 20 points, with 20 points in Guided Arrow: 20 × 12 = 240 % of damage,
+/// and no percent of attack rating. It keeps 96 / 128 of the whole damage, rounded down once.
+///
+/// - weapon set I, a capture of the game: 108–744 × (836 + 240) / 100 = 1162–8005, and 17–83 of
+///   elements for the whole weapon. The part is 81–558 × 1076 / 100 = 871.56–6004.08, and
+///   12.75–62.25. Their sum is 884.31–6066.33. Each kind rounded down apart would give 882–6065.
+/// - weapon set II: 33–136 × 96 / 128 = 24–102, × (846 + 240) / 100 = 260.64–1107.72, and
+///   12.75–62.25. The sum is 273.39–1169.97. The attack rating is 2707 × 205 / 100 = 5549.
+#[tag(integration)]
+#[test]
+fn multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage() {
+    let valhara = reference!("Valhara");
+    let shot = |weapon_set| alone(&valhara, weapon_set, MULTIPLE_SHOT);
+    assert_eq!(shot(First), [(Some(5446), 884, 6066)]);
+    assert_eq!(shot(Second), [(Some(5549), 273, 1169)]);
 }
 
 /// Magic Arrow and Cold Arrow of Valhara, 1 point each. Her plain attack has 919–6302 with the
@@ -236,11 +269,11 @@ fn vengeance_of_a_reference_paladin_with_bare_hands() {
 }
 
 /// Smite of Qarom, 1 point, with 6 points in Holy Shield. His weapon set II only has his Ancient
-/// Shield, 10–82. His items have 2 of maximum damage. His elements do not count.
+/// Shield, 10–82. His charm of 2 of maximum damage does not count, nor do his elements.
 ///
 /// Smite is at level 6: 15 + 5 × 15 = 90 %. Holy Shield is at level 11: 3 + 7 × 2 + 3 × 3 = 26 and
 /// 6 + 7 × 2 + 3 × 3 = 29. His strength of 159 gives 159 %. (10 + 26) × 349 / 100 = 125, and
-/// (82 + 2 + 29) × 349 / 100 = 394.
+/// (82 + 29) × 349 / 100 = 387.
 #[tag(integration)]
 #[test]
 fn smite_of_the_reference_paladin_with_his_shield() {
@@ -255,9 +288,9 @@ fn smite_of_the_reference_paladin_with_his_shield() {
             kind, &qarom, Second, &choice, SMITE,
         )))
     };
-    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 394)]);
-    // 10 × 349 / 100, and 84 × 349 / 100
-    assert_eq!(smite(&[]), [(None, 34, 293)]);
+    assert_eq!(smite(&[HOLY_SHIELD]), [(None, 125, 387)]);
+    // 10 × 349 / 100, and 82 × 349 / 100
+    assert_eq!(smite(&[]), [(None, 34, 286)]);
     let without_a_shield = character_selected_skill(
         GameKind::Warlock,
         &qarom,
@@ -319,9 +352,27 @@ fn the_damage_of_holy_fire_that_its_tooltip_shows() {
     assert_eq!(around, (457, 1144));
 }
 
-/// The charges of Anjali, without a charge. The values are those of the application: they are not
-/// compared with the game yet. Her claws have 18–54 of cold and 2–23 of lightning with her items,
-/// which only count for Royal Strike.
+/// The same capture without his charm of 1 level of the offensive auras and of 2 of maximum
+/// damage: Holy Fire is at level 28. 119 and 150 half points × 720 % are 428.4 and 540.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm() {
+    let mut qarom = reference!("Qarom");
+    let count = qarom.items.len();
+    let is_the_charm = |item: &Item| {
+        item.stats
+            .iter()
+            .any(|stat| (stat.id, stat.value) == (22, 2))
+    };
+    qarom.items.retain(|item| !is_the_charm(item));
+    assert_eq!(qarom.items.len(), count - 1);
+    let [_, around] = with_the_aura(&qarom, HOLY_FIRE);
+    assert_eq!(around, (428, 1080));
+}
+
+/// The charges of Anjali, without a charge. Her claws have 178–377 and 181–386, and 18–54 of cold and
+/// 2–23 of lightning with her items. Captures of the game show both claws for Fists of Fire, and the
+/// first one for Royal Strike, that the game names Phoenix Strike.
 #[tag(integration)]
 #[test]
 fn the_charges_of_the_reference_assassin() {
@@ -331,7 +382,7 @@ fn the_charges_of_the_reference_assassin() {
         (CLAWS_OF_THUNDER, 4634),
         (BLADES_OF_ICE, 4557),
     ] {
-        let claws = [(Some(rating), 178, 377), (Some(rating), 181, 386)];
+        let claws = [(Some(rating), 198, 454), (Some(rating), 201, 463)];
         assert_eq!(alone(&anjali, Second, skill_id), claws);
         // her weapon set I has no claw
         let choice = AuraChoice::default();
@@ -342,6 +393,18 @@ fn the_charges_of_the_reference_assassin() {
     let claws = [(Some(4327), 198, 454), (None, 201, 463)];
     assert_eq!(royal_strike(Second), claws);
     assert_eq!(royal_strike(First), [(Some(3178), 18, 66)]);
+}
+
+/// Two skills of the claws of Anjali that captures of the game show. The game only shows the damage
+/// of the first claw for Tiger Strike.
+#[tag(integration)]
+#[test]
+fn dragon_claw_and_tiger_strike_of_the_reference_assassin() {
+    let anjali = reference!("Anjali");
+    let dragon_claw = [(Some(4596), 357, 790), (Some(4596), 362, 806)];
+    assert_eq!(alone(&anjali, Second, DRAGON_CLAW), dragon_claw);
+    let tiger_strike = [(Some(2872), 198, 454), (None, 201, 463)];
+    assert_eq!(alone(&anjali, Second, TIGER_STRIKE), tiger_strike);
 }
 
 /// The kicks of Anjali, an assassin. Captures of the game show the values of her weapon set II. She

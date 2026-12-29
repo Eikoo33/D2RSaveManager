@@ -2745,7 +2745,7 @@ components:
             - $ref: '#/components/schemas/ConvertedPart'
             - type: 'null'
         ownDamage:
-          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack, lightning for Charged Strike); it does not add up with those of hits; null without one'
+          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack, lightning for Charged Strike, poison for Plague Javelin, with its seconds); it does not add up with those of hits; null without one'
           oneOf:
             - $ref: '#/components/schemas/DamageLine'
             - type: 'null'
@@ -2772,7 +2772,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has its kick (physical), then the fire that it adds and the elemental damages of the items: 47 to 72, 155 to 237 of fire, 18 to 54 of cold and 2 to 23 of lightning for 222 to 386 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot, Blade Fury or Echoing Strike'
+          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has its kick (physical), then the fire that it adds and the elemental damages of the items: 47 to 72, 155 to 237 of fire, 18 to 54 of cold and 2 to 23 of lightning for 222 to 386 in the game; null when a part of them is not known: the skill then has an attack rating alone, as a kick with ethereal boots'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }
