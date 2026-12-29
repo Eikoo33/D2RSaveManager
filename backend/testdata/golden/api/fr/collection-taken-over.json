@@ -820,7 +820,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                              "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                               "socketedIn": null
                             },
                             {
@@ -832,7 +832,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main droite (arme secondaire)",
+                              "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                               "socketedIn": null
                             }
                           ]
@@ -2821,7 +2821,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main droite (arme secondaire)",
+                              "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                               "socketedIn": null
                             },
                             {
@@ -2857,7 +2857,7 @@
                               "folder": "Archive",
                               "archived": true,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main droite (arme secondaire)",
+                              "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                               "socketedIn": null
                             }
                           ]
@@ -6967,7 +6967,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                              "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                               "socketedIn": null
                             },
                             {
@@ -6979,7 +6979,7 @@
                               "folder": "Archive",
                               "archived": true,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                              "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                               "socketedIn": null
                             }
                           ]
@@ -14222,7 +14222,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mania"
                 }
               ]
@@ -14576,7 +14576,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Esprit"
                 },
                 {
@@ -14744,7 +14744,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Esprit"
                 },
                 {
@@ -14858,7 +14858,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Esprit"
                 },
                 {
@@ -14900,7 +14900,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -14912,7 +14912,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -14996,7 +14996,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Esprit"
                 },
                 {
@@ -15248,7 +15248,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mania"
                 },
                 {
@@ -15530,7 +15530,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mania"
                 }
               ]
@@ -15908,7 +15908,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -15920,7 +15920,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -16040,7 +16040,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -16052,7 +16052,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -17950,7 +17950,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": null
                 },
                 {
@@ -18320,7 +18320,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": null
                 }
               ]
@@ -18354,7 +18354,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite (arme secondaire)",
+                  "locationLabel": "Équipé — Main droite (jeu d'armes II)",
                   "socketedIn": null
                 },
                 {
@@ -18366,7 +18366,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
                   "socketedIn": null
                 }
               ]

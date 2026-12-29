@@ -142,7 +142,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `head` | head |
 | `neck` | neck |
 | `tors` | torso |
-| `rarm` / `larm` | right / left hand, and the swap hands |
+| `rarm` / `larm` | right / left hand of the two weapon sets |
 | `rrin` / `lrin` | right / left ring |
 | `belt` | belt |
 | `feet` | feet |
@@ -610,7 +610,7 @@ First ask the user:
    - `item_move/move_error_reports.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
    - `scan/character_scan.rs`: nothing, since the scan serves hidden equipped items for any `Equipped(_)`. Add a test with an item on the new slot if a reference save has one.
 5. **Contract**:
-   - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left swap hand";
+   - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left hand of weapon set II";
    - the description of `ItemRecord.x`;
    - golden files only if a reference save or a golden request uses the new slot.
 6. **Front end**:

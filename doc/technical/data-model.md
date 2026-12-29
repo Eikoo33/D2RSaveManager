@@ -209,6 +209,8 @@ Backlog task TASK-49. A duplicate is counted over every top-level item of every 
 
 The weapon sets I and II are [the tabs I and II of the game](../functional/business-rules.md#the-two-tabs-of-weapons). The slot in the save can differ.
 
+The `locationLabel` of slots 11 and 12 names the set: `Equipped — Right hand (weapon set II)`. That of slots 4 and 5 does not: `Equipped — Right hand`.
+
 ## Other DTOs
 
 The sub-sections below group the DTOs by domain. Each gives the shape, then the meaning of the fields that need one.

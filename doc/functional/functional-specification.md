@@ -280,6 +280,7 @@ The interface is a web application, served on the user's machine by the backend,
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
     - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](business-rules.md#the-two-tabs-of-weapons)).
+    - A place in a hand of set II is named with its set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». A place in a hand of set I has no such mention: "Right hand" / « Main droite ».
     - The sheet opens on the set in hand at the last save, under its number in the game. It does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
