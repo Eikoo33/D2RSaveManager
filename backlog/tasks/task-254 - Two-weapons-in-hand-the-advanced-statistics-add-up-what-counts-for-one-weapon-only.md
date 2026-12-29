@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
-updated_date: '2026-12-29T21:01:54Z'
+updated_date: '2026-12-29T21:16:39Z'
 labels:
   - backend
   - docs
@@ -49,6 +49,17 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | right hand for the statistics on the hits, chances to cast of the two weapons, mercenary, documents | 893c18670 / | | check in progress |
+| 1 | 2 | rust-developer | each weapon counts its own Deadly Strike and pierce, field `weapon` of `PassiveChance` | 306480d9e / | | check in progress |
+| 2 | 3 | frontend-developer | name of the weapon on its lines of chance | d96ada717 / | green: 4732 tests (672 unit, 2963 component, 1097 integration), 100 %, build | done, to merge with the backend |
+| 3 | 4 | orchestrator | merge with the results of the game checks (f332c8201), wording, PDF of the guide, Groma | | | in progress |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
