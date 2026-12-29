@@ -1,10 +1,10 @@
 ---
 id: TASK-239
 title: 'Active skills: radio buttons for the skills that exclude each other'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T10:33:28Z'
-updated_date: '2026-12-29T12:30:01Z'
+updated_date: '2026-12-29T12:42:44Z'
 labels:
   - frontend
 milestone: m-15
@@ -33,7 +33,7 @@ The API already tells what each skill excludes (`excludes`) and the shape it ask
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The skills that exclude each other are drawn as a group of radio buttons, with a choice None
-- [ ] #2 The group can be understood without a click: the user approves the design on screenshots
+- [x] #2 The group can be understood without a click: the user approves the design on screenshots
 - [x] #3 Feral Rage and Maul are checkboxes under their shape; ticking one chooses its shape, and leaving the shape unticks it
 - [x] #4 A skill alone in its group, and a skill without a group, keep their checkbox
 - [x] #5 The choices already kept by the browser stay valid
@@ -41,11 +41,11 @@ The API already tells what each skill excludes (`excludes`) and the shape it ask
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -84,3 +84,11 @@ All the increments of TASK-237 to TASK-242 are gathered on the branch `feature/a
 
 | 2026-12-29 | The titles "Other auras" and "Active skills" take the gold of the headings of the groups, in bold | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The active skills that exclude each other are in named groups with radio buttons and a choice None. Feral Rage and Maul are under their shape. The titles of the choices are gold and bold.
+
+Merged into `main` by `0d2e37d5`, shipped in release 1.10. Checks: backend GATES OK, 4093 tests passed; front end 4592 tests passed, coverage without a gap, build OK. Groma scanned and curated, no new finding.
+<!-- SECTION:FINAL_SUMMARY:END -->

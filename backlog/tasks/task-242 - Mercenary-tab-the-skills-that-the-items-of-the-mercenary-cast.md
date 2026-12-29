@@ -1,10 +1,10 @@
 ---
 id: TASK-242
 title: 'Mercenary tab: the skills that the items of the mercenary cast'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T11:50:03Z'
-updated_date: '2026-12-29T12:30:04Z'
+updated_date: '2026-12-29T12:42:46Z'
 labels:
   - backend
   - frontend
@@ -36,11 +36,11 @@ The mercenary tab already shows the active skills of the character that reach th
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -90,3 +90,11 @@ Second capture of the user, 2026-12-29: Hoku in Hell, Fade 15 of Treachery activ
 
 Without Fade, the bonus would be 174 and the resistance 74 %.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Mercenary tab has a second block with the skills that the items of the mercenary cast. Confirmed in the game on Hoku (Venom and Fade of Treachery).
+
+Merged into `main` by `0d2e37d5`, shipped in release 1.10. Checks: backend GATES OK, 4093 tests passed; front end 4592 tests passed, coverage without a gap, build OK. Groma scanned and curated, no new finding.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -3,10 +3,10 @@ id: TASK-241
 title: >-
   Active skills: the skills that the items cast or hold in charges (Fortitude,
   Treachery, Demon Limb…)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
-updated_date: '2026-12-29T12:30:03Z'
+updated_date: '2026-12-29T12:42:45Z'
 labels:
   - backend
   - frontend
@@ -58,11 +58,11 @@ The curses (Decrepify, Amplify Damage…) act on the monsters. Bone Armor, Cyclo
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -121,3 +121,11 @@ Capture of the user, 2026-12-29: Kara in town, normal attack, before and after V
 
 The charges follow the rule of the other skills cast by the items: the level written on the item counts, and the bonuses to the skills do not raise it. The game draws the damage in yellow before, in green with Venom.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The active skills hold the skills that the items cast or hold in charges, Delirium included, with the item, the trigger and the chance. Confirmed in the game on Valhara (Fortitude) and Kara (charges of Arachnid Mesh). The points left to check are in TASK-233.
+
+Merged into `main` by `0d2e37d5`, shipped in release 1.10. Checks: backend GATES OK, 4093 tests passed; front end 4592 tests passed, coverage without a gap, build OK. Groma scanned and curated, no new finding.
+<!-- SECTION:FINAL_SUMMARY:END -->

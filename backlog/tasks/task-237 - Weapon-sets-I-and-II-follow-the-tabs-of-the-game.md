@@ -1,10 +1,10 @@
 ---
 id: TASK-237
 title: Weapon sets I and II follow the tabs of the game
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
-updated_date: '2026-12-29T12:30:00Z'
+updated_date: '2026-12-29T12:42:43Z'
 labels:
   - backend
   - frontend
@@ -64,11 +64,11 @@ Only Azula confirms its meaning so far.
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -130,3 +130,11 @@ Meaning of the field, checked on 2026-12-29:
 | 2026-12-29 | The Transfer tab always offers the choice I / II | user |
 | 2026-12-29 | `hasSecondWeaponSet` removed, no longer used | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Weapon sets I and II of the application are the two weapon tabs of the game, whichever set was in hand at the last save. The sheet and the Transfer tab open on the set in hand. An item moved to a weapon slot lands on the tab chosen.
+
+Merged into `main` by `0d2e37d5`, shipped in release 1.10. Checks: backend GATES OK, 4093 tests passed; front end 4592 tests passed, coverage without a gap, build OK. Groma scanned and curated, no new finding.
+<!-- SECTION:FINAL_SUMMARY:END -->
