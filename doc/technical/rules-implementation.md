@@ -1288,6 +1288,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
 | `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
+| `shield_damage` | the physical damage of the character that hits with its shield ([Smite](#smite-and-the-kicks)) |
 | `kick_damage` | the damages of a kick of the character, with or without boots ([Smite and the kicks](#smite-and-the-kicks)) |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
@@ -1797,7 +1798,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | Boots and attributes | `damage::kick_damage` | the physical damage, then the elemental damages. It rounds the damage of the boots and the damage of the attributes apart, then adds them |
 | Base of the attributes | `damage::kick_base` | the damage of the strength and of the dexterity, with the percents of the skills and of the items. The line before the percents has `Source::Base`. The percent of the items has `Source::Percent`, and each skill keeps its own source |
 | Shield or boots that hit | `Strike::striker` | the shield or the boots among `attributes::character_counted_items` |
-| Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item. It calls `damage::weapon_damage` with `Weapon::shield_or_boots` in the place of the weapon. It keeps the physical damage alone |
+| Steps of the damage of Smite | `Strike::physical` | the physical damage. `None` for an ethereal item, or without a damage. It calls `damage::shield_damage` with `Weapon::shield_or_boots` in the place of the weapon |
+| Flat damage of the items and Smite | `Wearer.flat_damage` of `damage` | tells whether the flat damage of the items counts. `damage::shield_damage` alone sets it to `false`. The normal damage does not depend on it |
 | Holy Shield counts for Smite alone | `selected_skill::holy_shield_changes(kind, skill_id)` | true when the calculation of the skill is `SMITE`. `HeldSkills::with_values` then puts the state of Holy Shield in `SkillButton.holyShield` of the API |
 | Damage of Holy Shield | `holy_shield_damage` | the `Caster::own_damages` of Holy Shield, as `mindamage` and `maxdamage` of its own `Source::Skill`. `Strike::smite` always calls it. It gives none when Holy Shield is not active |
 | Kick damage of the items | `add_kick_damage` | adds `item_kickdamage` to the flat damage of each source |
@@ -1811,6 +1813,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 |---|---|---|
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the damage of the attributes, the fire of Dragon Tail and the elements of the items, the two captures with a character in memory |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
+| `the_flat_damage_of_the_items_does_not_count_for_smite` | `src/statistics/shield_and_boots.rs` | the two captures of Smite, with and without the charm |
+| `the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm` | `tests/selected_skill_reference_saves.rs` | Holy Fire 28 of the second capture |
 | `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set. The captures of the game show those of the set II |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 

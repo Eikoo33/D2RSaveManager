@@ -1195,7 +1195,7 @@ It reads:
 | the passive skills and the auras | `skill_bonuses::SkillBonuses` |
 | the damage of Holy Shield | `spell_damage::Caster` |
 | the sum of the kick and of its fire | `spell_damage::joined` |
-| the values | `attack::character_rating`, `damage::weapon_damage` (Smite) and `damage::kick_damage` (a kick) |
+| the values | `attack::character_rating`, `damage::shield_damage` (Smite) and `damage::kick_damage` (a kick) |
 
 The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
 

@@ -954,9 +954,9 @@ Example: Smite of the reference character Qarom, with the weapon set II. The val
         "name": "Spirit", "itemId": "ab4205e8", "attackRating": null,
         "damage": [
           {
-            "kind": "physical", "min": 179, "max": 563, "seconds": null,
+            "kind": "physical", "min": 179, "max": 553, "seconds": null,
             "sources": [
-              { "kind": "skill", "name": "Might", "itemId": null, "pieces": null, "level": 12, "origin": "own", "min": 54, "max": 169 },
+              { "kind": "skill", "name": "Might", "itemId": null, "pieces": null, "level": 12, "origin": "own", "min": 54, "max": 166 },
               { "kind": "skill", "name": "Holy Shield", "itemId": null, "pieces": null, "level": 11, "min": 26, "max": 29 }
             ]
           }

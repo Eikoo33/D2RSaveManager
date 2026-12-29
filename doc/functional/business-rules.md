@@ -5072,7 +5072,7 @@ flowchart TD
     B -->|no| U["The skill cannot be used"]
     B -->|yes| C{"Ethereal shield, or weapon with<br/>a flat or a normal damage?"}
     C -->|yes| X["No value"]
-    C -->|no| S["Damage of the shield + flat damage<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
+    C -->|no| S["Damage of the shield<br/>+ Holy Shield if it is active,<br/>then the percents, then the normal damage.<br/>No attack rating"]
     A -->|kick| R["Attack rating,<br/>with the percent of one weapon in hand"]
     R --> D{"Ethereal boots?"}
     D -->|yes| Y["Attack rating alone"]
@@ -5094,11 +5094,12 @@ flowchart TD
 **Steps of the damage of Smite:**
 
 1. Take the damage of the shield.
-2. Add the [flat damage](#damage-of-a-selected-skill) of the items other than the weapons in hand.
-3. Add the damage of Holy Shield when it is active. Take the level of the active skill.
-4. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
-5. Apply the sum of the percents once. Drop the remainder.
-6. Add the normal damage of the items other than the weapons in hand.
+2. Add the damage of Holy Shield when it is active. Take the level of the active skill.
+3. Add up the percents: strength, dexterity, enhanced damage of the other items, auras and percent of the skill.
+4. Apply the sum of the percents once. Drop the remainder.
+5. Add the normal damage of the items other than the weapons in hand.
+
+The [flat damage](#damage-of-a-selected-skill) of the items does not count. The [game confirms it](#flat-damage-of-the-items-and-smite).
 
 **Steps of the damage of a kick:**
 
@@ -5130,7 +5131,7 @@ In the detail of the damage, the line "Base" is the damage of the attributes bef
 
 In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell whether it is active. So the user tells it.
 
-Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
+Example: Smite of Qarom with his weapon set II gives 34–286 without Holy Shield, and 125–387 with it.
 
 **Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. The weapon of the right hand gives it. When the right hand holds no weapon, the weapon of the left hand gives it.
 
@@ -5173,10 +5174,12 @@ The other rules of this section are to check in the game:
 | Rule | Source |
 |---|---|
 | the shield, Holy Shield and the percent of the skill give the damage of Smite | the guide, for the calculation 10 |
-| the flat damage and the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the percents of the items and of the auras count as for a weapon | deduced from the [damage of a weapon](#damage-of-a-selected-skill). The guide does not name them |
+| the flat damage of the items counts for a kick | deduced from the damage of a weapon. It [does not count for Smite](#flat-damage-of-the-items-and-smite). No capture shows it for a kick |
+| the normal damage of the items counts for Smite and for a kick | deduced from the damage of a weapon |
 | the percents of the items, of the auras and of the active skills raise the damage of the attributes | deduced from the percent of the skill, which raises it |
 | without boots, the flat damage of the items counts, without the percent of the strength | deduced. `StrBonus` comes from the boots |
-| the percents raise the damage of Holy Shield | deduced from the flat damage of the items |
+| the percents raise the damage of Holy Shield | deduced from the flat damage of the items with a weapon |
 | the elemental damages of the items and of the auras do not count for Smite | deduced. The guide names no elemental damage for this calculation. The `SrcDam` of Smite is empty |
 | Dragon Flight shows no elemental damage | deduced from Dragon Talon. The `EType` of both is empty |
 | the poison and the fire of the items, and the elements of the auras and of the active skills, count for Dragon Tail | deduced from the cold and the lightning of the items |
@@ -5191,6 +5194,23 @@ The other rules of this section are to check in the game:
 - **Charges.** The kicks are finishing moves. They release the charges of the other skills. The application gives the value without a charge.
 - **Number of kicks.** Dragon Talon gives several kicks. The value is the one of a single kick.
 - **Unusable item.** A shield or boots that the character cannot use do not count.
+
+##### Flat damage of the items and Smite
+
+Two captures of the game show that the flat damage of the items does not count for Smite. Qarom has 159 strength, Smite 4 and a Tower Shield (1–5) without a damage statistic. He holds no weapon. Holy Shield is not active.
+
+In his inventory, he has a charm with "+2 to Maximum Damage" and "+1 to Offensive Auras". The second capture is taken without this charm:
+
+| Charm | Smite 4 | Holy Fire |
+|---|---|---|
+| in the inventory | 3–15 | 457–1144, level 29 |
+| taken out | 3–15 | 428–1080, level 28 |
+
+- Holy Fire changes, so the charm counts for the character. Smite does not change.
+- The percents are 159 % for the strength and 60 % for Smite 4. The damage is 1–5 × (100 + 159 + 60) / 100 = 3–15.
+- With the 2 points of the charm, the maximum would be 7 × 319 / 100 = 22.
+
+The captures show the maximum damage alone. For the minimum damage and the maximum damage per level, the rule is deduced from it.
 
 #### Skills of a shape
 
@@ -5239,7 +5259,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells), of [Smite](#flat-damage-of-the-items-and-smite) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5259,8 +5279,8 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, II, bare hands | Attack | none | 570 | 2–8 | yes |
 | Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
-| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–293 | not checked |
-| Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
+| Qarom, II | Smite 6, without Holy Shield | none, 90 % | none | 34–286 | not checked |
+| Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–387 | not checked |
 | Anjali, I | Dragon Talon 13 | 440 %, 89 % | 4136 | 86–128 | not checked |
 | Anjali, I | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 181–315: 47–72 physical, 117–180 of fire, 15–45 of cold, 2–18 of lightning | not checked |
 | Anjali, II | Dragon Talon 17 | 580 %, 117 % | 5362 | 98–146 | yes |
@@ -5293,10 +5313,10 @@ No reference character has Dragon Flight. A test gives the three kicks to Qarom,
 
 Calculation of Smite of Qarom, weapon set II, with Holy Shield active:
 
-1. His Ancient Shield has 10–82. His items add 0–2.
-2. Holy Shield 11 adds 26–29. The sum is 36–113.
+1. His Ancient Shield has 10–82. The 2 of maximum damage of his charm do not count.
+2. Holy Shield 11 adds 26–29. The sum is 36–111.
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
-4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
+4. 36–111 × (100 + 159 + 90) / 100 = 125–387.
 
 Calculation of Dragon Talon of Anjali, weapon set II:
 
@@ -5540,6 +5560,7 @@ Clood has bare hands. The two lines of the screen are read with the aura active.
 | Clood | Holy Shock 22 | 72 %: 6 points in Resist Lightning | 1–604 | 1–604 |
 | Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
 | Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
+| Qarom, weapon set I, [without a charm](#flat-damage-of-the-items-and-smite) | Holy Fire 28 | 620 % | 428–1080 | 428–1080 |
 
 **Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. Clood had 7 points when these values were read in the game. His save of that moment holds them. The reference save is an older copy. With 7 points, the application gives the four values of the game.
 
