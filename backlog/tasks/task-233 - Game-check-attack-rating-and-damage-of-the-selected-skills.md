@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T12:48:48Z'
+updated_date: '2026-12-29T12:51:21Z'
 labels:
   - game-data
   - backend
@@ -209,4 +209,13 @@ Rule of Multiple Shot: the part of 96/128 applies to the total, elemental damage
 | Blade Fury, Blade Sentinel, Blade Shield (level 31) | Vara |
 | Lightning Bolt 24, with Charged Strike and Lightning Strike 32 | Tanya |
 | Echoing Strike 27 | Eikrop, tab I |
+
+| Character, tab | Skill | Game | Application | Result |
+| --- | --- | --- | --- | --- |
+| Baltazar, I, Concentration 20 | Blessed Hammer 25 | 4648-4719 | 4658-4730 | rounding found |
+| Vara, II | Attack | 1667, 41-73 | the same | confirmed |
+| Vara, II | Blade Shield 31 | 1667, 975-1144 | 1667, no damage | rule found |
+
+- Blessed Hammer: whole points of the skill (1709-1735), then half of the percent of Concentration, rounded down (172 %).
+- Blade Shield: its own damage counts in full, 189-218 with 400 % of synergies = 945-1090. Only the damage of the weapon has the part of 96/128: 30 and 54. Blade Sentinel and Blade Fury follow by deduction.
 <!-- SECTION:NOTES:END -->
