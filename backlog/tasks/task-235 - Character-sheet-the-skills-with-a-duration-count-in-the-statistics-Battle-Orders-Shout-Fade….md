@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T08:32:48Z'
+updated_date: '2026-12-29T09:08:09Z'
 labels:
   - backend
   - frontend
@@ -79,11 +79,12 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
 | 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `6d4b33aa`..`e15fdbb9` / `8492fb2b` | GATES OK, 4028 passed, 0 failed, 2 ignored | done |
 | 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` | | coded, runner to come |
-| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | in progress |
-| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | | | in progress |
-| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | | | in progress |
-| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | | | to do |
-| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | | | to do |
+| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | coded, runner to come |
+| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` | | coded, runner to come |
+| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` | | coded, check on real answers in progress |
+| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` | | coded, check on real answers in progress |
+| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` | | coded, runner to come |
+| 6 | 3g | rust-developer | Measure and optimisation of the scan | | | in progress |
 | 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -120,4 +121,7 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | This addition is made in this task, before its merge | user |
 | 2026-12-29 | The card is there only for an aura ticked in Other auras. The auras of the items of the mercenary have no such card | orchestrator |
 | 2026-12-29 | The percent of the element counts twice for the damage that Holy Shock adds to the attacks. Capture of the user: Azula, Throw 580-48K; the application gave 576-3087, the corrected rule gives 580-47918 | game |
+| 2026-12-29 | Sanctuary given by an item changes no other value of the sheet: its card is always shown, without a checkbox | user |
+| 2026-12-29 | The scan is optimised before the merge | user |
+| 2026-12-29 | The names of the weapon sets I and II are corrected in a task of their own, after this one | user |
 <!-- SECTION:NOTES:END -->

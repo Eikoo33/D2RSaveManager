@@ -1,0 +1,71 @@
+---
+id: TASK-237
+title: Weapon sets I and II follow the tabs of the game
+status: To Do
+assignee: []
+created_date: '2026-12-29T09:07:58Z'
+labels:
+  - backend
+  - frontend
+  - game-data
+milestone: m-15
+dependencies:
+  - TASK-235
+type: enhancement
+ordinal: 245000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The application calls "weapon set I" the set that was in hand at the last save (slots 4 and 5), and "II" the other one (slots 11 and 12). When a character is saved on the tab II of the game, the two names are the wrong way round. The user saw it on Azula: her two Dream are on the tab I of the game, and the application shows them as set II.
+
+On 2026-12-26 (TASK-29) the user chose to leave the names as they are. On 2026-12-29 the user asked that I and II always follow the tabs of the game, after a field of the save was found.
+
+**The field.** The header of a `.d2s` holds a number at the byte 16, 4 bytes long. `read_character_section` reads it as "active weapon" and drops it.
+
+| Character of the user, 2026-12-29 | Value |
+| --- | --- |
+| Azula, saved with her set II in hand, as the user says | 1 |
+| Anjali, Clood, Eikard, Ella, Kara, Urdyl, Vara | 1, tab to check in the game |
+| the other characters | 0 |
+
+Only Azula confirms its meaning so far.
+
+**What the names touch.** The list is to complete at the start:
+
+- the sheet: equipment, statistics, auras, active skills, skills of the buttons;
+- the labels of the location of an item, in the search and in the details;
+- the item move to a weapon slot, which writes in the slots 4, 5, 11 and 12;
+- the parameters `leftSkill1` to `rightSkill2` of the API, and the choices kept by the browser;
+- the overlay (`feature/overlay`).
+
+**Points to ask the user at the start.**
+
+| Point | Proposal |
+| --- | --- |
+| Set shown when the sheet opens | the set in hand at the last save, with its real number |
+| Choices of skills already kept by the browser | they follow the tab of the game after the change; an old choice may be on the wrong set once |
+| Item move to a weapon slot | the user chooses the tab of the game; the file slot is worked out from the field |
+
+**To check before the code.** The save also holds the skills of the two buttons for each weapon set. It is not known if their order follows the tabs or the set in hand.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The meaning of the field is checked in the game on a character saved on the tab I, then on the tab II
+- [ ] #2 The order of the skills of the buttons in the save is checked on the same two saves
+- [ ] #3 The points of the description are asked to the user before development
+- [ ] #4 Weapon sets I and II of the application are the tabs I and II of the game, whichever set was in hand at the last save
+- [ ] #5 A move to a weapon slot puts the item on the tab that the user chose, whichever set was in hand at the last save
+- [ ] #6 business-rules.md, api.md and the procedures that name the slots describe the new rule
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
