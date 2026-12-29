@@ -1089,7 +1089,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that are active.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that the user chose.
 - `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
 - `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `SkillBonuses::of_the_mercenary` calls it for its mercenary.
@@ -1100,7 +1100,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
 - `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
-- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
+- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
 `character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
@@ -1123,10 +1123,9 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character, or of its mercenary, with a skill selected:
 
-- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
-- `selected_skill::SkillOptions` holds what the save does not tell. This is the shape of a Druid and the state of Holy Shield, active or not.
-- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character. The function is in `shield_and_boots`, and `selected_skill` exports it.
+- `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
@@ -1533,7 +1532,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics for the choices of a user (`SheetChoice`) |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics and the levels of its auras for the choices of a user (`SheetChoice`) |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1557,7 +1556,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield, the skill of the mercenary and the active skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary and the skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -2331,7 +2330,7 @@ Every list is answered after each command, even while D2R runs. Missing body fie
   - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
 - `one_of` reads a text that must be one of a few words, and gives the value of the word. An absent or empty text gives none.
   - It refuses another word with the same `InvalidParameter`, of the type given by the route.
-  - The shape of a Druid (`shape`) and the choice of an import (`dated`) go through it.
+  - The choice of an import (`dated`) goes through it.
 
 **`views/`.**
 

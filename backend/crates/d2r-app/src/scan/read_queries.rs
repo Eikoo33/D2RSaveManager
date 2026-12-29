@@ -76,7 +76,7 @@ pub fn character(
         })?;
     let read = snapshot.read_characters.get(&info.id);
     let read = read.filter(|_| *choice != SheetChoice::default());
-    let (stats, mercenary_stats) = match read {
+    let (stats, mercenary_stats, auras) = match read {
         Some(read) => {
             let character = read.analysis.as_ref();
             statistics_with(
@@ -91,6 +91,7 @@ pub fn character(
         None => (
             snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
             snapshot.mercenary_stats.get(&info.id).cloned(),
+            snapshot.auras.get(&info.id).cloned().unwrap_or_default(),
         ),
     };
     Ok(CharacterDetail {
@@ -120,7 +121,7 @@ pub fn character(
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
         skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
-        auras: snapshot.auras.get(&info.id).cloned().unwrap_or_default(),
+        auras,
     })
 }
 
@@ -846,6 +847,7 @@ mod tests {
     fn the_buttons_hold_the_skills_chosen_with_their_values() {
         const MIGHT: i32 = 98;
         const SMITE: i32 = 97;
+        const HOLY_SHIELD: i32 = 117;
         let snapshot = reference_snapshot(&[
             (
                 "Qarom.d2s",
@@ -866,16 +868,16 @@ mod tests {
         choice.buttons[0].left = Some(SMITE);
         choice.buttons[1].left = Some(SMITE);
         choice.buttons[1].right = Some(MIGHT);
-        let smite = |holy_shield| {
+        let smite = |active: &[i32]| {
             let mut choice = choice.clone();
-            choice.skills.holy_shield = holy_shield;
+            choice.timed_skills = active.iter().copied().collect();
             buttons("Qarom", &choice)
         };
         let damage = |button: &SkillButton| {
             let damages = button.values.hits[0].damage.as_ref().expect("known");
             (damages[0].min, damages[0].max)
         };
-        let [first, second] = smite(false);
+        let [first, second] = smite(&[]);
         assert_eq!(first.left.values.kind, SkillValuesKind::OtherWeapon);
         assert_eq!(
             (second.left.skill_id, second.right.skill_id),
@@ -885,7 +887,7 @@ mod tests {
         assert_eq!(second.left.holy_shield, Some(false));
         // the damage of the other tests, raised by Might at level 12: 84 × (349 + 150) %
         assert_eq!(damage(&second.left), (49, 419));
-        let [_, active] = smite(true);
+        let [_, active] = smite(&[HOLY_SHIELD]);
         assert_eq!(active.left.holy_shield, Some(true));
         assert_eq!(damage(&active.left), (179, 563));
 
@@ -971,6 +973,40 @@ mod tests {
         );
         let values = default.stats.with_skills[0].as_ref().expect("Iron Skin");
         assert_eq!((&values.life, &values.mana), (&None, &None));
+    }
+
+    /// The mercenary of Picsou has Holy Freeze: his Battle Command raises the level of this aura
+    /// in the list too, like in the detail of a value. It is no item that raises it.
+    #[tag(integration)]
+    #[test]
+    fn the_level_of_an_aura_in_the_list_is_the_one_of_the_detail_of_the_values() {
+        const SHOUT: i32 = 138;
+        const BATTLE_COMMAND: i32 = 155;
+        let picsou = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
+        let levels = |timed: i32| {
+            let choice = SheetChoice {
+                timed_skills: [timed].into(),
+                ..SheetChoice::default()
+            };
+            let detail = character(&snapshot, "", "Picsou", &choice).expect("found");
+            let [aura] = &detail.auras[..] else {
+                panic!("one aura: {:?}", detail.auras);
+            };
+            assert_eq!(aura.key, "mercenary:114");
+            assert_eq!(aura.level_sources, []);
+            let mercenary = detail.mercenary_stats.expect("a known mercenary");
+            let values = mercenary.with_skills[0].as_ref().expect("changed");
+            let damage = values.damage.as_ref().expect("the cold of Holy Freeze");
+            let mut lines = damage.iter().flat_map(|damage| &damage.sources);
+            let line = lines.find(|line| line.origin.is_some()).expect("the aura");
+            let skills = mercenary.skills;
+            let of_the_card = skills.aura.expect("Holy Freeze").level;
+            assert_eq!(skills.usable[1].level, 16);
+            (aura.levels, line.level, of_the_card, skills.attack.level)
+        };
+        assert_eq!(levels(SHOUT), ([Some(16); 2], Some(16), 16, 23));
+        assert_eq!(levels(BATTLE_COMMAND), ([Some(17); 2], Some(17), 17, 24));
     }
 
     /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the

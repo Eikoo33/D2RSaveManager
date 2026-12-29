@@ -4,7 +4,6 @@
 use std::collections::BTreeSet;
 
 use d2r_core::statistics::button_choice::AskedButtons;
-use d2r_core::statistics::selected_skill::SkillOptions;
 
 /// The choices of a user on the sheet of a character. The default ones are those of a user who has
 /// not chosen yet: the skills of the save on the buttons, every aura of the items and of the
@@ -16,11 +15,9 @@ pub struct SheetChoice {
     pub auras: Option<String>,
     /// The skills asked for on the buttons, with the weapon set I, then II.
     pub buttons: [AskedButtons; 2],
-    /// The shape of a Druid, and whether Holy Shield is active.
-    pub skills: SkillOptions,
     /// The attack skill of the mercenary (`*Id` of `skills.txt`), `None` for its default one.
     pub mercenary_skill: Option<i32>,
-    /// The skills with a duration that are active, by identifier
+    /// The skills with a duration that the user chose, by identifier
     /// ([`TimedSkillOption::skill_id`](crate::scan::timed_skills_dto::TimedSkillOption::skill_id)).
     pub timed_skills: BTreeSet<i32>,
 }

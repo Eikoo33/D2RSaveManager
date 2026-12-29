@@ -17,6 +17,7 @@ use super::auras::{AuraChoice, character_level};
 use super::damage::{hands, held_weapons};
 use super::mercenary_skills::mercenary_skills;
 use super::passive_lines::has_both_weapons;
+use super::selected_skill::learned_level;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
@@ -396,6 +397,33 @@ pub(super) fn mercenary_skills_with(
     skills
 }
 
+/// The level at which the skill `skill_id` of `character` counts with the items of `weapon_set`: an
+/// active Battle Command of `choice` raises it. `None` without a level, as for Attack.
+pub fn counted_level(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<i64> {
+    let levels = levels_with(kind, character, weapon_set, choice);
+    learned_level(&levels, skill_id).map(|level| level.with_items)
+}
+
+/// The same for a skill of the mercenary of `character`, `weapon_set` being the set shown of the
+/// character. `None` for a skill that it does not have.
+pub fn counted_level_of_the_mercenary(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    skill_id: i32,
+) -> Option<i64> {
+    let hired = mercenary_skills_with(kind, character, weapon_set, choice);
+    let skill = hired.into_iter().find(|skill| skill.skill_id == skill_id);
+    skill.map(|skill| skill.level.with_items)
+}
+
 /// The levels of `level`, as the formulas read them.
 fn formula_level(level: &SkillLevel) -> FormulaLevel {
     FormulaLevel {
@@ -538,11 +566,13 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, levels_with,
+        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, counted_level,
+        counted_level_of_the_mercenary, levels_with,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
+    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::advanced::AdvancedLine;
@@ -550,10 +580,7 @@ mod tests {
     use crate::statistics::damage::{Damage, DamageKind};
     use crate::statistics::passive_chances::character_passive_chances;
     use crate::statistics::passive_lines::character_passive_lines;
-    use crate::statistics::selected_skill::{
-        SelectedSkill, SkillOptions, character_selected_skill,
-    };
-    use crate::statistics::shapes::Shape;
+    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};
     use crate::statistics::with_skills::{WithSkills, character_with_skills};
     use crate::statistics::{Contribution, Source};
 
@@ -1531,23 +1558,17 @@ mod tests {
     }
 
     /// The hits of the skill `name` of `character`, the skills `timed` active.
-    fn hits(
-        character: &Character,
-        name: &str,
-        timed: &[&str],
-        options: SkillOptions,
-    ) -> Option<SelectedSkill> {
+    fn hits(character: &Character, name: &str, timed: &[&str]) -> Option<SelectedSkill> {
         let set = WeaponSet::First;
-        let [expansion, warlock] = BOTH.map(|kind| {
-            character_selected_skill(kind, character, set, &choice(timed), id(name), options)
-        });
+        let [expansion, warlock] = BOTH
+            .map(|kind| character_selected_skill(kind, character, set, &choice(timed), id(name)));
         assert_eq!(expansion, warlock);
         assert!(warlock.is_some(), "{name}");
         warlock
     }
 
     /// The shape of a selected skill counts once. An active shape is the one of a skill of two
-    /// shapes, unless the options name another one.
+    /// shapes.
     #[tag(unit)]
     #[test]
     fn an_active_shape_counts_once_for_a_selected_skill() {
@@ -1560,37 +1581,27 @@ mod tests {
         ];
         let ring = worn("rin", RING, &[(OTHER_SKILL, id("Enchant"), 5)]);
         let druid = character(DRUID, &points, vec![worn("hax", RIGHT, &[]), ring]);
-        let of = |name, timed: &[&str], shape| {
-            let options = SkillOptions {
-                shape,
-                ..SkillOptions::default()
-            };
-            hits(&druid, name, timed, options)
-        };
-        let wolf = of("Fire Claws", &[], Some(Shape::Werewolf));
-        let bear = of("Fire Claws", &[], Some(Shape::Werebear));
+        let of = |name, timed: &[&str]| hits(&druid, name, timed);
+        // without an active shape, the first one that the character has: the bear without the wolf
+        let ring = worn("rin", RING, &[(OTHER_SKILL, id("Enchant"), 5)]);
+        let points = [points[0], points[2]];
+        let of_the_bear = character(DRUID, &points, vec![worn("hax", RIGHT, &[]), ring]);
+        let [wolf, bear] = [&druid, &of_the_bear].map(|druid| hits(druid, "Fire Claws", &[]));
         assert_ne!(wolf, bear);
-        assert_eq!(of("Fire Claws", &["Wearwolf"], None), wolf);
-        assert_eq!(of("Fire Claws", &["Wearbear"], None), bear);
-        assert_eq!(of("Fire Claws", &["Wearbear"], Some(Shape::Werewolf)), wolf);
+        assert_eq!(of("Fire Claws", &["Wearwolf"]), wolf);
+        assert_eq!(of("Fire Claws", &["Wearbear"]), bear);
         // a skill of one shape, without the charges of the other one
-        assert_eq!(of("Fury", &["Wearbear"], None), of("Fury", &[], None));
-        assert_eq!(
-            of("Fury", &["Wearbear", "Maul"], None),
-            of("Fury", &[], None)
-        );
+        assert_eq!(of("Fury", &["Wearbear"]), of("Fury", &[]));
+        assert_eq!(of("Fury", &["Wearbear", "Maul"]), of("Fury", &[]));
         // a skill without a shape stays
-        let with_enchant = of("Fury", &["Enchant"], None);
-        assert_ne!(with_enchant, of("Fury", &[], None));
-        assert_eq!(of("Fury", &["Enchant", "Wearbear"], None), with_enchant);
+        let with_enchant = of("Fury", &["Enchant"]);
+        assert_ne!(with_enchant, of("Fury", &[]));
+        assert_eq!(of("Fury", &["Enchant", "Wearbear"]), with_enchant);
         // the charges of Maul stay with its shape
-        assert_ne!(
-            of("Maul", &["Wearbear", "Maul"], None),
-            of("Maul", &[], None)
-        );
-        assert_eq!(of("Maul", &["Wearbear"], None), of("Maul", &[], None));
+        assert_ne!(of("Maul", &["Wearbear", "Maul"]), of("Maul", &[]));
+        assert_eq!(of("Maul", &["Wearbear"]), of("Maul", &[]));
         // a skill without a shape has what the active one gives
-        assert_ne!(of("Attack", &["Wearbear"], None), of("Attack", &[], None));
+        assert_ne!(of("Attack", &["Wearbear"]), of("Attack", &[]));
     }
 
     /// A selected skill counts an active skill at its level, that of the other weapon set here: the
@@ -1598,7 +1609,6 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_selected_skill_counts_an_active_one_at_the_level_of_its_weapon_set() {
-        let first = SkillOptions::default();
         let staff = |name, levels| worn("ssd", SECOND_RIGHT, &[(OTHER_SKILL, id(name), levels)]);
         let axe = || worn("hax", RIGHT, &[]);
         // the staff gives the level 4 in the set II, the points give it in both sets
@@ -1606,7 +1616,7 @@ mod tests {
             let of = |points, items| {
                 let points = [("Fury", 1), ("Wearwolf", points)];
                 let druid = character(DRUID, &points, items);
-                hits(&druid, "Fury", &["Wearwolf"], first)
+                hits(&druid, "Fury", &["Wearwolf"])
             };
             assert_eq!(
                 of(points, vec![axe(), staff("Wearwolf", levels)]),
@@ -1616,7 +1626,7 @@ mod tests {
         let of = |points, items| {
             let points = [("Smite", 5), ("Holy Shield", points)];
             let paladin = character(PALADIN, &points, items);
-            hits(&paladin, "Smite", &["Holy Shield"], first)
+            hits(&paladin, "Smite", &["Holy Shield"])
         };
         let shield = || worn("buc", LEFT, &[]);
         for (points, levels) in [(0, 20), (1, 19)] {
@@ -1633,7 +1643,6 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn the_other_active_bonuses_stay_beside_those_of_a_selected_skill() {
-        let options = SkillOptions::default();
         // Might, level 5, of an item
         let might = worn("rin", RING, &[(151, id("Might"), 5)]);
         let points = [("Fury", 1), ("Wearwolf", 4)];
@@ -1644,21 +1653,19 @@ mod tests {
                 ..choice(&["Wearwolf"])
             };
             let set = WeaponSet::First;
-            BOTH.map(|kind| {
-                character_selected_skill(kind, &druid, set, &choice, id("Fury"), options)
-            })
+            BOTH.map(|kind| character_selected_skill(kind, &druid, set, &choice, id("Fury")))
         };
         assert_ne!(fury(&[(AuraOrigin::Item, id("Might"))]), fury(&[]));
 
         let orders = worn("rin", RING, &[(OTHER_SKILL, id("Battle Orders"), 5)]);
         let points = [("Smite", 5), ("Holy Shield", 5)];
         let paladin = character(PALADIN, &points, vec![worn("buc", LEFT, &[]), orders]);
-        let smite = |timed: &[&str]| hits(&paladin, "Smite", timed, options);
+        let smite = |timed: &[&str]| hits(&paladin, "Smite", timed);
         assert_eq!(smite(&["Battle Orders"]), smite(&[]));
     }
 
-    /// Smite and Holy Shield that a ring gives to an Assassin: Holy Shield counts by its option as when
-    /// it is active.
+    /// Smite and Holy Shield that a ring gives to an Assassin: they have the values of the same levels
+    /// of a Paladin of the same strength.
     #[tag(unit)]
     #[test]
     fn a_holy_shield_that_an_item_gives_counts_for_smite() {
@@ -1666,17 +1673,18 @@ mod tests {
             (OTHER_SKILL, id("Smite"), 5),
             (OTHER_SKILL, id("Holy Shield"), 5),
         ];
-        let items = vec![worn("buc", LEFT, &[]), worn("rin", RING, &ring)];
-        let assassin = character(ASSASSIN, &[], items);
-        let of = |timed: &[&str], holy_shield| {
-            let options = SkillOptions {
-                holy_shield,
-                ..SkillOptions::default()
-            };
-            hits(&assassin, "Smite", timed, options)
-        };
-        assert_ne!(of(&[], true), of(&[], false));
-        assert_eq!(of(&[], true), of(&["Holy Shield"], false));
+        let shield = || worn("buc", LEFT, &[]);
+        let assassin = character(ASSASSIN, &[], vec![shield(), worn("rin", RING, &ring)]);
+        let points = [("Smite", 5), ("Holy Shield", 5)];
+        let paladin = character(PALADIN, &points, vec![shield()]);
+        let [of_the_ring, without, of_the_points] = [
+            (&assassin, &["Holy Shield"][..]),
+            (&assassin, &[]),
+            (&paladin, &["Holy Shield"]),
+        ]
+        .map(|(character, timed)| hits(character, "Smite", timed));
+        assert_ne!(of_the_ring, without);
+        assert_eq!(of_the_ring, of_the_points);
     }
 
     /// Neither Battle Command itself nor a skill of level 0 gets a level.
@@ -1701,6 +1709,55 @@ mod tests {
             let [with, without] = [choice, AuraChoice::default()]
                 .map(|choice| levels_with(kind, &without, WeaponSet::First, &choice));
             assert_eq!(with, without);
+        }
+    }
+
+    /// The points give the level of Berserk, a ring gives Teleport. Attack has none, nor has a skill
+    /// without a point. The staff of the weapon set II gives 2 more levels to Berserk.
+    #[tag(unit)]
+    #[test]
+    fn the_level_that_counts_is_the_one_that_battle_command_raises() {
+        let points = [("Battle Command", 5), ("Berserk", 3)];
+        let ring = worn("rin", RING, &[(OTHER_SKILL, id("Teleport"), 1)]);
+        let staff = worn("ssd", SECOND_RIGHT, &[(OTHER_SKILL, id("Berserk"), 2)]);
+        let barbarian = character(BARBARIAN, &points, vec![ring, staff]);
+        let command = ["Battle Command"];
+        for kind in BOTH {
+            let level = |name: &str, set, timed: &[&str]| {
+                counted_level(kind, &barbarian, set, &choice(timed), id(name))
+            };
+            let [first, second] = [WeaponSet::First, WeaponSet::Second];
+            assert_eq!(level("Berserk", first, &[]), Some(3));
+            assert_eq!(level("Berserk", first, &command), Some(4));
+            assert_eq!(level("Berserk", second, &command), Some(6));
+            assert_eq!(level("Teleport", first, &command), Some(2));
+            assert_eq!(level("Battle Command", first, &command), Some(5));
+            assert_eq!(level("Attack", first, &command), None);
+            assert_eq!(level("Whirlwind", first, &command), None);
+        }
+    }
+
+    /// A desert mercenary with Jab and Holy Freeze.
+    #[tag(unit)]
+    #[test]
+    fn battle_command_raises_the_level_that_counts_of_a_skill_of_the_mercenary() {
+        const HOLY_FREEZE_OF_HELL: u16 = 34;
+        for kind in BOTH {
+            let experience = Mercenaries::game(kind).level_experience(HOLY_FREEZE_OF_HELL, 80);
+            let barbarian = Character {
+                has_mercenary: true,
+                mercenary_type: Some(HOLY_FREEZE_OF_HELL),
+                mercenary_experience: experience.and_then(|points| u32::try_from(points).ok()),
+                ..character(BARBARIAN, &[("Battle Command", 1)], Vec::new())
+            };
+            let level = |name: &str, timed: &[&str]| {
+                let set = WeaponSet::First;
+                counted_level_of_the_mercenary(kind, &barbarian, set, &choice(timed), id(name))
+            };
+            assert_eq!(level("Holy Freeze", &[]), Some(16));
+            assert_eq!(level("Holy Freeze", &["Battle Command"]), Some(17));
+            assert_eq!(level("Jab", &["Battle Command"]), Some(24));
+            assert_eq!(level("Battle Command", &["Battle Command"]), None);
         }
     }
 
@@ -1744,26 +1801,8 @@ mod tests {
         let points = [("Concentrate", 5), ("Berserk", 5)];
         let barbarian = character(BARBARIAN, &points, vec![worn("hax", RIGHT, &[])]);
         for name in ["Concentrate", "Berserk"] {
-            let options = SkillOptions::default();
-            let without = hits(&barbarian, name, &[], options);
-            assert_eq!(hits(&barbarian, name, &[name], options), without);
+            let without = hits(&barbarian, name, &[]);
+            assert_eq!(hits(&barbarian, name, &[name]), without);
         }
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn an_active_holy_shield_counts_for_smite_like_its_option() {
-        let points = [("Smite", 5), ("Holy Shield", 5)];
-        let paladin = character(PALADIN, &points, vec![worn("buc", LEFT, &[])]);
-        let of = |timed: &[&str], holy_shield| {
-            let options = SkillOptions {
-                holy_shield,
-                ..SkillOptions::default()
-            };
-            hits(&paladin, "Smite", timed, options)
-        };
-        assert_ne!(of(&[], false), of(&[], true));
-        assert_eq!(of(&["Holy Shield"], false), of(&[], true));
-        assert_eq!(of(&["Holy Shield"], true), of(&[], true));
     }
 }

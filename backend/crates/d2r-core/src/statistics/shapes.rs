@@ -127,8 +127,7 @@ fn skill_of(source: &Source) -> Option<i32> {
 }
 
 /// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
-/// skill: that of the shape `chosen`, or that of the active skills `active`, or the first possible
-/// one. The active one counts as it is, at the level of the weapon set that gives it. Nothing for a
+/// skill: that of the active skills `active`, or the first possible one. The active one counts as it is, at the level of the weapon set that gives it. Nothing for a
 /// skill without a shape. `None` when no skill gives a shape of `states`, neither an active one nor
 /// one of `levels`.
 pub(super) fn shape_bonuses(
@@ -137,22 +136,16 @@ pub(super) fn shape_bonuses(
     levels: &CharacterSkills,
     active: &[(Source, StatTotals)],
     states: &[String],
-    chosen: Option<Shape>,
 ) -> Option<Vec<(Source, StatTotals)>> {
     if states.is_empty() {
         return Some(Vec::new());
     }
     let active = active_shape(skills, active);
     let active = active.filter(|(shape, _)| states.iter().any(|state| state == shape.state()));
-    if let Some((shape, bonus)) = active
-        && chosen.is_none_or(|chosen| chosen == shape)
-    {
+    if let Some((_, bonus)) = active {
         return Some(vec![bonus.clone()]);
     }
-    let possible = || learned_shapes(skills, levels, states);
-    let (_, skill, effects) = possible()
-        .find(|&(shape, ..)| Some(shape) == chosen)
-        .or_else(|| possible().next())?;
+    let (_, skill, effects) = learned_shapes(skills, levels, states).next()?;
     let lines = effects.aura_stats.iter();
     // only the life reads another skill, and a hit has no value for it
     let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None);
@@ -178,9 +171,7 @@ mod tests {
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::DamageKind;
-    use crate::statistics::selected_skill::{
-        SelectedSkill, SkillOptions, character_selected_skill,
-    };
+    use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};
 
     const DRUID: u8 = 5;
 
@@ -219,8 +210,8 @@ mod tests {
         }
     }
 
-    /// The attack rating and the damages of the skill `name` of `druid` in the shape `shape`, the
-    /// same in both kinds of game; `None` without a value.
+    /// The attack rating and the damages of the skill `name` of `druid` the shape `shape`
+    /// active, the same in both kinds of game; `None` without a value.
     fn shown(druid: &Character, name: &str, shape: Option<Shape>) -> Option<(i64, Vec<Bounds>)> {
         let Some(SelectedSkill::Hits(hits)) = selected(druid, name, shape) else {
             return None;
@@ -259,16 +250,20 @@ mod tests {
         }
     }
 
-    /// What `druid` gets from the skill `name` in the shape `shape`, the same in both kinds of game.
+    /// What `druid` gets from the skill `name` the shape `shape` active, the same in both
+    /// kinds of game.
     fn selected(druid: &Character, name: &str, shape: Option<Shape>) -> Option<SelectedSkill> {
-        let choice = AuraChoice::default();
+        let active = shape.map(|shape| match shape {
+            Werewolf => id("Wearwolf"),
+            Werebear => id("Wearbear"),
+        });
+        let choice = AuraChoice {
+            timed: active.into_iter().collect(),
+            ..AuraChoice::default()
+        };
         let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock].map(|kind| {
             let set = WeaponSet::First;
-            let options = SkillOptions {
-                shape,
-                ..SkillOptions::default()
-            };
-            character_selected_skill(kind, druid, set, &choice, id(name), options)
+            character_selected_skill(kind, druid, set, &choice, id(name))
         });
         assert_eq!(expansion, warlock);
         warlock
@@ -340,7 +335,7 @@ mod tests {
     /// The attack rating of the Druid is 470.
     #[tag(unit)]
     #[test]
-    fn a_skill_of_two_shapes_has_the_values_of_the_chosen_one_and_of_the_werewolf_by_default() {
+    fn a_skill_of_two_shapes_has_the_values_of_the_active_one_and_of_the_werewolf_by_default() {
         let druid_with =
             |shapes: &[(&str, u8)]| druid(&[&[("Fire Claws", 5)], shapes].concat(), &[]);
         let fire = (DamageKind::Fire, 96, 116);
@@ -351,20 +346,20 @@ mod tests {
         assert_eq!(of(&both, Some(Werewolf)), wolf);
         assert_eq!(of(&both, Some(Werebear)), bear);
         assert_eq!(of(&both, None), wolf);
-        // the only possible shape, whatever the choice
-        for choice in [None, Some(Werewolf), Some(Werebear)] {
-            assert_eq!(of(&druid_with(&[("Wearwolf", 4)]), choice), wolf);
-            assert_eq!(of(&druid_with(&[("Wearbear", 3)]), choice), bear);
-            assert_eq!(of(&druid_with(&[]), choice), None);
+        // the only possible shape: the other one cannot be active
+        for active in [None, Some(Werewolf), Some(Werebear)] {
+            assert_eq!(of(&druid_with(&[("Wearwolf", 4)]), active), wolf);
+            assert_eq!(of(&druid_with(&[("Wearbear", 3)]), active), bear);
+            assert_eq!(of(&druid_with(&[]), active), None);
         }
     }
 
     #[tag(unit)]
     #[test]
-    fn a_skill_of_one_shape_ignores_the_choice() {
+    fn a_skill_of_one_shape_ignores_the_active_one() {
         let points = [("Fury", 5), ("Maul", 5), ("Wearwolf", 1), ("Wearbear", 1)];
         let druid = druid(&points, &[]);
-        for name in ["Fury", "Maul", "Attack"] {
+        for name in ["Fury", "Maul"] {
             let expected = shown(&druid, name, None);
             assert!(expected.is_some(), "{name}");
             for shape in [Werewolf, Werebear] {

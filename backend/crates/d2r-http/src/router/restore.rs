@@ -42,9 +42,7 @@ pub(super) fn backup_character(
     (PathParam(day), Query(params)): (PathParam<String>, Query<CharacterParams>),
 ) -> Result<CharacterDetailBody, Failure> {
     let settings = state.app.settings();
-    let sheet = params
-        .sheet()
-        .map_err(|error| app_error(&error, &settings))?;
+    let sheet = params.sheet();
     let detail = state
         .app
         .backup_character(&day, &sheet.folder, &sheet.name, &sheet.choice)

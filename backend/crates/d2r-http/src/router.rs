@@ -661,9 +661,7 @@ fn character(
     Query(params): Query<CharacterParams>,
 ) -> Result<CharacterDetailBody, Failure> {
     let settings = state.app.settings();
-    let sheet = params
-        .sheet()
-        .map_err(|error| app_error(&error, &settings))?;
+    let sheet = params.sheet();
     let snapshot = snapshot(state, &settings);
     let detail = read_queries::character(&snapshot, &sheet.folder, &sheet.name, &sheet.choice)
         .map_err(|error| app_error(&error, &settings))?;

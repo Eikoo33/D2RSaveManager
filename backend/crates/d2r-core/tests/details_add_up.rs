@@ -26,7 +26,7 @@ use d2r_core::statistics::damage::{
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::mercenary_skills::mercenary_skills;
 use d2r_core::statistics::selected_skill::{
-    SelectedSkill, SkillOptions, character_selected_skill, mercenary_selected_skill,
+    SelectedSkill, character_selected_skill, mercenary_selected_skill,
 };
 use d2r_core::statistics::skills::character_skills;
 use d2r_core::statistics::timed_skills::{TimedSkill, available_timed_skills};
@@ -49,8 +49,6 @@ const BASIC_ATTACKS: [i32; 3] = [0, 2, 4];
 /// Two auras that deal a damage around their bearer.
 const HOLY_SHOCK: i32 = 118;
 const SANCTUARY: i32 = 119;
-/// Smite, the only skill whose values depend on Holy Shield.
-const SMITE: i32 = 97;
 
 /// The walk through the details.
 #[derive(Default)]
@@ -396,27 +394,21 @@ fn walk_the_character(
         .map(|skill| (skill.skill_id, skill.level.base))
         .collect();
     let learned = levels.class.iter().chain(&levels.items);
-    let learned = learned.map(|skill| (skill.skill_id, false));
-    let basic_attacks = BASIC_ATTACKS.map(|skill_id| (skill_id, false));
-    let skills: Vec<(i32, bool)> = learned
-        .chain(basic_attacks)
-        .chain([(SMITE, true)])
-        .collect();
+    let learned = learned.map(|skill| skill.skill_id);
+    let skills: Vec<i32> = learned.chain(BASIC_ATTACKS).collect();
     let timed = timed_skills(character, weapon_set);
-    for choice in choices(&available_auras(KIND, character, weapon_set), &timed) {
+    for choice in choices(
+        &available_auras(KIND, character, weapon_set, &AuraChoice::default()),
+        &timed,
+    ) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
         let with_skills = character_with_skills(KIND, character, weapon_set, &choice, Language::En);
         walk.with_skills(with_skills.as_ref());
         let two_weapons = character_two_weapons(KIND, character, weapon_set, &choice);
         walk.two_weapons(two_weapons.as_ref());
-        for &(skill_id, holy_shield) in &skills {
-            let options = SkillOptions {
-                holy_shield,
-                ..SkillOptions::default()
-            };
-            let selected =
-                character_selected_skill(KIND, character, weapon_set, &choice, skill_id, options);
+        for &skill_id in &skills {
+            let selected = character_selected_skill(KIND, character, weapon_set, &choice, skill_id);
             walk.skill(skill_id, selected.as_ref());
         }
         walk.place = place;
@@ -440,7 +432,7 @@ fn walk_the_mercenary(walk: &mut Walk, character: &Character, weapon_set: Weapon
     walk.damages("damage", damage.as_ref());
     let skills = mercenary_skills(KIND, character);
     let skills: Vec<i32> = skills.iter().map(|skill| skill.skill_id).collect();
-    let auras = available_mercenary_auras(KIND, character, weapon_set);
+    let auras = available_mercenary_auras(KIND, character, weapon_set, &AuraChoice::default());
     let timed = timed_skills(character, weapon_set);
     for choice in choices(&auras, &timed) {
         let place = walk.place.clone();

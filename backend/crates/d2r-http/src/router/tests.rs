@@ -462,14 +462,6 @@ async fn a_choice_of_a_sheet_that_cannot_be_read_is_refused_before_any_scan() {
             "mercenarySkill=Jab",
             "Invalid value of mercenarySkill: 'Jab' (integer expected)",
         ),
-        (
-            "shape=cat",
-            "Invalid value of shape: 'cat' (werewolf or werebear expected)",
-        ),
-        (
-            "holyShield=yes",
-            "Invalid value of holyShield: 'yes' (true or false expected)",
-        ),
     ] {
         let app = Arc::new(FakeApp::new());
         let answer = get(&app, &format!("/api/character?name=Lydia&{parameter}")).await;
@@ -486,8 +478,7 @@ async fn a_choice_of_a_sheet_that_cannot_be_read_is_refused_before_any_scan() {
 async fn an_empty_choice_of_a_sheet_is_no_choice() {
     let app = app_with(Language::En, characters_snapshot(Language::En));
     for choice in [
-        "leftSkill1=&shape=&holyShield=&mercenarySkill=",
-        "shape=werewolf&holyShield=false",
+        "leftSkill1=&mercenarySkill=",
         "timedSkills=",
         "timedSkills=shout,-1",
     ] {

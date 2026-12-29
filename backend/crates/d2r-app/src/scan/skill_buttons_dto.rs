@@ -8,11 +8,10 @@ use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::button_choice::{AskedButtons, ChosenButtons};
 use d2r_core::statistics::lasting_damage::LastingSpell;
 use d2r_core::statistics::selected_skill::{
-    SelectedSkill, SkillHit as CoreHit, SkillHits, SkillOptions, character_selected_skill,
-    holy_shield_can_count,
+    SelectedSkill, SkillHit as CoreHit, SkillHits, character_selected_skill, holy_shield_changes,
 };
 use d2r_core::statistics::shapes::{Shape, active_shape_of, possible_shapes};
-use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill};
+use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill, counted_level};
 use d2r_core::statistics::usable_skills::{UsableSkill as CoreUsable, usable_skills};
 use d2r_save::character::Character;
 use serde::Serialize;
@@ -85,13 +84,16 @@ pub struct SkillButton {
     /// Identifier of the skill that the button holds without a choice of the user: the one of the
     /// save, or Attack when the character cannot use that one any more.
     pub saved_skill_id: i32,
+    /// Its level in the values: the one of [`SkillButtons::usable`], raised by Battle Command when it
+    /// is active. Null for a skill without a level, such as Attack.
+    pub level: Option<i64>,
     /// The shapes of a Druid in which the character can use the skill, the default one first; empty
     /// for a skill that asks for no shape.
     pub shapes: Vec<Shape>,
     /// The shape of the values, one of `shapes`; null without one.
     pub shape: Option<Shape>,
     /// Whether the damage of Holy Shield is counted; null for a skill that it does not change, and
-    /// for a character that does not have it.
+    /// for a character that cannot have it active.
     pub holy_shield: Option<bool>,
     /// The values of the skill.
     pub values: SkillValues,
@@ -206,19 +208,18 @@ impl<'a> HeldSkills<'a> {
         self.chosen.own_aura(&self.usable)
     }
 
-    /// The skills of the API, with the values of those of the buttons: the auras of `auras` count,
-    /// and `options` tells what the user chose for the skills. `timed` are the skills with a duration
-    /// of the character with this weapon set. `names` names the skills and the
-    /// sources.
+    /// The skills of the API, with the values of those of the buttons: the auras and the
+    /// active skills of `auras` count. `timed` are the skills with a duration of the character with
+    /// this weapon set. `names` names the skills and the sources.
     pub(crate) fn with_values(
         &self,
         auras: &AuraChoice,
-        options: SkillOptions,
         timed: &[TimedSkill],
         names: &SkillNames<'_>,
     ) -> SkillButtons {
         let holy_shield = names.skills.skill_named(HOLY_SHIELD);
         let holy_shield = holy_shield.expect("a skill of the game").id;
+        let holy_shield = timed.iter().find(|skill| skill.skill_id == holy_shield);
         let button = |skill_id, saved_skill_id| {
             let HeldSkills {
                 kind,
@@ -232,16 +233,16 @@ impl<'a> HeldSkills<'a> {
             // the skill of the active shape can come from the other weapon set
             let active_shape = active_shape_of(kind, skill_id, &active);
             shapes.extend(active_shape.filter(|shape| !shapes.contains(shape)));
-            let asked = options.shape.filter(|shape| shapes.contains(shape));
-            let values =
-                character_selected_skill(kind, character, weapon_set, auras, skill_id, options);
+            let values = character_selected_skill(kind, character, weapon_set, auras, skill_id);
             SkillButton {
                 skill_id,
                 saved_skill_id,
-                shape: asked.or(active_shape).or_else(|| shapes.first().copied()),
+                level: counted_level(kind, character, weapon_set, auras, skill_id),
+                shape: active_shape.or_else(|| shapes.first().copied()),
                 shapes,
-                holy_shield: holy_shield_can_count(kind, character, weapon_set, skill_id)
-                    .then(|| options.holy_shield || active.contains(&holy_shield)),
+                holy_shield: holy_shield
+                    .filter(|_| holy_shield_changes(kind, skill_id))
+                    .map(|skill| skill.active),
                 values: SkillValues::new(values, names.sources),
             }
         };
@@ -342,9 +343,7 @@ mod tests {
     use d2r_core::statistics::button_choice::AskedButtons;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::lasting_damage::LastingSpell;
-    use d2r_core::statistics::selected_skill::{
-        ConvertedPart, SelectedSkill, SkillHit, SkillHits, SkillOptions,
-    };
+    use d2r_core::statistics::selected_skill::{ConvertedPart, SelectedSkill, SkillHit, SkillHits};
     use d2r_core::statistics::shapes::Shape;
     use d2r_core::statistics::timed_skills::available_timed_skills;
     use d2r_core::statistics::with_skills::ValueWithSkills;
@@ -354,11 +353,12 @@ mod tests {
     use d2r_test_tag::tag;
     use serde_json::{Value, json};
 
-    use super::{HeldSkills, SkillButton, SkillValues};
+    use super::{HeldSkills, SkillValues};
     use crate::scan::skills_dto::SkillNames;
     use crate::scan::statistics_dto::tests::NAMES;
 
     const PALADIN: u8 = 3;
+    const BARBARIAN: u8 = 4;
     const DRUID: u8 = 5;
 
     /// A damage of `kind` that a skill gives.
@@ -552,23 +552,9 @@ mod tests {
         }
     }
 
-    /// The buttons of the weapon set I of `character`, `left` asked for on the left one, with
-    /// `options`.
-    fn buttons(
-        character: &Character,
-        left: Option<&str>,
-        options: SkillOptions,
-    ) -> super::SkillButtons {
-        buttons_with(character, left, options, &[])
-    }
-
-    /// The same, the skills with a duration `active` being active.
-    fn buttons_with(
-        character: &Character,
-        left: Option<&str>,
-        options: SkillOptions,
-        active: &[&str],
-    ) -> super::SkillButtons {
+    /// The buttons of the weapon set I of `character`, `left` asked for on the left one, the skills
+    /// with a duration `active` being active.
+    fn buttons(character: &Character, left: Option<&str>, active: &[&str]) -> super::SkillButtons {
         let kind = GameKind::Warlock;
         let asked = AskedButtons {
             left: left.map(id),
@@ -587,14 +573,14 @@ mod tests {
             ..AuraChoice::default()
         };
         let [timed, _] = available_timed_skills(kind, character, &choice);
-        held.with_values(&choice, options, &timed, &names)
+        held.with_values(&choice, &timed, &names)
     }
 
     #[tag(unit)]
     #[test]
     fn the_usable_skills_have_their_name_their_icon_their_place_and_their_buttons() {
         let paladin = character(PALADIN, &[("Holy Bolt", 3), ("Concentration", 2)]);
-        let buttons = buttons(&paladin, None, SkillOptions::default());
+        let buttons = buttons(&paladin, None, &[]);
         assert_eq!(
             serde_json::to_value(&buttons.usable).expect("serializable"),
             json!([
@@ -617,41 +603,31 @@ mod tests {
         );
     }
 
-    /// What the button tells of the choices of the user: the skill, that of the save, the shapes,
-    /// the one of the values, and Holy Shield.
-    fn choices(button: &SkillButton) -> (i32, i32, &[Shape], Option<Shape>, Option<bool>) {
-        (
-            button.skill_id,
-            button.saved_skill_id,
-            &button.shapes,
-            button.shape,
-            button.holy_shield,
-        )
-    }
-
     #[tag(unit)]
     #[test]
-    fn a_button_tells_the_skill_of_the_save_and_whether_holy_shield_counts() {
-        let points = [("Holy Bolt", 1), ("Smite", 1), ("Holy Shield", 1)];
-        let paladin = character(PALADIN, &points);
+    fn a_button_tells_its_skill_and_that_of_the_save() {
+        let paladin = character(PALADIN, &[("Holy Bolt", 1), ("Smite", 1)]);
         let [holy_bolt, smite] = ["Holy Bolt", "Smite"].map(id);
-        for holy_shield in [false, true] {
-            let options = SkillOptions {
-                holy_shield,
-                ..SkillOptions::default()
-            };
-            let left = |asked| buttons(&paladin, asked, options).left;
-            assert_eq!(
-                choices(&left(None)),
-                (holy_bolt, holy_bolt, &[][..], None, None)
-            );
-            assert_eq!(
-                choices(&left(Some("Smite"))),
-                (smite, holy_bolt, &[][..], None, Some(holy_shield))
-            );
-        }
+        let left = |asked| {
+            let left = buttons(&paladin, asked, &[]).left;
+            (left.skill_id, left.saved_skill_id)
+        };
+        assert_eq!(left(None), (holy_bolt, holy_bolt));
+        assert_eq!(left(Some("Smite")), (smite, holy_bolt));
     }
 
+    /// The level is the one of the source of the skill in its values.
+    #[tag(unit)]
+    #[test]
+    fn a_button_tells_the_level_that_counts() {
+        let barbarian = character(BARBARIAN, &[("Berserk", 3), ("Battle Command", 1)]);
+        let level = |asked, active: &[&str]| buttons(&barbarian, asked, active).left.level;
+        assert_eq!(level(None, &[]), Some(3));
+        assert_eq!(level(None, &["Battle Command"]), Some(4));
+        assert_eq!(level(Some("Attack"), &["Battle Command"]), None);
+    }
+
+    /// The shape of the values is the active one, or the first one that the Druid has.
     #[tag(unit)]
     #[test]
     fn a_button_tells_the_shapes_of_a_druid_and_the_one_of_the_values() {
@@ -662,54 +638,60 @@ mod tests {
             ("Maul", 1),
         ];
         let druid = character(DRUID, &points);
-        let shape_of = |asked, shape| {
-            let options = SkillOptions {
-                shape,
-                ..SkillOptions::default()
-            };
-            let left = buttons(&druid, asked, options).left;
+        let shape_of = |asked, active: &[&str]| {
+            let left = buttons(&druid, asked, active).left;
             (left.shapes, left.shape)
         };
         let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];
         let both = vec![wolf, bear];
-        assert_eq!(shape_of(None, None), (both.clone(), Some(wolf)));
-        assert_eq!(shape_of(None, Some(bear)), (both, Some(bear)));
-        // the only shape of the skill, whatever the choice
-        assert_eq!(shape_of(Some("Maul"), Some(wolf)), (vec![bear], Some(bear)));
-        assert_eq!(shape_of(Some("Attack"), Some(wolf)), (vec![], None));
+        assert_eq!(shape_of(None, &[]), (both.clone(), Some(wolf)));
+        assert_eq!(shape_of(None, &["Wearbear"]), (both, Some(bear)));
+        // the only shape of the skill, whatever the active one
+        let only_the_bear = (vec![bear], Some(bear));
+        assert_eq!(shape_of(Some("Maul"), &["Wearwolf"]), only_the_bear);
+        assert_eq!(shape_of(Some("Attack"), &["Wearwolf"]), (vec![], None));
         assert_eq!(json!([wolf, bear]), json!(["werewolf", "werebear"]));
     }
 
-    /// The shape of the values is the active one, unless the user chooses another one.
+    /// Holy Shield counts for Smite when it is active, the weapon set I or II giving it. Without a
+    /// shield, or without Holy Shield, it cannot be active.
     #[tag(unit)]
     #[test]
-    fn a_button_tells_the_active_shape_and_the_active_holy_shield() {
-        let points = [("Fire Claws", 1), ("Wearwolf", 1), ("Wearbear", 1)];
-        let druid = character(DRUID, &points);
-        let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];
-        let shape_of = |shape, active: &[&str]| {
-            let options = SkillOptions {
-                shape,
-                ..SkillOptions::default()
-            };
-            buttons_with(&druid, None, options, active).left.shape
-        };
-        assert_eq!(shape_of(None, &["Wearbear"]), Some(bear));
-        assert_eq!(shape_of(Some(wolf), &["Wearbear"]), Some(wolf));
-
-        let mut paladin = character(PALADIN, &[("Smite", 1), ("Holy Shield", 1)]);
-        paladin.items = vec![Item {
-            code: "buc".to_owned(),
+    fn a_button_tells_whether_holy_shield_counts_for_smite() {
+        let worn = |code: &str, body_location, stats| Item {
+            code: code.to_owned(),
             mode: Mode::Equipped,
-            body_location: 5,
+            body_location,
+            stats,
             ..Item::new(0)
-        }];
-        let holy_shield = |active: &[&str]| {
-            let left = buttons_with(&paladin, None, SkillOptions::default(), active).left;
-            left.holy_shield
         };
-        assert_eq!(holy_shield(&[]), Some(false));
-        assert_eq!(holy_shield(&["Holy Shield"]), Some(true));
+        let shield = || worn("buc", 5, Vec::new());
+        // the weapon set II gives Holy Shield
+        let staff = worn(
+            "ssd",
+            11,
+            vec![ItemStat {
+                id: 97,
+                layer: id("Holy Shield"),
+                value: 1,
+            }],
+        );
+        let counts = |points: &[(&str, u8)], items: Vec<Item>| {
+            let mut paladin = character(PALADIN, points);
+            paladin.items = items;
+            [&[][..], &["Holy Shield"]].map(|active: &[&str]| {
+                let left = buttons(&paladin, None, active).left;
+                left.holy_shield
+            })
+        };
+        let both = [("Smite", 1), ("Holy Shield", 1)];
+        let known = [Some(false), Some(true)];
+        assert_eq!(counts(&both, vec![shield()]), known);
+        assert_eq!(counts(&both[..1], vec![shield(), staff]), known);
+        assert_eq!(counts(&both[..1], vec![shield()]), [None, None]);
+        assert_eq!(counts(&both, Vec::new()), [None, None]);
+        let other = [("Holy Bolt", 1), ("Holy Shield", 1)];
+        assert_eq!(counts(&other, vec![shield()]), [None, None]);
     }
 
     /// A weapon of the set II gives Wearbear to a Druid who only has Wearwolf.
@@ -729,7 +711,7 @@ mod tests {
             ..Item::new(0)
         }];
         let shapes = |active: &[&str]| {
-            let left = buttons_with(&druid, None, SkillOptions::default(), active).left;
+            let left = buttons(&druid, None, active).left;
             (left.shapes, left.shape)
         };
         let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];

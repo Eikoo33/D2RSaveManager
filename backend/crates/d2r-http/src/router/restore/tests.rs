@@ -13,8 +13,6 @@ use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_core::language::Language;
 use d2r_core::statistics::button_choice::AskedButtons;
-use d2r_core::statistics::selected_skill::SkillOptions;
-use d2r_core::statistics::shapes::Shape;
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -173,7 +171,7 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
     let (status, body) = get(
         &app,
         "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia&auras=item:122,item:98\
-         &leftSkill1=97&rightSkill1=98&leftSkill2=112&rightSkill2=113&shape=werebear&holyShield=true\
+         &leftSkill1=97&rightSkill1=98&leftSkill2=112&rightSkill2=113\
          &mercenarySkill=16&timedSkills=149,138",
     )
     .await;
@@ -196,10 +194,6 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
                         left: Some(left),
                         right: Some(right),
                     }),
-                    skills: SkillOptions {
-                        shape: Some(Shape::Werebear),
-                        holy_shield: true,
-                    },
                     mercenary_skill: Some(16),
                     timed_skills: [138, 149].into(),
                 },
@@ -212,16 +206,6 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_d
             },
         ]
     );
-}
-
-#[tag(unit)]
-#[tokio::test]
-async fn an_unknown_shape_is_refused_for_a_character_of_a_backup() {
-    let app = Arc::new(app_in(Language::En));
-    let route = "/api/backup/copies/20260101-ROTW/character?name=Lydia";
-    let (status, body) = get(&app, &format!("{route}&shape=cat")).await;
-    assert_eq!((status, &body["code"]), (400, &json!("BAD_REQUEST")));
-    assert_eq!(received(&app), []);
 }
 
 #[tag(unit)]
