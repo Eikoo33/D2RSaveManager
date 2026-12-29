@@ -943,6 +943,7 @@ const messages: Record<Key, string> = {
   'selectedSkills.withoutSkill': 'Sans {skill}. Pour le compter, cochez-le dans «\u00a0{block}\u00a0».',
   'selectedSkills.inShape': 'Valeurs avec {skill}. La forme se choisit dans «\u00a0{block}\u00a0».',
   'selectedSkills.reset': 'Reprendre celles du jeu',
+  'selectedSkills.resetHint': 'Décoche aussi toutes les compétences actives.',
   // skills of a mercenary, in the same block of the Mercenary tab
   'selectedSkills.attack': 'Attaque',
   'selectedSkills.auraCard': 'Aura',

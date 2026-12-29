@@ -19,7 +19,8 @@ export interface SkillCard<K extends string> {
   /** its name on the card, in the language of the interface */
   side: string
   skill: CardSkill
-  button: Pick<SkillButton, 'values'>
+  /** values of the skill, and the level that they count: Battle Command raises it, unlike the one of `skill` */
+  button: Pick<SkillButton, 'level' | 'values'>
   /** what the number in parentheses after the level is */
   baseHint: string
   /** skills that can take its place, itself included; none for a skill that cannot be changed */
@@ -94,23 +95,23 @@ export function mercenarySkillCards(
   { usable, attack, aura }: MercenarySkills,
   set: number,
 ): SkillCard<'attack' | 'aura'>[] {
-  const card = <K extends string>(key: K, side: string, skillId: number, values: SkillValues) => ({
+  const card = <K extends string>(key: K, side: string, skillId: number, level: number, values: SkillValues) => ({
     key,
     side,
     skill: usable.find((s) => s.id === skillId)!,
-    button: { values },
+    button: { level, values },
     baseHint: t('selectedSkills.withoutItems'),
   })
   const attacks = usable.filter((s) => !s.aura)
   return [
     {
-      ...card('attack', t('selectedSkills.attack'), attack.skillId, attack.values[set]!),
+      ...card('attack', t('selectedSkills.attack'), attack.skillId, attack.level, attack.values[set]!),
       groups: [{ name: null, skills: attacks }],
     },
     ...(aura
       ? [
           {
-            ...card('aura', t('selectedSkills.auraCard'), aura.skillId, aura.values),
+            ...card('aura', t('selectedSkills.auraCard'), aura.skillId, aura.level, aura.values),
             note: t('selectedSkills.alwaysActive'),
           },
         ]

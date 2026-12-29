@@ -859,11 +859,13 @@ export interface SkillButton {
   skillId: number
   /** skill that the button holds without a choice of the user */
   savedSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command; null like it */
+  level: number | null
   /** shapes in which the character can use the skill, the default one first; [] for a skill that asks for none */
   shapes: Shape[]
   /** shape of the values; null when `shapes` is empty */
   shape: Shape | null
-  /** whether the damage of Holy Shield counts; null when the choice makes no sense (not Smite, no Holy Shield) */
+  /** whether the damage of Holy Shield counts; null for a skill other than Smite, or without Holy Shield in `timedSkills` */
   holyShield: boolean | null
   values: SkillValues
 }
@@ -1004,6 +1006,8 @@ export interface MercenaryAttack {
   skillId: number
   /** skill without a choice of the user */
   defaultSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command of the character */
+  level: number
   /** one element per weapon set of the character (I, II), whose auras depend on it */
   values: SkillValues[]
 }
@@ -1011,6 +1015,8 @@ export interface MercenaryAttack {
 export interface MercenaryAuraSkill {
   /** among those of `MercenarySkills.usable` */
   skillId: number
+  /** like the one of `MercenaryAttack` */
+  level: number
   /** what it deals around the mercenary, whether it counts in the statistics or not */
   values: SkillValues
 }

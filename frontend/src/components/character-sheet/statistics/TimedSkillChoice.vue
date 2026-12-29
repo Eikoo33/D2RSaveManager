@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { GameMode, TimedSkillOption } from '../../../api'
 import { levelText, t } from '../../../i18n'
 import { switchTimedSkill, timedSkillChoice } from '../../../timedSkillChoice'
@@ -25,11 +25,9 @@ const props = defineProps<{
 /** the choice remembered changed */
 const emit = defineEmits<{ change: [] }>()
 
-/** one more after each choice made here */
-const writes = ref(0)
-/** choice remembered, read again after each choice and when the character, the mode or the options change */
+/** choice remembered, read again after each change of it and when the character, the mode or the options change */
 const choice = computed(() => {
-  void [writes.value, props.options]
+  void props.options
   return timedSkillChoice(props.mode, props.characterId)
 })
 
@@ -37,7 +35,6 @@ const option = (skillId: number) => props.options.find((o) => o.skillId === skil
 
 function switchTo(skillId: number, on: boolean) {
   switchTimedSkill(props.mode, props.characterId, option(skillId), on)
-  writes.value++
   emit('change')
 }
 

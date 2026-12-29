@@ -1,7 +1,8 @@
 /** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { GameMode } from './api'
-import { switchTimedSkill, timedSkillChoice, timedSkillsParameter } from './timedSkillChoice'
+import { computed } from 'vue'
+import { forgetTimedSkills, switchTimedSkill, timedSkillChoice, timedSkillsParameter } from './timedSkillChoice'
 
 const SOFTCORE: GameMode = { gameKind: 'rotw', hardcore: false }
 const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
@@ -34,6 +35,24 @@ describe('active skills chosen for a character', () => {
     expect(chosen()).toEqual([264, 258])
     switchTimedSkill(SOFTCORE, '/Anjali', FADE, false)
     expect(chosen()).toEqual([264, 258])
+  })
+
+  it('forgets them all at once, for this character only', () => {
+    switchTimedSkill(SOFTCORE, '/Anjali', FADE, true)
+    switchTimedSkill(SOFTCORE, '/Anjali', CLOAK_OF_SHADOWS, true)
+    switchTimedSkill(SOFTCORE, '/Picsou', FADE, true)
+    forgetTimedSkills(SOFTCORE, '/Anjali')
+    expect(chosen()).toEqual([])
+    expect(timedSkillChoice(SOFTCORE, '/Picsou')).toEqual([267])
+  })
+
+  it('tells each change to what already shows the choice', () => {
+    const shown = computed(chosen)
+    expect(shown.value).toEqual([])
+    switchTimedSkill(SOFTCORE, '/Anjali', FADE, true)
+    expect(shown.value).toEqual([267])
+    forgetTimedSkills(SOFTCORE, '/Anjali')
+    expect(shown.value).toEqual([])
   })
 
   it('keeps the choice of a character for itself, in the game mode it was made in, under its own browser key', () => {

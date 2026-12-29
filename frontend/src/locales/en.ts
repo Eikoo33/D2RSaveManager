@@ -935,6 +935,7 @@ const messages = {
   'selectedSkills.withoutSkill': 'Without {skill}. To count it, tick it in “{block}”.',
   'selectedSkills.inShape': 'Values with {skill}. The shape is chosen in “{block}”.',
   'selectedSkills.reset': 'Back to the skills of the game',
+  'selectedSkills.resetHint': 'This also unticks all the active skills.',
   // skills of a mercenary, in the same block of the Mercenary tab
   'selectedSkills.attack': 'Attack',
   'selectedSkills.auraCard': 'Aura',

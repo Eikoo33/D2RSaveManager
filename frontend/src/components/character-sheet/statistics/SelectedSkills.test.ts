@@ -11,7 +11,8 @@ const CARDS = [
   { key: 'first', side: 'Attack', skill: SMITE, button: skillButton(97), baseHint: 'Points', groups: GROUPS },
   { key: 'second', side: 'Aura', skill: MIGHT, button: skillButton(98), baseHint: 'Points', note: 'Always active.', counted: 'With Kodiak.' },
 ]
-const block = (back: string | null = null) => mount(SelectedSkills, { props: { cards: CARDS, back } })
+const block = (back: string | null = null, backHint?: string) =>
+  mount(SelectedSkills, { props: { cards: CARDS, back, backHint } })
 type W = ReturnType<typeof block>
 const cards = (w: W) => w.findAllComponents({ name: 'SelectedSkillCard' })
 
@@ -46,6 +47,8 @@ describe('SelectedSkills', () => {
     expect(block().find('.reset').exists()).toBe(false)
     const w = block('Back to the default skill')
     expect(w.get('.reset').text()).toBe('↺ Back to the default skill')
+    expect(w.get('.reset').attributes('title')).toBeUndefined()
+    expect(block('Back', 'It does more.').get('.reset').attributes('title')).toBe('It does more.')
     await w.get('.reset').trigger('click')
     expect(w.emitted('reset')).toHaveLength(1)
     store.status = { language: 'fr' } as Status

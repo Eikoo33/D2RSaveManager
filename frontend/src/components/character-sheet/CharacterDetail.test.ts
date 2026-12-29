@@ -2992,8 +2992,7 @@ describe('skills chosen for the buttons', () => {
       expect(requests().slice(1)).toEqual([{ leftSkill1: 0, auras: '' }, {}])
     })
 
-    it('go back to those of the game, the active skills staying', async () => {
-      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
+    it('go back to those of the game', async () => {
       const w = await opened()
       const back = () => w.find('.selected-skills .reset')
       expect(back().exists()).toBe(false)
@@ -3002,10 +3001,37 @@ describe('skills chosen for the buttons', () => {
       expect(requests().at(-1)).toMatchObject({ leftSkill1: 0 })
       await back().trigger('click')
       await flushPromises()
-      expect(requests().at(-1)).toEqual({ timedSkills: '149', auras: '' })
+      expect(requests().at(-1)).toEqual({ auras: '' })
       expect(back().exists()).toBe(false)
       expect(skillChoice(MODE, '/Azula')).toEqual({})
-      expect(timedSkillChoice(MODE, '/Azula')).toEqual([149])
+    })
+
+    it('go back with the active skills, unticked at once, and the auras left as they are', async () => {
+      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
+      switchAura(MODE, '/Azula', 'item:122', false)
+      const stored = auraChoice(MODE, '/Azula')
+      const w = await opened()
+      const timedSkills = [[BATTLE_ORDERS], [BATTLE_ORDERS]]
+      const answer = answerOf(100, { skillButtons: [buttons(97, 98), null], timedSkills })
+      vi.mocked(api.character).mockResolvedValue(answer)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      const back = () => w.find('.selected-skills .reset')
+      const box = () => w.get<HTMLInputElement>('.timed-skill-choice input').element
+      expect(box().checked).toBe(true)
+      expect(back().attributes('title')).toBe('This also unticks all the active skills.')
+      let give = () => {}
+      vi.mocked(api.character).mockImplementationOnce(
+        () => new Promise((resolve) => (give = () => resolve(answer))),
+      )
+      await back().trigger('click')
+      expect(box().checked).toBe(false)
+      expect(requests().at(-1)).toEqual({ auras: '' })
+      give()
+      await flushPromises()
+      expect(back().exists()).toBe(false)
+      expect(timedSkillChoice(MODE, '/Azula')).toEqual([])
+      expect(auraChoice(MODE, '/Azula')).toEqual(stored)
     })
 
     it('show the card of an item named in the detail of their values', async () => {
@@ -3033,7 +3059,7 @@ describe('skills chosen for the buttons', () => {
     const sorcerer = (skillId: number) =>
       mercenarySkills({
         usable: [FIRE_BOLT, FIRE_BALL],
-        attack: { skillId, defaultSkillId: 36, values: [NONE, NONE] },
+        attack: { skillId, defaultSkillId: 36, level: 23, values: [NONE, NONE] },
         aura: null,
       })
     const withMercenary = (skills = mercenarySkills()) => ({
@@ -3068,6 +3094,17 @@ describe('skills chosen for the buttons', () => {
       expect(aura!.get('.note').text()).toBe('It is always active.')
     })
 
+    it('have the level that their values count, raised by Battle Command, unlike the one of the menu', async () => {
+      const { attack, aura } = mercenarySkills()
+      const w = await opened(
+        mercenarySkills({ attack: { ...attack, level: 24 }, aura: { ...aura!, level: 19 } }),
+      )
+      const levels = tabPanel(w).findAll('.skill-card .levels')
+      expect(levels.map((l) => l.text().replace(/\s+/g, ' '))).toEqual(['lvl 24 (23)', 'lvl 19 (16)'])
+      await cards(w)[0]!.get('.trigger').trigger('click')
+      expect(cards(w)[0]!.find('[aria-label^="Jab"]').attributes('aria-label')).toContain('lvl 23')
+    })
+
     it('follow the weapon set of the character', async () => {
       const w = await opened()
       const damage = () => tabPanel(w).get('.skill-card .values').text()
@@ -3082,20 +3119,22 @@ describe('skills chosen for the buttons', () => {
       expect(cards(w)[0]!.props('groups')).toEqual([{ name: null, skills: [FIRE_BOLT, FIRE_BALL] }])
     })
 
-    it('are chosen, then left by the way back, without a change to the buttons of the character', async () => {
+    it('are chosen, then left by the way back, without a change to the choices of the character', async () => {
       chooseSkill(MODE, '/Azula', 'leftSkill1', 0, 97)
+      switchTimedSkill(MODE, '/Azula', BATTLE_ORDERS, true)
       const w = await opened(sorcerer(36))
       expect(back(w).exists()).toBe(false)
       vi.mocked(api.character).mockResolvedValue(withMercenary(sorcerer(47)))
       cards(w)[0]!.vm.$emit('choose', 47)
       await flushPromises()
-      expect(lastRequest()).toEqual({ leftSkill1: 0, mercenarySkill: 47, auras: '' })
+      expect(lastRequest()).toEqual({ leftSkill1: 0, mercenarySkill: 47, timedSkills: '149', auras: '' })
       expect(names(w)).toEqual([['Attack', 'Fire Ball']])
       expect(back(w).text()).toBe('↺ Back to the default skill')
+      expect(back(w).attributes('title')).toBeUndefined()
       vi.mocked(api.character).mockResolvedValue(withMercenary(sorcerer(36)))
       await back(w).trigger('click')
       await flushPromises()
-      expect(lastRequest()).toEqual({ leftSkill1: 0, auras: '' })
+      expect(lastRequest()).toEqual({ leftSkill1: 0, timedSkills: '149', auras: '' })
       expect(back(w).exists()).toBe(false)
     })
 

@@ -78,6 +78,7 @@ export const skillValues = (over: Partial<SkillValues> = {}): SkillValues => ({
 export const skillButton = (skillId: number, over: Partial<SkillButton> = {}): SkillButton => ({
   skillId,
   savedSkillId: skillId,
+  level: [ATTACK, SMITE, MIGHT].find((skill) => skill.id === skillId)?.level ?? null,
   shapes: [],
   shape: null,
   holyShield: null,
@@ -104,10 +105,11 @@ export const mercenarySkills = (over: Partial<MercenarySkills> = {}): MercenaryS
   attack: {
     skillId: 10,
     defaultSkillId: 10,
+    level: 23,
     values: [10, 30].map((min) =>
       skillValues({ kind: 'hits', hits: [skillHit({ damage: [damageLine('physical', min, 50)] })] }),
     ),
   },
-  aura: { skillId: 114, values: skillValues({ kind: 'spell', damage: [damageLine('cold', 38, 41)] }) },
+  aura: { skillId: 114, level: 18, values: skillValues({ kind: 'spell', damage: [damageLine('cold', 38, 41)] }) },
   ...over,
 })

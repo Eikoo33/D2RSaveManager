@@ -31,7 +31,7 @@ import {
   skillChoice,
   type SkillButtonKey,
 } from '../../skillChoice'
-import { timedSkillChoice, timedSkillsParameter } from '../../timedSkillChoice'
+import { forgetTimedSkills, timedSkillChoice, timedSkillsParameter } from '../../timedSkillChoice'
 import AuraChoice from './statistics/AuraChoice.vue'
 import TimedSkillChoice from './statistics/TimedSkillChoice.vue'
 import SelectedSkills from './statistics/SelectedSkills.vue'
@@ -116,7 +116,7 @@ const quests = ref<QuestAct[]>([])
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
 /** auras of the items and of the mercenary that can count, chosen under the main statistics */
 const auras = ref<AuraOption[]>([])
-/** the user changed the skill of a button, of either weapon set: known when the sheet is read */
+/** the user changed the skill of a button, of either weapon set, or ticked an active skill: known when the sheet is read */
 const skillsChanged = ref(false)
 /** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
@@ -201,15 +201,16 @@ let lastReading = 0
 let countedAuras: string | null = null
 
 /**
- * reads the sheet with the auras `asked`, the skills remembered for the buttons and the active skills. The auras to choose from are only
- * known once it is read: without `asked`, the answer counts the default choice, and another choice remembered for the
- * character asks for a second answer, the only one shown
+ * reads the sheet with the auras `asked`, the skills remembered for the buttons and the active skills. The auras to
+ * choose from are only known once it is read: without `asked`, the answer counts the default choice, and another choice
+ * remembered for the character asks for a second answer, the only one shown
  */
 async function load(asked?: string) {
   const reading = ++lastReading
   const { id, folder, name } = props.character
   const skillsChosen = skillChoice(mode.value, id)
-  const chosen = { ...skillsChosen, timedSkills: timedSkillsParameter(timedSkillChoice(mode.value, id)) }
+  const timedSkills = timedSkillsParameter(timedSkillChoice(mode.value, id))
+  const chosen = { ...skillsChosen, timedSkills }
   if (id !== shownId) {
     // nothing of the former character stays under the name of this one
     holdCards()
@@ -228,7 +229,7 @@ async function load(asked?: string) {
     if (reading !== lastReading) return
     shownId = id
     countedAuras = wanted
-    skillsChanged.value = hasChosenSkills(skillsChosen)
+    skillsChanged.value = hasChosenSkills(skillsChosen) || timedSkills !== undefined
     fill(res)
     reread(all)
   } catch (e) {
@@ -279,8 +280,10 @@ function chooseSkillOfMercenary(skillId: number) {
   chooseMercenarySkill(mode.value, props.character.id, skillId, mercenarySkills.value!.attack.defaultSkillId)
   void readSkills()
 }
+/** back to what the save holds: its skills on the buttons, and no active skill; the auras stay as chosen */
 function forgetSkills() {
   backToSavedSkills(mode.value, props.character.id)
+  forgetTimedSkills(mode.value, props.character.id)
   void readSkills()
 }
 
@@ -640,6 +643,7 @@ async function restore() {
             <SelectedSkills
               :cards="skillCards"
               :back="skillsChanged ? t('selectedSkills.reset') : null"
+              :back-hint="t('selectedSkills.resetHint')"
               @choose="chooseSkillOf"
               @reset="forgetSkills"
               @pick="selectItem"

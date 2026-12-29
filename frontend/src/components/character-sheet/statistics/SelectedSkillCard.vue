@@ -130,8 +130,8 @@ const sentence = computed(() => {
         <span class="words">
           <span class="side muted">{{ side }}</span>
           <span class="name">{{ skill.name }}</span>
-          <span v-if="skill.level !== null" class="levels muted"
-            ><span class="level" :class="{ raised: skill.level > skill.base }">{{ levelText(skill.level) }}</span
+          <span v-if="button.level !== null" class="levels muted"
+            ><span class="level" :class="{ raised: button.level > skill.base }">{{ levelText(button.level) }}</span
             >{{ ' '
             }}<span class="points" :title="baseHint"
               >({{ formatNumber(skill.base) }})</span

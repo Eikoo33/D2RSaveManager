@@ -11,6 +11,8 @@ defineProps<{
   cards: SkillCard<K>[]
   /** words of the way back, null when no skill was changed */
   back: string | null
+  /** tooltip of the way back: what else it does */
+  backHint?: string
 }>()
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
@@ -38,7 +40,7 @@ const emit = defineEmits<{
         @pick="emit('pick', $event)"
       />
     </div>
-    <button v-if="back" type="button" class="link reset" @click="emit('reset')">
+    <button v-if="back" type="button" class="link reset" :title="backHint" @click="emit('reset')">
       <span aria-hidden="true">↺</span>{{ ' ' }}{{ back }}
     </button>
   </section>

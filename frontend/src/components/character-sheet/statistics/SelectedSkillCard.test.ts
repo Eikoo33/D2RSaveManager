@@ -57,6 +57,12 @@ describe('head of the card', () => {
     expect(w.get('.levels .level').classes('raised')).toBe(false)
   })
 
+  it('gives the level that the values count, raised by Battle Command, and not the one of the menu', () => {
+    const w = card(MIGHT, { level: 13 })
+    expect(text(w.get('.levels').text())).toBe('lvl 13 (12)')
+    expect(w.get('.levels .level').classes('raised')).toBe(true)
+  })
+
   it('has no level for Attack', () => {
     expect(card(ATTACK).find('.levels').exists()).toBe(false)
   })
