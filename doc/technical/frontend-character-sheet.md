@@ -1346,6 +1346,7 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 | `defense: DetailedValue`, `attackRating: DetailedValue`, `damage: DamageLine[]` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
 | `withSkills: StatsWithSkills \| null` (optional) | the values that the passive skills, the auras and the active skills change, see [Values with the skills](#values-with-the-skills) |
 | `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand, see [Two weapons in hand](#two-weapons-in-hand) |
+| `enchanted: boolean` (optional) | Enchant is active. The damage with the skills is then red, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
 
 - `damage` is never null. An absent `damage` is an empty list.
 - `weapons` is null or absent without two usable weapons.
@@ -1481,6 +1482,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | prop `cards: SkillCard[]` | the cards, in their order |
 | prop `back: string \| null` | the text of the link back. Null hides the link |
 | prop `backHint: string` (optional) | the tooltip of the link back |
+| prop `enchanted: boolean` (optional) | Enchant is active. Each card receives it |
 | event `choose: [key, skillId]` | a skill was chosen on the card `key` |
 | event `reset` | the link was clicked |
 | event `pick: [itemId]` | an item was clicked in the values |
@@ -1573,6 +1575,8 @@ At most one sentence stands under the values. The first case that applies gives 
 `selectedSkills.noDamage` also stands for a skill whose calculation is not known.
 
 `damageText.ts` gives the text, the colour and the name of a damage. `StatsPanel`, `StatSources` and this card share it.
+
+With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](#defense-attack-rating-and-damage). The rows of `ownDamage`, `perSecond` and `damage` keep the colour of their type. So the card of a spell and the card of an aura do not change.
 
 #### `SkillMenu`
 
@@ -2014,6 +2018,10 @@ These props draw `table.stats.combat`, under the main table:
   - this element is the first one present, in the order poison, cold, lightning, fire, magic (`ELEMENTS` of `damageText.ts`);
   - the values of the elements do not matter;
   - without an element, the value has none of these classes.
+- Enchant changes this order for the damage with the skills. `damageColor(lines, enchanted)` then puts `fire` first. A damage without fire does not count Enchant, so it keeps its colour.
+  - `isEnchanted(options)` of `damageText.ts` tells whether Enchant is active. It looks for the `skillId` 52 with `active` true.
+  - `SheetCharacter` gives it `stats.timedSkills[weaponSet]` for the `StatsPanel` of the main statistics. `CharacterDetail` does the same for the `SelectedSkills` of the character.
+  - The value with the items never receives `enchanted`. The Mercenary tab does not pass it either, because Enchant does not reach the mercenary.
 - The two values of the Damage row can have different colours. Example: an aura adds cold damage to a physical damage. Only the value with the skills is then blue.
 - The kind `magic` of `DamageKind` (`api.ts`) never comes in this row. Only a skill of the buttons has it. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.

@@ -16,6 +16,7 @@ import {
   type MercenaryStats,
   type SheetChoice,
   type Status,
+  type TimedSkillOption,
 } from '../../api'
 import {
   CHARACTER,
@@ -59,14 +60,17 @@ import {
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
 import { switchTimedSkill, timedSkillChoice } from '../../timedSkillChoice'
-import { BATTLE_ORDERS, CONCENTRATE, SHOUT } from '../../timedSkills.fixture'
+import { BATTLE_ORDERS, CONCENTRATE, ENCHANT, SHOUT } from '../../timedSkills.fixture'
 import {
   ATTACK,
+  damageLine,
   HOLY_SHOCK,
   mercenarySkill,
   mercenarySkills,
   MIGHT,
+  poisonLine,
   skillButton,
+  skillHit,
   skillValues,
   SMITE,
 } from '../../selectedSkills.fixture'
@@ -2946,6 +2950,37 @@ describe('skills chosen for the buttons', () => {
         ['Left', 'Attack', [NO_DAMAGE]],
         ['Right', 'Attack', [NO_DAMAGE]],
       ])
+    })
+
+    describe('with Enchant among the active skills', () => {
+      const POISON_AND_FIRE = [poisonLine(5, 9), damageLine('fire', 1, 2)]
+      const hits = [skillHit({ attackRating: null, damage: POISON_AND_FIRE })]
+      /** colour of a damage of the character, with the skills then on the card of its left button */
+      const colors = (w: W) =>
+        ['.stats-main table.combat td.skilled', '.skill-card .values td'].map((cell) =>
+          tabPanel(w).get(cell).classes().at(-1),
+        )
+      const enchanted = (timedSkills: TimedSkillOption[][]) => {
+        const hit = { values: skillValues({ kind: 'hits', hits }) }
+        const sheetOf = withTrees(100, [buttons(0, 0, hit), buttons(0, 0, hit)])
+        const skills = statsWithSkills({ damage: POISON_AND_FIRE })
+        Object.assign(sheetOf.stats, { withSkills: [skills, skills], timedSkills })
+        vi.mocked(api.character).mockResolvedValue(sheetOf)
+        return sheet(CHARACTER, {}, 'Character')
+      }
+      const active = (skill: TimedSkillOption) => ({ ...skill, chosen: true, active: true })
+
+      it('show in red the damages of the character that count it, with the weapon set where it is active', async () => {
+        const w = await enchanted([[active(ENCHANT)], []])
+        expect(colors(w)).toEqual(['fire', 'fire'])
+        await chooseWeaponSet(w, 'II')
+        expect(colors(w)).toEqual(['poison', 'poison'])
+      })
+
+      it('keep the colour of the elements when it is not active, or when another skill is', async () => {
+        const w = await enchanted([[{ ...ENCHANT, chosen: true }, active(BATTLE_ORDERS)], []])
+        expect(colors(w)).toEqual(['poison', 'poison'])
+      })
     })
 
     describe('with the auras of the items that deal a damage around the character', () => {

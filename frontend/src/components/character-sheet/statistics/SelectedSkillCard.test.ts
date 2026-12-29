@@ -154,6 +154,32 @@ describe('values of the skill', () => {
     ])
   })
 
+  describe('with Enchant active, as in the game', () => {
+    const colors = (over: Partial<SkillValues>) => {
+      const w = mount(SelectedSkillCard, {
+        props: { side: 'Left', skill: SMITE, button: skillButton(97, { values: skillValues(over) }), enchanted: true },
+      })
+      return w.findAll('.values tr:not(.weapon)').map((tr) => [tr.get('th').text(), tr.get('td').classes().at(-1)])
+    }
+    const DAMAGE = [damageLine('physical', 10, 20), damageLine('fire', 5, 6), poisonLine(5, 9)]
+
+    it('shows in red the damage of each weapon that hits, whatever the other elements', () => {
+      const hits = ['grief', 'other'].map((itemId) => skillHit({ itemId, attackRating: null, damage: DAMAGE }))
+      expect(colors({ kind: 'hits', hits })).toEqual([
+        ['Damage', 'fire'],
+        ['Damage', 'fire'],
+      ])
+    })
+
+    it('keeps the colour of a spell and of the damage of the skill itself', () => {
+      const over = { ownDamage: damageLine('lightning', 1, 40), damage: [poisonLine(5, 9)] }
+      expect(colors({ kind: 'spell', ...over })).toEqual([
+        ['Damage of the skill itself', 'lightning'],
+        ['Poison damage (3 s)', 'poison'],
+      ])
+    })
+  })
+
   it('pins the detail of a value, whose items open their card', async () => {
     const sources = [{ kind: 'item' as const, name: 'Raven Frost', pieces: null, itemId: 'ring', value: 1500 }]
     const w = withValues({ kind: 'hits', hits: [skillHit({ attackRating: { value: 1500, sources } })] })

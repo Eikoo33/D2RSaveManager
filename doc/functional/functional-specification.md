@@ -453,7 +453,7 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)).
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([`RG-PERS-10`](#rg-pers-10)). It is the damage "With skills" and the damage of a skill that hits with the weapon.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
     An active skill can lower a value. Example: Berserk brings the defense to 0.

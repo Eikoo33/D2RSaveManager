@@ -45,6 +45,8 @@ const props = withDefaults(
     /** each of the two weapons in hand, whose values replace `attackRating` and `damage`; null or absent without
      *  two weapons */
     weapons?: WeaponStats[] | null
+    /** Enchant is active (`isEnchanted`): it gives its colour to the damage with the skills */
+    enchanted?: boolean
   }>(),
   { damage: () => [] },
 )
@@ -150,7 +152,7 @@ const damageRow = (lines: DamageLine[], skills?: DamageLine[] | null): Row[] =>
           label: tItem('stats.damage.total'),
           base: null,
           equipped: damageValue(lines),
-          skilled: skills ? damageValue(skills) : null,
+          skilled: skills ? damageValue(skills, props.enchanted) : null,
         },
       ]
     : []

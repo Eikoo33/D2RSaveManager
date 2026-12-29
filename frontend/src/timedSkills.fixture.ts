@@ -20,6 +20,8 @@ export const timedSkill = (skillId: number, name: string, over: Partial<TimedSki
 export const SHOUT = timedSkill(138, 'Shout', { level: 13, weaponSet: 2, reachesMercenary: true })
 export const CONCENTRATE = timedSkill(144, 'Concentrate', { level: 8, weaponSet: 2 })
 export const BATTLE_ORDERS = timedSkill(149, 'Battle Orders', { level: 32, weaponSet: 2, reachesMercenary: true })
+/** skill of a Sorceress, which gives its colour to the damages that count it */
+export const ENCHANT = timedSkill(52, 'Enchant')
 /** skills of a Druid: two shapes that exclude each other, and a skill that asks for one of them */
 export const WEREWOLF = timedSkill(223, 'Werewolf', { excludes: [228] })
 export const WEREBEAR = timedSkill(228, 'Werebear', { excludes: [223, 232] })

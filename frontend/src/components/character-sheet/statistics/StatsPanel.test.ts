@@ -569,6 +569,32 @@ describe('statistics of a wearer', () => {
       it('keeps the colour of the text without an elemental damage', () => {
         expect(color([damage('physical', 10, 20)])).toEqual(['detailed'])
       })
+
+      describe('with Enchant active, as in the game', () => {
+        /** classes of the two values of each damage: with the items, with the skills */
+        const colors = (props: Partial<InstanceType<typeof StatsPanel>['$props']>) =>
+          mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'main', enchanted: true, ...props } })
+            .findAll('table.combat tr:not(.weapon)')
+            .filter((tr) => tr.get('th').text() === 'Damage')
+            .map((tr) => tr.findAll('td').map((td) => td.classes().at(-1)))
+        const skilled = (lines: DamageLine[]) =>
+          colors({ damage: [POISON_25], withSkills: statsWithSkills({ damage: lines }) })
+
+        it('is red with the skills, whatever the other elements, and stays the same with the items', () => {
+          expect(skilled([FIRE_13, COLD_3, LIGHTNING_1, POISON_25])).toEqual([['poison', 'fire']])
+        })
+
+        it('is red with the skills for each of two weapons', () => {
+          expect(colors({ weapons: TWO_WEAPONS })).toEqual([
+            ['poison', 'fire'],
+            ['poison', 'fire'],
+          ])
+        })
+
+        it('keeps the colour of its elements without the fire of Enchant', () => {
+          expect(skilled([LIGHTNING_1, POISON_25])).toEqual([['poison', 'poison']])
+        })
+      })
     })
 
     it('writes a single value when the minimum equals the maximum', () => {

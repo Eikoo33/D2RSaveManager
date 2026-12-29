@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CharacterInfo, CharacterStats, ItemRecord } from '../../api'
+import { isEnchanted } from '../../damageText'
 import { t } from '../../i18n'
 import AdvancedStats from './statistics/AdvancedStats.vue'
 import CharacterLayout from '../common/item-layout/CharacterLayout.vue'
@@ -86,6 +87,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :damage="stats.damage[weaponSet] ?? []"
               :with-skills="stats.withSkills[weaponSet]"
               :weapons="stats.twoWeapons?.[weaponSet]"
+              :enchanted="isEnchanted(stats.timedSkills[weaponSet])"
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />

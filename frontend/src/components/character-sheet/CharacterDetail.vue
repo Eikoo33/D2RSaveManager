@@ -22,6 +22,7 @@ import { isMule, toastError } from '../../store'
 import { formatDate, t } from '../../i18n'
 import { moveCharacters } from '../../dialogs'
 import { auraChoice, chosenAuras } from '../../auraChoice'
+import { isEnchanted } from '../../damageText'
 import { characterSkillCards, itemAuraCards, mercenarySkillCards } from '../../skillCards'
 import {
   backToSavedSkills,
@@ -645,6 +646,7 @@ async function restore() {
               :cards="[...skillCards, ...itemAuraCards(skillButtons!)]"
               :back="skillsChanged ? t('selectedSkills.reset') : null"
               :back-hint="t('selectedSkills.resetHint')"
+              :enchanted="isEnchanted(stats!.timedSkills[weaponSet])"
               @choose="chooseSkillOf"
               @reset="forgetSkills"
               @pick="selectItem"

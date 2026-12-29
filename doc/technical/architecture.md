@@ -293,7 +293,8 @@ frontend/src/
                     groups of their menu. itemAuraCards() makes those of the auras of its items.
                     mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
-                    StatSources and SelectedSkillCard
+                    StatSources and SelectedSkillCard. isEnchanted() tells whether Enchant is active, which gives its
+                    colour to the damages that count it
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
                     mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall

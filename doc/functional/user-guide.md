@@ -240,6 +240,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | fire | red |
   | physical damage only | the usual colour of the text |
 
+  - **Enchant:** tick it in **Active skills**, and the damage of the character with the skills turns red, whatever its other elements. The damage of the skills that hit with the weapon turns red too. The damage of the spells and of the auras keeps its colour.
   - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
   - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. The item names of this detail are not links. Under each type come, in this order:
     1. The items that give it.

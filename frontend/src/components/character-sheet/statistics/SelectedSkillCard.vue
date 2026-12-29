@@ -31,6 +31,8 @@ const props = defineProps<{
   groups?: SkillGroup[]
   /** sentence under the values; it also replaces the one of a skill without a value */
   note?: string
+  /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
+  enchanted?: boolean
 }>()
 const emit = defineEmits<{
   choose: [skillId: number]
@@ -68,7 +70,10 @@ type Row = {
 /** rows of a weapon under its name, or rows alone */
 type Section = { weapon?: { name: string; itemId: string }; rows: Row[] }
 
-const damageRow = (label: string, lines: DamageLine[]): Row => ({ label, ...damageValue(lines) })
+const damageRow = (label: string, lines: DamageLine[], enchanted?: boolean): Row => ({
+  label,
+  ...damageValue(lines, enchanted),
+})
 const attackRatingRow = ({ value, sources }: NonNullable<SkillHit['attackRating']>): Row => {
   const base = sources.reduce((sum, l) => (l.kind === 'base' ? sum + l.value : sum), 0)
   return {
@@ -80,7 +85,7 @@ const attackRatingRow = ({ value, sources }: NonNullable<SkillHit['attackRating'
 }
 const hitRows = (hit: SkillHit): Row[] => [
   ...(hit.attackRating ? [attackRatingRow(hit.attackRating)] : []),
-  ...(hit.damage?.length ? [damageRow(tItem('stats.damage.total'), hit.damage)] : []),
+  ...(hit.damage?.length ? [damageRow(tItem('stats.damage.total'), hit.damage, props.enchanted)] : []),
 ]
 /** name of a type of damage, without the duration of the poison */
 const typeName = (kind: DamageKind) => tItem(`stats.damage.${kind}`)

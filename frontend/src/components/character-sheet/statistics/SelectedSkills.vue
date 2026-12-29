@@ -13,6 +13,8 @@ defineProps<{
   back: string | null
   /** tooltip of the way back: what else it does */
   backHint?: string
+  /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
+  enchanted?: boolean
 }>()
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
@@ -36,6 +38,7 @@ const emit = defineEmits<{
         :groups="card.groups"
         :note="card.note"
         :counted="card.counted"
+        :enchanted="enchanted"
         @choose="emit('choose', card.key, $event)"
         @pick="emit('pick', $event)"
       />
