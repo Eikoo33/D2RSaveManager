@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:10:21Z'
+updated_date: '2026-12-29T13:10:33Z'
 labels:
   - game-data
   - backend
@@ -338,4 +338,8 @@ The same rule gives the minimum of 1 of Charged Strike and of Lightning Bolt (1 
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | With two weapons, a skill of the calculation 7 shows an attack rating per weapon and the damage of the right hand only, as the game does | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | Replaces the decision above on two weapons: the application keeps the damage of each weapon for a skill such as Berserk. The game shows the right hand only. The documents say it | user |
 <!-- SECTION:NOTES:END -->
