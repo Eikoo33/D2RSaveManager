@@ -5476,8 +5476,8 @@ The formulas come from the tables. The order of the steps is deduced. The captur
 
 Blade Warp deals its own magic damage. The points in Echoing Strike and in Mirrored Blades raise it.
 
-- It asks for a melee weapon (`requiresweapon` and `itypea1` of `skills.txt`). Without one, it cannot be used.
-- The damage of the weapon does not count. This is deduced from its empty `SrcDam` and from its description. The description only shows the magic damage. This is to check in the game.
+- It asks for a melee weapon (`requiresweapon` and `itypea1` of `skills.txt`). It cannot be used without a weapon, nor with a weapon in red, whose requirements are not met. The game confirms it: it shows no value in these two cases.
+- The damage of the weapon does not count. Its `SrcDam` is empty. A capture confirms it: Eikrop, weapon set I, has 1664–1685 for Blade Warp 27, and 285–367 for his plain attack. The application gives the same values.
 
 ##### Columns of the damage of a spell
 

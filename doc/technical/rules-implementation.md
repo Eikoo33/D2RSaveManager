@@ -1745,7 +1745,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - The selected skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
-- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
+- A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does. `blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use` pins the case of a weapon whose requirements are not met.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
 - `SkillUse::accepts_bare_hands` tells whether the types of a skill let a character without a weapon use it. `selected_skill` asks it when `used_weapons` gives bare hands, but not for a mercenary.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.

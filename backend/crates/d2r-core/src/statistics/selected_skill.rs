@@ -1676,6 +1676,26 @@ mod tests {
         }
     }
 
+    /// The game shows no value either when the weapon is in red. The military pick asks for 49 of
+    /// strength.
+    #[tag(unit)]
+    #[test]
+    fn blade_warp_has_no_value_with_a_weapon_that_the_character_cannot_use() {
+        let blade_warp = |strength| {
+            let items = vec![worn("mpi", RIGHT, &[])];
+            let warlock = character(WARLOCK, &[("Blade Warp", 3)], items);
+            selected(
+                &Character {
+                    strength,
+                    ..warlock
+                },
+                "Blade Warp",
+            )
+        };
+        assert_eq!(blade_warp(48), Some(SelectedSkill::OtherWeaponNeeded));
+        assert!(matches!(blade_warp(49), Some(SelectedSkill::Spell(_))));
+    }
+
     /// The table gives Thorns a minimum damage, without a maximum nor an element.
     #[tag(unit)]
     #[test]
