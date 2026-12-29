@@ -31,4 +31,4 @@ The two pages of `src/` draw the pictures. They read files that are not beside t
 | `style.css`, `textures.css` | `frontend/src/` |
 | `assets/textures/`, `assets/fonts/` | `frontend/src/assets/` |
 | `barbarian.webp` | `frontend/src/assets/classes/` |
-| the picture of the item | any picture of `frontend/src/assets/uniques/` |
+| `it.png` | any picture of an item, for example from `frontend/src/assets/uniques/` |
