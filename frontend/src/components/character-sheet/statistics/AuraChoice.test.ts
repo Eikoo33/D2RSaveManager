@@ -20,6 +20,8 @@ const HOLY_FIRE: AuraOption = {
   levels: [null, 14],
   sources: [source('Dragon', 12), source('Hand of Justice', 11)],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
 const MIGHT: AuraOption = {
   key: 'mercenary:98',
@@ -29,6 +31,8 @@ const MIGHT: AuraOption = {
   levels: [22, 22],
   sources: [],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
 const PRIDE: AuraOption = {
   key: 'mercenaryItem:113',
@@ -38,6 +42,8 @@ const PRIDE: AuraOption = {
   levels: [17, 17],
   sources: [source('Pride', 4)],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
 const ALL = [HOLY_FIRE, MIGHT, PRIDE]
 
@@ -208,6 +214,39 @@ describe('choice of the auras that count', () => {
       expect(greyed(shown(0))[0]![1]).toBe(
         "Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir.",
       )
+    })
+  })
+
+  describe('aura without an effect in a tab', () => {
+    const HOLY_SHOCK = { ...HOLY_FIRE, key: 'item:118', name: 'Holy Shock', reachesMercenary: false }
+    const HOLY_FREEZE = { ...MIGHT, key: 'mercenary:114', name: 'Holy Freeze', reachesCharacter: false }
+    const OPTIONS = [HOLY_SHOCK, HOLY_FREEZE, PRIDE]
+    const names = (w: W) => choices(w).map((c) => c.split(' ·')[0])
+    const inTab = async (mercenary: boolean, options = OPTIONS) => {
+      const w = block(options)
+      await w.setProps({ mercenary })
+      return w
+    }
+
+    it('is not drawn there: each tab has the auras that reach its wearer', async () => {
+      expect(names(await inTab(false))).toEqual(['[x] Holy Shock', '[x] Concentration'])
+      expect(names(await inTab(true))).toEqual(['[x] Holy Freeze', '[x] Concentration'])
+    })
+
+    it('keeps its state when another one is ticked there, and stays among those that count', async () => {
+      switchAura(SOFTCORE, '/Eikar', 'mercenary:114', false)
+      const w = await inTab(false)
+      expect(emitted(w)).toEqual(['item:118,mercenaryItem:113'])
+      await tick(w, 'Concentration', false)
+      expect(emitted(w).at(-1)).toBe('item:118')
+      expect(names(await inTab(true))).toEqual(['[ ] Holy Freeze', '[ ] Concentration'])
+      expect(emitted(await inTab(true))).toEqual(['item:118'])
+    })
+
+    it('leaves the tab without a block when it is the only one, its choice still told', async () => {
+      const w = await inTab(true, [HOLY_SHOCK])
+      expect(w.find('*').exists()).toBe(false)
+      expect(emitted(w)).toEqual(['item:118'])
     })
   })
 

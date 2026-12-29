@@ -2462,7 +2462,8 @@ describe('auras that count in the values with the skills', () => {
   const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
   const aura = (key: string, name: string, levels: (number | null)[], sources: AuraOption['sources'] = []) => {
     const [origin, id] = key.split(':')
-    return { key, skillId: Number(id), name, origin, levels, sources, levelSources: [] } as AuraOption
+    const reaches = { reachesCharacter: true, reachesMercenary: true }
+    return { key, skillId: Number(id), name, origin, levels, sources, levelSources: [], ...reaches } as AuraOption
   }
   const AURAS = [
     aura('item:122', 'Fanaticism', [null, 1], [{ name: 'Mania', itemId: 'mania', slot: 11 }]),
@@ -2518,6 +2519,22 @@ describe('auras that count in the values with the skills', () => {
     expect(lines()).toEqual(expected)
     await openTab(w, 'Mercenary')
     expect(lines()).toEqual(expected)
+  })
+
+  it('are offered in the tab of the wearer that they reach only, without another reading', async () => {
+    const [fanaticism, might] = AURAS
+    const auras = [
+      { ...fanaticism!, reachesMercenary: false },
+      { ...might!, reachesCharacter: false },
+    ]
+    vi.mocked(api.character).mockResolvedValue({ ...answerOf(), auras })
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    const names = () => tabPanel(w).findAll('.aura-choice label').map((label) => label.text().split(' ·')[0])
+    await chooseWeaponSet(w, 'II')
+    expect(names()).toEqual(['Fanaticism'])
+    await openTab(w, 'Mercenary')
+    expect(names()).toEqual(['Might'])
+    expect(asked()).toEqual([undefined])
   })
 
   it('are read again when the user changes them; the former values stay until the answer', async () => {
@@ -2648,6 +2665,12 @@ describe('auras that count in the values with the skills', () => {
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
     expect(weaponSetChoice(w).exists()).toBe(false)
     expect(tabPanel(w).find('.aura-choice').exists()).toBe(false)
+  })
+
+  it('leave the Mercenary tab without the choice of a weapon set when none reaches the mercenary', async () => {
+    const auras = [{ ...AURAS[0]!, reachesMercenary: false }]
+    vi.mocked(api.character).mockResolvedValue({ ...answerOf(), auras })
+    expect(weaponSetChoice(await sheet(WITH_MERC, {}, 'Mercenary')).exists()).toBe(false)
   })
 
   it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {

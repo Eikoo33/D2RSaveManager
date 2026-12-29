@@ -307,7 +307,7 @@ const weaponSetTabs = computed<Tab[]>(() => [
   'character',
   'skills',
   // the auras of the character depend on its weapons, and act on its mercenary
-  ...(auras.value.length || hasOwnAura.value ? ['mercenary' as const] : []),
+  ...(auras.value.some((aura) => aura.reachesMercenary) || hasOwnAura.value ? ['mercenary' as const] : []),
 ])
 /** chosen tab: the overview when the sheet opens and on each change of character (not remembered) */
 const tab = ref<Tab>('overview')
@@ -720,6 +720,7 @@ async function restore() {
               :weapon-set="weaponSet"
               :character-name="character.name"
               :mercenary-name="mercenary?.name"
+              mercenary
               @change="chooseAuras"
             />
             <TimedSkillChoice

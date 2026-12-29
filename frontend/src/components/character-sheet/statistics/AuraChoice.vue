@@ -12,7 +12,8 @@ import ChoiceList from './ChoiceList.vue'
  * mercenary and of the items of its mercenary. The aura of the character itself is not there: it is the one of its
  * right button. The browser remembers the choice (`auraChoice.ts`). A line tells where the aura comes from, then in
  * parentheses who carries it and, for an item, its place. An aura that the weapon set shown does not give is greyed
- * and keeps its tick. Nothing drawn without an aura.
+ * and keeps its tick. Each tab only draws the auras that have an effect on its wearer; the others keep their state and
+ * stay in the choice, which is the same in both tabs. Nothing drawn without an aura to show.
  */
 const props = defineProps<{
   options: AuraOption[]
@@ -23,6 +24,8 @@ const props = defineProps<{
   characterName: string
   /** undefined without a known mercenary, which then has no aura */
   mercenaryName: string | undefined
+  /** block of the tab of the mercenary */
+  mercenary?: boolean
 }>()
 /** the auras that count, as the backend reads them (`aurasParameter`): once at first, then each time they change */
 const emit = defineEmits<{ change: [auras: string] }>()
@@ -81,13 +84,15 @@ const source = (o: AuraOption): string => {
 }
 
 const rows = computed(() =>
-  props.options.map((option) => ({
-    key: option.key,
-    checked: counted.value.has(option.key),
-    disabled: away(option),
-    title: away(option) ? t('auras.otherSet', { set: WEAPON_SETS[1 - props.weaponSet]! }) : undefined,
-    option,
-  })),
+  props.options
+    .filter((option) => (props.mercenary ? option.reachesMercenary : option.reachesCharacter))
+    .map((option) => ({
+      key: option.key,
+      checked: counted.value.has(option.key),
+      disabled: away(option),
+      title: away(option) ? t('auras.otherSet', { set: WEAPON_SETS[1 - props.weaponSet]! }) : undefined,
+      option,
+    })),
 )
 </script>
 

@@ -501,6 +501,10 @@ export interface AuraOption {
   sources: AuraSource[]
   /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
   levelSources: AuraSource[]
+  /** it has an effect on the character */
+  reachesCharacter: boolean
+  /** it has an effect on its mercenary */
+  reachesMercenary: boolean
 }
 
 /** item, or bonuses of a whole set, that gives an aura or raises its level */
