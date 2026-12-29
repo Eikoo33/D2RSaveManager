@@ -1420,9 +1420,9 @@ The interface is a web application, served on the user's machine by the backend,
     3. then 10 less for an ethereal item, at least 0;
     4. then the highest with its socketed items.
 
-    No requirement when 0. The game confirms the order of steps 2 and 3. Two cases are deduced from the game, to check:
+    No requirement when 0. The game confirms the order of steps 2 and 3, and the −15 % of a Hel rune in a body armour. Two cases are still to check:
     - a Hel rune in the socket of an item without a runeword;
-    - the −15 % of a Hel rune in a helm, a body armour or a shield.
+    - the −15 % of a Hel rune in a helm or a shield.
 
     The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity).
   - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
