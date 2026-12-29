@@ -755,6 +755,7 @@ const messages: Record<Key, string> = {
   'layout.slot.lring': 'Anneau gauche',
   'layout.slot.belt': 'Ceinture',
   'layout.slot.boots': 'Bottes',
+  'copies.title': 'Exemplaires',
   'unique.copies': '{n} exemplaires',
   'unique.copiesOne': '{n} exemplaire',
   'unique.only': 'Seul exemplaire possédé.',

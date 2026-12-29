@@ -85,7 +85,7 @@ The sheet uses the two fonts of the application: the display font (`--display`, 
 | the name of the mercenary | mercenary card |
 | the name of a skill, of an aura or of a quest | its detail in the side window |
 | the small titles of the side window: a difficulty, "Level composition" | Skills and Quests tabs |
-| the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | docked card, floating cards |
+| the headers of the item card: the name of a set, "Copies", "Favourite lists" | docked card, floating cards |
 
 Everything else is in the body font:
 
@@ -1340,24 +1340,19 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description | a band with the owner, the place and the size of the item, then the description of the item (`ItemTooltip`) | never |
-| 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`). The name in a chip is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
+| 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item, with its number of items (`ItemFavouriteLists`). The name in a line is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-The chips of the favourite lists take three lines at most.
+The block of the favourite lists shows four lines at most. Beyond, they scroll.
 
 **Frame of a block** (`.card-block`). The card is docked in its page. So its blocks are square:
 
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
 
-**Title band** of the second and third blocks (`.card-band`):
+**Header** of the second and third blocks (`.card-band`): the title on the left, the count on the right, on worn metal closed by a gold strip. The title is "Favourite lists", the name of the set, or "Copies". The sizes are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
 
-- the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
-- the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
-- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For a unique or a runeword, the number of copies;
-- a 1 px `--gold-deep` line under the band.
-
-**Copies** (`CopyList`). Under the band of a unique or of a runeword, and under each piece of a set:
+**Copies** (`CopyList`). Under the header of the copies of a unique or of a runeword, and under each piece of a set:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;

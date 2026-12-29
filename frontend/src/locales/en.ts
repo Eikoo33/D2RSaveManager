@@ -747,6 +747,7 @@ const messages = {
   'layout.slot.lring': 'Left ring',
   'layout.slot.belt': 'Belt',
   'layout.slot.boots': 'Boots',
+  'copies.title': 'Copies',
   'unique.copies': '{n} copies',
   'unique.copiesOne': '{n} copy',
   'unique.only': 'This is the only copy.',

@@ -1,5 +1,5 @@
 /** @module-tag component */
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type DescribedItem, type SetOwner, type Status, type UniqueInfo } from '../../../api'
 import { store } from '../../../store'
@@ -41,6 +41,12 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
+/** the count of the header: what is seen, then what a screen reader says */
+const count = (w: VueWrapper) => [
+  w.get('.title > .faint > [aria-hidden="true"]').text(),
+  w.get('.title > .faint > .sr-only').text(),
+]
+
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -81,10 +87,11 @@ describe('copies of a unique', () => {
     expect(w.get('.unique-panel').text()).toBe('Loading…')
     pending.resolve(TWO)
     await flushPromises()
-    expect(w.get('.name').text()).toBe('The Stone of Jordan')
-    expect(w.get('.title > .faint').text()).toBe('2 copies')
-    expect(w.get('.name > .type-icon').classes()).toEqual(['type-icon', 'q-unique', 'small'])
-    expect(w.get('.name > .type-icon + .q-unique').text()).toBe('The Stone of Jordan')
+    expect(w.get('.title > :first-child').text()).toBe('Copies')
+    expect(count(w)).toEqual(['2', '2 copies'])
+    // the name and the image of the item are in its description, above
+    expect(w.text()).not.toContain('The Stone of Jordan')
+    expect(w.find('.type-icon').exists()).toBe(false)
     expect(w.text()).not.toContain('only copy')
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([
@@ -119,7 +126,8 @@ describe('copies of a unique', () => {
     const w = mount(UniquePanel, { props: { item: item(122) } })
     expect(w.text()).toBe('Chargement…')
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('1 exemplaire')
+    expect(w.get('.title > :first-child').text()).toBe('Exemplaires')
+    expect(count(w)).toEqual(['1', '1 exemplaire'])
     expect(w.get('.title + .faint').text()).toBe('Seul exemplaire possédé.')
   })
 
@@ -140,7 +148,7 @@ describe('copies of a unique', () => {
     await flushPromises()
     expect(unique).toHaveBeenCalledTimes(2)
     expect(w.findAll('.owners li')).toHaveLength(1)
-    expect(w.get('.title > .faint').text()).toBe('1 copy')
+    expect(count(w)).toEqual(['1', '1 copy'])
   })
 
   it('writes 0 copy in the singular in French', async () => {
@@ -148,7 +156,7 @@ describe('copies of a unique', () => {
     vi.spyOn(api, 'unique').mockResolvedValue(info([]))
     const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('0 exemplaire')
+    expect(count(w)).toEqual(['0', '0 exemplaire'])
   })
 
   it('ignores the answer for a unique that is no longer shown', async () => {
@@ -162,7 +170,7 @@ describe('copies of a unique', () => {
     expect(w.find('.title').exists()).toBe(false)
     second.resolve(info([owner('i9', 'Kara')], 'Nagelring'))
     await flushPromises()
-    expect(w.get('.name').text()).toBe('Nagelring')
+    expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Kara · Inventory'])
   })
 
   it('empties when the item shown is no longer a unique', async () => {

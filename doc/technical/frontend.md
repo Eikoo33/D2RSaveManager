@@ -784,24 +784,24 @@ Only the last request started counts. The composable drops the answer or the fai
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
-1. the title band (`.card-band`): the item type icon, the name in the quality colour `tone`, and the count, faint;
+1. the header (`.card-band`): the title `copies.title` ("Copies"), then the count (`BandCount`). The name and the image of the item are in its description, above;
 2. the "only copy" sentence, when there is a single copy;
 3. the copies, as a `CopyList` (see [List of copies](#list-of-copies-copylist)).
 
 | Prop of `CopiesPanel` | Type | What it does |
 |---|---|---|
 | `loading` | `boolean` | shows "Loading…" while there is no answer yet |
-| `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
-| `count` | `string` | the text of the count, on the right of the band |
+| `info` | `{ owners }` or null | the copies; null before the answer |
+| `count` | `string` | the whole text of the count, read by a screen reader |
+| `note` | optional `string` | a discreet word before the number. `RunewordPanel` gives the family of the bases (`categoryLabel`) |
 | `only` | `string` | the sentence shown when there is one copy |
-| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
 | `itemId`, `readOnly` | optional | given to `CopyList` |
 
-- Its default slot holds the picture of the item, before the name.
-- The global class `card-band` of `style.css` gives the band the display font.
+- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists` uses it too.
+- The global class `card-band` of `style.css` gives the header the display font.
 - `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
 
-`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
+`SetPanel` is built the same way: a `section.card-block`, a header with the name of the set and `set.owned`, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
 
 - It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
 - Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
@@ -3515,7 +3515,7 @@ The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
-1. the third block (set or copies), down to 93 px: its band and two lines. Its list scrolls;
+1. the third block (set or copies), down to 94 px: its header and two lines. Its list scrolls;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
@@ -4152,8 +4152,9 @@ Seven of these windows are side windows:
 | `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
-| `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
-| `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.card-band` | the header of a `.card-block`: its title on the left, its count on the right. A long title wraps. The count never moves nor wraps |
+| `.sr-only` | a text for a screen reader alone, off the screen |
+| `.chip-list` | names shown as chips: the active filters of the Items tab |
 | `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
@@ -4205,7 +4206,8 @@ What the file holds:
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
-| `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
+| `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title` | the ornament band of the title strips |
+| `.card-band` | the header of a block of an item card: worn metal closed by a gold strip. The rule only paints. Another header takes the same plate by joining its selector |
 | the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |

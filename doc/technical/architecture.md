@@ -2477,6 +2477,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
+| Items | `BandCount` | `common/item-card/` | the count on the right of the header of a block of an item card: the number alone, the whole text for a screen reader |
 | Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique or a runeword |
 | Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
 | Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |

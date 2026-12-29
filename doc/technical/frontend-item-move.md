@@ -1319,13 +1319,14 @@ In the first three rows, the set or the copies of the item come after it (`SetPa
 Its content:
 
 - a `section.card-block.item-favourite-lists` (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
-- a title band (`.card-band`), which holds two elements:
-  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
-  - the number of lists, `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
-- under the band, a `ul.chip-list.lists`, which shows the lists as chips:
-  - one `li` per list of `listsOf(itemId)`, in the order of the lists. It holds a `button.link` with the name of the list. A click calls `openFavourites({ id: itemId, name }, list)`;
-  - a long name is cut with "…". The `title` of its chip gives the whole name;
-  - the chips take three lines at most. Beyond, they scroll.
+- a header (`.card-band`), which holds two elements:
+  - a `h4.title`: `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
+  - the number of lists (`BandCount`): the number alone. A screen reader reads `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
+- under the header, a `ul.lists`:
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists. It holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`count.items`);
+  - a click on the name calls `openFavourites({ id: itemId, name }, list)`;
+  - a long name is cut with "…". The `title` of its line gives the whole name;
+  - the block shows four lines at most. Beyond, they scroll.
 
 The block changes no list. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 
@@ -1420,7 +1421,7 @@ The keyboard:
 | Caller | Request |
 |---|---|
 | "Manage the lists" of the menu of the star (`ItemFavourites`) | the item |
-| a chip of the lists box of a card (`ItemFavouriteLists`) | the item and the list |
+| a name in the lists box of a card (`ItemFavouriteLists`) | the item and the list |
 
 Then:
 

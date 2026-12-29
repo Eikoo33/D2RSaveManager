@@ -1226,7 +1226,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Harlequin Crest')
     expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Azula (Sorceress)', 'Location: Personal stash'])
     const lists = itemCard(w).get('.item-favourite-lists')
-    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(lists.findAll('li button').map((b) => b.text())).toEqual(['Build'])
     expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++

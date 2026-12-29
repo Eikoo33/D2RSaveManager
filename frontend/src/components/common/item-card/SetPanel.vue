@@ -70,7 +70,7 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
     <div v-if="loading && !info" class="none faint">{{ t('loading') }}</div>
     <template v-else-if="info">
       <div class="title card-band">
-        <span class="q-set">{{ info.name }}</span>
+        <span>{{ info.name }}</span>
         <span class="faint">{{
           tCount('set.owned', owned(info), { n: owned(info), total: info.members.length })
         }}</span>

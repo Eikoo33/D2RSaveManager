@@ -172,7 +172,7 @@ Where each one is used:
   - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables) and of `OverviewSummary` (the summary of the Overview), semi-bold. It wins over the blue.
   - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
-  - the title of a window in its strip, the title band of a block of an item card, and the title band of a skill tree;
+  - the title of a window in its strip, the header of a block of an item card, and the title band of a skill tree;
   - the open tab, a hovered tab, the application name;
   - the open view of a view selector, the hovered line of a floating menu;
   - the copy whose card is shown, in a list of copies;
@@ -367,7 +367,7 @@ Other backgrounds a text sits on:
 | tab of the header at rest, `#c9b48c` | the header | 8.27 |
 | open tab of the header, `#f0d48a` | the header | 11.54 |
 | `--gold-pale` (title) | a title strip, `#0f0d0b` at its lightest | 11.99 |
-| `--muted` (count of a band) | the title band of an item card, `#17130f` at its lightest | 8.63 |
+| `--muted` (count of a header) | the header of a block of an item card, `#262828` at its lightest | 6.93 |
 | `--text` | a text button, `#100e0c` | 14.18 |
 | `--text` | a hovered text button, `#1c1813` | 13.00 |
 | text of the main button, `#f6ecd4` | its plate, `#4b4741` at its lightest | 7.84 |
@@ -534,7 +534,7 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the name of the mercenary, of a skill and of a quest in their detail | `.detail-name` |
 | the small titles inside the detail of a quest or of a skill | `.sub-title` |
 | the title of an act, in the quests table | `.act-title` |
-| the name of a unique, of a runeword or of a set in the title band of its block | `.card-band` |
+| the title of a block of an item card, and of the menu of the favourite lists | `.card-band` |
 | the word "Legend" of a legend row | `.legend-title` |
 | the name of a character, on its card and on its row | `.character-name` |
 | the title above the copies of a collection entry | `.copies-title` |
@@ -720,7 +720,8 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | card and row of a character, except a ticked one and the row of the open sheet | `.character-card`, `.character-row` | `metal-worn.webp`, under a veil that gets darker towards the right (16 % to 42 % black) | 512 × 512 px |
-| title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| header of a block of an item card | `.card-band` | `metal-worn.webp`, under a veil that gets darker towards the bottom (12 % to 50 % black) | 512 × 512 px |
+| bottom edge of this header | the same | `gold-trim.webp` | 128 × 2 px |
 | top edge of a block of the character sheet | `.panel`, except a panel inside a panel | `gold-trim.webp` | 128 × 3 px |
 | button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
@@ -1809,7 +1810,7 @@ It holds the card of the selected item: an `ItemCardColumn` docked in its page, 
 
 The column never leaves the window. When the blocks are too high, they shrink in this order:
 
-1. the third block, down to its band and two lines (93 px). Its list scrolls;
+1. the third block, down to its header and two lines (94 px). Its list scrolls;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
@@ -2909,20 +2910,25 @@ The description of an item: the first block of its card. Its frame is the one of
 
 **Content**:
 
-- a title band (`.card-band`, below). On its left, the title "★ Favourite lists", whose ★ is gold. On its right, the number of lists, "3 lists", 12 px, muted;
-- under the band, the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px, 26 px high. It is rounded on a floating card. A long name is shortened, and its tooltip gives it whole;
-- the chips take three lines at most (88 px), then they scroll.
+- a header (`.card-band`, below). On its left, the title "Favourite lists". On its right, the number of lists alone;
+- under the header, one line per list, in the order of the lists. The lines stand behind the 2 px `--gold-deep` rule of the copies;
+- a line is 22 px high, 13 px: a gold ★, the name of the list, then its number of items at the right end ("12 items", 12.5 px, muted). The ★ is decorative;
+- a long name is shortened before the number, and its tooltip gives it whole;
+- the block shows four lines at most (88 px), then they scroll.
 
-The name of a list is a link (`button.link`): a click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
+The name of a list is a link (`button.link`), with the permanent thin underline of an owner. A click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
 
 #### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
 The third block of the card of an item.
 
-**Title band** (`.card-band` of `style.css`): the ornament band (section 3, [Textures](#textures)) over a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em. Its texts have a black shadow.
+**Header** (`.card-band` of `style.css`): every block has the same one. It is a plate of worn metal closed by a gold strip (section 3, [Textures](#textures)). Its padding is 7 × 13, and 9 px at the bottom, where the strip lies. Its texts have a black shadow.
 
-- the name on the left, in its colour: set green, unique gold, runeword colour. The unique and the runeword have their 26 px icon;
-- the count on the right, in the body font, 12 px, muted: "n of N owned" / "N copies" / "Family · N copies" (the family of the base: weapon, body armour, helm, shield).
+- the title on the left, in the display font: 14.5 px, letter spacing 0.05em, `--gold-pale`. It is the name of the set, or "Copies" for a unique and a runeword;
+- the count on the right, in the body font: 13 px, semi-bold, muted. A set has "n of N owned". The copies have their number alone;
+- for a runeword, the family of the bases (weapon, body armour, helm, shield) before the number, in normal weight: "Shield · 2";
+- a screen reader reads the whole count: "2 copies", "Shield · 2 copies";
+- a long title wraps on the left of the count. It never covers it.
 
 **`SetPanel`** (the members of a set): one block per member, separated by a `--border` line.
 
@@ -2996,7 +3002,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 **`FavouriteListMenu`**:
 
 - the look of what floats (section 3), 264 px wide, `z-index: 30`, 13.5 px;
-- first, a title band (`.card-band`): a gold ★ and "Favourite lists";
+- first, the header of a block of an item card (`.card-band`): a gold ★ and "Favourite lists";
 - then one line per list: the name, and the number of items at the right end (12 px, muted). A line has a padding of 6 × 12. `--border` lines separate the lists. Beyond 300 px, the lines of the lists scroll;
 - under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;

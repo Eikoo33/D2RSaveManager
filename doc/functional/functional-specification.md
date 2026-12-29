@@ -1431,10 +1431,10 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-obj-02"></a>**EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
-  - for a unique, a box that lists all its copies and their holders, the current copy highlighted;
+  - for a unique, a box that lists all its copies and their holders, the current copy highlighted. It is titled "Copies" / "Exemplaires", with the number of copies on the right;
   - for a runeword, the box of [`EF-OBJ-06`](#ef-obj-06).
 
-- <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
+- <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique. The kind of the bases comes before the number ("Shield · 2" / "Bouclier · 2").
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
   - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
@@ -3032,11 +3032,11 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
     The read-only sheet of a backup carries neither the buffer mark nor the ★ mark ([EF-RST-02](#ef-rst-02)).
   - **Box under the card** (TASK-26): under the **card** of an item in at least one list, a separate framed box names every list that holds it.
-    - It is titled "★ Favourite lists" / "★ Listes de favoris", with the number of lists: "1 list" / "1 liste", "3 lists" / "3 listes".
-    - It shows one label per list, in the order of the lists. The labels take three lines at most, then they scroll.
+    - It is titled "Favourite lists" / "Listes de favoris", with the number of lists alone on the right. A screen reader reads "1 list" / "1 liste", "3 lists" / "3 listes".
+    - It shows one line per list, in the order of the lists: a gold ★, the name of the list, and its number of items ("12 items" / "12 objets"). It shows four lines at most, then they scroll.
     - It comes right after the description, before the set or the copies.
     - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
-    - A click on a label opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
+    - A click on a name opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
     - It changes no list. It follows the card.
     - No box for an item in no list.
 
