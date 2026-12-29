@@ -1646,7 +1646,7 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
-- Throw and Left Hand Throw are usable when `character_selected_skill` does not give `OtherWeaponNeeded`.
+- Throw and Left Hand Throw are usable when `selected_skill::holds_a_weapon_to_throw` finds the weapon that they ask for. It reads the weapons only, not the damage.
 - `ChosenButtons::of` and `own_aura` are pure. They work on one weapon set. `saved` is an element of `Character.skill_buttons`.
 - `character_scan::wearers` calls `HeldSkills::own_aura`, then `HeldSkills::with_values`. The aura of the buttons comes first, because it changes the values of the skills themselves.
 - The save holds unsigned words. A word that does not fit in an identifier names no skill.

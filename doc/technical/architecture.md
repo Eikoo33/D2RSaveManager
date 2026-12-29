@@ -461,7 +461,7 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
+| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
 | `character` | `read_d2s`, v97 to v105: the character, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
@@ -841,6 +841,11 @@ The order of the sources (`ItemSource`):
 3. then the strength and dexterity, through `describe::required_attributes`, with the other items counted.
 
 Items are dropped in rounds, until none drops.
+
+The scan calls `counted` for each value of each weapon set, so a round is kept short:
+
+- the private `Candidate` holds what each item requires, and the statistics that it gives to the strength and to the dexterity. Both are read once per item;
+- a round adds up these statistics and the bonuses of the sets. It does not calculate the other statistics.
 
 #### move_buffer
 
