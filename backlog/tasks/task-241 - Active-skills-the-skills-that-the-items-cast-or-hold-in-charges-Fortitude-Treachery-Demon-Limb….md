@@ -1,0 +1,92 @@
+---
+id: TASK-241
+title: >-
+  Active skills: the skills that the items cast or hold in charges (Fortitude,
+  Treachery, Demon Limb…)
+status: To Do
+assignee: []
+created_date: '2026-12-29T11:02:45Z'
+labels:
+  - backend
+  - frontend
+  - game-data
+milestone: m-15
+dependencies:
+  - TASK-237
+  - TASK-239
+type: enhancement
+ordinal: 249000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Some items cast a skill by themselves, or hold charges of a skill. Fortitude has "20% chance to cast level 15 Chilling Armor when struck". The sheet does not count these skills. The user asked on 2026-12-29 to simulate them with the choice of the block "Active skills", and to do it in a generic way for every item.
+
+The rule reads the statistics of the items (chance to cast, charges). No list of items is written in the code.
+
+**Skills found in the game tables (Reign of the Warlock) that change a value of the sheet**
+
+| Skill | Items that give it |
+| --- | --- |
+| Chilling Armor | Fortitude (when struck, 15), magic items (charges) |
+| Frozen Armor, Shiver Armor | magic items (charges) |
+| Fade | Treachery (when struck, 15), Last Wish (when struck, 11), Spirit Ward (when struck, 8) |
+| Venom | Treachery (on striking, 15), Grief (on striking, 15), Dragon (when struck, 18), Arachnid Mesh and Andariel's Visage (charges, 3) |
+| Enchant | Obedience (on kill, 21), Demon Limb (charges, 23), Todesfaelle Flamme (charges, 10), Lava Gout (on striking, 10), Immortal King's Soul Cage (when struck, 5), magic items (charges) |
+| Burst of Speed | Hustle in a weapon (on striking, 1) |
+| Cloak of Shadows | Nadir (charges, 13), Darksight Helm (charges, 5) |
+| Blaze | Enlightenment (when struck, 15), Infernostride (when struck, 8) |
+| Shout, Battle Orders, Battle Command | magic items (charges) |
+| Mark of the Wolf, Mark of the Bear | Metamorphosis (on striking, 1): not in the list of the skills with a duration yet |
+| Delirium Change | Delirium (when struck, 1): not in the list yet, its shape is to study |
+
+The curses (Decrepify, Amplify Damage…) act on the monsters. Bone Armor, Cyclone Armor and Psychic Ward have no value on the sheet.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 An item worn that casts a skill with a duration (on striking, on attack, on kill, when struck) puts this skill in the list
+- [ ] #2 The charges of an item do the same
+- [ ] #3 A skill given by the character and by an item has one line, at the highest level, and the line names the item when it gives this level
+- [ ] #4 The line tells what triggers the skill, with its chance, or that it comes from charges
+- [ ] #5 An active skill of an item changes the same values as the skill of the character, at the level of the item
+- [ ] #6 Mark of the Wolf, Mark of the Bear and Delirium Change are studied, and counted or left out with a reason
+- [ ] #7 No item is named in the code
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Starts when the backend parts of TASK-237 and TASK-239 are together: it changes the same code.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | skills of the items in the list and in the values, item and trigger in the API, golden files, documents | | | to do |
+| 1 | 2 | frontend-developer | line with the item and the trigger, documents, screenshots | | | to do |
+| 2 | 3 | orchestrator | merge, runners, guide, Groma | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Decisions**
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | Chances to cast and charges both count | user |
+| 2026-12-29 | One line per skill, with its highest level and the item that gives it | user |
+| 2026-12-29 | Generic: the statistics of the items decide, no list of items | user |
+| 2026-12-29 | In 1.10, as soon as possible | user |
+| 2026-12-29 | The level of an item is fixed: the bonuses to skills do not raise it. To check in the game | orchestrator |
+| 2026-12-29 | The casts at a level-up and at the death are left out. Otherwise the Venom 23 of a Rainbow Facet would hide the real Venom of an Assassin, with the rule of the highest level | orchestrator, told to the user |
+<!-- SECTION:NOTES:END -->
