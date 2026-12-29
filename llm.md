@@ -106,6 +106,7 @@ Manual procedures, one file each, followed by hand.
 - [New game mode](doc/procedures/new-game-mode.md): a kind of game after Reign of the Warlock (its softcore and hardcore modes): facts to collect in the game, decisions to ask, where a kind is named in each layer, steps (reference saves, `GameKind`, texts, personal stash size, contract, front end), checks, pitfalls (keys never renamed, files without a suffix), checklist.
 - [Adding a language](doc/procedures/new-language.md): what each of the two languages covers, decisions to ask first, steps for the backend (enum, translations, game string column), contract, golden files, front end (locales, class names, status icon patterns) and installer, what an unknown language code does today, checklist.
 - [Manual test of the Windows installer](doc/procedures/installer-manual-test.md): to follow on a Windows test account after every change of `installer/windows/D2RSaveManager.iss`: prerequisites, how to read the user variable `D2R_SETTINGS_FILE` and the log, then the cases with their steps and expected results (pages and options, data folder page, refused folders, data move, silent installation, uninstallation, updates), each with the requirement it checks.
+- [Checking the values of the sheet in the game](doc/procedures/game-checks.md): how to compare the Character and Mercenary tabs with the game, what to write after a check, and the list of the checks still to do (skills with the present items, rules that need another item or character).
 
 ### Versions ([doc/versions/](doc/versions/))
 
