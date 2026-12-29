@@ -948,6 +948,7 @@ const messages = {
   'auras.mercenary': 'mercenary',
   // skills with a duration that the user says are active on a character
   'timedSkills.oneAtATime': 'Only one at a time',
+  'timedSkills.oneSource': '{skill}: only one source at a time',
   'timedSkills.coldArmors': 'Cold armors: only one at a time',
   'timedSkills.shadowDisciplines': 'Shadow disciplines: only one at a time',
   'timedSkills.shapes': 'Shapes: only one at a time',

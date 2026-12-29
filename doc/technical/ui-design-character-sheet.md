@@ -861,7 +861,7 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 - No skill is active at first.
 - Without any skill to offer, the block is absent.
 
-**One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)". When an item gives the level, its name and what triggers the skill follow, in `--muted`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". A long line wraps under the name of the skill.
+**One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)". When the skill comes from an item, its name and what triggers the skill follow, in `--muted`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". A long line wraps under the name of the skill.
 
 The lines are in one column, without icons. So a long list stays easy to read in a narrow column. The word "lvl" and its number stay on the same line.
 
@@ -872,6 +872,8 @@ The lines are in one column, without icons. So a long list stays easy to read in
 - each choice has a radio button, 14 px, gold `accent-color`, on its own line;
 - the first choice is "None" / « Aucune » (« Aucun » for the hexes), in `--muted`. It is selected at first;
 - the line of the selected skill has the background `--chosen-bg`. "None" never has it: nothing is active then.
+
+The same skill can come from the character and from an item. The two lines are then in a group, the one of the item right under the other. A skill of no other group gets a frame of its own, with its name: "Venom: only one source at a time" / « Venin : une seule source à la fois ».
 
 A skill alone in its group keeps its checkbox, without a frame.
 

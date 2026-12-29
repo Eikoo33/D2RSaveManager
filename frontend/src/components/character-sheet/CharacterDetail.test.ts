@@ -2711,9 +2711,9 @@ describe('active skills chosen for a character', () => {
   const life = (value: number) => statsWithSkills({ life: { value, sources: [] } })
   /** sheet that the API gives for the active skills asked: each one adds 100 to the life with the skills */
   const answerOf = (choice?: SheetChoice) => {
-    const ids = choice?.timedSkills?.split(',').map(Number) ?? []
+    const ids = choice?.timedSkills?.split(',') ?? []
     const offered = [SHOUT, CONCENTRATE, BATTLE_ORDERS].map((o) => {
-      const chosen = ids.includes(o.skillId)
+      const chosen = ids.includes(o.id)
       return { ...o, chosen, active: chosen }
     })
     const values = (from: number) => (ids.length ? [life(from + 100 * ids.length), life(from)] : [null, null])
@@ -2975,6 +2975,11 @@ describe('skills chosen for the buttons', () => {
         expect(colors(w)).toEqual(['fire', 'fire'])
         await chooseWeaponSet(w, 'II')
         expect(colors(w)).toEqual(['poison', 'poison'])
+      })
+
+      it('show in red the damages of the character when the Enchant of an item is the active one', async () => {
+        const limb = { ...ENCHANT, id: '52i', item: { name: 'Demon Limb', trigger: 'charges', chance: null } as const }
+        expect(colors(await enchanted([[ENCHANT, active(limb)], []]))).toEqual(['fire', 'fire'])
       })
 
       it('keep the colour of the elements when it is not active, or when another skill is', async () => {

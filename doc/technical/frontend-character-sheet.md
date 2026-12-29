@@ -1460,7 +1460,14 @@ The API refuses the whole sheet for a value that it cannot read. So `skillChoice
 
 This module remembers in the browser the skills with a duration that the user says are active ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). [`TimedSkillChoice`](#timedskillchoice) reads and writes the choice. `CharacterDetail` puts it in the request of the sheet, in the parameter [`timedSkills`](api.md#active-skills-with-a-duration).
 
-The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt`. Example: `[149, 138]` is Battle Orders and Shout. By default the list is empty. No skill is then active.
+The choice is a list of ids, the field `id` of `TimedSkillOption`. By default the list is empty. No skill is then active.
+
+| `id` | What it is |
+|---|---|
+| `"60"` | the skill of the character. The number is the column `*Id` of `skills.txt` |
+| `"60i"` | the same skill, from an item |
+
+Example: `["149", "60i"]` is Battle Orders of the character and Chilling Armor of an item.
 
 | Function | What it does |
 |---|---|
@@ -1470,7 +1477,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
 | `timedSkillGroups(options)` | puts the skills offered in groups of which a single skill can be active. A skill alone in its group excludes nothing |
 
-`timedSkillGroups` reads only the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. A group is a list of `SkillBranch`:
+`timedSkillGroups` makes the groups from the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. In a group, the options of the same `skillId` follow each other. So the skill of an item is right under the one of the character. A group is a list of `SkillBranch`:
 
 | Field | What it is |
 |---|---|
@@ -1478,7 +1485,8 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `dependents` | the skills whose `asksFor` is this skill. Example: Feral Rage for Werewolf. They are in no group of their own |
 
 - A skill of the choice can be missing from the sheet. Example: its item was moved. The skill stays in the choice, and the API ignores it. It counts again when it is back.
-- A stored value that is not a list of integers gives an empty choice.
+- The stored list can hold a number. It is read as the id of the skill of the character: 60 gives `"60"`.
+- A stored value that is not a list of ids gives an empty choice.
 - `timedSkillChoice` is reactive. A computed value that reads it changes with each choice made on the page. So the boxes follow the link "Back to the skills of the game" at once.
 
 #### `SelectedSkills`
@@ -1739,7 +1747,7 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 - The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Choose the ones to count."
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
-- The level can come from an item that casts the skill or that holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The line ends with the text of its `trigger`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". The field is null when the level comes from the skills of the character.
+- The skill can come from an item that casts it or that holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The line ends with the text of its `trigger`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". The field is null for a skill of the character.
 
 | `trigger` | Key | Text |
 |---|---|---|
@@ -1770,7 +1778,8 @@ The name of the item is in the item language, as received. The rest is in the in
 | 2 | `timedSkills.shadowDisciplines` | "Shadow disciplines: only one at a time" / « Disciplines de l'ombre : une seule à la fois » |
 | 3 | `timedSkills.shapes` | "Shapes: only one at a time" / « Métamorphoses : une seule à la fois » |
 | 6 | `timedSkills.hexes` | "Hexes: only one at a time" / « Maléfices : un seul à la fois » |
-| another one, or null | `timedSkills.oneAtATime` | "Only one at a time" / « Une seule à la fois » |
+| another one, or null, with a single `skillId` in the group | `timedSkills.oneSource` | "Venom: only one source at a time" / « Venin : une seule source à la fois » |
+| another one, or null, in the other cases | `timedSkills.oneAtATime` | "Only one at a time" / « Une seule à la fois » |
 
 Each text is a whole sentence, because its grammar depends on the group. The first line of a group is `timedSkills.none`, "None" / « Aucune ». For the hexes, it is `timedSkills.noHex`, "None" / « Aucun ».
 

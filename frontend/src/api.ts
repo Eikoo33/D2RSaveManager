@@ -770,7 +770,10 @@ export interface SkillItem {
 
 /** skill with a duration that the user can make active, such as Battle Orders */
 export interface TimedSkillOption {
-  /** `*Id` of skills.txt, its name in a choice (`timedSkillChoice.ts`) */
+  /** its name in a choice (`timedSkillChoice.ts`), unique in the list: `60` for the skill of the character, `60i` for
+   *  the one of an item */
+  id: string
+  /** `*Id` of skills.txt; two options share it when the character has the skill and an item gives it too */
   skillId: number
   /** in the language of the items */
   name: string
@@ -778,18 +781,18 @@ export interface TimedSkillOption {
   icon: string
   /** level with the items of `weaponSet` */
   level: number
-  /** item that gives this level by casting the skill or by holding charges of it; null: the skills of the character */
+  /** item that casts the skill or that holds charges of it; null: the skill of the character */
   item: SkillItem | null
   /** weapon set that gives the highest level (1 or 2); the one shown when both give the same */
   weaponSet: number
   /** it changes the values of the mercenary too */
   reachesMercenary: boolean
-  /** `skillId` of the skills of the list that cannot be active with it */
-  excludes: number[]
+  /** `id` of the skills of the list that cannot be active with it */
+  excludes: string[]
   /** group of its state (`group` of states.txt), which names the skills that exclude each other; null without one */
   group: number | null
-  /** `skillId` of the skill of the list that gives the shape it asks for, null when it asks for none */
-  asksFor: number | null
+  /** `id` of the skill of the list that gives the shape it asks for, null when it asks for none */
+  asksFor: string | null
   /** the request names it */
   chosen: boolean
   /** it counts: a chosen skill does not without its shape, nor after a chosen skill that excludes it */

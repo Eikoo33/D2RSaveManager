@@ -1013,7 +1013,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Left out**: the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value)).
   - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
-    - **Skill of an item**: when an item gives the level, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». The skill has one line, even when the character has it too.
+    - **Skill of an item**: when an item casts the skill or holds charges of it, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». When the character has the skill too, there are two lines: the one of the character, then the one of the item. Only one of the two can be active.
 
       | What triggers the skill | English | French |
       |---|---|---|
@@ -1041,7 +1041,8 @@ The interface is a web application, served on the user's machine by the backend,
       | Burst of Speed, Fade | "Shadow disciplines: only one at a time" | « Disciplines de l'ombre : une seule à la fois » |
       | Werewolf, Werebear | "Shapes: only one at a time" | « Métamorphoses : une seule à la fois » |
       | the three hexes | "Hexes: only one at a time" | « Maléfices : un seul à la fois » |
-      | a group without a known name | "Only one at a time" | « Une seule à la fois » |
+      | the same skill from the character and from an item, outside these groups | "Venom: only one source at a time" | « Venin : une seule source à la fois » |
+      | another group | "Only one at a time" | « Une seule à la fois » |
 
     - **Shape in the block**: ticking Feral Rage or Maul also chooses its shape. Leaving the shape unticks the skill. When the character has only one of the two shapes, this shape has a checkbox. The rules are the same.
     - **Two skills of a group in the choice**: this happens when a skill leaves the list, the user picks another one of its group, then the first one comes back. The first one of the list is selected.

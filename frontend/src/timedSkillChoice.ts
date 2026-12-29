@@ -4,42 +4,46 @@ import { choiceKey, storeChoice, storedChoice } from './storedChoice'
 
 /**
  * Skills with a duration that the user says are active on a character, such as Battle Orders, remembered in the
- * browser per game mode and per character: their identifiers. A skill that the sheet does not offer at the moment stays
- * in the choice (Holy Shield, while the weapon set shown has no shield): the backend ignores it.
+ * browser per game mode and per character: their identifiers (`TimedSkillOption.id`), which tell the skill of the
+ * character from the same one of an item. A skill that the sheet does not offer at the moment stays in the choice (Holy
+ * Shield, while the weapon set shown has no shield): the backend ignores it.
  */
 
 /** one more after each change: what shows the choice then reads it again */
 const changes = ref(0)
 
+/** identifier of a skill; an older choice holds the number of the skill, which is the identifier of the own one */
+const isId = (saved: unknown) => /^\d+i?$/.test(String(saved))
+
 /** skills chosen for a character; none when there is no choice or when it is unreadable */
-export function timedSkillChoice(mode: GameMode, characterId: string): number[] {
+export function timedSkillChoice(mode: GameMode, characterId: string): string[] {
   void changes.value
   const saved = storedChoice(choiceKey('timedSkills', mode, characterId))
-  return Array.isArray(saved) && saved.every(Number.isInteger) ? saved : []
+  return Array.isArray(saved) && saved.every(isId) ? saved.map(String) : []
 }
 
 /** makes a skill active or not; the chosen skills that cannot be active with it are left */
 export function switchTimedSkill(
   mode: GameMode,
   characterId: string,
-  { skillId, excludes }: Pick<TimedSkillOption, 'skillId' | 'excludes'>,
+  { id, excludes }: Pick<TimedSkillOption, 'id' | 'excludes'>,
   on: boolean,
 ) {
-  const left = on ? [skillId, ...excludes] : [skillId]
-  const others = timedSkillChoice(mode, characterId).filter((id) => !left.includes(id))
-  store(mode, characterId, on ? [...others, skillId] : others)
+  const left = on ? [id, ...excludes] : [id]
+  const others = timedSkillChoice(mode, characterId).filter((other) => !left.includes(other))
+  store(mode, characterId, on ? [...others, id] : others)
 }
 
 /** no skill is active any more */
 export const forgetTimedSkills = (mode: GameMode, characterId: string) => store(mode, characterId, [])
 
-function store(mode: GameMode, characterId: string, skillIds: number[]) {
-  storeChoice(choiceKey('timedSkills', mode, characterId), skillIds)
+function store(mode: GameMode, characterId: string, ids: string[]) {
+  storeChoice(choiceKey('timedSkills', mode, characterId), ids)
   changes.value++
 }
 
 /** the active skills, as the backend reads them; undefined, so not in the request, when there is none */
-export const timedSkillsParameter = (skillIds: number[]) => skillIds.join(',') || undefined
+export const timedSkillsParameter = (ids: string[]) => ids.join(',') || undefined
 
 /** a skill, with the skills that ask for it: a shape and what is done in it */
 export interface SkillBranch {
@@ -49,14 +53,18 @@ export interface SkillBranch {
 
 /**
  * The skills offered, in groups of which a single skill can be active, in the order of the list. A skill that nothing
- * offered excludes is alone in its group. The skills that exclude each other all exclude the same ones.
+ * offered excludes is alone in its group. The skills that exclude each other all exclude the same ones. The skill of an
+ * item comes right after the same one of the character.
  */
 export function timedSkillGroups(options: TimedSkillOption[]): SkillBranch[][] {
-  const own = options.filter((o) => !options.some(({ skillId }) => skillId === o.asksFor))
-  const groups = own.map((o) => own.filter((other) => other === o || o.excludes.includes(other.skillId)))
+  const own = options.filter((o) => !options.some(({ id }) => id === o.asksFor))
+  const groups = own.map((o) => own.filter((other) => other === o || o.excludes.includes(other.id)))
+  const place = (o: TimedSkillOption) => own.findIndex(({ skillId }) => skillId === o.skillId)
   return groups
     .filter(([first], i) => first === own[i])
     .map((group) =>
-      group.map((option) => ({ option, dependents: options.filter((o) => o.asksFor === option.skillId) })),
+      group
+        .sort((a, b) => place(a) - place(b))
+        .map((option) => ({ option, dependents: options.filter((o) => o.asksFor === option.id) })),
     )
 }

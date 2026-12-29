@@ -956,6 +956,7 @@ const messages: Record<Key, string> = {
   'auras.mercenary': 'mercenaire',
   // skills with a duration that the user says are active on a character
   'timedSkills.oneAtATime': 'Une seule à la fois',
+  'timedSkills.oneSource': '{skill}\u00a0: une seule source à la fois',
   'timedSkills.coldArmors': 'Armures de froid\u00a0: une seule à la fois',
   'timedSkills.shadowDisciplines': "Disciplines de l'ombre\u00a0: une seule à la fois",
   'timedSkills.shapes': 'Métamorphoses\u00a0: une seule à la fois',

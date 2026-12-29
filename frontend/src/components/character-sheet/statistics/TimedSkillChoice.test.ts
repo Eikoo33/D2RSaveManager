@@ -17,6 +17,8 @@ import {
   SHOUT,
   WEREBEAR,
   WEREWOLF,
+  bothSources,
+  timedSkill,
 } from '../../../timedSkills.fixture'
 import TimedSkillChoice from './TimedSkillChoice.vue'
 
@@ -95,11 +97,54 @@ describe('choice of the active skills', () => {
 
     it('is a box or a radio button like the others, and names the weapon set before the item', () => {
       expect(lines(block([FORTITUDE_ARMOR]))).toEqual(['[ ] Chilling Armor · lvl 15 · Fortitude, 20% when struck'])
-      const armour = { ...FORTITUDE_ARMOR, weaponSet: 2 }
-      expect(lines(block([FROZEN_ARMOR, armour])).slice(1)).toEqual([
+      const armour = { ...FORTITUDE_ARMOR, weaponSet: 2, excludes: ['40'] }
+      expect(lines(block([{ ...FROZEN_ARMOR, excludes: ['60i'] }, armour])).slice(1)).toEqual([
         '( ) Frozen Armor · lvl 7',
         '( ) Chilling Armor · lvl 15 (weapon set II) · Fortitude, 20% when struck',
       ])
+    })
+  })
+
+  describe('skill of the character that an item gives too', () => {
+    const [own, item] = bothSources({ ...CHILLING_ARMOR, level: 8 }, FORTITUDE_ARMOR)
+    const [enchant, limb] = bothSources(
+      ENCHANT,
+      timedSkill(52, 'Enchant', { id: '52i', level: 23, item: { name: 'Demon Limb', trigger: 'charges', chance: null } }),
+    )
+
+    it('has both lines in its group, of which one can be picked', async () => {
+      const w = block([own!, item!])
+      expect(w.get('fieldset fieldset legend').text()).toBe('Cold armors: only one at a time')
+      expect(lines(w)).toEqual([
+        '(x) None',
+        '( ) Chilling Armor · lvl 8',
+        '( ) Chilling Armor · lvl 15 · Fortitude, 20% when struck',
+      ])
+      await w.findAll('input')[2]!.setValue(true)
+      expect(chosen()).toEqual(['60i'])
+      await w.findAll('input')[1]!.setValue(true)
+      expect(states(w)).toEqual(['( ) None', '(x) Chilling Armor', '( ) Chilling Armor'])
+      expect(chosen()).toEqual(['60'])
+    })
+
+    it('makes a group named after the skill when the game has no group for it', () => {
+      const w = () => block([enchant!, limb!, SHOUT])
+      expect(w().get('fieldset fieldset legend').text()).toBe('Enchant: only one source at a time')
+      expect(states(w())).toEqual(['[ ] Shout', '(x) None', '( ) Enchant', '( ) Enchant'])
+      store.status = { language: 'fr' } as Status
+      expect(w().get('fieldset fieldset legend').text()).toBe('Enchant\u00a0: une seule source à la fois')
+    })
+
+    it('shows the one that the backend counts when a choice holds several of a group: the first one of its list', () => {
+      localStorage.setItem('d2r.timedSkills.rotw.softcore./Picsou', '["40i","60"]')
+      const [frozen, cast] = bothSources(FROZEN_ARMOR, { ...FORTITUDE_ARMOR, id: '40i', skillId: 40, name: 'Frozen Armor' })
+      const w = block([frozen!, { ...CHILLING_ARMOR, excludes: ['40', '40i'] }, cast!])
+      expect(states(w)).toEqual(['( ) None', '( ) Frozen Armor', '( ) Frozen Armor', '(x) Chilling Armor'])
+    })
+
+    it('has both lines in the tab of the mercenary when it reaches the mercenary', () => {
+      const orders = bothSources(SHOUT, { ...SHOUT, id: '138i', item: { name: 'Amulet', trigger: 'charges', chance: null } })
+      expect(states(block(orders, { mercenary: true }))).toEqual(['(x) None', '( ) Shout', '( ) Shout'])
     })
   })
 
@@ -108,9 +153,9 @@ describe('choice of the active skills', () => {
     await tick(w, 'Battle Orders')
     await tick(w, 'Shout')
     expect(lines(w).map((l) => l.slice(0, 7))).toEqual(['[x] Sho', '[ ] Con', '[x] Bat'])
-    expect(chosen()).toEqual([149, 138])
+    expect(chosen()).toEqual(['149', '138'])
     await tick(w, 'Battle Orders', false)
-    expect(chosen()).toEqual([138])
+    expect(chosen()).toEqual(['138'])
     expect(w.emitted('change')).toHaveLength(3)
   })
 
@@ -170,17 +215,17 @@ describe('choice of the active skills', () => {
         '(x) Chilling Armor',
       ])
       expect(w.get('.chosen').text()).toContain('Chilling Armor')
-      expect(chosen()).toEqual([52, 60])
+      expect(chosen()).toEqual(['52', '60'])
       await tick(w, 'None')
       expect(states(w).slice(0, 2)).toEqual(['[x] Enchant', '(x) None'])
       expect(w.find('.chosen').exists()).toBe(false)
-      expect(chosen()).toEqual([52])
+      expect(chosen()).toEqual(['52'])
       expect(w.emitted('change')).toHaveLength(4)
     })
 
     it('have radio buttons of their own, whatever the other groups and blocks of the page', () => {
-      const speed = { ...SHOUT, skillId: 258, name: 'Burst of Speed', excludes: [267] }
-      const fade = { ...SHOUT, skillId: 267, name: 'Fade', excludes: [258] }
+      const speed = timedSkill(258, 'Burst of Speed', { excludes: ['267'] })
+      const fade = timedSkill(267, 'Fade', { excludes: ['258'] })
       const page = mount({
         components: { TimedSkillChoice },
         setup: () => ({ props: { options: [...SORCERESS, speed, fade], mode: MODE, characterId: '/P', weaponSet: 0 } }),
@@ -208,7 +253,7 @@ describe('choice of the active skills', () => {
         '( ) Chilling Armor',
       ])
       await tick(w, 'None')
-      expect(chosen()).toEqual([52])
+      expect(chosen()).toEqual(['52'])
     })
   })
 
@@ -227,7 +272,7 @@ describe('choice of the active skills', () => {
       const w = block(DRUID)
       await tick(w, 'Feral Rage')
       await tick(w, 'Werebear')
-      expect(chosen()).toEqual([228])
+      expect(chosen()).toEqual(['228'])
       await tick(w, 'Maul')
       await tick(w, 'None')
       expect(chosen()).toEqual([])
