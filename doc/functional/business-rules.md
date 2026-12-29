@@ -6165,9 +6165,9 @@ The rule about the synergies concerns these pairs of skills:
 
 #### Examples of skills of the mercenary
 
-The panel of the mercenary in the game shows the damage of its normal attack, not the damage of a skill. So the game cannot confirm the values below. The damage is the sum of all the kinds.
+The panel of the mercenary in the game shows the damage of its normal attack, not the damage of a skill. So the game cannot confirm the values of the skills below. The damage is the sum of all the kinds.
 
-**Checked in the game on Ilzan.** Ilzan is the desert mercenary of Baltazar, of level 86, with the aura Holy Freeze. He has no weapon and wears only the armour Duriel's Shell. The panel was read in Hell. The application gives the same values:
+**Checked in the game on Ilzan.** Ilzan is the desert mercenary of Baltazar, of level 86, with the aura Holy Freeze. He has no weapon and wears only the armour Duriel's Shell. The panel was read in Hell. Without his aura, the application gives the same values:
 
 | Row of the panel | Game | Application |
 |---|---|---|
@@ -6179,11 +6179,22 @@ The panel of the mercenary in the game shows the damage of its normal attack, no
 | Fire, lightning and poison resistances | 73% | 73% |
 | Cold resistance | 75% | 75%, its maximum |
 
-**Checked in the game on the mercenary of Qarom.** He is a desert mercenary of level 82, with the aura Might. He wears only Tal Rasha's Horadric Crest. The panel was read in the camp of the Rogues, in Hell. The application gives the same values without the aura: 1770 of life, 185 of strength, 149 of dexterity, 159–182 of damage, 1368 of defense and 64% for the four resistances. So his aura was not active.
+**Checked in the game on the mercenary of Qarom.** He is a desert mercenary of level 82, with the aura Might. He wears only Tal Rasha's Horadric Crest. The panel was read in the camp of the Rogues, in Hell. Without the aura, the application gives the same values:
 
-A second capture was read with the aura Resist Fire of Qarom active, of level 23. The fire resistance of the mercenary is then 95%, as in the application. The 20 points of Qarom in Resist Fire raise the maximum of his mercenary from 75% to 95%. The other rows do not change. The damage stays 159–182: the aura of the mercenary was still not active.
+| Row of the panel | Game and application |
+|---|---|
+| Life | 1770 |
+| Strength | 185 |
+| Dexterity | 149 |
+| Damage | 159–182 |
+| Defense | 1368 |
+| The four resistances | 64% |
 
-**Checked in the game with a weapon.** The mercenaries of Eikrud and Eikrop are desert mercenaries, of levels 96 and 97. Each one wears a helm, an armour and a runeword polearm. The panels were read in Hell. The application gives the same values without their aura:
+So his aura was not active.
+
+In a second capture, Qarom has his aura Resist Fire active, at level 23. The fire resistance of the mercenary is then 95%, as in the application. The 20 points of Qarom in Resist Fire raise the maximum of his mercenary from 75% to 95%. The other rows do not change. The damage stays 159–182. So the aura of the mercenary was still not active.
+
+**Checked in the game with a weapon.** The mercenaries of Eikrud and Eikrop are desert mercenaries, of levels 96 and 97. Each one wears a helm, an armour and a runeword polearm. The panels were read in Hell. Without their aura, the application gives the same values:
 
 | Row of the panel | Mercenary of Eikrud: Infinity, Chains of Honor, Cure | Mercenary of Eikrop: Insight, Fortitude, Andariel's Visage |
 |---|---|---|
@@ -6200,7 +6211,14 @@ A second capture was read with the aura Resist Fire of Qarom active, of level 23
 | not active | 957–4923 | 957–4923 |
 | active, visible at his feet | 1297–6790 | 1297–6790 |
 
-So the panel counts the aura of the mercenary as soon as it is active, in a town too. Defiance is still to check: with it, the application gives 10004 of defense to the mercenary of Eikrud.
+So the panel counts the aura of the mercenary as soon as it is active. This is also true in a town.
+
+The mercenary of Eikrud has Defiance, of level 20. Two captures of his panel differ only by this aura:
+
+| Aura | Game | Application |
+|---|---|---|
+| not active | 2779 of defense | 2779 |
+| active | 10004 of defense | 10004 |
 
 All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
 
@@ -6878,7 +6896,7 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
 - **Weapon set.** The auras of the character depend on the items of its weapon set. So the values of the mercenary depend on this weapon set too.
 - **Only for its bearer.** Holy Fire, Holy Freeze and Holy Shock give their elemental damage to their bearer alone. The Holy Freeze of a mercenary gives nothing to the character. The Holy Fire or the Holy Shock of a character gives nothing to its mercenary.
 - **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer. [Checked in the game](#what-the-game-confirms-for-the-mercenary).
-- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. Resist Cold and Resist Lightning do the same for the cold and for the lightning. To check in the game.
+- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. The game [confirms it](#examples-of-skills-of-the-mercenary): 95%. Resist Cold and Resist Lightning do the same for the cold and for the lightning. These two are still to check.
 - **Same aura from two origins.** Only one acts. These steps tell which one:
   1. An aura that gives nothing to the mercenary is set aside. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary.
   2. The highest level acts. The levels are compared, not the values, as [for the character](#several-auras).
