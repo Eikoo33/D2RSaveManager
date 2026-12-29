@@ -2657,7 +2657,7 @@ The other statistics of the table are to check.
 
 **Value.** The value of a line is the total of the active items, as for every statistic of a wearer. The items count. The own set bonuses and the bonuses of the whole set count too. The game confirms it on Ilda, with the whole set of Tal Rasha. An item whose requirements are not met gives nothing.
 
-<a id="advanced-statistics-with-two-weapons"></a>**Two weapons in hand.** The statistics of a weapon that act on the hits count for the right hand only. The other statistics of the two weapons add up. The rule, its captures and its exceptions are in [What the sheet gives once](#what-the-sheet-gives-once).
+<a id="advanced-statistics-with-two-weapons"></a>**Two weapons in hand.** The statistics of a weapon that act on the hits count for the right hand only. Captures prove it for the life and the mana stolen. It is deduced for most of the others. The other statistics of the two weapons add up. The rule, its captures and its exceptions are in [What the sheet gives once](#what-the-sheet-gives-once).
 
 **Kinds of statistic.**
 
@@ -3265,7 +3265,19 @@ Only the colour changes. The value of Vengeance and its detail keep all its dama
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. This section gathers what is known about two weapons. Each table gives the source of a fact. A report of a player is not a proof: the table then says "reported".
+A character holds two weapons when it can use the weapon of each hand. This section gathers what is known about two weapons. Each table gives the source of its facts. A report of a player is not a proof. The table then says "reported".
+
+**Summary.** A statistic of a weapon can count for the hits of this weapon only. The sheet then shows one value for the two weapons: that of the right hand.
+
+| Statistic of a weapon | Counts for the hits of | The sheet shows | Status |
+|---|---|---|---|
+| damage, attack rating, enhanced damage | this weapon | one value per weapon | captures |
+| life and mana stolen | this weapon | the right hand only | captures for the value shown |
+| attack speed | not known for each hit | the right hand only | a capture proves that one weapon counts. Players report that it is the right hand |
+| crushing blow, Open Wounds, slow | this weapon | the right hand only | deduced from the tables |
+| Deadly Strike, pierce | this weapon | alone: the right hand only. With a [passive skill](#two-weapons-and-critical-strike): one line per weapon when the chances differ | deduced from the tables, and from the guide of Maxroll |
+| chances to cast a spell, reanimations | this weapon | both weapons | reported for the spells, choice of the application for the reanimations |
+| every other statistic: attributes, life, resistances, cast rate, light radius… | everything | the sum of the two weapons | captures for the cast rate and the light radius, deduced for the others |
 
 **Who can hold two weapons.**
 
@@ -3279,7 +3291,7 @@ A character holds two weapons when it can use the weapon of each hand. This sect
 
 | Hand | Cell of the equipment | Slot, weapon set I | Slot, weapon set II | Source |
 |---|---|---|---|---|
-| right | the left one | 4 | 11 | captures of Picsou, whose two weapons were exchanged. The [captures of a mercenary](#what-the-game-confirms-for-the-two-swords) agree |
+| right | the left one | 4 | 11 | captures of Picsou, whose two weapons changed hands. The [captures of a mercenary](#what-the-game-confirms-for-the-two-swords) agree |
 | left | the right one | 5 | 12 | the same captures |
 
 **What the Character screen of the game shows.**
@@ -3293,7 +3305,7 @@ A character holds two weapons when it can use the weapon of each hand. This sect
 
 The application shows the damage of each weapon that the skill can use. This is a choice of the application.
 
-Two captures of Picsou show Berserk 26, with Shadowfang and Suicide Branch. The weapons are exchanged between them:
+Two captures of Picsou show Berserk 26, with Shadowfang and Suicide Branch. The two weapons change hands from one capture to the other:
 
 | Right hand | Left hand | Damage shown | Attack ratings shown |
 |---|---|---|---|
@@ -3302,37 +3314,37 @@ Two captures of Picsou show Berserk 26, with Shadowfang and Suicide Branch. The 
 
 The rules of the plain Attack come from two other captures of the Character screen. Both show Picsou:
 
-- **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. In this section, "the capture" is this one.
+- **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. This section calls it "the capture of Grief".
 - **Weapon set II.** He holds two wands Suicide Branch. The game shows 85–158 and an attack rating of 968, twice.
 
 **What counts for each weapon.**
 
 | Bonus | Counts for | Source |
 |---|---|---|
-| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating and for the enhanced damage. The others are to check |
+| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture of Grief confirms it for the fire damage and for the normal damage. A [capture of Anjali](#mastery-of-a-weapon) confirms it for the percent of the attack rating and for the enhanced damage. The others are to check |
 | the percents of a weapon for the damage of an element, such as "+x% to Cold Skill Damage" | both weapons | `damagerelated` is empty for them. [Confirmed by a capture of Anjali](#percent-of-an-element) for the cold and the lightning |
 | the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
-| the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
+| the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture of Grief for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
 
 The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
 
 The enhanced damage is checked on the two Mosaic of Anjali. Both are Scissors Quhab, so they have the same base damage. Their enhanced damages are 223 % and 230 %. The game shows two damages, 198–454 and 201–463.
 
-The table applies to these statistics of the hits:
+The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
+
+The next table gives the details for the statistics that act on the hits:
 
 | Statistic of a weapon | Counts for | Source |
 |---|---|---|
 | damage and attack rating | the hits of this weapon | the table above |
 | life and mana stolen, Open Wounds, slow | the hits of this weapon | deduced from the column `damagerelated`. The application shows no value per weapon for them |
 | Deadly Strike, pierce | the hits of this weapon | the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. Not checked in the game |
-| chances to cast a spell when the wearer attacks, kills or strikes | the hits of this weapon: each weapon casts its own | reported by players, not proven: [first discussion](https://us.forums.blizzard.com/en/d2r/t/how-does-dual-wielding-work-in-d2r/66063), [second discussion](https://diablo2.io/forums/chance-to-cast-stacking-t1208085.html) |
-| reanimations | each weapon its own | no source. Choice of the application |
+| chances to cast a spell when the wearer attacks, kills or strikes | the hits of this weapon. Each weapon would cast its own | reported by players, not proven: [first discussion](https://us.forums.blizzard.com/en/d2r/t/how-does-dual-wielding-work-in-d2r/66063), [second discussion](https://diablo2.io/forums/chance-to-cast-stacking-t1208085.html) |
+| reanimations | the hits of this weapon | no source. Choice of the application |
 
-**Skills that strike several times.** A [report of a player](https://us.forums.blizzard.com/en/d2r/t/dual-wielded-sequence-skills-only-use-primary-hands-chance-to-hit/137434) describes a bug. With a skill that strikes in sequence, both weapons would use the chance to hit of the right hand. This is not checked. The application does not apply it: each weapon keeps its own attack rating.
+**Skills that strike several times.** A [report of a player](https://us.forums.blizzard.com/en/d2r/t/dual-wielded-sequence-skills-only-use-primary-hands-chance-to-hit/137434) describes a bug. With a skill that strikes in sequence, both weapons would use the chance to hit of the right hand. This is not checked. The application does not follow this report. Each weapon keeps its own attack rating.
 
-The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
-
-**Damage.** The [computation](#computation) of the character applies to each weapon. So do the normal damage, the [poison damage](#poison-damage) and the [mastery of the weapon](#mastery-of-a-weapon). The capture confirms these three rules.
+**Damage.** The [computation](#computation) of the character applies to each weapon. So do the normal damage, the [poison damage](#poison-damage) and the [mastery of the weapon](#mastery-of-a-weapon). The capture of Grief confirms these three rules.
 
 The value with the items alone leaves the mastery out. The value with the skills counts it.
 
@@ -3367,23 +3379,23 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 ###### What the sheet gives once
 
-The advanced statistics and the attack speed have one value for the two weapons. The statistics of a weapon that act on the hits (`damagerelated` = 1) then count for the right hand only. Examples: the attack speed, the life and the mana stolen, the crushing blow, the open wounds, the Deadly Strike and the pierce. The other statistics of the two weapons add up.
+The advanced statistics and the attack speed have one value for the two weapons. The statistics of a weapon that act on the hits (`damagerelated` = 1) then count for the right hand only. Captures prove it for the life and the mana stolen. The attack speed, the crushing blow, the open wounds, the Deadly Strike and the pierce follow the same rule. The last table of this part gives the source of each. The other statistics of the two weapons add up.
 
 Captures of the Advanced Stats screen:
 
 | Character | Right hand | Left hand | Shown by the game |
 |---|---|---|---|
-| Anjali, weapon set II | Mosaic: 20 % of attack speed, 7 % of life stolen, 50 % for the charges | Mosaic: the same | attack speed 60 %, of which 40 from two other items. Life stolen 7 %. Charges 100 % |
+| Anjali, weapon set II | Mosaic: 20 % of attack speed, 7 % of life stolen, 50 % of chance that a finishing move consumes no charge | Mosaic: the same | attack speed 60 %, of which 40 from two other items. Life stolen 7 %. Chance to consume no charge 100 % |
 | Picsou, weapon set I | Shadowfang: 9 % of life and of mana stolen | Suicide Branch: cast rate 50 % | life and mana stolen 9 %, cast rate 50 %, light radius +12 |
 | Picsou, weapon set I | Suicide Branch | Shadowfang | no life nor mana stolen, cast rate 50 %, light radius +12 |
 
 | Rule | Source |
 |---|---|
 | the life and the mana stolen are those of the right hand | the captures above |
-| the attack speed is that of the right hand | the capture of Anjali. [Players](https://diablo2.io/forums/question-about-attack-speed-with-frenzy-t662818.html) say it too |
+| the attack speed is that of the right hand | the capture of Anjali proves that one weapon counts. Her two weapons are the same, so it does not tell which one. The column `damagerelated` points to the right hand. [Players](https://diablo2.io/forums/question-about-attack-speed-with-frenzy-t662818.html) report it too |
 | the attack speed of the statistics and its detail follow the same rule | it is the same statistic |
 | the other statistics with `damagerelated` at 1 follow the same rule | deduced from the column |
-| the chances to cast and the reanimations of both weapons stay, although their `damagerelated` is 1 | choice of the application. Each weapon casts its own, and the game shows none of these lines |
+| the chances to cast and the reanimations of both weapons stay, although their `damagerelated` is 1 | choice of the application. Players report that each weapon casts its own spells. The reanimations have no source. The game shows none of these lines |
 | a weapon alone gives all its statistics, in either hand, with or without a shield | deduced: no other weapon hits |
 | a mercenary with two swords follows the same rules | deduced from the character. No capture and no source |
 
@@ -5022,11 +5034,11 @@ The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon t
 
 | Skills | Part | Order |
 |---|---|---|
-| Multiple Shot, Blade Shield, Blade Sentinel, Blade Fury | 96/128 | the percents, then the part |
+| Multiple Shot, Blade Shield, Blade Sentinel, Blade Fury | 96/128 | the percents, then the part. This is deduced for Blade Sentinel and Blade Fury |
 | Echoing Strike | 116/128 | the part, then the percents |
 | Lightning Bolt | 96/128 | the percents, then the part, with [its own steps](#lightning-bolt) |
 
-For Multiple Shot and the blades, the part comes after the step 6 above. For Echoing Strike, it replaces the steps 4 to 6:
+For Multiple Shot and the blades, the part comes after the step 6 above. Echoing Strike has its own order. The branch "yes" of this diagram gives it:
 
 ```mermaid
 flowchart TD
@@ -5063,7 +5075,7 @@ flowchart TD
 
 - **Types of damage.** Each type is rounded down. The missing points go to the types with the largest decimals. A minimum never goes above its maximum. This share is a choice of the application: the game only shows the sum.
 - **Type without a point.** A type of damage that has 0 on both bounds is left out.
-- **Detail.** The line of the skill holds the percent of the skill. What the skill does not keep is subtracted from it. The line is negative for an elemental damage. It is negative for the physical damage too, when the skill takes away more than its percent gives.
+- **Detail.** The line of the skill holds the percent of the skill. The line subtracts what the skill does not keep. So it is negative for an elemental damage. It is negative for the physical damage too, when the skill takes away more than its percent gives.
 
 Calculation of Multiple Shot 29 of Valhara, weapon set I:
 
@@ -6200,7 +6212,7 @@ A skill counts when all these conditions are met:
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
 | it asks for no type of weapon. A skill that asks for a type counts only as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
-| its level is 1 or more, with the items of the weapon set. [Warmth](#warmth-counts-the-invested-points-only) needs an invested point | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
+| its level is 1 or more, with the items of the weapon set. [Warmth](#warmth-counts-the-invested-points-only) needs an invested point | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below), except for Warmth without an invested point: deduced, to check |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
 - A skill without a point invested counts as soon as the items raise it to level 1. A capture of the game confirms it. Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what Fire Mastery gives at level 11 and what Cold Mastery gives at level 10.
@@ -6255,7 +6267,7 @@ The mana regeneration of Warmth (`manarecoverybonus`) comes from the invested po
 | without an invested point, Warmth gives nothing, even when the items raise its level | deduced. To check |
 | Battle Command does not raise the mana regeneration of Warmth | deduced: it adds levels, not points. To check |
 
-- **Reason.** It is not known. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`. The column `InTown` of `skills.txt` is 1 for Warmth. It is 1 for Pierce too, among the passive skills. Nothing shows that this column plays a part.
+- **Reason.** The reason is not known. Warmth and the masteries have the same `passive`, the same formula `ln12` and no `passiveitype`. The column `InTown` of `skills.txt` is 1 for Warmth. Among the passive skills, it is 1 for Pierce too. Nothing shows that this column plays a part.
 - **Detail.** The line of Warmth shows the invested points as its level.
 - **Skills tab.** It shows the full level of Warmth, with the items.
 - **Synergies.** They do not change. The other skills already count the invested points of Warmth.
@@ -6400,7 +6412,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 - A roll that nothing gives is left out.
 - The chance of a roll is the sum of its sources, at most 100. The line of the cap takes off what is above 100.
-- The chance of the items is the value of their [advanced statistic](#advanced-statistics). With two weapons, each weapon [has its own](#two-weapons-and-critical-strike). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
+- The chance of the items is the value of their [advanced statistic](#advanced-statistics). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts. With two weapons, each weapon [has its own chance](#two-weapons-and-critical-strike).
 - Throwing Mastery only counts for the throws. Its chance is never in the same line as the mastery of the weapon in the hand. The Deadly Strike of the items is in both lines.
 
 **Computation:**
@@ -6419,7 +6431,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | Picsou | II, two wands | none | Blade Mastery does not count without a blade |
 | Anjali | II, two claws | critical strike 14 % | Claw Mastery alone |
 
-**No double.** A line that exists replaces the others for this weapon set. With two weapons, the line [of the right hand](#two-weapons-and-critical-strike) does it:
+**No double.** A line that exists replaces the others for this weapon set. With two weapons, only the chance [of the right hand](#two-weapons-and-critical-strike) replaces them:
 
 | Line | What leaves the sheet |
 |---|---|
@@ -6440,7 +6452,7 @@ Each weapon counts:
 - the skills that ask for no weapon, such as Critical Strike;
 - its own mastery;
 - its own Deadly Strike or pierce;
-- the Deadly Strike or the pierce of the other items, the charms and the sets. The other weapon is left out.
+- the Deadly Strike or the pierce of the other items, the charms and the sets, without the other weapon.
 
 The source of the last two points is the guide [Attack Modifiers](https://maxroll.gg/d2/resources/attack-modifiers) of Maxroll. It says that a percent of the weapon of the left hand only applies when this weapon hits. This is not checked in the game.
 
@@ -6451,7 +6463,7 @@ The source of the last two points is the guide [Attack Modifiers](https://maxrol
 | the same value, by the same skills | one, without the name of a weapon. Its detail shows the items of the right hand |
 | only one weapon has the chance | one, with the name of this weapon |
 
-The four cases apply to the critical strike, to the critical strike of a thrown weapon and to the pierce. When a weapon has the chance:
+The four cases apply to the critical strike, to the critical strike of a thrown weapon and to the pierce. The next table tells when a weapon has each chance:
 
 | Line | The weapon has it when |
 |---|---|
@@ -6461,7 +6473,7 @@ The four cases apply to the critical strike, to the critical strike of a thrown 
 
 A mastery that the character does not have counts as no mastery.
 
-**Lines of the items.** The lines Deadly Strike and Piercing Attack of the advanced statistics are [those of the right hand](#what-the-sheet-gives-once). They only leave when a chance of the right hand counts them. Example: a mace in the right hand and a sword in the left hand, with Blade Mastery. The chance is that of the sword. The Deadly Strike of the mace keeps its line. This is a choice of the application.
+**Lines of the items.** The lines Deadly Strike and Piercing Attack of the advanced statistics are [those of the right hand](#what-the-sheet-gives-once). Such a line leaves the sheet only when a chance of the right hand counts it. Example: a Barbarian with Blade Mastery holds a mace in the right hand and a sword in the left hand. Only the sword has the chance of critical strike. The Deadly Strike of the mace keeps its line. This is a choice of the application.
 
 **Limit.** A weapon of the left hand without such a skill has no line. Its own Deadly Strike is then not on the sheet.
 
