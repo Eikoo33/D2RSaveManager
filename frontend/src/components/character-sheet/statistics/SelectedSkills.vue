@@ -16,7 +16,7 @@ defineProps<{
   backHint?: string
   /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
   enchanted?: boolean
-  /** damage of the normal attack (`attackDamage`): it gives its colour to some kicks */
+  /** damage of the normal attack (`attackDamage`): it gives its colour to some skills */
   attack?: DamageLine[]
 }>()
 const emit = defineEmits<{

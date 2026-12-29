@@ -455,7 +455,7 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](business-rules.md#colour-of-the-damage)).
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](business-rules.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](business-rules.md#colour-of-the-damage)). The damage of Vengeance has this colour too when the normal attack has an elemental damage. Otherwise it is blue, because Vengeance adds cold.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
     An active skill can lower a value. Example: Berserk brings the defense to 0.

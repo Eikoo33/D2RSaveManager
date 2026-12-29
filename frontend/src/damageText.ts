@@ -10,10 +10,10 @@ const ELEMENTS: DamageKind[] = ['poison', 'cold', 'lightning', 'fire', 'magic']
 const ENCHANT = 52
 
 /**
- * `skillId` of Dragon Talon and of Dragon Flight, the kicks of the Assassin that show their physical damage alone: the
- * game draws it in the colour of the normal attack
+ * `skillId` of the skills whose damage the game draws in the colour of the normal attack, when this attack has an
+ * element: Vengeance, which has elements of its own, then Dragon Talon and Dragon Flight, which are physical only
  */
-export const PHYSICAL_KICKS = [255, 275]
+export const COLORED_BY_ATTACK = [111, 255, 275]
 
 /** whether Enchant is active, among the skills with a duration that a weapon set offers */
 export const isEnchanted = (options: TimedSkillOption[]) =>

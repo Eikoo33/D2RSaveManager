@@ -1615,11 +1615,11 @@ At most one sentence stands under the values. The first case that applies gives 
 
 With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](#defense-attack-rating-and-damage). The rows of `ownDamage`, `perSecond` and `damage` keep the colour of their type. So the card of a spell and the card of an aura do not change.
 
-The damage of Dragon Talon and of Dragon Flight takes the [colour of the normal attack](../functional/business-rules.md#colour-of-the-damage):
+The damage of Dragon Talon, of Dragon Flight and of Vengeance takes the [colour of the normal attack](../functional/business-rules.md#colour-of-the-damage) when this attack has an element:
 
-- `PHYSICAL_KICKS` of `damageText.ts` holds the ids of these two skills, 255 and 275.
+- `COLORED_BY_ATTACK` of `damageText.ts` holds the ids of these three skills: 255, 275 and 111.
 - `attackDamage(stats, set)` of `damageText.ts` gives the damage lines of the normal attack with a weapon set. `CharacterDetail` passes them to `SelectedSkills` in the prop `attack`.
-- For these two skills, the card calls `damageColor` with the lines of `attack` instead of the lines of the hit. The text and the detail still come from the hit.
+- For these three skills, the card calls `damageColor` with the lines of `attack`. When it gives no colour, the damage keeps the colour of the lines of the hit. The two kicks then have no colour, and Vengeance is blue. The text and the detail always come from the hit.
 
 `attackDamage` reads the statistics that the sheet already has:
 

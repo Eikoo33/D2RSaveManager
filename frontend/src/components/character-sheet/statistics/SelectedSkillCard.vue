@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DamageKind, DamageLine, SkillHit } from '../../../api'
-import { damageColor, damageName, damageValue, PHYSICAL_KICKS } from '../../../damageText'
+import { COLORED_BY_ATTACK, damageColor, damageName, damageValue } from '../../../damageText'
 import { useDropdown } from '../../../dropdown'
 import { formatNumber, levelText, t, tItem } from '../../../i18n'
 import type { CardSkill, SkillCard, SkillGroup } from '../../../skillCards'
@@ -34,7 +34,7 @@ const props = withDefaults(
     note?: string
     /** Enchant is active (`isEnchanted`): it gives its colour to the damage of the hits with the weapon */
     enchanted?: boolean
-    /** damage of the normal attack (`attackDamage`): it gives its colour to the kicks of `PHYSICAL_KICKS` */
+    /** damage of the normal attack (`attackDamage`): it gives its colour to the skills of `COLORED_BY_ATTACK` */
     attack?: DamageLine[]
   }>(),
   { attack: () => [] },
@@ -88,10 +88,11 @@ const attackRatingRow = ({ value, sources }: NonNullable<SkillHit['attackRating'
     detail: { lines: sources, total: value, enhanced: 'attackRating' },
   }
 }
-/** the colour of a kick of `PHYSICAL_KICKS` is the one of the normal attack, not the one of its own lines */
+/** a skill of `COLORED_BY_ATTACK` has the colour of the normal attack, or of its own lines when the attack has none */
 const hitDamageRow = (lines: DamageLine[]): Row => {
   const row = damageRow(tItem('stats.damage.total'), lines, props.enchanted)
-  return PHYSICAL_KICKS.includes(props.skill.id) ? { ...row, tone: damageColor(props.attack, props.enchanted) } : row
+  const attackTone = COLORED_BY_ATTACK.includes(props.skill.id) ? damageColor(props.attack, props.enchanted) : []
+  return attackTone.length ? { ...row, tone: attackTone } : row
 }
 const hitRows = (hit: SkillHit): Row[] => [
   ...(hit.attackRating ? [attackRatingRow(hit.attackRating)] : []),
