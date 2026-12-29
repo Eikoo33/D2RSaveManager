@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:49:32Z'
+updated_date: '2026-12-29T13:50:35Z'
 labels:
   - game-data
   - backend
@@ -475,4 +475,6 @@ Captures 28, 31 and 33, Eikard, weapon set I (Wizardspike), every value equal to
 | Cleave 1 | 2376 | 526-910, green (poison of the items) |
 | Mirrored Blades 20 | 6567 | 504-867, green (poison of the items) |
 | Eldritch Blast 20 | none | 1230-1276, blue (magic: the application keeps its orange, decision of the user) |
+
+Blade Warp without a weapon: the game shows nothing (said by the user). The application gives no value either, since the skill asks for a melee weapon. The value with a weapon, 1664-1685 for Eikrop in weapon set I, is still to check.
 <!-- SECTION:NOTES:END -->
