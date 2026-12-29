@@ -1,0 +1,63 @@
+---
+id: TASK-244
+title: 'Overview of the character sheet: a summary of the key values under the grids'
+status: In Progress
+assignee: []
+created_date: '2026-12-29T18:11:57Z'
+labels:
+  - frontend
+milestone: m-15
+dependencies: []
+type: feature
+ordinal: 252000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The Overview tab only shows items. It says nothing of the strength of the character, and its bottom is empty. The user asked to review it (2026-12-29).
+
+Three mockups were shown: frames around the grids, a summary above, a summary below. The user chose the summary below alone, with no other change of the tab: the grids get no frame.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The summary shows the life, the mana and the defense, with the same values as the Character tab
+- [ ] #2 It shows the four resistances in Hell, in red below zero
+- [ ] #3 It shows the skill of the left button and the one of the right button: level, attack rating and damage when the skill has them
+- [ ] #4 It shows the attack speed, the cast rate, the run/walk speed and the chance of magic items
+- [ ] #5 The values follow the weapon set shown, and the auras and active skills chosen
+- [ ] #6 In a wide window it stands beside the mercenary, under the inventory and the stash, and the grids do not move; in a narrow window it goes under them
+- [ ] #7 A mule and a save that cannot be read have no summary
+- [ ] #8 The grids and the dolls keep their look and their size
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | summary block, texts, documents | | | in progress |
+| 2 | 2 | orchestrator | pictures and PDF of the guide, doc-reviewer, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | summary at the bottom only, no other change of the tab | user |
+| 2026-12-29 | content: life, mana, defense; resistances in Hell; speeds and magic items; left and right buttons | user |
+| 2026-12-29 | in 1.10, now | user |
+| 2026-12-29 | plain values, without the detail of the sources, which stays on the Character tab | orchestrator |
+| 2026-12-29 | the sheet of a backup copy has the summary too | orchestrator |
+<!-- SECTION:NOTES:END -->
