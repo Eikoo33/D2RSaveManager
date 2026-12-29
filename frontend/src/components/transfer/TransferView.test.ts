@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type ItemRecord, type Status } from '../../api'
+import { api, type DescribedItem, type ItemRecord, type Status } from '../../api'
 import { VIEW } from '../../favourites.fixture'
 import { clearPicks, togglePick } from '../../selection'
 import { openFavourites, store } from '../../store'
@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
 })
 
-const GRIP = { id: '1a2b3c4d', name: 'Venom Grip' }
+const GRIP = { id: '1a2b3c4d', item: { name: 'Venom Grip' } as DescribedItem }
 
 /** the Transfer tab, its Move sub-tab (tested apart) replaced by a stub */
 const view = () => mount(TransferView, { global: { stubs: { MoveView: true } } })
@@ -73,35 +73,31 @@ describe('TransferView', () => {
     [
       'en',
       'A list follows its items wherever they move. Click an owner to open it on the item.',
-      'Lists of Venom Grip',
-      'Show every list',
     ],
     [
       'fr',
       'Une liste suit ses objets où qu’ils aillent. Cliquez sur un propriétaire pour l’ouvrir sur l’objet.',
-      'Listes de Venom Grip',
-      'Montrer toutes les listes',
     ],
-  ])('explains the favourites, and names the item whose lists are shown until all are asked (%s)', async (...texts) => {
-    const [language, help, filter, all] = texts
+  ])('explains the favourites in its strip, the same for the lists of an item (%s)', async (language, help) => {
     store.status = { language } as Status
     const w = view()
     await tabs(w)[1].trigger('click')
     expect(w.get('.strip .help').text()).toBe(help)
-    expect(w.find('.strip .item-filter').exists()).toBe(false)
+    const strip = () => [...w.get('.strip').element.children].map((e) => e.classList[0])
+    expect(strip()).toEqual(['subtabs', 'help'])
     openFavourites(GRIP)
     await flushPromises()
-    expect(w.get('.strip .item-filter span').text()).toBe(filter)
-    const button = w.get('.strip .item-filter button')
-    expect(button.text()).toBe(all)
-    expect(button.classes()).not.toContain('ghost')
-    await button.trigger('click')
-    expect(w.find('.item-filter').exists()).toBe(false)
-    expect(selected(w)).toEqual([tabs(w)[1].text()])
+    expect(strip()).toEqual(['subtabs', 'help'])
+    expect(w.find('.lists-column .item-filter').exists()).toBe(true)
+  })
+
+  it('stays on Favourites when every list is asked again', async () => {
+    const w = view()
     openFavourites(GRIP)
     await flushPromises()
-    await tabs(w)[0].trigger('click')
+    await w.get('button.show-all').trigger('click')
     expect(w.find('.item-filter').exists()).toBe(false)
+    expect(selected(w)).toEqual(['Favourites'])
   })
 
   it('explains in French how to move and to pick an item', () => {

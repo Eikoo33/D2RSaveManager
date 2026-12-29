@@ -13,10 +13,10 @@ beforeEach(() => {
 })
 
 describe('star of an item, tied to the shared lists', () => {
-  it('opens the favourites on the lists of the item, from its menu, even when it is in none', async () => {
+  it('opens the favourites on the lists of the item, given whole, from its menu, even when it is in none', async () => {
     const w = mount(ItemFavourites, { props: { item: OTHER } })
     await w.get('button.star').trigger('click')
     await w.get('button.manage').trigger('click')
-    expect(store.openFavourites).toEqual({ item: { id: '/Eikar#cafebabe', name: 'Arachnid Mesh' } })
+    expect(store.openFavourites).toEqual({ item: { id: '/Eikar#cafebabe', item: OTHER.item } })
   })
 })

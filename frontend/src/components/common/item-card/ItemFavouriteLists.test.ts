@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { FavouriteList, ItemRecord, Status } from '../../../api'
+import type { DescribedItem, FavouriteList, ItemRecord, Status } from '../../../api'
 import { favourites } from '../../../favourites'
 import { store } from '../../../store'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
@@ -10,7 +10,8 @@ import ItemFavouriteLists from './ItemFavouriteLists.vue'
 const list = (name: string, ...ids: string[]): FavouriteList =>
   ({ name, entries: ids.map((id) => ({ id: `g${id}`, copies: [{ id } as ItemRecord] })) }) as FavouriteList
 
-const block = (itemId: string) => mount(ItemFavouriteLists, { props: { itemId, name: 'Shako' } })
+const SHAKO = { name: 'Shako', code: 'uap', category: 'helm' } as DescribedItem
+const block = (itemId: string) => mount(ItemFavouriteLists, { props: { itemId, item: SHAKO } })
 
 /** the count of the header: what is seen, then what a screen reader says */
 const count = (w: VueWrapper) => [
@@ -51,7 +52,7 @@ describe('block of the favourite lists of an item, under its description', () =>
     favourites.lists = [list('Runes', 'a'), list('Sorc', 'b', 'a')]
     const w = block('a')
     await w.findAll('li button.link')[1].trigger('click')
-    expect(store.openFavourites).toEqual({ item: { id: 'a', name: 'Shako' }, list: 'Sorc' })
+    expect(store.openFavourites).toEqual({ item: { id: 'a', item: SHAKO }, list: 'Sorc' })
   })
 
   it.each([

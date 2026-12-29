@@ -374,8 +374,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 1. the bar of the sub-tabs, on both sub-tabs;
 2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites;
-3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`;
-4. on Favourites only, `.item-filter`, when the lists are filtered on an item (see [Navigation to the favourites](#navigation-to-the-favourites)).
+3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`.
 
 `MoveView` emits `owners` at first, then at each change. This event holds the owners shown, each one once. `TransferView` gives them to the bar.
 
@@ -1304,7 +1303,7 @@ Each view joins the names by ", ". Then it writes the parts its own way:
 
 #### Lists box under a card
 
-`ItemFavouriteLists` (TASK-26) has two props: `itemId` (`ItemRecord.id`) and `name`, the name of the item. `ItemCardColumn` gives both.
+`ItemFavouriteLists` (TASK-26) has two props: `itemId` (`ItemRecord.id`) and `item`, the described item (`DescribedItem`). `ItemCardColumn` gives both.
 
 It is the second block of the item card. `ItemCardColumn` mounts it right after the description, in every view that shows a card of a read item (see [frontend.md, Item card](frontend.md#item-card-itemcardcolumn)):
 
@@ -1328,7 +1327,7 @@ Its content:
 - under the header, a `ul.lists`:
   - one `li` per list of `listsOf(itemId)`, in the order of the lists;
   - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`itemCount`);
-  - a click on the name calls `openFavourites({ id: itemId, name }, list)`;
+  - a click on the name calls `openFavourites({ id: itemId, item }, list)`;
   - a long name is cut with "…". The `title` of its line gives the whole name;
   - the block shows four lines at most. Beyond four, the lines scroll.
 
@@ -1359,7 +1358,7 @@ It answers the events of `FavouriteButtons`:
 |---|---|
 | `toggle` | `toggleFavourite` |
 | `create` | `createFavouriteList(name, item)` |
-| `manage` | `openFavourites({ id, name })`, with the id and the name of the item |
+| `manage` | `openFavourites({ id, item })`, with the id and the description of the item (`DescribedItem`) |
 
 The view calls `followFavourites()` once for all its rows.
 
@@ -1420,7 +1419,7 @@ The keyboard:
 
 ### Navigation to the favourites
 
-`openFavourites(item?, list?)` (`store.ts`) sets `store.openFavourites` to a new object `{ item, list }` on each request. `item` is an `AskedItem`: `{ id, name }`.
+`openFavourites(item?, list?)` (`store.ts`) sets `store.openFavourites` to a new object `{ item, list }` on each request. `item` is an `AskedItem`: `{ id, item }`, the id of the item and its description (`DescribedItem`).
 
 | Caller | Request |
 |---|---|
@@ -1440,7 +1439,7 @@ The request is also the filter. It stays until it is set back to `null`. This ha
 - a click on "Show every list" (`favourites.itemFilterClear`);
 - the creation of a list, since a new list does not hold the item.
 
-The button "Show every list" is in `.item-filter`, in the strip of `TransferView`. The text before it, `favourites.itemFilter`, names the item.
+The button "Show every list" is at the top of the [window of the lists](#window-of-the-lists).
 
 ### Favourites sub-tab
 
@@ -1470,26 +1469,31 @@ It calls `followFavourites()` and `followBuffer()`, because the rows need the li
 |---|---|
 | `lists` | the lists shown |
 | `current` | the open list |
-| `filteredFrom?` | the number of all the lists, when they are filtered on an item |
+| `filter?` | `{ item, total }`, when the lists are filtered on an item: the described item, and the number of all the lists |
 | event `choose(name)` | a list was clicked |
 | event `follow(name)` | the list was created, or the open list was renamed: it must be the open one. The rename of another list emits nothing |
+| event `showAll` | "Show every list" was clicked. `FavouritesView` sets `store.openFavourites` back to `null` |
 
 From top to bottom:
 
 1. the title `favourites.title`;
-2. with a filter, `.holding` (`favourites.holding`): how many lists hold the item;
+2. with a `filter`, `.item-filter`, out of the part that scrolls:
+   - the `BackButton` "Show every list" (`favourites.itemFilterClear`);
+   - the box `.asked-item`, which holds two elements:
+     - the picture of the item, an `ItemTypeIcon` with the class `picture`. It is `aria-hidden`: the name is beside it. It comes from the request and not from the lists. So it stays when the item leaves its last list;
+     - `.asked-text`, two lines. The first one is `favourites.itemFilter`, a `SlottedText` whose name of item is in a `<b>`. The second one, `.holding`, tells how many lists hold the item (`favourites.holding`), or `favourites.itemInNoList`;
 3. `ul.lists`, one `li` per list. The open one has the class `on`, which gives it the gold bar (`--selection-bar`). Each `li` holds:
    - its name;
    - its number of items (`itemCount`), then `favourites.notFoundCount` when an item is not found;
    - ✎ (`ghost small rename`), which mounts `ListRename` in the row;
    - the bin (`ghost small delete`, `BinIcon`). It asks a `confirmDialog` (`favourites.deleteTitle`, `favourites.deleteText`, `danger`);
-4. without any list to show, one sentence:
-   - `favourites.itemInNoList` when a filter is on and lists exist;
-   - `favourites.empty` when no list exists, even with a filter;
+4. `favourites.empty` when no list exists, even with a filter;
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
 6. the foot (`.window-foot`), with the form `.new-list`:
    - the field `favourites.newList`;
    - the button `favourites.create`, disabled while the field is blank.
+
+"Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first list. The keyboard sees a gold outline inside this part.
 
 `ListRename` has the prop `name`. It holds, in order:
 

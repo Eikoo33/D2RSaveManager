@@ -1167,7 +1167,7 @@ A skill chosen then hidden by the toggle keeps its detail in the side window.
 
 - The icon of a skill (in a tree or in the frame of skills from items) is a frameless, backgroundless button. The icon is the visual. Hovered, its frame turns `--gold-dim`. It has the focus outline of the buttons.
 - The chosen skill is detailed in the side window. Its icon is framed in `--gold` with a 1 px `--gold` halo, the gold accent of a chosen quest. Its name is also in `--gold`.
-- Clicking it again, or "← Summary", gives the side window back to the summary of the skills.
+- Clicking it again, or "Summary", gives the side window back to the summary of the skills.
 
 ### Quests tab
 
@@ -1235,7 +1235,7 @@ Without quests read: a muted line.
 
 **Detail** (a quest chosen): one block, top → bottom:
 
-1. the small framed button "← Summary". A click on the chosen row does the same;
+1. the back button "Summary". A click on the chosen row does the same;
 2. the quest icon at 64 px, next to its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its act (muted);
 3. what the quest gives (13 px);
 4. one row per difficulty: the difficulty (muted, 30 %), then the state in words, then " · " and the reward to collect. Rows are separated by 1 px `--border` rules.
@@ -1279,7 +1279,7 @@ Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest
 
 **Detail** (a skill chosen). One block, built like the detail of a quest:
 
-1. The small framed button "← Summary" / « ← Résumé », as for a quest.
+1. The back button "Summary" / « Résumé », as for a quest. For an aura of the mercenary, a plain small button "Close" / « Fermer ».
 2. The skill icon at 64 px, in a square 1 px `--border` frame. Without an image, its name is written in the frame. Next to it, its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its origin (muted):
    - the tree name;
    - or "Given by items" / « Donnée par les objets »;

@@ -292,7 +292,7 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
   const VIEW3: View = {
     lists: [list('Build', [GRIP, SHAKO]), list('Gear', [RING, entry({ ...SHAKO })]), list('runes')],
   }
-  const asked = (id: string) => ({ id, name: 'Harlequin Crest' })
+  const asked = (id: string) => ({ id, item: SHAKO.copies[0].item })
   beforeEach(() => favourites.mockResolvedValue(VIEW3))
 
   it('shows only the lists that hold the asked item, and highlights it', async () => {
@@ -321,17 +321,18 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(chosen(w)).toEqual(['Gear'])
   })
 
-  it('says that an item is in no list, then shows every list when the request is cleared', async () => {
+  it('says that an item is in no list, then shows every list when its button is clicked', async () => {
     openFavourites(asked('cafebabe'))
     const w = await view()
     expect(w.findAll('.lists li')).toHaveLength(0)
-    expect(w.get('.no-list').text()).toBe('This item is in no list.')
+    expect(w.get('.item-filter').text()).toContain('Lists of Harlequin Crest')
+    expect(w.get('.holding').text()).toBe('This item is in no list.')
     expect(w.find('.empty').exists()).toBe(false)
     expect(w.get('.entries-column .window-body').text()).toBe('No list is open.')
     expect(w.get('.add-items input[type=search]').attributes('disabled')).toBeDefined()
-    store.openFavourites = null
-    await flushPromises()
-    expect(w.find('.no-list').exists()).toBe(false)
+    await w.get('button.show-all').trigger('click')
+    expect(store.openFavourites).toBeNull()
+    expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
@@ -379,12 +380,22 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(chosen(w)).toEqual(['Main'])
   })
 
+  it('gives the focus to the lists when its button goes away, the next Tab then reaches the first one', async () => {
+    openFavourites(asked('1a2b3c4d'))
+    const w = mount(FavouritesView, { attachTo: document.body })
+    await flushPromises()
+    w.get<HTMLElement>('button.show-all').element.focus()
+    await w.get('button.show-all').trigger('click')
+    expect(w.find('button.show-all').exists()).toBe(false)
+    expect(document.activeElement).toBe(w.get('.lists-column .window-body').element)
+  })
+
   it('shows every list for a request without an item', async () => {
     openFavourites(asked('1a2b3c4d'))
     const w = await view()
     openFavourites()
     await flushPromises()
-    expect(w.find('.holding').exists()).toBe(false)
+    expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
   })
 })

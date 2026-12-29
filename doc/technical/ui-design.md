@@ -1124,6 +1124,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
+- **Back button.** A small text button that goes back to what was shown before starts with an arrow with two right angles: SVG of 15 px, 7 px before the text (`BackButton`). These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
   - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
@@ -1343,6 +1344,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `CollectionPicture`, `NotOwnedMark` | the picture of a collection entry, the mark of an entry no longer owned |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
 | `CollectionSelector` | the top of the left window of the Collection tab: the list of the collections, the buttons and the state of the dated collection |
+| `BackButton` | the button that goes back to what was shown before |
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
@@ -2189,7 +2191,7 @@ A column (padding 12 × 14, gap 10), top → bottom:
 
 **Characters of a backup.** A click on a dated backup lists its characters inside the same window, in place of the backups.
 
-- Under the game mode, one line (gap 12): "← All backups" (text button, `small`), then "Backup of {date}" (14.5 px, `--gold-pale`).
+- Under the game mode, one line (gap 12): the back button "All backups", then "Backup of {date}" (14.5 px, `--gold-pale`).
 - Then a hint line: "Click a character to see its sheet as it was that day, and restore it."
 - Then one section per folder: the active characters, then each archive folder. The section titles are `.section-title`, with their count and a bottom rule. Sections are 12 px apart.
 - Each character is a [row of the Characters tab](#columns-of-the-characters-tab) (`CharacterRow`), 3 px under the previous one. The mark "›" follows the row, in `--gold`, outside its frame.
@@ -2404,7 +2406,6 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - The strip also holds the help line of the sub-tab (muted, 13 px).
 - On Move, `MoveSelectionBar` follows.
-- On Favourites, the filter of an item follows, when there is one. It holds "Lists of {item}" and the small button "Show every list". It has the frame of the selection bar: `--gold-dim` line, padding 6 × 12. Its text is `--gold-pale`.
 - The strip is at least 44 px high (padding 8 px at the top, 12 px on each side, none at the bottom; gap 4 × 18). It wraps in a narrow window.
 - The strip stays in place. Only what is under it scrolls.
 - The last sub-tab chosen is remembered.
@@ -2697,7 +2698,9 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 **Window of the lists**, in worn metal, with the title strip "Favourite lists", padding 10 × 10 × 12. Top → bottom:
 
-1. when the filter of an item is on, "2 of 5 lists hold this item." (muted, 12.5 px);
+1. when the filter of an item is on, two elements that do not scroll:
+   - the back button "Show every list", at its own width, on the left;
+   - 8 px under it, a box in a `--gold-dim` line, padding 7 × 10. On its left, the picture of the item (`ItemTypeIcon`), without a frame nor a background. The picture is whole in an area of 40 × 52 px. The two lines are 10 px on its right, centred on it. "Lists of {item}" is `--gold-pale`, the name in semi-bold. Under it, "2 of 5 lists hold this item." (muted, 12.5 px). A long name wraps inside the box;
 2. one line per list (below);
 3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
 
@@ -2963,7 +2966,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |

@@ -485,7 +485,7 @@ describe('sheet of the character', () => {
         expect(rows.map((r) => r.classes('tone-torch'))).toEqual([true, false])
       })
 
-      it('choosing it again or "← Summary" goes back to the summary', async () => {
+      it('choosing it again or "Summary" goes back to the summary', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         await choose(w, null)
@@ -1447,7 +1447,7 @@ describe('sheet of the character', () => {
         await flushPromises()
       }
 
-      it('shows the auras alone in the side window, then the chosen one under them until "← Summary"', async () => {
+      it('shows the auras alone in the side window, then the chosen one under them until "Close"', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         const shownInside = () => [...w.get('.preview').element.children]

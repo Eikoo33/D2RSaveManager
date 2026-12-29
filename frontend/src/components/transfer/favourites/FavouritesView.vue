@@ -34,13 +34,19 @@ followBuffer()
 
 /**
  * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id)
- * are shown, and its rows highlighted, until the request is cleared ("Show every list", strip of `TransferView`)
+ * are shown, and its rows highlighted, until the request is cleared ("Show every list", window of the lists)
  */
 const askedId = computed(() => store.openFavourites?.item?.id)
 const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === askedId.value)
 const shownLists = computed(() =>
   askedId.value === undefined ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
+
+/** what the window of the lists says of the item asked */
+const filter = computed(() => {
+  const item = store.openFavourites?.item
+  return item && { item: item.item, total: favourites.lists.length }
+})
 
 /** refusal of the last action on the items of the open list, cleared by a click on a list and when another one opens */
 const entryRefusal = ref<string | null>(null)
@@ -128,9 +134,10 @@ onDeactivated(() => (active.value = false))
       <FavouriteLists
         :lists="shownLists"
         :current="current"
-        :filtered-from="askedId === undefined ? undefined : favourites.lists.length"
+        :filter="filter"
         @choose="choose"
         @follow="follow"
+        @show-all="store.openFavourites = null"
       />
       <FavouriteEntries
         v-model:refusal="entryRefusal"

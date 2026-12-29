@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { api, ApiError, type Status } from './api'
+import { api, ApiError, type DescribedItem, type Status } from './api'
 
 export interface Toast {
   id: number
@@ -15,10 +15,10 @@ export interface ToastAction {
   run: () => void
 }
 
-/** item whose favourite lists are asked: its id (`ItemRecord.id`), and its name to write */
+/** item whose favourite lists are asked: its id (`ItemRecord.id`), and what to write and to draw of it */
 export interface AskedItem {
   id: string
-  name: string
+  item: DescribedItem
 }
 
 export const store = reactive({

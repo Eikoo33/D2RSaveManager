@@ -700,6 +700,32 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     }
   })
 
+  it('keeps the item whose lists are shown above them, in a gold frame that a long name does not leave', () => {
+    const style = scoped('FavouriteLists')
+    // out of .window-body, which scrolls: the sides and the top are the ones of its padding
+    expect(rule(style, '.item-filter')).toMatch(/flex: none;\s*padding: 10px 10px 0;/)
+    expect(rule(style, '.asked-item')).toMatch(/border: 1px solid var\(--gold-dim\);[^}]*overflow-wrap: anywhere;/)
+    expect(rule(style, '.asked-item b')).toContain('font-weight: 600;')
+    expect(rule(style, '.holding')).toContain('font-size: 12.5px;')
+  })
+
+  it('draws the item whose lists are shown whole beside its two lines, without a frame nor a background', () => {
+    const style = scoped('FavouriteLists')
+    expect(rule(style, '.asked-item')).toMatch(/display: flex;\s*align-items: center;/)
+    // !important: over the height that ItemTypeIcon writes on a tall item
+    expect(rule(style, '.asked-item .picture')).toMatch(
+      /width: 40px;\s*height: 52px !important;\s*border: 0;\s*background: none;/,
+    )
+    expect(rule(style, '.asked-item .picture :deep(img)')).toMatch(/max-width: 100%;\s*max-height: 100%;/)
+    expect(rule(style, '.asked-text')).toContain('min-width: 0;')
+  })
+
+  it('shows to the keyboard that the lists took the focus, inside their scrolling part', () => {
+    expect(rule(scoped('FavouriteLists'), '.window-body:focus-visible')).toMatch(
+      /outline: 2px solid var\(--gold\);\s*outline-offset: -2px;/,
+    )
+  })
+
   it('dims the search of the items to add while no list is open', () => {
     const field = rule(scoped('ItemSearchPicker'), 'input:disabled')
     expect(field).toContain('opacity: 0.45;')
