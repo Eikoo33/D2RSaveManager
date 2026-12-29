@@ -328,6 +328,7 @@ mod tests {
             owner_id: "Old/Eikar".to_owned(),
             owner_name: "Eikar".to_owned(),
             owner_class: Some("Barbarian".to_owned()),
+            owner_class_id: Some(4),
             folder: "Old".to_owned(),
             archived: true,
             location: Location::Inventory,

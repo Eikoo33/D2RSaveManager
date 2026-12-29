@@ -147,7 +147,7 @@ An item of the saves, where it lies.
 ```ts
 { id,
   item: DescribedItem,
-  ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
+  ownerType: "character" | "stash", ownerId, ownerName, ownerClass?, ownerClassId?,
   folder, archived,
   location, locationLabel,
   x, y,
@@ -159,6 +159,8 @@ An item of the saves, where it lies.
 | Field | Meaning |
 |---|---|
 | `id` | `"1a2b3c4d"`, `"<ownerId>#1a2b3c4d"` or `"<ownerId>#<n>"`: see below |
+| `ownerClass` | the name of the class of the owner, in the interface language. Null for a shared stash |
+| `ownerClassId` | the identifier of that class, as `CharacterInfo.classId` (0 Amazon … 7 Warlock). Null for a shared stash. The front end recognises the class by it, never by `ownerClass`. The search and the CSV and Excel exports do not use it |
 | `folder` | `""` = active (seen by the game) |
 | `location` | see the values below |
 | `x`, `y` | see the meaning below |

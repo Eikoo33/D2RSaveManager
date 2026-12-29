@@ -175,6 +175,7 @@ mod tests {
             owner_id: format!("{folder}/Lydia"),
             owner_name: "Lydia".to_owned(),
             owner_class: Some("Amazon".to_owned()),
+            owner_class_id: Some(0),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
             location: Location::Inventory,
