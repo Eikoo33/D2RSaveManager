@@ -172,9 +172,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-pers-01"></a>**EF-PERS-01** List of characters. Without an open character sheet, the list has the full width and shows cards. Beside an open character sheet, it is narrow and shows one row per character ([`EF-PERS-07`](#ef-pers-07)). Each card shows:
   - the class portrait, with the level on it;
-  - the name in the class colour. A name of 12 characters or more is written smaller, to keep one line. A name that still does not fit wraps. It is never cut;
+  - the name in the class colour:
+    - a name of 12 characters or more is written smaller, to keep one line;
+    - a name that still does not fit wraps. It is never cut;
   - the class;
-  - the badges Dead (hardcore character), Ladder and Mule. A hardcore character has a banner ([`EF-MOD-04`](#ef-mod-04));
+  - the badges Dead (hardcore character), Ladder and Mule;
+  - the banner of a hardcore character ([`EF-MOD-04`](#ef-mod-04));
   - a "⚠ partial read" badge ([EF-SCAN-03](#ef-scan-03));
   - the number of items;
   - the date of the save;
@@ -371,11 +374,11 @@ The interface is a web application, served on the user's machine by the backend,
     - After the ✕, when the filter hides the item, the arrows go on from the last title clicked since its choice. If there is none, or if the filter leaves no item of this place, they start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
-  - **Characters**: each character takes one row, with a small portrait of the class on its left and the checkbox ([`EF-PERS-04`](#ef-pers-04)) on its right. Between them, two lines:
+  - **Characters**: each character takes one row. A small portrait of the class is on its left. The checkbox ([`EF-PERS-04`](#ef-pers-04)) is on its right. Between them, the row has two lines:
     1. the name in the class colour;
-    2. the class and the level, then the alert marks listed below, then the free spots of a mule during a room search ([`EF-MULE-04`](#ef-mule-04)).
+    2. the class, the level, the alert marks listed below, then the free spots of a mule during a room search ([`EF-MULE-04`](#ef-mule-04)).
   - **Long name**: a name of 12 characters or more is written smaller, to keep one line.
-  - **Nothing is cut**: a name that still does not fit wraps. The marks that do not fit go on one more line. The row then grows.
+  - **Nothing is cut**: a name that still does not fit wraps. The marks and the free spots that do not fit go on one more line. The row then grows.
   - **Alert marks**: each one is a sign, explained by its tooltip.
 
     | Sign | Meaning |
@@ -2567,7 +2570,7 @@ Moving items between saves, and inside one save.
     - a folder button, to open the folder of the backup ([EF-RST-03](#ef-rst-03));
     - a bin button, to delete the backup ([EF-RST-04](#ef-rst-04)).
   - **Characters of a backup.** A click on a backup lists its characters inside the Restore window, in place of the backups.
-    - The characters are simple rows, grouped by folder. The active characters come first, then the archive folders.
+    - The characters are simple rows, grouped by folder. They look like the rows of the narrow list ([`EF-PERS-07`](#ef-pers-07)). The active characters come first, then the archive folders.
     - Above them, the window shows:
       - the way back, "All backups" / "Tous les backups";
       - the day of the backup;

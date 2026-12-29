@@ -269,7 +269,7 @@ The tile of an item in a grid takes its border from `qualityClass` called withou
 
 ### Character classes
 
-The name of a character is in the colour of its class, on the cards, on the rows and in the header of the sheet. The class portrait of the sheet has a border of that colour. On a card and on a row, it has a bar of that colour on its left edge. The colours are in `CLASS_COLOR` of `classIcons.ts`, one colour per class. `classColor` reads them: it gives the colour of a class id.
+The name of a character is in the colour of its class, on the cards, on the rows and in the header of the sheet. The class portrait of the sheet has a border of that colour. On a card and on a row, the portrait has a bar of that colour on its left edge. The colours are in `CLASS_COLOR` of `classIcons.ts`, one colour per class. `classColor` reads them: it gives the colour of a class id.
 
 | Class | Colour |
 |---|---|
@@ -395,7 +395,8 @@ Other backgrounds a text sits on:
 | `--q-magic` | `--panel` 5.98, item card 6.50 | names of magic items, the properties of an item card, the text of the status icon of a skill tab bonus on a row of a list | a colour of the game |
 | `--q-inferior` | `--panel` 5.63, item card 6.11 | names of inferior items, the base name of a runeword or of a normal item on its card | a colour of the game |
 | `--dmg-fire`, `--dmg-cold` | `--panel` 6.06 and 6.11 | a fire or cold damage value | colours of the game |
-| class colours of the Barbarian, of the Assassin, of the Sorceress and of the Warlock | the metal of a character card or row, then a ticked one (below) | the name of a character on its card and on its row | one hue per class. The name is in the display font, semi-bold, 12 to 15.5 px |
+| `--faint` | the metal of a character card, at its lightest: 6.76 | the number of items and the date of the save on a card | the metal shows under the texts. The ratio stays close to 7:1 |
+| class colours of the Barbarian, of the Assassin, of the Sorceress and of the Warlock | the metal of a character card or row, then a ticked one (below). On the row of the open sheet (`--panel-2`): 6.69 for the Barbarian, 6.72 for the Assassin, 5.29 for the Warlock | the name of a character on its card and on its row | one hue per class. The name is in the display font, semi-bold, 12 to 15.5 px |
 | text of the main button, `#f6ecd4` | its hovered plate, `#57524b` at its lightest: 6.58 | the label of a hovered main button | the lightest stop is the top edge of the plate. Behind the label, in the middle, the ratio is 10.04 |
 
 **Pairs under 7:1 on the row of the item shown.** The background is the gold highlight of the row, over `--panel`. The highlight is a mark laid over the panel, not a panel. It is a passing state. It tints one row at a time, the one whose card is open beside it.
@@ -444,7 +445,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 - The look comes from a mockup. The ratios on each tile were measured on it. The section [Contrast](../design/textured-mockup/README.md#contrast) of its document gives them.
 - A surface keeps its plain background when its texts would lose too much contrast ([Textures](#textures)).
 
-**On a card and on a row of a character.** The first column is the lightest pixel of the metal, `rgb(43, 45, 46)`, under the lightest end of its veil (16 % black). A hovered card or row has the same background.
+**On a card and on a row of a character.** The first column gives the ratios on the lightest pixel of the metal, `rgb(43, 45, 46)`. The lightest end of the veil (16 % black) covers this pixel. A hovered card or row has the same background.
 
 | Text | Metal, at rest and hovered | Ticked card (`--panel-3`) or row (`--chosen-bg`) | Row of the open sheet (`--panel-2`) |
 |---|---|---|---|
@@ -460,7 +461,12 @@ States that dim a text are not text levels. They lower any ratio by design:
 | Warlock (`--game-red`) | 4.65 | 4.83 | 5.29 |
 
 - Every text keeps 4.5:1 or more. A guard test checks the metal.
-- The level of a card lies on the portrait, over a black veil of 70 %. On a white portrait, its number (`#fff`) would keep 8.52 and its word (`--text`) 6.27. On the lightest real portrait, the one of the Sorceress, they have 8.60 and 6.33.
+- The level of a card lies on the portrait, over a black veil of 70 %. The lightest real portrait is the one of the Sorceress.
+
+| Part of the level | On a white portrait | On the portrait of the Sorceress |
+|---|---|---|
+| its number (`#fff`) | 8.52 | 8.60 |
+| its word (`--text`) | 6.27 | 6.33 |
 
 **On a block of the character sheet.** The veil of a block lies over the stone of the window ([Panels](#panels)). Its extreme points are:
 
@@ -971,7 +977,7 @@ These two vertical lines are not this bar:
 - class `.badge.homonym`, colour and border `--duplicate`, `role="img"`;
 - its tooltip is the text `badge.homonymFolders`, naming the other folders;
 - its label is "{copies}. {also}";
-- on a character card it comes among the badges, last, after the partial badge;
+- on a character card it is the last badge, after the partial badge;
 - on the sheet header it is the last of the status badges.
 
 **Item tiles of the "Move to…" series.**
@@ -1507,7 +1513,7 @@ States of an entry:
 | current entry | a dark veil over the metal (42 % black), gold text, a `--gold` bar on its left edge (`--selection-bar`, 2 px) |
 | drop target | dashed gold border on a faint gold background, without the gold bar |
 
-The open row of the list beside the menu and the open list of the [Favourites sub-tab](#favourites-sub-tab) carry the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
+The open list of the [Favourites sub-tab](#favourites-sub-tab) carries the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
 
 #### List column (`main`)
 
@@ -1535,24 +1541,35 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
 
 The card and the row of a character follow their [mockup](../design/character-card-mockup/README.md).
 
-**Long names.** A name of 12 characters or more is written smaller, on a card and on a row, to keep one line. A name of the game has 15 characters at most.
+**Long names.** A name of the game has 15 characters at most. On a card and on a row, a name of 12 characters or more is smaller, so that it keeps one line.
 
 | Place | Up to 11 characters | 12 or 13 | 14 or 15 |
 |---|---|---|---|
 | card | 15.5 px | 14 px | 13 px |
-| card of a hardcore character, whose banner takes room | 15.5 px | 13 px | 12 px |
+| card of a hardcore character (its banner takes room) | 15.5 px | 13 px | 12 px |
 | row, in the list of 264 px and in the Restore window | 14 px | 13 px | 13 px |
 | row, in the list of 236 px | 14 px | 13 px | 12 px |
 
-- The letter spacing is 0.02em. It is -0.01em from 14 characters on.
+- The letter spacing is 0.02em up to 13 characters, and -0.01em from 14 characters on.
 - The line keeps its height, whatever the size of the name.
 - A name of very wide letters may still not fit. It wraps, and the card or the row grows. It is never cut.
 
-**Character row** (`CharacterRow`), beside an open character sheet. Two lines, 46 px high at least, 3 px between two rows. Worn metal ([Textures](#textures)), a 1 px `--border` frame, a dark groove inside it. Left → right:
+**Character row** (`CharacterRow`), beside an open character sheet:
 
-1. **Class portrait**, 65 px wide, on the whole height. A 3 px bar in the class colour runs on its left edge. The portrait melts into the metal on its right. It is 56 px wide in the list of 236 px, with tighter gaps. When there is no image, the class abbreviation. Its tooltip is the class;
+- it has two lines and is 46 px high at least;
+- two rows are 3 px apart;
+- it is in worn metal ([Textures](#textures)), with a 1 px `--border` frame and a dark groove inside it.
+
+Left → right:
+
+1. **Class portrait**, 65 px wide, on the whole height.
+   - A 3 px bar in the class colour runs on its left edge.
+   - The portrait melts into the metal on its right.
+   - In the list of 236 px, it is 56 px wide and the gaps are tighter.
+   - When there is no image, the class abbreviation takes its place.
+   - Its tooltip is the class.
 2. **Texts**, on two lines:
-   - the name: display font, 14 px, smaller when it is long (below), semi-bold, class colour;
+   - the name: display font, 14 px, semi-bold, class colour. It is smaller when it is long (see "Long names" above);
    - "class · level" (12 px, `--muted`), then the alert marks and the free room of a mule during a room search;
 3. **Checkbox**, 16 px, centred on the height. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
 
@@ -1574,22 +1591,28 @@ A row has no hardcore banner, no mark of Ladder nor Mule, no item count and no d
 |---|---|
 | hovered | `--border-strong` frame |
 | ticked | flat `--chosen-bg` background |
-| open | `--gold` frame, doubled by a `--gold-dim` line inside it, on a flat `--panel-2` background. The frame shows on a ticked row too |
+| open | `--gold` frame, doubled by a `--gold-dim` line inside it, on a flat `--panel-2` background |
+| open and ticked | the frame of the open row, on the background of a ticked row |
 
-**Character card** (`CharacterCard`): 104 px high at least, square, in worn metal ([Textures](#textures)), with a `--border-strong` frame and a dark groove inside it. Left → right:
+**Character card** (`CharacterCard`):
+
+- it is 104 px high at least, with square corners;
+- it is in worn metal ([Textures](#textures)), with a `--border-strong` frame and a dark groove inside it.
+
+Left → right:
 
 1. **Class portrait**, 100 px wide, on the whole height.
    - A 3 px bar in the class colour runs on its left edge.
    - The portrait melts into the metal on its right.
    - The image stays 100 px high, the size of its file. In a taller card, it lies at the bottom and its top edge fades.
-   - When there is no image, the class abbreviation takes its place, 28 px, in the colour of the name.
-   - The **level** lies at the bottom left of the portrait, over a black veil of 70 %: its word at 11 px, then its number at 20 px, bold, in white.
+   - When there is no image, the class abbreviation takes its place. It is 28 px, in the colour of the name.
+   - The **level** lies at the bottom left of the portrait, over a black veil of 70 %. Its word is 11 px. Its number is 20 px, bold, in white.
 2. **Info column**, top → bottom:
-   - the name: display font, 15.5 px, semi-bold, class colour. It is smaller when it is long (below). It keeps 20 px on the right for the checkbox;
-   - the class (`--muted`), then the badges beside it. They wrap. In order: mule, free-room count with the item shape, dead, ladder, partial, copies in several folders;
-   - the number of items, then the date, on a line each (12 px, `--faint`). They stay at the bottom of the card.
+   - the name: display font, 15.5 px, semi-bold, class colour. It is smaller when it is long (see "Long names" above). It keeps 20 px on the right for the checkbox;
+   - the class (`--muted`), then the badges beside it. The badges wrap. Their order: mule, free-room count with the item shape, dead, ladder, partial, copies in several folders;
+   - the number of items, then the date, each on its own line (12 px, `--faint`). They stay at the bottom of the card.
 3. **Checkbox**, in the top right corner, 10 px from the edges. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
-4. **Hardcore banner**, on a hardcore character only: a red banner with a white skull, torn at the bottom, as in the character list of the game. 20 × 28 px, hanging from the top edge, 8 px from the right edge. The checkbox then stands to its left (35 px from the right edge), and the name keeps 44 px on its right.
+4. **Hardcore banner**, on a hardcore character only: a red banner with a white skull, torn at the bottom, as in the character list of the game. 20 × 28 px, hanging from the top edge, 8 px from the right edge. The checkbox then stands to its left, 35 px from the right edge. The name keeps 44 px on its right.
 
    | Part of the banner | Colour |
    |---|---|
@@ -2155,9 +2178,9 @@ A column (padding 12 × 14, gap 10), top → bottom:
 - Under the game mode, one line (gap 12): "← All backups" (text button, `small`), then "Backup of {date}" (14.5 px, `--gold-pale`).
 - Then a hint line: "Click a character to see its sheet as it was that day, and restore it."
 - Then one section per folder: the active characters, then each archive folder. The section titles are `.section-title`, with their count and a bottom rule. Sections are 12 px apart.
-- Each character is the [row of the Characters tab](#columns-of-the-characters-tab) (`CharacterRow`), 3 px under the previous one, then the mark "›" in `--gold`, outside its frame.
+- Each character is a [row of the Characters tab](#columns-of-the-characters-tab) (`CharacterRow`), 3 px under the previous one. The mark "›" follows the row, in `--gold`, outside its frame.
 - The rows are read-only: no checkbox, no drag.
-- Hover of a row or of its mark: the frame of the row in `--border-strong`. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
+- Hover of a row or of its mark: the frame of the row turns to `--border-strong`. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
 - The window grows with the characters. The history shrinks, down to its three rows.
 
 #### Sheet of a backup character

@@ -87,7 +87,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 **Characters**
 - **Cards:** class portrait with the level on it, name in the colour of the class, class, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, number of items, date last played. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet. Hover it to see the other folders.
-- **Row of a character beside an open sheet:** its portrait, its name, then its class and its level under it. Three signs warn you: ☠ a dead hardcore character, ⚠ a save read only in part, ⧉ a name that is also in another folder.
+- **Row of a character beside an open sheet:** its portrait and its name. Its class and its level are under the name. Three signs warn you: ☠ a dead hardcore character, ⚠ a save read only in part, ⧉ a name that is also in another folder.
 - **Filters and sorting:** filter by name and by class, sort by name, level or date last played. **Free space** finds the mules where an item of a given size still fits.
 - **Header of the sheet:** the name, the class, the level, and the gold carried (**Character**) and stored (**Personal stash**). An archived character has the mark **Archived in** with its folder, and the button **Back to active characters**. The date of the save is under the header. Hover it to see the files of the character.
 - **Character sheet in tabs:** a line on each tab says what a click does.

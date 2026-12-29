@@ -247,7 +247,9 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 A character card carries:
 
-1. the class portrait (`.portrait`), over the whole height of the card. The bar on its left edge is in the class colour (`classColor` of `classIcons.ts`: one colour per class id, gold for an unknown class). Without an image, the portrait shows the first two letters of the class name;
+1. the class portrait (`.portrait`), over the whole height of the card:
+   - the bar on its left edge is in the class colour. `classColor` of `classIcons.ts` gives one colour per class id, and gold for an unknown class;
+   - without an image, the portrait shows the first two letters of the class name;
 2. the name in the class colour (`.name`). The class `character-name` gives it the display font;
 3. a line `.tags`: the class (`.class`), then the `.badge` pills, in this order:
 
@@ -263,21 +265,27 @@ A character card carries:
 4. the number of items (`.items`, `count.items` chosen by `tCount`), in plain text;
 5. the date of the save (`.date`).
 
-**Level.** The level (`.level`, `chars.level`) is drawn on the portrait. In the page, it comes after the class, so a screen reader reads the name, the class, then the level. Its number is larger than its word. `levelText` cuts the translated text around the number, so the word can come before or after it.
+**Level.** The level (`.level`, `chars.level`) is drawn on the portrait.
 
-**Kind of game.** The card has no mark of *Reign of the Warlock*: the header of the application names the mode shown.
+- In the page, the level comes after the class. A screen reader reads the name, the class, then the level.
+- The image of the portrait has an empty `alt`, because the class is written beside it. Its `title` names the class.
+- The number of the level is larger than its word. `levelText` cuts the translated text around the number. The word can then come before or after the number.
+
+**Kind of game.** The card has no mark of *Reign of the Warlock*. The header of the application names the mode shown.
 
 A hardcore character has no HC badge: its `HardcoreBanner` shows it, see [Character card](#character-card-charactercard).
 
 The title of `CharacterDetail` uses the same class colour.
 
-**Long name.** The card and the row share one rule, so that a long name keeps one line:
+**Long name.** A long name is written smaller, to keep one line. The card and the row share this rule:
 
 1. `nameSize(name)` of `characterName.ts` gives a class by the length of the name: `long` from 12 characters, `longest` from 14. A name of the game has 15 characters at most.
 2. `.character-name` of `style.css` reads the size of each step in a variable: `--name`, `--name-long`, `--name-longest`.
-3. `CharacterCard` and `CharacterRow` set these variables. A hardcore card gives smaller values, because its banner takes room. So does a row in the list of 236 px (container query `character-row`, under 210 px).
+3. `CharacterCard` and `CharacterRow` set these variables. Two places give smaller values:
+   - a hardcore card, for `long` and `longest`, because its banner takes room;
+   - a row in the list of 236 px, for `longest` only (container query `character-row`, under 210 px).
 
-Nothing measures the text in JavaScript. A name that still does not fit wraps (`overflow-wrap: anywhere`), and the card or the row grows. A name is never cut. The sizes are in [ui-design.md](ui-design.md#columns-of-the-characters-tab).
+Nothing measures the text in JavaScript. A name is never cut. A name that still does not fit wraps (`overflow-wrap: anywhere`). The card or the row then grows. The sizes are in [ui-design.md](ui-design.md#columns-of-the-characters-tab).
 
 ### Character row (`CharacterRow`)
 
@@ -288,10 +296,12 @@ Nothing measures the text in JavaScript. A name that still does not fit wraps (`
 
 It is an `article.character-row.hover-check-host`. From left to right:
 
-1. the class portrait (`.portrait`), on the whole height of the row, with a bar in the class colour (`classColor`). The class name is its `title`. Without an image, it shows the first two letters of the class name;
+1. the class portrait (`.portrait`), over the whole height of the row, with a bar in the class colour (`classColor`):
+   - its `title` is the class name;
+   - without an image, the portrait shows the first two letters of the class name;
 2. the texts (`.texts`), on two lines:
    - the name in the class colour (`.name`), in the display font (`character-name`). Its `title` repeats it;
-   - the line `.second`: the class and the level (`.class`, `chars.level`), the alert marks, then the default slot. `CharactersView` puts there the free spots of a mule. What does not fit goes on one more line;
+   - the line `.second`: the class and the level (`.class`, `chars.level`), the alert marks, then the default slot. `CharactersView` puts the free spots of a mule in this slot. What does not fit goes on one more line;
 3. the checkbox (`label.check.hover-check`).
 
 Each alert mark is a `.badge` with `role="img"`, a `title` and an `aria-label`:
@@ -313,7 +323,7 @@ Each alert mark is a `.badge` with `role="img"`, a `title` and an `aria-label`:
 
 - The parent decides what the events do, as for the card.
 - The row is `draggable="true"` by default. A parent that gives `draggable="false"` replaces it.
-- The other states of a character (Mule, Ladder, archived) have no mark on the row. They are on the card and on the sheet.
+- The other states of a character have no mark on the row. Mule and Ladder are on the card and on the sheet. "Archived" is on the sheet only.
 
 ### Multiple selection
 
@@ -416,7 +426,7 @@ Described in [frontend-item-move.md](frontend-item-move.md#compact-items-and-dup
 `HomonymBadge` (prop `folders`) shows "⧉ {n} copies" (`badge.homonymCopies`, n = folders + 1). With its prop `compact`, it shows the sign ⧉ alone. Its tooltip and its `aria-label` stay the same.
 
 - Its tooltip is `badge.homonymFolders`, "Also in: {folders}". The active characters are named by `activeCharacters`, and the folders are joined with ", ".
-- `CharacterCard` places it last of its badges, after the partial badge.
+- `CharacterCard` places it last among its badges, after the partial badge.
 - `CharacterRow` places it after the partial mark, with `compact`.
 - `CharacterDetail` places it last of its header status badges. The line of badges shows even when it is the only one.
 - Nothing is shown when the list is empty (characters of a backup).
@@ -1819,7 +1829,7 @@ A click on a dated backup reads `api.backupCharacters(day)`. The characters repl
 3. one section per folder of the backup, with its title and its count. The active characters come first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`);
 4. in each section, one row `.character` per character, in the order received.
 
-A row `.character` holds a [`CharacterRow`](#character-row-characterrow) with `draggable="false"`, then the mark "›" (`.go`). The checkbox of the `CharacterRow` is hidden: nothing is selected here. A hovered `.character` lights the frame of its row, the mark "›" included.
+A row `.character` holds a [`CharacterRow`](#character-row-characterrow) with `draggable="false"`, then the mark "›" (`.go`). The checkbox of the `CharacterRow` is hidden: nothing is selected here. The frame of the `CharacterRow` lights up when the pointer is over `.character`, even over the mark "›".
 
 - The row is a `role="button"` with `tabindex="0"`. A click, Enter or Space emits `open` with the character and the backup.
 - `BackupView` listens to `open` and shows the sheet (see [Sheet of a character of a backup](#sheet-of-a-character-of-a-backup)). The characters stay listed under the sheet.
