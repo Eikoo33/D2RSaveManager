@@ -1013,13 +1013,20 @@ The interface is a web application, served on the user's machine by the backend,
     - the maximum life and the maximum mana;
     - the speeds of the advanced statistics ([`RG-PERS-06`](#rg-pers-06));
     - the values of the selected skills ([`RG-PERS-08`](#rg-pers-08)).
-  - **Mercenary**: Shout, Battle Orders and Battle Command also change its values. The other skills do not.
+  - **Mercenary**: Shout, Battle Orders and Battle Command also change its values. The other skills of the character do not.
+  - **Skills that the items of the mercenary cast**: the application offers them in a list of their own. Example: Treachery casts Fade and Venom.
+    - The list holds the skills that an item worn by the mercenary casts on an attack, on striking, on a kill or when struck. The mercenary must be able to use the item.
+    - The skills that an item holds in charges are not in the list: a mercenary does not use them.
+    - None is active before any choice. The skills that exclude each other follow the same rule.
+    - An active skill changes the values of the mercenary alone. Its level is that of the item.
+    - The points and the masteries of the character do not count.
+    - The active skills of the character that reach the mercenary count too. When the same skill comes from both, it counts once, at the highest level.
+    - Without a mercenary or without such an item, the list is empty.
   - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
   - **Length of a poison**: an active Venom makes a poison last 0.4 second. The application gives a length under one second in tenths of a second.
   - **Left out**:
     - the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value));
-    - the skills that an item casts at a new level or at the death;
-    - the skills that the items of the mercenary cast.
+    - the skills that an item casts at a new level or at the death.
   - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
     - **Skill of an item**: when an item casts the skill or holds charges of it, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». When the character has the skill too, there are two lines: the one of the character, then the one of the item. Only one of the two can be active.
@@ -1067,7 +1074,17 @@ The interface is a web application, served on the user's machine by the backend,
     - its fire damage together with Fire Mastery;
     - the red of the damage.
 
-    The other rules are to check.
+    It also confirms these points for the skills of the items:
+    - the defense of the Chilling Armor that Fortitude casts;
+    - the poison of the Venom that Arachnid Mesh holds in charges;
+    - the level of the item, which the bonuses to the skills do not raise. This holds for a cast and for the charges.
+
+    The other rules are to check, among them:
+    - Battle Command;
+    - the synergies and the masteries that count for the skill of an item;
+    - the two marks of Metamorphosis;
+    - Delirium;
+    - the skills that the items of the mercenary cast, but Venom and Fade, which the game confirms.
   - **Rules**: [Skills with a duration](business-rules.md#skills-with-a-duration).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.

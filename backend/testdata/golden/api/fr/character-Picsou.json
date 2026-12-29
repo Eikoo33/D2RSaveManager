@@ -7822,6 +7822,7 @@
             }
           ]
         ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 25,

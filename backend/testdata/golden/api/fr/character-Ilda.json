@@ -5397,6 +5397,46 @@
             }
           ]
         ],
+        "mercenaryTimedSkills": [
+          {
+            "id": "267i",
+            "skillId": 267,
+            "name": "Transparence",
+            "icon": "fade",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Traîtrise",
+              "trigger": "struck",
+              "chance": 5
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": 2,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          },
+          {
+            "id": "278i",
+            "skillId": 278,
+            "name": "Venin",
+            "icon": "venom",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Traîtrise",
+              "trigger": "striking",
+              "chance": 25
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": null,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          }
+        ],
         "defense": [
           {
             "base": 6,

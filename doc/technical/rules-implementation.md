@@ -2129,7 +2129,7 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds a `TimedSkillId` per line of the list. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it.
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds a `TimedSkillId` per line of the list. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it. The field `mercenary_timed` holds the choice among the skills that the items of the mercenary cast.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -2153,7 +2153,11 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt`. `TimedSkill.group` holds it. The API serves it as `group` of `TimedSkillOption` |
 | Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts. One whose shape is not active does not count |
 | Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character, and those of its mercenary. An active Battle Command raises them |
-| Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |
+| Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it, and those that its items cast. A skill that comes from both counts once, at its highest level |
+| Skills that the items of the mercenary cast | `skills::mercenary_item_casts` | the `ItemCast`s of the items that the mercenary can use, without the charges |
+| Skills that the items of the mercenary cast | `available_mercenary_timed_skills(kind, character, choice)` | their list of `TimedSkill`. `listed` and `active` make it, as for the character, but without looking at the hands |
+| Skills that the items of the mercenary cast | `casts_of_the_mercenary` | levels without any skill but these casts. So no point of the character counts in a formula |
+| Skills that the items of the mercenary cast | `SheetChoice.mercenary_timed_skills`, from the parameter `mercenaryTimedSkills`, and the field `mercenaryTimedSkills` of `CharacterStats` | the choice and the list for the API |
 | How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
 | Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
 | Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |

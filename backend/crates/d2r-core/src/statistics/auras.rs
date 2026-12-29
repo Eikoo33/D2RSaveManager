@@ -113,6 +113,9 @@ pub struct AuraChoice {
     /// The skills with a duration that the user chose, by skill: one can have no effect, as when
     /// another one excludes it ([`timed_skills`](super::timed_skills)).
     pub timed: BTreeSet<TimedSkillId>,
+    /// The skills that the items of the mercenary cast and that the user chose. They act on the
+    /// mercenary alone.
+    pub mercenary_timed: BTreeSet<TimedSkillId>,
 }
 
 impl AuraChoice {
@@ -126,6 +129,7 @@ impl AuraChoice {
             own: [None; 2],
             others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
             timed: BTreeSet::new(),
+            mercenary_timed: BTreeSet::new(),
         }
     }
 

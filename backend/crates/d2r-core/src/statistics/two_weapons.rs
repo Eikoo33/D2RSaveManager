@@ -90,10 +90,10 @@ pub fn character_two_weapons(
 }
 
 /// The values of the mercenary of `character` with each of the two weapons it holds: the one of
-/// the right hand, then the one of the left hand. They count the auras of `choice` and the
-/// skills with a duration of the character that it makes active and that reach the mercenary, those of the
-/// character with its items of `weapon_set`, never a skill of the mercenary. `None` unless it
-/// holds a weapon it can use in each hand.
+/// the right hand, then the one of the left hand. They count the auras of `choice` and the skills
+/// with a duration that it makes active: those of the character that reach the mercenary, with its
+/// items of `weapon_set`, and those that the items of the mercenary cast. They never count a skill
+/// of the mercenary. `None` unless it holds a weapon it can use in each hand.
 pub fn mercenary_two_weapons(
     kind: GameKind,
     character: &Character,
@@ -173,6 +173,7 @@ mod tests {
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, character_damage};
+    use crate::statistics::timed_skills::TimedSkillId;
 
     /// Identifiers of skills (`skills.txt`).
     const PENETRATE: i32 = 23;
@@ -202,6 +203,7 @@ mod tests {
     const LIGHTNING_SKILL_DAMAGE: i32 = 330;
     const COLD_SKILL_DAMAGE: i32 = 331;
     const LEVEL_REQUIREMENT: i32 = 92;
+    const CAST_ON_STRIKING: i32 = 198;
     const NORMAL_DAMAGE: i32 = 111;
 
     #[tag(unit)]
@@ -222,6 +224,7 @@ mod tests {
             (LIGHTNING_SKILL_DAMAGE, "passive_ltng_mastery"),
             (COLD_SKILL_DAMAGE, "passive_cold_mastery"),
             (LEVEL_REQUIREMENT, "item_levelreq"),
+            (CAST_ON_STRIKING, "item_skillonhit"),
             (NORMAL_DAMAGE, "item_normaldamage"),
         ] {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
@@ -766,5 +769,40 @@ mod tests {
             shown,
             [(1, (2745, 3752), (657, 908)), (0, (2745, 3795), (323, 468))]
         );
+    }
+
+    /// Checked in the game on a barbarian mercenary: Venom 15 of Treachery adds 305–325 to each
+    /// weapon. The poison of 7 over 3 seconds of the War Sword then lasts 0.4 second, and leaves less
+    /// than one point. So 264–316 becomes 562–634, and 274–451 becomes 579–776.
+    #[tag(unit)]
+    #[test]
+    fn venom_of_the_armour_of_a_mercenary_counts_for_each_of_its_two_weapons() {
+        const VENOM: i32 = 278;
+        let poison = [(POISON_MIN, 24), (POISON_MAX, 24), (POISON_LENGTH, 75)];
+        let lightning = [(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 94)];
+        let mut treachery = worn("uui", 3, &[(CAST_ON_STRIKING, 25)]);
+        treachery.stats[0].layer = VENOM * 64 + 15;
+        let hiring = hiring_a_barbarian(vec![
+            worn("wsd", 4, &poison),
+            worn("9cr", 5, &lightning),
+            treachery,
+        ]);
+        let venom = TimedSkillId {
+            skill_id: VENOM,
+            of_an_item: true,
+        };
+        let choice = AuraChoice {
+            mercenary_timed: [venom].into(),
+            ..AuraChoice::default()
+        };
+        let set = WeaponSet::First;
+        let weapons = mercenary_two_weapons(GameKind::Warlock, &hiring, set, &choice);
+        let added = weapons.expect("two weapons").map(|weapon| {
+            let damage = weapon.with_skills.and_then(|values| values.damage);
+            let (min, max) = total(&weapon.damage);
+            let with = total(&damage.expect("the poison of Venom"));
+            (with.0 - min, with.1 - max)
+        });
+        assert_eq!(added, [(305 - 7, 325 - 7), (305, 325)]);
     }
 }

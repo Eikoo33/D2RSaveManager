@@ -21,6 +21,8 @@ pub struct SheetChoice {
     /// The skills with a duration that the user chose, by identifier
     /// ([`TimedSkillOption::id`](crate::scan::timed_skills_dto::TimedSkillOption::id)).
     pub timed_skills: BTreeSet<TimedSkillId>,
+    /// Those that the user chose among the skills that the items of the mercenary cast.
+    pub mercenary_timed_skills: BTreeSet<TimedSkillId>,
 }
 
 impl SheetChoice {
