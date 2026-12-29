@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:10:06Z'
+updated_date: '2026-12-29T20:11:27Z'
 labels:
   - game-data
   - docs
@@ -209,4 +209,6 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 41 | right (capture) | Qarom, set I instead of II: Holy Fire of level 29 gives 457-1144, as calculated. The attributes, life 1002, mana 223, stamina 432 and the resistances in Hell -40 / -37 / -41 / -38 are right too |
 | 2026-12-29 | 42 | **different**, corrected by TASK-252 (two captures) | Valhara without her Annihilus. Set I: Magic Arrow 929-6312 and 7864, Multiple Shot 884-6066 and 5446, as calculated. Set II with her aura Fanaticism: Attack 312-1301 and 6632, as calculated; Multiple Shot 293-1220 and 6632, the application gives 285-1220 |
 | 2026-12-29 | 43 | right, confirmed by the user | Baltazar, set I, Defiance on the right button: defense 27, then 45 |
+| 2026-12-29 | 50 | right, confirmed by the user | Zanya, set I: defense 1568, 3136 with Frozen Armor, 4625 with Chilling Armor |
+| 2026-12-29 | 44 | right for Zanya, confirmed by the user; Eikrud left | Zanya, set I, with the aura Defiance of her mercenary: defense 5331 |
 <!-- SECTION:NOTES:END -->
