@@ -1128,6 +1128,8 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 | `character_counted` | the active items of a character: those of `Character.items` that are worn in use or charms of the inventory |
 | `mercenary_counted` | the active items of a mercenary: every item of `Character.merc_items` |
 
+The statistics of a character are computed once per weapon set. `statistics::character_statistics` and `statistics::character_breakdown` return two values, set I then set II.
+
 ### The two tabs of weapons
 
 Rule: [The two tabs of weapons](../functional/business-rules.md#the-two-tabs-of-weapons).
@@ -1152,10 +1154,6 @@ A slot number means a slot of the file only in the bytes that `d2r-save` reads a
 | `the_hands_and_the_buttons_are_those_of_the_tabs_of_the_game` (`d2r-save/tests/reference_saves.rs`) | the reference saves, those saved with the tab II in hand included |
 | `a_hand_is_warned_with_its_weapon_set_and_another_slot_with_the_set_in_hand` (`equipment.rs`) | the set of the warnings |
 | the tests of `move_service/tests/weapon_sets.rs` | the slot written in the file, read back by tab, for a move and for a series |
-
-### Statistics of each weapon set
-
-The statistics of a character are computed once per weapon set. `statistics::character_statistics` and `statistics::character_breakdown` return two values, set I then set II.
 
 ### An item counts only if its wearer can use it
 
