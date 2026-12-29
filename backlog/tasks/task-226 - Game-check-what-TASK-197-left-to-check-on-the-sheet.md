@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:17:14Z'
+updated_date: '2026-12-29T20:19:04Z'
 labels:
   - game-data
   - docs
@@ -217,4 +217,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 70 | to read, values that tell the rules apart | Regenerate Mana, with all the levels / with the points only / with level 1: Azula 157 / 85 / 37 (set I), Kara 161 / 101 / 65, Ella 354 / 258 / 30, Zanya 162 / 30 / 30 (set I) |
 | 2026-12-29 | 49 | right for the three armours (one capture, two readings confirmed by the user) | Azula, set I, level 7: Shiver Armor 2586, Chilling Armor 3058 and 37-43 of damage, all as calculated |
 | 2026-12-29 | 70 | **different**, rule found, TASK-253 (capture) | Azula, set I, in town: Regenerate Mana 85 % = 7 of the items + 78 for her 5 points in Warmth. The application gives 157 %. The 13 other whole lines of the screen are right |
+| 2026-12-29 | 51 | right, confirmed by the user | Anjali, set II, Cloak of Shadows: defense 308, then 403 |
 <!-- SECTION:NOTES:END -->
