@@ -1,9 +1,10 @@
 ---
 id: TASK-251
 title: Every tab comes back where it was left
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T19:32:35Z'
+updated_date: '2026-12-29T19:35:07Z'
 labels:
   - frontend
 milestone: m-15
@@ -39,3 +40,20 @@ Areas that lose their position, measured in the browser: the grid of the charact
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | positions kept in the other tabs, the open sheet and the item card, documents | | | in progress |
+| 2 | 2 | orchestrator | runner, doc-reviewer, PDF if the guide changes, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | every tab keeps its position, in 1.10, started now | user |
+<!-- SECTION:NOTES:END -->
