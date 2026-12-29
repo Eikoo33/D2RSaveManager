@@ -1134,9 +1134,20 @@ mod tests {
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
         let stats = scan(&store, file, "", FRENCH_ITEMS).stats;
         let [first, second] = &stats.passive_chances;
-        assert_eq!(first.len(), 1);
+        // one for each sword
+        let values: Vec<_> = first
+            .iter()
+            .map(|chance| {
+                let weapon = chance.weapon.as_ref().expect("one of two weapons");
+                (chance.kind, chance.value, weapon.name.as_str())
+            })
+            .collect();
+        let kind = PassiveChanceKind::CriticalStrike;
+        assert_eq!(
+            values,
+            [(kind, 35, "Grand chagrin"), (kind, 19, "Épée de phase")]
+        );
         let critical_strike = &first[0];
-        assert_eq!(critical_strike.kind, PassiveChanceKind::CriticalStrike);
         assert_eq!(
             critical_strike.text,
             "35% de chances d’infliger un coup critique"

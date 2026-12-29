@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:40:04Z'
+updated_date: '2026-12-29T20:47:43Z'
 labels:
   - game-data
   - docs
@@ -40,6 +40,7 @@ Open points to ask the user when the task starts: which characters and items to 
 - [ ] #7 Each test of section 2 has a result in the notes: confirmed, wrong or left out by the user
 - [ ] #8 The rule of Warmth is found, or its disagreement stays described with the new captures
 - [ ] #9 The user has chosen what to do with the tests of section 3
+- [ ] #10 Every result of the checks in the game, right or different, is written in the document of its rule with its proof: the character, the weapon set and the values read (user request, 2026-12-29)
 <!-- AC:END -->
 
 ## Definition of Done

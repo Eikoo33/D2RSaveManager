@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
-updated_date: '2026-12-29T20:46:27Z'
+updated_date: '2026-12-29T20:47:02Z'
 labels:
   - backend
   - docs
@@ -37,6 +37,8 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 - [ ] #7 The line of critical strike and the pierce of each weapon count the bonus of this weapon, not the one of the other hand
 - [ ] #8 The chances to cast and the reanimations of the two weapons are both shown
 - [ ] #9 A mercenary with two swords follows the same rule, marked as deduced
+- [ ] #10 business-rules.md has one section that gathers everything known on two weapons in hand: which cell is the right hand, who can hold two weapons, what each hand counts, the order of the lines, each fact with its source (table, capture, Maxroll, players, deduced)
+- [ ] #11 The user guide explains in a few plain sentences what each hand counts
 <!-- AC:END -->
 
 ## Definition of Done

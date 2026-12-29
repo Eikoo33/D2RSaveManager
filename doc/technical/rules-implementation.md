@@ -1236,8 +1236,8 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | `Steps::of`, `Steps::scaled`, `Steps::raised`, `Steps::and` | the steps: a first share, a multiplication and a division, lines that are a percent of the whole, the sum of two values |
 | `Steps::bounds` | the value of the game after the last step |
 | `shares::shared_ranges(exact, unit)` | the whole points of several damages. Each damage has a minimum and a maximum. The sum of the minimums is rounded down once, and so is the sum of the maximums. No minimum goes above its maximum |
-| `Steps::exact`, `Steps::rounded_to(bounds)` | `exact` gives the exact value with its unit. `rounded_to` keeps the lines and gives them the whole value of `shared_ranges` |
-| `Steps::shared` | the lines shown. It calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
+| `Steps::exact`, `Steps::rounded_to(bounds)` | `exact` gives the exact value with its unit. `rounded_to` keeps the lines and gives them the whole value of `shared_ranges`. It shares the points as `Steps::shared` does |
+| `Steps::shared`, `Steps::shared_at(value)` | the lines shown. `shared_at` calls `shared_to` once, with the exact values and the value of the game. Without a result, it keeps the lines of the steps |
 | `DamageSteps`, `in_whole_points` (`statistics::damage`) | a damage before its lines are shown, then its conversion into a `Damage` |
 | `StatTotals::in_eighths` | a statistic before its part per level is rounded down, in eighths of a point (`EIGHTHS`) |
 | `Bonuses::from` | the bonuses of the items by source. The sources share the points of each statistic per level. All the details of the statistics start from it |
@@ -1285,6 +1285,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Weapon.alone` | whether the other hand holds nothing. An item that does not count still fills this hand |
 | `held_weapons` | the usable weapon of each hand of the character |
 | `character_weapons` | the weapons of `held_weapons` when there are two |
+| `sheet_totals` | the bonuses of the items for the values that the sheet gives once. With two weapons, it calls `character_sheet_totals`. Otherwise it calls `character_detailed_totals` ([Two weapons in hand](#two-weapons-in-hand)) |
+| `sheet_totals_of_the_mercenary` | the same for the mercenary, with `mercenary_sheet_totals` and `mercenary_items_detailed_totals` |
 | `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
 | `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
@@ -1429,7 +1431,7 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
   - a weapon that the character cannot use;
   - a weapon of another type;
   - a throwing knife;
-  - Levitate.
+  - Levitation Mastery (`Levitate` in `skills.txt`).
 
 ### Two weapons in hand
 
@@ -1442,6 +1444,9 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
 | `damage::character_weapons` | the usable weapon of each hand of the character |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
+| `damage::sheet_totals`, `damage::sheet_totals_of_the_mercenary` | the statistics of the items for [what the sheet gives once](../functional/business-rules.md#what-the-sheet-gives-once): the advanced statistics and the attack speed |
+| `placement::attributes::character_sheet_totals`, `mercenary_sheet_totals` | the statistics of the items without those of the left weapon that act on the hits. The left weapon keeps those that `StatDef::acts_by_itself` finds |
+| `StatDef::acts_by_itself` of `codec_tables` | whether a statistic is a chance to cast (`descfunc` 15) or a reanimation (`descfunc` 23). The column `descfunc` of `itemstatcost.txt` chooses the form of the text |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
 | `damage::weapon_damage` | the damages of a weapon: without the skills, then with them |
@@ -1449,9 +1454,12 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
 - `character_hit_totals` keeps the percents of an element of the other weapon. Their `damagerelated` is empty.
+- `totals_without` of `placement::attributes` does the work of the two rules, that of the hits and that of the sheet. Its last argument tells which statistics leave.
+- `character_with_skills` and `mercenary_with_skills` keep the statistics of both weapons for their single attack rating.
 - `held_weapon` keeps the damages with the skills only when they differ from the damages without them.
 - With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
+- `both_weapons_give_their_chances_to_cast_and_their_reanimations` of `advanced.rs` checks the exception, for a character and for a mercenary.
 
 ### Two weapons of a mercenary
 
@@ -1477,6 +1485,7 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 - The test `an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary` of `character_scan.rs` checks this difference.
 - With two swords, `damage::mercenary_damage` returns `None`.
 - With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
+- Three tests check the rule of the right hand: `the_right_sword_of_a_mercenary_alone_gives_what_acts_on_the_hits`, `with_two_swords_the_attack_speed_of_a_mercenary_counts_that_of_the_right_hand` and `a_skill_of_a_mercenary_adds_to_what_its_right_sword_gives_to_the_hits`.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
 ### Defense of the character
@@ -1534,12 +1543,14 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `shares::shared_lines`, `statistics::detail` | the first shares the points of the sum between the parts ([Whole points of the parts](#whole-points-of-the-parts)). The second leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
-- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
+- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. For a character, `damage::sheet_totals` gives these totals. `character_statistics`, `character_breakdown` and `character_with_skills` read it too, so the attack speed is the same everywhere.
+- For a mercenary, `damage::sheet_totals_of_the_mercenary` gives them. `mercenary_statistics`, `mercenary_breakdown` and `mercenary_with_skills` read it too. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
 - `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
 - `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
   - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
   - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- The tests `the_right_claw_alone_gives_what_acts_on_the_hits_of_the_reference_assassin` and `a_weapon_gives_what_acts_on_the_hits_in_the_right_hand_only` check the captures of Anjali and of Picsou. `a_weapon_alone_gives_what_acts_on_the_hits_in_either_hand` checks a single weapon.
 - The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers the advanced statistics whose text shows a number, both kinds of game and both languages.
 
 ### Resistances
@@ -1750,15 +1761,18 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
 - `SkillUse::accepts_bare_hands` tells whether a character without a weapon can use a skill. It reads the types of weapons of the skill. `selected_skill` calls it when `used_weapons` gives bare hands. It does not call it for a mercenary.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. `SkillPercents.weapon_part` holds the part, over `WHOLE_WEAPON`.
-- `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines. The skill gives what the part takes away as a negative `mindamage` and `maxdamage`. So the percents of `damage::physical` need no change.
-- `part_of_the_hit` applies the part to the normal damage (`damage::normal_damage`) and to the elemental damages. `shares::shared_ranges` then rounds the sum down once. `joined` then adds the own damage of the skill. It does so for each calculation that adds this damage, such as the blades and the arrows.
+- `part_of_the_hit` takes the part of the whole points of each damage. The physical damage already has its percents, its rounding and its normal damage. `shares::shared_ranges` then rounds the sum down once. `joined` then adds the own damage of the skill. It does so for each calculation that adds this damage, such as the blades and the arrows.
 - For `WEAPON_AS_ITS_ELEMENT`, `selected_skill` follows these steps:
   1. It removes the percent of the element from the totals of the items.
   2. It keeps the physical damage and the damage of the element.
   3. It joins the own damage.
-  4. It calls `part_of_the_hit` without a `normal` damage. This function then takes the part of the whole points of each damage.
+  4. It calls `part_of_the_hit`, as for Multiple Shot. The own damage then has the part too.
 - `Cast::raised` looks at `DamageByLevel.steps` of the minimum. When they are all 0, the lines of the synergies add 0 to the minimum. The spells, the own damages of the skills and the missiles all use `Cast::raised`.
-- For `OWN_DAMAGE_RAISED`, `damage::physical` gets the lines of the own damage as flat damages (`mindamage`, `maxdamage`). The percents then raise them. `SkillPercents.of_the_whole` holds the percent of `ddam calc1`. `part_of_the_hit` applies this percent to the whole damage and to each line.
+- For `OWN_DAMAGE_RAISED`, `damage::physical` gets the lines of the own damage as flat damages (`mindamage`, `maxdamage`). The percents then raise them. The part of the weapon comes before these percents:
+  1. `Attacker::damage_before_percents` gives the damage that the percents raise. `damage::raised_lines` holds its lines.
+  2. The skill gives what the part takes away as a negative `mindamage` and `maxdamage`.
+  3. `part_of_the_hit` gets the normal damage (`damage::normal_damage`) in its `normal` argument. For the physical damage, it takes the part of this normal damage only.
+- `SkillPercents.of_the_whole` holds the percent of `ddam calc1`. `part_of_the_hit` applies this percent to the whole damage and to each line.
 - `converted_percent` is the formula beside the text `Convphy2elemalt` or `Convphy2magalt` of a description. The game swaps the two names. `Convphy2elemalt` says "to Magic Damage". So the kind comes from the element of the skill. A skill without an element gives magic damage.
 - A `damage` that is there is complete. `Spell` never holds a part of a damage.
 
@@ -1787,8 +1801,9 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
-| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the capture of Multiple Shot of Valhara, and her weapon set II |
-| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the same capture in memory with its lines, then the normal damage and the poison, then a type of damage at 0 |
+| `multiple_shot_of_the_reference_amazon_keeps_a_part_of_her_whole_damage` | `tests/selected_skill_reference_saves.rs` | the two captures of Multiple Shot of Valhara: her weapon set I, then her weapon set II with Fanaticism. Also her weapon set II without an aura |
+| `a_skill_keeps_a_part_of_the_whole_damage_rounded_down_once`, `a_part_of_the_whole_damage_counts_the_normal_damage_and_the_poison`, `a_kind_of_which_the_part_has_no_point_is_left_out` | `src/statistics/selected_skill.rs` | the first capture in memory with its lines, then the normal damage and the poison, then a type of damage at 0 |
+| `the_part_of_the_weapon_is_taken_after_the_percents`, `the_lines_of_a_part_add_up_when_their_exact_values_exceed_it` | `src/statistics/selected_skill.rs` | the second capture in memory, then a detail whose exact lines exceed the value of the game |
 | `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
 | `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
@@ -1957,6 +1972,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `timed_skills::levels_with`: first the skills of the class, then those of the items. For a mercenary, it reads those of `timed_skills::mercenary_skills_with`. These levels count an active Battle Command |
+| `passives::OF_THE_POINTS` | `manarecoverybonus`, the statistic of Warmth. A skill that gives it counts its invested points (`SkillLevel.base`), not its level with the items. `Source::Skill` then holds these points as its level |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
@@ -1971,7 +1987,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `passive_lines::character_passive_lines(kind, character, weapon_set, choice, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
 | `passive_lines::counted_passives(kind, character, weapon_set, choice)` | the passive skills that count, each one with its statistics. The `AuraChoice` tells whether Battle Command raises their levels. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
-| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
+| `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts, each with the level that counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
 | `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
 | `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
@@ -1982,14 +1998,18 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 
 | Function or type | What it does |
 |---|---|
-| `passive_chances::character_passive_chances(kind, character, weapon_set, choice, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `passive_chances::character_passive_chances(kind, character, weapon_set, choice, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls, weapon }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `Hits` | the hits with one of two weapons, or all the hits of the character: the Deadly Strike and the pierce of the items that count for them |
+| `passive_chances::lines_of` | the lines of a kind: one per `Hits`, or a single one when both have the same value by the same skills |
 | `passive_chances::chance` | a chance from its rolls: the whole value, the part of each roll and the text |
 | `passive_chances::capped` | the chance of a roll: the sum of its sources, at most 100, closed by a line `Source::Cap` |
 | `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
 | `d2r-app` `PassiveChance::new` | the chance of the API, its sources named. Served as `CharacterStats.passiveChances`, one list per weapon set |
 
-- `character_passive_chances` reads the weapons with `damage::held_weapons`, the right hand first. It keeps the masteries of each weapon by their `passiveitype`. The same masteries in both hands give one line.
-- Only a `CriticalStrike` or a `Pierce` takes the line of the items away. A `ThrownCriticalStrike` does not.
+- `character_passive_chances` reads the two weapons with `damage::character_weapons`, the right hand first. It keeps the skills of each weapon by their `passiveitype`.
+- The items of the right hand come from the lines `advanced`. Those of the left hand come from `character_hit_totals`, without the right weapon.
+- `weapon` is the index of the item. It is `None` without two weapons, and on a single line for both. `PassiveChance::new` makes a `ChanceWeapon { name, itemId }` of it.
+- Only a `CriticalStrike` or a `Pierce` of the right hand takes the line of the items away. A `ThrownCriticalStrike` does not.
 - The computation only uses integers. `chance` keeps the product of the failed chances and the matching power of 100.
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
@@ -2047,6 +2067,8 @@ Eikrud is not a reference save. The test builds him in memory.
 | Test | File | What it checks |
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| `only_the_invested_points_of_warmth_count` | `passives.rs` | Warmth with 1 and 5 points that the items raise, then without a point |
+| `only_the_invested_points_of_warmth_count_in_the_regeneration_of_mana`, `warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress` | `with_skills.rs` | the captures of Azula, in memory, and of Ilda |
 | `the_skills_listed_are_these_in_both_kinds_of_game` | `passive_lines.rs` | the exact list of the passive skills with a line, in both kinds of game |
 | the tests of `passive_lines_reference_saves.rs` | `d2r-core/tests/` | the lines of Valhara, Picsou and Anjali with each weapon set |
 | `the_skills_that_give_a_chance_are_these_in_both_kinds_of_game` | `passive_chances.rs` | the exact list of the skills that give a chance of critical strike or of pierce, in both kinds of game |

@@ -5888,8 +5888,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Regenerate Mana 758%",
-                "value": 758,
+                "text": "Regenerate Mana 650%",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -5911,8 +5911,8 @@
                     "name": "Warmth",
                     "itemId": null,
                     "pieces": null,
-                    "level": 10,
-                    "value": 138
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",
@@ -6083,8 +6083,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Regenerate Mana 686%",
-                "value": 686,
+                "text": "Regenerate Mana 650%",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -6106,8 +6106,8 @@
                     "name": "Warmth",
                     "itemId": null,
                     "pieces": null,
-                    "level": 4,
-                    "value": 66
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",

@@ -80,12 +80,42 @@ fn the_skills_of_an_amazon_and_her_items_make_two_chances_with_both_weapon_sets(
     }
 }
 
+/// The swords of Picsou, a Barbarian: Grief gives 20 % of Deadly Strike, the Phase Blade gives none.
+/// He holds Grief in the right hand.
+#[tag(integration)]
+#[test]
+fn each_sword_of_a_barbarian_counts_its_own_deadly_strike() {
+    let mut picsou = character(&saves().join("Picsou.d2s"));
+    // each line, by the slot of its weapon
+    let by_slot = |picsou: &Character| {
+        let (chances, advanced) = chances(picsou, WeaponSet::First);
+        assert!(!advanced.contains(&"item_deadlystrike"));
+        let of = |chance: &PassiveChance| {
+            let weapon = chance.weapon.expect("one of two weapons");
+            (picsou.items[weapon].body_location, chance.value)
+        };
+        chances.iter().map(of).collect::<Vec<_>>()
+    };
+    assert_eq!(by_slot(&picsou), [(4, 35), (5, 19)]);
+    for item in &mut picsou.items {
+        item.body_location = match item.body_location {
+            4 => 5,
+            5 => 4,
+            other => other,
+        };
+    }
+    assert_eq!(by_slot(&picsou), [(4, 19), (5, 35)]);
+}
+
 #[tag(integration)]
 #[test]
 fn the_mastery_of_a_barbarian_counts_with_his_swords_alone() {
     assert_eq!(
         shown("Picsou.d2s", WeaponSet::First),
-        ["35% Chance of Critical Strike = 19 (19) + 16 (20)"]
+        [
+            "35% Chance of Critical Strike = 19 (19) + 16 (20)",
+            "19% Chance of Critical Strike = 19 (19)",
+        ]
     );
     assert!(shown("Picsou.d2s", WeaponSet::Second).is_empty());
 }
@@ -130,7 +160,7 @@ fn the_parts_of_every_chance_add_up_on_the_reference_saves() {
             }
         }
     }
-    // two for each set of Valhara and of Lydia, one for the set I of Picsou and
-    // for the set II of Anjali
-    assert_eq!(count, 10);
+    // two for each set of Valhara and of Lydia, two for the set I of Picsou and
+    // one for the set II of Anjali
+    assert_eq!(count, 11);
 }

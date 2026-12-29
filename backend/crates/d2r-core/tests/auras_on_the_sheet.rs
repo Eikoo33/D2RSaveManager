@@ -700,16 +700,16 @@ fn an_aura_adds_to_the_lines_of_the_advanced_statistics() {
     }));
     let warmth = Source::Skill {
         skill_id: WARMTH,
-        level: 10,
+        level: 1,
     };
     // 45 of her items
     assert_eq!(
         (mana.text.as_str(), skills),
         (
-            "Regenerate Mana 758%",
+            "Regenerate Mana 650%",
             Some((
-                758,
-                vec![(warmth, 138), (aura(MEDITATION, 12, MercenaryItem), 575)]
+                650,
+                vec![(warmth, 30), (aura(MEDITATION, 12, MercenaryItem), 575)]
             ))
         )
     );

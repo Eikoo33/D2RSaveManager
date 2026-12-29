@@ -20,6 +20,20 @@ pub struct PassiveChance {
     pub text: String,
     /// The successive rolls that make it, at least one, in their order. The pierce has one.
     pub rolls: Vec<ChanceRoll>,
+    /// The weapon whose hits have it, when it is that of one of two weapons; absent when both have
+    /// it, or with a single weapon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weapon: Option<ChanceWeapon>,
+}
+
+/// The weapon whose hits have a chance.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChanceWeapon {
+    /// The name of the weapon, in the item language.
+    pub name: String,
+    /// The id (`ItemRecord.id`) of the weapon.
+    pub item_id: String,
 }
 
 /// What a chance is for.
@@ -66,6 +80,10 @@ impl PassiveChance {
                     sources: names.lines(roll.detail),
                 })
                 .collect(),
+            weapon: chance.weapon.map(|index| ChanceWeapon {
+                name: (names.item)(index),
+                item_id: (names.item_id)(index),
+            }),
         }
     }
 }
@@ -81,13 +99,14 @@ mod tests {
     use super::PassiveChance;
     use crate::scan::statistics_dto::tests::NAMES;
 
-    /// The chance of `kind` with `rolls`, in JSON.
-    fn json(kind: CoreKind, rolls: Vec<Roll>) -> String {
+    /// The chance of `kind` with `rolls`, of the item `weapon`, in JSON.
+    fn json(kind: CoreKind, rolls: Vec<Roll>, weapon: Option<usize>) -> String {
         let chance = CoreChance {
             kind,
             value: 75,
             text: "75% chance".to_owned(),
             rolls,
+            weapon,
         };
         serde_json::to_string(&PassiveChance::new(chance, &NAMES)).expect("serializable")
     }
@@ -107,11 +126,23 @@ mod tests {
         let source = serde_json::to_string(&NAMES.lines(roll.detail.clone())).expect("sources");
         assert!(source.contains(r#""name":"Skill 9""#));
         assert_eq!(
-            json(CoreKind::CriticalStrike, vec![roll]),
+            json(CoreKind::CriticalStrike, vec![roll], None),
             format!(
                 r#"{{"kind":"criticalStrike","value":75,"text":"75% chance","rolls":[{{"chance":63,"value":62,"sources":{source}}}]}}"#
             )
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_chance_of_one_of_two_weapons_names_it() {
+        let written = json(CoreKind::Pierce, vec![], Some(3));
+        let weapon = format!(
+            r#""rolls":[],"weapon":{{"name":"{}","itemId":"{}"}}}}"#,
+            (NAMES.item)(3),
+            (NAMES.item_id)(3)
+        );
+        assert!(written.ends_with(&weapon), "{written}");
     }
 
     #[tag(unit)]
@@ -123,7 +154,7 @@ mod tests {
             (CoreKind::Pierce, "pierce"),
         ] {
             let start = format!(r#"{{"kind":"{name}","#);
-            assert!(json(kind, vec![]).starts_with(&start), "{name}");
+            assert!(json(kind, vec![], None).starts_with(&start), "{name}");
         }
     }
 }
