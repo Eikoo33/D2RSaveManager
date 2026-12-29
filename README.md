@@ -5,7 +5,7 @@ Local save manager for **Diablo II: Resurrected**, on Windows.
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
-- see what the passive skills and the auras you choose add to these statistics, with the defense, the attack rating and the damage;
+- see what the passive skills, the auras and the active skills you choose add to these statistics, with the defense, the attack rating and the damage;
 - follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is;
 - start a dated collection. It counts only what you find after its start. Once complete, it becomes a trophy;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
@@ -121,7 +121,7 @@ See [Getting started](doc/functional/user-guide.md#getting-started) and [Setting
 - Windows only.
 - Reads the `.d2s` saves of versions 97 to 105 and the `.d2i` shared stashes.
 - Expansion and Reign of the Warlock characters only, softcore and hardcore kept apart. Classic characters are not supported, by choice: the game gives them no way to pass items between characters, which is what the application is for.
-- The statistics count the passive skills and the chosen auras that change a value of the sheet. They do not count the skills that are cast.
+- The statistics count the passive skills and the chosen auras that change a value of the sheet. They count a skill that is cast, such as Battle Orders, only when you tick it as active.
 
 Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 

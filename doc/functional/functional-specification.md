@@ -396,9 +396,9 @@ The interface is a web application, served on the user's machine by the backend,
   |---|---|
   | **Base** | the values of the save, without items |
   | **With its items** | with the items counted by [`RG-PERS-01`](#rg-pers-01) |
-  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills and the auras that count ([`RG-PERS-03`](#rg-pers-03)) |
+  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills, the auras that count ([`RG-PERS-03`](#rg-pers-03)) and its active skills ([`RG-PERS-10`](#rg-pers-10)) |
 
-  The column "With the skills" shows only when a passive skill or an aura changes a value of these columns.
+  The column "With the skills" shows only when a skill or an aura changes a value of these columns.
 
   - **Statistics shown**:
 
@@ -423,7 +423,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
-    | the words of the choice of the auras | interface language |
+    | the words of the choice of the auras and of the active skills | interface language |
     | in the Skills block: the names of the values, of the shapes and of Holy Shield | item language |
     | in the Skills block: the title, "Left" and "Right", the levels and the sentences | interface language |
     | the other words of a detail | interface language |
@@ -431,6 +431,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
   - **Skills of the two buttons**: a block under the equipment doll ([`RG-PERS-08`](#rg-pers-08)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
+  - **Choice of the active skills**: it is under the choice of the auras ([`RG-PERS-10`](#rg-pers-10)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
     - the values "with its items";
     - the values "with the skills";
@@ -446,7 +447,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Colour | Meaning (en / fr) |
     |---|---|
     | blue | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
-    | red | "Lowered by items" / « Diminué par les objets » |
+    | red | "Lowered by items or skills" / « Diminué par les objets ou les compétences » |
     | gold | "At its maximum" / « À son maximum » |
 
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
@@ -455,7 +456,7 @@ The interface is a web application, served on the user's machine by the backend,
     - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)).
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
-    No passive skill nor aura that counts lowers a value. So the legend of the red only names the items.
+    An active skill can lower a value. Example: Berserk brings the defense to 0.
 
   - **Level and experience**: the bar under the tabs shows the level, an experience bar and the percent reached towards the next level.
   - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
@@ -471,9 +472,10 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-pers-09"></a>**EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
-  - **With the skills**: with its items, its passive skill and the auras that count ([`RG-PERS-03`](#rg-pers-03)). The values have the same places as those of the character. The column, the rows and the lines show only when its passive skill or an aura changes a value.
+  - **With the skills**: with its items, its passive skill, the auras that count ([`RG-PERS-03`](#rg-pers-03)) and some active skills of the character ([`RG-PERS-10`](#rg-pers-10)). The values have the same places as those of the character. The column, the rows and the lines show only when a skill or an aura changes a value.
   - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
   - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
+  - **Choice of the active skills**: it is under the choice of the auras. It offers only the skills that change the values of the mercenary. It is the same choice as on the Character tab ([`RG-PERS-10`](#rg-pers-10)).
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -669,7 +671,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
   - **Two values**: the values "with its items" never count the skills. The passive skills of the character, the passive skill of the mercenary and the auras give a second value, "with the skills".
   - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
-  - **When it exists**: a statistic has a value with the skills only when a passive skill or an aura changes it.
+  - **When it exists**: a statistic has a value with the skills only when a passive skill, an aura or an active skill ([`RG-PERS-10`](#rg-pers-10)) changes it.
   - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
   - **Masteries of a weapon**: the mastery of a weapon asks for a type of weapon. It counts when the character holds a weapon of this type and can use it. With bare hands, no mastery counts. With two weapons, each weapon has its own mastery ([`RG-PERS-07`](#rg-pers-07)).
   - **What they change**:
@@ -818,7 +820,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
-  - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **With the skills**: a passive skill, an aura or an active skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
     - A skill counts from level 1, by its points or by its items.
@@ -946,13 +948,14 @@ The interface is a web application, served on the user's machine by the backend,
     The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
-  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the user can choose the shape. Without a choice, it is the werewolf.
-  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
+  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the values are those of the active shape ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, it is the werewolf.
+  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
     - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Active skill that changes the values**: a sentence above the values of Smite tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items.
     - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
-    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It shows only when a skill was changed. The shape and Holy Shield do not change.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It shows only when a skill was changed. The active skills do not change.
     - **Memory**: the browser remembers the choices for each character.
     - **Mule**: its sheet has no such block.
     - **Sheet of a backup**: the block is there too, with the same choices.
@@ -996,6 +999,16 @@ The interface is a web application, served on the user's machine by the backend,
   - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
   - **Length of a poison**: the active skill Venom makes a poison last 0.4 second. A length under one second is given in tenths of a second.
   - **Left out**: the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value)).
+  - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one checkbox per skill of the list.
+    - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
+    - **Tooltip of the title**: "The save does not tell which skills are active. Tick the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Cochez celles à compter. »
+    - **Exclusion**: a tick takes away the ticks of the skills that cannot be active with this one.
+    - **Ticked skill that does not count**: its line is greyed and gives the reason. Examples: "Needs Werewolf active" / « Demande Hurleur nocturne actif », "Cannot be active with Fade" / « Impossible en même temps que Transparence ». Its box can still be clicked.
+    - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
+    - **Change**: the values are computed again. The former values stay until the new ones are there.
+    - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).
+    - **Skill that disappears**: it leaves the list, for example with its item. It is ticked again when it comes back.
+    - **Nothing to choose**: without a skill in the list, there is no block.
   - **To check in the game**: these rules come from the game data.
   - **Rules**: [Skills with a duration](business-rules.md#skills-with-a-duration).
 

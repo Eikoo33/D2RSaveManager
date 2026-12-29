@@ -26,6 +26,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Statistics](#statistics)
   - [Skills of the buttons](#skills-of-the-buttons)
   - [Choice of the auras](#choice-of-the-auras)
+  - [Choice of the active skills](#choice-of-the-active-skills)
   - [Detail of a value](#detail-of-a-value)
   - [Auras of the mercenary](#auras-of-the-mercenary)
   - [Skills tab](#skills-tab)
@@ -322,7 +323,7 @@ A legend is a line of samples that starts with the word "Legend" (`LegendRow`, [
 | Colour | Words |
 |---|---|
 | `--blue` | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
-| `--red` | "Lowered by items" / « Diminué par les objets » |
+| `--red` | "Lowered by items or skills" / « Diminué par les objets ou les compétences » |
 | `--gold` | "At its maximum" / « À son maximum » |
 
 The marks of the quests have their legend in the side window (see "Side window of the Quests tab").
@@ -673,7 +674,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a third column "With skills" / « Avec compétences », only when a passive skill or an aura changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
+- a third column "With skills" / « Avec compétences », only when a skill or an aura changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
 - a fixed layout. Each value column takes 27 % of the width. With the third column, the value columns take 19, 22 and 26 %. So the columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
@@ -685,7 +686,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
 - under a resistance, a row "With skills" / « Avec compétences »:
-  - it shows when a passive skill or an aura changes the resistance in at least one difficulty;
+  - it shows when a skill or an aura changes the resistance in at least one difficulty;
   - it also shows when only the detail changes. Example: the resistance was already at its maximum;
   - the other resistances have no such row;
   - its label is in `--muted`, indented 14 px;
@@ -697,7 +698,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - one line per statistic and parameter, in one column. So each aura, each skill cast at a level and each reanimated monster has its own line. The text of a line is the text of the game;
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because a line has no base to compare with;
-- after the lines of the items, the lines that a passive skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
+- after the lines of the items, the lines that a skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
 - then the passive skills of a character. Their title is "Passive skills" / « Compétences passives », in the same style. Without any row, there is no title;
 - in this group, first the chances of critical strike and of pierce, one row per chance:
   - the text is the text of the game, underlined with muted dots. The row opens its detail;
@@ -740,7 +741,7 @@ The [mockup](../design/selected-skills-mockup/README.md) is its model.
 **Card** (`SelectedSkillCard`). A block inside the block: a thin border, a darker background and no gold strip. Its padding is 7 × 8 px. From top to bottom:
 
 1. the head;
-2. the shape of a Druid or the checkbox of Holy Shield, when the skill has this choice;
+2. a sentence in `--muted`, when the values depend on an [active skill](#choice-of-the-active-skills). Example: "With Holy Shield, ticked in “Active skills”.";
 3. the values, 12.5 px, one row per value. The name is at the left, the value at the right;
 4. a sentence in `--muted`, for an aura or for a skill without a value.
 
@@ -763,7 +764,7 @@ The border of the icon turns `--gold` on hover and while the menu is open. The a
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet. So the edge of the sheet would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.
 
-**Way back.** A gold link under the cards. It is there only when a skill was changed. For a character, a change in either weapon set counts. The link changes neither the shape nor Holy Shield.
+**Way back.** A gold link under the cards. It is there only when a skill was changed. For a character, a change in either weapon set counts. The link does not change the active skills.
 
 | Wearer | Link |
 |---|---|
@@ -830,6 +831,23 @@ In the last two cases, only the tooltip names the weapon set. Examples of these 
 
 - another item: a helm that is usable only with the strength of the weapon of set II;
 - the bonus of a whole set: a set that is complete only with the weapon of set II.
+
+### Choice of the active skills
+
+`TimedSkillChoice`. The user ticks there the skills with a duration that are active, such as Battle Orders. The block is 10 px under the choice of the auras. It has the same look: no frame, the same title, the same lines and the same checkboxes (`ChoiceList`).
+
+- Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
+- A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
+- No box is ticked at first.
+- Without any skill to offer, the block is absent.
+
+**One line per skill**: the checkbox, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
+
+The lines are in one column. A skill has no icon there. So a long list stays easy to read in a narrow column.
+
+**Skills that exclude each other.** A tick takes away the ticks of the skills that cannot be active with it. It happens at once, without a question.
+
+**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active". The box stays ticked and can be clicked. So this line does not have the 45 % opacity of an aura that cannot be clicked.
 
 ### Detail of a value
 
