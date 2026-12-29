@@ -3943,9 +3943,17 @@ These options have no `count`.
 
 `levelInSet(level, set)` writes a level with its weapon set: "lvl 6 (weapon set II)" / « niv. 6 (jeu d'armes II) ». `AuraChoice` and `TimedSkillChoice` use it.
 
-The second weapon set is slots 11 and 12 of the equipment. `hasSecondWeaponSet(items)` tells whether one of them holds an item.
+The sets I and II are the two weapon tabs of the game. `CharacterDetail.weaponSetInHand` of the API is the set in hand at the last save, 1 or 2.
+
+| Set | Slots of the equipment |
+|---|---|
+| I | 4 and 5 |
+| II | 11 and 12 |
+
+`hasSecondWeaponSet(items)` tells whether the slot 11 or 12 holds an item.
 
 - `CharacterLayout` uses it. The Transfer tab offers no choice when both slots are empty.
+- `OwnerPanel` and `ItemMoveDialog` use it. They show the set I when both slots are empty (see [Owner panels](frontend-item-move.md#owner-panels-ownerpanel) and [Layout preview](frontend-item-move.md#layout-preview)).
 - `CharacterDetail` does not use it. The sheet of a character offers the choice even when both slots are empty. It offers none for a mule, nor for a save that could not be read.
 
 ## Global styles

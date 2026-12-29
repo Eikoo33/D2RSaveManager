@@ -392,6 +392,100 @@ describe('panel of an owner: reading again', () => {
     expect(titles(w)).toEqual(['Tab 1 (0)', 'Tab 2 (0)', 'Tab 3 (0)'])
   })
 
+  describe('weapon set shown', () => {
+    /** weapon in the slot 4 (set I) or 11 (set II) of the owner, named after its slot */
+    const weapon = (slot: number, ownerId = '/Azula') => rec(ownerId, slot, 'equipped', slot)
+    /** sheet of the character with these weapons, saved with this set in hand */
+    const saved = (weaponSetInHand: number, items: ItemRecord[], hiddenItems: ItemRecord[] = []) => ({
+      ...sheet(CHARACTERS[0], items, [], hiddenItems),
+      weaponSetInHand,
+    })
+    /** pressed button of the choice I / II, null when it is not offered; then the weapons drawn */
+    const shown = (w: VueWrapper) => {
+      const pressed = w.find('.swap button[aria-pressed="true"]')
+      return [pressed.exists() ? pressed.text() : null, ...w.findAll('.doll .tile').map((b) => b.attributes('title'))]
+    }
+    const readAgain = async () => {
+      store.revision++
+      await flushPromises()
+    }
+
+    it('opens each character on the set in hand at the last save', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await choose(w, '/Azula')
+      expect(shown(w)).toEqual(['II', 'Objet 11'])
+      characterSheet.mockResolvedValue(saved(1, [weapon(4, 'Mules/Bob'), weapon(11, 'Mules/Bob')]))
+      await choose(w, 'Mules/Bob')
+      expect(shown(w)).toEqual(['I', 'Objet 4'])
+    })
+
+    it('opens on the set in hand even when it is empty and the other one is not', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(1, [weapon(11)]))
+      await choose(w, '/Azula')
+      expect(shown(w)).toEqual(['I'])
+      await w.findAll('.swap button')[1].trigger('click')
+      expect(shown(w)).toEqual(['II', 'Objet 11'])
+    })
+
+    it('opens on the set II in hand that holds only a hidden item', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4)], [weapon(12)]))
+      await choose(w, '/Azula')
+      expect(shown(w)).toEqual(['II', 'Objet 12'])
+    })
+
+    it('sends the slots of the set shown when it opens', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await choose(w, '/Azula')
+      await w.findAll('.doll .slot')[SLOTS.findIndex((s) => s.key === 'lhand')].trigger('drop')
+      expect(w.emitted('drop')).toEqual([[{ owner: '/Azula', place: 'equipped', slot: 12 }]])
+    })
+
+    it('stays on the set chosen when the character is read again, whatever set is in hand', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await choose(w, '/Azula')
+      await w.findAll('.swap button')[0].trigger('click')
+      await readAgain()
+      expect(shown(w)).toEqual(['I', 'Objet 4'])
+    })
+
+    it('shows the set I, without a choice, while the set II is empty', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4)]))
+      await choose(w, '/Azula')
+      expect(shown(w)).toEqual([null, 'Objet 4'])
+      // a weapon arrives in the set II: the set shown does not change
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await readAgain()
+      expect(shown(w)).toEqual(['I', 'Objet 4'])
+    })
+
+    it('shows the set I when the last weapon of the set II shown leaves, the set II again if it comes back', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await choose(w, '/Azula')
+      characterSheet.mockResolvedValue(saved(2, [weapon(4)]))
+      await readAgain()
+      expect(shown(w)).toEqual([null, 'Objet 4'])
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await readAgain()
+      expect(shown(w)).toEqual(['II', 'Objet 11'])
+    })
+
+    it('opens on the set in hand once a character that could not be read is read', async () => {
+      const w = open()
+      characterSheet.mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Cannot read Azula.d2s'))
+      await choose(w, '/Azula')
+      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await readAgain()
+      expect(shown(w)).toEqual(['II', 'Objet 11'])
+    })
+  })
+
   it('empties the grids at once when the owner changes, before it is read', async () => {
     const w = open()
     await choose(w, '/Azula')

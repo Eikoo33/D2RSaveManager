@@ -21,6 +21,7 @@ import { unservedCells } from '../../../hiddenItems'
 import { withdrawUndo } from '../../../moveUndo'
 import { unpick } from '../../../selection'
 import { changed, isMule, toast } from '../../../store'
+import { hasSecondWeaponSet } from '../../../weaponSets'
 import EquipmentDoll from '../item-layout/EquipmentDoll.vue'
 import ItemGrid from '../item-layout/ItemGrid.vue'
 import ItemTile from './ItemTile.vue'
@@ -71,6 +72,8 @@ const loadError = ref<string | null>(null)
 /** items (hidden items included) and hidden cells of the chosen owner, or the error of their reading */
 const ownerItems = ref<ItemRecord[]>([])
 const ownerHidden = ref<OccupiedCells[]>([])
+/** weapon set in hand of the chosen character at its last save: 1 or 2 */
+const ownerSetInHand = ref(1)
 const layoutError = ref<string | null>(null)
 /** cell or slot chosen by dragging, by item id; forgotten when the destination changes */
 const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
@@ -151,7 +154,8 @@ async function readOwner() {
   try {
     const res = character.value
       ? await api.character(character.value.folder, character.value.name)
-      : await api.stash(owner.value)
+      : { ...(await api.stash(owner.value)), weaponSetInHand: 1 }
+    ownerSetInHand.value = res.weaponSetInHand
     ownerItems.value = [...res.items, ...res.hiddenItems]
     ownerHidden.value = unservedCells(res.hiddenCells, res.hiddenItems)
   } catch (e) {
@@ -303,8 +307,16 @@ const layoutItems = computed(() => [
   }),
   ...arriving.value,
 ])
-/** an item that arrives in a hand of the second weapon set (11, 12) shows set II */
-const weaponSet = computed(() => (arriving.value.some((r) => r.x > 10) ? 1 : 0))
+/**
+ * weapon set shown (0 = I, 1 = II): the one of the hand where an item arrives (4 and 5: I; 11 and 12: II), the set II if
+ * items arrive in both; otherwise the one in hand at the last save, or the set I when the set II is empty
+ */
+const weaponSet = computed(() => {
+  const slots = arriving.value.map((r) => r.x)
+  if (slots.some((x) => x > 10)) return 1
+  if (slots.some((x) => x === 4 || x === 5)) return 0
+  return hasSecondWeaponSet(ownerItems.value) ? ownerSetInHand.value - 1 : 0
+})
 const arrivingIds = computed(() => arriving.value.map((r) => r.id))
 const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === place.value))
 

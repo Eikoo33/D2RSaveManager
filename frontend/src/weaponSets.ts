@@ -1,7 +1,7 @@
 import type { ItemRecord } from './api'
 import { inLine, levelText, t } from './i18n'
 
-/** numbers of the weapon sets, by their index */
+/** numbers of the weapon sets, by their index: those of the tabs of the game */
 const WEAPON_SETS = ['I', 'II']
 
 /** views of the choice of the weapon set (`ViewSelector`): I (0) and II (1), each with its full name on hover */
@@ -13,8 +13,8 @@ export const levelInSet = (level: number, set: number) =>
   `${levelText(level)} (${inLine(t('layout.weaponSet', { n: WEAPON_SETS[set]! }))})`
 
 /**
- * true when the second weapon set holds something (slots 11 and 12 of the equipment): the layout of the Transfer tab
- * then offers the choice. The sheet of a character offers it even when they are empty
+ * true when the weapon set II holds something (slots 11 and 12 of the equipment): the layout of the Transfer tab then
+ * offers the choice. The sheet of a character offers it even when they are empty
  */
 export const hasSecondWeaponSet = (items: ItemRecord[]) =>
   items.some((r) => r.location === 'equipped' && (r.x === 11 || r.x === 12))

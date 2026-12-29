@@ -12,6 +12,7 @@ import {
 import type { Spot } from '../../../freeSpace'
 import { prunePicks, togglePick } from '../../../selection'
 import { store } from '../../../store'
+import { hasSecondWeaponSet } from '../../../weaponSets'
 import CarryConflicts from '../../common/item-move/CarryConflicts.vue'
 import CharacterLayout from '../../common/item-layout/CharacterLayout.vue'
 import FreeSpacePanel from '../../common/item-layout/FreeSpacePanel.vue'
@@ -64,12 +65,21 @@ const loadError = ref<string | null>(null)
 const loaded = ref(false)
 /** free spots of the size hovered in the free space, shown in green in the grids */
 const highlight = ref<Spot[]>([])
-/** result of a reading: items, hidden cells and items, duplicated items, or the message of a failure */
+/** weapon set chosen for the character shown (0 = I, 1 = II): the one in hand at the last save when it opens */
+const chosenWeaponSet = ref(0)
+/** weapon set shown: the set I while the set II is empty, since the layout then offers no choice */
+const weaponSet = computed({
+  get: () => (hasSecondWeaponSet([...items.value, ...hiddenItems.value]) ? chosenWeaponSet.value : 0),
+  set: (set) => (chosenWeaponSet.value = set),
+})
+/** result of a reading: items, hidden cells and items, duplicated items, set in hand, or the message of a failure */
 interface Reading {
   items: ItemRecord[]
   hidden: OccupiedCells[]
   hiddenItems: ItemRecord[]
   conflicts: CarryConflict[]
+  /** weapon set in hand at the last save, 1 or 2 */
+  setInHand: number
   error: string | null
 }
 
@@ -102,31 +112,36 @@ async function load() {
     highlight.value = []
   }
   // without an owner: no item
-  let next: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: null }
+  const nothing: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], setInHand: 1, error: null }
+  let next = nothing
   if (id !== '')
     try {
       const res = character.value
         ? await api.character(character.value.folder, character.value.name)
-        : { ...(await api.stash(id)), inventoryCarryConflicts: [] }
+        : { ...(await api.stash(id)), inventoryCarryConflicts: [], weaponSetInHand: 1 }
       next = {
         items: res.items,
         hidden: res.hiddenCells,
         hiddenItems: res.hiddenItems,
         conflicts: res.inventoryCarryConflicts,
+        setInHand: res.weaponSetInHand,
         error: null,
       }
     } catch (e) {
-      next = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: (e as Error).message }
+      next = { ...nothing, error: (e as Error).message }
     }
   if (read !== lastRead) return
-  if (next.error === null) prunePicks(id, [...next.items, ...next.hiddenItems])
+  const all = [...next.items, ...next.hiddenItems]
+  if (next.error === null) prunePicks(id, all)
+  // a new reading of the character shown keeps its set; an empty set II cannot be chosen
+  if (!loaded.value) chosenWeaponSet.value = hasSecondWeaponSet(all) ? next.setInHand - 1 : 0
   items.value = next.items
   hidden.value = next.hidden
   hiddenItems.value = next.hiddenItems
   carryConflicts.value = next.conflicts
   loadError.value = next.error
   loaded.value = next.error === null
-  emit('items', [...items.value, ...hiddenItems.value])
+  emit('items', all)
 }
 
 watch([owner, () => store.revision], load)
@@ -158,6 +173,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       />
       <CharacterLayout
         v-if="character && !loadError"
+        v-model:weapon-set="weaponSet"
         :name="character.name"
         :items="items"
         :hidden="hidden"

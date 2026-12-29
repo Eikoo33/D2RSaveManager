@@ -8,7 +8,7 @@ type Key = Parameters<typeof t>[0]
 export const ownerLabel = (o: { name: string; folder: string; archived: boolean }): string =>
   o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
 
-/** name of the equipment slot `slot` (1 to 12); "(Weapon set 2)" for the secondary weapons */
+/** name of the equipment slot `slot` (1 to 12); "(Weapon set 2)" for those of the weapon set II */
 export function slotName(slot: number): string | undefined {
   const s = SLOTS.find((d) => d.locations.includes(slot))
   if (!s) return undefined

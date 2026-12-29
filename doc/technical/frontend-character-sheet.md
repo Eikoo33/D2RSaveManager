@@ -345,7 +345,18 @@ The user can also change a skill of the buttons, the attack skill of the mercena
 - A mule has no choice, since its sheet shows no equipment. Its `weaponSet` is always 0: the tabs show the set I.
 - A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
 - A save read in part keeps the choice.
-- `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes. The chosen tab goes back to the Overview at the same time. A reload of the same character keeps the set chosen.
+- I and II are the two weapon tabs of the game.
+- `chosenWeaponSet` keeps the set chosen. The table gives its value:
+
+  | When | `chosenWeaponSet` |
+  |---|---|
+  | the first reading of a character is answered | the set in hand at the last save: `weaponSetInHand - 1` of the answer |
+  | the same character is read again: new scan, choice of an aura or of a skill, other language | the set chosen, whatever `weaponSetInHand` says |
+  | another character is not read yet, or its reading failed | 0 |
+
+- `load` sets it in the same step as the rest of the sheet (`fill`). So the sheet never shows one set, then the other.
+- While a character is read for the first time (`loading`), the selector is hidden (`visibility: hidden`). It keeps its place in the bar.
+- The chosen tab goes back to the Overview when the character id changes.
 - `weaponSetTabs` lists the tabs that offer the choice: Overview, Character and Skills. Mercenary joins them in two cases:
   - there is an aura to choose (`auras`);
   - the right button of a weapon set holds an aura (`hasOwnAura`).
@@ -2255,7 +2266,7 @@ Only the cards of the character sheet have a wearer, floating or docked. The fun
 | an item of the mercenary (`location: 'mercenary'`) | `{ level, strength / dexterity of mercenaryStats.equipped, classId: null }`; no wearer when `mercenaryStats` is null |
 | the cards of the other screens (Items tab of the application, shared stash, Transfer tab, buffer) | none |
 
-- `weaponSet` is the weapon set of the sheet. The sheet passes it to `CharacterLayout` one way (`:weapon-set`). `CharacterLayout` declares it with `defineModel`, so the Transfer tab, which does not pass it, keeps it local.
+- `weaponSet` is the weapon set of the sheet. The sheet passes it to `CharacterLayout` one way (`:weapon-set`). In the Transfer tab, `OwnerPanel` binds its own set to it (`v-model:weapon-set`).
 - The data come from `CharacterDetail.stats` / `mercenaryStats` of `GET /api/character`. The types `CharacterDetail`, `StatValues`, `CharacterStats` and `MercenaryStats` are in `api.ts`.
 
 ### Shared components of the sheet
@@ -2293,7 +2304,7 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
 - `levelInSet(level, set)` writes a level with its set: "lvl 6 (weapon set II)";
-- `hasSecondWeaponSet(items)` tells whether the second set holds an item. Only `CharacterLayout` uses it, for the toggle of the Transfer tab.
+- `hasSecondWeaponSet(items)` tells whether the set II holds an item. The sheet does not use it. The Transfer tab and the window "Move to…" do.
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 

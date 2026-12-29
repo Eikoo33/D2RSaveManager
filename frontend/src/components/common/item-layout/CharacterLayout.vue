@@ -92,8 +92,8 @@ const panelWidth = (cols: number, first: number) => ({
   width: `calc(100% * ${cols} / ${first})`,
 })
 /**
- * weapon set shown: 0 = main (I), 1 = secondary (II); followed by the sheet of the character (`v-model`), for the
- * wearer of the preview and the statistics
+ * weapon set shown, numbered as the tabs of the game: 0 = tab I, 1 = tab II. Its parent chooses the one shown when the
+ * character opens: the sheet, and the panel of an owner of the Transfer tab
  */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 /**

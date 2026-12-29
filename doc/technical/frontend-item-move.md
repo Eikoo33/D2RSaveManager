@@ -232,7 +232,16 @@ The layout preview (`.preview-layout`) is as wide as the columns of the place ×
 | Place | Drawn as |
 |---|---|
 | inventory, personal stash, cube, a tab | an `ItemGrid` (10×4, 10×10, 3×4, a tab 10×10), with the hidden cells of the place |
-| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows weapon set II when an arriving item's slot is 11 or 12. Its slots come from `dollSlots.ts` |
+| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows one weapon set (see below). Its slots come from `dollSlots.ts` |
+
+The window has no I / II choice. `weaponSet` of `ItemMoveDialog` chooses the set drawn, by the first line that applies:
+
+| Case | Set shown |
+|---|---|
+| an item arrives in the slot 11 or 12 | II |
+| an item arrives in the slot 4 or 5 | I |
+| the slots 11 and 12 of the character are empty | I |
+| any other case | the set in hand at the last save (`weaponSetInHand`) |
 
 It draws:
 
@@ -400,6 +409,19 @@ The window of an owner holds, in order:
    3. the read error (`.load-error.error-text`);
    4. for a character once it is read, its free room (`FreeSpacePanel`);
    5. the grids of the owner.
+
+#### Weapon set shown
+
+`OwnerPanel` holds the weapon set of the character shown, and binds it to `CharacterLayout` (`v-model:weapon-set`). The sets I and II are the two weapon tabs of the game.
+
+| Case | Set shown |
+|---|---|
+| the slots 11 and 12 are empty: the layout offers no choice (`hasSecondWeaponSet`) | I |
+| the character has just been read for the first time, or after a failed reading | the set in hand at the last save (`weaponSetInHand`) |
+| the same character is read again | the set shown before |
+
+- An item can arrive in an empty set II, for example through "Move to…". The set I stays shown, and the choice appears.
+- The last item of the set II can leave while this set is shown. The set I is then shown. The set II comes back with the item, for example after **Undo**.
 
 #### Choice of the owner (`OwnerPicker`)
 
