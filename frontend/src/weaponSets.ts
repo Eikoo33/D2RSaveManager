@@ -1,4 +1,3 @@
-import type { ItemRecord } from './api'
 import { inLine, levelText, t } from './i18n'
 
 /** numbers of the weapon sets, by their index: those of the tabs of the game */
@@ -14,7 +13,3 @@ export const withSet = (text: string, set: number) =>
 
 /** level of a skill that the weapon set I (0) or II (1) gives: "lvl 32 (weapon set II)" */
 export const levelInSet = (level: number, set: number) => withSet(levelText(level), set)
-
-/** true when the weapon set II holds something (slots 11 and 12 of the equipment) */
-export const hasSecondWeaponSet = (items: ItemRecord[]) =>
-  items.some((r) => r.location === 'equipped' && (r.x === 11 || r.x === 12))

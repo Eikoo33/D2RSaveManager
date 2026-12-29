@@ -3091,7 +3091,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
-| `weaponSets.ts` | the two views of the choice of the weapon set, a text or a level with its set, and whether the second set holds an item |
+| `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
@@ -3952,9 +3952,7 @@ The sets I and II are the two weapon tabs of the game. `CharacterDetail.weaponSe
 | I | 4 and 5 |
 | II | 11 and 12 |
 
-`hasSecondWeaponSet(items)` tells whether the slot 11 or 12 holds an item.
-
-No component uses it. The sheet of a character and the Transfer tab offer the choice even when both slots are empty. They offer none for a mule, nor for a save that could not be read. See [Owner panels](frontend-item-move.md#owner-panels-ownerpanel) and [Layout preview](frontend-item-move.md#layout-preview).
+The sheet of a character and the Transfer tab offer the choice even when both slots are empty. They offer none for a mule, nor for a save that could not be read. See [Owner panels](frontend-item-move.md#owner-panels-ownerpanel) and [Layout preview](frontend-item-move.md#layout-preview).
 
 ## Global styles
 

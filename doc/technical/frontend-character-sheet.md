@@ -2304,8 +2304,7 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
 - `levelInSet(level, set)` writes a level with its set: "lvl 6 (weapon set II)";
-- `withSet(text, set)` writes a text with its set: "Right hand (weapon set II)";
-- `hasSecondWeaponSet(items)` tells whether the set II holds an item. No component uses it.
+- `withSet(text, set)` writes a text with its set: "Right hand (weapon set II)".
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 

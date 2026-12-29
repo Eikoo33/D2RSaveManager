@@ -351,8 +351,7 @@ frontend/src/
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
                     CharacterLayout and CharacterDetail share it.
                     withSet() writes a text with its set. Used by ownerLabel.ts and levelInSet().
-                    levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice.
-                    hasSecondWeaponSet(): the second set holds an item. No component uses it
+                    levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
