@@ -2445,7 +2445,7 @@ Moving items between saves, and inside one save.
     - The rule of the two-handed weapon comes before the rule of the two weapons.
     - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item.", if the slot accepts the type of the item. If not, the first two rows of the table of the rules give the message.
     - The other classes cannot hold a grimoire next to a two-handed weapon. Only a barbarian with a one-or-two-handed sword can. Its other hand takes the grimoire, with the class warning.
-  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
+  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). For a character, the two hands of the weapon set that was not in hand at the last save come last. It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
 
     | Slots that take the type of the item | Message |
     |---|---|
