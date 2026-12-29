@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:17:42Z'
+updated_date: '2026-12-29T18:47:46Z'
 labels:
   - frontend
 milestone: m-15
@@ -53,4 +54,6 @@ The application has two buttons "Unselect all": one in the list of the character
 | --- | --- | --- |
 | 2026-12-29 | the button of the item bar takes the design of the one of the characters | user |
 | 2026-12-29 | the other buttons of the bar take the same height, so that the line stays even | orchestrator |
+
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->

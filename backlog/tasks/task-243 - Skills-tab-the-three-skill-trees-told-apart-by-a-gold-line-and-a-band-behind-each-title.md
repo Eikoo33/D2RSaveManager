@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:11:51Z'
+updated_date: '2026-12-29T18:47:44Z'
 labels:
   - frontend
 milestone: m-15
@@ -55,4 +56,6 @@ Three mockups were shown: A the line alone, B the line and a band behind each ti
 | --- | --- | --- |
 | 2026-12-29 | variant B: gold line and bands of titles | user |
 | 2026-12-29 | in 1.10, now | user |
+
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->

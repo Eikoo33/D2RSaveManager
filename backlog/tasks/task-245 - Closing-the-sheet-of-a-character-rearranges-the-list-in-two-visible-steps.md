@@ -4,6 +4,7 @@ title: Closing the sheet of a character rearranges the list in two visible steps
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:15:39Z'
+updated_date: '2026-12-29T18:47:45Z'
 labels:
   - frontend
 milestone: m-15
@@ -51,4 +52,6 @@ Cause: the list turns into cards at once, but the sheet keeps a column of up to 
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | the sheet disappears at once when it closes; the opening keeps its animation | orchestrator |
+
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->

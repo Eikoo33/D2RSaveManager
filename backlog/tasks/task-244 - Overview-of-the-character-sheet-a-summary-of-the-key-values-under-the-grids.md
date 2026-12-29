@@ -4,7 +4,7 @@ title: 'Overview of the character sheet: a summary of the key values under the g
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:11:57Z'
-updated_date: '2026-12-29T18:14:15Z'
+updated_date: '2026-12-29T18:47:45Z'
 labels:
   - frontend
 milestone: m-15
@@ -64,4 +64,9 @@ Three mockups were shown: frames around the grids, a summary above, a summary be
 
 | 2026-12-29 | mockup of the exact choice accepted (Valhara, Picsou, Ilda) | user |
 | 2026-12-29 | a click on the summary does nothing | user |
+
+| 2026-12-29 | the speeds count the items only; the speed given by a skill stays on the Character tab | user |
+| 2026-12-29 | no line for the conversion of the damage ("Magic damage 100 %") | user |
+
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->

@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T18:19:59Z'
+updated_date: '2026-12-29T18:47:46Z'
 labels:
   - frontend
 milestone: m-15
@@ -52,4 +53,6 @@ On the Character tab, a wide window shows the resistances and the advanced stati
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | same layout as the Character tab | user |
+
+| 2026-12-29 | merge into `main` accepted once everything is green | user |
 <!-- SECTION:NOTES:END -->
