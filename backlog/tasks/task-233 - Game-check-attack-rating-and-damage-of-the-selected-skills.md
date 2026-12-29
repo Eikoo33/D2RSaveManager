@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:29:04Z'
+updated_date: '2026-12-29T13:32:23Z'
 labels:
   - game-data
   - backend
@@ -415,4 +415,15 @@ Colour of Vengeance, settled by the user on Clood with bare hands: yellow with S
 | no item gives an element | blue | the parts of the skill decide: the cold comes first |
 
 The values stay the same. The correction is in the front end, as for the kicks (`wt/vengeance-colour`).
+
+Three captures in town, every value equal to the one of the application:
+
+| Character, weapon set | Skill | Attack rating | Damage |
+| --- | --- | --- | --- |
+| Valhara, I | Magic Arrow 10 | 7864 | 929-6312, blue |
+| Valhara, I | Cold Arrow 10 | 7864 | 941-6325, blue |
+| Yzurt, I | Arctic Blast 5 | none | 168-222 (per second), blue |
+| Yzurt, I | Tornado 24 | none | 2310-2476, usual colour of the text |
+| Urdyl, II | Firestorm 21 | none | 1183-1374 (per second), red |
+| Urdyl, II | Armageddon 17 | none | 2994-3599, red |
 <!-- SECTION:NOTES:END -->
