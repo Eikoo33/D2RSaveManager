@@ -2093,7 +2093,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
-| Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `asks_for` and `active` |
+| Which skills can be active | `available_timed_skills(kind, character, choice)` | two lists of `TimedSkill`, for the weapon set I shown, then for the set II. A `TimedSkill` holds `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `group`, `asks_for` and `active` |
 | Which skills can be active | `TimedSkillOption` of `timed_skills_dto` (`d2r-app`), field `timedSkills` of `CharacterStats` | the same for the API, with the name, the icon and `chosen` |
 | Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon that the skill asks for. The weapon set shown counts. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
 | Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the identifiers of the text. A text that is not an integer is ignored. `aura_choice` puts them in `AuraChoice.timed` |
@@ -2104,7 +2104,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | What each skill gives | `own_statistics` | the `aurastat…` of the skill. The `passivestat…` replace them when the state goes to the enemies, or when there is no `aurastat…` (Blaze). `SkillEffects.aura_target_state` holds `auratargetstate` |
 | What each skill gives | `spell_damage::param_of` | the parameters of another skill or of a missile, for a formula such as `skill('Shape Shifting'.ln34)`. `evaluate_with_params` reads them |
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
-| Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt` |
+| Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt`. `TimedSkill.group` holds it. The API serves it as `group` of `TimedSkillOption` |
 | Exclusions | `active` | the skills of the choice that count. Among those that exclude each other, the first one counts |
 | Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character, and those of its mercenary. An active Battle Command raises them |
 | Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |

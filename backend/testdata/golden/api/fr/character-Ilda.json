@@ -5370,6 +5370,7 @@
               "weaponSet": 1,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -5384,6 +5385,7 @@
               "weaponSet": 1,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false

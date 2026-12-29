@@ -7600,6 +7600,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": true,
               "active": true
@@ -7612,6 +7613,7 @@
               "weaponSet": 2,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7624,6 +7626,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": true,
               "active": true
@@ -7636,6 +7639,7 @@
               "weaponSet": 2,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7648,6 +7652,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7662,6 +7667,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": true,
               "active": true
@@ -7674,6 +7680,7 @@
               "weaponSet": 2,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7686,6 +7693,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": true,
               "active": true
@@ -7698,6 +7706,7 @@
               "weaponSet": 2,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7710,6 +7719,7 @@
               "weaponSet": 2,
               "reachesMercenary": true,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false

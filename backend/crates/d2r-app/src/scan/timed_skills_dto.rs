@@ -28,6 +28,9 @@ pub struct TimedSkillOption {
     pub reaches_mercenary: bool,
     /// The other skills of the list that cannot be active with it.
     pub excludes: Vec<i32>,
+    /// The group of its state (`group` of `states.txt`), null for a state without a group: it names
+    /// a group of skills that exclude each other.
+    pub group: Option<u32>,
     /// The skill of the list that gives the shape it asks for, null without one.
     pub asks_for: Option<i32>,
     /// Whether the user chose it.
@@ -59,6 +62,7 @@ impl TimedSkillOption {
             weapon_set: skill.weapon_set,
             reaches_mercenary: skill.reaches_the_mercenary,
             excludes: skill.excludes,
+            group: skill.group,
             asks_for: skill.asks_for,
             chosen: chosen.contains(&skill.skill_id),
             active: skill.active,
@@ -103,6 +107,7 @@ mod tests {
             weapon_set: WeaponSet::Second,
             reaches_the_mercenary: true,
             excludes: Vec::new(),
+            group: None,
             asks_for: None,
             active: true,
         };
@@ -115,8 +120,8 @@ mod tests {
             written(shout.clone(), &[138, 239]),
             json!({
                 "skillId": 138, "name": "Cri", "icon": "shout", "level": 13, "weaponSet": 2,
-                "reachesMercenary": true, "excludes": [], "asksFor": null,
-                "chosen": true, "active": true,
+                "reachesMercenary": true, "excludes": [], "group": null,
+                "asksFor": null, "chosen": true, "active": true,
             })
         );
         let rage = TimedSkill {
@@ -124,6 +129,7 @@ mod tests {
             weapon_set: WeaponSet::First,
             reaches_the_mercenary: false,
             excludes: vec![228, 233],
+            group: Some(3),
             asks_for: Some(223),
             active: false,
             ..shout
@@ -133,7 +139,7 @@ mod tests {
             json!({
                 "skillId": 232, "name": "Rage animale", "icon": "feralrage", "level": 13,
                 "weaponSet": 1, "reachesMercenary": false, "excludes": [228, 233],
-                "asksFor": 223, "chosen": false, "active": false,
+                "group": 3, "asksFor": 223, "chosen": false, "active": false,
             })
         );
     }

@@ -830,6 +830,7 @@ This field gives the skills with a duration that the character can have active (
 | `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/business-rules.md#weapon-set-that-gives-the-level) |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
 | `excludes` | the `skillId` of the skills of the list that cannot be active with it |
+| `group` | the number of its [group](../functional/business-rules.md#skills-that-exclude-each-other), or null. It names a group of skills that exclude each other |
 | `asksFor` | the `skillId` of the skill that gives the shape it asks for, or null |
 | `chosen` | whether the request names it |
 | `active` | whether it counts in the values |
@@ -852,7 +853,7 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
 "timedSkills": [
   [
     { "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "reachesMercenary": true,
-      "excludes": [], "asksFor": null, "chosen": true, "active": true }
+      "excludes": [], "group": null, "asksFor": null, "chosen": true, "active": true }
   ]
 ],
 "withSkills": [

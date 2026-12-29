@@ -4397,6 +4397,7 @@
               "weaponSet": 2,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": true,
               "active": true

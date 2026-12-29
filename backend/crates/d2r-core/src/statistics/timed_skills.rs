@@ -113,6 +113,8 @@ pub struct TimedSkill {
     pub reaches_the_mercenary: bool,
     /// The other skills of the list that cannot be active with it.
     pub excludes: Vec<i32>,
+    /// The group of its state (`group` of `states.txt`), `None` for a state without a group.
+    pub group: Option<u32>,
     /// The skill that gives the shape it asks for: it only counts when that one is active too.
     pub asks_for: Option<i32>,
     /// Whether it counts, in the list of [`available_timed_skills`]: it is chosen, with the skill
@@ -252,6 +254,7 @@ fn timed_skills(
                 weapon_set,
                 reaches_the_mercenary: effects.aura_target_state == effects.aura_state,
                 excludes: excluded.map(|(_, other, ..)| other.skill_id).collect(),
+                group: group(effects),
                 asks_for: shape.map(|(_, shape, ..)| shape.skill_id),
                 active: false,
             };
@@ -1348,6 +1351,37 @@ mod tests {
             let given = values(kind, &sorceress, &all);
             assert_eq!(sources(&given), ["Frozen Armor", "Enchant"]);
         }
+    }
+
+    /// The group is there even when the skill excludes no other one of the list.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_has_the_group_of_its_state() {
+        let groups = |kind, class_id, points: &[(&str, u8)]| {
+            let wearer = character(class_id, points, vec![worn("ssd", RIGHT, &[])]);
+            let skills = available(kind, &wearer).into_iter();
+            skills
+                .map(|skill| (names([skill.skill_id])[0], skill.group))
+                .collect::<Vec<_>>()
+        };
+        for kind in BOTH {
+            assert_eq!(
+                groups(kind, SORCERESS, &[("Frozen Armor", 1), ("Enchant", 1)]),
+                [("Frozen Armor", Some(1)), ("Enchant", None)]
+            );
+            assert_eq!(
+                groups(kind, DRUID, &[("Wearwolf", 1), ("Feral Rage", 1)]),
+                [("Wearwolf", Some(3)), ("Feral Rage", Some(3))]
+            );
+        }
+        assert_eq!(
+            groups(
+                GameKind::Warlock,
+                WARLOCK,
+                &[("Consume", 1), ("Hex Bane", 1)]
+            ),
+            [("Consume", Some(9)), ("Hex Bane", Some(6))]
+        );
     }
 
     /// The shapes, Feral Rage and Maul have the same group: a skill does not exclude the shape that

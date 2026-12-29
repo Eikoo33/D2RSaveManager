@@ -2429,7 +2429,7 @@ components:
       description: 'a skill with a duration that the character can have active, with what a client needs to offer the choice'
       type: object
       additionalProperties: false
-      required: [skillId, name, icon, level, weaponSet, reachesMercenary, excludes, asksFor, chosen, active]
+      required: [skillId, name, icon, level, weaponSet, reachesMercenary, excludes, group, asksFor, chosen, active]
       properties:
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt): it names the skill in the parameter timedSkills' }
         name: { type: string, description: 'name of the skill, in the item language' }
@@ -2441,6 +2441,7 @@ components:
           description: 'the skillId of the other skills of the list that cannot be active with it'
           type: array
           items: { type: integer, format: int32 }
+        group: { type: [integer, 'null'], format: int32, minimum: 1, description: 'the group of the state of the skill (group of states.txt); null for a state without a group. Two skills of the same group exclude each other, but for a skill and the shape that it asks for' }
         asksFor: { type: [integer, 'null'], format: int32, description: 'the skillId of the skill of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul); null for a skill that asks for no shape' }
         chosen: { type: boolean, description: 'whether the parameter timedSkills names it' }
         active: { type: boolean, description: 'whether it counts in the values; a chosen skill does not count when the one of asksFor is not active, nor when a chosen skill before it in the list excludes it' }

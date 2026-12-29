@@ -7142,6 +7142,7 @@
               "excludes": [
                 267
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7154,6 +7155,7 @@
               "weaponSet": 1,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7168,6 +7170,7 @@
               "excludes": [
                 258
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7184,6 +7187,7 @@
               "excludes": [
                 267
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7196,6 +7200,7 @@
               "weaponSet": 1,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -7210,6 +7215,7 @@
               "excludes": [
                 258
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false

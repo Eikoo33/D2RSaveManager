@@ -638,7 +638,7 @@ A passive skill of a character, with what it gives that no other field shows ([`
 
 ```ts
 TimedSkillOption { skillId, name, icon, level, weaponSet: 1 | 2, reachesMercenary: boolean, excludes: number[],
-                  asksFor: number | null, chosen: boolean, active: boolean }
+                  group: number | null, asksFor: number | null, chosen: boolean, active: boolean }
 ```
 
 A skill with a duration that the character can have active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). Computed by `d2r-core` `statistics::timed_skills`. The parameter `timedSkills` of the request [chooses the active ones](api.md#active-skills-with-a-duration).
@@ -651,6 +651,7 @@ A skill with a duration that the character can have active, such as Battle Order
 | `weaponSet` | the weapon set whose items give the highest level. When both sets give the same level, it is the set shown |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
 | `excludes` | the skills of the list that cannot be active with it |
+| `group` | the [group](../functional/business-rules.md#skills-that-exclude-each-other) of the state of the skill, column `group` of `states.txt`. Null when the state has none. A skill can have a group and exclude no other one of the list |
 | `asksFor` | the skill that gives the shape it asks for: Werewolf for Feral Rage, Werebear for Maul. Null for the others |
 | `chosen` | whether the request names it |
 | `active` | whether it counts. A chosen skill does not count when the skill of `asksFor` is not active. It does not count either when a chosen skill before it in the list excludes it |
