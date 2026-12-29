@@ -6183,6 +6183,18 @@ The panel of the mercenary in the game shows the damage of its normal attack, no
 
 A second capture was read with the aura Resist Fire of Qarom active, of level 23. The fire resistance of the mercenary is then 95%, as in the application. The 20 points of Qarom in Resist Fire raise the maximum of his mercenary from 75% to 95%. The other rows do not change. The damage stays 159–182, so the panel still does not count Might. It is not known whether the mercenary had switched his aura on at that moment.
 
+**Checked in the game with a weapon.** The mercenaries of Eikrud and Eikrop are desert mercenaries, of levels 96 and 97. Each one wears a helm, an armour and a runeword polearm. The panels were read in Hell. The application gives the same values without their aura:
+
+| Row of the panel | Mercenary of Eikrud: Infinity, Chains of Honor, Cure | Mercenary of Eikrop: Insight, Fortitude, Andariel's Visage |
+|---|---|---|
+| Life | 2383 | 2419 |
+| Strength, dexterity | 229, 170 | 245, 177 |
+| Damage | 894–3319 | 957–4923: 877–4818 physical, 5–30 fire, 75 poison |
+| Defense | 2779 | 4753 |
+| Fire, cold, lightning and poison resistances | 75%, 75%, 75%, 75% | 75%, 75%, 80%, 85% |
+
+**The aura of the mercenary is still to check.** No capture shows its effect. With Defiance, the application gives 10004 of defense to the mercenary of Eikrud. With Might, it gives 1297–6790 of damage to the one of Eikrop. The Character screen of Eikrop, read in the camp, does not count Might either: it shows 285–367, the damage without this aura.
+
 All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
 
 | Character | Level | Jab | Attack rating | Damage without any aura | Damage with the auras |
