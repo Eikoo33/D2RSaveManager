@@ -1872,7 +1872,10 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12. For a character, the two hands of the weapon set that was not in hand at the last save come last. The check uses the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12:
+   - for a character, the two hands of the weapon set that was not in hand at the last save come last;
+   - the check uses the simulated destination of the series;
+   - the slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
@@ -2025,9 +2028,9 @@ Set I of the application is tab I of the game. Set II is tab II (see [The two ta
 
 This follows the game.
 
-The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
+The application gives the statistics, the skill levels and the items the character cannot use for each weapon set ([Weapon sets](#weapon-sets)).
 
-The application shows warnings when an item is put on a character. These warnings use one weapon set:
+The application shows warnings when an item goes on a character. These warnings use one weapon set:
 
 | Slot that receives the item | Weapon set of the warnings |
 | --- | --- |
@@ -3185,7 +3188,7 @@ A damage line of the game includes the elemental damages:
 
 The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary, but for Enchant. The first case that applies gives the colour:
 
-1. the damage of the character counts an active Enchant: red. This case is for the character only. Its Enchant [does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary);
+1. the damage of the character counts an active Enchant: red. This case is for the character only. Its Enchant [does not reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary). An Enchant that an item of the mercenary casts does not give this colour in the application. No capture shows the colour of the game in this case;
 2. a poison damage counts: green;
 3. a cold damage counts: blue;
 4. a lightning damage counts: yellow;
@@ -4799,7 +4802,7 @@ flowchart TD
 | 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
 | 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
 | 15 | the physical [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
-| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire and the elemental damages of the items | Dragon Tail |
+| 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire, and the elemental damages of the items, the auras and the active skills | Dragon Tail |
 | 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
@@ -5074,7 +5077,7 @@ flowchart TD
     R --> D{"Ethereal boots?"}
     D -->|yes| Y["Attack rating alone"]
     D -->|no| K["Damage of the boots, 0 without boots,<br/>+ flat damage, then the percents,<br/>then the normal damage"]
-    K --> G["+ damage of the attributes,<br/>with the percents but the one of the strength"]
+    K --> G["+ damage of the attributes,<br/>with the same percents except the strength"]
     G --> F{"Dragon Tail?"}
     F -->|yes| T["+ a part of the kick as fire<br/>+ elemental damages of the items,<br/>of the auras and of the active skills"]
     F -->|"no: Dragon Talon, Dragon Flight"| Z["Physical damage alone"]
@@ -5108,11 +5111,11 @@ flowchart TD
 2. Calculate the damage of the attributes:
    1. Add the strength and the dexterity, with the items. Subtract 20. The result is never below 0.
    2. Divide it by 4 for the minimum and by 3 for the maximum. Drop the remainder.
-   3. Apply the percents of step 1, without the one of the strength. Drop the remainder.
+   3. Apply the percents of step 1, except the strength. Drop the remainder.
 3. Add the two damages. The sum is the physical damage of the kick.
 4. Stop here for Dragon Talon and Dragon Flight. They show no elemental damage.
 5. For Dragon Tail, add the fire of the skill. It is the percent of the skill, applied to the sum of step 3. Drop the remainder. The percent of fire skill damage does not raise it.
-6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. They are calculated as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
+6. For Dragon Tail, add the elemental damages of the items, of the auras and of the active skills. Calculate them as for the [normal attack](#damage-of-a-selected-skill). The percents of the elements raise them.
 
 In the detail of the damage, the line "Base" is the damage of the attributes before the percents.
 
@@ -5129,7 +5132,7 @@ In the game, this damage counts only while Holy Shield lasts. So it counts for S
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
-**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. It is the weapon of the right hand. It is the one of the left hand when the right hand holds no weapon.
+**Attack rating.** Smite always hits, so the game shows none. A kick has the percent of the skill, as the [other skills](#attack-rating-of-a-selected-skill). The percent of attack rating of one weapon in hand counts too. The weapon of the right hand gives it. When the right hand holds no weapon, the weapon of the left hand gives it.
 
 **Weapons in hand.** They do not hit. A kick has one value, even with two weapons. Some of their statistics still count for a kick:
 
@@ -5140,7 +5143,7 @@ Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shiel
 | the strength | yes. It raises the damage of the boots and the damage of the attributes |
 | the dexterity | yes. It raises the attack rating and the damage of the attributes |
 | the levels of skills | yes. They raise the level of the kick |
-| the percents of fire, cold, lightning and poison skill damage | yes, for the elemental damages of the items with Dragon Tail. They do not raise the fire of the skill |
+| the percents of fire, cold, lightning and poison skill damage | yes, with Dragon Tail, for the elemental damages that are not the fire of the skill. They do not raise the fire of the skill |
 
 The [masteries of the weapons](#mastery-of-a-weapon) do not count.
 
@@ -5148,7 +5151,7 @@ The [masteries of the weapons](#mastery-of-a-weapon) do not count.
 
 | Rule | Evidence |
 |---|---|
-| the percent of attack rating of one weapon counts | the game shows 5362 and 2681. Without a claw, the values are 5208 and 2527. With both claws, they are 5515 and 2834 |
+| the percent of attack rating of one weapon counts | the attack ratings of the two captures, in the table below |
 | the attributes give a base damage | Dragon Talon shows 98–146. The boots alone give 12–31 |
 | the percent of the skill raises this base, the percent of the strength does not | the same capture |
 | the two damages are rounded apart | the same capture. A single rounding gives 99 as the minimum |
@@ -5156,6 +5159,14 @@ The [masteries of the weapons](#mastery-of-a-weapon) do not count.
 | the percent of fire skill damage does not raise this fire | the same capture. Her claws give 24 % |
 | the cold and the lightning of the items count for Dragon Tail, with their percents | the same capture |
 | Dragon Talon shows no elemental damage | its capture. Her items give cold and lightning |
+
+The game shows the attack ratings of the row "one":
+
+| Claws whose percent counts | Dragon Talon | Dragon Tail |
+|---|---|---|
+| none | 5208 | 2527 |
+| one | 5362 | 2681 |
+| both | 5515 | 2834 |
 
 The other rules of this section are to check in the game:
 
@@ -6492,7 +6503,7 @@ Some skills change the values of the one who uses them for some time. Shout is a
 The rules of this section come from the tables. Captures of the game confirm these points:
 
 - Enchant: its [fire damage and its attack rating](#percent-of-the-element-of-enchant-and-of-venom), and the [red](#colour-of-the-damage) of the damage.
-- A skill of an item: its [fixed level](#skills-that-the-items-cast-or-hold-in-charges), the defense that Chilling Armor gives, and the poison that Venom gives.
+- A skill of an item: its [fixed level](#skills-that-the-items-cast-or-hold-in-charges), the defense that Chilling Armor gives, the poison that Venom gives and the resistances that Fade gives.
 
 The other rules are to check in the game. The sections below add what is less certain.
 
@@ -6527,9 +6538,9 @@ Some items cast a skill by themselves. Others hold charges of a skill. The stati
 
 The parameter of these statistics holds the skill and its level. The first four have a chance in percent. The last one holds the charges left.
 
-- **Items that count.** They are those whose statistics count for the character: the items worn that it can use, and the charms. The runewords, the items in the sockets and the set bonuses count too.
+- **Items that count.** They are those whose statistics count for the character. They are the items worn that it can use, and the charms. The runewords, the items in the sockets and the set bonuses count too.
 - **Skills that count.** They are those of the list above. Example: the Nova of an item has no value on the sheet.
-- **Conditions.** They are the same as for the skill of the character. They only matter for the two marks below: no item of the tables casts Holy Shield, Frenzy or a hex.
+- **Conditions.** They are the same as for the skill of the character. They only matter for the two marks below. No item of the tables casts Holy Shield, Frenzy or a hex.
 - **Charges.** An item without a charge left gives nothing.
 - **Left out.** The casts at a new level (`item_skillonlevelup`) and at the death (`item_skillondeath`) do not count. They are too rare. This is a choice of the application.
 
@@ -6555,7 +6566,7 @@ Two runewords cast three skills that no class has (`skills.txt`). These skills h
 | Mark of the Bear | Metamorphosis | werebear | attack speed 25 %, physical damage reduced 20 % |
 | Delirium (`Delerium Change`) | Delirium | none | speed of movement 33 %, attack speed 33 % |
 
-- **Delirium.** The skill changes the shape of the character for 60 seconds (`auralencalc` = 1500 frames). So it excludes the shapes of the Druid: its state has their group. The game gives it the name of the runeword (`skilldesc.txt`).
+- **Delirium.** The skill changes the shape of the character for 60 seconds (`auralencalc` = 1500 frames). Its state has the group of the shapes of the Druid. So it excludes them. The game gives it the name of the runeword (`skilldesc.txt`).
 - The values of the three skills come from the tables. They are to check in the game.
 
 #### Weapon set that gives the level
@@ -6652,7 +6663,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 
 - A skill does not exclude the shape that it asks for. So Feral Rage goes with Werewolf, and Maul with Werebear.
 - The line of the character and the line of an item for the same skill exclude each other. This holds for a skill without a group too, such as Venom.
-- Both lines of a shape can be there. A skill that asks for this shape counts with either one.
+- The list can hold both lines of a shape. A skill that asks for this shape counts with either one.
 - The other skills of the list have no group. They can all be active together. The table does not tell whether Berserk and Concentrate exclude each other.
 - When a choice holds two skills that exclude each other, the first one counts. The order is that of the skills of the class, then that of the skills of the items. The line of an item comes right after the one of the character for the same skill. This is a choice of the application.
 
@@ -6681,14 +6692,17 @@ The items that the mercenary wears can cast a skill by themselves too. Example: 
 |---|---|
 | items that count | those that the mercenary wears and can use |
 | skills that count | those of the [list](#which-skills-can-be-active) that give a value of the sheet |
-| what casts the skill | an attack, a hit, a kill or a hit taken. The charges do not count: a mercenary does not use them |
+| what casts the skill | an attack, a hit, a kill or a hit taken, but not the charges |
 | level | the one of the item. Nothing raises it |
 | same skill on several items | the highest level counts, as for the character |
-| points and masteries of the character | they do not count: the mercenary has no point in these skills |
-| percents of an element | those of the items of the mercenary raise neither the fire of Enchant nor the poison of Venom, as for the [other elements of a mercenary](#elements-of-a-mercenary) |
+| points and masteries of the character | they do not count |
+| percents of an element on the items of the mercenary | they raise neither the fire of Enchant nor the poison of Venom |
 | shape | a skill that asks for a shape is in the list only when an item of the mercenary casts this shape |
 | skills that exclude each other | the [same groups](#skills-that-exclude-each-other). The first one of the list counts |
 
+- A mercenary does not use the charges of its items. So they do not count.
+- The mercenary has no point in these skills. So the points and the masteries of the character do not count.
+- The percents of an element follow the same rule for the [other elements of a mercenary](#elements-of-a-mercenary).
 - The active skills of the character that [reach the mercenary](#skills-with-a-duration-that-reach-the-mercenary) go on. Their values are added to these.
 - A skill can come from the character and from an item of the mercenary. It counts once, at the highest level.
 - The mercenary has one weapon set. So the choice holds for the two weapon sets of the character.

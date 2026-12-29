@@ -123,7 +123,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you tick as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
+  - **Values with the skills:** they count the items, the passive skills of the character, the auras you choose and the skills you choose as active. **Choice of the auras** and **Active skills**, below, explain these two choices. Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. A block shows these values only when a skill or an aura changes one of them. The words **With skills** mark them:
 
     | Block | Where the values with the skills are |
     |---|---|
@@ -156,13 +156,13 @@ The full, numbered list of requirements is in the [functional specification](fun
     - At the start, no skill is active.
     - The values **With skills** change as soon as you choose a skill. So do the values of the block **Skills**.
     - Most skills count with both weapon sets, because they stay active when you change weapons in the game. Holy Shield, Frenzy and the hexes of a Warlock count only with a set that holds what they need. The level of a skill is the highest one that your two sets give. The line names the set of this level when the sheet shows the other set. For example: "Battle Orders · lvl 6 (weapon set II)".
-    - Some items cast a skill by themselves, such as Fortitude with Chilling Armor. Other items hold charges of a skill. These skills are in the list too. Choose one to see your values while it lasts.
-    - When a skill comes from an item, the line names the item and what triggers the skill. For example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". When your character has the skill too, each of the two has its line, with its own level. Pick the one to count.
+    - Some items cast a skill by themselves, such as Fortitude with Chilling Armor. Other items hold charges of a skill. The list holds these skills too. Choose one to see your values while it lasts.
+    - When a skill comes from an item, the line names the item and what triggers the skill. Its level is the one written on the item. For example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". Your character can have the same skill itself. The list then shows two lines, each with its own level. Pick the one to count.
     - Most skills have a checkbox. You can tick several of them.
-    - Some skills cannot be active together, such as Fade and Burst of Speed. They are together in a frame. Its heading names them: **Shadow disciplines: only one at a time**. Pick one of them, or **None**.
-    - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. When you tick one of these two skills, its shape is picked too. When you leave the shape, the skill loses its tick.
-    - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
-    - The items of your mercenary can cast skills too, such as Treachery with Fade and Venom. The **Mercenary** tab then has a second list, **Active skills of the mercenary**. Your choice there changes only the values of the mercenary. **Back to the skills of the game** does not change it.
+    - Some skills cannot be active together, such as Fade and Burst of Speed. A frame groups them. The heading of this one is **Shadow disciplines: only one at a time**. Pick one skill of the frame, or **None**.
+    - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. Tick one of these two skills, and the application picks its shape too. Pick another shape or **None**, and the skill loses its tick. A Druid with only one shape has a checkbox for it.
+    - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. Your choice is the same in both tabs.
+    - The items of your mercenary can cast skills too, such as Treachery with Fade and Venom. The **Mercenary** tab then has a second list, **Active skills of the mercenary**. It leaves out the charges, because a mercenary does not use them. Your choice there changes only the values of the mercenary. The link **Back to the skills of the game** does not change this choice.
     - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
 
@@ -184,7 +184,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**. Sanctuary changes no other value of the sheet, so it has no checkbox there. Its card always shows.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows only after you changed a skill or ticked an active skill. It does not change your choice of the auras.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also makes all the **Active skills** inactive. It shows only after you changed a skill or chose an active skill. It does not change your choice of the auras.
     - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
@@ -716,7 +716,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 **What to know about the lists.**
 
 - **Always up to date:** each scan updates the name, quality and image of the items of the lists, and where each one is. A scan runs at start-up, at the scan interval, continuously while the game runs, or with ⟳. So a list always knows where its items are, even when you move them in the game.
-- **Not found:** an item no longer in the saves stays in its list. It keeps its name, and its image is dimmed. It can be an item dropped or destroyed in the game, an item of a deleted character, or a miscellaneous item hidden by the settings.
+- **Not found:** an item that a scan no longer finds stays in its list. It keeps its name, and its image is dimmed. You may have dropped or destroyed it in the game, or deleted its character. It can also be a miscellaneous item that the settings hide.
   - Its row gives the last place a scan saw it in: **Not found — last seen: Eikar · Inventory**. It says just **Not found** if no scan ever found it.
   - Only **Remove from the list** removes it, after a confirmation that this cannot be undone.
   - An item moved outside the application is found at the next scan.

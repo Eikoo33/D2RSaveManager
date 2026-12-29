@@ -129,7 +129,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set, hidden while a character is read for the first time. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. The ViewSelector is hidden while a character is read for the first time. The Mercenary tab has the ViewSelector only when an aura can act. No ViewSelector for a mule nor for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
@@ -346,7 +346,7 @@ The user can also change a skill of the buttons, the attack skill of the mercena
 - A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
 - A save read in part keeps the choice.
 - I and II are the two weapon tabs of the game.
-- `chosenWeaponSet` keeps the set chosen. The table gives its value:
+- `chosenWeaponSet` keeps the set chosen. It takes these values:
 
   | When | `chosenWeaponSet` |
   |---|---|
@@ -993,9 +993,9 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 | personal stash | 10×10 | always |
 
 - Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
-- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when the parent does not pass `hideWeaponSets`, even when the set II is empty:
-  - the sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs);
-  - `OwnerPanel` of the Transfer tab passes it until the character is read, and for a save that could not be read.
+- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. The prop `hideWeaponSets` hides it. An empty set II does not hide it. Two parents pass this prop:
+  - the sheet always passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs);
+  - `OwnerPanel` of the Transfer tab passes it until the character is read. It also passes it for a save that could not be read.
 - The prop `filter` dims the items that do not match the text. `CharacterLayout` gives their ids to `ItemGrid` and `EquipmentDoll` (prop `dimmed`). The tile gets the class `dimmed`, with an opacity of 0.22. It can still be clicked. The hidden items are filtered too.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
@@ -1469,7 +1469,7 @@ The API refuses the whole sheet for a value that it cannot read. So `skillChoice
 
 #### Active skills chosen (`timedSkillChoice.ts`)
 
-This module remembers in the browser the skills with a duration that the user says are active ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). [`TimedSkillChoice`](#timedskillchoice) reads and writes the choice. `CharacterDetail` puts it in the request of the sheet, in the parameter [`timedSkills`](api.md#active-skills-with-a-duration).
+This module remembers in the browser the skills with a duration that the user says are active ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10)). [`TimedSkillChoice`](#timedskillchoice) reads and writes the choice. `CharacterDetail` puts it in the request of the sheet, in the parameter [`timedSkills`](api.md#active-skills-with-a-duration). The skills that the items of the mercenary cast have a choice of their own. It goes in the parameter `mercenaryTimedSkills`.
 
 The choice is a list of ids, the field `id` of `TimedSkillOption`. By default the list is empty. No skill is then active.
 
@@ -1486,21 +1486,23 @@ Example: `["149", "60i"]` is Battle Orders of the character and Chilling Armor o
 | `switchTimedSkill(mode, characterId, skill, on, what)` | makes a skill active or not. A skill made active takes away those that it excludes (`excludes`) |
 | `forgetTimedSkills(mode, characterId)` | makes every skill of the character inactive. The choice of the mercenary stays |
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
-| `timedSkillGroups(options)` | puts the skills offered in groups of which a single skill can be active. A skill alone in its group excludes nothing |
+| `timedSkillGroups(options)` | puts the skills offered in groups. A single skill of a group can be active. A skill alone in its group excludes nothing |
 
-`what` (`TimedSkillsOf` of `storedChoice.ts`) tells whose skills the choice holds. Each value has its own storage key and its own parameter in the request, both of the same name:
+`what` (`TimedSkillsOf` of `storedChoice.ts`) tells whose skills the choice holds. Each value has its own storage key, which holds its name. Each value also has its own parameter in the request, of the same name:
 
 | `what` | Skills |
 |---|---|
 | `timedSkills` (default) | those of the character |
 | `mercenaryTimedSkills` | those that the items of the mercenary cast |
 
-`timedSkillGroups` makes the groups from the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. In a group, the options of the same `skillId` follow each other. So the skill of an item is right under the one of the character. A group is a list of `SkillBranch`:
+`timedSkillGroups` makes the groups from the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. In a group, the options of the same `skillId` follow each other. So the skill of an item is right under the same skill of the character.
+
+A group is a list of `SkillBranch`:
 
 | Field | What it is |
 |---|---|
 | `option` | a skill of the group |
-| `dependents` | the skills whose `asksFor` is this skill. Example: Feral Rage for Werewolf. They are in no group of their own |
+| `dependents` | the skills that ask for this one (`asksFor`). Example: Feral Rage for Werewolf. They have no group of their own |
 
 - A skill of the choice can be missing from the sheet. Example: its item was moved. The skill stays in the choice, and the API ignores it. It counts again when it is back.
 - The stored list can hold a number. It is read as the id of the skill of the character: 60 gives `"60"`.
@@ -1738,7 +1740,7 @@ The component reads the stored choice again in these cases:
 
 | Prop or event | What it is |
 |---|---|
-| prop `options: TimedSkillOption[]` | the skills offered with the weapon set shown, `stats.timedSkills[weaponSet]`, in the order they are drawn |
+| prop `options: TimedSkillOption[]` | the skills offered, in the order they are drawn: `stats.timedSkills[weaponSet]` for the weapon set shown, or `stats.mercenaryTimedSkills` |
 | prop `mode: GameMode` | the game mode of the character |
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
@@ -1767,7 +1769,10 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 - The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Choose the ones to count."
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`). The second block of the Mercenary tab never names a set.
-- The skill can come from an item that casts it or that holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The line ends with the text of its `trigger`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". The field is null for a skill of the character.
+- An item can give the skill: it casts the skill or holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The field is null for a skill of the character.
+- The line of such a skill ends with the text of the `trigger` of the item: "Chilling Armor · lvl 15 · Fortitude, 20% when struck".
+
+The texts of the triggers:
 
 | `trigger` | Key | Text |
 |---|---|---|
@@ -1789,9 +1794,9 @@ The name of the item is in the item language, as received. The rest is in the in
 | untick a box | removes the skill, with its `dependents` |
 | pick "None" | removes every skill of the group, with their `dependents` |
 
-**Several skills of a group.** The browser can hold several of them. Example: a skill leaves the list, the user picks another one, then the first one comes back. The radio button selected is then the first one in the order of the options. The API counts the same one.
+**Several skills of a group.** The browser can hold several of them. Example: a skill leaves the list, the user picks another one, then the first one comes back. The list then selects the first of them, in the order of the options. The API counts the same one.
 
-**Heading of a group.** The field `group` of the first skill chooses the text. It is the `group` of the state of the skill in `states.txt`. It only names the group: `excludes` makes the groups.
+**Heading of a group.** The field `group` of the first skill chooses the text. Its value is the column `group` of `states.txt`, for the state of the skill. This field only names the group. The field `excludes` makes the groups.
 
 | `group` | Key | Text |
 |---|---|---|
@@ -1804,7 +1809,7 @@ The name of the item is in the item language, as received. The rest is in the in
 
 Each text is a whole sentence, because its grammar depends on the group. The first line of a group is `timedSkills.none`, "None" / « Aucune ». For the hexes, it is `timedSkills.noHex`, "None" / « Aucun ».
 
-**Skill without its shape.** The choice of the browser can hold a skill without the shape that it asks for (`asksFor`). The API does not count this skill. Its line is ticked and greyed: its text has the class `inactive`. The reason (`span.reason`) stands under it: `timedSkills.needs`, "Needs Werewolf active". It goes away as soon as the user picks the shape or unticks the skill.
+**Skill without its shape.** The choice of the browser can hold a skill without the shape that it asks for (`asksFor`). The API does not count this skill. Its line stays ticked, and its text is greyed (class `inactive`). The reason (`span.reason`) stands under the text: `timedSkills.needs`, "Needs Werewolf active". The reason goes away as soon as the user picks the shape or unticks the skill.
 
 ```mermaid
 flowchart TD
@@ -1818,28 +1823,29 @@ flowchart TD
   leave --> box
   leave --> change
   store --> change["Event change"]
-  change --> load["CharacterDetail reads the sheet with timedSkills"]
+  change --> load["CharacterDetail reads the sheet with timedSkills and mercenaryTimedSkills"]
   load --> values["New values with the skills, in the two tabs"]
 ```
 
 #### `ChoiceList`
 
-`ChoiceList` draws the list of `AuraChoice` and of `TimedSkillChoice`: checkboxes, then groups of radio buttons. It keeps no choice.
+`ChoiceList` draws the list of `AuraChoice` and of `TimedSkillChoice`. The checkboxes come first, then the groups of radio buttons. The component keeps no choice.
 
 | Prop, event or slot | What it is |
 |---|---|
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
-| prop `rows` | the lines with a checkbox. Each one has a `key` and `checked`. With `under`, the line is set in under the one above |
+| prop `rows` | the lines with a checkbox. Each one has a `key` and `checked`. With `under`, the line is indented under the one above |
 | prop `groups` (optional) | the lines that exclude each other. Each group has a `key`, a `title`, the text `none` of its first line and its `rows`. A line has a radio button, or a checkbox with `under` |
 | event `switch: [key, on]` | the user clicked the box or the radio button of a line |
 | event `none: [key]` | the user picked "None" in the group of this key |
 | default slot, with `row` | the text of a line |
 
 - Without a line nor a group, it draws nothing.
-- A group is a `fieldset` in the one of the list. Its `legend` is its `title`. Its first line is its `none`, selected when no radio button of the group is.
-- The radio buttons of a group share a `name`. It is made of `useId()` and of the key of the group. So two lists of the page never share a group.
-- `ChoiceLine` draws one line: its `label`, with a checkbox or a radio button, then its text.
+- A group is a `fieldset` inside the `fieldset` of the list. Its `legend` is its `title`.
+- The first line of a group is its `none`. It is selected when no other radio button of the group is selected.
+- The radio buttons of a group share a `name`. This name joins `useId()` and the key of the group. So two lists of the page never share a group.
+- `ChoiceLine` draws one line. The line is a `label`. It holds a checkbox or a radio button, then the text.
 
 #### `AdvancedStats`
 
