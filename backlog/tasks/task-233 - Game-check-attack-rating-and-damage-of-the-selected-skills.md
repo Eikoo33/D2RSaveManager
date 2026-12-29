@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:27:13Z'
+updated_date: '2026-12-29T13:29:04Z'
 labels:
   - game-data
   - backend
@@ -406,4 +406,13 @@ Capture of Clood, weapon set I, bare hands (a shield that he cannot use), in tow
 | Sanctuary 3 | 17-50, blue | 17-50, orange | values confirmed. The magic damage stays orange (user decision) |
 
 Colour of Vengeance, two readings: the game drops a cold damage below one point, or it looks at the elements of the items only (here lightning 1-6), without the three parts of the skill. The weapon set II, whose cold part is larger, decides: blue for the first reading, yellow for the second.
+
+Colour of Vengeance, settled by the user on Clood with bare hands: yellow with Serpent's Small Charm of Shock (1-6 lightning damage, his only item with an element), blue when the charm is out of the inventory.
+
+| Case | Colour | Rule |
+| --- | --- | --- |
+| an item gives an element | the colour of the normal attack | the elements of the items decide first |
+| no item gives an element | blue | the parts of the skill decide: the cold comes first |
+
+The values stay the same. The correction is in the front end, as for the kicks (`wt/vengeance-colour`).
 <!-- SECTION:NOTES:END -->
