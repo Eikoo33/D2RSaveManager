@@ -671,7 +671,7 @@ Embedded tables of `donnees/`:
 Five modules read and calculate what a skill does:
 
 - `skill_effects` reads the columns of a skill.
-- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill).
+- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
 - `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
 - `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
 - `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
@@ -704,7 +704,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 
 #### missiles
 
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
 
 | Function or type | What it does |
 |---|---|
@@ -1105,9 +1105,9 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
-**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/calculation-engine.md#lines-of-the-passive-skills).
 
-**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. With two weapons, it also takes the statistics of the hits of the left one (`attributes::character_hit_totals`). It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. With two weapons, it also takes the statistics of the hits of the left one (`attributes::character_hit_totals`). It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/calculation-engine.md#critical-strike-and-pierce).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
@@ -1128,7 +1128,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
-`character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills, and the one of the items of the mercenary. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
+`character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills, and the one of the items of the mercenary. The rules are in [Skills with a duration](../functional/calculation-engine.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 

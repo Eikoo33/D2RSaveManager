@@ -4,7 +4,7 @@ title: 'Item card: one design for every header, worn metal and a gold strip'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:12:44Z'
-updated_date: '2026-12-29T22:17:06Z'
+updated_date: '2026-12-29T22:19:39Z'
 labels:
   - frontend
 milestone: m-15
@@ -30,6 +30,8 @@ Design B chosen by the user on a mockup: a plate of worn metal closed by a gold 
 - [ ] #4 The five pages that show an item card have the new design, docked and floating, with the buttons fold, pin and close, folded or not
 - [ ] #5 A long name of owner or of folder never goes over the buttons nor out of the card, at the narrowest width of the card
 - [ ] #6 The design is the one chosen by the user on the mockup, compared on a screenshot shown to the user
+- [ ] #7 The favourite lists of a card are lines with a star, the name that opens the list and its number of items
+- [ ] #8 The card of the Items tab of a character sheet shows no portrait
 <!-- AC:END -->
 
 ## Definition of Done
@@ -49,7 +51,8 @@ Design B chosen by the user on a mockup: a plate of worn metal closed by a gold 
 | 1 | 1 | rust-developer | `ItemRecord.ownerClassId`: the class identifier of the owner, null for a shared stash. Contract, golden files, `data-model.md` | | | in progress |
 | 1 | 2 | frontend-developer | One header design (worn metal, gold strip) for the favourites, the copies and the set. Title "Copies" with its number | | | in progress |
 | 2 | 3 | frontend-developer | First band: portrait, Item, Owner, Location, Size in inventory, then the folder on its own line. Shared stash, buttons, folded card, narrow card | | | to do |
-| 3 | 4 | orchestrator | Mockup kept in `doc/design/item-card-mockup/`, user guide, its pictures and its PDF | | | to do |
+| 2 | 4 | frontend-developer | Favourite lists in lines: a star, the name of the list, its number of items on the right | | | to do |
+| 3 | 5 | orchestrator | Mockup kept in `doc/design/item-card-mockup/`, user guide, its pictures and its PDF | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -64,4 +67,6 @@ Design B chosen by the user on a mockup: a plate of worn metal closed by a gold 
 | 2026-12-29 | The name of the item stays under its picture too, as in the game | user |
 | 2026-12-29 | For an item of a shared stash, the drawing of a chest replaces the portrait | orchestrator, told to the user |
 | 2026-12-29 | The backend sends the class identifier of the owner (`ownerClassId`): the front end never recognises a class by its text | orchestrator (rule of CLAUDE.md) |
+| 2026-12-29 | On the Items tab of a character sheet, the card shows no portrait: the page is already the one of the character | user |
+| 2026-12-29 | Favourite lists, design F1: one line per list, like the copies, with a star, the name that opens the list, and the number of items of the list on the right | user |
 <!-- SECTION:NOTES:END -->

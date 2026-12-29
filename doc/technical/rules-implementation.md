@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
+Where each rule of [business-rules.md](../functional/business-rules.md) and of [calculation-engine.md](../functional/calculation-engine.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in these two documents. The sections carry the titles of the rules.
 
 ## Archiving
 
@@ -1136,7 +1136,7 @@ The statistics of a character are computed once per weapon set. `statistics::cha
 
 ### The two tabs of weapons
 
-Rule: [The two tabs of weapons](../functional/business-rules.md#the-two-tabs-of-weapons).
+Rule: [The two tabs of weapons](../functional/calculation-engine.md#the-two-tabs-of-weapons).
 
 | Crate | Function or field | What it does |
 |---|---|---|
@@ -1225,7 +1225,7 @@ The sources of a part:
 
 #### Whole points of the parts
 
-Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-of-the-parts). The code is in `d2r-core`, `statistics::shares`. A caller gives the exact value of each line as an integer over a common denominator, the unit. So no decimal is lost before the sharing, and no floating-point number is used.
+Rule: [Whole points of the parts](../functional/calculation-engine.md#whole-points-of-the-parts). The code is in `d2r-core`, `statistics::shares`. A caller gives the exact value of each line as an integer over a common denominator, the unit. So no decimal is lost before the sharing, and no floating-point number is used.
 
 | Function or type | What it does |
 |---|---|
@@ -1273,7 +1273,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 
 ### Damage of the character
 
-Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-character). All these functions are in `d2r-core`, `statistics::damage`, unless a module is named.
+Rules: [Damage of the character](../functional/calculation-engine.md#damage-of-the-character). All these functions are in `d2r-core`, `statistics::damage`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1323,7 +1323,7 @@ Two rules depend on the wearer.
 
 The first rule is the [percent of an element](#percent-of-an-element) that the items can give. It counts for a character only.
 
-The second rule is the [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian). The caller of `Weapon::damage` chooses the hands:
+The second rule is the [two-handed sword of a Barbarian](../functional/calculation-engine.md#two-handed-sword-of-a-barbarian). The caller of `Weapon::damage` chooses the hands:
 
 | Wearer | Function | A `1or2handed` sword is held in one hand |
 |---|---|---|
@@ -1376,14 +1376,14 @@ The two tests on Valhara add up the damages of every kind, as the line of the ga
 
 ### Percent of an element
 
-Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` apply this percent. The percents come from these places:
+Rules: [Percent of an element](../functional/calculation-engine.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` apply this percent. The percents come from these places:
 
-- `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
+- `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/calculation-engine.md#elements-of-a-mercenary)).
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
 - `Wearer.skills` holds what the passive skills, the masteries, the active auras and the active skills with a duration give. `elemental` reads two things in it:
   - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
   - The elemental damage of the auras and of the active skills, such as Enchant. Their lines are `Source::Aura` and `Source::Skill`. The percents raise this damage together with the damage of the items.
-- `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/business-rules.md#percent-of-the-element-of-an-aura)):
+- `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/calculation-engine.md#percent-of-the-element-of-an-aura)):
   - `skill_bonuses::percent_of(kind, character, weapon_set, levels, stat)` adds up the percents of the items and of the passive skills. The percent is 0 for an aura that a mercenary bears.
   - `skill_formulas::evaluate_with_percent` gives this percent to the symbols `enms` and `exms`.
 - `poison` reads the percent of the items only. This percent raises the poison of the items and the poison of Venom. `poison` reads the poison of Venom in `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
@@ -1410,7 +1410,7 @@ In the last test, the fire and the lightning are those of Durga, as the game sho
 
 ### Mastery of a weapon
 
-Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon). These functions are in `d2r-core`, `statistics`, unless a module is named.
+Rules: [Mastery of a weapon](../functional/calculation-engine.md#mastery-of-a-weapon). These functions are in `d2r-core`, `statistics`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1435,7 +1435,7 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 
 ### Two weapons in hand
 
-Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand). These functions are in `d2r-core`, `statistics`, unless a module is named.
+Rules: [Two weapons in hand](../functional/calculation-engine.md#two-weapons-in-hand). These functions are in `d2r-core`, `statistics`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1445,7 +1445,7 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
 | `damage::character_weapons` | the usable weapon of each hand of the character |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
-| `damage::sheet_totals`, `damage::sheet_totals_of_the_mercenary` | the statistics of the items for [what the sheet gives once](../functional/business-rules.md#what-the-sheet-gives-once): the advanced statistics and the attack speed |
+| `damage::sheet_totals`, `damage::sheet_totals_of_the_mercenary` | the statistics of the items for [what the sheet gives once](../functional/calculation-engine.md#what-the-sheet-gives-once): the advanced statistics and the attack speed |
 | `placement::attributes::character_sheet_totals`, `mercenary_sheet_totals` | the statistics of the items without those of the left weapon that act on the hits. The left weapon keeps those that `StatDef::acts_by_itself` finds |
 | `StatDef::acts_by_itself` of `codec_tables` | whether a statistic is a chance to cast (`descfunc` 15) or a reanimation (`descfunc` 23). The column `descfunc` of `itemstatcost.txt` chooses the form of the text |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
@@ -1466,7 +1466,7 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 
 ### Two weapons of a mercenary
 
-Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. [Two weapons in hand](#two-weapons-in-hand) describes `HeldWeapon` and `character_hit_totals`.
+Rules: [Two weapons of a mercenary](../functional/calculation-engine.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. [Two weapons in hand](#two-weapons-in-hand) describes `HeldWeapon` and `character_hit_totals`.
 
 | Function or type | What it does |
 |---|---|
@@ -1493,7 +1493,7 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 
 ### Defense of the character
 
-Rules: [Defense of the character](../functional/business-rules.md#defense-of-the-character). These functions are in `d2r-core`, `statistics::defense`, unless a module is named.
+Rules: [Defense of the character](../functional/calculation-engine.md#defense-of-the-character). These functions are in `d2r-core`, `statistics::defense`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1506,7 +1506,7 @@ Rules: [Defense of the character](../functional/business-rules.md#defense-of-the
 
 ### Attack rating of the character
 
-Rules: [Attack rating of the character](../functional/business-rules.md#attack-rating-of-the-character). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+Rules: [Attack rating of the character](../functional/calculation-engine.md#attack-rating-of-the-character). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1521,7 +1521,7 @@ Rules: [Attack rating of the character](../functional/business-rules.md#attack-r
 
 ### Attack rating of the mercenary
 
-Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-rating-of-the-mercenary). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+Rules: [Attack rating of the mercenary](../functional/calculation-engine.md#attack-rating-of-the-mercenary). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1531,7 +1531,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 
 ### Advanced statistics
 
-`d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+`d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/calculation-engine.md#advanced-statistics).
 
 | Function or type | What it does |
 |---|---|
@@ -1620,7 +1620,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in three modules of `d2r-core`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
+The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill). The code is in three modules of `d2r-core`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1687,7 +1687,7 @@ Tests, in the three modules:
 
 ### Skills of the two buttons
 
-Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons). These functions are in `d2r-core`, unless a module is named.
+Rules: [Skills of the two buttons](../functional/calculation-engine.md#skills-of-the-two-buttons). These functions are in `d2r-core`, unless a module is named.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1723,7 +1723,7 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 
 ### Values of a selected skill
 
-Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. `d2r-app` `skill_buttons_dto` calls them.
+Rules: [Values of a selected skill](../functional/calculation-engine.md#values-of-a-selected-skill). These functions are in `d2r-core`, `statistics`, unless a module is named. `d2r-app` `skill_buttons_dto` calls them.
 
 | Function or type | What it does |
 |---|---|
@@ -1829,7 +1829,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 
 #### Smite and the kicks
 
-The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the-kicks). The code is in `statistics::shield_and_boots`, private to `statistics`. `character_selected_skill` calls `character_strike` for the numbers `SMITE`, `KICK` and `FIRE_KICK` of `descdam`.
+The rule is in [business-rules.md](../functional/calculation-engine.md#smite-and-the-kicks). The code is in `statistics::shield_and_boots`, private to `statistics`. `character_selected_skill` calls `character_strike` for the numbers `SMITE`, `KICK` and `FIRE_KICK` of `descdam`.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1864,7 +1864,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 
 #### Damage of a selected spell
 
-The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-selected-spell). The code is in `statistics::spell_damage`, private to `statistics`.
+The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-selected-spell). The code is in `statistics::spell_damage`, private to `statistics`.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1894,7 +1894,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 
 #### Damage per second of a spell
 
-The rule is in [business-rules.md](../functional/business-rules.md#damage-per-second-of-a-spell). The code is in `statistics::lasting_damage` and in `statistics::spell_damage`.
+The rule is in [business-rules.md](../functional/calculation-engine.md#damage-per-second-of-a-spell). The code is in `statistics::lasting_damage` and in `statistics::spell_damage`.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1919,7 +1919,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 
 ### Skills of the mercenary
 
-Rules: [Skills of the mercenary](../functional/business-rules.md#skills-of-the-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named.
+Rules: [Skills of the mercenary](../functional/calculation-engine.md#skills-of-the-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1947,7 +1947,7 @@ Rules: [Skills of the mercenary](../functional/business-rules.md#skills-of-the-m
 
 ### Damage of a missile
 
-The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
+The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1966,7 +1966,7 @@ The damage and the length use the same `DamageByLevel::at` as the skills. The le
 
 ### Passive skills in the statistics
 
-Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). These functions are in `d2r-core`, `statistics`, unless a module is named.
+Rules: [Passive skills in the statistics](../functional/calculation-engine.md#passive-skills-in-the-statistics). These functions are in `d2r-core`, `statistics`, unless a module is named.
 
 | Function or type | What it does |
 |---|---|
@@ -1983,7 +1983,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills` and `MercenaryStats.withSkills`, one element per weapon set of the character |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
-**Lines of the passive skills.** Rules: [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+**Lines of the passive skills.** Rules: [Lines of the passive skills](../functional/calculation-engine.md#lines-of-the-passive-skills).
 
 | Function or type | What it does |
 |---|---|
@@ -1997,7 +1997,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 
 A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.
 
-**Critical strike and pierce.** Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+**Critical strike and pierce.** Rules: [Critical strike and pierce](../functional/calculation-engine.md#critical-strike-and-pierce).
 
 | Function or type | What it does |
 |---|---|
@@ -2080,7 +2080,7 @@ Eikrud is not a reference save. The test builds him in memory.
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. The aura of the character itself is that of its right button. Without a choice, the other auras are those of the default choice.
+Rules: [Auras that act on a character](../functional/calculation-engine.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. The aura of the character itself is that of its right button. Without a choice, the other auras are those of the default choice.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -2191,7 +2191,7 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds the `TimedSkillId` of each line chosen. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it. The items of the mercenary cast skills too. The field `mercenary_timed` holds the ones chosen.
+Rules: [Skills with a duration](../functional/calculation-engine.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The chosen skills are the field `timed` of `AuraChoice`. It holds the `TimedSkillId` of each line chosen. A chosen skill can have no effect, for example when it excludes another one. The function `active` gives those that count. The field is empty by default. The parameter `timedSkills` of the request fills it. The items of the mercenary cast skills too. The field `mercenary_timed` holds the ones chosen.
 
 | Rule | Function or type | What it does |
 |---|---|---|

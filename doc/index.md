@@ -33,6 +33,7 @@ The folder `archive/` holds old documents that are no longer maintained.
 | [User guide](functional/user-guide.md) | installation, getting started, usage, settings, troubleshooting and known limitations, with screenshots |
 | [Functional specification](functional/functional-specification.md) | what the application does from the user's point of view, as numbered requirements (`EF-…` for a feature, `RG-…` for a rule, `ENF-…` for a quality requirement) |
 | [Business rules](functional/business-rules.md) | the rules of the application and the rules of the game about items, each with its source |
+| [Calculation engine](functional/calculation-engine.md) | how the numbers of the character sheet are computed: the layers, each calculation with its diagram and an example, every rule with its source |
 
 The ideas, features and bugs to come are the tasks of the Backlog board, in the folder [backlog/](../backlog/) at the root of the repository.
 

@@ -1,10 +1,10 @@
 ---
 id: TASK-256
 title: 'A document of its own for the calculation engine: its layers and all its rules'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T20:51:04Z'
-updated_date: '2026-12-29T20:51:46Z'
+updated_date: '2026-12-29T22:24:04Z'
 labels:
   - docs
 milestone: m-15
@@ -47,6 +47,25 @@ The work starts when the corrections of the two weapons and the results of the g
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Check | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | orchestrator | The sections of calculation leave `business-rules.md`, text unchanged | first commit of `docs/calculation-engine` | comparison of the two versions line by line: 0 line lost, 0 line twice | done |
+| 1 | 2 | orchestrator | Links of the repository to the moved titles | second commit | 172 links changed, `doc_links.py`: 0 problem | done |
+| 1 | 3 | orchestrator | Overview, layers, each value step by step, glossary, units, roundings, limits, how a rule is proven. Indexes, writing rules, procedures, CLAUDE.md | third and fourth commits | the diagrams drawn with Mermaid, all valid | done |
+| 2 | 4 | doc-reviewer | Wording of the new parts | | | in progress |
+| 2 | 5 | orchestrator | PDF of the user guide (one link added), merge | | | to do |
+
+| What | Moves | Stays in business-rules.md |
+|---|---|---|
+| Items | Active items, own and whole set bonuses, runes and gems, from a property code to stats | bases, types, places, hands, requirements |
+| Statistics | all the section, defense and attack rating included | experience of a character |
+| Mercenary | base values at level L, level of the variant skill, defense, attack rating | type, level, what each kind wears, identity |
+| Skills | from the level of a skill to the skills with a duration | trees, order in the save, names, icons, element |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
