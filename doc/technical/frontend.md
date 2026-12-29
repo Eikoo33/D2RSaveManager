@@ -654,9 +654,24 @@ Under the list, `.results-foot` stays visible:
 - "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
 - `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
 - `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
-- When a new search succeeds, `replaceEntries` puts the list back at its top. Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
+- When a new search succeeds, `replaceEntries` puts the list back at its top (`toTop` of [`useKeptScroll`](#scroll-position-kept-behind-another-tab)). Without this, the list would keep the scroll position of the former search. This position could be near the end of the new list. The next page would then load.
 - Only the answer of the last read started counts (`requestId`).
 - `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
+
+### Scroll position kept behind another tab
+
+The browser forgets the scroll position of an element that leaves the page. `onDeactivated` runs too late to read it. `useKeptScroll(list)` of `keptScroll.ts` keeps it for the list of `ItemsView`:
+
+1. It notes the position at each scroll. The event of a last scroll can come once the list has left the page. The list then has no height, and the event is ignored.
+2. `onActivated` puts the position back, before the browser draws and before it looks at the end of the list.
+
+| Behind another tab | Position on the way back |
+|---|---|
+| nothing changes | the one the user left |
+| `readAgain` reads the results again | the one the user left |
+| a new search answers | the top |
+
+`useKeptScroll` returns `toTop`. It puts the list at its top, and forgets the position noted.
 
 ### Next page loaded by itself
 
@@ -2217,6 +2232,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
 | `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
 | `useNearEnd(list, end, ready, load)` | `nearEnd.ts` | calls `load()` when the end of a list is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
+| `useKeptScroll(list)` | `keptScroll.ts` | keeps the scroll position of a list behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 
@@ -3116,6 +3132,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
 | `cardAutoClose.ts` | the closing of a card 1 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
+| `keptScroll.ts` | the scroll position of a list, kept behind another tab. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `nearEnd.ts` | the next rows of a list, loaded when its end is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |

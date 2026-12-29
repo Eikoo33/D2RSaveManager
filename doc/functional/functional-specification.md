@@ -1550,6 +1550,7 @@ The interface is a web application, served on the user's machine by the backend,
     - Nothing loads during a search, just after typing, nor while another tab is shown.
     - The rows shown, the scroll position, the open groups and the chosen item stay.
     - The foot follows each load. While rows remain, it holds "Show more (N remaining)" / "Afficher plus (N restants)". This button loads the next rows at once.
+  - **Back from another tab**: the list is where the user left it, and the return loads nothing. It is at its top when a new search has answered meanwhile.
   - **Added rows**: they stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
   - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
     - The rows and the counts of the former search disappear. The card of its item closes.

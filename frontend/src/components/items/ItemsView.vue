@@ -16,6 +16,7 @@ import DuplicateMark from '../common/item-list/DuplicateMark.vue'
 import FavouriteMark from '../common/item-list/FavouriteMark.vue'
 import { copyDifferences } from '../../copyDifferences'
 import { followBuffer, moveBuffer } from '../../moveBuffer'
+import { useKeptScroll } from '../../keptScroll'
 import { useListKeys } from '../../listKeys'
 import { useNearEnd } from '../../nearEnd'
 import { rereadItem } from '../../rereadItem'
@@ -88,6 +89,9 @@ useNearEnd(
   () => void showMore(),
 )
 
+// back from another tab, the list is where the user left it
+const toTop = useKeptScroll(listEl)
+
 /** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
 function readAgain() {
   outdated = true
@@ -146,7 +150,7 @@ function replaceEntries(groups: ItemGroup[]) {
   if (newSearch) {
     newSearch = false
     // the rows of the former search are not the place where this one starts
-    listEl.value!.scrollTop = 0
+    toTop()
     expanded.value = new Set()
     openedByArrow.clear()
   }
