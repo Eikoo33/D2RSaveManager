@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T09:12:32Z'
+updated_date: '2026-12-29T10:22:00Z'
 labels:
   - game-data
   - backend
@@ -123,4 +123,20 @@ The game shows no attack rating for Fist of the Heavens. The synergy of 20 point
 Tooltip of Dragon Talon of Anjali, capture of the user, 2026-12-29: level 17, 3 kicks, attack rating +580 %, kick damage +117 %. The two percents of the application are confirmed. The error is only in the claw left out and in the base damage of the kick.
 
 Still wanted: Dragon Tail 15 of Anjali on a button. With the rules found, the sheet would show an attack rating of 2681 and a damage of 239-366 (application today: 2527 and 35-96).
+
+Left to check in the game after TASK-235 (rules marked "to check" in business-rules.md):
+
+| Case | What to look at |
+| --- | --- |
+| Feral Rage at its maximum charge | 52 % of life stolen at level 20 in the application, 88 % in its description |
+| Venom with a percent of poison damage | the percent counts twice in the application; effect on the poison of the items |
+| Holy Fire, Holy Freeze with a percent of their element | the percent counts twice, as for Holy Shock |
+| Fire damage of the items with Fire Mastery and a percent of an item | the two percents are added |
+| Holy Shield, Cloak of Shadows | their percent applies to the whole defense |
+| Lycanthropy without a level | what the shape gives |
+| Berserk with Concentrate | whether both count |
+| Battle Command | whether it raises itself |
+| Attack and run / walk speeds | whether the bonuses of the skills are added |
+| Equipment changed after the cast | whether the skill stays active |
+| Frenzy | two weapons to throw, one weapon |
 <!-- SECTION:NOTES:END -->

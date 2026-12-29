@@ -3,10 +3,10 @@ id: TASK-235
 title: >-
   Character sheet: the skills with a duration count in the statistics (Battle
   Orders, Shout, Fade…)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T09:09:16Z'
+updated_date: '2026-12-29T10:22:00Z'
 labels:
   - backend
   - frontend
@@ -51,23 +51,23 @@ Open points, to ask the user through the question dialog when the task starts:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The open points of the description are asked to the user before development
-- [ ] #2 The user says which skills with a duration are active, and the browser keeps the choice
-- [ ] #3 Each value they change shows it, and its detail names the skill and its level
-- [ ] #4 business-rules.md gives the rule of each skill and its source
-- [ ] #5 The values are compared with captures of the game, or marked to check
-- [ ] #6 Each tab lists in Other auras only the auras that change a value of its sheet
-- [ ] #7 In Other auras, the level and the items of an aura are those of the weapon set shown
-- [ ] #8 The Character tab shows the damage around the character of an aura given by an item, with the masteries and the percents of the items in its detail
+- [x] #2 The user says which skills with a duration are active, and the browser keeps the choice
+- [x] #3 Each value they change shows it, and its detail names the skill and its level
+- [x] #4 business-rules.md gives the rule of each skill and its source
+- [x] #5 The values are compared with captures of the game, or marked to check
+- [x] #6 Each tab lists in Other auras only the auras that change a value of its sheet
+- [x] #7 In Other auras, the level and the items of an aura are those of the weapon set shown
+- [x] #8 The Character tab shows the damage around the character of an aura given by an item, with the masteries and the percents of the items in its detail
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
-- [ ] #6 The guide pictures that show a card or a row of a character (new design of TASK-236) are retaken with those of the sheet, then the PDF: characters, new-version, archive, move-to, restore-backup and every picture with the list beside a sheet
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
+- [x] #6 The guide pictures that show a card or a row of a character (new design of TASK-236) are retaken with those of the sheet, then the PDF: characters, new-version, archive, move-to, restore-backup and every picture with the list beside a sheet
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -78,15 +78,15 @@ Open points, to ask the user through the question dialog when the task starts:
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
 | 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `6d4b33aa`..`e15fdbb9` / `8492fb2b` | GATES OK, 4028 passed, 0 failed, 2 ignored | done |
-| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` | | coded, runner to come |
-| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` | | coded, runner to come |
-| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` | | coded, runner to come |
-| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` | | coded, check on real answers in progress |
-| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` | | coded, check on real answers in progress |
-| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` | | coded, runner to come |
-| 6 | 3g | rust-developer | Measure and optimisation of the scan | | | in progress |
-| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | | | to do |
-| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | `5b826481`..`093e6556` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 4 | 3b | rust-developer | Removal of the parameters `shape` and `holyShield`, level of the skill of a button with Battle Command | `e24d69a0`..`3e6a883d` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | `56a9c0da`, `1064f6a2` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | `897c412b`, `2c75fc4e`..`ece35e75` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | `1fb21f4c`, `c5a0e8bc` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | `7b6a0bde`, `3a9009cc` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3g | rust-developer | Measure and optimisation of the scan | `07c4a8e6`..`1f3ead50` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 6 | 3h | rust-developer, frontend-developer | The percent of the element counts twice for Enchant too; red damage with Enchant active (second capture of Azula) | `dd81814a`, `708fe1b8` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
+| 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | `791fe0f8`..`b1c8abe7` / `b468ef77` | front 4529 passed; Rust GATES OK, 4048 passed, 2 ignored | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -127,4 +127,32 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | The names of the weapon sets I and II are corrected in a task of their own, after this one | user |
 | 2026-12-29 | The percent of the element counts twice for Enchant. Capture of the user: Azula, Enchant 9 (54-79 in its tooltip), Throw 580 becomes 673. Counted once: 634 | game |
 | 2026-12-29 | With Enchant active, the damage is red although a poison damage counts. Without it, it is green | game |
+| 2026-12-29 | The rules and the table of the states are a new component of Groma. The other new files join existing ones. The duplicate of the three tables of the game is accepted | user |
+| 2026-12-29 | The filter that no mutation can test stays written as a closure | user |
+| 2026-12-29 | The 40 pictures of the guide are kept in the better quality, the PDF weighs 33 MB | user |
+
+Scan of the 14 reference characters, in ms:
+
+| Build | Cold | Warm |
+| --- | --- | --- |
+| before the task | 144 | 91 |
+| before the optimisation | 161 | 108 |
+| after | 95 | 42 |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The user ticks the skills with a duration that are active on a character. Every value that they change counts them, for the character and, for Shout, Battle Orders and Battle Command, for its mercenary.
+
+- Other auras: each tab lists only the auras that have an effect there, with the level and the items of the weapon set shown.
+- The aura of an item that hurts around the character (Holy Shock of Dream) has a card with its damage.
+- The percent of an element counts twice for Holy Shock, Holy Fire, Holy Freeze, Enchant and Venom. Captures of Azula confirm Holy Shock and Enchant.
+- The scan is faster than before the task: 95 ms instead of 144 cold, 42 instead of 91 warm.
+- The cards show the level that their values count.
+- User guide, its 40 pictures and its PDF are up to date, the new cards of TASK-236 included.
+
+Runners on the merged result: front end 4529 passed; Rust GATES OK, 4048 passed, 2 ignored. Groma: 32 findings, all accepted.
+
+Merged into main by b468ef77. Ships in release 1.10. What is left to check in the game is in TASK-233.
+<!-- SECTION:FINAL_SUMMARY:END -->
