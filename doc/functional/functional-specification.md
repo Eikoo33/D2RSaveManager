@@ -965,6 +965,7 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating with the skills | the percent of an aura together with that of the items or of a mastery |
     | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
+    | damage | the two-handed sword of a Barbarian with a weapon or a grimoire that he cannot use in the other hand. The game confirms the case of the shield |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
     | damage of the fire | the bonus "+x% to Fire Skill Damage" of the items together with Fire Mastery |
     | damage of an element | the bonus "+x% to Fire Skill Damage" or "+x% to Cold Skill Damage" of the items together with Holy Fire or Holy Freeze |
