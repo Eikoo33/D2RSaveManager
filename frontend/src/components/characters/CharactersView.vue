@@ -10,6 +10,7 @@ import { views } from '../../views'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import StashDetail from '../stash/StashDetail.vue'
 import MoveMenu from '../common/owner/MoveMenu.vue'
+import SelectAllButton from '../common/SelectAllButton.vue'
 import { freeSpace } from '../../freeSpace'
 import { noSaveInMode } from '../../gameMode'
 import SizeSelect from './SizeSelect.vue'
@@ -366,19 +367,8 @@ function onMoved() {
           </select>
         </label>
         <div class="select-actions">
-          <button class="small" :disabled="allSelected" @click="selectAll">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-              <path d="M4.5 8.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            </svg>
-            {{ t('chars.selectAll') }}
-          </button>
-          <button class="small" :disabled="selection.size === 0" @click="unselectAll">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-            </svg>
-            {{ t('chars.unselectAll') }}
-          </button>
+          <SelectAllButton ticked :disabled="allSelected" @click="selectAll" />
+          <SelectAllButton :disabled="selection.size === 0" @click="unselectAll" />
         </div>
       </div>
 
@@ -503,14 +493,6 @@ function onMoved() {
   display: flex;
   gap: 10px;
   flex: none;
-}
-/* framed buttons, icon before the label, same height as the selectors next to them */
-.select-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  white-space: nowrap;
 }
 /* open sheet (narrow list): they take their own line, under the filters, aligned to the left; tighter, and one under
    the other rather than out of the window when their labels are too long */

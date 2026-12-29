@@ -1509,6 +1509,46 @@ describe('line between the rows of a list of items', { tags: ['integration'] }, 
   })
 })
 
+describe('buttons "Select all" and "Unselect all"', { tags: ['integration'] }, () => {
+  it('are drawn by one component, in the list of the characters and in the bar of the picked items', () => {
+    const drawn = Object.keys(byName).filter((name) => /t\('chars\.(un)?selectAll'\)/.test(byName[name]))
+    expect(drawn).toEqual(['SelectAllButton'])
+    expect(template('CharactersView').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('MoveSelectionBar').match(/<SelectAllButton\b/g)).toHaveLength(1)
+  })
+
+  it('have their icon before their label, on one line, at the height of the neighbouring lists', () => {
+    const button = rule(scoped('SelectAllButton'), 'button.select-all')
+    expect(button).toContain('display: inline-flex;')
+    expect(button).toContain('align-items: center;')
+    expect(button).toContain('gap: 6px;')
+    expect(button).toContain('padding: 7px 10px;')
+    expect(button).toContain('white-space: nowrap;')
+  })
+
+  it('have tighter sides in the narrow list of the characters', () => {
+    expect(rule(scoped('CharactersView'), '.layout.has-drawer .select-actions button')).toContain('padding-inline: 6px;')
+  })
+})
+
+describe('bar of the picked items', { tags: ['integration'] }, () => {
+  it('gives its other buttons the padding of "Unselect all", so that all have the same height', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection button.small')).toContain('padding: 7px 10px;')
+  })
+
+  it('wraps in a narrow sheet', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection')).toContain('flex-wrap: wrap;')
+  })
+
+  it('keeps the menu of the lists inside the bar, wherever its button wraps', () => {
+    const bar = scoped('MoveSelectionBar')
+    // the place of the button goes up to the end of its line; the menu starts at its left, or ends at its right
+    expect(rule(bar, '.add-to-list-place')).toMatch(/position: relative;\s*flex: 1 1 auto;/)
+    expect(rule(bar, '.add-to-list-place :deep(.menu)')).toMatch(/right: auto;\s*left: min\(0px, 100% - 264px\);/)
+    expect(rule(scoped('FavouriteListMenu'), '.menu')).toContain('width: 264px;')
+  })
+})
+
 describe('square corners of the items', { tags: ['integration'] }, () => {
   it.each([
     'CharacterDetail',

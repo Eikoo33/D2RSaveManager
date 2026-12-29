@@ -1116,7 +1116,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it.
-- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
+- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
   - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
@@ -1527,7 +1527,7 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
    3. the class list: gold border and text while it filters;
    4. `SizeSelect` (the item-size list), under its label "Free space". It is shown only when the folder shown holds mules and the view is not Played;
    5. the sort list, under its label "Sort". It is disabled while a size is chosen;
-   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
+   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The bar of the picked items has the same "Unselect all" (section 7.9). The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
 
    A label above a list is 12 px, `--muted`, 2 px over it. The list is as wide as its longest value, so a value is never cut. With a sheet open:
    - the name and the class take a line each;
@@ -2797,7 +2797,10 @@ Without a list, the field is disabled: 45 % opacity.
 
 - On the sheets, the bar is shown only while at least one item is picked.
 - In the Transfer tab, the bar is always in place. Its buttons are disabled when nothing is picked.
-- One line: square, gap 12, padding 6 × 12, `--gold-dim` border.
+- The frame is square: padding 6 × 12, `--gold-dim` border. The gap is 12 px between two parts and 6 px between two lines.
+- The bar holds on one line when it has room. In a narrow sheet or a narrow window, whole buttons go to the next line.
+- "Unselect all" is the button of the toolbar of the characters: an empty box of 14 px before its label, 45 % opacity when disabled.
+- The other buttons have no icon. They have the same padding (7 × 10), so every button has the same height.
 - Left → right: "N items selected", then `small` text buttons:
 
   | Button | Action |
@@ -2808,6 +2811,7 @@ Without a list, the field is disabled: 45 % opacity.
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
 - "Move to {owner}" exists in the Transfer tab only. It is shown when exactly one of the owners shown holds no picked item.
+- The menu of the lists opens from the left of its button. Near the right end of the bar, it ends with the bar instead. It never goes out of the bar on the sides.
 - The menu of the lists has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
 
 #### Star of a row
