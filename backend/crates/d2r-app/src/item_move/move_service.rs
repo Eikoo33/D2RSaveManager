@@ -91,7 +91,7 @@ pub struct Destination {
 /// A possible move: where the item would go, and what the preview shows without blocking.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MovePreview {
-    /// The new position of the item.
+    /// The new position of the item, a hand of the character being that of a tab of the game.
     pub placement: Placement,
     /// Warnings of an equipment (class, level, strength, dexterity), in this order.
     pub warnings: Vec<EquipWarning>,
@@ -385,6 +385,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
         let graft = MoveGraft {
             version,
+            placement: placement_in_file(&receiver, receiving, placement),
             source: SaveContent {
                 file: source_file,
                 bytes: source_bytes,
@@ -476,7 +477,7 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
         if plan.preview.item_hash != item_hash {
             return Err(ItemMoveError::ItemChanged(item.clone()));
         }
-        let rewrites = plan.graft.rewrites(plan.preview.placement)?;
+        let rewrites = plan.graft.rewrites()?;
         let rewritten = rewrite_saves(&self.rewriter, &rewrites);
         self.library.invalidate();
         rewritten?;
@@ -617,6 +618,8 @@ impl Receiving {
 struct MoveGraft {
     /// Version of the source and of the destination files.
     version: u32,
+    /// The position to write, its slot being that of the file ([`placement_in_file`]).
+    placement: Placement,
     /// The file the item leaves.
     source: SaveContent,
     /// The list the item leaves.
@@ -630,10 +633,11 @@ struct MoveGraft {
 }
 
 impl MoveGraft {
-    /// The new content of the one or two files, the item at `placement`, each checked by
+    /// The new content of the one or two files, the item at its new position, each checked by
     /// reading it again.
-    fn rewrites(&self, placement: Placement) -> Result<Vec<FileRewrite>, ItemMoveError> {
+    fn rewrites(&self) -> Result<Vec<FileRewrite>, ItemMoveError> {
         let source = &self.source.bytes;
+        let placement = self.placement;
         let placed = place_item(&source[self.moved.clone()], self.version, placement)
             .expect("a placement checked by the preview");
         let (from, to) = (self.from.index(), self.to.list().index());
@@ -1034,6 +1038,18 @@ fn equipped(
         warnings,
         Receiving::List(worn_list(wearer)),
     )
+}
+
+/// The position that the file of `receiver` takes for `placement` in its list `receiving`: the
+/// checks and the answers number the hands of a character by tab of the game, its file by the set
+/// that was in hand. This is the only place where a move changes one into the other.
+fn placement_in_file(receiver: &Save, receiving: Receiving, placement: Placement) -> Placement {
+    match (receiver, receiving) {
+        (Save::Character(character), Receiving::List(ListKind::Character)) => {
+            placement.in_file(character.weapon_set_in_hand)
+        }
+        _ => placement,
+    }
 }
 
 /// The normal tab `number` (from 1, among the normal tabs) of the shared stash read as `tabs`.

@@ -3698,7 +3698,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Équipé — Main gauche (arme secondaire)",
+          "locationLabel": "Équipé — Main gauche (jeu d'armes II)",
           "x": 12,
           "y": 0,
           "contentHash": "c6e9909f9cc58fc0",
@@ -3759,7 +3759,7 @@
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Équipé — Main droite (arme secondaire)",
+          "locationLabel": "Équipé — Main droite (jeu d'armes II)",
           "x": 11,
           "y": 0,
           "contentHash": "81c4250b116e3d05",
@@ -4796,6 +4796,7 @@
         "levelExperience": 441026148,
         "nextLevelExperience": 481128591
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,

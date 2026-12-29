@@ -153,6 +153,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         hidden_items: Vec::new(),
         inventory_carry_conflicts: Vec::new(),
         experience: None,
+        weapon_set_in_hand: WeaponSet::default(),
         stats: CharacterStats::default(),
         mercenary_stats: None,
         mercenary: None,
@@ -274,6 +275,7 @@ fn readable(
         hidden_items,
         inventory_carry_conflicts,
         experience: experience(kind, character),
+        weapon_set_in_hand: character.weapon_set_in_hand,
         stats,
         mercenary_stats,
         mercenary,
@@ -676,6 +678,7 @@ mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::quest_status::QuestState;
     use d2r_core::scan_labels::Location;
     use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
@@ -803,6 +806,7 @@ mod tests {
                 hidden_items: Vec::new(),
                 inventory_carry_conflicts: Vec::new(),
                 experience: None,
+                weapon_set_in_hand: WeaponSet::First,
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
                 mercenary: None,
@@ -1091,16 +1095,18 @@ mod tests {
         let file = "Anjali.d2s";
         let bytes = include_bytes!("../../../../testdata/saves/Anjali.d2s").to_vec();
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
-        let [first, second] = scan(&store, file, "", FRENCH_ITEMS).stats.passive_skills;
-        // Weapon Block, at level 7 with a claw in each hand
+        let detail = scan(&store, file, "", FRENCH_ITEMS);
+        assert_eq!(detail.weapon_set_in_hand, WeaponSet::Second);
+        let [first, second] = detail.stats.passive_skills;
+        // Weapon Block, at level 7 with a claw in each hand on the tab II
         let skill = |skill_id, name: &str, line: &str| PassiveSkill {
             skill_id,
             name: name.to_owned(),
             level: 7,
             lines: vec![line.to_owned()],
         };
-        assert_eq!(first, [skill(263, "Blocage des armes", "46% de chances")]);
-        assert_eq!(second, []);
+        assert_eq!(first, []);
+        assert_eq!(second, [skill(263, "Blocage des armes", "46% de chances")]);
     }
 
     /// The sword of the weapon set I of Picsou gives a Deadly Strike, and his Blade Mastery counts
