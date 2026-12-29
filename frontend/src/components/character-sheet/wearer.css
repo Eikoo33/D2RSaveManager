@@ -1,16 +1,16 @@
-/* doll and statistics of the Mercenary tab (SheetMercenary), which loads this file in its scope */
-/* doll then statistics, side by side when the block allows it */
+/* layout of the Character and Mercenary tabs (SheetCharacter, SheetMercenary), which both load this file in their
+   scope */
+/* the doll and the statistics on a row, the resistances and the advanced statistics on the next one; in a wide sheet, a
+   single row, the resistances above the advanced statistics. A narrow window puts each block under the previous one */
 .wearer-body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px 16px;
 }
-/* the doll, then the skills under it. Its basis is a doll of 6 columns with cells of 34 px: the statistics stay beside
-   it as long as this doll fits. It grows up to the width of the Character tab when there is room */
+/* width of the doll with cells of 34 px, the largest of CharacterLayout; the skills take the same width under it */
 .equipment-column {
-  flex: 1 1 204px;
-  max-width: 272px;
+  flex: 0 1 272px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -19,30 +19,18 @@
 .wearer-doll {
   margin-bottom: 0;
 }
-.wearer-body > .stats-columns {
-  flex: 0 1 340px;
-  min-width: 0;
-}
-/* columns of statistics of fixed width, aligned on the left and not stretched, so that
-   the "Base" / "With items" values stay close to their labels in a wide window; they wrap one under the other, and only
-   shrink if the tab is narrower than they are (alone on their line) */
-.stats-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-}
-.stats-column {
-  min-width: 0;
-}
+/* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */
 .stats-main,
 .stats-advanced {
   flex: 0 1 340px;
 }
+.stats-side {
+  flex: 1 1 440px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
 .stats-resistances {
   flex: 0 1 440px;
-}
-/* second row (resistances and advanced statistics), over their full width: separated from the
-   first one like two wrapped columns (vertical gap of .stats-columns) */
-.stats-row {
-  margin-top: 12px;
 }

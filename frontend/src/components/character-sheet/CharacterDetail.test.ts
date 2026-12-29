@@ -1646,10 +1646,7 @@ describe('sheet of the character', () => {
         'À son maximum',
       ])
       await openTab(w, 'Mercenaire')
-      expect(rows(w, 'mercenary')).toEqual([
-        ['doll', 'Statistiques'],
-        ['Résistances', 'Statistiques avancées'],
-      ])
+      expect(rows(w, 'mercenary')).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
     })
 
     it('for a mule: its statistics and the card of its mercenary, without a doll', async () => {
