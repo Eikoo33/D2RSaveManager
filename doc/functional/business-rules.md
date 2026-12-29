@@ -6179,6 +6179,8 @@ The panel of the mercenary in the game shows the damage of its normal attack, no
 | Fire, lightning and poison resistances | 73% | 73% |
 | Cold resistance | 75% | 75%, its maximum |
 
+**Checked in the game on the mercenary of Qarom.** He is a desert mercenary of level 82, with the aura Might. He wears only Tal Rasha's Horadric Crest. The panel was read in the camp of the Rogues, in Hell. The application gives the same values without the aura: 1770 of life, 185 of strength, 149 of dexterity, 159–182 of damage, 1368 of defense and 64% for the four resistances. So the panel does not count Might in the camp.
+
 All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
 
 | Character | Level | Jab | Attack rating | Damage without any aura | Damage with the auras |
