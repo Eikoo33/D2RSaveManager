@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T21:58:34Z'
+updated_date: '2026-12-29T22:00:38Z'
 labels:
   - game-data
   - docs
@@ -233,4 +233,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 74 | Eikrop without the aura: right | Zanarhi, level 97, with Insight, Fortitude and Andariel's Visage: damage 957-4923 (877-4818 physical, 5-30 fire, 75 poison), defense 4753, life 2419, strength 245, dexterity 177, resistances 75 / 75 / 80 / 85 in Hell. All equal to the application without the aura Might. With the aura, the application gives 1297-6790: not seen yet |
 | 2026-12-29 | – | Eikrop, set I: right | Character screen in the camp: damage 285-367, attack rating 882, defense 1210, life 1504, mana 276, stamina 582, strength 110, dexterity 64, vitality 405, energy 65, resistances 27 / 15 / -26 / 2 in Hell. All equal to the application without the aura Might of the mercenary. So this aura does not reach the character in the camp |
 | 2026-12-29 | 74 | Eikrop with the aura: right | Zanarhi with his aura Might 22 visible at his feet, in the camp: damage 1297-6790, as the application. The other rows do not change. So the panel counts the aura of the mercenary, in the camp too. This corrects the row of the Character screen of Eikrop above: in that capture no aura shows at the feet of Eikrop, so the aura did not reach him. The camp is not the reason |
+| 2026-12-29 | 74 | Eikrud with the aura: right. Check 74 done | Jemali with his aura Defiance 20 active, out of the town: defense 10004, as the application. The other rows do not change |
 <!-- SECTION:NOTES:END -->
