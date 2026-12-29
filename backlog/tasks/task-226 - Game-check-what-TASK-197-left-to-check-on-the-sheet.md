@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T19:56:44Z'
+updated_date: '2026-12-29T19:59:23Z'
 labels:
   - game-data
   - docs
@@ -205,6 +205,6 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 45 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, with the aura Might of the mercenary: 485-622 |
 | 2026-12-29 | 46 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Hex: Bane: 882, then 1832 |
 | 2026-12-29 | 47 | right, confirmed by the user ("all of Eikrop") | Eikrop, set I, Consume: life 1504, then 1804 |
-| 2026-12-29 | 40 | half done, right (capture) | Qarom, set I instead of II, without Holy Shield: Smite 3-15, defense 471, as calculated. With Holy Shield left to see: 86-108, defense 1295 on set I (125-387, 1661 on set II) |
+| 2026-12-29 | 40 | right (two captures) | Qarom, set I instead of II. Without Holy Shield: Smite 3-15, defense 471. With Holy Shield cast from set I (level 9): Smite 66-89, defense 1153, as the rule gives at level 9: 471 x 2.45 = 1153, (1 + 20) x 3.19 = 66, (5 + 23) x 3.19 = 89. The sheet shows 86-108 and 1295 on set I, because it takes the level 11 of set II, the best one: this capture proves that the level is the one of the set in hand at the cast |
 | 2026-12-29 | 41 | right (capture) | Qarom, set I instead of II: Holy Fire of level 29 gives 457-1144, as calculated. The attributes, life 1002, mana 223, stamina 432 and the resistances in Hell -40 / -37 / -41 / -38 are right too |
 <!-- SECTION:NOTES:END -->
