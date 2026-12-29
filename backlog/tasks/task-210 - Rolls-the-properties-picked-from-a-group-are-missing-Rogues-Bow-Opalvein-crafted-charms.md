@@ -3,13 +3,14 @@ id: TASK-210
 title: >-
   Rolls: the properties picked from a group are missing (Rogue's Bow, Opalvein,
   crafted charms)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T23:08:32Z'
+updated_date: '2026-12-29T19:09:02Z'
 labels:
   - backend
   - game-data
-milestone: m-13
+milestone: m-15
 dependencies: []
 type: bug
 ordinal: 218000
