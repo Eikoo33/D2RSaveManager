@@ -1,6 +1,6 @@
 /** @module-tag unit */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Status } from './api'
+import { api, ApiError, type DescribedItem, type Status } from './api'
 import {
   changed,
   closeToast,
@@ -64,7 +64,7 @@ describe('navigation and look', () => {
   })
 
   it('asks for Transfer › Favourites, on the lists of an item or without an item, at each call', () => {
-    const item = { id: '1a2b3c4d', name: 'Venom Grip' }
+    const item = { id: '1a2b3c4d', item: { name: 'Venom Grip' } as DescribedItem }
     openFavourites(item)
     const first = store.openFavourites
     expect(first).toEqual({ item })

@@ -134,7 +134,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
       </div>
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
-    <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :name="item.name" />
+    <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :item="item" />
     <template v-if="!folded && copies">
       <SetPanel :item="item" :item-id="itemId" :read-only="readOnly" />
       <UniquePanel :item="item" :item-id="itemId" :read-only="readOnly" />

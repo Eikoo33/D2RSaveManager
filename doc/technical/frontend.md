@@ -1782,7 +1782,7 @@ The window has two levels. Neither is remembered. The sheet of a character opens
 ```mermaid
 flowchart LR
   A[Dated backups] -- click on a dated backup --> B[Characters of a backup]
-  B -- "← All backups" --> A
+  B -- "All backups" --> A
   B -- click on a row --> C["Sheet, in a window over the tab (BackupSheet)"]
   C -- "✕, a press on the veil, or Escape when nothing is open in the sheet" --> B
 ```
@@ -1850,7 +1850,7 @@ The bin button of a dated backup opens a `confirmDialog`:
 
 A click on a dated backup reads `api.backupCharacters(day)`. The characters replace the list inside the Restore window. Under the game mode, the level shows:
 
-1. `.copy-head`: the button "← All backups" (`button.back small`, `restore.backToCopies`), then the title "Backup of {date}" (`h3.copy-day`, `restore.backupOf`);
+1. `.copy-head`: the [`BackButton`](#back-button-backbutton) "All backups" (`restore.backToCopies`), then the title "Backup of {date}" (`h3.copy-day`, `restore.backupOf`);
 2. the help line `p.help.field-hint`: "Click a character to see its sheet as it was that day, and restore it." (`restore.helpCharacters`);
 3. one section per folder of the backup, with its title and its count. The active characters come first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`);
 4. in each section, one row `.character` per character, in the order received.
@@ -3176,6 +3176,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
+| `BackButton.vue` | the button that goes back to what was shown before. See [Back button](#back-button-backbutton) |
 | `SelectAllButton.vue` | the button "Select all" or "Unselect all" of a selection. See [`SelectAllButton`](#selectallbutton) |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
@@ -3190,6 +3191,19 @@ Several screens draw the same elements. Each of these elements exists once, as o
 - The parent gives the `title`, the `disabled` state and the click.
 - `CharactersView` uses both forms. `MoveSelectionBar` uses "Unselect all".
 - `CharactersView` tightens the sides of the button in its narrow list.
+
+### Back button (`BackButton`)
+
+`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds a decorative SVG, then its text (slot). The SVG is an arrow with two right angles. The parent listens to its `click`.
+
+| Used by | Text | Goes back to |
+|---|---|---|
+| `FavouriteLists` | `favourites.itemFilterClear`, "Show every list" | every favourite list |
+| `BackupRestore` | `restore.backToCopies`, "All backups" | the dated backups |
+| `QuestDetails` | `quests.summary.back`, "Summary" | the summary of the quests |
+| `SkillDetails`, on the Skills tab | `quests.summary.back`, "Summary" | the summary of the skills |
+
+For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instead. This button closes a detail.
 
 ### Text with elements inside it (`SlottedText`)
 
@@ -4195,7 +4209,7 @@ Seven of these windows are side windows:
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
-| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` |
+| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the image also covers the rows of `FavouriteEntries` |
 | `.item-frame` | the same tile outside a `.tile-grid`: the tiles of `ItemMoveDialog` |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
@@ -4247,6 +4261,7 @@ What the file holds:
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
+| `#app .tile-grid > li:not(.shown)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown stays flat, under its gold |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
 | `#app :is(.character-card, .character-row):not(.selected, .open)` | the metal of the card and of the row of a character. A ticked card or row, and the row of the open sheet, keep the flat background of their component |
 

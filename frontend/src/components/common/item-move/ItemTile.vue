@@ -73,6 +73,9 @@ defineProps<{
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.name {
+  font-weight: 600;
+}
 /* number of copies of a favourite, after its name */
 .times {
   margin-left: 6px;

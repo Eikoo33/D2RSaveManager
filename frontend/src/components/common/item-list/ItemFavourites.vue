@@ -19,6 +19,6 @@ defineProps<{ item: ItemRecord }>()
     :disabled="item.compact"
     @toggle="(list, on) => toggleFavourite(list, item, on)"
     @create="(name) => createFavouriteList(name, item)"
-    @manage="openFavourites({ id: item.id, name: item.item.name })"
+    @manage="openFavourites({ id: item.id, item: item.item })"
   />
 </template>

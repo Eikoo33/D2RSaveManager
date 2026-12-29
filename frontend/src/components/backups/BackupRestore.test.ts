@@ -16,6 +16,7 @@ import { backups, keepOverview, newBackups } from '../../backups'
 import { dialog } from '../../dialogs'
 import { store } from '../../store'
 import BackupRestore from './BackupRestore.vue'
+import BackButton from '../common/BackButton.vue'
 import BinIcon from '../common/BinIcon.vue'
 import CharacterRow from '../common/owner/CharacterRow.vue'
 import FolderIcon from '../common/owner/FolderIcon.vue'
@@ -369,8 +370,8 @@ describe('characters of a backup', () => {
 
   it('“All backups” goes back to the list of the backups', async () => {
     const { w } = await backupOpen()
-    const back = w.find('button.back')
-    expect(back.text()).toBe('← All backups')
+    const back = w.getComponent(BackButton)
+    expect(back.text()).toBe('All backups')
     expect(back.classes()).not.toContain('ghost')
     await back.trigger('click')
     expect(w.findAll('.copy')).toHaveLength(2)

@@ -8,6 +8,7 @@ import { confirmDialog } from '../../dialogs'
 import { t, tCount } from '../../i18n'
 import { store } from '../../store'
 import { noSaveInMode } from '../../gameMode'
+import BackButton from '../common/BackButton.vue'
 import BinIcon from '../common/BinIcon.vue'
 import CharacterRow from '../common/owner/CharacterRow.vue'
 import FolderIcon from '../common/owner/FolderIcon.vue'
@@ -144,7 +145,7 @@ watch(
       <!-- characters of the open backup, by folder -->
       <template v-if="copy">
         <div class="copy-head">
-          <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
+          <BackButton @click="copy = null">{{ t('restore.backToCopies') }}</BackButton>
           <h3 class="copy-day">{{ t('restore.backupOf', { date: copyDay(copy) }) }}</h3>
         </div>
         <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>

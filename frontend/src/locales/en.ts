@@ -879,7 +879,7 @@ const messages = {
   'quests.summary.unfinished': 'Unfinished quests',
   'quests.summary.untouched': '{count} quests not started',
   'quests.summary.allDone': 'All quests are completed',
-  'quests.summary.back': '← Summary',
+  'quests.summary.back': 'Summary',
   'quests.rewardOf.a1q1': 'Akara: one skill point',
   'quests.rewardOf.a1q2': 'Kashya: a free Rogue mercenary',
   'quests.rewardOf.a1q3': 'Charsi imbues an item',

@@ -531,11 +531,10 @@ p {
   flex-direction: column;
   gap: 3px;
 }
-/* the whole tile includes or excludes the item (its checkbox); included: dimmed gold border. Its look is the one of a
-   tile of the buffer (.item-frame of style.css) */
+/* the whole tile includes or excludes the item (its checkbox). Its look is the one of a tile of the buffer
+   (.item-frame of style.css) */
 .member label {
   min-height: var(--tile-height);
-  border-color: var(--gold-dim);
   cursor: pointer;
 }
 .member input {
@@ -547,6 +546,9 @@ p {
 .member.excluded label {
   border: 1px dashed var(--border);
   opacity: 0.45;
+}
+.member.excluded label:hover {
+  border-color: var(--gold-dim);
 }
 /* refused or warned about: image and text greyed; the reason, under it, keeps its colour */
 .member.blocked .item-tile {

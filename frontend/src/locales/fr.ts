@@ -887,7 +887,7 @@ const messages: Record<Key, string> = {
   'quests.summary.unfinished': 'Quêtes non terminées',
   'quests.summary.untouched': '{count} quêtes non commencées',
   'quests.summary.allDone': 'Toutes les quêtes sont terminées',
-  'quests.summary.back': '← Résumé',
+  'quests.summary.back': 'Résumé',
   'quests.rewardOf.a1q1': 'Akara : un point de compétence',
   'quests.rewardOf.a1q2': 'Kashya : une Rogue mercenaire gratuite',
   'quests.rewardOf.a1q3': 'Charsi imprègne un objet',

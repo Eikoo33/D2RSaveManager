@@ -624,7 +624,7 @@ So a skill and the aura of the same id are chosen apart. So are a tree skill and
 | a chosen skill is found | `SkillDetails` |
 | otherwise | `SkillsSummary` |
 
-"← Summary" in `SkillDetails` goes back to the summary. The tab never shows the card of an item.
+"Summary" in `SkillDetails` goes back to the summary. The tab never shows the card of an item.
 
 #### `SkillsSummary`
 
@@ -664,7 +664,7 @@ Source of a bonus:
 
 From top to bottom:
 
-1. a framed button, which emits `back`. Its label is `quests.summary.back` ("← Summary" / « ← Résumé »), the same as on the Quests tab. For an aura of the mercenary, the label is `skills.detail.close` ("Close" / « Fermer »);
+1. a button that emits `back`. It is a [`BackButton`](frontend.md#back-button-backbutton) with `quests.summary.back` ("Summary" / « Résumé »), the same as on the Quests tab. For an aura of the mercenary, it is a plain framed button without an arrow. Its label is then `skills.detail.close` ("Close" / « Fermer »);
 2. the icon at 64 px (`skillIcon`, or the name written in the frame, `.no-image`), next to the name (`h4.detail-name`) and its origin (`.origin`). The global class `detail-name` gives the name the display font. The origin is:
    - a tree skill: the tree name;
    - a skill from items: `skills.detail.fromItems`;
@@ -708,7 +708,7 @@ The site texts follow the interface language (`t`). The game texts follow the it
 | the titles and labels of `SkillsSummary`, `skills.summary.*` (points, total, bonuses, noBonus) | interface |
 | the element value of `SkillDetails` (`skills.element.*`) | item |
 | the composition of a level | item: `StatSources` with its prop `itemTexts`, which renders all its labels with `tItem` instead of `t` |
-| the tab name, the choice of the weapon set, the mention `skills.aura` of an item aura, "← Summary" (`quests.summary.back`), the help sentence `skills.detail.pick` above the trees | interface: they belong to the site |
+| the tab name, the choice of the weapon set, the mention `skills.aura` of an item aura, "Summary" (`quests.summary.back`), the help sentence `skills.detail.pick` above the trees | interface: they belong to the site |
 | every label of `SkillDetails`: `skills.detail.fromItems`, `skills.detail.aura`, `element`, `requiredLevel`, `requires`, `base`, `level` and the heading `composition` | interface |
 | the skill, tree and prerequisite names, the element value and the composition lines | item |
 
@@ -803,7 +803,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 
 **Detail** (`.quest-detail`):
 
-1. the framed small button `quests.summary.back` "← Summary", which emits `back`;
+1. the [`BackButton`](frontend.md#back-button-backbutton) `quests.summary.back` "Summary", which emits `back`;
 2. the icon at 64 px;
 3. the name (`h4.detail-name`);
 4. the act (`quests.act`);

@@ -287,7 +287,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
   - **Hover a level** to see how it is made up: the points invested, then each item. The bubble closes when the pointer leaves the level.
   - **Summary:** the side window gives the points invested per tree and the skill bonuses of the items, each with its item.
-  - **Detail:** a click on a skill shows it in the side window: its type (element), its required level, its prerequisites, its level with each weapon set and the composition of the level. **← Summary** goes back to the summary, and so does a second click on the skill.
+  - **Detail:** a click on a skill shows it in the side window: its type (element), its required level, its prerequisites, its level with each weapon set and the composition of the level. **Summary** goes back to the summary, and so does a second click on the skill.
   - **Item names:** in the summary and in the detail, a click on an item name opens the item in the **Items** tab.
   - **Skills from items:** the skills that items give outside the class (Teleport of Enigma…) are in a block below the trees, each with its icon, level and name. The block shows only those that have a level with the weapon set displayed. An aura given by an item (Fanaticism of a weapon…) is there too, at its level, marked **Aura** under its name.
   - **Languages:** the texts that come from the game (skill, tree and item names, element, bonuses) follow the item language. The labels of the summary and of the detail follow the interface language.
@@ -301,7 +301,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | ★ | a reward still to collect: Charsi's imbue, Larzuk's socket, Anya's personalization, the scroll of resistance | |
 
   - **Summary:** the side window lists the rewards to collect and the unfinished quests of each difficulty, with the legend of the marks below.
-  - **Detail:** a click on a quest shows what it gives and its state in each difficulty. **← Summary** goes back to the summary.
+  - **Detail:** a click on a quest shows what it gives and its state in each difficulty. **Summary** goes back to the summary.
   - The state is read from the save: confirm a reward in the game before relying on it.
 - **Mules:** a character whose name matches a configurable pattern (`^(Mule|Toto)` by default) is a mule. It is listed separately. The Overview of its sheet shows its free space above the layout: the free cells, and how many items of each size (1×1 to 2×4) still fit. Hover a size to see where, outlined in green.
 
@@ -717,7 +717,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 - one box per list: tick a list to add the item to it, untick it to take the item out;
 - a field and **Create**, which creates a list with the item in it;
-- **Manage the lists**, which opens the Favourites sub-tab on the lists that hold the item. **Show every list** brings the other lists back.
+- **Manage the lists**, which opens the Favourites sub-tab on the lists that hold the item. At the top of the window of the lists, a box then shows the name and the picture of this item. The button **Show every list** is above the box. It brings the other lists back.
 
 **Adding several items.** **Add to a list…**, in the selection bar (sheets and Transfer tab), adds every picked item to the list chosen, or to a new one. A message says what was added and what was skipped.
 
@@ -1090,7 +1090,7 @@ Details: [windows-installer.md](../installation/windows-installer.md#commit--pus
 
 ### Restoring a character from a backup
 
-The **Restore** window of the **Backups** tab lists the dated backups of the game mode shown, newest first, with their number of characters. Click a backup to see its characters, grouped by folder (active characters, then the archive folders). **← All backups** goes back to the list.
+The **Restore** window of the **Backups** tab lists the dated backups of the game mode shown, newest first, with their number of characters. Click a backup to see its characters, grouped by folder (active characters, then the archive folders). **All backups** goes back to the list.
 
 Three buttons act on the folders of the backups:
 

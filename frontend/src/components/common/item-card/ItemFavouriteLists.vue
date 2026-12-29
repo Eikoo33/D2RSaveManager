@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { DescribedItem } from '../../../api'
 import { favourites, itemCount, listsOf } from '../../../favourites'
 import { t, tCount } from '../../../i18n'
 import { openFavourites } from '../../../store'
@@ -9,10 +10,10 @@ import BandCount from './BandCount.vue'
  * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), second block of its card
  * (`ItemCardColumn`): the header, with the number of lists, then one line per list, in the order of the lists, with its
  * number of items. A click on a name opens its list in the Favourites sub-tab of Transfer, among the lists of the item,
- * which is named there (`name`). Nothing is rendered while no list holds the item. The view that shows it follows the
- * favourites (`followFavourites()`).
+ * which is named and drawn there (`item`). Nothing is rendered while no list holds the item. The view that shows it
+ * follows the favourites (`followFavourites()`).
  */
-const props = defineProps<{ itemId: string; name: string }>()
+const props = defineProps<{ itemId: string; item: DescribedItem }>()
 
 const lists = computed(() => {
   const names = listsOf(props.itemId)
@@ -29,7 +30,7 @@ const lists = computed(() => {
     <ul class="lists">
       <li v-for="list in lists" :key="list.name" :title="list.name">
         <span class="star" aria-hidden="true">★</span>
-        <button type="button" class="link" @click="openFavourites({ id: itemId, name }, list.name)">
+        <button type="button" class="link" @click="openFavourites({ id: itemId, item }, list.name)">
           {{ list.name }}
         </button>
         <span class="size">{{ itemCount(list) }}</span>

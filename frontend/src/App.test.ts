@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
+  type DescribedItem,
   type BackupOverview,
   type CollectionView as Collection,
   type ItemPage,
@@ -470,7 +471,7 @@ describe('tabs', () => {
   it('switches to the Transfer tab to open the favourites requested elsewhere', async () => {
     const w = await open()
     await tabButton(w, 'Items').trigger('click')
-    openFavourites({ id: '1a2b3c4d', name: 'Venom Grip' })
+    openFavourites({ id: '1a2b3c4d', item: { name: 'Venom Grip' } as DescribedItem })
     await flushPromises()
     expect(shownView(w)).toEqual(['transfer'])
     expect(localStorage.getItem('tab')).toBe('transfer')
@@ -571,7 +572,7 @@ describe('views loaded on demand', () => {
     vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
     const end = holdLoad('transfer')
     const w = await open({ TransferView: false })
-    openFavourites({ id: '1a2b3c4d', name: 'Venom Grip' })
+    openFavourites({ id: '1a2b3c4d', item: { name: 'Venom Grip' } as DescribedItem })
     await flushPromises()
     expect(shownView(w)).toEqual([])
     end()

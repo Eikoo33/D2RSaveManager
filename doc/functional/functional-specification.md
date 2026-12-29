@@ -1202,7 +1202,7 @@ The interface is a web application, served on the user's machine by the backend,
     - its state and reward in each difficulty, in words.
   - **Waypoints**: the summary is the same in both views.
   - **Legend**: it explains the marks of the view shown. It is under the summary or the detail.
-  - **Back to the summary**: the "← Summary" button, or a click on the chosen row again.
+  - **Back to the summary**: the "Summary" button, or a click on the chosen row again.
   - **Forgotten**: the choice is forgotten when showing the other view, leaving the tab or changing character.
 
 - <a id="rg-skl-01"></a>**RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15).
@@ -1242,7 +1242,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Language | Texts |
     |---|---|
     | item language | the texts that come from the game: tree and skill names, the element of a skill, the item names and set-bonus lines of the compositions |
-    | interface language | the tab name, the choice of the weapon set, the "← Summary" button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
+    | interface language | the tab name, the choice of the weapon set, the "Summary" button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
 
 - <a id="rg-skl-02"></a>**RG-SKL-02** Level of a skill: with the weapon set displayed, the points invested plus the skill bonuses of the items the character can use. These are the same items and set bonuses as its statistics ([`RG-PERS-01`](#rg-pers-01)).
   - **Bonuses counted**, the partial and full set bonuses included (the "+3 to Sorceress Skill Levels" of the full Tal Rasha's Wrappings):
@@ -1275,7 +1275,7 @@ The interface is a web application, served on the user's machine by the backend,
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
     - the composition of the displayed level. A skill at level 0 has none.
-  - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
+  - **Back to the summary**: "Summary" / « Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
 
@@ -3106,14 +3106,17 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Refusal of "Undo"**: the window of the open list shows the message of the server. When the list of the item is not on the screen, an error toast shows it instead.
 
 - <a id="ef-fav-08"></a>**EF-FAV-08** Lists of one item. The menu of the star and the box under the card open the Favourites sub-tab on the lists of an item ([EF-FAV-03](#ef-fav-03)).
-  - **Strip**: "Lists of {item}" / "Listes de {item}", then the button "Show every list" / "Montrer toutes les listes". This button ends the view.
-  - **Window of the lists**: it shows only the lists that hold the item. "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet." is written above them.
-  - **Item in no list**: "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." instead.
+  - **Window of the lists**: it shows only the lists that hold the item. Above them, from top to bottom:
+    1. the button "Show every list" / "Montrer toutes les listes". It ends the view;
+    2. a box: "Lists of {item}" / "Listes de {item}", then "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet.". The picture of the item is on the left of these two lines. The picture stays when the item leaves its last list.
+
+    The button and the box stay in place while the lists scroll. Once the button is pressed, the keyboard goes on from the first list.
+  - **Item in no list**: the button and the box stay. The box says "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." too, under the box.
   - **Open list**: the first of these that applies:
     1. the list clicked in the box under the card;
     2. the list already open, when it holds the item;
     3. the first list shown.
-  - **Row of the item**: it has a gold outline in the open list.
+  - **Row of the item**: it has a gold outline in the open list. This outline is thicker than the frame of the other rows.
   - **New list**: a list created in this view does not hold the item. Every list comes back, and the new one opens.
 
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
