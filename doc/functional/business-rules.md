@@ -2776,7 +2776,7 @@ The maximums per level of these damages (`op` 2) are resolved as for the other s
 
 The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
-1. Add the damages of the element that the active items give. In the values with the skills, also add the one that an active [elemental aura](#percent-of-the-element-of-an-aura), [Enchant or Venom](#percent-of-the-element-of-enchant-and-of-venom) gives.
+1. Add the damages of the element that the active items give. An active [elemental aura](#percent-of-the-element-of-an-aura) also gives a damage. So does [Enchant or Venom](#percent-of-the-element-of-enchant-and-of-venom). In the values with the skills, add these damages too.
 2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics). These masteries are the skills Fire Mastery and Lightning Mastery.
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
@@ -2828,7 +2828,7 @@ Holy Fire, Holy Freeze and Holy Shock add a damage of their element to the attac
 - In the detail, the line of the aura holds the first percent. The lines of the percents and of the masteries hold the second one. They count what they add to the items and to the aura.
 - The [damage around the bearer](#damage-of-an-aura-around-its-bearer) is another damage. The percent counts once in it.
 
-**Azula**, a Sorceress of level 91, throws a Warshrike in town, with the skill Throw. Two items give her Holy Shock 30 (runeword Dream). Fire Mastery 7 gives 72 %. Lightning Mastery 32 gives 422 %, and an item 6 %.
+**Azula**, a Sorceress of level 91, throws a Warshrike in town, with the skill Throw. Two items with the runeword Dream give her Holy Shock 30. Fire Mastery 7 gives 72 %. Lightning Mastery 32 gives 422 %. An item gives 6 % for the lightning.
 
 | Damage | Calculation of the maximum | Damage |
 |---|---|---|
@@ -2842,23 +2842,21 @@ Holy Fire, Holy Freeze and Holy Shock add a damage of their element to the attac
 The game shows 580–48K. The capture confirms these points:
 
 - The minimum is exact: (1 + 1) × 5.28 = 10.56. So the percent raises the minimum of the aura once.
-- With a percent that counts once, the maximum would be 9203 of lightning, and 10226 in total.
-- Without the 6 % of the item in the first percent, the maximum would be 47386 in total. The game would show 47K.
+- If the percent counted once, the maximum would be 9203 for the lightning and 10226 for the total.
+- The 6 % of the item count in the first percent. Without them, the maximum of the total would be 47386. The game would show 47K.
 - The aura of an item of the character acts in town.
 - The damage of Throw adds up the physical damage, the fire, the lightning and the poison.
 
-To check in the game:
-
-- the same rule for Holy Fire and Holy Freeze. Their formulas are the same, so the application applies it.
+For Holy Fire and Holy Freeze, the rule is to check in the game. Their formulas are the same. So the application applies the rule to them too.
 
 ###### Percent of the element of Enchant and of Venom
 
-Enchant adds a fire damage to the attacks, and Venom a poison damage. Their formulas also use the damage "with Elemental Mastery": `enma` and `exma` for Enchant, `enms` and `exms` for Venom. The percent of the element counts twice, as for an [aura](#percent-of-the-element-of-an-aura):
+Enchant adds a fire damage to the attacks. Venom adds a poison damage. Their formulas also use the damage "with Elemental Mastery". The symbols are `enma` and `exma` for Enchant, `enms` and `exms` for Venom. The percent of the element counts twice, as for an [aura](#percent-of-the-element-of-an-aura):
 
 1. **In the damage of the skill.** The percent raises it. The damage of Enchant is then in whole points. That of Venom is in 256ths of a point per frame.
 2. **In the damage of the attack.** The damage of the skill is added to that of the items. The percent raises the sum.
 
-**Azula** has the same equipment as above. She casts Enchant 9 in town. The tooltip of the skill shows +92 % of attack rating and 54–79 of fire. Each line of the sheet is the value that the game shows:
+**Azula** has the same equipment as above. She casts Enchant 9 in town. The tooltip of the skill shows +92 % of attack rating and 54–79 of fire. The game shows the values of the columns "Without Enchant" and "With Enchant":
 
 | Value | Without Enchant | With Enchant | Calculation |
 |---|---|---|---|
@@ -2867,12 +2865,12 @@ Enchant adds a fire damage to the attacks, and Venom a poison damage. Their form
 
 The capture confirms these points:
 
-- **Damage of the tooltip.** The table gives 22–32. The 5 points in Warmth raise it by 45 %, then Fire Mastery by 72 %: 54.87–79.8.
-- **Second percent.** With a percent that counts once, the minimum of the total would be 634.
-- **Whole points before the second percent.** With 54.87 in place of 54, the minimum would be 675.
-- **Percent of attack rating** of Enchant.
+- **Damage of the tooltip.** The table gives 22–32. The 5 points in Warmth raise it by 45 %. Fire Mastery then raises it by 72 %. The result is 54.87–79.8.
+- **Second percent.** If the percent counted once, the minimum of the total would be 634.
+- **Whole points before the second percent.** With 54.87 in place of 54, the minimum of the total would be 675.
+- **Attack rating.** The 92 % of Enchant raise it.
 
-The rule is applied to Venom because the two pairs of symbols follow it. For the poison, it is to check in the game. Example: Venom 10 with 25 % of the items gives 320–351 of poison. With a percent that counts once, it would give 256–281.
+The two pairs of symbols follow the rule. So the application applies it to Venom too. For the poison, it is to check in the game. Example: Venom 10 with 25 % of the items gives 320–351 of poison. If the percent counted once, it would give 256–281.
 
 ###### Elements of a mercenary
 
@@ -3153,11 +3151,10 @@ The largest element does not decide. Examples:
 | Valhara, with one more poison charm | poison 25, fire 13–46, lightning 1–30, cold 3–7 | green |
 | Valhara | fire 13–46, lightning 1–30, cold 3–7 | blue |
 | the mercenary of Valhara | lightning 50–280 | yellow |
-
 | Azula | poison 50, fire 240–464, lightning 10–46896 | green |
 | Azula, with Enchant active | poison 50, fire 333–600, lightning 10–46896 | red |
 
-Source: deduced from the game, on six captures of Valhara and of her mercenary, and on two of Azula. A single capture shows the colour with Enchant.
+Source: deduced from the game. Six captures show Valhara and her mercenary. Two show Azula. A single capture shows the colour with Enchant.
 
 ##### Two weapons in hand
 
@@ -4468,11 +4465,9 @@ No column gives these levels. They are deduced from the game. The damage of Holy
 - Holy Fire and Holy Freeze divide `enms` and `exms` by 256 to give a damage. Holy Shock divides only `exms`. Its minimum is the formula `1` (`passivecalc1`).
 - Prayer gives `edns` to the life. `edns` is the minimum elemental damage of the skill, in 256ths of a point, like `enms`. For Prayer, the columns `EMin…` hold a life, not a damage. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
 
-Two points are to check in the game.
+**Where the synergy applies.** The synergy applies to the 256ths, before the last division. This is to check in the game. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
 
-**Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
-
-**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage that the aura adds to the attacks [counts it](#percent-of-the-element-of-an-aura). The values of the examples below do not count it. Two symbols stand for the damage that Holy Fire adds:
+**The percent of the element.** A character can have a [percent of the element](#percent-of-an-element), such as "+x% to Fire Skill Damage". The damage that the aura adds to the attacks [counts it](#percent-of-the-element-of-an-aura). The game confirms it for Holy Shock. For Holy Fire and Holy Freeze, it is to check in the game. The values of the examples below do not count it. Two symbols stand for the damage that Holy Fire adds:
 
 - its formula in `skills.txt` uses `enms`;
 - its description in `skilldesc.txt` uses `edns`.
@@ -4739,7 +4734,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -5063,7 +5058,7 @@ flowchart TD
 
 **Damage of Holy Shield.** It is `MinDam` and `MaxDam` of `skills.txt`, with the [brackets of levels](#elemental-damage-of-a-skill). It is 3–6 at level 1 and 26–29 at level 11. It has its own line in the detail.
 
-In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell it. The user does.
+In the game, this damage counts only while Holy Shield lasts. So it counts for Smite only when Holy Shield is one of the [active skills](#active-skill-and-selected-skill). The save does not tell whether it is active. So the user tells it.
 
 Example: Smite of Qarom with his weapon set II gives 34–293 without Holy Shield, and 125–394 with it.
 
@@ -5399,7 +5394,7 @@ The character cannot select an aura that an item gives when equipped. The aura s
 - **Same aura on the right button.** One aura acts, at its [highest level](#several-auras). At the same level, it is the one of the button.
 - **Mercenary.** The auras of the items of a mercenary have no value around it.
 
-Example: the reference character Ilda, a Sorceress, with Holy Shock 15 added to two items, as the runeword Dream gives it. She does not have it in her save. One item counts with each weapon set, the other one with the weapon set II alone.
+Example: the reference character Ilda, a Sorceress. Holy Shock 15 is added to two of her items, as the runeword Dream gives it. Her save does not have it. One item counts with each weapon set. The other one counts with the weapon set II alone.
 
 | Weapon set | Level | Maximum of the table | Lightning Mastery | Calculation | Damage |
 |---|---|---|---|---|---|
@@ -5519,9 +5514,9 @@ Calculation of the minimum of Flame Wave 29 of Eikar, per second:
 | `edmn`, `edmx`, `edns`, `edxs` | the elemental damage |
 | `enma`, `exma`, `enms`, `exms` | the elemental damage "with Elemental Mastery" |
 
-The mastery is the percent of the element: that of the items and that of the elemental masteries. The auras Holy Fire, Holy Freeze and Holy Shock use `enms` and `exms` for the damage they add to the attacks. The application counts the percent in these symbols. Then the percent raises the damage of the attack [a second time](#percent-of-the-element-of-an-aura).
+The mastery is the percent of the element. It adds up the percents of the items and of the elemental masteries. The auras Holy Fire, Holy Freeze and Holy Shock use `enms` and `exms` for the damage they add to the attacks. The application counts the percent in these symbols. Then the percent raises the damage of the attack [a second time](#percent-of-the-element-of-an-aura).
 
-A capture of Holy Shock confirms it. For Holy Fire and Holy Freeze, it is to check in the game. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not tell, because he has no percent of the fire.
+The capture of [Azula](#percent-of-the-element-of-an-aura) confirms it for Holy Shock. For Holy Fire and Holy Freeze, it is to check in the game. The capture of [Qarom](#what-the-game-confirms-for-holy-fire) does not answer, because he has no percent of the fire.
 
 ### Skills of the mercenary
 
@@ -6282,7 +6277,7 @@ Where these rules come from:
 
 #### On whom an aura has an effect
 
-An aura of the items or of the mercenary has an effect on the character when it changes a value of its sheet. It has an effect on the mercenary when it changes a value of the sheet of the mercenary. One of the two weapon sets is enough. The client can then leave out an aura that changes nothing on the sheet shown.
+An aura of the items or of the mercenary has an effect on the character when it changes a value of its sheet. It has an effect on the mercenary when it changes a value of the sheet of the mercenary. A change with one of the two weapon sets is enough. The application can then leave out an aura that changes nothing on the sheet shown.
 
 | Aura | Who bears it | Effect on the character | Effect on the mercenary |
 |---|---|---|---|
@@ -6292,8 +6287,8 @@ An aura of the items or of the mercenary has an effect on the character when it 
 | every other aura of the list | either one | yes | yes |
 
 - Vigor has an effect on the mercenary. It gives it the [speed of movement](#speeds-of-the-skills).
-- The game has a second row for Holy Fire, Holy Freeze and Holy Shock, whose name starts with `Mon`. They follow the same rule.
-- An aura that changes nothing on both sheets is not in the list. Example: Conviction.
+- The game has a second row for Holy Fire, Holy Freeze and Holy Shock. The name of this row starts with `Mon`. These rows follow the same rule.
+- An aura that changes nothing on either sheet is not in the list. Example: Conviction.
 - Two origins can give the same aura. Only one acts. The other one still has an effect: it acts as soon as the first one is switched off.
 - A character without a known mercenary has no sheet for it. No aura then has an effect on the mercenary.
 - The choice of auras stays the same for both. An aura without an effect on a sheet changes no value of it.
@@ -6404,7 +6399,7 @@ Some skills change the values of the one who uses them for some time. Shout is a
 - Several can be active together, unless [they exclude each other](#skills-that-exclude-each-other).
 - An active skill changes every value that it touches. These values are the life, the mana, the stamina, the resistances, the defense, the attack rating, the damage, the [advanced statistics](#advanced-statistics) and the [selected skill](#values-of-a-selected-skill).
 
-The rules of this section come from the tables. They are all to check in the game. The sections below add what is less certain.
+The rules of this section come from the tables. A capture confirms the fire damage and the attack rating of [Enchant](#percent-of-the-element-of-enchant-and-of-venom). The other rules are to check in the game. The sections below add what is less certain.
 
 #### Which skills can be active
 
@@ -6522,7 +6517,7 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 - It raises the other active skills too. In the game, this depends on the order of the casts. The application counts Battle Command as the first one. To check in the game.
 - It raises the skills of the mercenary and the auras that come from a skill. It does not raise an aura that an item gives.
 - It raises the passive skills. So it raises the chances and the lines that they give.
-- It raises the selected skill. The level shown with its values counts Battle Command. The lists that serve to choose a skill and the skill trees show the level without it.
+- It raises the selected skill. The level shown with its values counts Battle Command. The lists to choose a skill show the level without it. So do the skill trees.
 - It adds no invested point. So the [synergies](#symbols-of-a-formula) do not change.
 - The table gives the same number at every level (`Param3`).
 

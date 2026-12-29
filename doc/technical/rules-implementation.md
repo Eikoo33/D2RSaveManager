@@ -1332,17 +1332,17 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
 - `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
   - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
-  - The elemental damage of the auras and of the active skills, such as Enchant. Their lines are `Source::Aura` and `Source::Skill`. The percents raise it with that of the items.
+  - The elemental damage of the auras and of the active skills, such as Enchant. Their lines are `Source::Aura` and `Source::Skill`. The percents raise this damage together with the damage of the items.
 - `auras::auras_at` counts the percent a first time in the damage of an aura that the character bears ([rule](../functional/business-rules.md#percent-of-the-element-of-an-aura)):
-  - `skill_bonuses::percent_of(kind, character, weapon_set, levels, stat)` adds up the percents of the items and of the passive skills. It is 0 for an aura that a mercenary bears.
+  - `skill_bonuses::percent_of(kind, character, weapon_set, levels, stat)` adds up the percents of the items and of the passive skills. The percent is 0 for an aura that a mercenary bears.
   - `skill_formulas::evaluate_with_percent` gives this percent to the symbols `enms` and `exms`.
-- `poison` reads the percent of the items only. The percent raises the poison of Venom, in `Wearer.skills`, with that of the items. No skill that counts gives `passive_pois_mastery`:
+- `poison` reads the percent of the items only. This percent raises the poison of the items and the poison of Venom. `poison` reads the poison of Venom in `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
   - In `skills.txt`, only Blade Sentinel (Assassin) names this statistic. The name is in the column `passivestat10`. The formula is `stat('passive_pois_mastery'.accr)`.
   - Blade Sentinel is not a passive skill. Its column `passive` is empty. It summons a `bladecreeper` (column `summon`).
   - `passives::passive_bonuses` keeps only the skills whose `passive` is 1. So it leaves Blade Sentinel out.
   - The row of Blade Sentinel also names the statistics of the fire, the lightning and the cold. They do not count either.
 
-These tests of `src/statistics/damage.rs` pin the rule:
+These tests pin the rule. A test without a file name is in `src/statistics/damage.rs`.
 
 | Test | What it pins |
 |---|---|
@@ -1646,7 +1646,7 @@ Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the
 
 - `usable_skills` takes the levels of `skills::character_skills`, those of the Skills tab.
 - `UsableSkill.level` is `None` for Attack, Throw and Left Hand Throw. `UsableSkill.place` is `None` for a skill that is not of the class.
-- Throw and Left Hand Throw are usable when `selected_skill::holds_a_weapon_to_throw` finds the weapon that they ask for. It reads the weapons only, not the damage.
+- Throw and Left Hand Throw are usable when `selected_skill::holds_a_weapon_to_throw` is true. This function checks that the character holds the weapon that the skill asks for. It reads the weapons only, not the damage.
 - `ChosenButtons::of` and `own_aura` are pure. They work on one weapon set. `saved` is an element of `Character.skill_buttons`.
 - `character_scan::wearers` calls `HeldSkills::own_aura`, then `HeldSkills::with_values`. The aura of the buttons comes first, because it changes the values of the skills themselves.
 - The save holds unsigned words. A word that does not fit in an identifier names no skill.
@@ -1666,7 +1666,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 |---|---|
 | `selected_skill::character_selected_skill(kind, character, weapon_set, choice, skill_id)` | the values of a skill. `None` for a skill whose calculation is not known, or that the character does not have |
 | `selected_skill::selected_skill(attacker, choice, skill_id)` | the calculation itself. A character and its mercenary share it. `attacker::Attacker` gives what differs. The function is private |
-| `selected_skill::character_item_auras(kind, character, weapon_set, choice)` | the auras of the items that deal damage around the character and that act: a list of `ItemAura`, with `skill_id`, `level` and `values` |
+| `selected_skill::character_item_auras(kind, character, weapon_set, choice)` | the active auras of the items, when they deal damage around the character. The result is a list of `ItemAura`, with `skill_id`, `level` and `values` |
 | `selected_skill::SelectedSkill` | the result. Its variants are in the next four rows |
 | `SelectedSkill::OtherWeaponNeeded` | the weapon condition is not met |
 | `SelectedSkill::Hits` | a skill that hits with a weapon |
@@ -1682,7 +1682,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
-| `shapes::shape_bonuses` | what the active shape gives. When no active shape is one of the skill, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
+| `shapes::shape_bonuses` | what the active shape gives. Without an active shape that the skill accepts, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
 | `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
 | `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
@@ -1691,9 +1691,10 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `shield_and_boots::character_strike` | the values of Smite and of the kicks ([below](#smite-and-the-kicks)) |
 | `d2r-app` `skill_buttons_dto::SkillValues::new(selected, names)` | the `SkillValues` of the API. Each variant of `SelectedSkill` has its `SkillValuesKind`. The kind is `None` without a value |
 
-- `character_item_auras` keeps the auras of `CharacterSkills.auras` whose `descdam` is `AROUND_THE_BEARER`, then calls `Caster::around` at the level of the items. The detail names the aura with `Source::Skill`.
-- `character_item_auras` asks `auras::auras_at` whether the choice offers the aura. An aura that is not offered, such as Sanctuary, always acts. `AuraChoice::own_with` gives the aura of the right button, whose level is compared.
-- The skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
+- `character_item_auras` keeps the auras of `CharacterSkills.auras` whose `descdam` is `AROUND_THE_BEARER`. It then calls `Caster::around` at the level of the items. The detail names the aura with `Source::Skill`.
+- `auras::auras_at` gives `character_item_auras` the auras that the choice offers. An aura that is not offered, such as Sanctuary, always acts.
+- `AuraChoice::own_with` gives the aura of the right button. When it is the same aura, `character_item_auras` compares the two levels.
+- The selected skill is one more source of bonuses, `Source::Skill`. It gives `item_tohit_percent`, `damagepercent`, `mindamage` and `maxdamage`.
 - `damage::physical` adds the flat damage of a skill to the sum of the flat damages. The percents raise it.
 - `elemental_parts` gives the three damages of Vengeance. `PARTS` holds each element with its formula. `Caster::part_of` calculates one of them.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
@@ -2021,9 +2022,9 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of `levels_with` and `mercenary_skills_with`. `SkillBonuses` calls it with the same levels. So a list and the detail of a value show the same level when Battle Command is active. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
-- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary. So an `AuraOption` reaches the character when its aura is in the first list, and the mercenary when it is in the second one.
-- `available_mercenary_auras` leaves out an aura whose statistics are all in `NOT_FOR_A_MERCENARY` of `with_skills`, such as Meditation. It returns none without a known mercenary. The test `an_aura_is_available_to_a_wearer_when_it_changes_a_value_of_its_sheet` compares both functions with the values of the sheets, for every aura of the game.
+- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of `levels_with` and `mercenary_skills_with`. `SkillBonuses` calls it with the same levels. So a list and the detail of a value show the same level when Battle Command is active. An `AuraOrigin` has the same meaning in the two functions. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary. An `AuraOption` reaches the character when `available_auras` returns its aura. It reaches the mercenary when `available_mercenary_auras` returns its aura.
+- `available_mercenary_auras` leaves out an aura whose statistics are all in `NOT_FOR_A_MERCENARY` of `with_skills`, such as Meditation. Without a known mercenary, it returns no aura. The test `an_aura_is_available_to_a_wearer_when_it_changes_a_value_of_its_sheet` compares both functions with the values of the sheets, for every aura of the game.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
@@ -2035,7 +2036,7 @@ Where the values take the auras:
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
-- `wearers` keeps the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets in an `AvailableAuras`. `auras_dto::aura_choice` builds the `AuraChoice` from all of them. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
+- `wearers` keeps the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets in an `AvailableAuras`. `auras_dto::aura_choice` builds the `AuraChoice` from all these lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
 - `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`. This function gives the statistics, and the auras with their levels.
 - `auras_dto::aura_choice(available, keys, own, timed)` makes the `AuraChoice`:
@@ -2121,7 +2122,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 - `shapes::active_shape_of` gives the active shape, when the selected skill asks for it. `HeldSkills::with_values` uses it for `SkillButton.shape`.
 - `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
-- `counted_level` and `counted_level_of_the_mercenary` give the level of a selected skill with an active Battle Command. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
+- `counted_level` and `counted_level_of_the_mercenary` give the level at which a skill counts. An active Battle Command raises this level. The fields `level` of `SkillButton`, `MercenaryAttack` and `MercenaryAuraSkill` hold it.
 - These lists do not count Battle Command: the skill trees (`skills::character_skills`), the skills to choose for a button (`usable_skills`) and the skills of the mercenary (`mercenary_skills`).
 
 | Test | Where | What it checks |
