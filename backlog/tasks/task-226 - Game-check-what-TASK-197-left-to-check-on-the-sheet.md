@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:11:27Z'
+updated_date: '2026-12-29T20:13:37Z'
 labels:
   - game-data
   - docs
@@ -211,4 +211,6 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 43 | right, confirmed by the user | Baltazar, set I, Defiance on the right button: defense 27, then 45 |
 | 2026-12-29 | 50 | right, confirmed by the user | Zanya, set I: defense 1568, 3136 with Frozen Armor, 4625 with Chilling Armor |
 | 2026-12-29 | 44 | right for Zanya, confirmed by the user; Eikrud left | Zanya, set I, with the aura Defiance of her mercenary: defense 5331 |
+| 2026-12-29 | 44 | right for Eikrud too, confirmed by the user | Eikrud, set I, with the aura Defiance of his mercenary: defense 1315, then 4734 |
+| 2026-12-29 | 48 | right, confirmed by the user ("Eikrud confirmed") | Eikrud, set II, Battle Command then Battle Orders of Call to Arms: 3254 / 625 / 1119. Battle Orders alone was asked too: the user did not say what it gives |
 <!-- SECTION:NOTES:END -->
