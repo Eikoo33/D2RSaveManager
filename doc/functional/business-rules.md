@@ -6165,7 +6165,19 @@ The rule about the synergies concerns these pairs of skills:
 
 #### Examples of skills of the mercenary
 
-The panel of the mercenary in the game shows the damage of its normal attack. It is not known whether it shows a skill. So these values were not compared with the game. The damage is the sum of all the kinds.
+The panel of the mercenary in the game shows the damage of its normal attack, not the damage of a skill. So the game cannot confirm the values below. The damage is the sum of all the kinds.
+
+**Checked in the game on Ilzan.** Ilzan is the desert mercenary of Baltazar, of level 86, with the aura Holy Freeze. He has no weapon and wears only the armour Duriel's Shell. The panel was read in Hell. The application gives the same values:
+
+| Row of the panel | Game | Application |
+|---|---|---|
+| Life | 1956 | 1956 |
+| Strength | 207 | 207 |
+| Dexterity | 155 | 155 |
+| Damage | 184–208 | 184–208 for the normal attack, 214–243 for Jab |
+| Defense | 2303 | 2303 |
+| Fire, lightning and poison resistances | 73% | 73% |
+| Cold resistance | 75% | 75%, its maximum |
 
 All the mercenaries of the reference saves come from act 2. "With the auras" counts the auras of the mercenary and of the items. The aura of the character does not count here. The weapon set is the first one.
 
