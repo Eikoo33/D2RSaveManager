@@ -442,7 +442,7 @@ A click on an item opens its card over the layout (see [Floating cards of the sh
 | two hits with the same attack rating | one row "Attack rating" |
 | two hits with different ones | one row per weapon: "Attack rating (Grief)" |
 | damage of two hits | one row per weapon, named by the weapon |
-| `converted` | "→ Magic damage" |
+| `converted` | no row |
 | a single `damage`, without `perSecond` | "Damage", in the colour of its type |
 
 **Place.** `CharacterLayout` gets the class `with-summary` when its slot `summary` is filled. The tab panel of `SheetOverview` is the query container `overview`.

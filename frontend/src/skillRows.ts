@@ -55,12 +55,12 @@ const hitRows = (hit: SkillHit, colours: HitColours) => ({
 
 /** name of a type of damage, without the duration of the poison */
 const typeName = (kind: DamageKind) => tItem(`stats.damage.${kind}`)
-/** part of the physical damage dealt as another type; `from`: what stands before the arrow */
-const convertedRows = ({ converted }: SkillValues, from = ''): SkillRow[] =>
+/** part of the physical damage dealt as another type */
+const convertedRows = ({ converted }: SkillValues): SkillRow[] =>
   converted
     ? [
         {
-          label: `${from}→ ${typeName(converted.kind)}`,
+          label: `${typeName('physical')} → ${typeName(converted.kind)}`,
           text: tItem('stats.percent', { n: formatNumber(converted.percent) }),
           tone: damageColor([converted]),
           detail: { total: null },
@@ -87,14 +87,14 @@ export const cardSections = (values: SkillValues, colours: HitColours): SkillSec
         rows: [...attackRating, ...damage],
       }
     }),
-    { rows: [...convertedRows(values, `${typeName('physical')} `), ...spellRows(values)] },
+    { rows: [...convertedRows(values), ...spellRows(values)] },
   ].filter((section) => section.rows.length)
 }
 
 /**
  * rows of a skill in the summary, the same values as on its card with fewer words. Two weapons: one attack rating when
  * both have the same, otherwise one for each, then the damage of each one under its name. A spell that has a single
- * type of damage: its colour tells the type
+ * type of damage: its colour tells the type. The part of the damage dealt as another type stays on the card
  */
 export const summaryRows = (values: SkillValues, colours: HitColours): SkillRow[] => {
   const { hits, damage, perSecond } = values
@@ -107,7 +107,6 @@ export const summaryRows = (values: SkillValues, colours: HitColours): SkillRow[
       ? ratings.slice(0, 1).map(({ row }) => row)
       : ratings.map(({ name, row }) => ({ ...row, label: `${row.label} (${name})` }))),
     ...weapons.flatMap(({ name, damage }) => damage.map((row) => (twoWeapons ? { ...row, label: name } : row))),
-    ...convertedRows(values),
     ...(damage.length === 1 && !perSecond
       ? [...spellRows({ ...values, damage: [] }), damageRow(tItem('stats.damage.total'), damage)]
       : spellRows(values)),

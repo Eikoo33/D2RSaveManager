@@ -672,7 +672,7 @@ The interface is a web application, served on the user's machine by the backend,
     | with two weapons | one attack rating when both weapons have the same, otherwise one per weapon. Then the damage of each weapon, under its name |
     | a spell | its damage, without an attack rating. With several types of damage, one line per type |
     | a damage that lasts | the damage per second, then the damage dealt at once |
-    | a part of the damage dealt as another type | an arrow, the other type and the percent: "→ Magic damage 100%" |
+    | a part of the damage dealt as another type | nothing more: only the card of the skill, on the Character tab, gives this part |
     | a skill with a damage of its own | "Damage of the skill itself", after the damage of the weapons |
     | without a value | its name and its level only |
 
