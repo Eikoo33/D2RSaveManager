@@ -89,11 +89,12 @@ fieldset {
   border: 0;
   font-size: 12.5px;
 }
-/* title, like the header of a table of statistics */
+/* title of the block, bold; the heading of a group has its gold, not its weight */
 legend {
   padding: 0 4px 2px;
   font-size: 11px;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--gold);
 }
 /* lines that exclude each other: a thin frame around them, whose heading in its top line says it. It starts under the
    boxes of the list */
@@ -104,7 +105,7 @@ legend {
 }
 .group legend {
   padding: 0 4px;
-  color: var(--gold);
+  font-weight: normal;
 }
 .none {
   color: var(--muted);

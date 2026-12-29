@@ -820,7 +820,7 @@ The icons of a mercenary are in one group without a title.
 The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button. Sanctuary is not there either, because it changes no value of the sheet. An item that gives it still adds its card "Aura" to the [skills](#skills-of-the-buttons).
 
 - The block has no frame, because it goes inside a box that has one.
-- Its title is 11 px, in `--muted`, like the headers of the tables of statistics.
+- Its title is 11 px, bold, in `--gold`.
 - A tab lists only the auras that act on its wearer with the weapon set shown. Example: the Holy Shock of a character is not on the Mercenary tab.
 - Without any aura to list, the block is absent.
 
@@ -868,7 +868,7 @@ The lines are in one column, without icons. So a long list stays easy to read in
 **Skills that exclude each other.** They form a group, under the checkboxes. The group must be understood without a click:
 
 - a thin frame surrounds it: 1 px, `--gold-deep`, 8 px under the line above. Its left side is aligned with the checkboxes;
-- its heading is cut into the top line of the frame, 11 px, in `--gold`. It names the group, then gives the rule: "Cold armors: only one at a time" / « Armures de froid : une seule à la fois »;
+- its heading is cut into the top line of the frame, 11 px, in `--gold`, in normal weight. So it stays under the bold title of the block. It names the group, then gives the rule: "Cold armors: only one at a time" / « Armures de froid : une seule à la fois »;
 - each choice has a radio button, 14 px, gold `accent-color`, on its own line;
 - the first choice is "None" / « Aucune » (« Aucun » for the hexes), in `--muted`. It is selected at first;
 - the line of the selected skill has the background `--chosen-bg`. "None" never has it: nothing is active then.

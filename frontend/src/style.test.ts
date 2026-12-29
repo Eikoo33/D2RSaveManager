@@ -149,6 +149,13 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
   })
 
+  it('has the titles of the choices in bold gold, and the headings of their groups in gold only', () => {
+    const list = scoped('ChoiceList')
+    expect(rule(list, 'legend')).toMatch(/font-weight: 700;\s*color: var\(--gold\);/)
+    expect(rule(list, '.group legend')).toContain('font-weight: normal;')
+    expect(rule(list, '.group legend')).not.toContain('color')
+  })
+
   it('dims a ticked skill that does not count by its colour, which stays readable, not by its opacity', () => {
     const style = components['./components/character-sheet/statistics/TimedSkillChoice.vue'].split('<style scoped>')[1]
     expect(rule(style, '.inactive')!.trim()).toBe('color: var(--muted);')
