@@ -488,6 +488,8 @@ async fn an_empty_choice_of_a_sheet_is_no_choice() {
     for choice in [
         "leftSkill1=&shape=&holyShield=&mercenarySkill=",
         "shape=werewolf&holyShield=false",
+        "timedSkills=",
+        "timedSkills=shout,-1",
     ] {
         let answer = get(&app, &format!("/api/character?name=bad&{choice}")).await;
         assert_eq!(answer.status, 200, "{choice}");

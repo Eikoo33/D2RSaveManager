@@ -58,19 +58,6 @@ fn the_passive_skills_of_an_amazon_count_with_both_weapon_sets() {
 
 #[tag(integration)]
 #[test]
-fn the_passive_skills_of_a_barbarian_follow_the_levels_of_the_set() {
-    assert_eq!(
-        shown("Picsou", WeaponSet::First),
-        ["Increased Speed 6: Run/Walk Speed: +30%",]
-    );
-    assert_eq!(
-        shown("Picsou", WeaponSet::Second),
-        ["Increased Speed 8: Run/Walk Speed: +33%"]
-    );
-}
-
-#[tag(integration)]
-#[test]
 fn the_passive_skills_of_an_assassin_ask_for_her_claws() {
     assert_eq!(
         shown("Anjali", WeaponSet::First),

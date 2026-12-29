@@ -219,6 +219,16 @@ fn requests() -> Vec<Request> {
             ],
         ),
         get(
+            "character-Picsou-timed-skills",
+            "/api/character",
+            &[("name", "Picsou"), ("timedSkills", "149,138")],
+        ),
+        get(
+            "character-Anjali-timed-skills",
+            "/api/character",
+            &[("name", "Anjali"), ("timedSkills", "267")],
+        ),
+        get(
             "character-Archive-Lydia",
             "/api/character",
             &[("folder", "Archive"), ("name", "Lydia")],
@@ -449,6 +459,9 @@ fn sheet_choice(request: &Request) -> SheetChoice {
             ..SkillOptions::default()
         },
         mercenary_skill: skill("mercenarySkill"),
+        timed_skills: SheetChoice::timed_skills_of(
+            &request.param("timedSkills").unwrap_or_default(),
+        ),
     }
 }
 

@@ -1,6 +1,7 @@
 //! What the passive skills of a character give that no other value of its sheet shows: the chances
-//! to dodge, the speed... Each one with the text that the game writes in the description of the
-//! skill (`skilldesc.txt`). The chances of critical strike and of pierce are not here: they count
+//! to dodge, the weapon requirements... Each one with the text that the game writes in the description of the
+//! skill (`skilldesc.txt`). The speed of Increased Speed is not here: it is in the lines of the speeds
+//! ([`speed_lines`](super::advanced::speed_lines)). The chances of critical strike and of pierce are not here: they count
 //! the items too ([`passive_chances`](super::passive_chances)).
 
 use d2r_save::character::Character;
@@ -24,12 +25,11 @@ use crate::string_table::StringTable;
 /// each one after the formula of its line in the description of its skill (`skilldesc.txt`). The
 /// names in four letters are those of `skillcalc.txt`. The line of the replenished quantity has no
 /// number, so no formula.
-const LINES: [(&str, &str); 8] = [
+const LINES: [(&str, &str); 7] = [
     ("dm12", "passive_dodge"),
     ("dm12", "passive_avoid"),
     ("dm12", "passive_evade"),
     ("dm12", "passive_weaponblock"),
-    ("dm12", "velocitypercent"),
     ("manc", "passive_mastery_noconsume"),
     ("mair", "passive_mastery_item_req_percent"),
     ("", "passive_mastery_replenish_oncrit"),
@@ -284,27 +284,27 @@ pub(super) mod tests {
                 entry("Evade", 1, &["18% chance"]),
             ]
         );
+        // the speed has a line in the advanced statistics
         let points = [
             ("Increased Stamina", 1),
             ("Iron Skin", 1),
             ("Increased Speed", 1),
             ("Natural Resistance", 1),
         ];
-        assert_eq!(
-            shown(&character(BARBARIAN, &points, vec![])),
-            [entry("Increased Speed", 1, &["Run/Walk Speed: +13%"])]
-        );
+        assert_eq!(shown(&character(BARBARIAN, &points, vec![])), []);
     }
 
     #[tag(unit)]
     #[test]
     fn a_skill_that_an_item_gives_is_listed_after_those_of_the_class() {
         let amulet = worn("amu", NECK, &[("Dodge", 1), ("Evade", 2)]);
-        let barbarian = character(BARBARIAN, &[("Increased Speed", 1)], vec![amulet]);
+        let weapons = [RIGHT_HAND, LEFT_HAND].map(|hand| worn("ktr", hand, &[]));
+        let items = [vec![amulet], weapons.to_vec()].concat();
+        let assassin = character(ASSASSIN, &[("Weapon Block", 1)], items);
         assert_eq!(
-            shown(&barbarian),
+            shown(&assassin),
             [
-                entry("Increased Speed", 1, &["Run/Walk Speed: +13%"]),
+                entry("Weapon Block", 1, &["26% chance"]),
                 entry("Dodge", 1, &["18% chance"]),
                 entry("Evade", 2, &["24% chance"]),
             ]
@@ -410,7 +410,6 @@ pub(super) mod tests {
             "Avoid",
             "Evade",
             "Throwing Mastery",
-            "Increased Speed",
             "Weapon Block",
         ];
         for (kind, of_the_warlock) in [

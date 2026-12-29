@@ -4386,6 +4386,23 @@
           [],
           []
         ],
+        "timedSkills": [
+          [],
+          [
+            {
+              "skillId": 117,
+              "name": "Bouclier sacré",
+              "icon": "holyshield",
+              "level": 11,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 30,
@@ -4703,6 +4720,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -4742,6 +4761,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": [
@@ -6367,6 +6388,8 @@
         "withSkills": [
           null,
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

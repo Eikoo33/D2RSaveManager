@@ -11,7 +11,8 @@ use d2r_core::statistics::selected_skill::{
     SelectedSkill, SkillHit as CoreHit, SkillHits, SkillOptions, character_selected_skill,
     holy_shield_can_count,
 };
-use d2r_core::statistics::shapes::{Shape, possible_shapes};
+use d2r_core::statistics::shapes::{Shape, active_shape_of, possible_shapes};
+use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill};
 use d2r_core::statistics::usable_skills::{UsableSkill as CoreUsable, usable_skills};
 use d2r_save::character::Character;
 use serde::Serialize;
@@ -206,14 +207,18 @@ impl<'a> HeldSkills<'a> {
     }
 
     /// The skills of the API, with the values of those of the buttons: the auras of `auras` count,
-    /// and `options` tells what the user chose for the skills. `names` names the skills and the
+    /// and `options` tells what the user chose for the skills. `timed` are the skills with a duration
+    /// of the character with this weapon set. `names` names the skills and the
     /// sources.
     pub(crate) fn with_values(
         &self,
         auras: &AuraChoice,
         options: SkillOptions,
+        timed: &[TimedSkill],
         names: &SkillNames<'_>,
     ) -> SkillButtons {
+        let holy_shield = names.skills.skill_named(HOLY_SHIELD);
+        let holy_shield = holy_shield.expect("a skill of the game").id;
         let button = |skill_id, saved_skill_id| {
             let HeldSkills {
                 kind,
@@ -221,17 +226,22 @@ impl<'a> HeldSkills<'a> {
                 weapon_set,
                 ..
             } = *self;
-            let shapes = possible_shapes(kind, character, weapon_set, skill_id);
+            let active = timed.iter().filter(|skill| skill.active);
+            let active: Vec<i32> = active.map(|skill| skill.skill_id).collect();
+            let mut shapes = possible_shapes(kind, character, weapon_set, skill_id);
+            // the skill of the active shape can come from the other weapon set
+            let active_shape = active_shape_of(kind, skill_id, &active);
+            shapes.extend(active_shape.filter(|shape| !shapes.contains(shape)));
             let asked = options.shape.filter(|shape| shapes.contains(shape));
             let values =
                 character_selected_skill(kind, character, weapon_set, auras, skill_id, options);
             SkillButton {
                 skill_id,
                 saved_skill_id,
-                shape: asked.or_else(|| shapes.first().copied()),
+                shape: asked.or(active_shape).or_else(|| shapes.first().copied()),
                 shapes,
                 holy_shield: holy_shield_can_count(kind, character, weapon_set, skill_id)
-                    .then_some(options.holy_shield),
+                    .then(|| options.holy_shield || active.contains(&holy_shield)),
                 values: SkillValues::new(values, names.sources),
             }
         };
@@ -336,9 +346,11 @@ mod tests {
         ConvertedPart, SelectedSkill, SkillHit, SkillHits, SkillOptions,
     };
     use d2r_core::statistics::shapes::Shape;
+    use d2r_core::statistics::timed_skills::available_timed_skills;
     use d2r_core::statistics::with_skills::ValueWithSkills;
     use d2r_core::statistics::{Contribution, Source};
     use d2r_save::character::{Character, SkillButtons as SavedButtons};
+    use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
     use serde_json::{Value, json};
 
@@ -547,6 +559,16 @@ mod tests {
         left: Option<&str>,
         options: SkillOptions,
     ) -> super::SkillButtons {
+        buttons_with(character, left, options, &[])
+    }
+
+    /// The same, the skills with a duration `active` being active.
+    fn buttons_with(
+        character: &Character,
+        left: Option<&str>,
+        options: SkillOptions,
+        active: &[&str],
+    ) -> super::SkillButtons {
         let kind = GameKind::Warlock;
         let asked = AskedButtons {
             left: left.map(id),
@@ -560,7 +582,12 @@ mod tests {
             sources: &NAMES,
         };
         let [held, _] = HeldSkills::of_each_set(kind, character, [asked, AskedButtons::default()]);
-        held.with_values(&AuraChoice::default(), options, &names)
+        let choice = AuraChoice {
+            timed: active.iter().map(|name| id(name)).collect(),
+            ..AuraChoice::default()
+        };
+        let [timed, _] = available_timed_skills(kind, character, &choice);
+        held.with_values(&choice, options, &timed, &names)
     }
 
     #[tag(unit)]
@@ -651,5 +678,63 @@ mod tests {
         assert_eq!(shape_of(Some("Maul"), Some(wolf)), (vec![bear], Some(bear)));
         assert_eq!(shape_of(Some("Attack"), Some(wolf)), (vec![], None));
         assert_eq!(json!([wolf, bear]), json!(["werewolf", "werebear"]));
+    }
+
+    /// The shape of the values is the active one, unless the user chooses another one.
+    #[tag(unit)]
+    #[test]
+    fn a_button_tells_the_active_shape_and_the_active_holy_shield() {
+        let points = [("Fire Claws", 1), ("Wearwolf", 1), ("Wearbear", 1)];
+        let druid = character(DRUID, &points);
+        let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];
+        let shape_of = |shape, active: &[&str]| {
+            let options = SkillOptions {
+                shape,
+                ..SkillOptions::default()
+            };
+            buttons_with(&druid, None, options, active).left.shape
+        };
+        assert_eq!(shape_of(None, &["Wearbear"]), Some(bear));
+        assert_eq!(shape_of(Some(wolf), &["Wearbear"]), Some(wolf));
+
+        let mut paladin = character(PALADIN, &[("Smite", 1), ("Holy Shield", 1)]);
+        paladin.items = vec![Item {
+            code: "buc".to_owned(),
+            mode: Mode::Equipped,
+            body_location: 5,
+            ..Item::new(0)
+        }];
+        let holy_shield = |active: &[&str]| {
+            let left = buttons_with(&paladin, None, SkillOptions::default(), active).left;
+            left.holy_shield
+        };
+        assert_eq!(holy_shield(&[]), Some(false));
+        assert_eq!(holy_shield(&["Holy Shield"]), Some(true));
+    }
+
+    /// A weapon of the set II gives Wearbear to a Druid who only has Wearwolf.
+    #[tag(unit)]
+    #[test]
+    fn an_active_shape_that_the_other_weapon_set_gives_is_among_the_shapes() {
+        let mut druid = character(DRUID, &[("Fire Claws", 1), ("Wearwolf", 1)]);
+        druid.items = vec![Item {
+            code: "ssd".to_owned(),
+            mode: Mode::Equipped,
+            body_location: 11,
+            stats: vec![ItemStat {
+                id: 97,
+                layer: id("Wearbear"),
+                value: 1,
+            }],
+            ..Item::new(0)
+        }];
+        let shapes = |active: &[&str]| {
+            let left = buttons_with(&druid, None, SkillOptions::default(), active).left;
+            (left.shapes, left.shape)
+        };
+        let [wolf, bear] = [Shape::Werewolf, Shape::Werebear];
+        assert_eq!(shapes(&[]), (vec![wolf], Some(wolf)));
+        assert_eq!(shapes(&["Wearbear"]), (vec![wolf, bear], Some(bear)));
+        assert_eq!(shapes(&["Wearwolf"]), (vec![wolf], Some(wolf)));
     }
 }

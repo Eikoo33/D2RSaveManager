@@ -19,6 +19,7 @@ use crate::scan::mercenary_skills_dto::MercenarySkills;
 use crate::scan::passive_chances_dto::PassiveChance;
 use crate::scan::passive_skills_dto::PassiveSkill;
 use crate::scan::skill_buttons_dto::SkillButtons;
+use crate::scan::timed_skills_dto::TimedSkillOption;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
@@ -413,6 +414,9 @@ pub struct DamageLine {
     pub max: i64,
     /// The length of a poison damage, in seconds; null for the other kinds.
     pub seconds: Option<i64>,
+    /// The length of a poison damage of less than a second, in tenths of a second; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tenths: Option<i64>,
     /// The parts of the damage, adding up to its minimum and to its maximum.
     pub sources: Vec<DamageSourceLine>,
 }
@@ -485,6 +489,7 @@ impl DamageLine {
             min: damage.min,
             max: damage.max,
             seconds: damage.seconds(),
+            tenths: damage.tenths(),
             sources: damage
                 .detail
                 .into_iter()
@@ -558,6 +563,10 @@ impl AdvancedStatLine {
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsWithSkills {
+    /// The maximum life.
+    pub life: Option<ValueWithSkills>,
+    /// The maximum mana, null for a mercenary.
+    pub mana: Option<ValueWithSkills>,
     /// The maximum stamina, null for a mercenary.
     pub stamina: Option<ValueWithSkills>,
     /// Resistances in Normal, Nightmare and Hell, capped; null for an element that no skill
@@ -602,6 +611,8 @@ impl StatsWithSkills {
     pub fn new(values: WithSkills, names: &SourceNames<'_>) -> Self {
         let named = |value| ValueWithSkills::new(value, names);
         StatsWithSkills {
+            life: values.life.map(named),
+            mana: values.mana.map(named),
             stamina: values.stamina.map(named),
             resistances: values
                 .resistances
@@ -731,6 +742,8 @@ pub struct CharacterStats {
     /// What the passive skills give that no other value shows, parallel to `equipped`: the
     /// skills that give something, those of the class then those of the items.
     pub passive_skills: [Vec<PassiveSkill>; 2],
+    /// The skills with a duration that it can have active, with weapon set I, then II.
+    pub timed_skills: [Vec<TimedSkillOption>; 2],
     /// Defenses, parallel to `equipped`.
     pub defense: [DetailedValue; 2],
     /// Attack ratings without the skills, parallel to `equipped`.
@@ -781,6 +794,7 @@ impl CharacterStats {
             advanced,
             passive_chances: [Vec::new(), Vec::new()],
             passive_skills: [Vec::new(), Vec::new()],
+            timed_skills: [Vec::new(), Vec::new()],
             defense,
             attack_rating,
             damage,
@@ -1147,6 +1161,7 @@ pub(crate) mod tests {
             min,
             max,
             seconds: None,
+            tenths: None,
             sources: Vec::new(),
         }
     }
@@ -1175,7 +1190,7 @@ pub(crate) mod tests {
             })
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"timedSkills":[[],[]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),
@@ -1567,6 +1582,30 @@ pub(crate) mod tests {
         );
     }
 
+    /// The poison of Venom lasts 10 frames, 0.4 second.
+    #[tag(unit)]
+    #[test]
+    fn a_poison_of_less_than_a_second_is_written_in_tenths_too() {
+        let written = |frames| {
+            let poison = Damage {
+                kind: DamageKind::Poison,
+                min: 1,
+                max: 2,
+                frames: Some(frames),
+                detail: Vec::new(),
+            };
+            serde_json::to_string(&DamageLine::new(poison, &NAMES)).expect("serializable")
+        };
+        assert_eq!(
+            written(10),
+            r#"{"kind":"poison","min":1,"max":2,"seconds":0,"tenths":4,"sources":[]}"#
+        );
+        assert_eq!(
+            written(150),
+            r#"{"kind":"poison","min":1,"max":2,"seconds":6,"sources":[]}"#
+        );
+    }
+
     #[tag(unit)]
     #[test]
     fn the_values_with_the_skills_are_written_with_the_names_of_the_api_and_null_when_unchanged() {
@@ -1587,6 +1626,8 @@ pub(crate) mod tests {
                 cold: Some(value(83)),
                 ..Elements::default()
             },
+            life: Some(value(3374)),
+            mana: Some(value(415)),
             stamina: Some(value(1059)),
             resistances: Elements {
                 fire: Some([value(85), value(84), value(52)]),
@@ -1602,13 +1643,14 @@ pub(crate) mod tests {
                 detail: Vec::new(),
             }]),
             advanced: vec![line.clone()],
-            ..WithSkills::default()
         };
         let json = |value| format!(r#"{{"value":{value},"sources":{}}}"#, base_json(value));
         assert_eq!(
             serde_json::to_string(&StatsWithSkills::new(values, &NAMES)).expect("serializable"),
             format!(
-                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"maxResistances":{{"fire":null,"cold":{},"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
+                r#"{{"life":{},"mana":{},"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"maxResistances":{{"fire":null,"cold":{},"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
+                json(3374),
+                json(415),
                 json(1059),
                 json(85),
                 json(84),

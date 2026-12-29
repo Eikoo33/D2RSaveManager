@@ -1901,7 +1901,7 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
 - No passive skill and no aura gives `item_deadlystrike` or `item_pierce`. So the advanced lines of `WithSkills` never hold them.
-- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance.
+- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance. It does not name `velocitypercent` either: `advanced::speed_lines` shows Increased Speed.
 
 What `WithSkills` holds when no skill changes a value:
 
@@ -2008,7 +2008,7 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_with`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of the skills. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
@@ -2024,11 +2024,12 @@ Where the values take the auras:
 - `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. `auras_dto::aura_choice` builds the `AuraChoice` from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists. It leaves out the origin `Own`.
 - `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
 - `read_queries::character` takes a `SheetChoice`. For the default one, it gives the statistics of the snapshot. For another one, it calls `character_scan::statistics_with`.
-- `auras_dto::aura_choice(available, keys, own)` makes the `AuraChoice`:
+- `auras_dto::aura_choice(available, keys, own, timed)` makes the `AuraChoice`:
   - `keys` is the text of the parameter `auras`. The function keeps the auras whose key is in the text.
   - The function ignores an unknown key. `own:<skill>` is one of them.
   - Without a text, the function keeps the default choice.
   - `own` is the aura of the buttons, `HeldSkills::own_aura`, for each weapon set.
+  - `timed` holds the [skills with a duration](#skills-with-a-duration) that are active.
 - `character_scan::statistics_with` computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
@@ -2071,12 +2072,14 @@ The tooltip of an aura can show a half point, such as 3.5. The sheet of the game
 
 ### Skills with a duration
 
-Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The active skills are the field `timed` of `AuraChoice`. It holds their identifiers. It is empty by default. No API route fills it, so the served values count none of these skills.
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The active skills are the field `timed` of `AuraChoice`. It holds their identifiers. It is empty by default. The parameter `timedSkills` of the request fills it.
 
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
-| Which skills can be active | `available_timed_skills(kind, character, weapon_set)` | the `TimedSkill`s of the character: `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes` and `asks_for` |
+| Which skills can be active | `available_timed_skills(kind, character, choice)` | the `TimedSkill`s of the character while it shows its weapon set I, then II: `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes`, `asks_for` and `active` |
+| Which skills can be active | `TimedSkillOption` of `timed_skills_dto` (`d2r-app`), field `timedSkills` of `CharacterStats` | the same for the API, with the name, the icon and `chosen` |
+| Choice of the active skills | `SheetChoice::timed_skills_of`, `SheetChoice.timed_skills`, from the parameter `timedSkills` | the identifiers of the text. A text that is not an integer is ignored. `aura_choice` puts them in `AuraChoice.timed` |
 | Weapon set that gives the level | `of_both_sets`, `highest_levels` | the levels with each weapon set, then the highest one of each skill. `TimedSkill.weapon_set` is the set that gives it, the one shown when both give the same |
 | Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` holds the percents of the set shown |
 | Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon of the skill, with the weapon set shown. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
@@ -2093,13 +2096,15 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
 | Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |
 | Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill, and takes its length for every poison |
-| Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. The API serves the whole seconds only |
-| Speeds of the active skills | `advanced::speed_lines` | the two lines, from the active skills. `character_with_skills` adds them to `WithSkills.advanced` |
+| Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. `DamageLine` serves them as `seconds` and `tenths` |
+| Speeds of the skills | `advanced::speed_lines`, `SPEEDS` | the two lines, from the passive skills, the active auras and the active skills. `character_with_skills` and `mercenary_with_skills` add them to `WithSkills.advanced` |
 | Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level, and the skills of the other shape do not count |
 | Selected skill | `holy_shield_damage` of `shield_and_boots` | Holy Shield counts for Smite when the skill is active, at its own level, or when `SkillOptions.holy_shield` is true |
 
-- `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` of `d2r-app` does not serve them.
-- `available_timed_skills` gives the levels without Battle Command.
+- `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` serves them as `life` and `mana`.
+- `available_timed_skills` gives the levels with Battle Command when it is active. They are those of the sources.
+- `holds_what_it_asks_for` reads the items only for a skill that asks for one. The scan of every save calls it.
+- `shapes::active_shape_of` gives the shape of the active skills that a selected skill asks for. `HeldSkills::with_values` uses it for `SkillButton.shape`.
 - `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
 - `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
 - The levels of the skill trees and of the skill buttons (`skills::character_skills`, `usable_skills`) do not count Battle Command either.
@@ -2110,6 +2115,8 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
 | `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | `timed_skills.rs` | the exact statistics of each skill of the list, in both kinds of game |
 | the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
+| `the_list_tells_which_skills_count_at_their_levels`, `a_chosen_skill_without_its_shape_or_excluded_does_not_count` | `timed_skills.rs` | the levels and the field `active` of the list |
+| `the_values_with_the_skills_count_the_skills_with_a_duration_chosen` | `read_queries.rs` (`d2r-app`) | the choice of a request changes the values of the character and of its mercenary |
 | the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
 | the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up with each active skill, then with all of them, on every reference save |
 

@@ -5,7 +5,7 @@
 use d2r_save::character::Character;
 
 use super::Source;
-use super::auras::{AuraChoice, Wearer, aura_bonuses, auras_with, permanent_bonuses};
+use super::auras::{AuraChoice, Wearer, aura_bonuses, auras_at, permanent_bonuses};
 use super::damage::Weapon;
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::shapes::stays_with_the_shape;
@@ -52,12 +52,14 @@ impl SkillBonuses {
         let tables = CodecTables::game(kind);
         let skills = SkillsAndClasses::game(kind);
         let levels = levels_with(kind, character, weapon_set, choice);
-        let available = auras_with(Wearer::Character, kind, character, weapon_set, choice);
+        let hired = mercenary_skills_with(kind, character, weapon_set, choice);
+        let available = auras_at(Wearer::Character, kind, character, &levels, &hired);
         let mut active = aura_bonuses(&available, choice, weapon_set);
         let mut passives = passive_bonuses(tables, skills, &levels);
         passives.extend(permanent_bonuses(tables, skills, &levels, &active));
-        let items = character_totals(kind, character, weapon_set);
+        // most characters have no active skill: the items are read for one alone
         let percent = |stat: &str| {
+            let items = character_totals(kind, character, weapon_set);
             let id = tables.stat_id(stat).expect("a stat of the game");
             let of_the_skills = passives.iter().map(|(_, totals)| totals.get(id));
             items.get(id) + of_the_skills.sum::<i64>()
@@ -91,7 +93,9 @@ impl SkillBonuses {
         weapon_set: WeaponSet,
         choice: &AuraChoice,
     ) -> SkillBonuses {
-        let available = auras_with(Wearer::Mercenary, kind, character, weapon_set, choice);
+        let levels = levels_with(kind, character, weapon_set, choice);
+        let hired = mercenary_skills_with(kind, character, weapon_set, choice);
+        let available = auras_at(Wearer::Mercenary, kind, character, &levels, &hired);
         let mut active = aura_bonuses(&available, choice, weapon_set);
         let caster = TimedCaster {
             kind,
@@ -105,7 +109,7 @@ impl SkillBonuses {
             skills: SkillsAndClasses::game(kind),
             missiles: Missiles::game(kind),
             levels: CharacterSkills {
-                items: mercenary_skills_with(kind, character, weapon_set, choice),
+                items: hired,
                 ..CharacterSkills::default()
             },
             passives: Vec::new(),

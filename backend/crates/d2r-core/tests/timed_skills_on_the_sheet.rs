@@ -114,7 +114,11 @@ fn shout_and_battle_orders_reach_the_mercenary() {
 #[tag(integration)]
 #[test]
 fn the_list_names_the_weapon_set_that_gives_the_level() {
-    let skills = available_timed_skills(GameKind::Warlock, &reference!("Picsou"), WeaponSet::First);
+    let [skills, _] = available_timed_skills(
+        GameKind::Warlock,
+        &reference!("Picsou"),
+        &AuraChoice::default(),
+    );
     let of = |name: &str| {
         let mut skills = skills.iter();
         let skill = skills.find(|skill| skill.skill_id == id(name));
@@ -214,6 +218,21 @@ fn an_armor_of_the_sorceress_raises_the_whole_defense() {
 fn consume_raises_the_life_of_the_warlock() {
     let values = values(&reference!("Eikar"), &["Consume"]);
     assert_eq!(raised(values.life), (2081, vec![(id("Consume"), 7, 184)]));
+}
+
+/// Increased Speed of Picsou, level 6 with the set I and 8 with the set II: 7 + 43 × 55 / 100 = 30 %
+/// and 7 + 43 × 62 / 100 = 33 %. It counts without any active skill.
+#[tag(integration)]
+#[test]
+fn increased_speed_is_in_the_line_of_the_speed_of_movement() {
+    let of = |set| {
+        let choice = AuraChoice::default();
+        let picsou = reference!("Picsou");
+        let values = character_with_skills(GameKind::Warlock, &picsou, set, &choice, Language::En);
+        advanced(&values.expect("a passive skill"), "velocitypercent")
+    };
+    assert_eq!(of(WeaponSet::First), Some(30));
+    assert_eq!(of(WeaponSet::Second), Some(33));
 }
 
 /// Quickness of Anjali, level 7: 15 + 45 × 59 / 100 = 41 % of attack speed and 15 + 55 × 59 / 100 =

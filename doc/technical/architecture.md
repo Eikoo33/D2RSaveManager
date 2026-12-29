@@ -1055,7 +1055,7 @@ It is computed from:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
 - `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience;
-- `advanced::speed_lines(tables, active, language)` for the speeds of the active skills with a duration. Only `with_skills` calls it.
+- `advanced::speed_lines(tables, skills, language)` for the speeds that the passive skills, the auras and the skills with a duration give. Only `with_skills` calls it, for the character and for its mercenary.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
@@ -1092,11 +1092,11 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 **Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
 
-- `timed_skills::available_timed_skills(kind, character, WeaponSet)` gives the `TimedSkill`s of the character. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, and whether it reaches the mercenary.
+- `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the skills that it excludes, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
 - `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them.
 - `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
 
-No API route gives these skills. `character_scan` of `d2r-app` computes the values without any of them. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
+`character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills. The rules are in [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
@@ -1548,8 +1548,9 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
+| `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The scan uses the default one |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield, the skill of the mercenary and the active skills with a duration. `SheetChoice::timed_skills_of` reads these from the text of a request. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -1603,7 +1604,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - The auras of the character itself are left out. They are on its buttons.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
-- `aura_choice` makes an `AuraChoice` from the keys of a request and from the aura of the buttons. `character_scan` calls it.
+- `aura_choice` makes an `AuraChoice` from the keys of a request, from the aura of the buttons and from the active skills with a duration. `character_scan` calls it.
 
 `skill_buttons_dto`:
 

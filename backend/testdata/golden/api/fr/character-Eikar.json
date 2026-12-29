@@ -4611,6 +4611,36 @@
           [],
           []
         ],
+        "timedSkills": [
+          [
+            {
+              "skillId": 381,
+              "name": "Consumation",
+              "icon": "consume",
+              "level": 7,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "skillId": 381,
+              "name": "Consumation",
+              "icon": "consume",
+              "level": 7,
+              "weaponSet": 1,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 5,
@@ -6213,6 +6243,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -6275,6 +6307,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,

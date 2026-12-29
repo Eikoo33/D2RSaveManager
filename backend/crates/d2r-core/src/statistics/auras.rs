@@ -11,8 +11,8 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
-use super::timed_skills::{levels_with, mercenary_skills_with};
+use super::mercenary_skills::mercenary_skills;
+use super::skills::{CharacterSkill, CharacterSkills, character_skills, mercenary_item_auras};
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -22,10 +22,10 @@ use crate::skill_formulas::FormulaLevel;
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistics of the auras that the sheet has a value for. The others are left out: the
-/// speeds, the life of each pulse, the damage returned in percent, the chance of an
+/// life of each pulse, the damage returned in percent, the chance of an
 /// uninterruptible attack, the undead, and the poison length of Cleansing, whose formula does
 /// not give the number that the game describes.
-const SHEET_STATS: [&str; 20] = [
+const SHEET_STATS: [&str; 22] = [
     "damagepercent",
     "item_tohit_percent",
     "skill_armor_percent",
@@ -46,6 +46,8 @@ const SHEET_STATS: [&str; 20] = [
     "coldmaxdam",
     "lightmindam",
     "lightmaxdam",
+    "velocitypercent",
+    "attackrate",
 ];
 
 /// The bit of `aurafilter` that only the auras that help have. They are also those of
@@ -143,8 +145,9 @@ pub fn available_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    let no_choice = AuraChoice::default();
-    auras_with(Wearer::Character, kind, character, weapon_set, &no_choice)
+    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
+    let hired = mercenary_skills(kind, character);
+    auras_at(Wearer::Character, kind, character, &levels, &hired)
 }
 
 /// The auras that can act on the mercenary of `character`, dead or alive, like
@@ -155,31 +158,30 @@ pub fn available_mercenary_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    let no_choice = AuraChoice::default();
-    auras_with(Wearer::Mercenary, kind, character, weapon_set, &no_choice)
+    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
+    let hired = mercenary_skills(kind, character);
+    auras_at(Wearer::Mercenary, kind, character, &levels, &hired)
 }
 
-/// The auras that can act on `wearer`, those it bears first, then in the order of their origins, at
-/// the levels that Battle Command gives when `choice` makes it active.
-pub(super) fn auras_with(
+/// The auras that can act on `wearer`, those it bears first, then in the order of their origins,
+/// for a `character` of skills `levels` whose mercenary has the skills `hired`.
+pub(super) fn auras_at(
     wearer: Wearer,
     kind: GameKind,
     character: &Character,
-    weapon_set: WeaponSet,
-    choice: &AuraChoice,
+    levels: &CharacterSkills,
+    hired: &[CharacterSkill],
 ) -> Vec<AvailableAura> {
     let skills = SkillsAndClasses::game(kind);
     let tables = CodecTables::game(kind);
-    let levels = levels_with(kind, character, weapon_set, choice);
-    let level_of = |name: &str| character_level(skills, &levels, name);
+    let level_of = |name: &str| character_level(skills, levels, name);
     let own = levels.class.iter().chain(&levels.items);
     let own = own.filter(|skill| skill.level.with_items > 0);
     let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
-    let hired = mercenary_skills_with(kind, character, weapon_set, choice)
-        .into_iter()
-        .map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level));
+    let hired = hired.iter();
+    let hired = hired.map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level.clone()));
     let worn_by_the_mercenary = mercenary_item_auras(kind, character)
         .into_iter()
         .map(|aura| (AuraOrigin::MercenaryItem, aura.skill_id, aura.level));
@@ -544,12 +546,10 @@ mod tests {
                 (109, "item_poisonlengthresist"),
                 (109, "hitpoints"),
                 (113, "skill_concentration"),
-                (115, "velocitypercent"),
                 (119, "item_undeaddamage_percent"),
                 (119, "item_undead_tohit"),
                 (119, "skill_bypass_undead"),
                 (120, "hitpoints"),
-                (122, "attackrate"),
             ];
             assert_eq!(left_out, [&expected[..], more].concat(), "{kind:?}");
         }
@@ -615,7 +615,12 @@ mod tests {
                         VIGOR,
                         Own,
                         20,
-                        &[("staminarecoverybonus", 525), ("skill_staminapercent", 525)]
+                        // 7 + 43 × 84 / 100
+                        &[
+                            ("staminarecoverybonus", 525),
+                            ("skill_staminapercent", 525),
+                            ("velocitypercent", 43)
+                        ]
                     ),
                 ]
             );
@@ -728,7 +733,12 @@ mod tests {
             FANATICISM,
             Item,
             1,
-            &[("item_tohit_percent", 40), ("damagepercent", 50)],
+            // 10 + 30 × 15 / 100
+            &[
+                ("item_tohit_percent", 40),
+                ("damagepercent", 50),
+                ("attackrate", 14),
+            ],
         );
         assert_eq!(
             available(&valhara, WeaponSet::Second),
@@ -846,11 +856,19 @@ mod tests {
         assert_eq!(given(HOLY_FIRE, false), StatTotals::default());
         assert_eq!(
             given(FANATICISM, true),
-            totals(&[("item_tohit_percent", 40), ("damagepercent", 50)])
+            totals(&[
+                ("item_tohit_percent", 40),
+                ("damagepercent", 50),
+                ("attackrate", 14)
+            ])
         );
         assert_eq!(
             given(FANATICISM, false),
-            totals(&[("item_tohit_percent", 40), ("damagepercent", 25)])
+            totals(&[
+                ("item_tohit_percent", 40),
+                ("damagepercent", 25),
+                ("attackrate", 14)
+            ])
         );
         // without a point, the maximum resistance stays the same: no total at 0
         assert_eq!(given(RESIST_FIRE, true), totals(&[("fireresist", 52)]));

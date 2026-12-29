@@ -4382,6 +4382,23 @@
           [],
           []
         ],
+        "timedSkills": [
+          [],
+          [
+            {
+              "skillId": 117,
+              "name": "Holy Shield",
+              "icon": "holyshield",
+              "level": 11,
+              "weaponSet": 2,
+              "reachesMercenary": false,
+              "excludes": [],
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
         "defense": [
           {
             "base": 30,
@@ -4699,6 +4716,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -4821,6 +4840,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": [
@@ -6641,6 +6662,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -6695,6 +6718,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
