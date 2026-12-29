@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T20:21:38Z'
-updated_date: '2026-12-29T20:47:02Z'
+updated_date: '2026-12-29T21:01:54Z'
 labels:
   - backend
   - docs
@@ -62,4 +62,7 @@ The weapon that counts is the one of the right hand (slot 4 of set I, 11 of set 
 | 2026-12-29 | Deadly Strike and pierce: each weapon counts its own. Source: Maxroll, Attack Modifiers | user |
 | 2026-12-29 | Chances to cast and reanimations: those of the two weapons stay shown. Source: players on the Blizzard forum and diablo2.io; nothing found on the reanimations | user |
 | 2026-12-29 | Mercenary with two swords: same rule as the character, deduced, no source | user |
+
+| 2026-12-29 | New field `weapon` on `PassiveChance`: names the line of each of two weapons when their chances differ | developer, accepted by the orchestrator |
+| 2026-12-29 | The Deadly Strike line of the right hand stays when only one weapon has a mastery; the line of the thrown weapon takes the bonus of the weapon that can be thrown | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
