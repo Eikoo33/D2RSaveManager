@@ -1144,7 +1144,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
 - `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
 - `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
-- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
+- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike, Lightning Strike and the javelins of the Amazon have one.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`. It gives the damage per second of a spell. It also gives its damage at once when the spell leaves a missile.
 

@@ -2745,7 +2745,7 @@ components:
             - $ref: '#/components/schemas/ConvertedPart'
             - type: 'null'
         ownDamage:
-          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack, lightning for Charged Strike); it does not add up with those of hits; null without one'
+          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack, lightning for Charged Strike, poison for Plague Javelin, with its seconds); it does not add up with those of hits; null without one'
           oneOf:
             - $ref: '#/components/schemas/DamageLine'
             - type: 'null'

@@ -4779,13 +4779,13 @@ flowchart TD
     E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury, Lightning Bolt"| O["No attack rating"]
     R --> D{"Is every part of the damage known?"}
     O --> D
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone.<br/>Calculation 21: the damage as lightning"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17, 22 and 26: own damage apart.<br/>Calculation 20: physical damage alone.<br/>Calculation 21: the damage as lightning"]
     D -->|no| X["No damage. The attack rating<br/>stays when there is one"]
 ```
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), [Lightning Bolt](#lightning-bolt), [Charged Strike](#charged-strike-and-lightning-strike), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), [Lightning Bolt](#lightning-bolt), [Charged Strike and Lightning Strike](#charged-strike-and-lightning-strike), [Plague Javelin and Lightning Fury](#javelins-of-the-amazon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4808,7 +4808,7 @@ flowchart TD
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
 | 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 21 | the damage of the [thrown weapon as lightning](#lightning-bolt), with the lightning of the skill | Lightning Bolt |
-| 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
+| 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) as a second value | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), [Blood Boil](#blood-boil) |
 | 24 | [a part of the damage of the weapon](#part-of-the-damage-of-the-weapon), then the physical damage of the skill, as for the calculation 5 | Blade Fury |
 | 28 | a [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) and the physical damage of the skill, with the percents on both. `ddam calc1` gives a percent of the whole damage | Echoing Strike |
@@ -4851,7 +4851,7 @@ The items can add two different damages:
 4. Apply the sum of the percents once. Drop the remainder.
 5. Add the normal damage of the items.
 6. Add the elemental damages of the items and of the auras. The skill does not change them.
-7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6, 22 and 24.
+7. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 24. For the calculations 17, 22 and 26, it is a second value.
 
 - **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
 - **Skill of an item.** A skill that an item gives counts too.
@@ -4968,14 +4968,14 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 
 #### Own damage of a skill that uses the weapon
 
-Some skills of the calculations 5, 6, 22 and 24 have a `SrcDam`. This column gives the [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) that the skill keeps.
+Some skills of the calculations 5, 6 and 24 have a `SrcDam`. This column gives the [part of the damage of the weapon](#part-of-the-damage-of-the-weapon) that the skill keeps.
 
 | Skills | Share of the weapon | Own damage |
 |---|---|---|
 | Fire Arrow, Exploding Arrow, Immolation Arrow, Fire Claws | whole | fire |
 | Cold Arrow, Ice Arrow, Freezing Arrow | whole | cold |
-| Power Strike, Lightning Fury | whole | lightning |
-| Poison Dagger, Poison Javelin, Plague Javelin | whole | poison |
+| Power Strike | whole | lightning |
+| Poison Dagger | whole | poison |
 | Magic Arrow | whole | physical, 1 point per level |
 | Conversion, Tiger Strike, Cobra Strike | whole | none |
 | Blade Sentinel, Blade Shield, Blade Fury | three quarters | physical |
@@ -4993,7 +4993,7 @@ The own damage follows the [steps of a spell](#steps-of-the-calculation): synerg
 | Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
 
 - **Rounding.** The two damages are whole points before their sum. The game may round once. The sum can then be 1 below the value of the game.
-- **Poison Dagger, Poison Javelin and Plague Javelin.** Their damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
+- **Poison Dagger.** Its damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
 
 ##### Arrows that explode
 
@@ -5007,19 +5007,30 @@ The sum is deduced from `SrcDam`, which is 128, and from the calculation 5. It i
 
 ##### Javelins of the Amazon
 
-Poison Javelin, Plague Javelin and Lightning Fury have the calculation 22.
+Poison Javelin, Plague Javelin and Lightning Fury have the calculation 22. The game shows two values for them:
 
-- The weapon is thrown. Its damage follows the rules of the [thrown weapons](#thrown-weapons).
-- The own damage of the skill joins it, as for the calculation 5.
-- The value of Lightning Fury is the one of the javelin. The bolts that it releases are not counted.
+- **The hit of the thrown weapon.** It follows the rules of the [thrown weapons](#thrown-weapons), with every elemental damage of the items.
+- **The own damage of the skill.** It is a poison or a lightning, which follows the [steps of a spell](#steps-of-the-calculation). It is not added to the hit.
+
+The poison of the items stays in the hit, with its own length. The own poison of the skill keeps the length of the skill.
+
+The own damage of Lightning Fury is the one of `skills.txt`. The number of bolts that the javelin releases does not count.
 
 | Rule | Source |
 |---|---|
-| the weapon is thrown | the guide, for the calculation 22. The skills ask for a javelin (`itypea1`) and are ranged (`range`) |
-| the whole damage of the weapon counts | `SrcDam` of `skills.txt`, 128 |
-| the own damage joins the one of the weapon | deduced from `SrcDam` and from `EType`, as for the calculation 5 |
+| the weapon is thrown | the captures below. The skills ask for a javelin (`itypea1`) and are ranged (`range`) |
+| the whole damage of the weapon counts | the captures, and `SrcDam` of `skills.txt`, 128 |
+| the own damage is a second value | the captures |
+| the synergies do not raise the [minimum](#minimum-that-never-grows) of Lightning Fury | its capture: 1–2414 |
+| Poison Javelin follows Plague Javelin | deduced from the calculation, which is the same. To check |
+| the poison of the items does not change the own poison of the skill | deduced from the two values. To check |
 
-The guide describes another screen for this number. This screen shows two thrown weapons, as two values. An Amazon throws one javelin, so the application does not follow it. The game may also show the damage of the skill apart. All this is to check for the three skills.
+Two captures confirm the two values. The Amazon is the one of [Charged Strike](#charged-strike-and-lightning-strike), with 91 dexterity. Her spear has 10–23 when it is thrown:
+
+| Skill | Attack rating | Hit | Own damage |
+|---|---|---|---|
+| Lightning Fury 32 | none | 41–193 | 1–2414 of lightning |
+| Plague Javelin 13 | 2457 | 41–193 | 711–740 of poison |
 
 #### Vengeance
 
@@ -5062,7 +5073,7 @@ These two skills have the calculation 17. The game shows no attack rating for th
 | the weapon counts in the first value, with the elemental damages of the items | the same captures |
 | the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty, and the same captures |
 | the synergies raise the maximum of the lightning, not its minimum | the same captures: 1–6191 |
-| Lightning Strike follows Charged Strike | deduced from the calculation, which is the same. To check |
+| Lightning Strike follows Charged Strike | a capture of Lightning Strike 32: 24–173, then 1–4919. It is the Amazon of the second row below |
 
 Two captures of Charged Strike 32 confirm the two values. An Amazon of 62 strength holds a Short Spear of 2–14. Her items give 19–54 of cold, 1–75 of lightning and 21 % of lightning skill damage:
 
@@ -5347,7 +5358,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 | 5 | Enhanced Entropy | everything | it is a passive skill. The table gives it no damage |
 | 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
 | 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
-| 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
+| 5 | Poison Dagger, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
 | any | a skill used with a throwing potion | the damage | the damage of a potion is the one of its explosion |
@@ -5357,7 +5368,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike, and the damage of Lightning Bolt and of Charged Strike. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike, the damage of Lightning Bolt, of Charged Strike, of Lightning Strike and of Lightning Fury, and the damage of Plague Javelin. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5531,7 +5542,7 @@ Captures of Ilda, weapon set I, with 386 % of Lightning Mastery:
 | Charged Bolt 28 | grows | 261–283 | with the synergies |
 | Nova 24 | grows | 841–1173 | with the synergies |
 
-- The captures of [Charged Strike](#charged-strike-and-lightning-strike) and of [Lightning Bolt](#lightning-bolt) fit too. The other skills of the list are deduced.
+- The captures of [Charged Strike and of Lightning Strike](#charged-strike-and-lightning-strike), of [Lightning Fury](#javelins-of-the-amazon) and of [Lightning Bolt](#lightning-bolt) fit too. The other skills of the list are deduced.
 - Another reading fits the same captures: the synergies would not raise a minimum of 1 point at the level of the skill. It would only change the level 1 of Nova, of Thunder Storm and of Holy Fire. This is to check.
 
 ##### Percent of the element of a spell

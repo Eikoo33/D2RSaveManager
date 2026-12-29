@@ -1723,7 +1723,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `lasting_damage::LastingSpell`, field `per_second` | the damage per second |
 | `LastingSpell.hit` | the damage at once of a spell that leaves a missile |
 | `selected_skill::SkillHits`, fields `weapons` and `converted` | one `SkillHit` per weapon, and the `ConvertedPart` |
-| `SkillHits.own_damage` | the damage of the skill itself, for Leap Attack, Charged Strike and Lightning Strike. It is a `Damage` of any type, with its detail. It is shown apart, and `weapons` does not hold it |
+| `SkillHits.own_damage` | the damage of the skill itself, for Leap Attack, Charged Strike, Lightning Strike and the javelins of the Amazon. It is a `Damage` of any type, with its detail. It is shown apart, and `weapons` does not hold it |
 | `selected_skill::SkillHit`, field `index` | the index, in the items, of the weapon, of the shield or of the boots |
 | `SkillHit.attack_rating`, `SkillHit.damage` | the two values. Each one is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
@@ -1766,7 +1766,7 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `CHARGES_APART` | 18 | the damage of the weapon, without a charge |
 | `PHYSICAL_ONLY` | 20 | the physical damage. The other kinds of damage are taken out |
 | `WEAPON_AS_ITS_ELEMENT` | 21 | the damage of the thrown weapon and the own damage, as the element of the skill |
-| `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon and the own damage |
+| `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon. The own damage goes into `SkillHits.own_damage`, as for `ELEMENT_APART` |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
 | `OWN_DAMAGE_OF_A_BLADE` | 24 | the same as `OWN_DAMAGE_ADDED`, for Blade Fury |
 | `AROUND_THE_BEARER` | 25 | the damage of an aura around its bearer, given by `Caster::around` |
@@ -1787,6 +1787,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `blade_shield_with_bare_hands_has_the_damage_that_the_game_shows`, `the_blades_of_the_assassin_add_their_own_damage_to_a_part_of_that_of_the_weapon` | `src/statistics/selected_skill.rs` | the capture of Blade Shield, in memory, then the three skills of blades with a claw |
 | `echoing_strike_raises_its_own_damage_with_a_part_of_that_of_the_weapon`, `the_percent_of_the_screen_of_echoing_strike_applies_to_its_whole_damage` | `src/statistics/selected_skill.rs` | the capture of Echoing Strike, in memory with its lines, then the percent of `ddam calc1` |
 | `charged_strike_has_the_two_values_that_the_game_shows`, `lightning_bolt_has_the_damage_that_the_game_shows`, `the_lightning_of_an_aura_counts_in_lightning_bolt` | `src/statistics/selected_skill.rs` | the four captures, in memory, then the lightning of an aura |
+| `the_javelins_have_the_two_values_that_the_game_shows`, `the_own_damage_of_the_skill_of_a_javelin_is_apart_from_that_of_the_throw`, `the_poison_of_the_items_does_not_change_the_own_poison_of_a_javelin` | `src/statistics/selected_skill.rs` | the captures of Lightning Fury, of Plague Javelin and of Lightning Strike, in memory, then the three javelins, and a poison on the items |
 | `berserk_with_bare_hands_has_the_values_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the captures of Attack and of Berserk of Picsou with both hands empty |
 | `a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands` | `src/statistics/selected_skill.rs` | the skills of four classes that work with bare hands, and a weapon that the character cannot use |
 | `the_synergies_only_raise_a_minimum_that_grows_with_the_level` | `tests/spell_damage_reference_saves.rs` | the captures of Lightning, of Charged Bolt and of Nova of Ilda |

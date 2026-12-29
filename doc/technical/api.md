@@ -938,7 +938,7 @@ Each element is a `SkillButtons { usable, left, right, auras }`:
 - `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage. Example: a kick with ethereal boots. The attack rating can be shown alone.
 - The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 47–72 of physical damage, 155–237 of fire, 18–54 of cold and 2–23 of lightning. The game shows 222–386.
 - `converted` is the part of the physical damage that the skill deals as another type. The lines of `hits` are those before this change.
-- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type. Its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
+- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type. Its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike, the poison damage of Plague Javelin with its `seconds`. It does not add up with `hits`.
 - Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has no `level`. Its `points` are the points invested in the other skill.
 - The physical damage and the elemental damages have the types of `DamageLine`. A spell or a converted part can also have the type `magic`.
 

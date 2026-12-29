@@ -127,6 +127,10 @@ const OWN_DAMAGE_APART: u32 = 26;
 
 /// The same for the lightning of Charged Strike and of Lightning Strike.
 const ELEMENT_APART: u32 = 17;
+/// The same with a thrown weapon, for the poison or the lightning of the javelins of the Amazon.
+///
+/// Verified in the game on Tanya for Plague Javelin and Lightning Fury.
+const OWN_DAMAGE_THROWN: u32 = 22;
 
 /// The number of `descdam` whose calculation turns the damage of the thrown weapon into the element
 /// of the skill: that of Lightning Bolt. The physical damage, raised by its percents, joins the
@@ -142,8 +146,6 @@ const OWN_DAMAGE_ADDED: u32 = 5;
 /// The same, the own damage being that of the explosion of the missile: that of the arrows that
 /// explode and of Blade Warp.
 const EXPLOSION_ADDED: u32 = 6;
-/// The same with a thrown weapon: that of the javelins of the Amazon.
-const OWN_DAMAGE_THROWN: u32 = 22;
 /// The same, the own damage being raised by Concentration: that of Blessed Hammer.
 const WITH_CONCENTRATION: u32 = 12;
 /// The number of `descdam` whose calculation is the own damage of the skill, each kind apart:
@@ -324,12 +326,14 @@ fn selected_skill(
         OWN_DAMAGE_ADDED
             | OWN_DAMAGE_OF_A_BLADE
             | EXPLOSION_ADDED
-            | OWN_DAMAGE_THROWN
             | WITH_CONCENTRATION
             | OWN_DAMAGE_ALONE
             | AROUND_THE_BEARER
     );
-    let is_apart = matches!(calculation, OWN_DAMAGE_APART | ELEMENT_APART);
+    let is_apart = matches!(
+        calculation,
+        OWN_DAMAGE_APART | ELEMENT_APART | OWN_DAMAGE_THROWN
+    );
     let is_raised = calculation == OWN_DAMAGE_RAISED;
     let is_an_element = calculation == WEAPON_AS_ITS_ELEMENT;
     let own = if calculation == AROUND_THE_BEARER {
@@ -484,7 +488,7 @@ fn selected_skill(
         "" if element == Some(SkillElement::Magic) => value("clc4"),
         formula => value(formula),
     };
-    // physical for Leap Attack, lightning for Charged Strike and Lightning Strike
+    // physical for Leap Attack, of the element of the skill for the others
     let apart = own.iter().flatten().find(|_| is_apart).cloned();
     Some(SelectedSkill::Hits(SkillHits {
         weapons: used.into_iter().enumerate().map(hit).collect(),
@@ -1781,10 +1785,17 @@ mod tests {
         weapon("jav", RIGHT, (14, 86))
     }
 
+    /// The own damage of the skill `name` of `character`, shown apart from its hits: its kind, its
+    /// bounds and its length.
+    fn own_damage(character: &Character, name: &str) -> (DamageKind, i64, i64, Option<i64>) {
+        let own = hits(character, name).own_damage.expect("a damage");
+        (own.kind, own.min, own.max, own.seconds())
+    }
+
     /// The javelin has 20–100 × 250 %.
     #[tag(unit)]
     #[test]
-    fn a_javelin_adds_the_own_damage_of_its_skill_to_that_of_the_throw() {
+    fn the_own_damage_of_the_skill_of_a_javelin_is_apart_from_that_of_the_throw() {
         let points = [
             ("Poison Javelin", 3),
             ("Plague Javelin", 3),
@@ -1797,25 +1808,25 @@ mod tests {
         // Javelin: 136 %, 130 and 152 at each of the 200 + 4 × 50 = 400 frames
         assert_eq!(
             with_kinds(&amazon, "Poison Javelin"),
-            (
-                Some(470),
-                Some(vec![physical, (DamageKind::Poison, 203, 237)])
-            )
+            (Some(470), Some(vec![physical]))
         );
+        let poison = (DamageKind::Poison, 203, 237, Some(16));
+        assert_eq!(own_damage(&amazon, "Poison Javelin"), poison);
         // level 5: 30 + 4 × 9 = 66 %. 12 + 4 × 8 = 44 and 50, HitShift 3, with 14 % per point of
         // Poison Javelin: 142 %, 499 and 568 at each of the 75 + 4 × 5 = 95 frames
         assert_eq!(
             with_kinds(&amazon, "Plague Javelin"),
-            (
-                Some(780),
-                Some(vec![physical, (DamageKind::Poison, 185, 210)])
-            )
+            (Some(780), Some(vec![physical]))
         );
+        let poison = (DamageKind::Poison, 185, 210, Some(3));
+        assert_eq!(own_damage(&amazon, "Plague Javelin"), poison);
         // level 5: 1 and 40 + 4 × 20 = 120, with 1 % per point of Power Strike
         assert_eq!(
             with_kinds(&amazon, "Lightning Fury"),
-            (None, Some(vec![physical, (DamageKind::Lightning, 1, 126)]))
+            (None, Some(vec![physical]))
         );
+        let lightning = (DamageKind::Lightning, 1, 126, None);
+        assert_eq!(own_damage(&amazon, "Lightning Fury"), lightning);
         let amazon = character(AMAZON, &points, vec![knife(RIGHT)]);
         let needed = Some(SelectedSkill::OtherWeaponNeeded);
         assert_eq!(selected(&amazon, "Lightning Fury"), needed);
@@ -1918,6 +1929,9 @@ mod tests {
             ("Power Strike", 20),
             ("Lightning Fury", 20),
             ("Lightning Bolt", 12),
+            ("Plague Javelin", 1),
+            // Lightning Bolt, which Plague Javelin asks for, asks for it
+            ("Poison Javelin", 1),
         ];
         let ring = [
             (ALL_SKILLS, 0, 10),
@@ -1964,6 +1978,51 @@ mod tests {
             );
             let lines = own.detail.iter().map(|part| part.min);
             assert_eq!(lines.collect::<Vec<_>>(), [1, 0, 0, 0, 0]);
+        }
+    }
+
+    /// The poison of the items stays in the hit, with its own length. 128 in 256ths over 50 frames.
+    #[tag(unit)]
+    #[test]
+    fn the_poison_of_the_items_does_not_change_the_own_poison_of_a_javelin() {
+        let poison = [
+            (POISON_MIN, 0, 128),
+            (POISON_MAX, 0, 128),
+            (POISON_LENGTH, 0, 50),
+        ];
+        let items = vec![javelin(), worn("rin", 6, &poison)];
+        let amazon = character(AMAZON, &[("Poison Javelin", 3)], items);
+        let physical = (DamageKind::Physical, 50, 250);
+        assert_eq!(
+            with_kinds(&amazon, "Poison Javelin"),
+            (
+                Some(470),
+                Some(vec![physical, (DamageKind::Poison, 25, 25)])
+            )
+        );
+        // level 5, without a synergy: 96 and 112 at each of the 400 frames
+        let own = (DamageKind::Poison, 150, 175, Some(16));
+        assert_eq!(own_damage(&amazon, "Poison Javelin"), own);
+    }
+
+    /// Three captures of the game, with 91 of dexterity: 21–49 when the spear is thrown, with the
+    /// cold and the lightning of the items.
+    #[tag(unit)]
+    #[test]
+    fn the_javelins_have_the_two_values_that_the_game_shows() {
+        let amazon = tanya(91, 0);
+        let sum = |name| {
+            let damages = with_kinds(&amazon, name).1.expect("a damage").into_iter();
+            damages.fold((0, 0), |sum, (_, min, max)| (sum.0 + min, sum.1 + max))
+        };
+        let (lightning, poison) = (DamageKind::Lightning, DamageKind::Poison);
+        for (name, hit, own) in [
+            ("Lightning Fury", (41, 193), (lightning, 1, 2414, None)),
+            ("Plague Javelin", (41, 193), (poison, 711, 740, Some(5))),
+            ("Lightning Strike", (24, 173), (lightning, 1, 4919, None)),
+        ] {
+            assert_eq!(sum(name), hit, "{name}");
+            assert_eq!(own_damage(&amazon, name), own, "{name}");
         }
     }
 

@@ -846,7 +846,7 @@ The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon s
 | `ItemAura` | `values` | its damage around the character. Its `kind` is always `spell` |
 | `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots, which has a damage too |
 | `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
-| `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
+| `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. A poison has its `seconds`, as for Plague Javelin. It does not add up with the damages of `hits` |
 | `ConvertedPart` | `percent` | the part of the physical damage of the hits that becomes the type `kind` |
 
 #### Skills of the mercenary
