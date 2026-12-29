@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:16:43Z'
+updated_date: '2026-12-29T13:19:07Z'
 labels:
   - game-data
   - backend
@@ -356,4 +356,17 @@ Rule: the synergies do not raise the minimum of a skill whose minimum in the tab
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | The magic damage stays orange in the application. The game shows it in blue | user |
+
+Two captures of Anjali, weapon set II (two Mosaic), in town, without a charge.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Fists of Fire 34 | 4327 twice, 198-454 and 201-463, blue | 4327 twice, 178-377 and 181-386 | attack rating confirmed. Damage to correct: the elemental damages of the items count (cold 18-54, lightning 2-23) |
+| Phoenix Strike 34 | 4327, 198-454 | 4327, 198-454 for the right hand, 201-463 for the left hand | confirmed. The game shows the right hand only |
+| Dragon Claw 15 | 4596 twice, 357-790 and 362-806 | the same | confirmed |
+| Tiger Strike 15 | 2872, 198-454 | 2872, 198-454 for the right hand, 201-463 for the left hand | confirmed. The game shows the right hand only |
+
+- The calculation 20 (Fists of Fire, Claws of Thunder, Blades of Ice) keeps the elemental damages. Seen for Fists of Fire, deduced for the two others.
+- The calculations 5 and 18 show the damage of the right hand only, as the calculation 7. The application keeps both (user decision, 2026-12-29).
+- Defense 308, stamina 788, life 1764, mana 249.
 <!-- SECTION:NOTES:END -->
