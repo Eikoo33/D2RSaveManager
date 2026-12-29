@@ -146,11 +146,15 @@ impl<'a> Caster<'a> {
 
     /// The skill `skill_id` at `level`, `None` when it is unknown.
     fn cast(&self, skill_id: i32, level: FormulaLevel) -> Option<Cast<'_>> {
+        let screen = self.skills.skill_screen(skill_id);
+        let calculation = screen.and_then(|screen| screen.damage);
         Some(Cast {
             caster: self,
             skill_id,
             level,
             effects: self.skills.skill_effects(skill_id)?,
+            maximum_synergies: calculation
+                .is_some_and(|number| MAXIMUM_SYNERGIES.contains(&number)),
             aura: None,
         })
     }
@@ -218,6 +222,14 @@ pub(super) fn joined(weapon: Vec<DamageSteps>, own: &[DamageSteps]) -> Option<Ve
     Some(damages)
 }
 
+/// The numbers of `descdam` of the skills whose synergies only raise the maximum of their own damage:
+/// that of Charged Strike and of Lightning Strike, and that of Lightning Bolt. The percents of the
+/// element raise both bounds.
+///
+/// Verified in the game on Tanya: 1–6191 for Charged Strike 32, of 1–772 with synergies of 728 % and
+/// 21 % of lightning skill damage. The percent on the minimum comes from Chain Lightning.
+const MAXIMUM_SYNERGIES: [u32; 2] = [17, 21];
+
 /// A skill at the level that its caster has.
 struct Cast<'a> {
     caster: &'a Caster<'a>,
@@ -225,6 +237,8 @@ struct Cast<'a> {
     /// Its level.
     level: FormulaLevel,
     effects: &'a SkillEffects,
+    /// Whether its synergies only raise the maximum of its damage ([`MAXIMUM_SYNERGIES`]).
+    maximum_synergies: bool,
     /// The aura that raises its damage, with its percent in eighths.
     aura: Option<(Source, i64)>,
 }
@@ -407,7 +421,12 @@ impl Cast<'_> {
             table.max.in_256ths(table.hit_shift, level)?,
         ];
         let lines = self.synergies(table.synergy)?.into_iter();
-        let lines = lines.map(|(source, percent)| (source, of_the_table.map(|of| of * percent)));
+        let [of_min, of_max] = of_the_table;
+        let lines = lines.map(|(source, percent)| {
+            let is_kept = !(self.maximum_synergies && matches!(source, Source::Synergy { .. }));
+            let of_the_minimum = if is_kept { percent } else { 0 };
+            (source, [of_min * of_the_minimum, of_max * percent])
+        });
         let mut steps = Steps::of(lines.collect(), 100).raised([100; 2], percents, 100);
         if let Some(aura) = self.aura.clone() {
             steps = steps.raised([800; 2], vec![aura], 800);

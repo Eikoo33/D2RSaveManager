@@ -84,7 +84,7 @@ The columns of the game tables read for a class:
 | `skilldesc.txt` | `ddam calc1`, `ddam calc2` | the formulas that the calculation of the damage uses |
 | `skilldesc.txt` | `descmissile1` | the first missile of the description of the skill. The character screen shows its damage per second |
 | `skilldesc.txt` | `descmissile2`–`3` | the other missiles of the description of the skill. Only a test reads them |
-| `skilldesc.txt` | `desctexta1`–`6`, `desccalca1`–`6` | the texts of the description and their formulas. They give the part of the damage that an arrow converts. The symbol `m1nm` means that the damage of the missile has the percent of its element |
+| `skilldesc.txt` | `desctexta1`–`6`, `desccalca1`–`6`, `dsc2texta1`–`5`, `dsc2calca1`–`5` | the texts of the description and their formulas. They give the part of the damage that an arrow or Lightning Bolt converts. The symbol `m1nm` means that the damage of the missile has the percent of its element |
 | `states.txt` | `state`, `group` | the state of a skill, and its group. Two states of the same group exclude each other |
 | `missiles.txt` | `Missile` | the name of the missile |
 | `missiles.txt` | `HitShift`, `MinDamage`, `MinLevDam1`–`5`, `MaxDamage`, `MaxLevDam1`–`5` | its physical damage by level |
@@ -131,7 +131,7 @@ The item statistics of a class:
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile` and its other columns in the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
 | States that exclude each other | `donnees/excel/reign-of-the-warlock/states.txt` (`state`, `group`) | `backend/crates/d2r-core/src/states.rs`, `States::parse` |
-| What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
+| What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`, `dsc2texta1`–`5`, `dsc2calca1`–`5`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam`, `MinLevDam1`–`5`, `MaxDam`, `MaxLevDam1`–`5`, `DmgSymPerCalc`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
 | Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-core/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |

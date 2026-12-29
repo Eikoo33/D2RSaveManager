@@ -4776,16 +4776,16 @@ flowchart TD
     W -->|no| U["The skill cannot be used"]
     W -->|yes| E{"Is descatt filled?"}
     E -->|yes| R["Attack rating"]
-    E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury"| O["No attack rating"]
+    E -->|"no: Impale, Guided Arrow, Charged Strike,<br/>Lightning Strike, Lightning Fury, Lightning Bolt"| O["No attack rating"]
     R --> D{"Is every part of the damage known?"}
     O --> D
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone.<br/>Calculation 21: the damage as lightning"]
     D -->|no| X["No damage. The attack rating<br/>stays when there is one"]
 ```
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack, Strafe, [Multiple Shot, Blade Shield and Echoing Strike](#part-of-the-damage-of-the-weapon), [Lightning Bolt](#lightning-bolt), [Charged Strike](#charged-strike-and-lightning-strike), the damage of [Throw](#percent-of-the-element-of-an-aura) and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4807,6 +4807,7 @@ flowchart TD
 | 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
 | 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
+| 21 | the damage of the [thrown weapon as lightning](#lightning-bolt), with the lightning of the skill | Lightning Bolt |
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
 | 24 | [a part of the damage of the weapon](#part-of-the-damage-of-the-weapon), then the physical damage of the skill, as for the calculation 5 | Blade Fury |
@@ -4820,7 +4821,7 @@ flowchart TD
 
 | `descatt` | Attack rating shown |
 |---|---|
-| empty | none: Impale, Guided Arrow, Charged Strike, Lightning Strike, Lightning Fury, Smite, and the spells |
+| empty | none: Impale, Guided Arrow, Charged Strike, Lightning Strike, Lightning Fury, Lightning Bolt, Smite, and the spells |
 | 1 | the attack rating of the first weapon only |
 | 2 | the attack rating of each weapon |
 | 3 | the attack rating of the thrown weapon |
@@ -4869,7 +4870,7 @@ The items can add two different damages:
 
 The column `SrcDam` of `skills.txt` gives the part of the damage of the weapon that a skill keeps. It is in 128ths. 128 is the whole damage, 96 is three quarters. An empty cell counts as the whole damage for a skill that hits with the weapon.
 
-Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. Echoing Strike keeps 116/128. The part replaces the steps 4 to 6 above:
+Multiple Shot, Blade Shield, Blade Sentinel and Blade Fury keep 96/128. Echoing Strike keeps 116/128. Lightning Bolt keeps 96/128 too, with [its own steps](#lightning-bolt). The part replaces the steps 4 to 6 above:
 
 ```mermaid
 flowchart TD
@@ -5048,16 +5049,52 @@ These rules are to check in the game:
 These two skills have the calculation 17. The game shows no attack rating for them. They have two values:
 
 - **The hit of the spear.** It is the damage of the weapon, with the elemental damages of the items.
-- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation). It is the damage of one bolt. It is not added to the hit.
+- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation), but the synergies do not raise its minimum. It is the damage of one bolt. It is not added to the hit.
 
 | Rule | Source |
 |---|---|
-| the two values are apart | the guide, for the calculation 17: the physical and the elemental damages are displayed separately |
-| the weapon counts in the first value | deduced. The guide gives this calculation a percent and a flat bonus (`ddam calc1`, `ddam calc2`), as for the calculation 7. The two formulas are empty for these skills |
-| the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty |
-| the elemental damages of the items are in the first value | deduced from the plain attack. The game may show them with the lightning |
+| the two values are apart | two captures of Charged Strike, and the guide for the calculation 17 |
+| the weapon counts in the first value, with the elemental damages of the items | the same captures |
+| the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty, and the same captures |
+| the synergies raise the maximum of the lightning, not its minimum | the same captures: 1–6191 |
+| the percent of the element raises both bounds | a capture of Chain Lightning, with 4 as its minimum. The same rule for these skills is deduced: 1 × 1.21 is still 1 in the captures |
+| Lightning Strike follows Charged Strike | deduced from the calculation, which is the same. To check |
 
-These rules are to check in the game. The empty `SrcDam` can have another meaning. The screen may show the lightning alone, as for [Rabies](#rabies).
+Two captures of Charged Strike 32 confirm the two values. An Amazon of 62 strength holds a Short Spear of 2–14. Her items give 19–54 of cold, 1–75 of lightning and 21 % of lightning skill damage:
+
+| Dexterity, items | Percent of the weapon | Hit | Lightning |
+|---|---|---|---|
+| 106, with 10 more of maximum damage | 225 % | 24–198 | 1–6191 |
+| 91 | 214 % | 24–173 | 1–6191 |
+
+#### Lightning Bolt
+
+Lightning Bolt has the calculation 21. It throws a javelin as a bolt of lightning. The game shows one damage and no attack rating.
+
+```mermaid
+flowchart TD
+    A["Physical damage of the thrown weapon,<br/>with its flat damages and its percents,<br/>rounded down"] --> S["Sum"]
+    B["Lightning of the items and of the auras,<br/>without the percent of lightning skill damage of the items"] --> S
+    C["Lightning of the skill:<br/>synergies on the maximum only,<br/>then percent of the element"] --> S
+    S --> P["× 96 / 128, rounded down once"]
+```
+
+| Rule | Source |
+|---|---|
+| the weapon is thrown | `anim` of `skills.txt`, `TH`, and the captures below |
+| the part 96/128 applies to the sum | `SrcDam` of `skills.txt`, 96, and the captures. The steps of [Multiple Shot](#part-of-the-damage-of-the-weapon) would give 17–1751 in place of 18–1752 |
+| the percent of the items does not raise their lightning here | the captures |
+| the cold of the items does not count | the captures |
+| the fire and the poison of the items, of the auras and of the active skills do not count | deduced from the cold: the skill keeps the damage of its own element. To check |
+| the lightning of the auras counts | deduced from the lightning of the items. To check |
+| the whole physical damage becomes lightning | its description in `skilldesc.txt`, `Convphy2magalt` with 100 in the second block of lines |
+
+Two captures of Lightning Bolt 24 of the same Amazon confirm it. The spear has 10–23 when it is thrown. The skill has 1–532. The synergies give 240 % and the items 21 %, so 1–2188:
+
+| Dexterity, items | Physical damage | Sum | Damage |
+|---|---|---|---|
+| 106, with 10 more of maximum damage | 10–33 × 225 % = 22–74 | 22 + 1 + 1 and 74 + 75 + 2188 | 18–1752 |
+| 91 | 10–23 × 214 % = 21–49 | 21 + 1 + 1 and 49 + 75 + 2188 | 17–1734 |
 
 #### Charges of the Assassin
 
@@ -5086,6 +5123,7 @@ These rules are to check in the game for the four skills. The sentence of the gu
 | Magic Arrow | magic | 5 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
 | Fire Arrow | fire | 3 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
 | Cold Arrow | cold | 3 % at level 1, then 2 % per level | its description in `skilldesc.txt` |
+| [Lightning Bolt](#lightning-bolt) | lightning | 100 % | its description in `skilldesc.txt` |
 
 - The total does not change. The application gives the percent and the kind beside the damage. This is to check.
 - The percent stops at 100. This is deduced: a part cannot pass the whole.
@@ -5288,18 +5326,17 @@ The first rows are about the skill itself. The rows with a condition depend on t
 | 5 | Enhanced Entropy | everything | it is a passive skill. The table gives it no damage |
 | 6 | Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
 | 14 | Hunger | everything | it has a penalty of 75 %. It is not known how this penalty applies |
-| 21 | Lightning Bolt | everything | it has the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon, and it has a damage of its own. It is not known how the two add up. The game shows no attack rating for it |
 | 5, 22 | Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | 10 | Smite, with a weapon in hand that adds a [flat damage or a normal damage](#damage-of-a-selected-skill), such as Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | 10, 15, 16 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
 | any | a skill used with a throwing potion | the damage | the damage of a potion is the one of its explosion |
 
 - Every other class skill with a number in `descdam` has a value, when the character has the skill, the [weapon](#weapon-of-a-selected-skill) and the [shape](#skills-of-a-shape) that it asks for.
-- The application does not know the calculations 14 and 21. A new number would give no value either.
+- The application does not know the calculation 14. A new number would give no value either.
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack, of Strafe, of Multiple Shot, of Blade Shield and of Echoing Strike, and the damage of Lightning Bolt and of Charged Strike. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5343,7 +5380,7 @@ Lydia does not have the strength nor the dexterity that her bow asks for. Her ar
 | Exploding Arrow 25 | 3992 | 1064–1328, of which 1045–1178 of fire |
 | Freezing Arrow 25 | 4202 | 1433–1598, of which 1429–1493 of cold |
 
-No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 22, 24 and 28.
+No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 21, 22, 24 and 28.
 
 No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80). He has 159 strength and 154 dexterity. This case cannot be checked in the game with his save:
 
@@ -5442,6 +5479,7 @@ flowchart TD
 ```
 
 - Each step drops its remainder. The whole points come last.
+- The synergies raise the maximum only for [Charged Strike, Lightning Strike](#charged-strike-and-lightning-strike) and [Lightning Bolt](#lightning-bolt).
 - The points of the synergies are the points invested alone.
 - The level 0 has no value. A skill that an item gives has a value from level 1.
 
