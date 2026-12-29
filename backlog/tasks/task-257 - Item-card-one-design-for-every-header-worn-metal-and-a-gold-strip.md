@@ -1,9 +1,10 @@
 ---
 id: TASK-257
 title: 'Item card: one design for every header, worn metal and a gold strip'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T22:12:44Z'
+updated_date: '2026-12-29T22:17:06Z'
 labels:
   - frontend
 milestone: m-15
@@ -18,7 +19,7 @@ ordinal: 265000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 User request of 2026-12-29: the band of the owner and the band of the copies of an item card look different, and the user likes neither. Every header of a card gets the same design, on every page that shows an item card (Characters, Items, Shared stash, Transfer, Favourites), docked or floating.
 
-Design B chosen by the user on a mockup: a plate of worn metal closed by a gold strip at the bottom, the title in the title font. The band of the copies says "Copies" / « Exemplaires » instead of the name of the item, with the number on the right. The title of the first band (owner, place, size, archive folder) is still being designed with the user.
+Design B chosen by the user on a mockup: a plate of worn metal closed by a gold strip at the bottom, the title in the title font. The band of the copies says "Copies" / « Exemplaires » instead of the name of the item, with the number on the right. The first band shows the portrait of the class of the owner, then one line each for the item, the owner, the place and the size, and the archive folder on its own line.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -39,3 +40,28 @@ Design B chosen by the user on a mockup: a plate of worn metal closed by a gold 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | `ItemRecord.ownerClassId`: the class identifier of the owner, null for a shared stash. Contract, golden files, `data-model.md` | | | in progress |
+| 1 | 2 | frontend-developer | One header design (worn metal, gold strip) for the favourites, the copies and the set. Title "Copies" with its number | | | in progress |
+| 2 | 3 | frontend-developer | First band: portrait, Item, Owner, Location, Size in inventory, then the folder on its own line. Shared stash, buttons, folded card, narrow card | | | to do |
+| 3 | 4 | orchestrator | Mockup kept in `doc/design/item-card-mockup/`, user guide, its pictures and its PDF | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-29 | Design B: a plate of worn metal closed by a gold strip, the title in the title font | user |
+| 2026-12-29 | The band of the copies says "Copies" / « Exemplaires », with the number on the right | user |
+| 2026-12-29 | Release 1.10, in parallel with TASK-256 | user |
+| 2026-12-29 | First band: the portrait of the class on the left, then the lines "Item: name", "Owner: name (class)", "Location: place", "Size in inventory: size", as simple lines. The archive folder comes on its own line, as a badge with the name of the folder | user |
+| 2026-12-29 | The name of the item stays under its picture too, as in the game | user |
+| 2026-12-29 | For an item of a shared stash, the drawing of a chest replaces the portrait | orchestrator, told to the user |
+| 2026-12-29 | The backend sends the class identifier of the owner (`ownerClassId`): the front end never recognises a class by its text | orchestrator (rule of CLAUDE.md) |
+<!-- SECTION:NOTES:END -->
