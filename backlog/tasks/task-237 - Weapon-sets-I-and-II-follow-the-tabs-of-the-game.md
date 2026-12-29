@@ -4,7 +4,7 @@ title: Weapon sets I and II follow the tabs of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
-updated_date: '2026-12-29T10:29:40Z'
+updated_date: '2026-12-29T11:07:15Z'
 labels:
   - backend
   - frontend
@@ -119,4 +119,12 @@ Meaning of the field, checked on 2026-12-29:
 | 2026-12-29 | The API speaks in tabs everywhere. A new field `weaponSetInHand` (1 or 2) gives the set in hand | orchestrator |
 | 2026-12-29 | A value of the field other than 1 is read as the tab I | orchestrator |
 | 2026-12-29 | The Transfer tab opens on the set in hand too, when it offers the choice | orchestrator |
+
+**Decisions during the work (2026-12-29)**
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | A weapon of the tab II is named "(weapon set II)" everywhere | user |
+| 2026-12-29 | The Transfer tab always offers the choice I / II | user |
+| 2026-12-29 | `hasSecondWeaponSet` removed, no longer used | user |
 <!-- SECTION:NOTES:END -->

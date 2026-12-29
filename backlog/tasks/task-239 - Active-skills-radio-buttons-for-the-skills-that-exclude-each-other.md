@@ -4,7 +4,7 @@ title: 'Active skills: radio buttons for the skills that exclude each other'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T10:33:28Z'
-updated_date: '2026-12-29T10:55:42Z'
+updated_date: '2026-12-29T11:07:14Z'
 labels:
   - frontend
 milestone: m-15
@@ -82,4 +82,6 @@ Branch `wt/skill-groups`, created from `main`.
 | 2026-12-29 | The message "Cannot be active with…" is removed, with its texts, tests and documentation | user |
 | 2026-12-29 | The API gives the number of the group in the game (`group` of `states.txt`), and the front end names it. An unknown group keeps the heading "Only one at a time" | orchestrator |
 | 2026-12-29 | Names: Cold armors, Shadow disciplines, Shapes, Hexes / Armures de froid, Disciplines de l'ombre, Métamorphoses, Maléfices | orchestrator, to show to the user |
+
+| 2026-12-29 | The titles "Other auras" and "Active skills" take the gold of the headings of the groups, in bold | user |
 <!-- SECTION:NOTES:END -->

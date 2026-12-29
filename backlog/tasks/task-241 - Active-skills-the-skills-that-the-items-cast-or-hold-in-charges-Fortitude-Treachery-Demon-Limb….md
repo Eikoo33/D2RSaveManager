@@ -3,9 +3,10 @@ id: TASK-241
 title: >-
   Active skills: the skills that the items cast or hold in charges (Fortitude,
   Treachery, Demon Limb…)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T11:02:45Z'
+updated_date: '2026-12-29T11:07:14Z'
 labels:
   - backend
   - frontend
@@ -74,6 +75,8 @@ Starts when the backend parts of TASK-237 and TASK-239 are together: it changes 
 | 1 | 1 | rust-developer | skills of the items in the list and in the values, item and trigger in the API, golden files, documents | | | to do |
 | 1 | 2 | frontend-developer | line with the item and the trigger, documents, screenshots | | | to do |
 | 2 | 3 | orchestrator | merge, runners, guide, Groma | | | to do |
+
+State on 2026-12-29: both increments started in parallel, stacked on the branches of TASK-239 (`wt/item-casts-backend`, `wt/item-casts-front`).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
