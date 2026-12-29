@@ -665,8 +665,9 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 #### Active skills with a duration
 
-`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `skillId` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138`.
+`timedSkills` tells which skills with a duration are active, such as Battle Orders ([`RG-PERS-10`](../functional/functional-specification.md#rg-pers-10), [rule](../functional/business-rules.md#skills-with-a-duration)). Its value is a list of `id` of [`stats.timedSkills`](#timedskills-of-stats), separated by commas. Example: `timedSkills=149,138,60i`.
 
+- `60` is the skill 60 of the character. `60i` is the skill 60 that an item gives.
 - Absent or empty: no skill is active.
 - The list holds for the character, for its mercenary and for the two weapon sets.
 - The [base values, `equipped`, `defense`, `attackRating` and `damage` of `stats`](#defense-attackrating-and-damage-of-stats) do not change.
@@ -676,7 +677,7 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
   - the values of [`skillButtons`](#skillbuttons-of-stats) and of the skills of the mercenary;
   - `level`, `chosen` and `active` of [`stats.timedSkills`](#timedskills-of-stats);
   - `levels` of [`auras`](#auras), when Battle Command raises the level of the aura of the mercenary.
-- A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an integer is ignored too.
+- A skill that is not in `stats.timedSkills` is ignored, without an error. A text that is not an identifier is ignored too.
 - Some skills exclude each other. Among them, the first chosen one in the order of `stats.timedSkills` counts. The order of the parameter changes nothing.
 - A skill that asks for a shape counts only when the skill of this shape is active too.
 
@@ -826,12 +827,15 @@ This field gives the skills with a duration that the character can have active (
 
 | Field | What it gives |
 |---|---|
+| `id` | the name of the line in the parameter: `60`, or `60i` for the skill of an item. It is unique in the list |
 | `skillId`, `name`, `icon` | the skill, its name in the item language and the key of its icon |
-| `level` | its level. Its lines in the details have the same level. Battle Command raises it when it is active |
+| `level` | its level. Its lines in the details have the same level. Battle Command raises it when it is active. Nothing raises the level of an item |
 | `weaponSet` | 1 or 2: the weapon set whose items [give this level](../functional/business-rules.md#weapon-set-that-gives-the-level) |
+| `item` | null for the skill of the character. Otherwise the item that gives it: `name`, `trigger` and `chance` |
 | `reachesMercenary` | whether it changes the values of the mercenary too |
-| `excludes` | the `skillId` of the skills of the list that cannot be active with it |
-| `asksFor` | the `skillId` of the skill that gives the shape it asks for, or null |
+| `excludes` | the `id` of the lines of the list that cannot be active with it |
+| `group` | the number of its [group](../functional/business-rules.md#skills-that-exclude-each-other), or null. It names a group of skills that exclude each other |
+| `asksFor` | the `id` of the line that gives the shape it asks for, or null. When two lines give it, the chosen one, or else the first one |
 | `chosen` | whether the request names it |
 | `active` | whether it counts in the values |
 
@@ -845,6 +849,8 @@ This field gives the skills with a duration that the character can have active (
 | true | false, in the other cases | it has no effect: a chosen skill of `excludes` counts instead |
 
 - The skills of the class come first, in the order of the save. Those that the items give come after.
+- A skill that the character has and that an item gives has two lines. The one of the item comes right after the other one. They exclude each other.
+- `trigger` of `item` is `attack`, `striking`, `kill`, `struck` or `charges`. `chance` is in percent. It is null for `charges`.
 - The two lists can differ. Example: a list holds Frenzy only with a melee weapon in each hand.
 
 Example: Battle Orders of the reference character Picsou, with `timedSkills=149,138`. The values come from the golden file `character-Picsou-timed-skills`. The example leaves out the lines of the items in `life`.
@@ -852,8 +858,8 @@ Example: Battle Orders of the reference character Picsou, with `timedSkills=149,
 ```json
 "timedSkills": [
   [
-    { "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "reachesMercenary": true,
-      "excludes": [], "asksFor": null, "chosen": true, "active": true }
+    { "id": "149", "skillId": 149, "name": "Battle Orders", "icon": "battleorders", "level": 32, "weaponSet": 2, "item": null,
+      "reachesMercenary": true, "excludes": [], "group": null, "asksFor": null, "chosen": true, "active": true }
   ]
 ],
 "withSkills": [

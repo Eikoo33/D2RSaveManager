@@ -7135,86 +7135,142 @@
         "timedSkills": [
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Rapidité",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Manteau des Ombres",
               "icon": "cloakofshadows",
               "level": 8,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Transparence",
               "icon": "fade",
               "level": 24,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": true,
               "active": true
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venin",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 1,
+              "item": {
+                "name": "Maillon de l’araignée",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ],
           [
             {
+              "id": "258",
               "skillId": 258,
               "name": "Rapidité",
               "icon": "quickness",
               "level": 7,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                267
+                "267"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "264",
               "skillId": 264,
               "name": "Manteau des Ombres",
               "icon": "cloakofshadows",
               "level": 8,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false
             },
             {
+              "id": "267",
               "skillId": 267,
               "name": "Transparence",
               "icon": "fade",
               "level": 24,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [
-                258
+                "258"
               ],
+              "group": 2,
               "asksFor": null,
               "chosen": true,
               "active": true
+            },
+            {
+              "id": "278i",
+              "skillId": 278,
+              "name": "Venin",
+              "icon": "venom",
+              "level": 3,
+              "weaponSet": 2,
+              "item": {
+                "name": "Maillon de l’araignée",
+                "trigger": "charges",
+                "chance": null
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
             }
           ]
         ],

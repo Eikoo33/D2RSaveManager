@@ -6455,15 +6455,56 @@ The rules of this section come from the tables. A capture confirms three points 
 |---|---|
 | level | the skill has a level of 1 or more with one of the two weapon sets |
 | skill of an item | it counts without an invested point. Example: Call to Arms gives Battle Command to every class |
+| skill that an item casts or holds in charges | it has [a line of its own](#skills-that-the-items-cast-or-hold-in-charges). Example: Fortitude casts Chilling Armor |
 | shield | Holy Shield asks for a shield in hand (`itypea1` = `shld`) |
 | weapon | the three hexes ask for a weapon in hand (`itypea1` = `weap`). A claw is refused (`etypea1`) |
 | two weapons | Frenzy asks for a melee weapon in each hand (`itypea1` and `itypeb1` = `mele`) |
-| shape | Feral Rage asks for the werewolf and Maul for the werebear (`State1`) |
+| shape | Feral Rage and Mark of the Wolf ask for the werewolf. Maul and Mark of the Bear ask for the werebear (`State1`) |
 
-- Feral Rage and Maul count only when the skill of their shape is active too.
+- A skill that asks for a shape counts only when the skill of this shape is active too.
 - The shield and the weapons are those of the weapon set shown. The character needs them to use the skill, as the table says. The table does not tell whether the skill ends when the character no longer holds them. To check in the game.
 - Concentrate and Berserk hit with one weapon. Their bonus stays after the hit. So the application does not look at the weapon for them.
 - Frenzy hits with both weapons. So the application counts it only with the two weapons in hand. To check in the game.
+
+#### Skills that the items cast or hold in charges
+
+Some items cast a skill by themselves. Others hold charges of a skill. The statistics of the item tell it, whatever the item (`itemstatcost.txt`):
+
+| Statistic | What casts the skill |
+|---|---|
+| `item_skillonattack` | an attack |
+| `item_skillonhit` | a hit, "on striking" |
+| `item_skillonkill` | a kill |
+| `item_skillongethit` | a hit taken, "when struck" |
+| `item_charged_skill` | the character, with a charge |
+
+The parameter of these statistics holds the skill and its level. The first four have a chance in percent. The last one holds the charges left.
+
+- **Items that count.** They are those whose statistics count for the character: the items worn that it can use, and the charms. The runewords, the items in the sockets and the set bonuses count too.
+- **Skills that count.** They are those of the list above. Example: the Nova of an item has no value on the sheet.
+- **Conditions.** They are the same as for the skill of the character. They only matter for the two marks below: no item of the tables casts Holy Shield, Frenzy or a hex.
+- **Charges.** An item without a charge left gives nothing.
+- **Left out.** The casts at a new level (`item_skillonlevelup`) and at the death (`item_skillondeath`) do not count. They are too rare. This is a choice of the application.
+
+A skill can have two lines in the list: the one of the character and the one of an item. The user chooses one of them. This is a choice of the application.
+
+| Line | Level |
+|---|---|
+| the character | the [level of its skill](#weapon-set-that-gives-the-level), whatever the items cast |
+| an item | the highest level among the items. At the same level, the highest chance counts, then the first item |
+
+- **Fixed level.** The bonuses to the skills do not raise the level of an item. Battle Command does not either. To check in the game.
+- **Synergies and masteries.** The formulas are those of the skill of the character. So the invested points of the other skills count. Example: Warmth raises the Enchant of an item. The percents of the element count too, such as Fire Mastery. To check in the game.
+- **Mercenary.** The skills that its own items cast do not count.
+
+Metamorphosis casts two skills that no class has (`skills.txt`). They have the same values at every level:
+
+| Skill | Shape | What it gives |
+|---|---|---|
+| Mark of the Wolf | werewolf | attack rating 30 %, maximum life 40 % |
+| Mark of the Bear | werebear | attack speed 25 %, physical damage reduced 20 % |
+
+Delirium casts Delerium Change. It is not in the list. It gives 33 % of speed of movement and 33 % of attack speed for 60 seconds (`aurastatcalc1`, `aurastatcalc2`). It changes the shape of the character. Its state has the group of the shapes of the Druid.
 
 #### Weapon set that gives the level
 
@@ -6474,6 +6515,7 @@ In the game, a skill stays active after a change of weapons. So its level does n
 | one weapon set gives the skill. Example: Call to Arms in the second set | the level with this set |
 | both sets give it, at two levels | the highest level |
 | both sets give it at the same level | this level. The set shown gives it |
+| an item of one set casts the skill | the level of the item, with both sets |
 
 - The level is the [level of the skill](#level-of-a-skill-of-the-class) with all the items that count with the set.
 - **Values of the skill.** The application calculates them with the set that gives the level. A formula can read the level of another skill. This level is also the one of this set. Example: the life of Werewolf reads the level of Lycanthropy in this set. The invested points are the same in both sets.
@@ -6551,16 +6593,20 @@ Each skill puts a state on the one who uses it (`aurastate`). Some states have a
 | 1 | Frozen Armor, Shiver Armor, Chilling Armor |
 | 2 | Burst of Speed, Fade |
 | 3 | Werewolf, Werebear, Feral Rage, Maul |
+| 4 | Mark of the Bear, alone |
+| 5 | Mark of the Wolf, alone |
 | 6 | Hex Bane, Hex Siphon, Hex Purge |
 | 9 | Consume, alone |
 
 - A skill does not exclude the shape that it asks for. So Feral Rage goes with Werewolf, and Maul with Werebear.
+- The line of the character and the line of an item for the same skill exclude each other. This holds for a skill without a group too, such as Venom.
+- Both lines of a shape can be there. A skill that asks for this shape counts with either one.
 - The other skills of the list have no group. They can all be active together. The table does not tell whether Berserk and Concentrate exclude each other.
-- When a choice holds two skills that exclude each other, the first one counts. The order is that of the skills of the class, then that of the skills of the items. This is a choice of the application.
+- When a choice holds two skills that exclude each other, the first one counts. The order is that of the skills of the class, then that of the skills of the items. The line of an item comes right after the one of the character for the same skill. This is a choice of the application.
 
 #### Battle Command
 
-- It adds 1 to the level of every other skill that has a level of 1 or more.
+- It adds 1 to the level of every other skill of the character that has a level of 1 or more. The level of a skill that an item casts does not change.
 - It does not raise its own level. To check in the game.
 - It raises the other active skills too. In the game, this depends on the order of the casts. The application counts Battle Command as the first one. To check in the game.
 - It raises the skills of the mercenary and the auras that come from a skill. It does not raise an aura that an item gives.
@@ -6647,8 +6693,6 @@ Some skills of the list also give a statistic without a value:
 | Werebear | the chance of an attack that cannot be interrupted (`skill_concentration`) | none |
 | Hex Bane | magic damage (`magicmindam`, `magicmaxdam`) | left out like the [magic damage of the items](#magic-damage-of-the-items) |
 
-The skills that an item casts by itself or by its charges are not in the list. Example: the charges of Venom.
-
 #### Examples of skills with a duration
 
 The values follow from the tables, on the reference saves. They are to check in the game. The second weapon set of Picsou gives two levels more than the first one. So the second set gives the level of his skills.
@@ -6669,6 +6713,7 @@ The values follow from the tables, on the reference saves. They are to check in 
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
+| Valhara, weapon set I | Chilling Armor 15 of Fortitude: 186 % | defense 2132 | 2132 × 286 % = 6097 |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 
 Source: `skills.txt`, `states.txt` and `skilldesc.txt`.

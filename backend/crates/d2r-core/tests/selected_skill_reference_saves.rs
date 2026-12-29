@@ -247,7 +247,7 @@ fn smite_of_the_reference_paladin_with_his_shield() {
     let qarom = reference!("Qarom");
     let smite = |active: &[i32]| {
         let choice = AuraChoice {
-            timed: active.iter().copied().collect(),
+            timed: active.iter().copied().map(Into::into).collect(),
             ..AuraChoice::default()
         };
         let kind = GameKind::Warlock;

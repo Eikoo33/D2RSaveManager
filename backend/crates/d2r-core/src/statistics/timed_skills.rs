@@ -10,6 +10,8 @@
 //! Not counted: what the sheet has no value for (the damage absorbed, the chance to block), and the magic damage of Hex Bane, left out like that of the items.
 
 use std::collections::BTreeSet;
+use std::fmt::{self, Display, Formatter};
+use std::str::FromStr;
 
 use d2r_save::character::Character;
 
@@ -18,7 +20,7 @@ use super::damage::{hands, held_weapons};
 use super::mercenary_skills::mercenary_skills;
 use super::passive_lines::has_both_weapons;
 use super::selected_skill::learned_level;
-use super::skills::{CharacterSkill, CharacterSkills, character_skills};
+use super::skills::{CharacterSkill, CharacterSkills, ItemCast, character_skills};
 use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
 use crate::codec_tables::CodecTables;
@@ -31,7 +33,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 use crate::states::States;
 
 /// The skills with a duration that change a value of the sheet (`skill` of `skills.txt`).
-const TIMED_SKILLS: [&str; 24] = [
+const TIMED_SKILLS: [&str; 26] = [
     "Blaze",
     "Frozen Armor",
     "Shiver Armor",
@@ -56,6 +58,9 @@ const TIMED_SKILLS: [&str; 24] = [
     "Hex Bane",
     "Hex Siphon",
     "Hex Purge",
+    // no class has these two: Metamorphosis casts them
+    "Mark of the Bear",
+    "Mark of the Wolf",
 ];
 
 /// Raises the level of the other skills.
@@ -100,6 +105,52 @@ const SHEET_STATS: [&str; 22] = [
     "attackrate",
 ];
 
+/// What names a line of the list of the skills with a duration: a skill at the level of the
+/// character, or at the level of the item that casts it or holds it in charges. Written `60` for the
+/// first one and `60i` for the second one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TimedSkillId {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Whether an item gives it.
+    pub of_an_item: bool,
+}
+
+impl From<i32> for TimedSkillId {
+    /// The skill `skill_id` at the level of the character.
+    fn from(skill_id: i32) -> Self {
+        TimedSkillId {
+            skill_id,
+            of_an_item: false,
+        }
+    }
+}
+
+/// What ends the identifier of a skill that an item gives.
+const OF_AN_ITEM: char = 'i';
+
+impl Display for TimedSkillId {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.skill_id)?;
+        if self.of_an_item {
+            write!(f, "{OF_AN_ITEM}")?;
+        }
+        Ok(())
+    }
+}
+
+impl FromStr for TimedSkillId {
+    type Err = std::num::ParseIntError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let of_the_item = text.strip_suffix(OF_AN_ITEM);
+        Ok(TimedSkillId {
+            skill_id: of_the_item.unwrap_or(text).parse()?,
+            of_an_item: of_the_item.is_some(),
+        })
+    }
+}
+
 /// A skill with a duration that a character can have active.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TimedSkill {
@@ -109,15 +160,30 @@ pub struct TimedSkill {
     pub level: SkillLevel,
     /// The weapon set whose items give this level: the one shown when both give the same.
     pub weapon_set: WeaponSet,
+    /// The item that casts it or holds it in charges, `None` for the skill of the character.
+    pub item: Option<ItemCast>,
     /// Whether it acts on the mercenary too.
     pub reaches_the_mercenary: bool,
     /// The other skills of the list that cannot be active with it.
-    pub excludes: Vec<i32>,
-    /// The skill that gives the shape it asks for: it only counts when that one is active too.
-    pub asks_for: Option<i32>,
+    pub excludes: Vec<TimedSkillId>,
+    /// The group of its state (`group` of `states.txt`), `None` for a state without a group.
+    pub group: Option<u32>,
+    /// The skill that gives the shape it asks for: it only counts when that one is active too. When
+    /// the character and an item give this shape, the one that the user chose, or else the first one.
+    pub asks_for: Option<TimedSkillId>,
     /// Whether it counts, in the list of [`available_timed_skills`]: it is chosen, with the skill
     /// it asks for, and no chosen skill before it in the list excludes it.
     pub active: bool,
+}
+
+impl TimedSkill {
+    /// What names it in the list and in a choice.
+    pub fn id(&self) -> TimedSkillId {
+        TimedSkillId {
+            of_an_item: self.item.is_some(),
+            ..self.skill_id.into()
+        }
+    }
 }
 
 /// The skills of a character with the items of each weapon set, those of the set shown first.
@@ -146,36 +212,96 @@ fn without_timed_skills(
     of_both_sets(shown, &|set| character_skills(kind, skills, character, set))
 }
 
-/// Each skill of `sets` at the highest level of the two weapon sets, with the set that gives it, the
-/// one shown when both give the same: the skills of the class in the order of the save, then those
-/// of the items by identifier.
-fn highest_levels(sets: &LevelsOfTheSets) -> Vec<(WeaponSet, &CharacterSkill)> {
-    let [(_, shown), (_, other)] = sets;
-    let of_the_class = shown.class.iter().map(|skill| skill.skill_id);
-    let of_the_items = shown.items.iter().chain(&other.items);
-    let of_the_items: BTreeSet<i32> = of_the_items.map(|skill| skill.skill_id).collect();
+/// A skill that a character has, or that one of its items gives.
+struct Given {
+    skill_id: i32,
+    level: SkillLevel,
+    /// The weapon set that gives this level.
+    weapon_set: WeaponSet,
+    /// The item, `None` for the skill of the character.
+    item: Option<ItemCast>,
+}
+
+impl Given {
+    fn id(&self) -> TimedSkillId {
+        TimedSkillId {
+            skill_id: self.skill_id,
+            of_an_item: self.item.is_some(),
+        }
+    }
+}
+
+/// The skill `skill_id` of the character at the highest level of the two weapon sets of `sets`, the
+/// one shown when both give the same. `None` without a level.
+fn of_the_character(sets: &LevelsOfTheSets, skill_id: i32) -> Option<Given> {
     // the last one of the same level counts: the set shown
-    let learned: Vec<(WeaponSet, &CharacterSkill)> = sets
-        .iter()
-        .rev()
-        .flat_map(|(set, levels)| {
-            let learned = levels.class.iter().chain(&levels.items);
-            learned.map(|skill| (*set, skill))
+    let learned = sets.iter().rev().flat_map(|(set, levels)| {
+        let learned = levels.class.iter().chain(&levels.items);
+        learned.map(|skill| (*set, skill))
+    });
+    learned
+        .filter(|(_, skill)| skill.skill_id == skill_id && skill.level.with_items > 0)
+        .max_by_key(|(_, skill)| skill.level.with_items)
+        .map(|(weapon_set, skill)| Given {
+            skill_id,
+            level: skill.level.clone(),
+            weapon_set,
+            item: None,
         })
+}
+
+/// The skill `skill_id` of the items of `sets`: at the highest level, then with the highest chance,
+/// then of the first item, those of the set shown first. `None` when no item gives it.
+fn of_the_items(sets: &LevelsOfTheSets, skill_id: i32) -> Option<Given> {
+    let casts = sets
+        .iter()
+        .flat_map(|(set, levels)| levels.casts.iter().map(|cast| (*set, cast)));
+    let casts: Vec<(WeaponSet, &ItemCast)> = casts
+        .filter(|(_, cast)| cast.skill_id == skill_id)
         .collect();
-    let highest = |id: i32| {
-        let of_the_skill = learned.iter().filter(|(_, skill)| skill.skill_id == id);
-        of_the_skill.max_by_key(|(_, skill)| skill.level.with_items)
+    // the last one counts among those that are the same
+    let best = casts.into_iter().rev();
+    best.max_by_key(|(_, cast)| (cast.level, cast.chance))
+        .map(|(weapon_set, cast)| Given {
+            skill_id,
+            level: SkillLevel {
+                base: 0,
+                with_items: cast.level,
+                detail: vec![Contribution {
+                    source: cast.source.clone(),
+                    value: cast.level,
+                }],
+            },
+            weapon_set,
+            item: Some(cast.clone()),
+        })
+}
+
+/// The skills with a duration of `sets`: those of the class in the order of the save, then the other
+/// ones by identifier. The one of an item comes after the same one of the character.
+fn given_skills(skills: &SkillsAndClasses, sets: &LevelsOfTheSets) -> Vec<Given> {
+    let [(_, shown), (_, other)] = sets;
+    let of_the_class: Vec<i32> = shown.class.iter().map(|skill| skill.skill_id).collect();
+    let raised = shown.items.iter().chain(&other.items);
+    let casts = shown.casts.iter().chain(&other.casts);
+    let more: BTreeSet<i32> = raised
+        .map(|skill| skill.skill_id)
+        .chain(casts.map(|cast| cast.skill_id))
+        .filter(|id| !of_the_class.contains(id))
+        .collect();
+    let lasts = |id: &i32| {
+        let named = skills.skill(*id);
+        named.is_some_and(|named| TIMED_SKILLS.contains(&named.skill.as_str()))
     };
-    of_the_class
-        .chain(of_the_items)
-        .filter_map(highest)
-        .copied()
+    let ids = of_the_class.into_iter().chain(more).filter(lasts);
+    ids.flat_map(|id| [of_the_character(sets, id), of_the_items(sets, id)])
+        .flatten()
         .collect()
 }
 
 /// The skills with a duration that `character` can have active while it shows its weapon set I,
-/// then II: those of its class in the order of the save, then those that its items give. A skill
+/// then II: those of its class in the order of the save, then those that its items give. A skill that
+/// the character has and that an item casts by itself or holds in charges is there twice. A skill
 /// stays active after a change of weapons, so one weapon set that gives it is enough, and its level is
 /// that of the set that gives the highest one. One that asks for a shield or for a weapon is there
 /// only when the character holds it with the set shown, and one that asks for a shape only with the
@@ -186,13 +312,13 @@ pub fn available_timed_skills(
     choice: &AuraChoice,
 ) -> [Vec<TimedSkill>; 2] {
     let of_the_set_shown = |sets: &LevelsOfTheSets| {
-        let counted: BTreeSet<i32> = active(kind, character, sets, choice)
-            .into_iter()
-            .map(|skill| skill.skill_id)
+        let counted: BTreeSet<TimedSkillId> = active(kind, character, sets, choice)
+            .iter()
+            .map(TimedSkill::id)
             .collect();
-        let mut listed = timed_skills(kind, character, sets, &|_| true);
+        let mut listed = timed_skills(kind, character, sets, choice, &|_| true);
         for skill in &mut listed {
-            skill.active = counted.contains(&skill.skill_id);
+            skill.active = counted.contains(&skill.id());
         }
         listed
     };
@@ -205,54 +331,53 @@ pub fn available_timed_skills(
 }
 
 /// The skills with a duration of `character` among its skills `sets`, as if it only had those that
-/// `counts`.
+/// `counts`. A shape that two of them give is asked of the one that `choice` holds, or else of the
+/// first one.
 fn timed_skills(
     kind: GameKind,
     character: &Character,
     sets: &LevelsOfTheSets,
-    counts: &dyn Fn(i32) -> bool,
+    choice: &AuraChoice,
+    counts: &dyn Fn(TimedSkillId) -> bool,
 ) -> Vec<TimedSkill> {
     let skills = SkillsAndClasses::game(kind);
     let group = |effects: &SkillEffects| States::game(kind).group(&effects.aura_state);
     let [(shown, _), _] = *sets;
-    let learned: Vec<(WeaponSet, &CharacterSkill, &SkillEffects, &[String])> = highest_levels(sets)
+    let given: Vec<(Given, &SkillEffects, &[String])> = given_skills(skills, sets)
         .into_iter()
-        .filter(|(_, skill)| skill.level.with_items > 0 && counts(skill.skill_id))
-        .filter(|(_, skill)| {
-            let named = skills.skill(skill.skill_id);
-            named.is_some_and(|named| TIMED_SKILLS.contains(&named.skill.as_str()))
-        })
-        .filter(|(_, skill)| holds_what_it_asks_for(kind, character, shown, skill.skill_id))
-        .filter_map(|(set, skill)| {
-            let effects = skills.skill_effects(skill.skill_id)?;
-            Some((
-                set,
-                skill,
-                effects,
-                &skills.skill_use(skill.skill_id)?.states[..],
-            ))
+        .filter(|given| counts(given.id()))
+        .filter(|given| holds_what_it_asks_for(kind, character, shown, given.skill_id))
+        .filter_map(|given| {
+            let effects = skills.skill_effects(given.skill_id)?;
+            let asked = &skills.skill_use(given.skill_id)?.states[..];
+            Some((given, effects, asked))
         })
         .collect();
     let asks = |asked: &[String], effects: &SkillEffects| asked.contains(&effects.aura_state);
-    let mut timed: Vec<TimedSkill> = learned
+    let mut timed: Vec<TimedSkill> = given
         .iter()
-        .map(|&(weapon_set, skill, effects, asked)| {
-            let others = learned.iter();
-            let excluded = others.filter(|(_, other, others_effects, others_asked)| {
-                other.skill_id != skill.skill_id
-                    && group(effects).is_some()
+        .map(|(skill, effects, asked)| {
+            let others = given.iter();
+            let excluded = others.filter(|(other, others_effects, others_asked)| {
+                let is_the_same_skill = other.skill_id == skill.skill_id;
+                let has_the_same_group = group(effects).is_some()
                     && group(effects) == group(others_effects)
                     && !asks(asked, others_effects)
-                    && !asks(others_asked, effects)
+                    && !asks(others_asked, effects);
+                other.id() != skill.id() && (is_the_same_skill || has_the_same_group)
             });
-            let shape = learned.iter().find(|(_, _, others, _)| asks(asked, others));
+            let shapes = given.iter().filter(|(_, others, _)| asks(asked, others));
+            let shapes: Vec<TimedSkillId> = shapes.map(|(shape, ..)| shape.id()).collect();
+            let chosen = shapes.iter().find(|shape| choice.timed.contains(shape));
             let timed = TimedSkill {
                 skill_id: skill.skill_id,
                 level: skill.level.clone(),
-                weapon_set,
+                weapon_set: skill.weapon_set,
+                item: skill.item.clone(),
                 reaches_the_mercenary: effects.aura_target_state == effects.aura_state,
-                excludes: excluded.map(|(_, other, ..)| other.skill_id).collect(),
-                asks_for: shape.map(|(_, shape, ..)| shape.skill_id),
+                excludes: excluded.map(|(other, ..)| other.id()).collect(),
+                group: group(effects),
+                asks_for: chosen.or(shapes.first()).copied(),
                 active: false,
             };
             (timed, asked.is_empty())
@@ -261,7 +386,7 @@ fn timed_skills(
         .map(|(timed, _)| timed)
         .collect();
     // a skill whose shape is not there is not in the list, so no other one excludes it
-    let there: BTreeSet<i32> = timed.iter().map(|skill| skill.skill_id).collect();
+    let there: BTreeSet<TimedSkillId> = timed.iter().map(TimedSkill::id).collect();
     for skill in &mut timed {
         skill.excludes.retain(|other| there.contains(other));
     }
@@ -312,11 +437,19 @@ fn active(
     sets: &LevelsOfTheSets,
     choice: &AuraChoice,
 ) -> Vec<TimedSkill> {
-    let is_chosen = |skill_id: i32| choice.timed.contains(&skill_id);
+    // the scan of every save calls it without a choice
+    if choice.timed.is_empty() {
+        return Vec::new();
+    }
+    let is_chosen = |id: TimedSkillId| choice.timed.contains(&id);
     let mut active: Vec<TimedSkill> = Vec::new();
-    for skill in timed_skills(kind, character, sets, &is_chosen) {
-        let mut kept = active.iter();
-        if !kept.any(|kept| kept.excludes.contains(&skill.skill_id)) {
+    for skill in timed_skills(kind, character, sets, choice, &is_chosen) {
+        let is_excluded = active
+            .iter()
+            .any(|kept| kept.excludes.contains(&skill.id()));
+        // the shape is before the skills that ask for it: another one can have excluded it
+        let is_active = |shape: TimedSkillId| active.iter().any(|kept| kept.id() == shape);
+        if !is_excluded && skill.asks_for.is_none_or(is_active) {
             active.push(skill);
         }
     }
@@ -335,7 +468,8 @@ fn battle_command(
     let skills = SkillsAndClasses::game(kind);
     let command = skills.skill_named(BATTLE_COMMAND)?.id;
     // most characters have no active skill: the levels of the other set are not calculated then
-    let id = Some(command).filter(|id| choice.timed.contains(id))?;
+    let mut chosen = choice.timed.iter();
+    let id = chosen.find(|chosen| chosen.skill_id == command)?.skill_id;
     let sets = without_timed_skills(kind, character, weapon_set);
     let skill = active(kind, character, &sets, choice)
         .into_iter()
@@ -566,8 +700,8 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, available_timed_skills, counted_level,
-        counted_level_of_the_mercenary, levels_with,
+        SHEET_STATS, TIMED_SKILLS, TimedCaster, TimedSkill, TimedSkillId, available_timed_skills,
+        counted_level, counted_level_of_the_mercenary, levels_with,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
@@ -581,6 +715,7 @@ mod tests {
     use crate::statistics::passive_chances::character_passive_chances;
     use crate::statistics::passive_lines::character_passive_lines;
     use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};
+    use crate::statistics::skills::CastTrigger;
     use crate::statistics::with_skills::{WithSkills, character_with_skills};
     use crate::statistics::{Contribution, Source};
 
@@ -599,6 +734,10 @@ mod tests {
     const RIGHT: u8 = 4;
     const LEFT: u8 = 5;
     const RING: u8 = 6;
+    const HEAD: u8 = 1;
+    const NECK: u8 = 2;
+    const TORSO: u8 = 3;
+    const BELT: u8 = 8;
 
     /// The right hand of the weapon set II.
     const SECOND_RIGHT: u8 = 11;
@@ -609,6 +748,11 @@ mod tests {
     const POISON_MAX: i32 = 58;
     const POISON_LENGTH: i32 = 59;
     const OTHER_SKILL: i32 = 97;
+    /// `item_skillonkill`, `item_skillonhit`, `item_skillongethit` and `item_charged_skill`.
+    const ON_KILL: i32 = 196;
+    const ON_STRIKING: i32 = 198;
+    const WHEN_STRUCK: i32 = 201;
+    const CHARGES: i32 = 204;
     const FIRE_SKILL_DAMAGE: i32 = 329;
     const POISON_SKILL_DAMAGE: i32 = 332;
 
@@ -663,7 +807,7 @@ mod tests {
     /// The skills `names` active, without any aura.
     fn choice(names: &[&str]) -> AuraChoice {
         AuraChoice {
-            timed: names.iter().map(|name| id(name)).collect(),
+            timed: names.iter().map(|name| id(name).into()).collect(),
             ..AuraChoice::default()
         }
     }
@@ -786,8 +930,8 @@ mod tests {
                 // a skill that an item gives, whatever the class
                 let ring = |name| worn("rin", RING, &[(OTHER_SKILL, id(name), 5)]);
                 let shape = match name {
-                    "Feral Rage" => "Wearwolf",
-                    "Maul" => "Wearbear",
+                    "Feral Rage" | "Mark of the Wolf" => "Wearwolf",
+                    "Maul" | "Mark of the Bear" => "Wearbear",
                     name => name,
                 };
                 let defense = worn("rin", RING + 1, &[(31, 0, 100)]);
@@ -1232,6 +1376,305 @@ mod tests {
         }
     }
 
+    /// The parameter of the skill `name` that an item casts at `level`.
+    fn cast(name: &str, level: i32) -> i32 {
+        id(name) * 64 + level
+    }
+
+    /// The line of the skill `name` that an item gives.
+    fn of_an_item(name: &str) -> TimedSkillId {
+        TimedSkillId {
+            skill_id: id(name),
+            of_an_item: true,
+        }
+    }
+
+    /// The skills `chosen` active, without any aura.
+    fn chosen(chosen: &[TimedSkillId]) -> AuraChoice {
+        AuraChoice {
+            timed: chosen.iter().copied().collect(),
+            ..AuraChoice::default()
+        }
+    }
+
+    /// The names and the levels of the lines of `skills`, and whether an item gives them.
+    fn lines(skills: &[TimedSkill]) -> Vec<(&'static str, i64, bool)> {
+        let skills = skills.iter();
+        let shown = skills.map(|skill| {
+            let name = names([skill.skill_id])[0];
+            (name, skill.level.with_items, skill.item.is_some())
+        });
+        shown.collect()
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_line_is_named_by_its_skill_and_by_an_i_for_an_item() {
+        let (own, of_the_item) = (TimedSkillId::from(52), of_an_item("Enchant"));
+        assert_eq!([own.to_string(), of_the_item.to_string()], ["52", "52i"]);
+        assert_eq!("52".parse(), Ok(own));
+        assert_eq!("52i".parse(), Ok(of_the_item));
+        for wrong in ["", "i", "52ii", "52I", "i52", "52 i", "shout"] {
+            assert!(wrong.parse::<TimedSkillId>().is_err(), "{wrong}");
+        }
+    }
+
+    /// An armour like Fortitude: 60 + 14 × 9 = 186 % of defense. A skill without a value of the
+    /// sheet is not in the list.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_that_an_item_casts_counts_at_the_level_of_the_item() {
+        let stats = [
+            (31, 0, 1000),
+            (WHEN_STRUCK, cast("Chilling Armor", 15), 20),
+            (WHEN_STRUCK, cast("Nova", 15), 20),
+        ];
+        let amazon = character(AMAZON, &[], vec![worn("uui", TORSO, &stats)]);
+        for kind in BOTH {
+            let skills = available(kind, &amazon);
+            assert_eq!(lines(&skills), [("Chilling Armor", 15, true)]);
+            let item = skills[0].item.as_ref().expect("an item");
+            assert_eq!((item.trigger, item.chance), (CastTrigger::Struck, Some(20)));
+            assert_eq!(item.source, Source::Item { index: 0 });
+            assert_eq!(skills[0].level.base, 0);
+            let part = Contribution {
+                source: Source::Item { index: 0 },
+                value: 15,
+            };
+            assert_eq!(skills[0].level.detail, [part]);
+
+            let defense = |choice: &AuraChoice| {
+                let set = WeaponSet::First;
+                let values = character_with_skills(kind, &amazon, set, choice, Language::En);
+                values.and_then(|values| values.defense)
+            };
+            // the line of the character is not in the list
+            assert_eq!(defense(&choice(&["Chilling Armor"])), None);
+            let defense = defense(&chosen(&[of_an_item("Chilling Armor")]));
+            let detail = defense.expect("a defense").detail;
+            let without: i64 = detail.iter().rev().skip(1).map(|part| part.value).sum();
+            let of_the_skill = detail.last().expect("a part");
+            let source = Source::Skill {
+                skill_id: id("Chilling Armor"),
+                level: 15,
+            };
+            assert_eq!(of_the_skill.source, source);
+            assert_eq!(of_the_skill.value, without * 186 / 100);
+        }
+    }
+
+    /// The line of the item comes after the one of the character, whatever their levels. Neither the
+    /// bonuses to the skills nor Battle Command raise the level of an item.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_the_character_and_of_an_item_has_two_lines() {
+        let items = vec![
+            worn("uui", TORSO, &[(ON_STRIKING, cast("Venom", 3), 25)]),
+            worn("cap", HEAD, &[(WHEN_STRUCK, cast("Fade", 15), 5)]),
+            worn(
+                "rin",
+                RING,
+                &[
+                    (OTHER_SKILL, id("Venom"), 1),
+                    (OTHER_SKILL, id("Battle Orders"), 1),
+                    (CHARGES, cast("Battle Orders", 2), 257),
+                    (CHARGES, cast("Enchant", 4), 257),
+                ],
+            ),
+        ];
+        let points = [("Quickness", 1), ("Fade", 1), ("Venom", 4)];
+        let assassin = character(ASSASSIN, &points, items);
+        for kind in BOTH {
+            let expected = [
+                ("Quickness", 1, false),
+                ("Fade", 1, false),
+                ("Fade", 15, true),
+                ("Venom", 5, false),
+                ("Venom", 3, true),
+                ("Enchant", 4, true),
+                ("Battle Orders", 1, false),
+                ("Battle Orders", 2, true),
+            ];
+            assert_eq!(lines(&available(kind, &assassin)), expected);
+        }
+        let mut with_a_command = assassin.clone();
+        let command = [(CHARGES, cast("Battle Command", 3), 257)];
+        with_a_command.items.push(worn("amu", NECK, &command));
+        let choice = chosen(&[of_an_item("Battle Command")]);
+        for kind in BOTH {
+            let [skills, _] = available_timed_skills(kind, &with_a_command, &choice);
+            let lines = lines(&skills);
+            assert_eq!(lines[..2], [("Quickness", 2, false), ("Fade", 2, false)]);
+            assert_eq!(lines[2], ("Fade", 15, true));
+            assert_eq!(lines[5], ("Enchant", 4, true));
+            let command = &skills[8];
+            assert_eq!(
+                (command.active, command.reaches_the_mercenary),
+                (true, true)
+            );
+        }
+    }
+
+    /// Venom has no group: its two lines exclude each other alone. Those of Fade exclude Quickness
+    /// too.
+    #[tag(unit)]
+    #[test]
+    fn the_two_lines_of_a_skill_exclude_each_other() {
+        let items = vec![
+            worn("uui", TORSO, &[(ON_STRIKING, cast("Venom", 3), 25)]),
+            worn("cap", HEAD, &[(WHEN_STRUCK, cast("Fade", 15), 5)]),
+        ];
+        let points = [("Quickness", 1), ("Fade", 1), ("Venom", 4)];
+        let assassin = character(ASSASSIN, &points, items);
+        for kind in BOTH {
+            let skills = available(kind, &assassin).into_iter();
+            let excluded: Vec<Vec<String>> = skills
+                .map(|skill| skill.excludes.iter().map(ToString::to_string).collect())
+                .collect();
+            let expected = [
+                vec!["267", "267i"],
+                vec!["258", "267i"],
+                vec!["258", "267"],
+                vec!["278i"],
+                vec!["278"],
+            ];
+            assert_eq!(excluded, expected);
+            let both = chosen(&[of_an_item("Venom"), id("Venom").into()]);
+            let [skills, _] = available_timed_skills(kind, &assassin, &both);
+            let active = skills.iter().filter(|skill| skill.active);
+            let active: Vec<_> = active.map(|skill| skill.id().to_string()).collect();
+            assert_eq!(active, ["278"]);
+        }
+    }
+
+    /// The highest level, then the highest chance, then the first item. Charges have no chance.
+    #[tag(unit)]
+    #[test]
+    fn one_item_gives_the_line_of_a_skill() {
+        let item =
+            |slot, stat, level, value| worn("cap", slot, &[(stat, cast("Fade", level), value)]);
+        let of = |items| {
+            let amazon = character(AMAZON, &[], items);
+            let mut skills = available(GameKind::Warlock, &amazon);
+            assert_eq!(skills.len(), 1);
+            let given = skills.remove(0).item.expect("an item");
+            let mut worn = amazon.items.iter().enumerate();
+            let caster = worn.find(|(index, _)| given.source == Source::Item { index: *index });
+            (caster.expect("worn").1.body_location, given.level)
+        };
+        let charges = || item(HEAD, CHARGES, 8, 257);
+        let struck = || item(TORSO, WHEN_STRUCK, 8, 5);
+        let killing = || item(BELT, ON_KILL, 8, 5);
+        assert_eq!(of(vec![charges()]), (HEAD, 8));
+        assert_eq!(of(vec![killing(), charges(), struck()]), (TORSO, 8));
+        assert_eq!(of(vec![struck(), item(BELT, ON_KILL, 8, 6)]), (BELT, 8));
+        assert_eq!(of(vec![struck(), item(BELT, ON_KILL, 7, 100)]), (TORSO, 8));
+    }
+
+    /// A weapon of the set II casts its skill for both sets, as a skill that it would give. What both
+    /// sets have is of the set shown.
+    #[tag(unit)]
+    #[test]
+    fn an_item_of_the_other_weapon_set_casts_its_skill_too() {
+        let venom = |code, slot| worn(code, slot, &[(ON_STRIKING, cast("Venom", 15), 35)]);
+        let (first, second) = (WeaponSet::First, WeaponSet::Second);
+        let of = |set| vec![("Venom", 15, set)];
+        for kind in BOTH {
+            let with = |items| with_each_set(kind, &character(AMAZON, &[], items));
+            let grief = venom("ssd", SECOND_RIGHT);
+            assert_eq!(with(vec![grief.clone()]), [of(second), of(second)]);
+            let both = vec![venom("ssd", RIGHT), grief];
+            assert_eq!(with(both), [of(first), of(second)]);
+            assert_eq!(with(vec![venom("rin", RING)]), [of(first), of(second)]);
+        }
+    }
+
+    /// Battle Command of an item raises the skills of the character.
+    #[tag(unit)]
+    #[test]
+    fn battle_command_of_an_item_raises_the_skills() {
+        let amulet = worn("amu", NECK, &[(CHARGES, cast("Battle Command", 3), 257)]);
+        let sorceress = character(SORCERESS, &[("Enchant", 2)], vec![amulet]);
+        for kind in BOTH {
+            let level = |choice: &AuraChoice| {
+                counted_level(kind, &sorceress, WeaponSet::First, choice, id("Enchant"))
+            };
+            assert_eq!(level(&choice(&["Battle Command"])), Some(2));
+            assert_eq!(level(&chosen(&[of_an_item("Battle Command")])), Some(3));
+        }
+    }
+
+    /// The two marks of Metamorphosis ask for their shape. Each one has a group of its own: the other
+    /// shape takes it away, not the other mark. Werewolf gives 25 % of life, and its mark 40 %.
+    #[tag(unit)]
+    #[test]
+    fn a_mark_of_an_item_counts_in_its_shape_alone() {
+        let marks = [
+            (ON_STRIKING, cast("Mark of the Wolf", 1), 100),
+            (ON_STRIKING, cast("Mark of the Bear", 1), 100),
+        ];
+        let helm = || worn("cap", HEAD, &marks);
+        let points = [("Wearwolf", 1), ("Wearbear", 1)];
+        let mut druid = character(DRUID, &points, vec![helm()]);
+        druid.max_life = 100 * 256;
+        let [wolf, bear] = ["Wearwolf", "Wearbear"].map(|name| TimedSkillId::from(id(name)));
+        let [of_the_wolf, of_the_bear] = ["Mark of the Wolf", "Mark of the Bear"].map(of_an_item);
+        for kind in BOTH {
+            let marks = available(kind, &druid).into_iter().skip(2);
+            let marks: Vec<_> = marks
+                .map(|skill| (skill.id(), skill.asks_for, skill.group))
+                .collect();
+            let expected = [
+                (of_the_bear, Some(bear), Some(4)),
+                (of_the_wolf, Some(wolf), Some(5)),
+            ];
+            assert_eq!(marks, expected);
+            let with = |ids: &[TimedSkillId]| {
+                let set = WeaponSet::First;
+                character_with_skills(kind, &druid, set, &chosen(ids), Language::En)
+                    .unwrap_or_default()
+            };
+            assert_eq!(with(&[of_the_wolf, of_the_bear]), WithSkills::default());
+            let life = with(&[wolf, of_the_wolf]).life.map(|life| life.value);
+            assert_eq!(life, Some(165));
+            // the first shape counts, and the mark of the other one does not
+            let all = with(&[wolf, bear, of_the_wolf, of_the_bear]);
+            assert_eq!(all, with(&[wolf, of_the_wolf]));
+            let speeds = with(&[bear, of_the_bear]).advanced;
+            let speed = speeds.iter().find(|line| line.stat == "attackrate");
+            assert_eq!(speed.map(|line| line.value), Some(25));
+            let resist = speeds.iter().find(|line| line.stat == "damageresist");
+            assert_eq!(resist.map(|line| line.value), Some(20));
+            // without a shape, no mark
+            assert_eq!(available(kind, &character(DRUID, &[], vec![helm()])), []);
+        }
+    }
+
+    /// The character and an item give Wearwolf: Feral Rage goes with any of the two.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_asks_for_the_line_of_its_shape_that_is_chosen() {
+        let ring = worn("rin", RING, &[(CHARGES, cast("Wearwolf", 9), 257)]);
+        let points = [("Wearwolf", 1), ("Feral Rage", 1)];
+        let druid = character(DRUID, &points, vec![ring]);
+        let (own, of_the_item) = (id("Wearwolf").into(), of_an_item("Wearwolf"));
+        let rage = id("Feral Rage").into();
+        for kind in BOTH {
+            for (shapes, asked, active) in [
+                (&[][..], own, false),
+                (&[own], own, true),
+                (&[of_the_item], of_the_item, true),
+                (&[own, of_the_item], own, true),
+            ] {
+                let choice = chosen(&[shapes, &[rage]].concat());
+                let [skills, _] = available_timed_skills(kind, &druid, &choice);
+                let last = skills.last().expect("Feral Rage");
+                assert_eq!((last.id(), last.asks_for), (rage, Some(asked)));
+                assert_eq!((last.active, &last.excludes), (active, &Vec::new()));
+            }
+        }
+    }
+
     /// The level of a skill of the class is the highest of the two weapon sets. At the same level, it
     /// is that of the set shown.
     #[tag(unit)]
@@ -1319,7 +1762,12 @@ mod tests {
     fn exclusions(kind: GameKind, character: &Character) -> Vec<(&'static str, Vec<&'static str>)> {
         let skills = available(kind, character).into_iter();
         skills
-            .map(|skill| (names([skill.skill_id])[0], names(skill.excludes)))
+            .map(|skill| {
+                (
+                    names([skill.skill_id])[0],
+                    names(skill.excludes.iter().map(|other| other.skill_id)),
+                )
+            })
             .collect()
     }
 
@@ -1350,6 +1798,37 @@ mod tests {
         }
     }
 
+    /// The group is there even when the skill excludes no other one of the list.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_has_the_group_of_its_state() {
+        let groups = |kind, class_id, points: &[(&str, u8)]| {
+            let wearer = character(class_id, points, vec![worn("ssd", RIGHT, &[])]);
+            let skills = available(kind, &wearer).into_iter();
+            skills
+                .map(|skill| (names([skill.skill_id])[0], skill.group))
+                .collect::<Vec<_>>()
+        };
+        for kind in BOTH {
+            assert_eq!(
+                groups(kind, SORCERESS, &[("Frozen Armor", 1), ("Enchant", 1)]),
+                [("Frozen Armor", Some(1)), ("Enchant", None)]
+            );
+            assert_eq!(
+                groups(kind, DRUID, &[("Wearwolf", 1), ("Feral Rage", 1)]),
+                [("Wearwolf", Some(3)), ("Feral Rage", Some(3))]
+            );
+        }
+        assert_eq!(
+            groups(
+                GameKind::Warlock,
+                WARLOCK,
+                &[("Consume", 1), ("Hex Bane", 1)]
+            ),
+            [("Consume", Some(9)), ("Hex Bane", Some(6))]
+        );
+    }
+
     /// The shapes, Feral Rage and Maul have the same group: a skill does not exclude the shape that
     /// it asks for.
     #[tag(unit)]
@@ -1373,7 +1852,9 @@ mod tests {
                 ]
             );
             let asked = available(kind, &druid).into_iter();
-            let asked: Vec<Option<i32>> = asked.map(|skill| skill.asks_for).collect();
+            let asked: Vec<Option<i32>> = asked
+                .map(|skill| skill.asks_for.map(|shape| shape.skill_id))
+                .collect();
             let (wolf, bear) = (id("Wearwolf"), id("Wearbear"));
             assert_eq!(asked, [None, None, Some(wolf), Some(bear)]);
             for (chosen, active) in [

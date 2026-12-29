@@ -5364,13 +5364,16 @@
         "timedSkills": [
           [
             {
+              "id": "40",
               "skillId": 40,
               "name": "Armure de glace",
               "icon": "frozenarmor",
               "level": 9,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false
@@ -5378,13 +5381,16 @@
           ],
           [
             {
+              "id": "40",
               "skillId": 40,
               "name": "Armure de glace",
               "icon": "frozenarmor",
               "level": 9,
               "weaponSet": 1,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": 1,
               "asksFor": null,
               "chosen": false,
               "active": false

@@ -878,7 +878,7 @@ mod tests {
         choice.buttons[1].right = Some(MIGHT);
         let smite = |active: &[i32]| {
             let mut choice = choice.clone();
-            choice.timed_skills = active.iter().copied().collect();
+            choice.timed_skills = active.iter().copied().map(Into::into).collect();
             buttons("Qarom", &choice)
         };
         let damage = |button: &SkillButton| {
@@ -932,7 +932,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let detail = |timed_skills: &[i32]| {
             let choice = SheetChoice {
-                timed_skills: timed_skills.iter().copied().collect(),
+                timed_skills: timed_skills.iter().copied().map(Into::into).collect(),
                 ..SheetChoice::default()
             };
             character(&snapshot, "", "Picsou", &choice).expect("found")
@@ -983,6 +983,42 @@ mod tests {
         assert_eq!((&values.life, &values.mana), (&None, &None));
     }
 
+    /// The items of Valhara cast Fade, Chilling Armor, Enchant and Quickness. The armour gives 186 %.
+    #[tag(integration)]
+    #[test]
+    fn the_skills_that_the_items_cast_are_offered_and_count() {
+        let valhara = include_bytes!("../../../../testdata/saves/Valhara.d2s");
+        let snapshot = reference_snapshot(&[("Valhara.d2s", valhara)]);
+        let detail = |text: &str| {
+            let choice = SheetChoice {
+                timed_skills: SheetChoice::timed_skills_of(text),
+                ..SheetChoice::default()
+            };
+            character(&snapshot, "", "Valhara", &choice)
+                .expect("found")
+                .stats
+        };
+        let stats = detail("60i,60");
+        let skills = stats.timed_skills[0].iter();
+        let given = skills.filter_map(|skill| {
+            let item = skill.item.as_ref()?;
+            Some((&*skill.id, skill.level, item.chance, skill.active))
+        });
+        assert_eq!(
+            given.collect::<Vec<_>>(),
+            [
+                ("52i", 10, Some(2), false),
+                ("60i", 15, Some(20), true),
+                ("258i", 1, Some(5), false),
+                ("267i", 15, Some(1), false),
+            ]
+        );
+        let values = stats.with_skills[0].as_ref().expect("changed");
+        let defense = values.defense.as_ref().expect("a defense");
+        let armour = defense.sources.last().expect("a source");
+        assert_eq!((armour.level, armour.value), (Some(15), 3965));
+    }
+
     /// The mercenary of Picsou has Holy Freeze: his Battle Command raises the level of this aura
     /// in the list too, like in the detail of a value. It is no item that raises it.
     #[tag(integration)]
@@ -994,7 +1030,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let levels = |timed: i32| {
             let choice = SheetChoice {
-                timed_skills: [timed].into(),
+                timed_skills: [timed.into()].into(),
                 ..SheetChoice::default()
             };
             let detail = character(&snapshot, "", "Picsou", &choice).expect("found");
@@ -1031,7 +1067,7 @@ mod tests {
         let snapshot = reference_snapshot(&[("Picsou.d2s", picsou)]);
         let berserk = |timed: &[i32]| {
             let mut choice = SheetChoice {
-                timed_skills: timed.iter().copied().collect(),
+                timed_skills: timed.iter().copied().map(Into::into).collect(),
                 ..SheetChoice::default()
             };
             choice.buttons[0].left = Some(BERSERK);
@@ -1062,7 +1098,7 @@ mod tests {
             ),
         ]);
         let another = SheetChoice {
-            timed_skills: [138].into(),
+            timed_skills: [138.into()].into(),
             ..SheetChoice::default()
         };
         for choice in [SheetChoice::default(), another] {

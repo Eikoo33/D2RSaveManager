@@ -4387,13 +4387,16 @@
           [],
           [
             {
+              "id": "117",
               "skillId": 117,
               "name": "Holy Shield",
               "icon": "holyshield",
               "level": 11,
               "weaponSet": 2,
+              "item": null,
               "reachesMercenary": false,
               "excludes": [],
+              "group": null,
               "asksFor": null,
               "chosen": false,
               "active": false

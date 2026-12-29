@@ -453,7 +453,7 @@ mod tests {
         // not active: 20–28 × 275 %
         assert_eq!(bounds(&hit(&paladin, "Smite")), physical(55, 77));
         let active = AuraChoice {
-            timed: [id("Holy Shield")].into(),
+            timed: [id("Holy Shield").into()].into(),
             ..AuraChoice::default()
         };
         let smite_with = hit_with(&paladin, &active, "Smite");

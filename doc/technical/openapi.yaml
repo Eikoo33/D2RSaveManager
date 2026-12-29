@@ -1734,13 +1734,14 @@ components:
       in: query
       required: false
       description: |
-        skills with a duration that are active, separated by commas (`TimedSkillOption.skillId`).
+        skills with a duration that are active, separated by commas (`TimedSkillOption.id`): `60`
+        for the skill 60 of the character, `60i` for the one of an item.
         They hold for the two weapon sets, for the character and for its mercenary. Absent or empty:
         none. A skill that is not in the list of the character is ignored, and so is a text that is
-        not an integer. Among the skills that exclude each other, the first one of the list
+        not an identifier. Among the skills that exclude each other, the first one of the list
         `CharacterStats.timedSkills` counts, whatever their order here
       schema: { type: string, default: '' }
-      example: '149,138'
+      example: '149,138,60i'
     BackupDay:
       name: day
       in: path
@@ -2430,21 +2431,37 @@ components:
       description: 'a skill with a duration that the character can have active, with what a client needs to offer the choice'
       type: object
       additionalProperties: false
-      required: [skillId, name, icon, level, weaponSet, reachesMercenary, excludes, asksFor, chosen, active]
+      required: [id, skillId, name, icon, level, weaponSet, item, reachesMercenary, excludes, group, asksFor, chosen, active]
       properties:
-        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt): it names the skill in the parameter timedSkills' }
+        id: { type: string, pattern: '^[0-9]+i?$', description: 'names the line in the parameter timedSkills, unique in the list: skillId for the skill of the character ("60"), skillId and i for the one of an item ("60i")' }
+        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt). Two lines have the same one when the character has the skill and an item gives it' }
         name: { type: string, description: 'name of the skill, in the item language' }
         icon: { type: string, description: 'key of its icon, as UsableSkill.icon' }
-        level: { type: integer, format: int64, minimum: 1, description: 'its level with the items of weaponSet, raised by Battle Command when it is active: the level of its line in the details' }
+        level: { type: integer, format: int64, minimum: 1, description: 'its level with the items of weaponSet, raised by Battle Command when it is active: the level of its line in the details. The level of an item is fixed: nothing raises it' }
         weaponSet: { type: integer, format: int32, minimum: 1, maximum: 2, description: 'the weapon set whose items give this level, the highest one of the two sets; the set shown when both give the same' }
+        item:
+          description: 'the item that casts the skill by itself or holds it in charges; null for the skill of the character'
+          oneOf:
+            - { $ref: '#/components/schemas/TimedSkillItem' }
+            - { type: 'null' }
         reachesMercenary: { type: boolean, description: 'whether it changes the values of the mercenary too' }
         excludes:
-          description: 'the skillId of the other skills of the list that cannot be active with it'
+          description: 'the id of the other lines of the list that cannot be active with it, the other line of the same skill included'
           type: array
-          items: { type: integer, format: int32 }
-        asksFor: { type: [integer, 'null'], format: int32, description: 'the skillId of the skill of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul); null for a skill that asks for no shape' }
+          items: { type: string }
+        group: { type: [integer, 'null'], format: int32, minimum: 1, description: 'the group of the state of the skill (group of states.txt); null for a state without a group. Two skills of the same group exclude each other, but for a skill and the shape that it asks for' }
+        asksFor: { type: [string, 'null'], description: 'the id of the line of the list that gives the shape it asks for (Wearwolf for Feral Rage, Wearbear for Maul). When two lines give it, the chosen one, or else the first one; null for a skill that asks for no shape' }
         chosen: { type: boolean, description: 'whether the parameter timedSkills names it' }
         active: { type: boolean, description: 'whether it counts in the values; a chosen skill does not count when the one of asksFor is not active, nor when a chosen skill before it in the list excludes it' }
+    TimedSkillItem:
+      description: 'the item that casts a skill with a duration by itself, or that holds it in charges'
+      type: object
+      additionalProperties: false
+      required: [name, trigger, chance]
+      properties:
+        name: { type: string, description: 'name of the item, or of the set whose bonus gives the skill, in the item language' }
+        trigger: { type: string, enum: [attack, striking, kill, struck, charges], description: 'what casts the skill: an attack, a hit, a kill, a hit taken, or the charges of the item' }
+        chance: { type: [integer, 'null'], format: int64, minimum: 0, description: 'the chance to cast it, in percent; null for charges' }
     AuraSource:
       description: 'an item, or the bonuses of a whole set, that gives an aura or raises its level'
       type: object

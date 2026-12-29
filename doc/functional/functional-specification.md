@@ -990,7 +990,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
 
 - <a id="rg-pers-10"></a>**RG-PERS-10** Skills with a duration. A character can cast some skills on itself, such as Battle Orders or Fade. They change its values for some time. The save does not tell which ones are active.
-  - **List**: the skills that the character can have active and that change a value of the sheet. They come from its points or from its items.
+  - **List**: the skills that the character can have active and that change a value of the sheet. They come from its points or from its items. An item can also cast a skill by itself or hold it in charges. Example: Fortitude casts Chilling Armor.
 
     | Skill | Condition to be in the list |
     |---|---|
@@ -998,13 +998,17 @@ The interface is a web application, served on the user's machine by the backend,
     | Holy Shield | the character holds a shield with the weapon set shown |
     | a hex of the Warlock | the character holds a weapon other than a claw with the weapon set shown |
     | Frenzy | the character holds a melee weapon in each hand with the weapon set shown |
-    | Feral Rage, Maul | the character has the skill of the shape that they ask for |
+    | Feral Rage, Maul, Mark of the Wolf, Mark of the Bear | the skill of the shape that they ask for is in the list |
+    | a skill that an item casts by itself | the character wears the item and can use it. The item casts the skill on an attack, on striking, on a kill or when struck |
+    | a skill that an item holds in charges | the same, and the item has a charge left |
+
+  - **Skill of the character and of an item**: the list offers both. The user chooses one of them: they cannot be active together. The line of the item gives its name, what casts the skill and the chance.
 
   - **Before any choice**: none is active.
   - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
-  - **Level**: a skill stays active after a change of weapons. So its level is the highest one that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
+  - **Level**: a skill stays active after a change of weapons. So its level is the highest one that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets. The level of a skill that an item casts is that of the item. Nothing raises it. When several items cast the same skill, the highest level counts.
   - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
-  - **Shape**: Feral Rage and Maul have no effect without their shape. The application tells that they do not count.
+  - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape. The application tells that they do not count.
   - **What they change**: every value with the skills ([`RG-PERS-03`](#rg-pers-03)). They also change:
     - the maximum life and the maximum mana;
     - the speeds of the advanced statistics ([`RG-PERS-06`](#rg-pers-06));
@@ -1012,7 +1016,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Mercenary**: Shout, Battle Orders and Battle Command also change its values. The other skills do not.
   - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
   - **Length of a poison**: an active Venom makes a poison last 0.4 second. The application gives a length under one second in tenths of a second.
-  - **Left out**: the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value)).
+  - **Left out**:
+    - the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value));
+    - the skills that an item casts at a new level or at the death;
+    - the skills that the items of the mercenary cast.
   - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one checkbox per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
     - **Tooltip of the title**: "The save does not tell which skills are active. Tick the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Cochez celles à compter. »
