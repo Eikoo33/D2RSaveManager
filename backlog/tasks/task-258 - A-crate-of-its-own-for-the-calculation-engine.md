@@ -1,0 +1,66 @@
+---
+id: TASK-258
+title: A crate of its own for the calculation engine
+status: To Do
+assignee: []
+created_date: '2026-12-29T22:34:07Z'
+labels:
+  - backend
+dependencies: []
+type: refactor
+ordinal: 266000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User request of 2026-12-29. The code that computes the numbers of the character sheet gets a crate of its own (working name `d2r-engine`). Today it is a part of `d2r-core`, about 28,000 lines of 49,000, tests included. No value of the sheet changes.
+
+**Why.** The compiler then keeps the border: the rest of the application only reaches what the crate makes public. The engine gets one clear input (a wearer, its items, the choices of auras, of active skills and of exchanged weapons) and one output (the values with their detail). Trying an item on a character (TASK-249, TASK-199) and the runeword workshop (TASK-250) need such an entry. The tests and the mutations of the engine can also run alone.
+
+**When.** No version is set. It comes before TASK-249 and TASK-250. The orchestrator advises to do it after release 1.10 and once `feature/overlay` is merged, since that branch changes `placement/attributes.rs` and `statistics/damage.rs`.
+
+**What is known on 2026-12-29.**
+
+| Module of `d2r-core` | Role | Lines |
+|---|---|---|
+| `statistics/` (23 files) and `statistics.rs` | the values of the sheet | 23,766 |
+| `placement/attributes` | the active items and their totals | 2,045 |
+| `skill_formulas` | the formulas of `skills.txt` | 1,028 |
+| `skill_effects` | what a skill or an aura gives | 639 |
+| `missiles` | the damage of the missiles | 483 |
+| `skill_screen` | what the character screen shows for a skill | 289 |
+
+- The engine reads the tables of the game, the classes, the skills, the mercenaries and the placement. These modules are in `d2r-core`.
+- Two files of `d2r-core` use the engine: `mercenaries.rs` (`statistics::Elements`) and `skills_and_classes.rs` (`skill_effects::SkillEffects`, `skill_screen::SkillScreen`). These links must be cut first, otherwise the two crates would depend on each other.
+- 16 files of the other crates name these modules.
+
+**Open points, to ask the user when the task starts.**
+
+1. Name of the crate. Proposal: `d2r-engine`.
+2. Direction of the dependency. Proposal: `d2r-engine` depends on `d2r-core`. The other way is a third crate for the tables, which moves more code.
+3. `placement/attributes`: the item move also uses the attributes for its warnings. Proposal: decide after reading its callers.
+4. Whether `skill_effects`, `skill_screen` and `missiles`, which read tables, stay in `d2r-core` with the tables. Proposal: yes, which also cuts one of the two links.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The open points of the description are asked to the user through the question dialog before any code
+- [ ] #2 The calculation engine is a crate of the workspace. d2r-core does not depend on it
+- [ ] #3 The crate makes public only what the other crates use
+- [ ] #4 One entry of the crate computes the values of a wearer from its items and its choices, without a save file, so that TASK-249 and TASK-250 can call it
+- [ ] #5 No value changes: the golden files and the contract openapi.yaml have no difference
+- [ ] #6 No test is lost: the number of tests of each type is the same before and after, except the tests added
+- [ ] #7 The time of a build and of the tests after a change of the engine is measured before and after, and written in the notes
+- [ ] #8 The gates of cargo xtask verify, the coverage, the mutations and the shards of the CI cover the new crate
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #6 architecture.md (tree, diagram, table of the crates), rules-implementation.md, testing.md, CLAUDE.md and the procedures that name the moved modules are up to date
+<!-- DOD:END -->

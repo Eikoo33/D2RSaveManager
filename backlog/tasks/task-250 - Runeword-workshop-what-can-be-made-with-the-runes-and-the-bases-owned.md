@@ -4,10 +4,12 @@ title: 'Runeword workshop: what can be made with the runes and the bases owned'
 status: To Do
 assignee: []
 created_date: '2026-12-29T19:07:08Z'
+updated_date: '2026-12-29T22:34:27Z'
 labels:
   - backend
   - frontend
-dependencies: []
+dependencies:
+  - TASK-258
 type: feature
 ordinal: 258000
 ---

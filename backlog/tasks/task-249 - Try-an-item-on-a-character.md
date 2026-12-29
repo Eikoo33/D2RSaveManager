@@ -4,10 +4,12 @@ title: Try an item on a character
 status: To Do
 assignee: []
 created_date: '2026-12-29T19:06:27Z'
+updated_date: '2026-12-29T22:34:26Z'
 labels:
   - backend
   - frontend
-dependencies: []
+dependencies:
+  - TASK-258
 type: feature
 ordinal: 257000
 ---
