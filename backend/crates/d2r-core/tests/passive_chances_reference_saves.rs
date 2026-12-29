@@ -94,10 +94,10 @@ fn the_mastery_of_a_barbarian_counts_with_his_swords_alone() {
 #[test]
 fn the_mastery_of_an_assassin_counts_with_her_claws_alone() {
     assert_eq!(
-        shown("Anjali.d2s", WeaponSet::First),
+        shown("Anjali.d2s", WeaponSet::Second),
         ["14% Chance of Critical Strike = 14 (14)"]
     );
-    assert!(shown("Anjali.d2s", WeaponSet::Second).is_empty());
+    assert!(shown("Anjali.d2s", WeaponSet::First).is_empty());
 }
 
 #[tag(integration)]
@@ -130,6 +130,7 @@ fn the_parts_of_every_chance_add_up_on_the_reference_saves() {
             }
         }
     }
-    // two for each set of Valhara and of Lydia, one for the set I of Picsou and of Anjali
+    // two for each set of Valhara and of Lydia, one for the set I of Picsou and
+    // for the set II of Anjali
     assert_eq!(count, 10);
 }

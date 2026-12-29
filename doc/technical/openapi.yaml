@@ -2351,7 +2351,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, auras]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, weaponSetInHand, stats, mercenaryStats, mercenary, quests, skills, auras]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -2372,6 +2372,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CharacterExperience'
             - type: 'null'
+        weaponSetInHand: { type: integer, format: int32, minimum: 1, maximum: 2, description: 'the weapon set in hand at the last save, as the tabs of the game: 1 for the tab I, 2 for the tab II (RG-PERS-01); 1 when the save could not be read' }
         stats:
           description: statistics of the character, all 0 (vitality, energy, mana and stamina null) when its save could not be read (EF-PERS-08)
           $ref: '#/components/schemas/CharacterStats'
@@ -3533,7 +3534,7 @@ components:
         equipSlots:
           type: array
           items: { type: integer, format: int32, minimum: 1, maximum: 12 }
-          description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons), ascending; empty when it cannot be equipped'
+          description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand and 5 left hand of the weapon set I, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 right hand and 12 left hand of the weapon set II), ascending; empty when it cannot be equipped'
         graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
     Badge:
       type: object
@@ -3574,7 +3575,7 @@ components:
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
         contentHash:
           type: string
@@ -3717,7 +3718,7 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
-          description: 'equipment slot (1 head … 12 left swap hand), required for equipped and mercenary, refused elsewhere'
+          description: 'equipment slot (1 head … 12 left hand of the weapon set II), required for equipped and mercenary, refused elsewhere; the hands are those of the tabs of the game: 4 and 5 for the weapon set I, 11 and 12 for the weapon set II, whichever was in hand at the last save'
         cell:
           description: 'top left cell of the item in a grid or a tab; none for the first free cell; refused for equipped and mercenary'
           anyOf:
@@ -3810,7 +3811,7 @@ components:
       properties:
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string, description: in the interface language }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipment: slot number (1–12), as ItemRecord.x' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipment: 0' }
         contentHash:
           type: string
@@ -3826,7 +3827,7 @@ components:
         kind: { type: string, enum: [class, level, strength, dexterity] }
         message: { type: string, description: 'in the interface language; for strength and dexterity, gives the value with the active items and the base value' }
         required: { type: [integer, 'null'], minimum: 0, description: 'value required by the item; null for the class' }
-        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: items worn on slots 1 to 10 and charms of the inventory; mercenary: the items it wears), the moved item left out; null for the class' }
+        actual: { type: [integer, 'null'], minimum: 0, description: 'value of the wearer (character or mercenary); for strength and dexterity, with the bonuses of its active items (character: its worn items and the charms of its inventory, with the weapon set of the slot asked for a hand, with weaponSetInHand for another slot; mercenary: the items it wears), the moved item left out; null for the class' }
         base: { type: [integer, 'null'], minimum: 0, description: 'strength or dexterity of the wearer without the bonuses of its items; null for the class and the level' }
 
     # ---------------------------------------------------------------- move buffer
@@ -3868,7 +3869,7 @@ components:
         folder: { type: string, description: '"" = active' }
         location: { $ref: '#/components/schemas/ItemLocation' }
         locationLabel: { type: string, description: in the interface language }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
         invWidth: { type: integer, format: int32, minimum: 1, description: 'width of the item in the inventory, in cells (as `DescribedItem.invWidth`)' }
         invHeight: { type: integer, format: int32, minimum: 1, description: 'height of the item in the inventory, in cells (as `DescribedItem.invHeight`)' }
@@ -3971,7 +3972,7 @@ components:
         folder: { type: string, description: '"" = active' }
         archived: { type: boolean }
         location: { $ref: '#/components/schemas/ItemLocation' }
-        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12), its hands numbered by weapon set as the tabs of the game (4 and 5 for the set I, 11 and 12 for the set II)' }
         y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
     FavouritesBufferResult:
       type: object

@@ -338,9 +338,11 @@ pub struct Item {
     pub code: String,
     /// Mode: where the item lies.
     pub mode: Mode,
-    /// Body location (equipped item).
+    /// Body location (equipped item), 1 to 12. For an item of `Character::items`, 4 and 5 are the
+    /// hands of the tab I of the game, 11 and 12 those of the tab II
+    /// ([`weapon_set`](crate::weapon_set)); elsewhere, the slot of the file.
     pub body_location: u8,
-    /// Column (or x coordinate on the ground).
+    /// Column (or x coordinate on the ground); for an equipped item, its slot in the file.
     pub x: u16,
     /// Row (or y coordinate on the ground).
     pub y: u16,

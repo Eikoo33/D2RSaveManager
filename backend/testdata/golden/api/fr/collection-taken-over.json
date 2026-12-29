@@ -8676,7 +8676,7 @@
                               "folder": "",
                               "archived": false,
                               "location": "equipped",
-                              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                              "locationLabel": "Équipé — Main gauche",
                               "socketedIn": null
                             }
                           ]
@@ -14900,7 +14900,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite",
+                  "locationLabel": "Équipé — Main droite (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -14912,7 +14912,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche",
+                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -15842,7 +15842,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
+                  "locationLabel": "Équipé — Main gauche",
                   "socketedIn": "Héraut de Zakarum"
                 },
                 {
@@ -15908,7 +15908,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite",
+                  "locationLabel": "Équipé — Main droite (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -15920,7 +15920,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche",
+                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -16040,7 +16040,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite",
+                  "locationLabel": "Équipé — Main droite (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -16052,7 +16052,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche",
+                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
                   "socketedIn": "Mosaïque"
                 },
                 {
@@ -18354,7 +18354,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main droite",
+                  "locationLabel": "Équipé — Main droite (arme secondaire)",
                   "socketedIn": null
                 },
                 {
@@ -18366,7 +18366,7 @@
                   "folder": "",
                   "archived": false,
                   "location": "equipped",
-                  "locationLabel": "Équipé — Main gauche",
+                  "locationLabel": "Équipé — Main gauche (arme secondaire)",
                   "socketedIn": null
                 }
               ]

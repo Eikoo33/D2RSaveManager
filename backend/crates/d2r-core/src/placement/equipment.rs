@@ -5,7 +5,8 @@
 //! a strength or dexterity below the complete requirement of the item (that of its
 //! description: requirement percent, ethereal, socketed items) do not block: they are warnings
 //! for the preview. The strength and dexterity are those of the wearer with the bonuses of the
-//! items active on it ([`attributes`](super::attributes)).
+//! items active on it ([`attributes`](super::attributes)), with the weapon set of the slot when
+//! it is a hand, and with the one in hand at the last save otherwise.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -20,10 +21,14 @@ use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
 use crate::game_mode::GameKind;
 use crate::mercenaries::{Mercenaries, MercenaryKind};
-use crate::placement::attributes::{Attributes, character_attributes, mercenary_attributes};
+use crate::placement::attributes::{
+    Attributes, WeaponSet, character_attributes, mercenary_attributes,
+};
 use crate::skills_and_classes::CLASS_CODES;
 
-/// A body slot, numbered as in the saves (`Item.body_location`).
+/// A body slot, numbered as `Item.body_location` of an item of `Character.items`: its hands are
+/// those of the tabs I and II of the game, whichever was in hand at the save. The hands of a
+/// mercenary are 4 and 5.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Slot {
     /// 1, `head`.
@@ -32,9 +37,9 @@ pub enum Slot {
     Neck,
     /// 3, `tors`.
     Torso,
-    /// 4, `rarm`.
+    /// 4, `rarm` of the weapon set I.
     RightHand,
-    /// 5, `larm`.
+    /// 5, `larm` of the weapon set I.
     LeftHand,
     /// 6, `rrin`.
     RightRing,
@@ -46,9 +51,9 @@ pub enum Slot {
     Feet,
     /// 10, `glov`.
     Gloves,
-    /// 11, `rarm` of the other weapon set.
+    /// 11, `rarm` of the weapon set II.
     RightHandSwap,
-    /// 12, `larm` of the other weapon set.
+    /// 12, `larm` of the weapon set II.
     LeftHandSwap,
 }
 
@@ -69,7 +74,7 @@ impl Slot {
         Slot::LeftHandSwap,
     ];
 
-    /// The slot of number `number` in the saves, `None` outside 1 to 12.
+    /// The slot of number `number`, `None` outside 1 to 12.
     pub fn from_number(number: u8) -> Option<Slot> {
         Self::ALL.get(usize::from(number).checked_sub(1)?).copied()
     }
@@ -85,8 +90,17 @@ impl Slot {
         }
     }
 
-    /// Code of the body location of the slot in `itemtypes.txt`; the slots 11 and 12 are
-    /// the hands of the other weapon set.
+    /// The weapon set of the slot, `None` for a slot that is not a hand.
+    fn weapon_set(self) -> Option<WeaponSet> {
+        match self {
+            Slot::RightHand | Slot::LeftHand => Some(WeaponSet::First),
+            Slot::RightHandSwap | Slot::LeftHandSwap => Some(WeaponSet::Second),
+            _ => None,
+        }
+    }
+
+    /// Code of the body location of the slot in `itemtypes.txt`, the same for the hands of the
+    /// two weapon sets.
     fn code(self) -> &'static str {
         match self {
             Slot::Head => "head",
@@ -197,6 +211,8 @@ pub enum EquipWarning {
 /// be equipped by `wearer` of `character` on `slot`, given the items the character already
 /// wears; the warnings when it can. The strength and dexterity `item` requires are computed
 /// here from `item` and the tables of the kind of game `kind`, by the rule of its description.
+/// Those of the character are read with the weapon set of `slot` when it is a hand, and with the
+/// set in hand at the last save for another slot.
 pub fn check_equip(
     kind: GameKind,
     character: &Character,
@@ -224,8 +240,10 @@ pub fn check_equip(
         .filter(|&class_id| class_id != character.class_id)
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
-    let [strength, dexterity] =
-        attribute_warnings(kind, item, &character_attributes(kind, character));
+    // an item for a hand is used with the weapon set of that hand
+    let weapon_set = slot.weapon_set().unwrap_or(character.weapon_set_in_hand);
+    let attributes = character_attributes(kind, character, weapon_set);
+    let [strength, dexterity] = attribute_warnings(kind, item, &attributes);
     Ok([class, level, strength, dexterity]
         .into_iter()
         .flatten()
@@ -678,6 +696,7 @@ mod tests {
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::placement::attributes::WeaponSet;
 
     const AMAZON: u8 = 0;
     const SORCERESS: u8 = 1;
@@ -779,7 +798,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn slots_are_numbered_as_in_the_saves() {
+    fn slots_are_numbered_from_1_to_12() {
         let slots = [
             Slot::Head,
             Slot::Neck,
@@ -1874,6 +1893,33 @@ mod tests {
                 base: 5
             }])
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_hand_is_warned_with_its_weapon_set_and_another_slot_with_the_set_in_hand() {
+        // the shield of the set I gives 10 strength, that of the set II 20
+        let shield = |slot, strength| Item {
+            stats: vec![stat(STRENGTH, strength)],
+            ..worn("buc", slot)
+        };
+        let armed = |weapon_set_in_hand| Character {
+            weapon_set_in_hand,
+            items: vec![shield(Slot::LeftHand, 10), shield(Slot::LeftHandSwap, 20)],
+            ..with_stats(BARBARIAN, 20, 5)
+        };
+        // War Axe, held in one hand: 67 strength asked for; War Boots: 125
+        let strength =
+            |character: &Character, code, slot| match check(character, code, slot).as_deref() {
+                Ok([EquipWarning::Strength { actual, .. }]) => *actual,
+                other => panic!("a warning of strength expected: {other:?}"),
+            };
+        for (in_hand, with_it) in [(WeaponSet::First, 30), (WeaponSet::Second, 40)] {
+            let character = armed(in_hand);
+            assert_eq!(strength(&character, "wax", Slot::RightHand), 30);
+            assert_eq!(strength(&character, "wax", Slot::RightHandSwap), 40);
+            assert_eq!(strength(&character, "xhb", Slot::Feet), with_it);
+        }
     }
 
     #[tag(unit)]

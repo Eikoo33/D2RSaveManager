@@ -37,8 +37,8 @@ pub struct TimedSkillOption {
     pub active: bool,
 }
 
-/// Writes `weapon_set` as its number.
-fn serialize_weapon_set<S: Serializer>(
+/// Writes `weapon_set` as its number, 1 or 2.
+pub fn serialize_weapon_set<S: Serializer>(
     weapon_set: &WeaponSet,
     serializer: S,
 ) -> Result<S::Ok, S::Error> {

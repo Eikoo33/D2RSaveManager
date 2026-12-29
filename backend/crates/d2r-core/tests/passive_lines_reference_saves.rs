@@ -60,8 +60,8 @@ fn the_passive_skills_of_an_amazon_count_with_both_weapon_sets() {
 #[test]
 fn the_passive_skills_of_an_assassin_ask_for_her_claws() {
     assert_eq!(
-        shown("Anjali", WeaponSet::First),
+        shown("Anjali", WeaponSet::Second),
         ["Weapon Block 7: 46% chance",]
     );
-    assert!(shown("Anjali", WeaponSet::Second).is_empty());
+    assert!(shown("Anjali", WeaponSet::First).is_empty());
 }
