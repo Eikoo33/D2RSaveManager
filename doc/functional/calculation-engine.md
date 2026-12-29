@@ -4,7 +4,7 @@
 
 The calculation engine computes the numbers of the character sheet: attributes, life, resistances, defense, attack rating, damage, skills and advanced statistics. It computes them for a character and for its mercenary.
 
-This document holds every rule of calculation, with its source. The rules on the items themselves stay in the [business rules](business-rules.md): their bases, their types, their places, their requirements.
+This document holds every rule of calculation, with its source. The [business rules](business-rules.md) hold the rules on the items themselves: their bases, their types, their places, their requirements.
 
 | To know | Read |
 |---|---|
@@ -72,7 +72,7 @@ The sheet can show two values for one number.
 | with the items | the base values and the active items |
 | with the skills | the same, plus the passive skills, the masteries, the active auras and the active skills with a duration |
 
-The value with the skills does not start from the rounded value with the items. The engine takes the totals again and adds the percents of the skills to those of the items. It then rounds. The defense is an exception: the skills raise the [whole defense with the items](#how-they-add-up).
+The value with the skills does not start from the rounded value with the items. The engine takes the totals again. It adds the percents of the skills to those of the items. It then rounds. The defense is an exception: the skills raise the [whole defense with the items](#how-they-add-up).
 
 ### Computed again for each case
 
@@ -82,7 +82,7 @@ The engine does its work once per case:
 - **Weapon in hand.** With two weapons, the attack rating and the damage exist once per weapon. See [Two weapons in hand](#two-weapons-in-hand).
 - **Difficulty.** The resistances exist once per difficulty. See [Resistances](#resistances).
 - **Wearer.** The mercenary has its own items and its own values. See [Base of a mercenary](#base-of-a-mercenary).
-- **Choice of the user.** Another aura, another active skill or another skill on a button changes the layers 7 to 10. The layers 1 to 6 do not change, except with [Battle Command](#battle-command), which raises the levels of the skills.
+- **Choice of the user.** Another aura, another active skill or another skill on a button changes the layers 7 to 10. The layers 1 to 6 do not change. [Battle Command](#battle-command) is the exception: it raises the levels of the skills.
 
 ### Base values the engine starts from
 
@@ -94,7 +94,7 @@ The engine does its work once per case:
 | life | the save, with its fraction | `hireling.txt` |
 | mana, stamina | the save, with their fraction | not shown |
 | resistances | 0, then Anya's scrolls | `hireling.txt` |
-| damage | 1–2 for the bare hands, else the weapon | `hireling.txt`, plus the weapon |
+| damage | the weapon, or 1–2 for the bare hands | `hireling.txt`, plus the weapon or the 1–2 of the bare hands |
 | attack rating | 5 × (dexterity − 7) + the bonus of the class | `hireling.txt` + 5 × (dexterity − 7) |
 | defense | a quarter of the dexterity | [Defense of the mercenary](#defense-of-the-mercenary) |
 | points in the skills | the save | none: its skills have a [level of their own](#skills-of-the-mercenary) |
@@ -123,7 +123,7 @@ The steps of the skill are explained in [Part of the damage of the weapon](#part
 
 Each part below shows the order of one calculation. The full rule, its cases and its proofs are in the section named under the diagram.
 
-In the diagrams, a dashed arrow is a part that counts in the value with the skills only.
+In the diagrams, a dashed arrow is a part that the value with the items does not count. The part of a selected skill counts in the values of this skill only.
 
 ### Life, mana and stamina step by step
 
@@ -145,6 +145,8 @@ flowchart TD
 | life of Eikrud, weapon set I | 1649 + 47 = 1696 is raised by 5 %. The 408 of the vitality and of the levels are not: 1696 × 105 / 100 + 408 | 2188 |
 | mana of Eikrud, weapon set I | (162 + 49) × 130 / 100 + 250 | 524 |
 | stamina of Picsou, weapon set I, with Increased Stamina 6 | (468 + 40) × 205 / 100 + 18 | 1059 |
+
+The vitality and the energy of its items give a mercenary nothing.
 
 Rule: [Life, mana and stamina](#life-mana-and-stamina).
 
@@ -185,6 +187,7 @@ flowchart TD
     E --> S["Defense with the items"]
     F["Flat defense and defense per level<br/>of every source"] --> S
     X["Dexterity with the items / 4,<br/>rounded down"] --> S
+    Y["Defense of the type,<br/>for a mercenary"] --> S
     S --> P["× (100 + percents) / 100,<br/>rounded down once"]
     K["Percents of Iron Skin,<br/>of the auras and of the active skills"] -.-> P
     P --> V["Defense with the skills"]
@@ -228,15 +231,17 @@ flowchart TD
     W["Base damage of the weapon,<br/>half more when it is ethereal"] --> E["× (100 + enhanced damage of the weapon) / 100,<br/>rounded down"]
     E --> S["Sum"]
     F["Flat damage of the items"] --> S
-    H["Type of the mercenary,<br/>or bare hands"] --> S
+    H["1–2 of the bare hands,<br/>without a weapon"] --> S
+    TY["Damage of the type,<br/>for a mercenary"] --> S
     S --> M["× (100 + percents) / 100,<br/>rounded down once"]
     P["Strength, dexterity,<br/>enhanced damage of the other items"] --> M
     K["Mastery, auras,<br/>active skills, selected skill"] -.-> M
     M --> N["+ normal damage,<br/>such as the +400 of Grief"]
     N --> PH["Physical damage"]
     EL["Fire, cold, lightning of the items,<br/>raised by the percent of the element"] --> T["Damage shown"]
-    PO["Poison: sum × average length / 256"] --> T
-    AU["Element of an aura<br/>or of Enchant and Venom"] -.-> T
+    PO["Poison: sum × average length / 256,<br/>raised by the percent of the poison"] --> T
+    AU["Element of an aura, of Enchant or of Venom"] -.-> AP["Raised twice by the percent<br/>of its element"]
+    AP -.-> T
     PH --> T
 ```
 
@@ -251,11 +256,13 @@ Example: Picsou with the runeword Grief in the right hand.
 | elements | fire 17–63, cold 15–45, lightning 1–8, poison 46 | + 79–162 |
 | damage shown | | 541–632, as in the game |
 
+The percents of an element and of the poison count for a character only. The element of a skill is raised twice: once in the damage of the skill, once with the damage of the items. See [Percent of the element of an aura](#percent-of-the-element-of-an-aura) and [Percent of the element of Enchant and of Venom](#percent-of-the-element-of-enchant-and-of-venom).
+
 Rules: [Damage of the character](#damage-of-the-character), [Damage of the mercenary](#damage-of-the-mercenary), [Poison damage](#poison-damage), [Percent of an element](#percent-of-an-element).
 
 ### Two weapons step by step
 
-With two weapons, the engine first splits the statistics. It then does the calculation of the attack rating and of the damage twice.
+With two weapons, the engine first splits the statistics. The column `damagerelated` of `itemstatcost.txt` is 1 for those that act on the hits. The engine then computes the attack rating and the damage twice, once per weapon.
 
 ```mermaid
 flowchart TD
@@ -285,7 +292,7 @@ Rule: [Two weapons in hand](#two-weapons-in-hand).
 
 ### Skills and auras step by step
 
-Four kinds of skills change the values of the sheet. They all enter at the same place: their percents join the percents of the items, and their points join the points of the items.
+Four kinds of skills change the values of the sheet. They all enter at the same place. Their percents join the percents of the items. Their points join the points of the items. The defense is the exception: the percents raise the whole defense with the items.
 
 ```mermaid
 flowchart TD
@@ -309,7 +316,12 @@ flowchart TD
     X --> Y
 ```
 
-Example: Valhara has Penetrate 8. The formula `ln12` of the skill gives 35 + 7 × 10 = 105 %. Her attack rating is 2657 with the items. With the skill it is 2657 × 205 / 100 = 5446, as in the game.
+Example: Valhara has Penetrate 8. The formula `ln12` of the skill gives 35 at level 1, then 10 per level: 35 + 7 × 10 = 105 %. Her attack rating is 2657 with the items. With the skill it is 2657 × 205 / 100 = 5446, as in the game.
+
+Two cases differ from the diagram:
+
+- A skill without an invested point stays at level 0 when no bonus names it. See [Skill without points](#skill-without-points).
+- The mana regeneration of Warmth counts the invested points only. See [Warmth](#warmth-counts-the-invested-points-only).
 
 Rules: [Level of a skill of the class](#level-of-a-skill-of-the-class), [Symbols of a formula](#symbols-of-a-formula), [How they add up](#how-they-add-up), [How an active aura changes a value](#how-an-active-aura-changes-a-value), [How an active skill changes a value](#how-an-active-skill-changes-a-value).
 
@@ -331,7 +343,7 @@ The screen shows twice this damage: 1144, as in the game.
 
 An advanced statistic is a sum. It has no base value and no other calculation.
 
-1. Add the statistic of the active items.
+1. Add the statistic of the active items. With two weapons, a statistic that acts on the hits counts for the [right hand only](#what-the-sheet-gives-once).
 2. Add the statistic per level that has this one as its target.
 3. In the value with the skills, add what the skills and the auras give.
 4. Leave the line out when the sum is 0.
@@ -5337,12 +5349,12 @@ Source: `skills.txt`, `states.txt` and `skilldesc.txt`.
 
 ### Glossary
 
-The words of the items and of the statistics are defined in [Active items](#active-items). This table gives the others.
+[Active items](#active-items) defines the words of the items and of the statistics. This table gives the others.
 
 | Word | Meaning |
 |---|---|
 | wearer | the one whose items count: the character or its mercenary |
-| source | what gives a part of a value: an item, a set bonus, a skill, an aura |
+| source | what gives a part of a value. In the totals of the items, it is an item or a set bonus. In the detail of a value with the skills, it can also be a skill or an aura |
 | part | what one source gives to a value. The detail of a value lists its parts |
 | flat | in points, added before the percents |
 | normal damage | a damage in points added after the percents, such as "+400 Damage" |
@@ -5369,19 +5381,20 @@ The game stores many values in fractions of a point. The engine keeps the unit u
 | 256ths of a point | life, mana and stamina in the save | Valhara has 148.5 of mana in her save |
 | 256ths of a point | elemental damage of a skill, and poison damage per frame | [Elemental damage of a skill](#elemental-damage-of-a-skill), [Poison damage](#poison-damage) |
 | 128ths | the part of the damage of the weapon that a skill keeps | 96/128 for Multiple Shot |
-| eighths | the statistics per level with `op param` 3, and the gains per level of a mercenary | 1 per level is saved as 8 |
+| eighths | the statistics per level with `op param` 3, and the strength, the dexterity and the damage that a mercenary gains per level | 1 per level is saved as 8 |
 | quarters | what a point of vitality or of energy gives, and the resistances per level of a mercenary | 25 points of energy × 6 / 4 = 37.5 of mana |
 | halves | the attack rating per level | [Per character level stats](#per-character-level-stats) |
 | frames | the length of a poison or of a skill | 125 frames are 5 seconds |
 
 ### Roundings
 
-The game nearly always drops the remainder. It does so once, at the end of a calculation. The exceptions are in this table.
+The game nearly always drops the remainder. It often does so once, at the end of a calculation. This table gives the place of each rounding.
 
 | Value | Where it is rounded down |
 |---|---|
 | life, mana, stamina | once, after the whole sum |
 | statistic per level | once per statistic, after the sum of the items |
+| defense per level and maximum damage per level | for each source |
 | defense | for each armour, then once after the percents of the skills |
 | damage of a weapon | after its half more when it is ethereal, after its own enhanced damage, then after the percents |
 | percent given by the strength or by the dexterity | on its own, before the sum of the percents |
@@ -5389,9 +5402,10 @@ The game nearly always drops the remainder. It does so once, at the end of a cal
 | poison | the average length, then the damage |
 | formula of a skill | at each division |
 | damage of a spell | [at each step](#steps-of-the-calculation) |
-| skill that keeps a part of the weapon | after the percents, then after [the sum of every kind](#part-of-the-damage-of-the-weapon) |
+| Multiple Shot and the blades, which keep a part of the weapon | after the percents, then after [the sum of every kind](#part-of-the-damage-of-the-weapon) |
+| Echoing Strike | after the part, then after the sum of every kind |
 
-The points that a rounding drops are not a line of the detail. The application [shares the whole points](#whole-points-of-the-parts) between the parts.
+The detail has no line for the points that a rounding drops. The application [shares the whole points](#whole-points-of-the-parts) between the parts.
 
 ### Tables of the two kinds of game
 
@@ -5406,7 +5420,8 @@ The Expansion and Reign of the Warlock have their own tables. The engine is the 
 | the critical strikes, the crushing blows, the life stolen | a chance or a percent on its own line. They do not change the damage | [Advanced statistics](#advanced-statistics) |
 | the magic damage of the items | not in the damage | [Magic damage of the items](#magic-damage-of-the-items) |
 | the number of attacks per second | the percent of attack speed only | [Speeds, find and reductions](#speeds-find-and-reductions) |
-| the charges of the Assassin, of Feral Rage and of Maul | the value without a charge, or the value of each charge | [Charges of the Assassin](#charges-of-the-assassin), [Charges of Feral Rage and of Maul](#charges-of-feral-rage-and-of-maul) |
+| the number of charges of Feral Rage and of Maul | the value with the highest number of charges | [Charges of Feral Rage and of Maul](#charges-of-feral-rage-and-of-maul) |
+| the charges of Tiger Strike and of Cobra Strike | the value without a charge | [Own damage of a skill that uses the weapon](#own-damage-of-a-skill-that-uses-the-weapon) |
 | some skills whose calculation is not known | no value | [Skills without a value](#skills-without-a-value) |
 | the auras of the other players | not counted | |
 
@@ -5420,7 +5435,7 @@ The sheet can differ from the game in these cases:
 
 ## How a rule is proven
 
-The files of the game give the numbers and the formulas. They do not give the order of the calculations. The order comes from the game itself, by comparing its screen with the calculation.
+The files of the game give the numbers and the formulas. They rarely give the order of the calculations. This order comes from the game itself: its screen is compared with the calculation.
 
 Each rule says how sure it is:
 
@@ -5430,7 +5445,7 @@ Each rule says how sure it is:
 | confirmed, checked in the game | a capture of the game shows the value. The calculation gives the same one |
 | deduced from the game | the rule agrees with what is known of the game. No capture shows it alone |
 | to check | nobody has compared it with the game yet |
-| hypothesis | a guess that no source supports |
+| hypothesis | a guess. No source proves it |
 | reported | players say so. It is not a proof |
 | choice of the application | the game does not decide. The application does |
 
@@ -5451,4 +5466,4 @@ flowchart TD
     H --> I["Correct the rule, its test and its proof"]
 ```
 
-The steps in the game, and the list of what is still to check, are in [Checks in the game](../procedures/game-checks.md).
+[Checks in the game](../procedures/game-checks.md) gives the steps in the game. It also lists what is still to check.
