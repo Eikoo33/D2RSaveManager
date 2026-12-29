@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:45:27Z'
+updated_date: '2026-12-29T13:46:16Z'
 labels:
   - game-data
   - backend
@@ -454,4 +454,8 @@ Captures 26, 27 and 30, Tanya, weapon set I (Superior Short Spear), every value 
 | Lightning Strike 32 | none | 24-173, the weapon | 1-4919, yellow | the same two values |
 
 So the calculation 22 has two lines in the game, the thrown weapon then the own damage of the skill. The application adds them. The minimum of 1 of Lightning Fury and of Lightning Strike confirms the rule of the minimum.
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | Lightning Fury, Plague Javelin and Poison Javelin show two values, as the game: the thrown weapon, then the own damage of the skill | user |
 <!-- SECTION:NOTES:END -->
