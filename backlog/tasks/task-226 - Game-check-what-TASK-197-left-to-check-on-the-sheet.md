@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T20:31:05Z'
+updated_date: '2026-12-29T20:37:12Z'
 labels:
   - game-data
   - docs
@@ -222,4 +222,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 52 | Dragon Talon right (same capture, set II instead of I); Dragon Tail left | 98-146 and 5362 at level 17 |
 | 2026-12-29 | 72 | rule found for TASK-254 (two captures) | Picsou, set I. Shadowfang right, Suicide Branch left: 9 % of life and mana stolen. Weapons exchanged: both lines disappear, the other visible lines do not change. The statistics on the hits come from the right hand only. Berserk shows 127-356 and 6417 / 5566, then 155-316 and 5566 / 6417: not compared yet, the save read held no weapon in set I |
 | 2026-12-29 | 72 | right (same two captures) | Picsou, set I, Berserk level 26 with two weapons: Shadowfang 127-356 and 6417, Suicide Branch 155-316 and 5566. The game shows the damage of the right hand only, and the two attack ratings, right hand first |
+| 2026-12-29 | 71 | the part of the items is right, the totals cannot be read on the screen (two captures) | Valhara, set I. The game shows +33 % Deadly Strike and +33 % Piercing Attack: the items alone (Highlord, Razortail). It counts neither Critical Strike 15 (63 %) nor Pierce 8 (65 %), and shows no total. So 75 % and 98 % stay a computation of the application: the successive rolls and the sum of the pierce are not proven. All the other lines, the attributes, life, mana, defense and resistances are right. Magic Arrow 929-6312 and 7864, Multiple Shot 884-6066 and 5446 are right too |
 <!-- SECTION:NOTES:END -->
