@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-29T08:26:52Z'
+updated_date: '2026-12-29T08:32:48Z'
 labels:
   - backend
   - frontend
@@ -83,6 +83,7 @@ Open points, to ask the user through the question dialog when the task starts:
 | 4 | 3c | frontend-developer | Level that counts on the cards, the reset link unticks the active skills | | | in progress |
 | 5 | 3d | rust-developer, frontend-developer | Other auras: each tab lists only the auras that have an effect there | | | in progress |
 | 6 | 3e | rust-developer, frontend-developer | Damage around the character of an aura given by an item (Holy Shock of Dream), as a card of the block Skills | | | to do |
+| 6 | 3f | rust-developer | The percent of the element counts twice for the damage that Holy Shock adds to the attacks (capture of Azula) | | | to do |
 | 7 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -118,4 +119,5 @@ Open points, to ask the user through the question dialog when the task starts:
 | 2026-12-29 | This damage is a third card "Aura" of the block Skills, after Left and Right | user |
 | 2026-12-29 | This addition is made in this task, before its merge | user |
 | 2026-12-29 | The card is there only for an aura ticked in Other auras. The auras of the items of the mercenary have no such card | orchestrator |
+| 2026-12-29 | The percent of the element counts twice for the damage that Holy Shock adds to the attacks. Capture of the user: Azula, Throw 580-48K; the application gave 576-3087, the corrected rule gives 580-47918 | game |
 <!-- SECTION:NOTES:END -->
