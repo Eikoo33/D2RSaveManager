@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:15:02Z'
+updated_date: '2026-12-29T13:16:43Z'
 labels:
   - game-data
   - backend
@@ -352,4 +352,8 @@ Three captures of Ilda, weapon set I, on the screen and in the tooltips.
 | Lightning 28 | 4-12783 in the tooltip, 4-13K on the screen | 26-12783 | maximum confirmed, minimum to correct |
 
 Rule: the synergies do not raise the minimum of a skill whose minimum in the table is 1 and never grows (`EMinLev` 0): Lightning, Chain Lightning, Charged Strike, Lightning Bolt are seen. The percent of the element raises it. The game shortens a value from 10000 on its screen (13K).
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | The magic damage stays orange in the application. The game shows it in blue | user |
 <!-- SECTION:NOTES:END -->
