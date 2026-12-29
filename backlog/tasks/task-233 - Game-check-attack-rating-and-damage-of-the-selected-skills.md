@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:03:59Z'
+updated_date: '2026-12-29T13:04:48Z'
 labels:
   - game-data
   - backend
@@ -271,4 +271,25 @@ Second capture of Qarom, weapon set I: the same, with Captain's Grand Charm of Q
 | --- | --- | --- |
 | Smite 4 | 3-15, unchanged | the flat damage of the charm does not count in Smite: proved by the comparison |
 | Holy Fire, one level less (28) | 428-1080 | the charm did count before. (The rule gives the same value) |
+
+Third capture of Tanya, weapon set I: Superior Short Spear, without the belt Razortail (dexterity 91, no +10 maximum damage).
+
+| Skill | With the belt | Without the belt | Rule |
+| --- | --- | --- | --- |
+| Charged Strike 32, first value | 24-198 | 24-173 | confirmed in both cases |
+| Charged Strike 32, second value | 1-6191 | 1-6191 | the minimum is not raised: to correct |
+| Lightning Bolt 24 | 18-1752 | 17-1734 | found, see below |
+
+Lightning Bolt: (thrown physical damage + lightning of the items, without their percent + own lightning) x 96/128, rounded down.
+
+| Case | Physical, thrown | Lightning of the items | Own lightning | Total x 3/4 |
+| --- | --- | --- | --- | --- |
+| with the belt, 225 % | 22-74 | 1-75 | 1-2188 | 18-1752 |
+| without the belt, 214 % | 21-49 | 1-75 | 1-2188 | 17-1734 |
+
+- The thrown damage of the javelin counts, not its one-hand damage.
+- The cold of the items (19-54) does not count.
+- The 21 % of lightning skill damage raise the own lightning, not the 1-75 of the Griffon's Eye.
+- The minimum of the own lightning stays at 1.
+- The two readings of the previous note were both wrong.
 <!-- SECTION:NOTES:END -->
