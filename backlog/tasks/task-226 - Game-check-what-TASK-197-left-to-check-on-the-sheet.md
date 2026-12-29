@@ -4,7 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
-updated_date: '2026-12-29T21:55:32Z'
+updated_date: '2026-12-29T21:56:28Z'
 labels:
   - game-data
   - docs
@@ -228,4 +228,5 @@ Added from TASK-233: capture 11 (Shock Wave of a werebear, the percent of the sh
 | 2026-12-29 | 73 | left out: it cannot be tested | In the tables of the game 3.4, only two suffixes use a property by time of day, "of Dawn" and "of Sunlight". Their `spawnable` is empty and their `frequency` is 0 in `magicsuffix.txt`, so no item gets them. No unique, set, runeword, gem nor recipe uses such a property |
 | 2026-12-29 | 74 | Baltazar: right, Eikrud and Eikrop left | Ilzan, level 86, without a weapon: damage 184-208, defense 2303, life 1956, strength 207, dexterity 155, resistances 73 / 75 / 73 / 73 in Hell. All equal to the application. The panel shows the normal attack, not Jab (214-243) |
 | 2026-12-29 | 75 | without the aura: right; with Resist Fire: left | Mercenary of Qarom, level 82, in the camp, with a helm only: damage 159-182, defense 1368, life 1770, strength 185, dexterity 149, four resistances at 64 in Hell. All equal to the application. His aura Might does not show in the damage there. The maximum of the fire resistance cannot be seen at 64: Resist Fire must be active, out of the town |
+| 2026-12-29 | 75 | right | Mercenary of Qarom with Resist Fire 23 of Qarom active: fire resistance 95, as the application. The 20 points of Qarom raise the maximum by 20. The damage stays 159-182: Might of the mercenary does not show. To see with the mercenary of Eikrop, near a monster, his aura visible |
 <!-- SECTION:NOTES:END -->
