@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:53:10Z'
+updated_date: '2026-12-29T13:53:22Z'
 labels:
   - game-data
   - backend
@@ -490,4 +490,6 @@ Capture 29, Urdyl, weapon set II (bare hands), every value equal to the one of t
 | Volcano 21 | none | 798-818, red: physical 352-361 and fire 446-457. The game shows one sum |
 
 Capture 25, correction of the reading of the plain attack: 285-367 and 882 count Levitation Mastery 10 (+61 % of damage, +85 % of attack rating). The application gives the same.
+
+Second capture 29, Urdyl, weapon set I (Heart of the Oak): Firestorm 24, 1601-1828 per second, red, equal to the application. Plain attack 223-293, green, attack rating 220, defense 119.
 <!-- SECTION:NOTES:END -->
