@@ -4,6 +4,7 @@ title: 'Character tab: a button that simulates the exchange of the two weapons i
 status: To Do
 assignee: []
 created_date: '2026-12-29T20:29:11Z'
+updated_date: '2026-12-29T20:31:58Z'
 labels:
   - backend
   - frontend
@@ -52,4 +53,11 @@ Open point: the design of the button and of its notice. Several mockups are show
 | 2026-12-29 | The simulation shows on the Character tab only, not on the Overview | user |
 | 2026-12-29 | It lasts as long as the sheet is open | user |
 | 2026-12-29 | The design is chosen among several mockups | user |
+
+| 2026-12-29 | Design: mockup B, with the sign ⇄ in gold instead of white while the simulation is on | user |
+
+Design chosen (mockup B):
+- a framed button with the sign ⇄ only, between the left-hand cell of the equipment (right hand) and the armour, with a tooltip;
+- while the simulation is on: the sign is gold, the two weapons have a dashed gold outline, and a notice under the equipment says "Simulation. The two weapons are exchanged. Your saves are not modified.";
+- the weapon of the right hand comes first in the Statistics and Skills blocks, as in the game.
 <!-- SECTION:NOTES:END -->
