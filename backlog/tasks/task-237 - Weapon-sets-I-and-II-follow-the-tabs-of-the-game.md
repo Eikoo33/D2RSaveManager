@@ -1,10 +1,10 @@
 ---
 id: TASK-237
 title: Weapon sets I and II follow the tabs of the game
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
-updated_date: '2026-12-29T09:11:08Z'
+updated_date: '2026-12-29T10:29:40Z'
 labels:
   - backend
   - frontend
@@ -56,7 +56,7 @@ Only Azula confirms its meaning so far.
 <!-- AC:BEGIN -->
 - [x] #1 The meaning of the field is checked in the game on a character saved on the tab I, then on the tab II
 - [x] #2 The order of the skills of the buttons in the save is checked on the same two saves
-- [ ] #3 The points of the description are asked to the user before development
+- [x] #3 The points of the description are asked to the user before development
 - [ ] #4 Weapon sets I and II of the application are the tabs I and II of the game, whichever set was in hand at the last save
 - [ ] #5 A move to a weapon slot puts the item on the tab that the user chose, whichever set was in hand at the last save
 - [ ] #6 business-rules.md, api.md and the procedures that name the slots describe the new rule
@@ -70,6 +70,18 @@ Only Azula confirms its meaning so far.
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/weapon-tabs`, created from `main`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | field of the header read, slots and skill buttons numbered by tab, slot of the file worked out at the write, warnings with the set aimed at, `weaponSetInHand` in the API, golden files, contract, backend documents | | | in progress |
+| 1 | 2 | frontend-developer | sheet and Transfer tab open on the set in hand, front documents | | | in progress |
+| 2 | 3 | orchestrator | merge, runners, wording review, user guide if needed, Groma | | | to do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -94,4 +106,17 @@ Meaning of the field, checked on 2026-12-29:
 - 0 is the tab I, 1 is the tab II.
 - The slots 4 and 5 and the first pair of skill buttons are those of the set in hand. The two swap together.
 - So with the field at 1, everything of the two sets is to swap: the hands and the buttons.
+
+**Decisions**
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-29 | The sheet opens on the set in hand at the last save, with its real number | user |
+| 2026-12-29 | For a move to a hand, the user chooses the tab of the game | user |
+| 2026-12-29 | Warnings of a move: the set aimed at for a hand, the set in hand at the last save for the other slots | user |
+| 2026-12-29 | The skill choices kept by the browser are kept as they are, and follow their number | user |
+| 2026-12-29 | `read_d2s` gives the slots and the buttons by tab, so that no reading path is missed. The slot of the file is worked out once, at the write | orchestrator |
+| 2026-12-29 | The API speaks in tabs everywhere. A new field `weaponSetInHand` (1 or 2) gives the set in hand | orchestrator |
+| 2026-12-29 | A value of the field other than 1 is read as the tab I | orchestrator |
+| 2026-12-29 | The Transfer tab opens on the set in hand too, when it offers the choice | orchestrator |
 <!-- SECTION:NOTES:END -->
