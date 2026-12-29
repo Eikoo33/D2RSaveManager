@@ -4,7 +4,7 @@ title: Weapon sets I and II follow the tabs of the game
 status: To Do
 assignee: []
 created_date: '2026-12-29T09:07:58Z'
-updated_date: '2026-12-29T09:10:30Z'
+updated_date: '2026-12-29T09:11:08Z'
 labels:
   - backend
   - frontend
@@ -54,8 +54,8 @@ Only Azula confirms its meaning so far.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The meaning of the field is checked in the game on a character saved on the tab I, then on the tab II
-- [ ] #2 The order of the skills of the buttons in the save is checked on the same two saves
+- [x] #1 The meaning of the field is checked in the game on a character saved on the tab I, then on the tab II
+- [x] #2 The order of the skills of the buttons in the save is checked on the same two saves
 - [ ] #3 The points of the description are asked to the user before development
 - [ ] #4 Weapon sets I and II of the application are the tabs I and II of the game, whichever set was in hand at the last save
 - [ ] #5 A move to a weapon slot puts the item on the tab that the user chose, whichever set was in hand at the last save
@@ -81,4 +81,17 @@ Meaning of the field, checked on 2026-12-29:
 | Azula | 1 | II, at the last save (her two Dream are on the tab I) | the user |
 | Anjali | 1 | II (capture, two Mosaic claws) | capture of the user |
 | a character with 0 | 0 | to check | |
+
+**Meaning of the field settled (2026-12-29).** This table replaces the previous one, and settles the acceptance criteria 1 and 2.
+
+| Character | Field | Tab in hand at the save | Slots 4 and 5 | Slots 11 and 12 | First pair of skill buttons |
+| --- | --- | --- | --- | --- | --- |
+| Azula, save of 2026-12-28 | 1 | II | Lidless Wall | Warshrike, Dream (tab I) | not compared |
+| Azula, save of 2026-12-29 10:08 | 0 | I | Warshrike, Dream (tab I) | Lidless Wall | Throw and Enchant, as the game shows on the tab I |
+| Clood | 1 | II | empty | Herald of Zakarum (tab I) | the second pair, Fist of the Heavens and Holy Shield, is the one of the tab I |
+| Anjali | 1 | II | two Mosaic | empty | Dragon Talon and Attack, as the game shows on the tab II |
+
+- 0 is the tab I, 1 is the tab II.
+- The slots 4 and 5 and the first pair of skill buttons are those of the set in hand. The two swap together.
+- So with the field at 1, everything of the two sets is to swap: the hands and the buttons.
 <!-- SECTION:NOTES:END -->

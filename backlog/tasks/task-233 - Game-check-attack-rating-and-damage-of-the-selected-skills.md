@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T09:10:30Z'
+updated_date: '2026-12-29T09:11:07Z'
 labels:
   - game-data
   - backend
@@ -109,4 +109,14 @@ Rules that give the values of the game exactly:
 - The elemental damages do not count, as the application says. The game still draws the damage of the kick in blue, the colour of a cold damage. The application draws it without a colour: to check.
 - Which claw gives its 20 % is not known: both give the same.
 - The damage of Dragon Tail and Dragon Flight follows the same rule, so it is to correct too.
+
+Capture of the user, 2026-12-29: Clood on the tab I of the game, Herald of Zakarum that he cannot use, bare hands.
+
+| Value | Game | Application | Result |
+| --- | --- | --- | --- |
+| Fist of the Heavens 22, damage | 1836-1956 | 1836-1956 | confirmed |
+| strength, dexterity, stamina, life, mana | 34, 94, 572, 1477, 267 | the same | confirmed |
+| resistances in Hell | -56, -70, -59, -70 | the same | confirmed |
+
+The game shows no attack rating for Fist of the Heavens. The synergy of 20 points in Holy Shock is so confirmed for this skill.
 <!-- SECTION:NOTES:END -->
