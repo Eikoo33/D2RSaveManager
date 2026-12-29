@@ -446,6 +446,28 @@ struct Candidate<'a> {
     raises: Vec<ItemStat>,
 }
 
+impl<'a> Candidate<'a> {
+    /// The item `item` at `index`, read with `describer`.
+    fn new(describer: ItemDescriber<'_>, index: usize, item: &'a Item) -> Candidate<'a> {
+        let is_one = |id: i32| id == STRENGTH || id == DEXTERITY;
+        let raises_one_by_level = |stat: &ItemStat| {
+            let definition = describer.codec.stat(stat.id);
+            definition
+                .filter(|definition| definition.op == PER_LEVEL_OP)
+                .and_then(|definition| describer.codec.stat_id(&definition.op_stat1))
+                .is_some_and(is_one)
+        };
+        Candidate {
+            index,
+            item,
+            required: required_attributes(describer, item),
+            raises: given_stats(describer, item)
+                .filter(|stat| is_one(stat.id) || raises_one_by_level(stat))
+                .collect(),
+        }
+    }
+}
+
 /// The items of `active` (with their index in the items of their owner) that count for
 /// `wearer`: those of its level and class, then, until none drops, those whose strength and
 /// dexterity it has with the other items still counted, read in the tables of `kind`.
@@ -458,14 +480,7 @@ fn counted<'a>(
     let describer = ItemDescriber::game(kind);
     let mut counted: Vec<Candidate> = active
         .filter(|(_, item)| wearer.has_level_and_class(&describer, item))
-        .map(|(index, item)| Candidate {
-            index,
-            item,
-            required: required_attributes(describer, item),
-            raises: given_stats(describer, item)
-                .filter(|stat| raises_an_attribute(describer.codec, stat))
-                .collect(),
-        })
+        .map(|(index, item)| Candidate::new(describer, index, item))
         .collect();
     // each round but the last drops an item: as many rounds as items reach the fixed point
     for _ in 0..counted.len() {
@@ -487,17 +502,6 @@ fn counted<'a>(
     counted
         .map(|candidate| (candidate.index, candidate.item))
         .collect()
-}
-
-/// Whether `stat` gives strength or dexterity, at once or by character level.
-fn raises_an_attribute(tables: &CodecTables, stat: &ItemStat) -> bool {
-    let is_one = |id: i32| id == STRENGTH || id == DEXTERITY;
-    is_one(stat.id)
-        || tables
-            .stat(stat.id)
-            .filter(|definition| definition.op == PER_LEVEL_OP)
-            .and_then(|definition| tables.stat_id(&definition.op_stat1))
-            .is_some_and(is_one)
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -1530,6 +1534,18 @@ mod tests {
         // the other items make the 125 strength the boots require
         let items = vec![boots(), worn("amu", 2, &[(STRENGTH, 43)])];
         assert_eq!(of(&character(items)), attributes((82, 175), (40, 40)));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_bonus_per_level_counts_for_the_requirements_of_the_other_items() {
+        // 7/8 per level at level 50: 43, which make the 125 strength of the War Boots
+        let boots = || worn("xhb", 9, &[(DEXTERITY, 5)]);
+        let items = |eighths| vec![boots(), worn("amu", 2, &[(STRENGTH_PER_LEVEL, eighths)])];
+        let of_items = |eighths| of(&character(items(eighths)));
+        assert_eq!(of_items(7), attributes((82, 125), (40, 45)));
+        // 37 with 6/8
+        assert_eq!(of_items(6), attributes((82, 119), (40, 40)));
     }
 
     #[tag(unit)]
