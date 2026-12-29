@@ -545,6 +545,25 @@ mod tests {
         assert_eq!(with(charm(&flat), "Attack"), physical(2, 10));
     }
 
+    /// A capture of the game: Holy Shield of level 9 gives 20–23, and Smite of level 4 shows 66–89 with
+    /// a Tower Shield (1–5) and 159 strength.
+    #[tag(unit)]
+    #[test]
+    fn the_percents_of_smite_raise_the_damage_of_holy_shield() {
+        let points = [("Smite", 4), ("Holy Shield", 9)];
+        let paladin = Character {
+            strength: 159,
+            ..character(PALADIN, &points, vec![worn("tow", LEFT, &[])])
+        };
+        let active = AuraChoice {
+            timed: [id("Holy Shield").into()].into(),
+            ..AuraChoice::default()
+        };
+        // (1–5 + 20–23) × (100 + 159 + 60) %
+        let smite = hit_with(&paladin, &active, "Smite");
+        assert_eq!(bounds(&smite), physical(66, 89));
+    }
+
     #[tag(unit)]
     #[test]
     fn holy_shield_changes_smite_alone() {

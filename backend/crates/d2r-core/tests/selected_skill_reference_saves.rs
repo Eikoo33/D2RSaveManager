@@ -29,8 +29,10 @@ const VENGEANCE: i32 = 111;
 const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
 const BERSERK: i32 = 152;
+const TIGER_STRIKE: i32 = 254;
 const DRAGON_TALON: i32 = 255;
 const FISTS_OF_FIRE: i32 = 259;
+const DRAGON_CLAW: i32 = 260;
 const CLAWS_OF_THUNDER: i32 = 269;
 const DRAGON_TAIL: i32 = 270;
 const BLADES_OF_ICE: i32 = 274;
@@ -337,9 +339,9 @@ fn the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm() {
     assert_eq!(around, (428, 1080));
 }
 
-/// The charges of Anjali, without a charge. The values are those of the application: they are not
-/// compared with the game yet. Her claws have 18–54 of cold and 2–23 of lightning with her items,
-/// which only count for Royal Strike.
+/// The charges of Anjali, without a charge. Her claws have 178–377 and 181–386, and 18–54 of cold and
+/// 2–23 of lightning with her items. Captures of the game show both claws for Fists of Fire, and the
+/// first one for Royal Strike, that the game names Phoenix Strike.
 #[tag(integration)]
 #[test]
 fn the_charges_of_the_reference_assassin() {
@@ -349,7 +351,7 @@ fn the_charges_of_the_reference_assassin() {
         (CLAWS_OF_THUNDER, 4634),
         (BLADES_OF_ICE, 4557),
     ] {
-        let claws = [(Some(rating), 178, 377), (Some(rating), 181, 386)];
+        let claws = [(Some(rating), 198, 454), (Some(rating), 201, 463)];
         assert_eq!(alone(&anjali, Second, skill_id), claws);
         // her weapon set I has no claw
         let choice = AuraChoice::default();
@@ -360,6 +362,18 @@ fn the_charges_of_the_reference_assassin() {
     let claws = [(Some(4327), 198, 454), (None, 201, 463)];
     assert_eq!(royal_strike(Second), claws);
     assert_eq!(royal_strike(First), [(Some(3178), 18, 66)]);
+}
+
+/// Two skills of the claws of Anjali that captures of the game show. The game only shows the damage
+/// of the first claw for Tiger Strike.
+#[tag(integration)]
+#[test]
+fn dragon_claw_and_tiger_strike_of_the_reference_assassin() {
+    let anjali = reference!("Anjali");
+    let dragon_claw = [(Some(4596), 357, 790), (Some(4596), 362, 806)];
+    assert_eq!(alone(&anjali, Second, DRAGON_CLAW), dragon_claw);
+    let tiger_strike = [(Some(2872), 198, 454), (None, 201, 463)];
+    assert_eq!(alone(&anjali, Second, TIGER_STRIKE), tiger_strike);
 }
 
 /// The kicks of Anjali, an assassin. Captures of the game show the values of her weapon set II. She

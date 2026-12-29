@@ -1756,7 +1756,7 @@ Some constants of `selected_skill` name a calculation, a number of `descdam`:
 | `EXPLOSION_ADDED` | 6 | the damage of the weapon and that of the explosion of the missile |
 | `ELEMENT_APART` | 17 | the own damage goes into `SkillHits.own_damage`, as for `OWN_DAMAGE_APART` |
 | `CHARGES_APART` | 18 | the damage of the weapon, without a charge |
-| `PHYSICAL_ONLY` | 20 | the physical damage. The other kinds of damage are taken out |
+| `CHARGES_OF_EACH_WEAPON` | 20 | the damage of each weapon, without a charge |
 | `OWN_DAMAGE_THROWN` | 22 | the damage of the thrown weapon and the own damage |
 | `OWN_DAMAGE_ALONE` | 23 | the own damage alone |
 | `WEAPON_PART` | 24 | no damage: the part of the weapon that counts is not known |
@@ -1774,6 +1774,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
+| `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
 | `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the 6 points of the reference save, then with the 7 points that he had in the game |
 | `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
@@ -1814,6 +1815,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the damage of the attributes, the fire of Dragon Tail and the elements of the items, the two captures with a character in memory |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite, with and without Holy Shield |
 | `the_flat_damage_of_the_items_does_not_count_for_smite` | `src/statistics/shield_and_boots.rs` | the two captures of Smite, with and without the charm |
+| `the_percents_of_smite_raise_the_damage_of_holy_shield` | `src/statistics/shield_and_boots.rs` | the capture of Smite with Holy Shield active |
 | `the_damage_of_holy_fire_that_its_tooltip_shows_without_a_charm` | `tests/selected_skill_reference_saves.rs` | Holy Fire 28 of the second capture |
 | `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set. The captures of the game show those of the set II |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
