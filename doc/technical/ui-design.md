@@ -126,8 +126,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a result of "Add items" in the Favourites sub-tab. Under the gold of the item shown: a tile of the buffer or of the favourites panel, a row of the open list |
-| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the results of "Add items", a chosen line |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a result of "Add items" in the Favourites sub-tab. It is also under the gold of the item shown: a tile of the buffer or of the favourites panel, a row of the open list |
+| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders, of the window of the lists or of the results of "Add items", a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
 | `--border` | `#3a3127` | ordinary borders, separators, the border of a block inside a block of the character sheet |
@@ -472,7 +472,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 | its number (`#fff`) | 8.52 | 8.60 |
 | its word (`--text`) | 6.27 | 6.33 |
 
-<a id="contrast-of-an-item-tile"></a>**On a tile of an item of the Transfer tab.** The lightest pixel of the button stone is `rgb(91, 90, 93)`. The lightest end of the veil (58 % black) turns it into `#262627`. A hovered tile has the same background.
+<a id="contrast-of-an-item-tile"></a>**On a tile of an item of the Transfer tab or of "Move to…".** The lightest pixel of the button stone is `rgb(91, 90, 93)`. The lightest end of the veil (58 % black) turns it into `#262627`. A hovered tile has the same background.
 
 | Text | Ratio at the lightest point |
 |---|---|
@@ -741,7 +741,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
 | floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
-| item of the Transfer tab, except the item shown: buffer, favourites panel, "Move to…", open list of the Favourites sub-tab | `.tile-grid > li`, `.item-frame`, `.favourites-view .entries > li` | `stone-button.webp`, under a veil that gets darker towards the bottom (58 % to 72 % black) | 256 × 256 px |
+| item of the Transfer tab or of "Move to…", except the item shown: buffer, favourites panel, "Move to…", open list of the Favourites sub-tab | `.tile-grid > li`, `.item-frame`, `.favourites-view .entries > li` | `stone-button.webp`, under a veil that gets darker towards the bottom (58 % to 72 % black) | 256 × 256 px |
 | divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
 | divider under a bar of sub-tabs | `.subtabs` | `gold-trim.webp` | 128 × 2 px |
 
@@ -789,7 +789,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
 
 - **The buffer button and the star** have the plain dark plate and the hairline of `style.css`. With its menu open, the star has the background `--chosen-bg`.
-- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1. The tiles of the items of the Transfer tab use this stone under a dark veil ([ratios](#contrast-of-an-item-tile)).
+- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1. The tiles of the items of the Transfer tab and of "Move to…" use this stone under a dark veil ([ratios](#contrast-of-an-item-tile)).
 
 A table, a list or a text without a background of its own stands on the stone or the metal of its window.
 
@@ -2515,8 +2515,8 @@ In a narrow window, the buttons go under the text.
 - padding 5 × 8, gap 8;
 - a 1 px `--gold-dim` line, corners of 12 px as what floats;
 - the stone of the buttons, under a dark veil ([Textures](#textures));
-- on hover, the line turns to `--gold`. The stone does not change. A lighter stone would take the contrast of the names;
-- the tile of the item shown has no stone. It has a flat gold background, which stays on hover;
+- on hover, the line turns to `--gold`. The stone does not change. A lighter stone would lower the contrast of the names;
+- the tile of the item shown has no stone. It has a flat gold background. This background stays on hover;
 - a drag cursor.
 
 **The image of a tile:**
@@ -2978,7 +2978,7 @@ The third block of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The items of the Transfer tab show the image without the frame, in an area of 40 × 56 px (section 7.8): buffer, favourites panel, "Move to…", open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The items of the Transfer tab and of "Move to…" show the image without the frame, in an area of 40 × 56 px (section 7.8): buffer, favourites panel, "Move to…", open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |

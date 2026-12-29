@@ -1149,8 +1149,8 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `duplicateId` (optional) | shows the `DuplicateMark` |
 | `times` (optional) | the ×N after the name |
 
-- The global `.tile-grid` of `style.css` gives the grid and the frame of the tiles. `textures.css` gives their stone. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the stone through the class `.item-frame`.
-- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` gives the image an area of 40 × 56 px, without the frame nor the background of `ItemTypeIcon`. Its `height` is `!important`: it wins over the height that `ItemTypeIcon` writes on a tall item. The image therefore stays inside its tile.
+- The global `.tile-grid` of `style.css` gives the grid and the frame of the tiles. `textures.css` gives their stone. The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the stone through the class `.item-frame`.
+- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` gives the image an area of 40 × 56 px, without the frame nor the background of `ItemTypeIcon`. Its `height` is `!important`. So it wins over the height that `ItemTypeIcon` writes on a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.

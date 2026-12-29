@@ -4261,7 +4261,7 @@ What the file holds:
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
-| `#app .tile-grid > li:not(.shown)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown)` | the darkened stone of an item of the Transfer tab. The item shown stays flat, under its gold |
+| `#app .tile-grid > li:not(.shown)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown stays flat, under its gold |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
 | `#app :is(.character-card, .character-row):not(.selected, .open)` | the metal of the card and of the row of a character. A ticked card or row, and the row of the open sheet, keep the flat background of their component |
 
