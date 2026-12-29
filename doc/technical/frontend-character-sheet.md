@@ -1739,6 +1739,17 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 - The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Choose the ones to count."
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
+- The level can come from an item that casts the skill or that holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The line ends with the text of its `trigger`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". The field is null when the level comes from the skills of the character.
+
+| `trigger` | Key | Text |
+|---|---|---|
+| `attack` | `timedSkills.item.attack` | "Fortitude, 20% on attack" |
+| `striking` | `timedSkills.item.striking` | "Fortitude, 20% on striking" |
+| `kill` | `timedSkills.item.kill` | "Fortitude, 20% on kill" |
+| `struck` | `timedSkills.item.struck` | "Fortitude, 20% when struck" |
+| `charges` | `timedSkills.item.charges` | "Demon Limb, charges" (`chance` is null) |
+
+The name of the item is in the item language, as received. The rest is in the interface language.
 
 **Choice.** The state of a line comes from the choice of the browser. So it changes at once, before the answer of the API. Each action emits `change` once:
 

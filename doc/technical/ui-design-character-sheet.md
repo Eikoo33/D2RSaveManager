@@ -861,7 +861,7 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 - No skill is active at first.
 - Without any skill to offer, the block is absent.
 
-**One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
+**One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)". When an item gives the level, its name and what triggers the skill follow, in `--muted`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". A long line wraps under the name of the skill.
 
 The lines are in one column, without icons. So a long list stays easy to read in a narrow column. The word "lvl" and its number stay on the same line.
 

@@ -10,6 +10,7 @@ import {
   CONCENTRATE,
   ENCHANT,
   FERAL_RAGE,
+  FORTITUDE_ARMOR,
   FROZEN_ARMOR,
   MAUL,
   SHIVER_ARMOR,
@@ -75,6 +76,31 @@ describe('choice of the active skills', () => {
 
   it('keeps the number of a level with its word, at the end of a line too', () => {
     expect(block([BATTLE_ORDERS]).get('label').text()).toContain('lvl\u00a032 (weapon set II)')
+  })
+
+  describe('skill at the level that an item gives', () => {
+    it.each([
+      ['struck', 20, '20% when struck', '20\u00a0% quand vous êtes touché'],
+      ['attack', 20, '20% on attack', "20\u00a0% à l'attaque"],
+      ['striking', 35, '35% on striking', '35\u00a0% en touchant'],
+      ['kill', 30, '30% on kill', '30\u00a0% en tuant'],
+      ['charges', null, 'charges', 'charges'],
+    ] as const)('names the item, then what triggers it: %s', (trigger, chance, en, fr) => {
+      const skill = { ...ENCHANT, item: { name: 'Demon Limb', trigger, chance } }
+      const text = () => block([skill]).get('label').text()
+      expect(text()).toBe(`Enchant · lvl\u00a07 · Demon Limb, ${en}`)
+      store.status = { language: 'fr' } as Status
+      expect(text()).toBe(`Enchant · niv.\u00a07 · Demon Limb, ${fr}`)
+    })
+
+    it('is a box or a radio button like the others, and names the weapon set before the item', () => {
+      expect(lines(block([FORTITUDE_ARMOR]))).toEqual(['[ ] Chilling Armor · lvl 15 · Fortitude, 20% when struck'])
+      const armour = { ...FORTITUDE_ARMOR, weaponSet: 2 }
+      expect(lines(block([FROZEN_ARMOR, armour])).slice(1)).toEqual([
+        '( ) Frozen Armor · lvl 7',
+        '( ) Chilling Armor · lvl 15 (weapon set II) · Fortitude, 20% when struck',
+      ])
+    })
   })
 
   it('remembers each tick for the character, and tells it to the parent', async () => {

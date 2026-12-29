@@ -1013,6 +1013,16 @@ The interface is a web application, served on the user's machine by the backend,
   - **Left out**: the skills whose effect has no value on the sheet, such as Bone Armor ([list](business-rules.md#skills-with-a-duration-without-a-value)).
   - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
     - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
+    - **Skill of an item**: when an item gives the level, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». The skill has one line, even when the character has it too.
+
+      | What triggers the skill | English | French |
+      |---|---|---|
+      | an attack | "20% on attack" | « 20 % à l'attaque » |
+      | a hit on an enemy | "35% on striking" | « 35 % en touchant » |
+      | the death of an enemy | "30% on kill" | « 30 % en tuant » |
+      | a hit on the character | "20% when struck" | « 20 % quand vous êtes touché » |
+      | the player, with the charges of the item | "charges" | « charges » |
+
     - **Tooltip of the title**: "The save does not tell which skills are active. Choose the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter. »
     - **Control of a line**:
 

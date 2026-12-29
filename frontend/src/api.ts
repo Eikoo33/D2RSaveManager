@@ -758,6 +758,16 @@ export interface CharacterStats {
   skillButtons: (SkillButtons | null)[]
 }
 
+/** item that casts a skill by itself, or that holds charges of it */
+export interface SkillItem {
+  /** in the language of the items */
+  name: string
+  /** what makes the item cast the skill; `charges`: the player casts it */
+  trigger: 'attack' | 'striking' | 'kill' | 'struck' | 'charges'
+  /** in percent, null for charges */
+  chance: number | null
+}
+
 /** skill with a duration that the user can make active, such as Battle Orders */
 export interface TimedSkillOption {
   /** `*Id` of skills.txt, its name in a choice (`timedSkillChoice.ts`) */
@@ -768,6 +778,8 @@ export interface TimedSkillOption {
   icon: string
   /** level with the items of `weaponSet` */
   level: number
+  /** item that gives this level by casting the skill or by holding charges of it; null: the skills of the character */
+  item: SkillItem | null
   /** weapon set that gives the highest level (1 or 2); the one shown when both give the same */
   weaponSet: number
   /** it changes the values of the mercenary too */

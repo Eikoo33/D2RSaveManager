@@ -10,8 +10,9 @@ import ChoiceList from './ChoiceList.vue'
  * Choice of the active skills of a character, such as Battle Orders: a box per skill with a duration that it can have
  * with the weapon set shown, and radio buttons for those that exclude each other. A skill that asks for a shape is a
  * box under this shape: it is active with it only. The browser remembers the choice (`timedSkillChoice.ts`), which
- * shows at once. A ticked skill without its shape does not count: it says so. In the tab of the mercenary, only the
- * skills that change its values too, in the same choice. Nothing drawn without a skill.
+ * shows at once. A skill whose level comes from an item that casts it, or that holds charges of it, names this item. A
+ * ticked skill without its shape does not count: it says so. In the tab of the mercenary, only the skills that change
+ * its values too, in the same choice. Nothing drawn without a skill.
  */
 const props = defineProps<{
   /** skills offered with the weapon set shown */
@@ -65,6 +66,9 @@ function pickNone(first: number) {
 /** level, with the weapon set that gives it when the sheet shows the other one */
 const level = (o: TimedSkillOption) =>
   o.weaponSet - 1 === props.weaponSet ? levelText(o.level) : levelInSet(o.level, o.weaponSet - 1)
+/** item that gives the level: its name, then what triggers the skill */
+const source = ({ item }: TimedSkillOption) =>
+  item && t(`timedSkills.item.${item.trigger}`, { item: item.name, chance: item.chance })
 /** line of a skill; `missing`: the shape without which it does not count */
 const row = (o: TimedSkillOption, checked: boolean, under: boolean, missing?: TimedSkillOption) => ({
   key: o.skillId,
@@ -72,6 +76,7 @@ const row = (o: TimedSkillOption, checked: boolean, under: boolean, missing?: Ti
   under,
   name: o.name,
   level: level(o),
+  source: source(o),
   reason: checked && missing ? t('timedSkills.needs', { skill: missing.name }) : null,
 })
 /** lines of a group: each skill, then those that ask for it */
@@ -114,7 +119,8 @@ const exclusive = computed(() =>
   >
     <template #default="{ row }">
       <span :class="{ inactive: row.reason }"
-        >{{ row.name }}<span class="muted"> · {{ row.level }}</span
+        >{{ row.name }}<span class="muted"
+          > · {{ row.level }}<template v-if="row.source"> · {{ row.source }}</template></span
         ><template v-if="row.reason">{{ ' ' }}<span class="reason">{{ row.reason }}</span></template></span
       >
     </template>
