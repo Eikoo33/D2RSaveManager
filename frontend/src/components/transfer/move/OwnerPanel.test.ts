@@ -146,9 +146,9 @@ async function choose(w: VueWrapper, owner: string) {
   await flushPromises()
 }
 
-/** titles of the grids and of the dolls, without the free cells of the tabs of a stash */
+/** titles of the grids and of the dolls, without the free cells of the tabs of a stash nor the buttons I and II */
 const titles = (w: VueWrapper) =>
-  w.findAll('.panel-title').map((p) => p.text().replace(/ \d+ (free|libres?)$/, ''))
+  w.findAll('.panel-title').map((p) => p.text().replace(/ \d+ (free|libres?)$|III$/, ''))
 const dispatch = (el: Element, type: string) => el.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
 
 describe('panel of an owner: choice', () => {
@@ -453,27 +453,52 @@ describe('panel of an owner: reading again', () => {
       expect(shown(w)).toEqual(['I', 'Objet 4'])
     })
 
-    it('shows the set I, without a choice, while the set II is empty', async () => {
+    it('offers the empty set II, where a first weapon can be dropped', async () => {
       const w = open()
-      characterSheet.mockResolvedValue(saved(2, [weapon(4)]))
+      characterSheet.mockResolvedValue(saved(1, [weapon(4)]))
       await choose(w, '/Azula')
-      expect(shown(w)).toEqual([null, 'Objet 4'])
-      // a weapon arrives in the set II: the set shown does not change
-      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
-      await readAgain()
       expect(shown(w)).toEqual(['I', 'Objet 4'])
-    })
-
-    it('shows the set I when the last weapon of the set II leaves, the set II again if it comes back', async () => {
-      const w = open()
-      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
-      await choose(w, '/Azula')
-      characterSheet.mockResolvedValue(saved(2, [weapon(4)]))
-      await readAgain()
-      expect(shown(w)).toEqual([null, 'Objet 4'])
-      characterSheet.mockResolvedValue(saved(2, [weapon(4), weapon(11)]))
+      await w.findAll('.swap button')[1].trigger('click')
+      expect(shown(w)).toEqual(['II'])
+      for (const key of ['rhand', 'lhand'])
+        await w.findAll('.doll .slot')[SLOTS.findIndex((s) => s.key === key)].trigger('drop')
+      expect(w.emitted('drop')).toEqual([
+        [{ owner: '/Azula', place: 'equipped', slot: 11 }],
+        [{ owner: '/Azula', place: 'equipped', slot: 12 }],
+      ])
+      // the weapon arrives in the set shown, then leaves it
+      characterSheet.mockResolvedValue(saved(1, [weapon(4), weapon(11)]))
       await readAgain()
       expect(shown(w)).toEqual(['II', 'Objet 11'])
+      characterSheet.mockResolvedValue(saved(1, [weapon(4)]))
+      await readAgain()
+      expect(shown(w)).toEqual(['II'])
+    })
+
+    it('opens on the set II in hand even when it is empty', async () => {
+      const w = open()
+      characterSheet.mockResolvedValue(saved(2, [weapon(4)]))
+      await choose(w, '/Azula')
+      expect(shown(w)).toEqual(['II'])
+    })
+
+    it('offers no choice until the character is read', async () => {
+      const w = open()
+      characterSheet.mockReturnValue(new Promise(() => {}))
+      await choose(w, '/Azula')
+      expect(titles(w)[0]).toBe('Equipment (0)')
+      expect(shown(w)).toEqual([null])
+    })
+
+    it('offers no choice for a save that could not be read, nor for a mule and its mercenary', async () => {
+      const unread = { ...CHARACTERS[0], classId: -1 }
+      const w = mount(OwnerPanel, { props: { characters: [unread, CHARACTERS[1]], stashes: STASHES } })
+      await choose(w, '/Azula')
+      expect(shown(w)[0]).toBeNull()
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
+      await w.setProps({ characters: CHARACTERS })
+      expect(titles(w)[0]).toBe('Mercenary (0)')
+      expect(shown(w)[0]).toBeNull()
     })
 
     it('opens on the set in hand once a character that could not be read is read', async () => {

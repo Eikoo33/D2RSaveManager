@@ -12,7 +12,6 @@ import {
 import type { Spot } from '../../../freeSpace'
 import { prunePicks, togglePick } from '../../../selection'
 import { store } from '../../../store'
-import { hasSecondWeaponSet } from '../../../weaponSets'
 import CarryConflicts from '../../common/item-move/CarryConflicts.vue'
 import CharacterLayout from '../../common/item-layout/CharacterLayout.vue'
 import FreeSpacePanel from '../../common/item-layout/FreeSpacePanel.vue'
@@ -65,13 +64,10 @@ const loadError = ref<string | null>(null)
 const loaded = ref(false)
 /** free spots of the size hovered in the free space, shown in green in the grids */
 const highlight = ref<Spot[]>([])
-/** weapon set chosen for the character shown (0 = I, 1 = II): the one in hand at the last save when it opens */
-const chosenWeaponSet = ref(0)
-/** weapon set shown: the set I while the set II is empty, since the layout then offers no choice */
-const weaponSet = computed({
-  get: () => (hasSecondWeaponSet([...items.value, ...hiddenItems.value]) ? chosenWeaponSet.value : 0),
-  set: (set) => (chosenWeaponSet.value = set),
-})
+/** weapon set of the character shown (0 = I, 1 = II): the one in hand at the last save when it opens */
+const weaponSet = ref(0)
+/** the choice of the weapon set waits for the set in hand; none for a save that could not be read (no class) */
+const offersWeaponSets = computed(() => loaded.value && character.value!.classId >= 0)
 /** result of a reading: items, hidden cells and items, duplicated items, set in hand, or the message of a failure */
 interface Reading {
   items: ItemRecord[]
@@ -133,8 +129,8 @@ async function load() {
   if (read !== lastRead) return
   const all = [...next.items, ...next.hiddenItems]
   if (next.error === null) prunePicks(id, all)
-  // a new reading of the character shown keeps its set; an empty set II cannot be chosen
-  if (!loaded.value) chosenWeaponSet.value = hasSecondWeaponSet(all) ? next.setInHand - 1 : 0
+  // a new reading of the character shown keeps its set
+  if (!loaded.value) weaponSet.value = next.setInHand - 1
   items.value = next.items
   hidden.value = next.hidden
   hiddenItems.value = next.hiddenItems
@@ -174,6 +170,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       <CharacterLayout
         v-if="character && !loadError"
         v-model:weapon-set="weaponSet"
+        :hide-weapon-sets="!offersWeaponSets"
         :name="character.name"
         :items="items"
         :hidden="hidden"

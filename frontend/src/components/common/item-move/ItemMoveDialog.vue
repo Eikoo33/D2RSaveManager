@@ -21,7 +21,6 @@ import { unservedCells } from '../../../hiddenItems'
 import { withdrawUndo } from '../../../moveUndo'
 import { unpick } from '../../../selection'
 import { changed, isMule, toast } from '../../../store'
-import { hasSecondWeaponSet } from '../../../weaponSets'
 import EquipmentDoll from '../item-layout/EquipmentDoll.vue'
 import ItemGrid from '../item-layout/ItemGrid.vue'
 import ItemTile from './ItemTile.vue'
@@ -309,13 +308,13 @@ const layoutItems = computed(() => [
 ])
 /**
  * weapon set shown (0 = I, 1 = II): the one of the hand where an item arrives (4 and 5: I; 11 and 12: II), the set II
- * if items arrive in both; otherwise the one in hand at the last save, or the set I when the set II is empty
+ * if items arrive in both; otherwise the one in hand at the last save
  */
 const weaponSet = computed(() => {
   const slots = arriving.value.map((r) => r.x)
   if (slots.some((x) => x > 10)) return 1
   if (slots.some((x) => x === 4 || x === 5)) return 0
-  return hasSecondWeaponSet(ownerItems.value) ? ownerSetInHand.value - 1 : 0
+  return ownerSetInHand.value - 1
 })
 const arrivingIds = computed(() => arriving.value.map((r) => r.id))
 const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === place.value))

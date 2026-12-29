@@ -1,6 +1,7 @@
 import type { FavouriteItem, ItemRecord } from './api'
 import { SLOTS } from './dollSlots'
 import { t } from './i18n'
+import { withSet } from './weaponSets'
 
 type Key = Parameters<typeof t>[0]
 
@@ -8,12 +9,12 @@ type Key = Parameters<typeof t>[0]
 export const ownerLabel = (o: { name: string; folder: string; archived: boolean }): string =>
   o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
 
-/** name of the equipment slot `slot` (1 to 12); "(Weapon set 2)" for those of the weapon set II */
+/** name of the equipment slot `slot` (1 to 12); "(weapon set II)" for those of the weapon set II */
 export function slotName(slot: number): string | undefined {
   const s = SLOTS.find((d) => d.locations.includes(slot))
   if (!s) return undefined
   const name = t(`layout.slot.${s.key}` as Key)
-  return s.locations.indexOf(slot) === 1 ? `${name} (${t('layout.weaponSet', { n: 2 })})` : name
+  return s.locations.indexOf(slot) === 1 ? withSet(name, 1) : name
 }
 
 /**

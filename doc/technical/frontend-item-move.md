@@ -240,7 +240,6 @@ The window has no I / II choice. `weaponSet` of `ItemMoveDialog` chooses the set
 |---|---|
 | an item arrives in the slot 11 or 12 | II |
 | an item arrives in the slot 4 or 5 | I |
-| the slots 11 and 12 of the character are empty | I |
 | any other case | the set in hand at the last save (`weaponSetInHand`) |
 
 It draws:
@@ -416,12 +415,14 @@ The window of an owner holds, in order:
 
 | Case | Set shown |
 |---|---|
-| the slots 11 and 12 are empty: the layout offers no choice (`hasSecondWeaponSet`) | I |
 | the character has just been read for the first time, or after a failed reading | the set in hand at the last save (`weaponSetInHand`) |
 | the same character is read again | the set shown before |
 
-- An item can arrive in an empty set II, for example through "Move to…". The set I stays shown, and the choice appears.
-- The last item of the set II can leave while this set is shown. The set I is then shown. The set II comes back with the item, for example after **Undo**.
+- The title of the equipment offers the choice I / II, even when the set II is empty. So a first weapon can be dropped in its hands (slots 11 and 12).
+- `offersWeaponSets` hides the choice (`hideWeaponSets`) in two cases:
+  - the character is not read yet: the set in hand is not known;
+  - the save could not be read (`classId` -1).
+- A mule has no equipment here, so no choice. A mercenary has a single set.
 
 #### Choice of the owner (`OwnerPicker`)
 

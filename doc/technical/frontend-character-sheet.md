@@ -993,9 +993,9 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 | personal stash | 10×10 | always |
 
 - Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
-- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when both hold:
-  - slot 11 or 12 of the doll holds an item, hidden items included (`hasSwap`, from `hasSecondWeaponSet` of `weaponSets.ts`);
-  - the parent does not pass `hideWeaponSets`. The sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs). The bar offers it even when set II is empty, but never for a mule nor for a save that could not be read.
+- The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when the parent does not pass `hideWeaponSets`, even when the set II is empty:
+  - the sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs);
+  - `OwnerPanel` of the Transfer tab passes it until the character is read, and for a save that could not be read.
 - The prop `filter` dims the items that do not match the text. `CharacterLayout` gives their ids to `ItemGrid` and `EquipmentDoll` (prop `dimmed`). The tile gets the class `dimmed`, with an opacity of 0.22. It can still be clicked. The hidden items are filtered too.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
@@ -1033,7 +1033,7 @@ Each one is drawn as an item tile, with its image (`itemTypeIcon`: `assets/bases
 Where they are drawn:
 
 - those of the grids, in their grid;
-- those of the equipment (a quiver in a hand: slots 5 / 12, or 4 / 11), on the character's doll, for the weapon set they belong to. A hidden item in slot 11 or 12 counts as a second weapon set;
+- those of the equipment (a quiver in a hand: slots 5 / 12, or 4 / 11), on the character's doll, for the weapon set they belong to;
 - with the red background of `unusable` when listed there;
 - the Character tab passes them too, for its doll.
 
@@ -2304,7 +2304,8 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
 - `levelInSet(level, set)` writes a level with its set: "lvl 6 (weapon set II)";
-- `hasSecondWeaponSet(items)` tells whether the set II holds an item. The sheet does not use it. The Transfer tab and the window "Move to…" do.
+- `withSet(text, set)` writes a text with its set: "Right hand (weapon set II)";
+- `hasSecondWeaponSet(items)` tells whether the set II holds an item. No component uses it.
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 

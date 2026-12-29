@@ -540,8 +540,8 @@ describe('move window: layout of the chosen place', () => {
       expect(await drawn(1, axe, bow)).toEqual(['Bow', 'Shako'])
     })
 
-    it('shows the set I when it holds no item of the character', async () => {
-      expect(await drawn(1, axe)).toEqual(['Axe', 'Shako'])
+    it('shows it even when it is empty', async () => {
+      expect(await drawn(1, axe)).toEqual(['Shako'])
     })
 
     it('shows the set I when an item arrives in one of its hands', async () => {

@@ -632,7 +632,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 - **Choosing the owners:** each side has a list of the characters, a list of the mules and the button of the shared stash. The application remembers the two owners of each game mode.
 - **Free room:** above the grids of a character, the free cells and how many items of each size still fit. Hover a size to see where.
-- **Weapon set:** a character with an item in set **II** has a choice **I** / **II** beside the title of its equipment. It opens on the set it had in hand at the last save. A weapon dropped in a hand goes to the set displayed. When set **II** is empty, set **I** is displayed.
+- **Weapon set:** a choice **I** / **II** is beside the title of the equipment of a character. It opens on the set the character had in hand at the last save. A weapon dropped in a hand goes to the set displayed. You can display set **II** when it is empty, and drop a first weapon there.
 - **Shared stash:** it opens on **Overview**, with all its tabs together. A click on a tab shows this tab alone. An item dragged over a tab opens it too.
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
