@@ -2578,7 +2578,7 @@ The steps of each value:
 | Value | Steps |
 |---|---|
 | a statistic per level | the sum of the sources, rounded down to whole points |
-| the own damage of a skill | the synergies, the percents, then the points |
+| the own damage of a skill | the synergies, the percents, then the points. For Blessed Hammer, Concentration comes last |
 | the damage of an aura around its bearer, and of a missile per second | the whole points of one hit, then their multiplication |
 | the damage of the weapon with the own damage of the skill | each of the two in whole points, then their sum |
 
@@ -4746,7 +4746,7 @@ An aura without an invested point can go on the button too, when an item gives i
 | Picsou | Berserk, Battle Command | the same | none |
 | Ilda | Chain Lightning, Telekinesis | the same | none |
 
-Baltazar has two values of Blessed Hammer: 4658–4730 with the weapon set I, and 1709–1735 with the weapon set II. They are to check in the game.
+Baltazar has two values of Blessed Hammer: 4648–4719 with the weapon set I, and 1709–1735 with the weapon set II. A capture of the game confirms the first one. The second one is to check in the game.
 
 ### Values of a selected skill
 
@@ -5239,7 +5239,7 @@ The first rows are about the skill itself. The rows with a condition depend on t
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), and two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer), of [three spells](#examples-of-spells) and of two [kicks](#smite-and-the-kicks). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -5337,7 +5337,7 @@ A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and it
 
 The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
-The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer). The percent of the element is not in these captures. The values of the other spells are to check in the game.
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer) and for [three spells](#examples-of-spells). The percent of the element is not in these captures. The values of the other spells are to check in the game.
 
 ##### Blade Warp
 
@@ -5370,16 +5370,19 @@ flowchart TD
     T["Damage of the table at the level with the items,<br/>in 256ths of a point"] --> S["+ percentage of the synergies"]
     S --> E{"Damage of an element?"}
     E -->|yes| P["+ percent of the element:<br/>items and masteries added up"]
-    E -->|no, physical| H{"Blessed Hammer, with<br/>Concentration active?"}
-    P --> H
-    H -->|yes| C["+ half the percent of Concentration"]
-    H -->|no| O{"Poison?"}
-    C --> O
-    O -->|yes| L["× length in frames, / 256"]
-    O -->|no| W["/ 256"]
+    E -->|no, physical| O{"Poison?"}
+    P --> O
+    O -->|yes| L["× length in frames, / 256:<br/>whole points"]
+    O -->|no| W["/ 256: whole points"]
+    W --> H{"Blessed Hammer, with<br/>Concentration active?"}
+    L --> R["Damage of the spell"]
+    H -->|yes| C["+ half the percent of Concentration,<br/>rounded down"]
+    H -->|no| R
+    C --> R
 ```
 
-- Each step drops its remainder. The whole points come last.
+- Each step drops its remainder.
+- Concentration comes after the whole points. The other steps come before them.
 - The points of the synergies are the points invested alone.
 - The level 0 has no value. A skill that an item gives has a value from level 1.
 
@@ -5410,8 +5413,29 @@ Blessed Hammer takes a part of the percent of damage of Concentration. Its formu
 
 - Concentration counts when it is active on the character. Any [origin](#where-the-auras-come-from) of the aura counts. This last point is to check in the game.
 - No other aura counts.
-- The guide links the calculation 12 to this bonus and to `calc1`. This is to check in the game.
-- The bonus multiplies the damage after the synergies and after the percent of the magic. The place of this step is to check.
+- The guide links the calculation 12 to this bonus and to `calc1`. A capture of the game confirms the bonus and its half.
+
+Steps:
+
+1. Calculate the damage with the synergies and the percent of the magic. Keep the whole points.
+2. Take half of the percent of Concentration. Round it down to a whole percent.
+3. Raise the whole points by this percent. Round the result down.
+
+Without Concentration, the damage is the one of the step 1.
+
+**What the game confirms.** Baltazar has Blessed Hammer 25 and Concentration 20. In town, the game shows 4648–4719.
+
+| Step | Minimum | Maximum |
+|---|---|---|
+| damage of the table | 259 | 263 |
+| synergies, 560 % | 1709.4 | 1735.8 |
+| whole points | 1709 | 1735 |
+| Concentration, 345 % / 2 = 172.5 %, so 172 % | 1709 × 2.72 = 4648.48 | 1735 × 2.72 = 4719.2 |
+| damage shown | 4648 | 4719 |
+
+- With the half kept, 172.5 %, the minimum would be 4657.
+- With the decimals of the points kept, 1709.4, the minimum would be 4649.
+- Baltazar has no percent of the magic. That this percent comes before Concentration is to check in the game.
 
 ##### What the damage of a spell does not count
 
@@ -5439,15 +5463,17 @@ The lines share the points of the damage ([Whole points of the parts](#whole-poi
 
 ##### Examples of spells
 
-These values come from the tables. They are to check in the game.
+These values come from the tables. The last column names those that a capture of the game confirms.
 
-| Character | Skill and level | What raises it | Damage |
-|---|---|---|---|
-| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 15–6314 |
-| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 13–4050 |
-| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 |
-| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, Concentration 345 % / 2 | 4658–4730 |
-| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 |
+| Character | Skill and level | What raises it | Damage | Shown by the game |
+|---|---|---|---|---|
+| Ilda, weapon set I | Chain Lightning 28 | synergies 224 %, Lightning Mastery 29: 386 % | 15–6314 | to check |
+| Ilda, weapon set II | Chain Lightning 22 | synergies 224 %, Lightning Mastery 22: 302 % | 13–4050 | to check |
+| Baltazar | Blessed Hammer 25 | synergies 560 % | 1709–1735 | to check |
+| Baltazar, Concentration 20 active | Blessed Hammer 25 | synergies 560 %, [Concentration](#blessed-hammer-and-concentration) 172 % | 4648–4719 | yes |
+| Clood | Fist of the Heavens 22 | synergy 140 % | 1836–1956 | to check |
+| Eikar, weapon set I | Ring of Fire 29 | synergies 400 % | 1250–1450 | yes |
+| Eikar, weapon set I | Flame Wave 29, its [damage at once](#examples-of-damages-per-second) | synergies 600 % | 2772–3101 | yes |
 
 Calculation of the maximum of Chain Lightning 28 of Ilda:
 
@@ -5534,7 +5560,7 @@ These values come from the application alone. They are to check in the game:
 
 Some spells hit again and again. Their description shows an "average" damage "per second". The application gives this damage, and says that it is per second. It is not a total.
 
-The meaning of the calculations is deduced from the tables. No capture of the game confirms these values. They are to check in the game.
+The meaning of the calculations is deduced from the tables. A capture of the game confirms the values of [Flame Wave](#examples-of-damages-per-second). The others are to check in the game.
 
 | `descdam` | Skills | Damage that counts | Times per second | Formula of the description (`skilldesc.txt`) |
 |---|---|---|---|---|
@@ -5581,15 +5607,15 @@ The damage per second has these steps:
 
 | Rule | Source |
 |---|---|
-| the missile has the level of the skill | deduced from the game, to check |
+| the missile has the level of the skill | a capture of the game confirms it for Flame Wave. To check for the three others |
 | the screen shows the missile, not the damage at once | deduced from Abyss alone: its `ddam calc1` and `ddam calc2` are the 25 and the 12 of its damage per second. These two cells are empty for the three others. To check |
-| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. To check |
+| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. A capture of the game confirms it for `m1en`, with Flame Wave. To check for `m1nm` |
 | the missile of Flame Wave does not have the percent of the fire | its description uses `m1en`, and the three others `m1nm`. To check with "+x% to Fire Skill Damage" on an item |
 | the whole points come before × 25 / 12 for Abyss | its description, where `m1nm` is in whole points. To check |
 
 ##### Examples of damages per second
 
-These values come from the tables. They are to check in the game.
+These values come from the tables. A capture of the game confirms both damages of Flame Wave 29. The other values are to check in the game.
 
 | Character | Skill and level | What raises it | Damage per second | Damage at once |
 |---|---|---|---|---|
@@ -6294,7 +6320,7 @@ In town, the game shows lower values:
 | the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
 | an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
 
-Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). What the own aura of a character does in town was not checked.
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. An aura of the items of the character acts in town: the game shows it for the [Holy Shock of Azula](#percent-of-the-element-of-an-aura). The own aura of a character acts in town too: the game shows it for the [Blessed Hammer of Baltazar](#blessed-hammer-and-concentration), with Concentration.
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 

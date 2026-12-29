@@ -1251,7 +1251,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | poison (`poison`) | 100 × 256 |
 | a part of the physical damage dealt as an element (`Caster::part_of`) | 100 × 100 |
 | the damage of an aura around its bearer (`Caster::around`) | the one of the own damage of the skill, × 100 |
-| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × 800 for Concentration × the unit of `Count::whole_points` |
+| the own damage of a skill (`Cast::raised`) | 100 for the synergies × 100 for the percents × the unit of `Count::whole_points`, then × 100 for Concentration |
 | an advanced statistic (`advanced_lines`) | the one of `shown_fraction`: 128 for a percentage of 128ths, otherwise 1 |
 
 `Count::whole_points` turns the lines of a skill, in 256ths of a point, into points:
@@ -1265,7 +1265,7 @@ Rule: [Whole points of the parts](../functional/business-rules.md#whole-points-o
 | Test | What it checks |
 |---|---|
 | the tests of `shares.rs` | the example of the rule, equal decimals, whole, empty and negative parts, every list of four parts from −12 to 12 over the units 1 to 7, a single share after several steps, and the share at each step |
-| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step |
+| `the_lines_of_every_detail_of_every_reference_save_add_up_to_its_value` (`tests/details_add_up.rs`) | the details of every reference character and of its mercenary: both weapon sets, no aura, the auras of the others, then each aura of the character, and every skill selected. It also computes the exact lines of the spells and of the auras again: a whole line does not change, and the others stay less than one point from their exact value. Only Holy Shock and Sanctuary keep the share at each step. A damage with a line for an aura or for a mastery is not computed again |
 | `the_other_skills_give_the_whole_percent_of_every_synergy_of_the_game` (`spell_damage.rs`) | the synergies of every skill of every class add up to their percent |
 
 ### Damage of the character
@@ -1823,11 +1823,11 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
 | Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, raised by `SkillScreen.damage_formulas`. `ddam calc1` raises the minimum and `ddam calc2` the maximum. They apply to the whole points of one hit (`Steps::scaled`). `None` when a formula is not calculated |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
-| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
+| Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`). Concentration applies to the result of `Count::whole_points` |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It first calculates the formula with all the points. It then calculates it once per skill, with the points of this skill alone |
 | Vengeance | `Caster::part_of(physical, element, source, share)` | turns a percent of a physical damage into the damage of an element. The percents of this element raise it |
 | Percent of the element of a spell | `Caster::percents` | the percent of the items, then what each passive skill gives |
-| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration, and the part that the skill takes (`clc1`) |
+| Blessed Hammer and Concentration | `Caster::concentration`, `Cast::eighths` | the active Concentration with the whole percent that the skill takes, and the eighths of this part (`clc1`) |
 | Lines of the detail of a spell | `Source::Skill`, `Source::Synergy`, `Source::Percent`, `Source::Aura` | the lines. `Source::Synergy` holds the points invested in another skill |
 
 - `Caster::of` takes the levels, the passive skills and the auras of `SkillBonuses`.
@@ -1838,7 +1838,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Test | File | What it checks |
 |---|---|---|
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
-| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
+| `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration and its lines, with Might, without an aura. The half of the percent is rounded down |
+| `an_even_percent_of_concentration_raises_the_whole_points_of_blessed_hammer` | `src/statistics/spell_damage.rs` | a half without a remainder: only the points are rounded down first |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |

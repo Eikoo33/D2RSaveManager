@@ -909,7 +909,7 @@ mod tests {
         let hammer = |choice| buttons("Baltazar", &choice)[0].left.values.damage[0].max;
         let mut attack = SheetChoice::default();
         attack.buttons[0].right = Some(0);
-        assert_eq!(hammer(SheetChoice::default()), 4730);
+        assert_eq!(hammer(SheetChoice::default()), 4719);
         assert_eq!(hammer(attack.clone()), 1735);
 
         // without any aura, the values of the sheet have no change of the damage
