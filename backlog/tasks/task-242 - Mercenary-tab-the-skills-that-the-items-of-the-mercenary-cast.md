@@ -4,7 +4,7 @@ title: 'Mercenary tab: the skills that the items of the mercenary cast'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T11:50:03Z'
-updated_date: '2026-12-29T12:07:56Z'
+updated_date: '2026-12-29T12:09:23Z'
 labels:
   - backend
   - frontend
@@ -77,4 +77,14 @@ Capture of the user, 2026-12-29: Hoku, Barbarian of act 5 (Iron Skin), level 91,
 - Venom 15 adds 305-325 of poison to both weapons.
 - The 7 poison damage of the War Sword no longer count once Venom is active: the short length of Venom applies to them too, and less than 1 point is left.
 - Fade is not proved by this capture. The four resistances are at the cap of 75 %. In Hell only, fire, lightning and poison are at 74 % without Fade, and at 75 % with it.
+
+Second capture of the user, 2026-12-29: Hoku in Hell, Fade 15 of Treachery active, tooltip of the fire resistance. It replaces the line "Fade is not proved by this capture".
+
+| Value | Game | Application with Fade 15 of Treachery | Result |
+| --- | --- | --- | --- |
+| bonus to the fire resistance | +234 % | 159 (level) + 15 (Harlequin Crest) + 60 (Fade) = 234 | confirmed |
+| penalty of the difficulty | -100 % | -100 | confirmed |
+| fire resistance shown | 75 % | 75 (134, capped) | confirmed |
+
+Without Fade, the bonus would be 174 and the resistance 74 %.
 <!-- SECTION:NOTES:END -->
