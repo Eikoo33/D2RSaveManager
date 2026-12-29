@@ -177,7 +177,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
     - A Druid can use some skills both as a werewolf and as a werebear. Tick the shape in **Active skills**. Without a tick, the values are those of the werewolf.
     - Smite counts the damage of Holy Shield when you tick it in **Active skills**. A sentence on the card tells whether it counts.
-    - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**.
+    - An item can give an aura that hurts the enemies around your character, such as the Holy Shock of Dream. A card **Aura** then comes after those of the two buttons. It shows the level and the damage of the aura. The maximum is for the closest enemies. To remove the card, untick the aura in **Other auras**. Sanctuary changes no other value of the sheet, so it has no checkbox there. Its card always shows.
     - Each weapon set has its own two skills.
     - Your browser remembers your choices for each character.
     - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It also unticks all the **Active skills**. It shows only after you changed a skill or ticked an active skill. It does not change your choice of the auras.

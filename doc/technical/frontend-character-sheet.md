@@ -1488,7 +1488,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 `skillCards.ts` holds the type `SkillCard` and makes the cards:
 
 - `characterSkillCards(buttons, set, trees)` gives one card for the left button and one for the right button. `trees` are the names of the trees of the class;
-- `damageAuraCards(buttons)` gives one card per aura of `SkillButtons.auras`. These are the auras of the items that deal a damage around the character. `CharacterDetail` puts them after the two buttons;
+- `itemAuraCards(buttons)` gives one card per aura of `SkillButtons.auras`. These are the auras of the items that deal a damage around the character. `CharacterDetail` puts them after the two buttons;
 - `mercenarySkillCards(skills, set)` gives the card of the attack skill, then the card of the aura. A mercenary without an aura has one card.
 
 `set` is the weapon set of the character shown, 0 or 1. It chooses the values of the attack skill of the mercenary too.
@@ -1504,7 +1504,7 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `groups` | the skills that this button accepts, in the groups of the [menu](#skillmenu) | its attack skills, in one group without a name. None for the aura |
 | `note` | for an aura, `selectedSkills.activeAura` | for the aura, `selectedSkills.alwaysActive`: "It is always active." |
 
-A card of `damageAuraCards` differs from the two others of the character:
+A card of `itemAuraCards` differs from the two others of the character:
 
 | Field | Value |
 |---|---|
@@ -1638,7 +1638,7 @@ The type `AuraOption` is in `api.ts`:
 | `skillId` | the skill. The component does not use it |
 | `name` | the name of the skill, in the item language |
 | `origin` | `item`, `mercenary` or `mercenaryItem` |
-| `levels` | the level with each weapon set, I then II |
+| `levels` | the level with each weapon set, I then II. The active skills can change it, so `CharacterDetail` takes the options of each answer |
 | `sources` | the items that give the aura, for `item` and `mercenaryItem` |
 | `levelSources` | the items that only raise the level. The component does not use them |
 | `reachesCharacter`, `reachesMercenary` | whether the aura has an effect on the character, on its mercenary |
@@ -1654,6 +1654,8 @@ An aura is drawn when both conditions are true:
 
 - it has an effect on the wearer of the tab: `reachesCharacter` on the Character tab, `reachesMercenary` on the Mercenary tab;
 - the weapon set shown has it: `levels[weaponSet]` is not null.
+
+The API gives no option for Sanctuary, which changes no value of the sheet. So Sanctuary has a card (`itemAuraCards`) but no checkbox.
 
 An aura that is not drawn keeps its state in the stored choice. The text of `change` counts all the `options`. So the key of a ticked aura stays in it, even when the aura is not drawn. A change of tab or of weapon set then asks for no new reading. The choice is the same for both tabs and both sets.
 

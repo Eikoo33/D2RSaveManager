@@ -22,7 +22,7 @@ import { isMule, toastError } from '../../store'
 import { formatDate, t } from '../../i18n'
 import { moveCharacters } from '../../dialogs'
 import { auraChoice, chosenAuras } from '../../auraChoice'
-import { characterSkillCards, damageAuraCards, mercenarySkillCards } from '../../skillCards'
+import { characterSkillCards, itemAuraCards, mercenarySkillCards } from '../../skillCards'
 import {
   backToSavedSkills,
   chooseMercenarySkill,
@@ -642,7 +642,7 @@ async function restore() {
         >
           <template v-if="skillCards" #skills>
             <SelectedSkills
-              :cards="[...skillCards, ...damageAuraCards(skillButtons!)]"
+              :cards="[...skillCards, ...itemAuraCards(skillButtons!)]"
               :back="skillsChanged ? t('selectedSkills.reset') : null"
               :back-hint="t('selectedSkills.resetHint')"
               @choose="chooseSkillOf"

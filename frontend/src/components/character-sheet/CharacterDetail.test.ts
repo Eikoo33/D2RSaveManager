@@ -7,7 +7,7 @@ import {
   type AuraOption,
   type CharacterDetail as Sheet,
   type CharacterInfo,
-  type DamageAura,
+  type ItemAura,
   type FolderInfo,
   type GameMode,
   type ItemRecord,
@@ -2909,7 +2909,7 @@ describe('skills chosen for the buttons', () => {
       usable: [ATTACK, SMITE, MIGHT],
       left: skillButton(left, over),
       right: skillButton(right),
-      auras: [] as DamageAura[],
+      auras: [] as ItemAura[],
     })
     const TREES = [
       { name: 'Combat Skills', skills: [] },
@@ -2950,7 +2950,7 @@ describe('skills chosen for the buttons', () => {
 
     describe('with the auras of the items that deal a damage around the character', () => {
       const AROUND = 'Damage around the character. The maximum is for the closest enemies.'
-      const withAuras = (first: DamageAura[], second: DamageAura[] = []) => [
+      const withAuras = (first: ItemAura[], second: ItemAura[] = []) => [
         { ...buttons(97, 98), auras: first },
         { ...buttons(0, 0), auras: second },
       ]

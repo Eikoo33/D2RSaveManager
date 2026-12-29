@@ -1,5 +1,5 @@
 import type {
-  DamageAura,
+  ItemAura,
   DamageKind,
   DamageLine,
   MercenarySkill,
@@ -88,7 +88,7 @@ export const skillButton = (skillId: number, over: Partial<SkillButton> = {}): S
 })
 
 /** aura of an item that deals a damage around the character */
-export const HOLY_SHOCK: DamageAura = {
+export const HOLY_SHOCK: ItemAura = {
   skillId: 118,
   name: 'Holy Shock',
   icon: 'holyshock',

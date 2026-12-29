@@ -91,7 +91,7 @@ export const characterSkillCards = (
  * cards of the auras that the items of a character give and that deal a damage around it: nothing to choose there, the
  * user switches them off with the other auras (`AuraChoice`)
  */
-export const damageAuraCards = ({ auras }: SkillButtons): SkillCard<`aura${number}`>[] =>
+export const itemAuraCards = ({ auras }: SkillButtons): SkillCard<`aura${number}`>[] =>
   auras.map(({ skillId, name, icon, level, values }) => ({
     key: `aura${skillId}`,
     side: t('selectedSkills.auraCard'),

@@ -807,7 +807,7 @@ The icons of a mercenary are in one group without a title.
 
 `AuraChoice`. A compact block for the box of the main statistics. It is under the tables, on the Character and Mercenary tabs. The user chooses there the auras that count in the values with the skills. When the choice changes, the former values stay until the new ones are there. So the sheet does not flicker.
 
-The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button.
+The block is 10 px under the tables. Its title is "Other auras" / « Autres auras ». It has one checkbox per aura, because these auras act together. The active aura of the character is not there, because it is the skill of its right button. Sanctuary is not there either, because it changes no value of the sheet. An item that gives it still adds its card "Aura" to the [skills](#skills-of-the-buttons).
 
 - The block has no frame, because it goes inside a box that has one.
 - Its title is 11 px, in `--muted`, like the headers of the tables of statistics.

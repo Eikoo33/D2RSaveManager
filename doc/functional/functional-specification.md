@@ -955,6 +955,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Auras of the items**: an item can give an aura that deals a damage around the character, such as Holy Shock. Such an aura has its own card "Aura", after those of the two buttons. The card gives the name of the aura, its level and its damage, one line per type, with their sources.
       - A sentence says what the damage is: "Damage around the character. The maximum is for the closest enemies." / « Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches. »
       - The card shows only an aura that counts with the weapon set shown. The user removes it by unticking the aura in "Other auras" ([`RG-PERS-03`](#rg-pers-03)).
+      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. Its card always shows ([rule](business-rules.md#aura-that-an-item-gives)).
       - There is no other skill to choose on this card.
     - **Active skill that changes the values**: a sentence above the values of Smite tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.

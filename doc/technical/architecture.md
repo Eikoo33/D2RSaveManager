@@ -290,7 +290,7 @@ frontend/src/
                     per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
                     timedSkillsParameter() writes them for the request. Used by TimedSkillChoice and CharacterDetail
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
-                    groups of their menu. damageAuraCards() makes those of the auras of its items.
+                    groups of their menu. itemAuraCards() makes those of the auras of its items.
                     mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard
@@ -2263,7 +2263,7 @@ The inbound HTTP adapter (axum `Router`).
 |---|---|
 | `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
 | `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit; `zip_body`, the body of an import: missing, not `application/zip`, or larger than its own limit of 64 MiB |
-| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice`, or refuses the shape |
+| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice` |
 | `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
