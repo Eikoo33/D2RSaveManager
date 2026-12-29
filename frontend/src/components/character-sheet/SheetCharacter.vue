@@ -6,13 +6,15 @@ import AdvancedStats from './statistics/AdvancedStats.vue'
 import CharacterLayout from '../common/item-layout/CharacterLayout.vue'
 import LegendRow from '../common/LegendRow.vue'
 import StatsPanel from './statistics/StatsPanel.vue'
+import WeaponExchange from './WeaponExchange.vue'
 
 /**
  * Character tab of the sheet, in three blocks: the doll with the skills of the buttons under it (none for a mule), the
  * main statistics (with the defence, the attack rating and the damage), then the resistances and the advanced
  * statistics, under the first two or, in a wide window, beside them (wearer.css). Each block also shows the values that
  * the passive skills and the auras change. With two weapons in hand, each weapon has its attack rating and its damage.
- * A legend explains the colours of the values. A save that could not be read has only the doll.
+ * A button of the doll then simulates their exchange, and a notice under the doll says so. A legend explains the
+ * colours of the values. A save that could not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -28,12 +30,16 @@ defineProps<{
   selectedId?: string
   /** sheet of a backup copy */
   readOnly?: boolean
+  /** the two weapons of the set shown are exchanged: `stats` holds the simulated values */
+  exchanged: boolean
 }>()
 const emit = defineEmits<{
   /** item clicked on the doll */
   select: [item: ItemRecord]
   /** id of the item clicked in the detail of a value */
   pick: [itemId: string]
+  /** the simulation of the weapon set shown starts or stops */
+  exchange: []
 }>()
 
 /**
@@ -68,8 +74,17 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
             :selected-id="selectedId"
             :unusable="stats.unusableItems"
             :read-only="readOnly"
+            :exchanged="exchanged"
             @select="emit('select', $event)"
-          />
+          >
+            <template v-if="stats.twoWeapons?.[weaponSet]" #hands>
+              <WeaponExchange :exchanged="exchanged" @toggle="emit('exchange')" />
+            </template>
+          </CharacterLayout>
+          <p v-if="exchanged" class="simulation" role="status">
+            <strong>{{ t('exchange.simulation') }}</strong>
+            {{ t('exchange.notice') }}
+          </p>
           <slot name="skills" />
         </div>
         <!-- a save that could not be read has no class: its values are unknown, the API gives zeros -->
@@ -136,5 +151,15 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
 }
 .capped {
   background: var(--gold);
+}
+/* the weapons are exchanged: a dark band closed by a gold bar on its left */
+.simulation {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: var(--selection-bar) solid var(--gold);
+  background: color-mix(in srgb, var(--black) 34%, transparent);
+}
+.simulation strong {
+  color: var(--gold);
 }
 </style>

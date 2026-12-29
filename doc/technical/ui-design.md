@@ -919,6 +919,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 **Vertical gold bar of a selection.** A `--gold` bar on the left edge tells which line of a list is selected.
 
 - It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
+- One bar is not a selection: the notice of the simulated exchange of the two weapons has the same bar.
 - It takes no room: the text of the line does not move.
 - On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make the bar wider.
 
@@ -1082,6 +1083,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
+- **Exception: the exchange of the two weapons.** `WeaponExchange` is icon-only but **framed**, on the stone plate of a text button. Its look: [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - **Exception: the star of an item row** *(favourite lists)*. `FavouriteButtons` is icon-only but **framed** (`small star`). It has the size of the buffer button beside it. Its look:
   - the same flat dark plate, without the button stone;
   - 32 × 28 px, the star at 15 px;

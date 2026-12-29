@@ -1901,6 +1901,13 @@ export interface SheetChoice {
   mercenaryTimedSkills?: string
   /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
   mercenarySkill?: number
+  /**
+   * values of the weapon set I with its two weapons exchanged, a simulation that writes nothing; the items of the
+   * answer keep their real slots. Only sent when true
+   */
+  exchangedHands1?: true
+  /** the same for the weapon set II */
+  exchangedHands2?: true
 }
 
 /** character of a sheet and what is chosen on it, in the address */

@@ -978,6 +978,12 @@ const messages = {
   'overview.castRate': 'Cast',
   'overview.runWalk': 'Run / walk',
   'overview.magicFind': 'Magic items',
+  // simulated exchange of the two weapons in hand (Character tab)
+  'exchange.start':
+    'Simulate the exchange of the two weapons: the values of this tab are computed again. Your saves are not modified.',
+  'exchange.stop': 'Stop the simulation: put the two weapons back in place.',
+  'exchange.simulation': 'Simulation.',
+  'exchange.notice': 'The two weapons are exchanged. Your saves are not modified.',
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',

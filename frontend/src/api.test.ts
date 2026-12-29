@@ -240,6 +240,20 @@ describe('routes', { tags: ['unit'] }, () => {
       undefined,
     ],
     [
+      'character (weapons in hand exchanged)',
+      () => api.character('', 'Azula', { exchangedHands1: true, exchangedHands2: true }),
+      'GET',
+      '/api/character?folder=&name=Azula&exchangedHands1=true&exchangedHands2=true',
+      undefined,
+    ],
+    [
+      'backupCharacter (weapons in hand exchanged)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { exchangedHands2: true }),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&exchangedHands2=true',
+      undefined,
+    ],
+    [
       'character (what is not chosen is not sent)',
       () => api.character('', 'Azula', { auras: undefined, leftSkill1: undefined }),
       'GET',
@@ -279,7 +293,7 @@ describe('routes', { tags: ['unit'] }, () => {
       { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'inventory' } },
     ],
     [
-      'previewItemMove (emplacement)',
+      'previewItemMove (slot)',
       () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'mercenary', slot: 4 }),
       'POST',
       '/api/items/move/preview',

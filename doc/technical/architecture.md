@@ -2452,6 +2452,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout, summary |
 | Sheets | `OverviewSummary` | `character-sheet/` | summary of the key values of a character, under the grids of the Overview: survival, resistances in Hell, skills of the buttons, speeds and luck |
 | Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, skills of the buttons, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
+| Sheets | `WeaponExchange` | `character-sheet/` | button of the Character tab that simulates the exchange of the two weapons in hand. It stands on the doll |
 | Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, its skills, the same three blocks of statistics |
 | Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |

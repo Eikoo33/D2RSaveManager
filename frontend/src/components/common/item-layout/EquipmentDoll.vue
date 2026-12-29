@@ -45,6 +45,8 @@ const props = defineProps<{
   dimmed?: string[]
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
+  /** the items of the two hands are drawn in the cell of each other, outlined; they keep their real slots */
+  exchanged?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -55,12 +57,22 @@ const emit = defineEmits<{
   /** number of the game of the slot where the item is dropped */
   drop: [slot: number]
 }>()
+/** `hands`: what stands between the right hand and the torso, in the free cells of the doll (column 3, rows 2 to 5) */
+defineSlots<{ hands?(): unknown }>()
 
 /** number of the game of the slot, for the weapon set shown */
 const slotLocation = (slot: DollSlot) => slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
 
+/** key of the other hand */
+const OTHER_HAND: Record<string, string> = { rhand: 'lhand', lhand: 'rhand' }
+/** slot whose item is drawn in the cell of the other hand, for a hand of exchanged weapons */
+const exchangedSlot = (slot: DollSlot) =>
+  props.exchanged ? props.slots.find((s) => s.key === OTHER_HAND[slot.key]) : undefined
+
+/** item drawn in the slot */
 function slotItem(slot: DollSlot): ItemRecord | undefined {
-  return props.items.find((r) => r.x === slotLocation(slot))
+  const location = slotLocation(exchangedSlot(slot) ?? slot)
+  return props.items.find((r) => r.x === location)
 }
 
 /** true if the item is picked for a move; never on a backup copy, whose items have the ids of the live ones */
@@ -140,6 +152,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
             arriving: arriving?.includes(slotItem(slot)!.id),
             unusable: unusable?.includes(slotItem(slot)!.id),
             dimmed: dimmed?.includes(slotItem(slot)!.id),
+            exchanged: exchangedSlot(slot),
           },
         ]"
         :title="slotItem(slot)!.item.name"
@@ -165,6 +178,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         <PickMark v-if="picked(slotItem(slot)!.id)" class="corner corner-left corner-bottom" />
       </button>
     </div>
+    <slot name="hands" />
   </div>
 </template>
 
@@ -243,6 +257,12 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
 .tile.arriving {
   outline: 2px solid var(--buffer);
   outline-offset: -1px;
+}
+/* weapon drawn in the cell of the other hand (simulation of the Character tab): gold dashes over its border. A tile
+   that has the focus keeps the outline of the focus */
+.tile.exchanged:not(:focus-visible) {
+  outline: 2px dashed var(--gold);
+  outline-offset: -2px;
 }
 .tile.eth {
   opacity: 0.7;

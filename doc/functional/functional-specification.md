@@ -431,6 +431,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Exchange of the two weapons**: a button simulates it ([`EF-PERS-15`](#ef-pers-15)).
   - **Skills of the two buttons**: a block under the equipment doll ([`RG-PERS-08`](#rg-pers-08)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Choice of the active skills**: it is under the choice of the auras ([`RG-PERS-10`](#rg-pers-10)).
@@ -680,6 +681,26 @@ The interface is a web application, served on the user's machine by the backend,
   - **Place**: under the inventory and the personal stash, at the right of the mercenary. In a narrow window, the columns wrap. The summary then goes under all the grids, and its parts wrap too.
   - **Read only**: a click on the summary does nothing. The detail of a value is on the Character tab.
   - **No summary**: a mule and a save that cannot be read have none. The sheet of a backup has one.
+
+- <a id="ef-pers-15"></a>**EF-PERS-15** Simulated exchange of the two weapons in hand, in the Character tab. The hand of a weapon changes the values of the character. This simulation shows them with the two weapons exchanged. It never writes a save.
+  - **Button**: it stands on the equipment doll, between the right hand and the armor. Its sign is ⇄. It is there when the weapon set shown has two weapons that the character can use ([`RG-PERS-07`](#rg-pers-07)). It is on the sheet of a backup too.
+  - **Tooltip**: it says what a click does, in the interface language.
+
+    | State | Text (en / fr) |
+    |---|---|
+    | no simulation | "Simulate the exchange of the two weapons: the values of this tab are computed again. Your saves are not modified." / « Simuler l'échange des deux armes : les valeurs de cet onglet sont recalculées. Vos sauvegardes ne sont pas modifiées. » |
+    | simulation | "Stop the simulation: put the two weapons back in place." / « Arrêter la simulation : remettre les deux armes à leur place. » |
+
+  - **During the simulation**:
+    - each weapon is drawn in the hand of the other one;
+    - all the values of the tab count the exchange: the statistics, the resistances, the advanced statistics, the skills and their details;
+    - a notice under the doll says "Simulation. The two weapons are exchanged. Your saves are not modified." / « Simulation. Les deux armes sont échangées. Vos sauvegardes ne sont pas modifiées. ».
+  - **Choices**: the auras, the active skills and the skills of the buttons count in the simulation as they do without it.
+  - **Other tabs**: they keep the real equipment and the real values.
+  - **Items**: a weapon keeps its real slot. A click on it opens its own card.
+  - **Weapon set**: each weapon set is simulated apart. The simulation of a set is still there when the user comes back to it.
+  - **End**: a second click puts the weapons back. The simulation of a set also stops when a new scan no longer finds two usable weapons in it. The application does not remember the simulation. A sheet opened again, or another character, starts with the real equipment.
+  - **Failure**: when the simulated values cannot be read, the tab shows the real equipment and the real values. A message gives the error.
 
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:

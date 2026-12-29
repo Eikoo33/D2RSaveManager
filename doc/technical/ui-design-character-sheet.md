@@ -594,6 +594,18 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 - A mule has neither the doll nor the Skills block.
 - The values stay close to their labels, since no block passes its width.
 
+**Exchange of the two weapons.** The button (`WeaponExchange`) stands on the equipment doll, in the free cells between the right hand and the armor. It changes neither the size nor the place of the doll.
+
+| Part | Look |
+|---|---|
+| button | framed, on the stone plate of a text button. As wide as one cell, in the proportion 7 : 5. In the middle of the height of the right hand. No padding |
+| sign | two opposite arrows (⇄), an inline SVG as wide as half the button. It has the colour of the text |
+| sign during the simulation | `--gold`. The background and the frame of the button do not change |
+| the two weapons during the simulation | each one in the cell of the other, at its own size. A 2 px dashed `--gold` outline lies over the border. A tile that has the keyboard focus shows the outline of the focus instead |
+| notice during the simulation | under the doll, above the Skills block. A dark band (34 % black) with a `--gold` bar on its left edge (`--selection-bar`). The word "Simulation." is bold, in `--gold` |
+
+The button is icon-only but framed. It has a `title` and an `aria-label`, which say what the next click does.
+
 **Blocks of statistics**. Each statistics column of the Character and Mercenary tabs is a block (`.panel`, see "Frames of the character sheet").
 
 - Its title is inside the block. It has the panel-title style, like the title above the equipment doll next to it.

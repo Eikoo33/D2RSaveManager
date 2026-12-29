@@ -8,7 +8,7 @@ import { endItemDrag } from '../../../itemDrag'
 import { itemTypeIcon } from '../../../itemTypeIcons'
 import { store } from '../../../store'
 import { clearPicks, togglePick } from '../../../selection'
-import { MERC_COLS, MERC_ROWS, MERC_SLOTS } from '../../../dollSlots'
+import { MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS as CHARACTER_SLOTS } from '../../../dollSlots'
 import EquipmentDoll, { type DollSlot } from './EquipmentDoll.vue'
 import ItemGrid from './ItemGrid.vue'
 
@@ -44,6 +44,7 @@ const doll = (
     unusable?: string[]
     dimmed?: string[]
     readOnly?: boolean
+    exchanged?: boolean
   } = {},
 ) =>
   mount(EquipmentDoll, { props: { items, slots: SLOTS, cols: 8, rows: 7, ...extra } })
@@ -480,5 +481,45 @@ describe('footprint of the dragged item, on the doll', () => {
     expect(outlinedIn(merc, MERC_SLOTS)).toEqual([['torso', true]])
     await rhand.trigger('dragenter')
     expect(outlinedIn(merc, MERC_SLOTS)).toEqual([['rhand', true]])
+  })
+})
+
+describe('two weapons exchanged for display', () => {
+  const sword = equipped('sword', 4)
+  const club = equipped('club', 5, { invHeight: 2 })
+  const helm = equipped('helm', 1)
+  const second = [equipped('axe', 11), equipped('mace', 12)]
+  const exchangedDoll = (weaponSet: number, exchanged = true) =>
+    mount(EquipmentDoll, {
+      props: { items: [sword, club, helm, ...second], slots: CHARACTER_SLOTS, cols: 8, rows: 7, weaponSet, exchanged },
+    })
+  /** ids of the items drawn in the slots of the right hand, of the left hand and of the head */
+  const drawn = (w: VueWrapper) =>
+    ['rhand', 'lhand', 'head'].map((key) => {
+      const slot = w.findAll('.slot')[CHARACTER_SLOTS.findIndex((s) => s.key === key)]!
+      return slot.get('.tile').attributes('data-item-id')
+    })
+  const outlined = (w: VueWrapper) => w.findAll('.tile.exchanged').map((tile) => tile.attributes('data-item-id'))
+
+  it('draws each weapon of the set shown in the cell of the other one, outlined, at its own size', () => {
+    const w = exchangedDoll(0)
+    expect(drawn(w)).toEqual(['club', 'sword', 'helm'])
+    expect(outlined(w).sort()).toEqual(['club', 'sword'])
+    const heights = w.findAll<HTMLElement>('.tile.exchanged').map((tile) => tile.element.style.height)
+    expect(heights).toEqual(['calc((100% - 9px) / 4 * 2 + 3px)', 'calc((100% - 9px) / 4 * 3 + 6px)'])
+    expect(drawn(exchangedDoll(1))).toEqual(['mace', 'axe', 'helm'])
+  })
+
+  it('leaves the weapons in their cells, without an outline, when they are not exchanged', () => {
+    const w = exchangedDoll(0, false)
+    expect(drawn(w)).toEqual(['sword', 'club', 'helm'])
+    expect(outlined(w)).toEqual([])
+  })
+
+  it('selects the item of the tile clicked, with its real slot', async () => {
+    const w = exchangedDoll(0)
+    await w.get('[data-item-id="sword"]').trigger('click')
+    expect(w.emitted('select')).toEqual([[sword]])
+    expect(sword.x).toBe(4)
   })
 })

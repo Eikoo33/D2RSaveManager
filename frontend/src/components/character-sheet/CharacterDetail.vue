@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import {
   api,
   type AuraOption,
@@ -137,6 +137,18 @@ const weaponSet = computed({
   get: () => (mule.value ? 0 : chosenWeaponSet.value),
   set: (set) => (chosenWeaponSet.value = set),
 })
+/**
+ * weapon sets (I, II) whose two weapons the user exchanged in the Character tab, to see its values change. A
+ * simulation: nothing is written nor remembered, and another character starts without it
+ */
+const exchanges = ref([false, false])
+/** last simulated answer: its statistics and the weapon sets exchanged in it; always read with the real one shown */
+const simulation = shallowRef<{ stats: CharacterStats; sets: boolean[] } | null>(null)
+/** the exchange of a weapon set is shown: asked, and its values are there. Its tiles never move without its values */
+const isExchanged = (set: number) => exchanges.value[set]! && !!simulation.value?.sets[set]
+const exchanged = computed(() => isExchanged(weaponSet.value))
+/** statistics of the Character tab, the simulated ones or the real ones; every other tab shows the real ones */
+const characterTabStats = computed(() => (exchanged.value ? simulation.value!.stats : stats.value))
 /** what the floating cards are measured from: the tab bar, the body that places them */
 const bar = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
@@ -206,7 +218,8 @@ let countedAuras: string | null = null
 /**
  * reads the sheet with the auras `asked`, the skills remembered for the buttons and the active skills. The auras to
  * choose from are only known once it is read: without `asked`, the answer counts the default choice, and another choice
- * remembered for the character asks for a second answer, the only one shown
+ * remembered for the character asks for a second answer, the only one shown. With weapons exchanged, one more answer
+ * gives the simulated values: both are shown together, or the simulation stops when it fails
  */
 async function load(asked?: string) {
   const reading = ++lastReading
@@ -220,6 +233,8 @@ async function load(asked?: string) {
     holdCards()
     shownId = ''
     fill(NOTHING_READ)
+    exchanges.value = [false, false]
+    simulation.value = null
     loading.value = true
   }
   try {
@@ -231,11 +246,23 @@ async function load(asked?: string) {
     // even a late answer tells that a picked item has disappeared
     if (!readOnly) prunePicks(id, all)
     if (reading !== lastReading) return
+    // a set that no longer has two usable weapons has nothing to exchange
+    const sets = exchanges.value.map((on, set) => on && !!res.stats.twoWeapons?.[set])
+    let simulated: CharacterSheet | null = null
+    if (sets.includes(true)) {
+      const hands = { exchangedHands1: sets[0] || undefined, exchangedHands2: sets[1] || undefined }
+      simulated = await read(folder, name, { ...chosen, auras: wanted, ...hands }).catch((e) => {
+        if (reading === lastReading) toastError(e)
+        return null
+      })
+      if (reading !== lastReading) return
+    }
     if (id !== shownId) chosenWeaponSet.value = res.weaponSetInHand - 1
     shownId = id
     countedAuras = wanted
     skillsChanged.value = hasChosenSkills(skillsChosen) || timedSkills !== undefined
     fill(res)
+    simulation.value = simulated && { stats: simulated.stats, sets }
     reread(all)
   } catch (e) {
     if (reading !== lastReading) return
@@ -244,7 +271,11 @@ async function load(asked?: string) {
     // the cards held are those of the former character
     if (!shownId) reread([])
   } finally {
-    if (reading === lastReading) loading.value = false
+    if (reading === lastReading) {
+      loading.value = false
+      // an exchange whose values did not come is given up: a click asks for it again
+      exchanges.value = exchanges.value.map((_, set) => isExchanged(set))
+    }
   }
 }
 
@@ -263,13 +294,17 @@ function chooseAuras(chosen: string) {
   void load(chosen)
 }
 
-/** skills of the two buttons with the weapon set shown, none for a save that could not be read */
-const skillButtons = computed(() => stats.value?.skillButtons[weaponSet.value])
-/** their cards */
-const skillCards = computed(() => {
-  const buttons = skillButtons.value
+/** cards of the skills of the two buttons with the weapon set shown, none for a save that could not be read */
+function skillCardsOf(from: CharacterStats | null) {
+  const buttons = from?.skillButtons[weaponSet.value]
   const trees = skills.value.trees.map((tree) => tree.name)
   return buttons && characterSkillCards(buttons, weaponSet.value, trees)
+}
+const skillCards = computed(() => skillCardsOf(stats.value))
+/** those of the Character tab, with the cards of the auras of the items */
+const characterTabCards = computed(() => {
+  const cards = skillCardsOf(characterTabStats.value)
+  return cards && [...cards, ...itemAuraCards(characterTabStats.value!.skillButtons[weaponSet.value]!)]
 })
 /**
  * skills of the mercenary. A remembered skill that it does not have (another one was hired) is ignored by the API: the
@@ -278,6 +313,12 @@ const skillCards = computed(() => {
 const mercenarySkills = computed(() => mercenaryStats.value?.skills)
 /** a choice of the skills, selected or active, is remembered: the sheet is read again, with the same auras */
 const readSkills = () => load(countedAuras ?? undefined)
+/** the user exchanges the two weapons of the set shown, or puts them back: the real values are already there */
+function exchangeWeapons() {
+  const on = !exchanges.value[weaponSet.value]
+  exchanges.value = exchanges.value.map((other, set) => (set === weaponSet.value ? on : other))
+  if (on) void readSkills()
+}
 function chooseSkillOf(chosen: string, skillId: number) {
   const { key, button } = skillCards.value!.find((card) => card.key === chosen)!
   chooseSkill(mode.value, props.character.id, key, skillId, button.savedSkillId)
@@ -644,21 +685,23 @@ async function restore() {
           :weapon-set="weaponSet"
           :character="character"
           :mule="mule"
-          :stats="stats"
+          :stats="characterTabStats"
           :items="items"
           :hidden-items="hiddenItems"
           :selected-id="selected?.id"
           :read-only="readOnly"
+          :exchanged="exchanged"
           @select="selected = $event"
           @pick="selectItem"
+          @exchange="exchangeWeapons"
         >
-          <template v-if="skillCards" #skills>
+          <template v-if="characterTabCards" #skills>
             <SelectedSkills
-              :cards="[...skillCards, ...itemAuraCards(skillButtons!)]"
+              :cards="characterTabCards"
               :back="skillsChanged ? t('selectedSkills.reset') : null"
               :back-hint="t('selectedSkills.resetHint')"
-              :enchanted="isEnchanted(stats!.timedSkills[weaponSet])"
-              :attack="attackDamage(stats!, weaponSet)"
+              :enchanted="isEnchanted(characterTabStats!.timedSkills[weaponSet])"
+              :attack="attackDamage(characterTabStats!, weaponSet)"
               @choose="chooseSkillOf"
               @reset="forgetSkills"
               @pick="selectItem"
@@ -675,7 +718,7 @@ async function restore() {
               @change="chooseAuras"
             />
             <TimedSkillChoice
-              :options="stats!.timedSkills[weaponSet]"
+              :options="characterTabStats!.timedSkills[weaponSet]"
               :mode="mode"
               :character-id="character.id"
               :weapon-set="weaponSet"

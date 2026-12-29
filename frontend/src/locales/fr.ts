@@ -986,6 +986,11 @@ const messages: Record<Key, string> = {
   'overview.castRate': 'Incantation',
   'overview.runWalk': 'Marche / course',
   'overview.magicFind': 'Objets magiques',
+  'exchange.start':
+    "Simuler l'échange des deux armes : les valeurs de cet onglet sont recalculées. Vos sauvegardes ne sont pas modifiées.",
+  'exchange.stop': 'Arrêter la simulation : remettre les deux armes à leur place.',
+  'exchange.simulation': 'Simulation.',
+  'exchange.notice': 'Les deux armes sont échangées. Vos sauvegardes ne sont pas modifiées.',
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
   'stats.advanced': 'Statistiques avancées',
