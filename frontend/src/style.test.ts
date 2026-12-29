@@ -990,7 +990,7 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
 
   it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
     expect(rule(view, '.layout')).toContain('--list-width: 264px;')
-    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr) auto;')
+    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr);')
     expect(rule(view, '.layout.has-drawer')).toContain(
       'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
     )

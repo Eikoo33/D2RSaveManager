@@ -441,7 +441,8 @@ function onMoved() {
       </div>
     </main>
 
-    <Transition name="slide">
+    <!-- removed at once when it closes: kept for an animation, it would leave less room to the cards of the list -->
+    <Transition name="slide" @leave="(_, done) => done()">
       <aside v-if="opened" class="drawer window">
         <CharacterDetail :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
       </aside>
@@ -454,7 +455,7 @@ function onMoved() {
   /* list beside an open sheet: one row per character */
   --list-width: 264px;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) auto;
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   padding: var(--window-gap);
@@ -467,9 +468,6 @@ function onMoved() {
 .main,
 .drawer {
   margin-left: var(--window-gap);
-}
-.layout.has-drawer .drawer {
-  width: auto;
 }
 .toolbar {
   display: flex;
@@ -598,19 +596,12 @@ select.on {
   background: currentColor;
   opacity: 0.5;
 }
-.drawer {
-  /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto
-     column, where its max-content width (panels of the layout as wide as the window) would crush the list */
-  width: min(720px, 0.55 * var(--screen-width));
-}
-.slide-enter-active,
-.slide-leave-active {
+.slide-enter-active {
   transition:
     transform 0.18s ease,
     opacity 0.18s ease;
 }
-.slide-enter-from,
-.slide-leave-to {
+.slide-enter-from {
   transform: translateX(30px);
   opacity: 0;
 }
