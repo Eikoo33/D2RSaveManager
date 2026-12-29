@@ -664,7 +664,7 @@ Source of a bonus:
 
 From top to bottom:
 
-1. a button that emits `back`. It is a [`BackButton`](frontend.md#back-button-backbutton) with `quests.summary.back` ("Summary" / « Résumé »), the same as on the Quests tab. For an aura of the mercenary, it is a plain framed button without an arrow, `skills.detail.close` ("Close" / « Fermer »);
+1. a button that emits `back`. It is a [`BackButton`](frontend.md#back-button-backbutton) with `quests.summary.back` ("Summary" / « Résumé »), the same as on the Quests tab. For an aura of the mercenary, it is a plain framed button without an arrow. Its label is then `skills.detail.close` ("Close" / « Fermer »);
 2. the icon at 64 px (`skillIcon`, or the name written in the frame, `.no-image`), next to the name (`h4.detail-name`) and its origin (`.origin`). The global class `detail-name` gives the name the display font. The origin is:
    - a tree skill: the tree name;
    - a skill from items: `skills.detail.fromItems`;

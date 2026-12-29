@@ -3194,7 +3194,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 
 ### Back button (`BackButton`)
 
-`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds a decorative SVG, an arrow with two right angles, then its text (slot). The parent listens to its `click`.
+`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds a decorative SVG, then its text (slot). The SVG is an arrow with two right angles. The parent listens to its `click`.
 
 | Used by | Text | Goes back to |
 |---|---|---|
@@ -3203,7 +3203,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `QuestDetails` | `quests.summary.back`, "Summary" | the summary of the quests |
 | `SkillDetails`, on the Skills tab | `quests.summary.back`, "Summary" | the summary of the skills |
 
-For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instead: it closes a detail.
+For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instead. This button closes a detail.
 
 ### Text with elements inside it (`SlottedText`)
 

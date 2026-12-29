@@ -717,7 +717,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 - one box per list: tick a list to add the item to it, untick it to take the item out;
 - a field and **Create**, which creates a list with the item in it;
-- **Manage the lists**, which opens the Favourites sub-tab on the lists that hold the item. A box at the top of the window of the lists then names this item, with its picture. **Show every list**, above the box, brings the other lists back.
+- **Manage the lists**, which opens the Favourites sub-tab on the lists that hold the item. At the top of the window of the lists, a box then shows the name and the picture of this item. The button **Show every list** is above the box. It brings the other lists back.
 
 **Adding several items.** **Add to a list…**, in the selection bar (sheets and Transfer tab), adds every picked item to the list chosen, or to a new one. A message says what was added and what was skipped.
 

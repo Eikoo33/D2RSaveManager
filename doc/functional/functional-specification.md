@@ -3108,10 +3108,10 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - <a id="ef-fav-08"></a>**EF-FAV-08** Lists of one item. The menu of the star and the box under the card open the Favourites sub-tab on the lists of an item ([EF-FAV-03](#ef-fav-03)).
   - **Window of the lists**: it shows only the lists that hold the item. Above them, from top to bottom:
     1. the button "Show every list" / "Montrer toutes les listes". It ends the view;
-    2. a box: "Lists of {item}" / "Listes de {item}", then "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet.". The picture of the item is on the left of these two lines. It stays when the item leaves its last list.
+    2. a box: "Lists of {item}" / "Listes de {item}", then "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet.". The picture of the item is on the left of these two lines. The picture stays when the item leaves its last list.
 
-    The button and the box stay in place while the lists scroll. After the button, the keyboard goes on from the lists.
-  - **Item in no list**: the button and the box stay. The box says "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, "No favourite list yet." / "Aucune liste de favoris pour le moment." is written under the box.
+    The button and the box stay in place while the lists scroll. Once the button is pressed, the keyboard goes on from the first list.
+  - **Item in no list**: the button and the box stay. The box says "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." too, under the box.
   - **Open list**: the first of these that applies:
     1. the list clicked in the box under the card;
     2. the list already open, when it holds the item;
