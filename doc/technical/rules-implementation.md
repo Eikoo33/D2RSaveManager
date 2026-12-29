@@ -2008,7 +2008,7 @@ Where the values take the auras:
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
-- `available_auras` and `available_mercenary_auras` both call `auras_with`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` both call `auras_at` with the levels of the skills. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.

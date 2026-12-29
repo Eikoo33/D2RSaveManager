@@ -11,8 +11,8 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
-use super::timed_skills::{levels_with, mercenary_skills_with};
+use super::mercenary_skills::mercenary_skills;
+use super::skills::{CharacterSkill, CharacterSkills, character_skills, mercenary_item_auras};
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -145,8 +145,9 @@ pub fn available_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    let no_choice = AuraChoice::default();
-    auras_with(Wearer::Character, kind, character, weapon_set, &no_choice)
+    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
+    let hired = mercenary_skills(kind, character);
+    auras_at(Wearer::Character, kind, character, &levels, &hired)
 }
 
 /// The auras that can act on the mercenary of `character`, dead or alive, like
@@ -157,31 +158,30 @@ pub fn available_mercenary_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    let no_choice = AuraChoice::default();
-    auras_with(Wearer::Mercenary, kind, character, weapon_set, &no_choice)
+    let levels = character_skills(kind, SkillsAndClasses::game(kind), character, weapon_set);
+    let hired = mercenary_skills(kind, character);
+    auras_at(Wearer::Mercenary, kind, character, &levels, &hired)
 }
 
-/// The auras that can act on `wearer`, those it bears first, then in the order of their origins, at
-/// the levels that Battle Command gives when `choice` makes it active.
-pub(super) fn auras_with(
+/// The auras that can act on `wearer`, those it bears first, then in the order of their origins,
+/// for a `character` of skills `levels` whose mercenary has the skills `hired`.
+pub(super) fn auras_at(
     wearer: Wearer,
     kind: GameKind,
     character: &Character,
-    weapon_set: WeaponSet,
-    choice: &AuraChoice,
+    levels: &CharacterSkills,
+    hired: &[CharacterSkill],
 ) -> Vec<AvailableAura> {
     let skills = SkillsAndClasses::game(kind);
     let tables = CodecTables::game(kind);
-    let levels = levels_with(kind, character, weapon_set, choice);
-    let level_of = |name: &str| character_level(skills, &levels, name);
+    let level_of = |name: &str| character_level(skills, levels, name);
     let own = levels.class.iter().chain(&levels.items);
     let own = own.filter(|skill| skill.level.with_items > 0);
     let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
-    let hired = mercenary_skills_with(kind, character, weapon_set, choice)
-        .into_iter()
-        .map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level));
+    let hired = hired.iter();
+    let hired = hired.map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level.clone()));
     let worn_by_the_mercenary = mercenary_item_auras(kind, character)
         .into_iter()
         .map(|aura| (AuraOrigin::MercenaryItem, aura.skill_id, aura.level));
