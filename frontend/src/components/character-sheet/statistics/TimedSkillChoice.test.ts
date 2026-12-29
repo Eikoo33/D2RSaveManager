@@ -4,22 +4,39 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { GameMode, Status, TimedSkillOption } from '../../../api'
 import { store } from '../../../store'
 import { switchTimedSkill, timedSkillChoice } from '../../../timedSkillChoice'
-import { BATTLE_ORDERS, CONCENTRATE, FERAL_RAGE, SHOUT, WEREBEAR, WEREWOLF } from '../../../timedSkills.fixture'
+import {
+  BATTLE_ORDERS,
+  CHILLING_ARMOR,
+  CONCENTRATE,
+  ENCHANT,
+  FERAL_RAGE,
+  FROZEN_ARMOR,
+  MAUL,
+  SHIVER_ARMOR,
+  SHOUT,
+  WEREBEAR,
+  WEREWOLF,
+} from '../../../timedSkills.fixture'
 import TimedSkillChoice from './TimedSkillChoice.vue'
 
 const MODE: GameMode = { gameKind: 'rotw', hardcore: false }
 const BARBARIAN = [SHOUT, CONCENTRATE, BATTLE_ORDERS]
-const DRUID = [WEREWOLF, WEREBEAR, FERAL_RAGE]
+const SORCERESS = [FROZEN_ARMOR, SHIVER_ARMOR, ENCHANT, CHILLING_ARMOR]
+const DRUID = [WEREWOLF, WEREBEAR, FERAL_RAGE, MAUL]
 
 const block = (options: TimedSkillOption[], over: Record<string, unknown> = {}) =>
   mount(TimedSkillChoice, { props: { options, mode: MODE, characterId: '/Picsou', weaponSet: 0, ...over } })
 type W = ReturnType<typeof block>
-/** lines drawn: the text of each one, `[x]` in front when it is ticked */
+/** lines drawn: the text of each one after its box `[x]` or its radio button `(x)`, set in when it goes with another */
 const lines = (w: W) =>
   w.findAll('label').map((label) => {
-    const { checked } = label.get<HTMLInputElement>('input[type="checkbox"]').element
-    return `${checked ? '[x]' : '[ ]'} ${label.text().replace(/\s+/g, ' ')}`
+    const { checked, type } = label.get('input').element
+    const mark = checked ? 'x' : ' '
+    const control = type === 'radio' ? `(${mark})` : `[${mark}]`
+    return `${label.classes('under') ? '  ' : ''}${control} ${label.text().replace(/\s+/g, ' ')}`
   })
+/** the same without the levels */
+const states = (w: W) => lines(w).map((line) => line.split(' ·')[0])
 const tick = (w: W, name: string, on = true) =>
   w
     .findAll('label')
@@ -67,13 +84,116 @@ describe('choice of the active skills', () => {
     expect(w.emitted('change')).toHaveLength(3)
   })
 
-  it('unticks at once the skills that the new one excludes', async () => {
-    const w = block(DRUID)
-    await tick(w, 'Werewolf')
-    await tick(w, 'Feral Rage')
-    expect(lines(w).map((l) => l.slice(0, 8))).toEqual(['[x] Were', '[ ] Were', '[x] Fera'])
-    await tick(w, 'Werebear')
-    expect(lines(w).map((l) => l.slice(0, 8))).toEqual(['[ ] Were', '[x] Were', '[ ] Fera'])
+  describe('skills that exclude each other', () => {
+    it('are radio buttons after the boxes, in a group that says it, with none of them first', () => {
+      const w = block(SORCERESS)
+      expect(lines(w)).toEqual([
+        '[ ] Enchant · lvl 7',
+        '(x) None',
+        '( ) Frozen Armor · lvl 7',
+        '( ) Shiver Armor · lvl 7',
+        '( ) Chilling Armor · lvl 7',
+      ])
+      const group = w.get('fieldset fieldset')
+      expect(group.get('legend').text()).toBe('Only one at a time')
+      expect(group.findAll('input')).toHaveLength(4)
+    })
+
+    it('have their block without any box', () => {
+      expect(states(block([FROZEN_ARMOR, SHIVER_ARMOR]))).toEqual(['(x) None', '( ) Frozen Armor', '( ) Shiver Armor'])
+    })
+
+    it('leave their place to the one picked, and to none of them, without a change of the boxes', async () => {
+      const w = block(SORCERESS)
+      await tick(w, 'Enchant')
+      await tick(w, 'Shiver Armor')
+      await tick(w, 'Chilling Armor')
+      expect(states(w)).toEqual([
+        '[x] Enchant',
+        '( ) None',
+        '( ) Frozen Armor',
+        '( ) Shiver Armor',
+        '(x) Chilling Armor',
+      ])
+      expect(w.get('.chosen').text()).toContain('Chilling Armor')
+      expect(chosen()).toEqual([52, 60])
+      await tick(w, 'None')
+      expect(states(w).slice(0, 2)).toEqual(['[x] Enchant', '(x) None'])
+      expect(w.find('.chosen').exists()).toBe(false)
+      expect(chosen()).toEqual([52])
+      expect(w.emitted('change')).toHaveLength(4)
+    })
+
+    it('have radio buttons of their own, whatever the other groups and blocks of the page', () => {
+      const speed = { ...SHOUT, skillId: 258, name: 'Burst of Speed', excludes: [267] }
+      const fade = { ...SHOUT, skillId: 267, name: 'Fade', excludes: [258] }
+      const page = mount({
+        components: { TimedSkillChoice },
+        setup: () => ({ props: { options: [...SORCERESS, speed, fade], mode: MODE, characterId: '/P', weaponSet: 0 } }),
+        template: '<div><TimedSkillChoice v-bind="props" /><TimedSkillChoice v-bind="props" /></div>',
+      })
+      const names = page
+        .findAll('fieldset fieldset')
+        .map((group) => new Set(group.findAll<HTMLInputElement>('input').map((input) => input.element.name)))
+      expect(names.map((of) => of.size)).toEqual([1, 1, 1, 1])
+      expect(new Set(names.flatMap((of) => [...of])).size).toBe(4)
+    })
+
+    it('keep a box when a single one is offered', () => {
+      expect(states(block([FROZEN_ARMOR, ENCHANT]))).toEqual(['[ ] Frozen Armor', '[ ] Enchant'])
+    })
+
+    it('show the first one of an older choice that holds two of them, and none takes them all away', async () => {
+      localStorage.setItem('d2r.timedSkills.rotw.softcore./Picsou', '[60,52,50]')
+      const w = block(SORCERESS)
+      expect(states(w)).toEqual([
+        '[x] Enchant',
+        '( ) None',
+        '( ) Frozen Armor',
+        '(x) Shiver Armor',
+        '( ) Chilling Armor',
+      ])
+      await tick(w, 'None')
+      expect(chosen()).toEqual([52])
+    })
+  })
+
+  describe('skill that asks for a shape', () => {
+    it('is a box under its shape, and picks this shape when it is ticked', async () => {
+      const w = block(DRUID)
+      expect(states(w)).toEqual(['(x) None', '( ) Werewolf', '  [ ] Feral Rage', '( ) Werebear', '  [ ] Maul'])
+      await tick(w, 'Feral Rage')
+      expect(states(w)).toEqual(['( ) None', '(x) Werewolf', '  [x] Feral Rage', '( ) Werebear', '  [ ] Maul'])
+      await tick(w, 'Maul')
+      expect(states(w)).toEqual(['( ) None', '( ) Werewolf', '  [ ] Feral Rage', '(x) Werebear', '  [x] Maul'])
+      expect(w.emitted('change')).toHaveLength(2)
+    })
+
+    it('is unticked when its shape is left, for another one or for none', async () => {
+      const w = block(DRUID)
+      await tick(w, 'Feral Rage')
+      await tick(w, 'Werebear')
+      expect(chosen()).toEqual([228])
+      await tick(w, 'Maul')
+      await tick(w, 'None')
+      expect(chosen()).toEqual([])
+    })
+
+    it('leaves its shape when it is unticked', async () => {
+      const w = block(DRUID)
+      await tick(w, 'Feral Rage')
+      await tick(w, 'Feral Rage', false)
+      expect(states(w).slice(0, 3)).toEqual(['( ) None', '(x) Werewolf', '  [ ] Feral Rage'])
+    })
+
+    it('is under the box of its shape when no other shape is offered, and follows it in the same way', async () => {
+      const w = block([{ ...WEREWOLF, excludes: [] }, { ...FERAL_RAGE, excludes: [] }, SHOUT])
+      expect(states(w)).toEqual(['[ ] Werewolf', '  [ ] Feral Rage', '[ ] Shout'])
+      await tick(w, 'Feral Rage')
+      expect(states(w)).toEqual(['[x] Werewolf', '  [x] Feral Rage', '[ ] Shout'])
+      await tick(w, 'Werewolf', false)
+      expect(chosen()).toEqual([])
+    })
   })
 
   it('reads the choice again when the character, the mode or the skills offered change', async () => {
@@ -98,7 +218,7 @@ describe('choice of the active skills', () => {
     it('stays ticked, dimmed, and names the shape that it needs', () => {
       choose(FERAL_RAGE)
       const w = block([WEREWOLF, WEREBEAR, asked(FERAL_RAGE, false)])
-      expect(lines(w)[2]).toBe('[x] Feral Rage · lvl 7 Needs Werewolf active')
+      expect(lines(w)[2]).toBe('  [x] Feral Rage · lvl 7 Needs Werewolf active')
       expect(dimmed(w)).toEqual(['Needs Werewolf active'])
     })
 
@@ -107,17 +227,21 @@ describe('choice of the active skills', () => {
       expect(dimmed(block([asked(WEREWOLF, true), WEREBEAR, asked(FERAL_RAGE, true)]))).toEqual([])
     })
 
-    it('names the chosen skill that counts in its place', () => {
-      localStorage.setItem('d2r.timedSkills.rotw.softcore./Picsou', '[223,228]')
-      const w = block([asked(WEREWOLF, true), asked(WEREBEAR, false), FERAL_RAGE])
-      expect(dimmed(w)).toEqual(['Cannot be active with Werewolf'])
-    })
-
     it('names the skill in its place, not its shape, when its shape is active', () => {
       choose(WEREWOLF, FERAL_RAGE)
       const rage = { ...FERAL_RAGE, excludes: [228, 138] }
       const w = block([asked(WEREWOLF, true), WEREBEAR, asked(SHOUT, true), asked(rage, false)])
       expect(dimmed(w)).toEqual(['Cannot be active with Shout'])
+    })
+
+    it('names the one of an older choice that the last answer counted, until the next answer', async () => {
+      localStorage.setItem('d2r.timedSkills.rotw.softcore./Picsou', '[223,228]')
+      const w = block([asked(WEREWOLF, true), asked(WEREBEAR, false)])
+      expect(dimmed(w)).toEqual([])
+      await tick(w, 'Werebear')
+      expect(dimmed(w)).toEqual(['Cannot be active with Werewolf'])
+      await w.setProps({ options: [WEREWOLF, asked(WEREBEAR, true)] })
+      expect(dimmed(w)).toEqual([])
     })
 
     it('is no longer dimmed as soon as it is unticked, before the answer', async () => {
@@ -143,8 +267,11 @@ describe('choice of the active skills', () => {
     expect(lines(w)).toEqual([
       "[ ] Shout · niv. 13 (jeu d'armes II)",
       '[ ] Werewolf · niv. 7',
-      '[x] Feral Rage · niv. 7 Demande Werewolf actif',
+      '  [x] Feral Rage · niv. 7 Demande Werewolf actif',
     ])
     expect(block([SHOUT], { mercenary: true }).get('legend').text()).toBe('Compétences actives du personnage')
+    const group = block(DRUID).get('fieldset fieldset')
+    expect(group.get('legend').text()).toBe('Une seule à la fois')
+    expect(group.get('label').text()).toBe('Aucune')
   })
 })

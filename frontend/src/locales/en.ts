@@ -947,6 +947,8 @@ const messages = {
   'auras.others': 'Other auras',
   'auras.mercenary': 'mercenary',
   // skills with a duration that the user says are active on a character
+  'timedSkills.oneAtATime': 'Only one at a time',
+  'timedSkills.none': 'None',
   'timedSkills.title': 'Active skills',
   'timedSkills.titleMercenary': 'Active skills of the character',
   'timedSkills.hint': 'The save does not tell which skills are active. Tick the ones to count.',

@@ -40,3 +40,23 @@ function store(mode: GameMode, characterId: string, skillIds: number[]) {
 
 /** the active skills, as the backend reads them; undefined, so not in the request, when there is none */
 export const timedSkillsParameter = (skillIds: number[]) => skillIds.join(',') || undefined
+
+/** a skill, with the skills that ask for it: a shape and what is done in it */
+export interface SkillBranch {
+  option: TimedSkillOption
+  dependents: TimedSkillOption[]
+}
+
+/**
+ * The skills offered, in groups of which a single skill can be active, in the order of the list. A skill that nothing
+ * offered excludes is alone in its group. The skills that exclude each other all exclude the same ones.
+ */
+export function timedSkillGroups(options: TimedSkillOption[]): SkillBranch[][] {
+  const own = options.filter((o) => !options.some(({ skillId }) => skillId === o.asksFor))
+  const groups = own.map((o) => own.filter((other) => other === o || o.excludes.includes(other.skillId)))
+  return groups
+    .filter(([first], i) => first === own[i])
+    .map((group) =>
+      group.map((option) => ({ option, dependents: options.filter((o) => o.asksFor === option.skillId) })),
+    )
+}

@@ -1,8 +1,24 @@
 /** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { GameMode } from './api'
+import type { GameMode, TimedSkillOption } from './api'
 import { computed } from 'vue'
-import { forgetTimedSkills, switchTimedSkill, timedSkillChoice, timedSkillsParameter } from './timedSkillChoice'
+import {
+  forgetTimedSkills,
+  switchTimedSkill,
+  timedSkillChoice,
+  timedSkillGroups,
+  timedSkillsParameter,
+} from './timedSkillChoice'
+import {
+  CHILLING_ARMOR,
+  ENCHANT,
+  FERAL_RAGE,
+  FROZEN_ARMOR,
+  MAUL,
+  SHIVER_ARMOR,
+  WEREBEAR,
+  WEREWOLF,
+} from './timedSkills.fixture'
 
 const SOFTCORE: GameMode = { gameKind: 'rotw', hardcore: false }
 const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
@@ -79,5 +95,26 @@ describe('active skills in the request of the sheet', () => {
   it('are separated by commas, and left out when there is none', () => {
     expect(timedSkillsParameter([149, 138])).toBe('149,138')
     expect(timedSkillsParameter([])).toBeUndefined()
+  })
+})
+
+describe('groups of the skills that exclude each other', () => {
+  /** names of each group; the skills that ask for one follow it, after a colon */
+  const groups = (...options: TimedSkillOption[]) =>
+    timedSkillGroups(options).map((group) =>
+      group.map(({ option, dependents }) => [option, ...dependents].map((o) => o.name).join(': ')),
+    )
+
+  it('holds each skill once, a skill without exclusion being alone, in the order of the list', () => {
+    expect(groups(FROZEN_ARMOR, SHIVER_ARMOR, ENCHANT, CHILLING_ARMOR)).toEqual([
+      ['Frozen Armor', 'Shiver Armor', 'Chilling Armor'],
+      ['Enchant'],
+    ])
+    expect(groups()).toEqual([])
+  })
+
+  it('puts a skill that asks for a shape under this shape, not in the group', () => {
+    expect(groups(WEREWOLF, WEREBEAR, FERAL_RAGE, MAUL)).toEqual([['Werewolf: Feral Rage', 'Werebear: Maul']])
+    expect(groups(WEREWOLF, { ...FERAL_RAGE, excludes: [] })).toEqual([['Werewolf: Feral Rage']])
   })
 })

@@ -853,26 +853,31 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 
 ### Choice of the active skills
 
-`TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user ticks there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame, the same style of title, the same lines and the same checkboxes.
+`TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user chooses there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame around it, the same style of title, the same lines and the same checkboxes.
 
 - Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
 - A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Tick the ones to count."
 - The Mercenary tab lists only the skills that change the values of the mercenary: Shout, Battle Orders and Battle Command.
-- No box is ticked at first.
+- No skill is active at first.
 - Without any skill to offer, the block is absent.
 
-**One line per skill**: the checkbox, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
+**One line per skill**: the checkbox or the radio button, the name in `--text`, then the level in `--muted`. Example: "Battle Orders · lvl 32". When the level comes from the other weapon set, the line names it: "Battle Orders · lvl 6 (weapon set II)".
 
 The lines are in one column, without icons. So a long list stays easy to read in a narrow column.
 
-**Skills that exclude each other.** Some skills cannot be active together. A tick on one unticks the others at once, without a question.
+**Skills that exclude each other.** They form a group, under the checkboxes. The group must be understood without a click:
 
-**Ticked skill that does not count.** The name turns to `--muted`. The reason stands under it, in italics:
+- a thin frame surrounds it: 1 px, `--gold-deep`, 8 px under the line above. Its left side is aligned with the checkboxes;
+- its heading is cut into the top line of the frame: "Only one at a time" / « Une seule à la fois », 11 px, in `--gold`;
+- each choice has a radio button, 14 px, gold `accent-color`, on its own line;
+- the first choice is "None" / « Aucune », in `--muted`. It is selected at first;
+- the line of the selected skill has the background `--chosen-bg`. "None" never has it: nothing is active then.
 
-| Why it does not count | Reason |
-|---|---|
-| its shape is not active | "Needs Werewolf active" |
-| another ticked skill excludes it | "Cannot be active with Fade" |
+A skill alone in its group keeps its checkbox, without a frame.
+
+**Skill that needs a shape.** Feral Rage and Maul have a checkbox under the line of their shape. The checkbox starts under the name of the shape. So the eye reads the skill as a part of the shape. A tick on the skill also selects its shape. Another shape or "None" unticks the skill. When a single shape is offered, the shape has a checkbox and its skill stays under it.
+
+**Ticked skill that does not count.** This happens with an older choice of the browser, which holds Feral Rage without its shape. The name turns to `--muted`. The reason stands under it, in italics: "Needs Werewolf active".
 
 The box stays ticked and can be clicked. So the line is not faded like a disabled control.
 

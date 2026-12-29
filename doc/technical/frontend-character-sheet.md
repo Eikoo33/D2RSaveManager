@@ -1468,6 +1468,14 @@ The choice is a list of skill ids. A skill id is the column `*Id` of `skills.txt
 | `switchTimedSkill(mode, characterId, skill, on)` | makes a skill active or not. A skill made active takes away those that it excludes (`excludes`) |
 | `forgetTimedSkills(mode, characterId)` | makes every skill inactive |
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
+| `timedSkillGroups(options)` | puts the skills offered in groups of which a single skill can be active. A skill alone in its group excludes nothing |
+
+`timedSkillGroups` reads only the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. A group is a list of `SkillBranch`:
+
+| Field | What it is |
+|---|---|
+| `option` | a skill of the group |
+| `dependents` | the skills whose `asksFor` is this skill. Example: Feral Rage for Werewolf. They are in no group of their own |
 
 - A skill of the choice can be missing from the sheet. Example: its item was moved. The skill stays in the choice, and the API ignores it. It counts again when it is back.
 - A stored value that is not a list of integers gives an empty choice.
@@ -1713,7 +1721,15 @@ The component reads the stored choice again in these cases:
 
 The type `TimedSkillOption` is in `api.ts`. Its fields are in [data-model.md](data-model.md) and in [api.md](api.md#timedskills-of-stats).
 
-The block is a [`ChoiceList`](#choicelist), with one checkbox per skill. Without any skill, the component draws nothing.
+The block is a [`ChoiceList`](#choicelist). `timedSkillGroups` gives the control of each skill:
+
+| Skill | Where it is drawn |
+|---|---|
+| alone in its group | a checkbox (prop `rows`) |
+| in a group of two skills or more | a radio button (prop `groups`) |
+| in the `dependents` of another skill | a checkbox under the line of that skill (`under`) |
+
+The Mercenary tab filters the skills first, then makes the groups. Without any skill, the component draws nothing.
 
 | Tab | Title | Skills |
 |---|---|---|
@@ -1724,7 +1740,16 @@ The block is a [`ChoiceList`](#choicelist), with one checkbox per skill. Without
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
 - The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
 
-**Tick.** The tick comes from the choice of the browser. So it changes at once, before the answer of the API. Ticking a skill also unticks the skills that it excludes.
+**Choice.** The state of a line comes from the choice of the browser. So it changes at once, before the answer of the API. Each action emits `change` once:
+
+| Action | Effect on the choice |
+|---|---|
+| tick a box, or pick a radio button | adds the skill, without those that it excludes |
+| tick a skill that asks for a shape | adds its shape too |
+| untick a box | removes the skill, with its `dependents` |
+| pick "None" | removes every skill of the group, with their `dependents` |
+
+**Older choice.** The browser can hold several skills of a group. The radio button selected is then the first one in the order of the options. The API counts the same one.
 
 **Skill that does not count.** The API decides it. A line is greyed when all these conditions are true:
 
@@ -1739,10 +1764,19 @@ The text of the line then has the class `inactive`. A reason (`span.reason`) sta
 | the shape that the skill asks for (`asksFor`) is not active | `timedSkills.needs` | "Needs Werewolf active" |
 | another chosen skill excludes it | `timedSkills.excluded` | "Cannot be active with Fade" |
 
+The groups prevent these two cases. Only an older choice of the browser can still show them:
+
+- the first case, when this choice holds a skill without its shape;
+- the second case, when it holds two skills that exclude each other and the user picks the second one. The reason then shows until the answer of the API.
+
 ```mermaid
 flowchart TD
-  tick["The user ticks or unticks a skill"] --> store["switchTimedSkill: the browser keeps the choice, without the excluded skills"]
-  store --> box["The box changes at once"]
+  tick["The user clicks a box or a radio button"] --> kind{"What does the click do?"}
+  kind -- "makes a skill active" --> store["switchTimedSkill: adds the skill and its shape, removes the excluded skills"]
+  kind -- "None, or unticks a skill" --> leave["switchTimedSkill: removes the skills of the group and their dependents"]
+  store --> box["The lines change at once"]
+  leave --> box
+  leave --> change
   store --> change["Event change"]
   change --> load["CharacterDetail reads the sheet with timedSkills"]
   load --> values["New values with the skills, in the two tabs"]
@@ -1753,17 +1787,22 @@ flowchart TD
 
 #### `ChoiceList`
 
-`ChoiceList` draws the list of checkboxes of `AuraChoice` and of `TimedSkillChoice`. It keeps no choice.
+`ChoiceList` draws the list of `AuraChoice` and of `TimedSkillChoice`: checkboxes, then groups of radio buttons. It keeps no choice.
 
 | Prop, event or slot | What it is |
 |---|---|
 | prop `title: string` | the `legend` of its `fieldset` |
 | prop `hint: string` (optional) | the tooltip of the title |
-| prop `rows` | the lines. Each one has a `key` and `checked` |
-| event `switch: [key, on]` | the user clicked the box of a line |
+| prop `rows` | the lines with a checkbox. Each one has a `key` and `checked`. With `under`, the line is set in under the one above |
+| prop `groups` (optional) | the lines that exclude each other. Each group has a `key` and its `rows`. A line has a radio button, or a checkbox with `under` |
+| event `switch: [key, on]` | the user clicked the box or the radio button of a line |
+| event `none: [key]` | the user picked "None" in the group of this key |
 | default slot, with `row` | the text of a line |
 
-Without a line, it draws nothing.
+- Without a line nor a group, it draws nothing.
+- A group is a `fieldset` in the one of the list. Its `legend` is `timedSkills.oneAtATime`, "Only one at a time" / « Une seule à la fois ». Its first line is `timedSkills.none`, "None" / « Aucune », selected when no radio button of the group is.
+- The radio buttons of a group share a `name`. It is made of `useId()` and of the key of the group. So two lists of the page never share a group.
+- `ChoiceLine` draws one line: its `label`, with a checkbox or a radio button, then its text.
 
 #### `AdvancedStats`
 

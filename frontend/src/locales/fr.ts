@@ -955,6 +955,8 @@ const messages: Record<Key, string> = {
   'auras.others': 'Autres auras',
   'auras.mercenary': 'mercenaire',
   // skills with a duration that the user says are active on a character
+  'timedSkills.oneAtATime': 'Une seule à la fois',
+  'timedSkills.none': 'Aucune',
   'timedSkills.title': 'Compétences actives',
   'timedSkills.titleMercenary': 'Compétences actives du personnage',
   'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Cochez celles à compter.',
