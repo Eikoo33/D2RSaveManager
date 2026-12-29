@@ -1,10 +1,10 @@
 ---
 id: TASK-233
 title: 'Game check: attack rating and damage of the selected skills'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:54:51Z'
+updated_date: '2026-12-29T14:11:34Z'
 labels:
   - game-data
   - backend
@@ -53,19 +53,19 @@ Points of rule to settle with the captures:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Each of the eleven captures of the description is compared with the sheet, and its result is noted in the task
-- [ ] #2 A value that differs from the game is corrected with a test on a reference save, or gets its own bug task
-- [ ] #3 business-rules.md no longer says to check for what the captures confirm
-- [ ] #4 Each skill without a value either gets its rule from a capture, or keeps its reason in business-rules.md
+- [x] #2 A value that differs from the game is corrected with a test on a reference save, or gets its own bug task
+- [x] #3 business-rules.md no longer says to check for what the captures confirm
+- [x] #4 Each skill without a value either gets its rule from a capture, or keeps its reason in business-rules.md
 - [ ] #5 The values of the passive skills (TASK-219, table of the notes) are compared with the game, and the rules to check on the critical strike and the pierce are confirmed or corrected
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -498,4 +498,29 @@ Capture 32, Zanya, weapon set I (Death's Fathom), every value equal to the one o
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-29 | `feature/game-checks` is merged into `main` without another question, once the checks of the merged result are green | user |
+
+Increments of the corrections, merged into `feature/game-checks`:
+
+| # | Agent | Content | Runner | State |
+| --- | --- | --- | --- | --- |
+| 1 | frontend-developer | colour of Dragon Talon and Dragon Flight | 4602 passed | merged |
+| 2 | rust-developer | Blessed Hammer with Concentration, Smite without the flat damage of the items | 4098 passed | merged |
+| 3 | frontend-developer | colour of Vengeance | 4605 passed | merged |
+| 4 | rust-developer | Fists of Fire, Claws of Thunder, Blades of Ice: elements of the items | 4101 passed | merged |
+| 5 | rust-developer | Multiple Shot, the three blades, Echoing Strike, Lightning Bolt, bare hands, minimum of the lightning, javelins in two values | 4122 passed | merged |
+| 6 | frontend-developer | test of the own poison damage on a card | 4606 passed | merged |
+| 7 | doc-reviewer | wording of business-rules.md and rules-implementation.md; picture and PDF of the guide | doc_links: 0 problem | merged |
+
+Two criteria are not ticked, since a part of them has no capture:
+
+- criterion 1: ten captures of eleven are done. Shock Wave asks for a Druid with this skill, which the user does not have;
+- criterion 5: the passive skills of Valhara are confirmed, not the rolls of the critical strike nor the sum of the pierce.
+
+Both are in the list of TASK-226.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The attack rating and the damage of the skills were compared with about forty captures of the game. Most values were right. Corrected: Blessed Hammer with Concentration, Smite, the charges of the Assassin, the minimum of the lightning, the skills with bare hands, the colour of two kicks and of Vengeance. Added: the damage of Multiple Shot, Blade Shield, Blade Sentinel, Blade Fury, Echoing Strike and Lightning Bolt, and a second value for the javelins. Checks on the merged result: backend 4122 passed, 0 failed, 2 ignored; front end 4606 passed, build right; coverage 100 %; groma lint: 32 findings, all accepted. Not done: Shock Wave, and the rules of the critical strike and of the pierce. They go on in TASK-226. Merge commit ac92cb7e on main, for release 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->
