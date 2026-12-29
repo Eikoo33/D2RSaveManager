@@ -213,7 +213,8 @@ async function load(asked?: string) {
   const { id, folder, name } = props.character
   const skillsChosen = skillChoice(mode.value, id)
   const timedSkills = timedSkillsParameter(timedSkillChoice(mode.value, id))
-  const chosen = { ...skillsChosen, timedSkills }
+  const mercenaryTimedSkills = timedSkillsParameter(timedSkillChoice(mode.value, id, 'mercenaryTimedSkills'))
+  const chosen = { ...skillsChosen, timedSkills, mercenaryTimedSkills }
   if (id !== shownId) {
     // nothing of the former character stays under the name of this one
     holdCards()
@@ -286,7 +287,10 @@ function chooseSkillOfMercenary(skillId: number) {
   chooseMercenarySkill(mode.value, props.character.id, skillId, mercenarySkills.value!.attack.defaultSkillId)
   void readSkills()
 }
-/** back to what the save holds: its skills on the buttons, and no active skill; the auras stay as chosen */
+/**
+ * back to what the save holds: its skills on the buttons, and no active skill of the character; the auras and the skills
+ * that the items of the mercenary cast stay as chosen
+ */
 function forgetSkills() {
   backToSavedSkills(mode.value, props.character.id)
   forgetTimedSkills(mode.value, props.character.id)
@@ -738,6 +742,14 @@ async function restore() {
               :character-id="character.id"
               :weapon-set="weaponSet"
               mercenary
+              @change="readSkills"
+            />
+            <TimedSkillChoice
+              :options="stats!.mercenaryTimedSkills"
+              :mode="mode"
+              :character-id="character.id"
+              :weapon-set="weaponSet"
+              what="mercenaryTimedSkills"
               @change="readSkills"
             />
           </template>

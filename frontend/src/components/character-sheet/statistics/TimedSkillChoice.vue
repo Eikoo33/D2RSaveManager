@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { GameMode, TimedSkillOption } from '../../../api'
 import { levelText, t } from '../../../i18n'
+import type { TimedSkillsOf } from '../../../storedChoice'
 import { switchTimedSkill, timedSkillChoice, timedSkillGroups, type SkillBranch } from '../../../timedSkillChoice'
 import { levelInSet } from '../../../weaponSets'
 import ChoiceList from './ChoiceList.vue'
@@ -12,25 +13,31 @@ import ChoiceList from './ChoiceList.vue'
  * box under this shape: it is active with it only. The browser remembers the choice (`timedSkillChoice.ts`), which
  * shows at once. A skill that an item casts, or holds charges of, names this item; the character can have it too, on
  * another line that excludes this one. A ticked skill without its shape does not count: it says so. In the tab of the
- * mercenary, only the skills that change its values too, in the same choice. Nothing drawn without a skill.
+ * mercenary, only the skills that change its values too, in the same choice; another block (`what`) has those that the
+ * items of the mercenary cast, in their own choice. Nothing drawn without a skill.
  */
-const props = defineProps<{
-  /** skills offered with the weapon set shown */
-  options: TimedSkillOption[]
-  mode: GameMode
-  characterId: string
-  /** weapon set shown by the sheet (0 = I, 1 = II) */
-  weaponSet: number
-  /** block of the tab of the mercenary */
-  mercenary?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** skills offered with the weapon set shown */
+    options: TimedSkillOption[]
+    mode: GameMode
+    characterId: string
+    /** weapon set shown by the sheet (0 = I, 1 = II) */
+    weaponSet: number
+    /** block of the tab of the mercenary */
+    mercenary?: boolean
+    /** whose skills they are; by default those of the character */
+    what?: TimedSkillsOf
+  }>(),
+  { what: 'timedSkills' },
+)
 /** the choice remembered changed */
 const emit = defineEmits<{ change: [] }>()
 
 /** choice remembered, read again after each change of it and when the character, the mode or the options change */
 const choice = computed(() => {
   void props.options
-  return timedSkillChoice(props.mode, props.characterId)
+  return timedSkillChoice(props.mode, props.characterId, props.what)
 })
 
 const option = (id: string) => props.options.find((o) => o.id === id)!
@@ -41,7 +48,7 @@ const isChosen = (o: TimedSkillOption) => choice.value.includes(o.id)
 /** skill of a group that shows as active: the first one of the list, as for the backend, when a choice holds several */
 const picked = (group: SkillBranch[]) => props.options.find((o) => isChosen(o) && group.some((g) => g.option === o))
 
-const turn = (o: TimedSkillOption, on: boolean) => switchTimedSkill(props.mode, props.characterId, o, on)
+const turn = (o: TimedSkillOption, on: boolean) => switchTimedSkill(props.mode, props.characterId, o, on, props.what)
 /** no skill of a group is active any more, nor those that ask for one of them */
 function leave(group: SkillBranch[]) {
   for (const { option: o, dependents } of group) [o, ...dependents].forEach((left) => turn(left, false))
@@ -63,12 +70,18 @@ function pickNone(first: string) {
   emit('change')
 }
 
-/** level, with the weapon set that gives it when the sheet shows the other one */
+/** the items of the mercenary cast the skills, not those of the character */
+const castByMercenary = computed(() => props.what === 'mercenaryTimedSkills')
+/** level, with the weapon set that gives it when the sheet shows the other one; the mercenary has a single set */
 const level = (o: TimedSkillOption) =>
-  o.weaponSet - 1 === props.weaponSet ? levelText(o.level) : levelInSet(o.level, o.weaponSet - 1)
+  castByMercenary.value || o.weaponSet - 1 === props.weaponSet ? levelText(o.level) : levelInSet(o.level, o.weaponSet - 1)
 /** item that gives the skill: its name, then what triggers the skill */
-const source = ({ item }: TimedSkillOption) =>
-  item && t(`timedSkills.item.${item.trigger}`, { item: item.name, chance: item.chance })
+const source = ({ item }: TimedSkillOption) => {
+  if (!item) return null
+  const { name, trigger, chance } = item
+  const struck = trigger === 'struck' && castByMercenary.value
+  return t(struck ? 'timedSkills.item.mercenaryStruck' : `timedSkills.item.${trigger}`, { item: name, chance })
+}
 /** line of a skill; `missing`: the shape without which it does not count */
 const row = (o: TimedSkillOption, checked: boolean, under: boolean, missing?: TimedSkillOption) => ({
   key: o.id,
@@ -111,12 +124,16 @@ const exclusive = computed(() =>
       return { key, title: heading(group), none, rows: lines(group) }
     }),
 )
+const title = computed(() => {
+  if (castByMercenary.value) return t('timedSkills.titleCastByMercenary')
+  return t(props.mercenary ? 'timedSkills.titleMercenary' : 'timedSkills.title')
+})
 </script>
 
 <template>
   <ChoiceList
     class="timed-skill-choice"
-    :title="t(mercenary ? 'timedSkills.titleMercenary' : 'timedSkills.title')"
+    :title="title"
     :hint="t('timedSkills.hint')"
     :rows="boxes"
     :groups="exclusive"

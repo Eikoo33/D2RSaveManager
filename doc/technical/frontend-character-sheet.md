@@ -138,7 +138,7 @@ flowchart TD
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
   panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
-  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice, StatsPanel resistances, AdvancedStats"]
+  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, SelectedSkills, StatsPanel main with the combat table, AuraChoice, TimedSkillChoice for the character then for the mercenary, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
   panel --> items["SheetItems: filter, list, docked ItemCardColumn"]
@@ -1482,11 +1482,18 @@ Example: `["149", "60i"]` is Battle Orders of the character and Chilling Armor o
 
 | Function | What it does |
 |---|---|
-| `timedSkillChoice(mode, characterId)` | gives the skills remembered for the character |
-| `switchTimedSkill(mode, characterId, skill, on)` | makes a skill active or not. A skill made active takes away those that it excludes (`excludes`) |
-| `forgetTimedSkills(mode, characterId)` | makes every skill inactive |
+| `timedSkillChoice(mode, characterId, what)` | gives the skills remembered for the character |
+| `switchTimedSkill(mode, characterId, skill, on, what)` | makes a skill active or not. A skill made active takes away those that it excludes (`excludes`) |
+| `forgetTimedSkills(mode, characterId)` | makes every skill of the character inactive. The choice of the mercenary stays |
 | `timedSkillsParameter(ids)` | writes the ids as one text, separated by commas. It gives undefined without a skill, so the request has no parameter |
 | `timedSkillGroups(options)` | puts the skills offered in groups of which a single skill can be active. A skill alone in its group excludes nothing |
+
+`what` (`TimedSkillsOf` of `storedChoice.ts`) tells whose skills the choice holds. Each value has its own storage key and its own parameter in the request, both of the same name:
+
+| `what` | Skills |
+|---|---|
+| `timedSkills` (default) | those of the character |
+| `mercenaryTimedSkills` | those that the items of the mercenary cast |
 
 `timedSkillGroups` makes the groups from the fields `excludes` and `asksFor` of the options. It knows no skill by its name nor by its id. In a group, the options of the same `skillId` follow each other. So the skill of an item is right under the one of the character. A group is a list of `SkillBranch`:
 
@@ -1564,7 +1571,7 @@ A card of `itemAuraCards` differs from the two others of the character:
 
 The API ignores a remembered skill that the mercenary does not have. This happens after another mercenary was hired. The default skill is then shown, without the link.
 
-The link of the Character tab also unticks the active skills (`forgetTimedSkills`). Its tooltip (`selectedSkills.resetHint`) says so: "This also unticks all the active skills." The auras do not change. The link of the Mercenary tab only forgets the attack skill of the mercenary. It has no tooltip.
+The link of the Character tab also unticks the active skills of the character (`forgetTimedSkills`). Those of the mercenary stay. Its tooltip (`selectedSkills.resetHint`) says so: "This also unticks all the active skills." The auras do not change. The link of the Mercenary tab only forgets the attack skill of the mercenary. It has no tooltip.
 
 #### `SelectedSkillCard`
 
@@ -1632,11 +1639,11 @@ With the prop `enchanted`, the damage of each hit takes the [colour of Enchant](
 
 | Function | What it does |
 |---|---|
-| `choiceKey(what, mode, characterId)` | gives the storage key. `what` is `auras`, `skills` or `timedSkills` |
+| `choiceKey(what, mode, characterId)` | gives the storage key. `what` is `auras`, `skills`, `timedSkills` or `mercenaryTimedSkills` |
 | `storedChoice(key)` | reads the value of a key. It gives null when there is none or when it cannot be read |
 | `storeChoice(key, choice)` | writes a choice in JSON |
 
-- The storage key is `d2r.<auras, skills or timedSkills>.<gameKind>.<softcore or hardcore>.<character id>`.
+- The storage key is `d2r.<what>.<gameKind>.<softcore or hardcore>.<character id>`.
 - The character id is `CharacterInfo.id`. Its form is `<folder>/<name>`. The folder is empty for an active character. Example: `/Eikar`.
 - The id changes when the character moves to another folder. The choice does not follow the character.
 - The moved character takes the choice already stored for its new id. Without one, it takes the default.
@@ -1736,6 +1743,7 @@ The component reads the stored choice again in these cases:
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
 | prop `mercenary: boolean` (optional) | the block is on the Mercenary tab |
+| prop `what: TimedSkillsOf` (optional) | whose skills they are: `timedSkills` by default, or `mercenaryTimedSkills` |
 | event `change` | the remembered choice changed |
 
 The type `TimedSkillOption` is in `api.ts`. Its fields are in [data-model.md](data-model.md) and in [api.md](api.md#timedskills-of-stats).
@@ -1754,10 +1762,11 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 |---|---|---|
 | Character | `timedSkills.title`: "Active skills" / « Compétences actives » | all the options |
 | Mercenary | `timedSkills.titleMercenary`: "Active skills of the character" / « Compétences actives du personnage » | those that also change the values of the mercenary (`reachesMercenary`) |
+| Mercenary, second block | `timedSkills.titleCastByMercenary`: "Active skills of the mercenary" / « Compétences actives du mercenaire » | `stats.mercenaryTimedSkills`, with `what="mercenaryTimedSkills"` |
 
 - The tooltip of the title is `timedSkills.hint`: "The save does not tell which skills are active. Choose the ones to count."
 - Each line gives the name of the skill, then its level: "Battle Orders · lvl 32".
-- The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`).
+- The level can come from the weapon set that is not shown. The line then names this set: "lvl 6 (weapon set II)" (`levelInSet` of `weaponSets.ts`). The second block of the Mercenary tab never names a set.
 - The skill can come from an item that casts it or that holds charges of it. The field `item` then holds this item (`SkillItem` of `api.ts`). The line ends with the text of its `trigger`: "Chilling Armor · lvl 15 · Fortitude, 20% when struck". The field is null for a skill of the character.
 
 | `trigger` | Key | Text |
@@ -1765,7 +1774,8 @@ The Mercenary tab filters the skills first, then makes the groups. Without any s
 | `attack` | `timedSkills.item.attack` | "Fortitude, 20% on attack" |
 | `striking` | `timedSkills.item.striking` | "Fortitude, 20% on striking" |
 | `kill` | `timedSkills.item.kill` | "Fortitude, 20% on kill" |
-| `struck` | `timedSkills.item.struck` | "Fortitude, 20% when struck" |
+| `struck` | `timedSkills.item.struck` | "Fortitude, 20% when struck" / « Fortitude, 20 % quand vous êtes touché » |
+| `struck`, item of the mercenary | `timedSkills.item.mercenaryStruck` | "Fortitude, 20% when struck" / « Fortitude, 20 % quand il est touché » |
 | `charges` | `timedSkills.item.charges` | "Demon Limb, charges" (`chance` is null) |
 
 The name of the item is in the item language, as received. The rest is in the interface language.

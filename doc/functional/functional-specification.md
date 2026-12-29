@@ -478,6 +478,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
   - **Choice of the auras**: it is under the main statistics. It lists only the auras that have an effect on the mercenary. It is the same choice as on the Character tab.
   - **Choice of the active skills**: it is under the choice of the auras. It offers only the skills that change the values of the mercenary. It is the same choice as on the Character tab ([`RG-PERS-10`](#rg-pers-10)).
+  - **Choice of the active skills of the mercenary**: it is under the previous one. It offers the skills that the items of the mercenary cast ([`RG-PERS-10`](#rg-pers-10)).
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -966,7 +967,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Active skill that changes the values**: a sentence above the values tells what they count. For Smite, it tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
     - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.
     - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
-    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also unticks all the active skills ([`RG-PERS-10`](#rg-pers-10)). Its tooltip says so. The link shows when a skill was changed or when an active skill is ticked. It changes neither the choice of the auras nor the cards of the auras of the items.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also unticks all the active skills of the character ([`RG-PERS-10`](#rg-pers-10)). Its tooltip says so. The link shows when a skill was changed or when an active skill is ticked. It changes neither the choice of the auras nor the cards of the auras of the items.
     - **Memory**: the browser remembers the choices for each character.
     - **Mule**: its sheet has no such block.
     - **Sheet of a backup**: the block is there too, with the same choices.
@@ -983,7 +984,7 @@ The interface is a web application, served on the user's machine by the backend,
     - **Card "Attack" / « Attaque »**: the attack skill. A click on it opens the attack skills of the mercenary.
     - **Card "Aura"**: the aura, without a menu. A sentence says that it is always active. A mercenary without an aura has no such card.
     - **Level**: the level that the values count, then the level without the items in parentheses. The first one counts the items and an active Battle Command of the character.
-    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It changes neither the skills of the character nor its active skills.
+    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It changes neither the skills of the character, nor its active skills, nor those of the mercenary.
     - **Memory**: the browser remembers the choice with those of the character. Another mercenary may not have the chosen skill. The card then shows the default skill.
     - **Mule**: its sheet has no such block.
   - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
@@ -1064,9 +1065,15 @@ The interface is a web application, served on the user's machine by the backend,
     - **Two skills of a group in the choice**: this happens when a skill leaves the list, the user picks another one of its group, then the first one comes back. The first one of the list is selected.
     - **Skill without its shape in the choice**: when the choice of the browser holds Feral Rage or Maul without its shape, the line of the skill is ticked and greyed. It gives the reason: "Needs Werewolf active" / « Demande Hurleur nocturne actif ».
     - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
+    - **Skills that the items of the mercenary cast**: the Mercenary tab has a second block, "Active skills of the mercenary" / « Compétences actives du mercenaire ». Example: the Fade and the Venom of Treachery.
+      - It works like the block of the character: same lines, same groups, same memory.
+      - Its choice is its own. It changes only the values of the mercenary.
+      - When a hit on the mercenary triggers the skill, the text is "20% when struck" / « 20 % quand il est touché ».
+      - The weapon set is never named, because the mercenary has only one.
+      - Without such an item, there is no second block.
     - **Change**: the application computes the values again. The former values stay until the new ones are there.
     - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).
-    - **Untick them all**: the link "Back to the skills of the game" of the Character tab unticks all the active skills ([`RG-PERS-08`](#rg-pers-08)).
+    - **Untick them all**: the link "Back to the skills of the game" of the Character tab unticks all the active skills of the character ([`RG-PERS-08`](#rg-pers-08)). The ones of the mercenary stay ticked. The user unticks them in their block.
     - **Skill that disappears**: a skill can leave the list, for example with its item. It is ticked again when it comes back.
     - **Nothing to choose**: without a skill in the list, there is no block.
   - **To check in the game**: these rules come from the game data. The game confirms these points for Enchant:

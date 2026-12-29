@@ -162,6 +162,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - Some skills cannot be active together, such as Fade and Burst of Speed. They are together in a frame. Its heading names them: **Shadow disciplines: only one at a time**. Pick one of them, or **None**.
     - The two shapes of a Druid are in such a frame. Feral Rage is under Werewolf, and Maul is under Werebear. When you tick one of these two skills, its shape is picked too. When you leave the shape, the skill loses its tick.
     - The **Mercenary** tab has the list **Active skills of the character**. It holds the skills that also help your mercenary: Shout, Battle Orders and Battle Command. The ticks are the same in both tabs.
+    - The items of your mercenary can cast skills too, such as Treachery with Fade and Venom. The **Mercenary** tab then has a second list, **Active skills of the mercenary**. Your choice there changes only the values of the mercenary. **Back to the skills of the game** does not change it.
     - Your browser remembers your choices for each character.
   - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
 

@@ -966,10 +966,12 @@ const messages: Record<Key, string> = {
   'timedSkills.item.charges': '{item}, charges',
   'timedSkills.item.attack': "{item}, {chance}\u00a0% à l'attaque",
   'timedSkills.item.kill': '{item}, {chance}\u00a0% en tuant',
+  'timedSkills.item.mercenaryStruck': '{item}, {chance}\u00a0% quand il est touché',
   'timedSkills.item.striking': '{item}, {chance}\u00a0% en touchant',
   'timedSkills.item.struck': '{item}, {chance}\u00a0% quand vous êtes touché',
   'timedSkills.title': 'Compétences actives',
   'timedSkills.titleMercenary': 'Compétences actives du personnage',
+  'timedSkills.titleCastByMercenary': 'Compétences actives du mercenaire',
   'timedSkills.hint': 'La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter.',
   'timedSkills.needs': 'Demande {skill} actif',
 

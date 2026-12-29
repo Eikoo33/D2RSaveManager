@@ -856,6 +856,7 @@ The list leaves out an aura that the set shown does not have. The aura comes bac
 `TimedSkillChoice`. Some skills have a duration, such as Battle Orders. The user chooses there the ones that are active. The block is 10 px under the choice of the auras. It has the same look (`ChoiceList`): no frame around it, the same style of title, the same lines and the same checkboxes.
 
 - Its title is "Active skills" / « Compétences actives ». On the Mercenary tab, it is "Active skills of the character" / « Compétences actives du personnage ».
+- On the Mercenary tab, a second block follows, 10 px under: "Active skills of the mercenary" / « Compétences actives du mercenaire ». It lists the skills that the items of the mercenary cast. It has the same look.
 - A tooltip on the title says why the user chooses: "The save does not tell which skills are active. Choose the ones to count."
 - The Mercenary tab lists only the skills that change the values of the mercenary: Shout, Battle Orders and Battle Command.
 - No skill is active at first.
