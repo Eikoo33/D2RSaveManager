@@ -88,6 +88,7 @@ const sheet = (...items: ItemRecord[]) =>
     hiddenCells: [] as OccupiedCells[],
     hiddenItems: [] as ItemRecord[],
     inventoryCarryConflicts: [],
+    weaponSetInHand: 1,
     stats: characterStats(),
     mercenaryStats: null,
     mercenary: null,
@@ -521,6 +522,31 @@ describe('move window: layout of the chosen place', () => {
     const w = await open()
     await choose(w, '/Azula', 'equipped')
     expect(slotted(w)).toEqual([['Shako', 'grid-column: 1 / span 2; grid-row: 2 / span 4;', true]])
+  })
+
+  describe('when the set II is in hand', () => {
+    const axe = rec('/Azula#5', 'Axe', { location: 'equipped', x: 4 })
+    const bow = rec('/Azula#6', 'Bow', { location: 'equipped', x: 11 })
+    /** names of the items drawn once the Shako arrives in the slot `slot` of Azula, who wears `worn` */
+    async function drawn(slot: number, ...worn: ItemRecord[]) {
+      characterSheet.mockResolvedValue({ ...sheet(SHAKO, ...worn), weaponSetInHand: 2 })
+      seriesPreview.mockResolvedValue(series(accepted('/Azula#1', { location: 'equipped', x: slot, y: 0 })))
+      const w = await open()
+      await choose(w, '/Azula', 'equipped')
+      return slotted(w).map(([name]) => name)
+    }
+
+    it('shows it when no item arrives in a hand', async () => {
+      expect(await drawn(1, axe, bow)).toEqual(['Bow', 'Shako'])
+    })
+
+    it('shows it even when it is empty', async () => {
+      expect(await drawn(1, axe)).toEqual(['Shako'])
+    })
+
+    it('shows the set I when an item arrives in one of its hands', async () => {
+      expect(await drawn(5, axe, bow)).toEqual(['Axe', 'Shako'])
+    })
   })
 
   it('shows the doll of the mercenary, without the equipment of the character', async () => {

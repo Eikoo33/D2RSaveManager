@@ -349,8 +349,8 @@ frontend/src/
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
-                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions().
+                    CharacterLayout and CharacterDetail share it.
+                    withSet() writes a text with its set. Used by ownerLabel.ts and levelInSet().
                     levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).

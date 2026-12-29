@@ -70,6 +70,7 @@ describe('keyboard navigation in the list of the items', () => {
       auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: STATS,
       mercenaryStats: null,
     } as never)
@@ -665,6 +666,7 @@ describe('choice of the items to move, on the character sheet', () => {
       auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: STATS,
       mercenaryStats: null,
     } as never)

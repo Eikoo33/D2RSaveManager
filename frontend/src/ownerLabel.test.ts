@@ -57,11 +57,13 @@ describe('name of a location, from its key', () => {
     ])
   })
 
-  it('names the secondary weapon set', () => {
+  it('names the hands of the weapon set II, in both languages', () => {
     expect([11, 12].map((x) => locationLabel('equipped', x))).toEqual([
-      'Equipment — Right hand (Weapon set 2)',
-      'Equipment — Left hand (Weapon set 2)',
+      'Equipment — Right hand (weapon set II)',
+      'Equipment — Left hand (weapon set II)',
     ])
+    store.status = { language: 'fr' } as Status
+    expect(locationLabel('equipped', 11)).toBe("Équipement — Main droite (jeu d'armes II)")
   })
 
   it('names the equipment only for a number outside the game (damaged file)', () => {
