@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-29T23:25:12Z'
-updated_date: '2026-12-29T23:32:02Z'
+updated_date: '2026-12-29T23:44:12Z'
 labels:
   - frontend
 milestone: m-15
@@ -53,9 +53,11 @@ User request of 2026-12-30, with a screenshot. When the Favourites sub-tab of Tr
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The button and the box in the window of the lists, removed from the strip. Documents | | | in progress |
-| 1 | 2 | frontend-developer | One shared back button, used by the favourites, the backups, the quests and the skills | | | in progress |
-| 2 | 3 | orchestrator | User guide, its pictures and its PDF when they show it, documents reviewed, merge | | | to do |
+| 1 | 1 | frontend-developer | The button and the box in the window of the lists, removed from the strip. Documents | f2c71d5d5 | 4783 tests (675 unit, 2982 component, 1126 integration), 224 files, 100 % of lines and branches, ledger empty, build OK | validated |
+| 1 | 2 | frontend-developer | One shared back button, used by the favourites, the backups, the quests and the skills | f2c71d5d5 | same run | validated |
+| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, text of the user guide | 599da78fb, 94d966208 | doc_links: 0 problem | done |
+| 2 | 4 | guide pictures agent | Pictures of the quests, the skills and the backups | 9c1f1ac2a | looked at | done |
+| 3 | 5 | orchestrator | Pictures of the Transfer tab and PDF, with TASK-262. Merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
