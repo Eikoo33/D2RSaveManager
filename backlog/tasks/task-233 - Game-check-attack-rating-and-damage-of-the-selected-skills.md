@@ -4,7 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
-updated_date: '2026-12-29T13:21:45Z'
+updated_date: '2026-12-29T13:25:05Z'
 labels:
   - game-data
   - backend
@@ -387,4 +387,14 @@ Two captures of Qarom, weapon set I, Strong Tower Shield alone, before and after
 | Smite 4 | 3-15 | 66-89 | (1-5 of the shield + 20-23 of Holy Shield) x 319 % | confirmed: the percents raise the damage of Holy Shield too |
 | Defense | 471 | 1153 | 471 x (100 + 145) % | confirmed: Holy Shield raises the whole defense |
 | Holy Shield on a button | no value | no value | a skill without damage | confirmed |
+
+Capture of Nekryo, weapon set I, a dagger bought or picked up in the right hand.
+
+| Skill | Game | Application | Result |
+| --- | --- | --- | --- |
+| Poison Nova 25 | 3671-3925, green | the same | confirmed: first poison spell compared |
+| Poison Dagger 25 | 1561, 10K-11K, green | 1561, 10119-10684, computed without the dagger | attack rating confirmed, damage consistent with the short form of the screen |
+| Poison Dagger without a dagger | nothing (said by the user) | the values of the bare hands | to correct: `knif` does not work with bare hands. It confirms the rule deduced from `spea` |
+
+The screen rounds to the nearest thousand from 10000: 10684 gives 11K, 12783 gives 13K.
 <!-- SECTION:NOTES:END -->
