@@ -1956,7 +1956,6 @@ Two chances can have the same text. Words in parentheses then follow the text, i
 | with `weapon` | the name of the weapon | "98% Chance to Pierce (Grief)" |
 | `thrownCriticalStrike` with `weapon` | the key `stats.thrownWeapons`, then the name of the weapon | "19% Chance of Critical Strike (thrown weapons, Grief)" |
 | `thrownCriticalStrike` | the key `stats.thrownWeapons` | "19% Chance of Critical Strike (thrown weapons)" / « (armes lancées) » |
-| `criticalStrike`, twice in the list without `weapon` | the names of its skills that the other chance does not have, so its mastery | "19% Chance of Critical Strike (Blade Mastery)" |
 | any other | none | "98% Chance to Pierce" |
 
 - The name of a weapon is a `button.link`. A click emits `pick` with its `itemId`, so `CharacterDetail` opens the card of the weapon.

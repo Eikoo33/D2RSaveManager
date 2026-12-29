@@ -779,7 +779,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - then the passive skills of a character. Their title is "Passive skills" / « Compétences passives », in the same style. Without any row, there is no title;
 - in this group, first the chances of critical strike and of pierce, one row per chance:
   - the text is the text of the game, underlined with muted dots. The row opens its detail;
-  - two rows can have the same text. Words in parentheses tell them apart, in `--muted`, not underlined: "(thrown weapons)" or the mastery of the weapon, "(Blade Mastery)";
+  - two rows can have the same text. Words in parentheses tell them apart, in `--muted`. For the thrown weapons, they are "(thrown weapons)", not underlined;
   - when two weapons have different chances, each row names its weapon in these parentheses: "(Grief)", "(thrown weapons, Grief)". The name is a link in `--muted`, underlined in `--gold-deep` like in the main statistics. A click opens the card of the weapon, not the detail of the row;
 - in this group, then the skills whose effect no other value shows:
   - one row per skill, in `--text`. The name and the level are on the left: "Dodge (level 7)". What the skill gives is on the right: "42% chance";

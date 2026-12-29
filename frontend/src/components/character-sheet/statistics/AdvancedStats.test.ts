@@ -285,26 +285,6 @@ describe('advanced statistics of a wearer', () => {
       ])
     })
 
-    it('name the mastery of each of two critical strikes, not the skill that both have', () => {
-      const both = roll('Critical Strike', 25)
-      const items = { chance: 33, value: 12, sources: [itemLine('Highlord’s Wrath', 33)] }
-      const sword = critical(both, roll('Blade Mastery', 19), items)
-      const axe = critical(both, roll('Axe Mastery', 25), items)
-      expect(shown(chances([sword, axe, PIERCE])).slice(1)).toEqual([
-        '75% Chance of Critical Strike (Blade Mastery)',
-        '75% Chance of Critical Strike (Axe Mastery)',
-        '98% Chance to Pierce',
-      ])
-    })
-
-    it('leave without a name one of two critical strikes whose skills are all in the other one', () => {
-      const both = roll('Critical Strike', 25)
-      expect(shown(chances([critical(both, roll('Blade Mastery', 19)), critical(both)])).slice(1)).toEqual([
-        '75% Chance of Critical Strike (Blade Mastery)',
-        '75% Chance of Critical Strike',
-      ])
-    })
-
     describe('of each of two weapons', () => {
       const GRIEF = { name: 'Grief', itemId: 'grief' }
       const BLADE = { name: 'Phase Blade', itemId: 'phase-blade' }

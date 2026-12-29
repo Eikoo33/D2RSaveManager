@@ -35,24 +35,8 @@ const lists = computed(() => [
   ...(props.withSkills.length ? [{ skilled: true, lines: props.withSkills }] : []),
 ])
 
-/** names of the skills of a chance */
-const skillsOf = (c: PassiveChance) =>
-  c.rolls.flatMap((r) => r.sources.filter((l) => l.kind === 'skill').map((l) => l.name))
-/**
- * what tells a chance from another one with the same text, before the name of its weapon, or nothing: the thrown
- * weapons, or, for two critical strikes that do not name their weapon, the skills that the other one does not have (the
- * mastery of the weapon)
- */
-const precision = (c: PassiveChance) => {
-  if (c.kind === 'thrownCriticalStrike') return tItem('stats.thrownWeapons')
-  if (c.weapon) return ''
-  const others = props.passiveChances.filter((o) => o !== c && o.kind === c.kind)
-  if (!others.length) return ''
-  const shared = others.flatMap(skillsOf)
-  return skillsOf(c)
-    .filter((name) => !shared.includes(name))
-    .join(', ')
-}
+/** what tells the chance of the thrown weapons from another one with the same text; nothing for the others */
+const precision = (c: PassiveChance) => (c.kind === 'thrownCriticalStrike' ? tItem('stats.thrownWeapons') : '')
 const chances = computed(() => props.passiveChances.map((chance) => ({ ...chance, precision: precision(chance) })))
 </script>
 
