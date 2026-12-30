@@ -734,7 +734,9 @@ The pure domain.
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
+| `elements` | `Elements<T>`: a value for each element of the resistances (fire, cold, lightning, poison) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
+| `mercenary_identity` | the name, the kind, the variant and the level of the mercenary of a character, in a language: [below](#mercenary_identity) |
 | `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
 | `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
@@ -1059,7 +1061,6 @@ The kinds of mercenary, from `hireling.txt`, expansion rows only. The columns re
 | `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
 | `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below); also its base life and resistances, see [statistics](#statistics) |
 | `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
-| `Mercenaries::identity(character, strings, skills, language)` | the `MercenaryIdentity` (below), stored by the scan in `Snapshot.mercenaries` and served as `CharacterDetail.mercenary` |
 
 Base values given by `Mercenaries::attributes`:
 
@@ -1070,6 +1071,10 @@ Base values given by `Mercenaries::attributes`:
 | defense | `Defense`, raised by `Def/Lvl` per level |
 | attack rating | `AR`, raised by `AR/Lvl` per level |
 | damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
+
+#### mercenary_identity
+
+`identity(mercenaries, character, strings, skills, language)` names the mercenary of a character in a language. It gives a `MercenaryIdentity`. The scan stores it in `Snapshot.mercenaries`. The API serves it as `CharacterDetail.mercenary`.
 
 `MercenaryIdentity` holds:
 

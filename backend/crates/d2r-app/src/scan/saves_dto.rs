@@ -1,7 +1,7 @@
 //! Saves as listed and detailed: characters, shared stashes, their occupied cells, folders.
 
 use d2r_core::game_mode::GameKind;
-use d2r_core::mercenaries::MercenaryIdentity;
+use d2r_core::mercenary_identity::MercenaryIdentity;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::scan_labels::Location;
 use d2r_core::skills_and_classes::SkillElement;

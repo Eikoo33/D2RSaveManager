@@ -51,7 +51,7 @@ The game texts of the interface language, and the function that reads each one:
 | Text | Function |
 |---|---|
 | class names | `skills_and_classes::class_name` |
-| mercenary identity | `Mercenaries::identity` |
+| mercenary identity | `mercenary_identity::identity` |
 | quest titles and waypoint areas | `quest_names::quest_name`, `quest_names::waypoint_name` |
 
 The game texts of the item language:

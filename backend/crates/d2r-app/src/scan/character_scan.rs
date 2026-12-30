@@ -8,6 +8,7 @@ use d2r_core::experience::Experience;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::mercenaries::Mercenaries;
+use d2r_core::mercenary_identity;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
@@ -603,23 +604,23 @@ fn wearers(
                 }
             },
         );
-    let mercenary = Mercenaries::game(kind)
-        .identity(
-            character,
-            describer.strings,
-            describer.skills_and_classes,
-            languages.ui,
+    let mercenary = mercenary_identity::identity(
+        Mercenaries::game(kind),
+        character,
+        describer.strings,
+        describer.skills_and_classes,
+        languages.ui,
+    )
+    .map(|identity| {
+        let skill_level =
+            mercenary_variant_skill_level(kind, describer.skills_and_classes, character);
+        MercenaryInfo::new(
+            identity,
+            skill_level.unwrap_or_default(),
+            mercenary_item_auras(kind, character),
+            &mercenary_skill_names,
         )
-        .map(|identity| {
-            let skill_level =
-                mercenary_variant_skill_level(kind, describer.skills_and_classes, character);
-            MercenaryInfo::new(
-                identity,
-                skill_level.unwrap_or_default(),
-                mercenary_item_auras(kind, character),
-                &mercenary_skill_names,
-            )
-        });
+    });
     Wearers {
         stats: CharacterStats {
             mercenary_timed_skills,

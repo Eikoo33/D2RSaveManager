@@ -1348,7 +1348,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
 | Mercenaries | | `MercenaryStats.level` | the level served with the statistics |
 | Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
-| Mercenary identity | `d2r-core` | `mercenaries` | turns them into the name, the kind, the act, the difficulty and the variant |
+| Mercenary identity | `d2r-core` | `mercenary_identity` | turns them into the name, the kind, the act, the difficulty and the variant |
 | Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
 | Level of the variant skill | `d2r-core` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
 | Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
