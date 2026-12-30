@@ -1,26 +1,14 @@
 //! Codec tables of a save version: what binary reading must know about stats (bit widths)
-//! and base items (families that change the bits that follow). The game files are embedded
-//! and parsed on first use.
+//! and base items (families that change the bits that follow). The game files of a version
+//! are parsed on first use.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use crate::error::ReadError;
+use crate::codec_sources::{
+    CodecSources, ItemTypes, SOURCES_97, SOURCES_99, SOURCES_105, STAT_COUNT, stat_id,
+};
 use crate::txt_table::TxtTable;
-
-/// Texts of the five game files the codec tables are built from.
-pub struct CodecSources<'a> {
-    /// `itemstatcost.txt`.
-    pub itemstatcost: &'a str,
-    /// `itemtypes.txt`.
-    pub itemtypes: &'a str,
-    /// `weapons.txt`.
-    pub weapons: &'a str,
-    /// `armor.txt`.
-    pub armor: &'a str,
-    /// `misc.txt`.
-    pub misc: &'a str,
-}
 
 /// What reading must know about a stat.
 #[derive(Debug, PartialEq)]
@@ -60,42 +48,9 @@ pub struct ItemBase {
     pub quest_difficulty: bool,
 }
 
-/// Embedded sources of a `donnees/codec/` folder.
-macro_rules! sources {
-    ($folder:literal) => {
-        CodecSources {
-            itemstatcost: include_str!(concat!("../donnees/codec/", $folder, "/itemstatcost.txt")),
-            itemtypes: include_str!(concat!("../donnees/codec/", $folder, "/itemtypes.txt")),
-            weapons: include_str!(concat!("../donnees/codec/", $folder, "/weapons.txt")),
-            armor: include_str!(concat!("../donnees/codec/", $folder, "/armor.txt")),
-            misc: include_str!(concat!("../donnees/codec/", $folder, "/misc.txt")),
-        }
-    };
-}
-
-static TABLES_97: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&sources!("97")));
-static TABLES_99: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&sources!("99")));
+static TABLES_97: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_97));
+static TABLES_99: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_99));
 static TABLES_105: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_105));
-
-/// The five game files of version 105, the current game tables: the item description
-/// (`d2r-core`) reads them too.
-pub const SOURCES_105: CodecSources<'static> = sources!("105");
-
-/// The five game files of version 105 of the Expansion: the item description (`d2r-core`) of
-/// a save of the Expansion reads them. A save of either kind of game is read with
-/// [`SOURCES_105`]: both give every field the same width.
-pub const SOURCES_105_EXPANSION: CodecSources<'static> = sources!("105-expansion");
-
-/// Number of possible stat identifiers (9 bits).
-pub const STAT_COUNT: usize = 512;
-
-/// Identifier of the stat of row `row` of `itemstatcost.txt`: `*ID`, else `ID`, else the row
-/// number (a cell that is empty or not numeric counts as absent).
-pub fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
-    // a table has far fewer than `i32::MAX` rows: the fallback is never taken
-    let number = itemstatcost.get_int_or(row, "ID", i32::try_from(row).unwrap_or(i32::MAX));
-    itemstatcost.get_int_or(row, "*ID", number)
-}
 
 /// Codec tables of a save version.
 pub struct CodecTables {
@@ -115,26 +70,21 @@ impl CodecTables {
     }
 
     /// Parses the game files.
-    pub(crate) fn parse(sources: &CodecSources<'_>) -> CodecTables {
+    pub fn parse(sources: &CodecSources<'_>) -> CodecTables {
         CodecTables {
             stats: parse_stats(sources.itemstatcost),
             items: parse_items(sources),
         }
     }
 
-    /// Definition of stat `id`.
-    pub fn stat(&self, id: u32) -> Result<&StatDefinition, ReadError> {
-        self.stats
-            .get(id as usize)
-            .and_then(Option::as_ref)
-            .ok_or(ReadError::UnknownStat { id })
+    /// Definition of stat `id`, `None` when no row has this identifier.
+    pub fn stat(&self, id: u32) -> Option<&StatDefinition> {
+        self.stats.get(id as usize).and_then(Option::as_ref)
     }
 
-    /// Base item of the code (without spaces).
-    pub fn item(&self, code: &str) -> Result<&ItemBase, ReadError> {
-        self.items.get(code).ok_or_else(|| ReadError::UnknownItem {
-            code: code.to_owned(),
-        })
+    /// Base item of the code (without spaces), `None` when no row has this code.
+    pub fn item(&self, code: &str) -> Option<&ItemBase> {
+        self.items.get(code)
     }
 }
 
@@ -198,65 +148,10 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
     items
 }
 
-/// Tree of the item types of `itemtypes.txt`: each type that has a code, with its parents
-/// (`Equiv1`, `Equiv2`).
-pub struct ItemTypes {
-    links: Vec<(String, String, String)>,
-}
-
-impl ItemTypes {
-    /// Reads `itemtypes.txt`; rows without a code are ignored.
-    pub fn parse(itemtypes: &str) -> ItemTypes {
-        let table = TxtTable::parse(itemtypes);
-        let links = (0..table.size())
-            .map(|row| {
-                let column = |name| table.get(row, name).to_owned();
-                (column("Code"), column("Equiv1"), column("Equiv2"))
-            })
-            .filter(|(code, _, _)| !code.is_empty())
-            .collect();
-        ItemTypes { links }
-    }
-
-    /// The type `root` and all its descendants through `Equiv1` / `Equiv2`, computed in
-    /// passes: each one adds the types one of whose parents is already in the set. An
-    /// incomplete pass adds at least one type, so as many passes as links are enough, cycles
-    /// included (an early exit would make the mutant of its condition loop forever).
-    pub fn descendants<'a>(&'a self, root: &'a str) -> HashSet<&'a str> {
-        let mut set = HashSet::from([root]);
-        for _ in 0..self.links.len() {
-            for (code, parent1, parent2) in &self.links {
-                if set.contains(parent1.as_str()) || set.contains(parent2.as_str()) {
-                    set.insert(code.as_str());
-                }
-            }
-        }
-        set
-    }
-
-    /// Whether the type `item_type` is `root` or descends from it: whether `root` is among the
-    /// types met by climbing the links from `item_type`, one level at a time. A chain is as long
-    /// as the links at most, cycles included.
-    pub fn descends_from<'a>(&'a self, item_type: &'a str, root: &str) -> bool {
-        let parents = |types: &Vec<&'a str>| {
-            let links = self.links.iter();
-            let parents: Vec<&str> = links
-                .filter(|(code, _, _)| types.contains(&code.as_str()))
-                .flat_map(|(_, parent1, parent2)| [parent1.as_str(), parent2.as_str()])
-                .collect();
-            (!parents.is_empty()).then_some(parents)
-        };
-        std::iter::successors(Some(vec![item_type]), parents)
-            .take(self.links.len() + 1)
-            .any(|types| types.contains(&root))
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{CodecSources, CodecTables, ItemBase, ItemTypes, StatDefinition, stat_id};
-    use crate::error::ReadError;
-    use crate::txt_table::TxtTable;
+    use super::{CodecTables, ItemBase, StatDefinition};
+    use crate::codec_sources::CodecSources;
     use std::ptr;
 
     use d2r_test_tag::tag;
@@ -308,13 +203,13 @@ mod tests {
         assert!(ptr::eq(CodecTables::for_version(104), v105));
         assert!(ptr::eq(CodecTables::for_version(u32::MAX), v105));
         // fireresist: 8 bits and +50 in 97, 9 bits and +200 afterwards
-        assert_eq!(v97.stat(39), Ok(&stat(8, 50, 0, 0)));
-        assert_eq!(v99.stat(39), Ok(&stat(9, 200, 0, 0)));
+        assert_eq!(v97.stat(39), Some(&stat(8, 50, 0, 0)));
+        assert_eq!(v99.stat(39), Some(&stat(9, 200, 0, 0)));
         // « Old Book » (wa1) only exists from 105 on; item_noconsume (205) from 99 on
-        assert_eq!(v97.stat(205), Ok(&stat(0, 0, 0, 0)));
-        assert_eq!(v99.stat(205), Ok(&stat(7, 0, 0, 0)));
-        assert!(v99.item("wa1").is_err());
-        assert!(v105.item("wa1").is_ok());
+        assert_eq!(v97.stat(205), Some(&stat(0, 0, 0, 0)));
+        assert_eq!(v99.stat(205), Some(&stat(7, 0, 0, 0)));
+        assert!(v99.item("wa1").is_none());
+        assert!(v105.item("wa1").is_some());
     }
 
     #[tag(unit)]
@@ -323,30 +218,16 @@ mod tests {
         for version in [97, 99, 105] {
             let tables = CodecTables::for_version(version);
             // strength, experience, item_charged_skill, item_nonclassskill
-            assert_eq!(tables.stat(0), Ok(&stat(8, 32, 0, 10)), "v{version}");
-            assert_eq!(tables.stat(13), Ok(&stat(0, 0, 0, 32)), "v{version}");
-            assert_eq!(tables.stat(204), Ok(&stat(16, 0, 16, 0)), "v{version}");
-            assert_eq!(tables.stat(97), Ok(&stat(6, 0, 9, 0)), "v{version}");
+            assert_eq!(tables.stat(0), Some(&stat(8, 32, 0, 10)), "v{version}");
+            assert_eq!(tables.stat(13), Some(&stat(0, 0, 0, 32)), "v{version}");
+            assert_eq!(tables.stat(204), Some(&stat(16, 0, 16, 0)), "v{version}");
+            assert_eq!(tables.stat(97), Some(&stat(6, 0, 9, 0)), "v{version}");
         }
         // in 105, identifier 367 (heraldtier) exists
         assert_eq!(
             CodecTables::for_version(105).stat(367),
-            Ok(&stat(0, 0, 0, 0))
+            Some(&stat(0, 0, 0, 0))
         );
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn refuses_an_unknown_stat() {
-        let unknown = |id| Err(ReadError::UnknownStat { id });
-        let v105 = CodecTables::for_version(105);
-        assert_eq!(v105.stat(368), unknown(368));
-        assert_eq!(v105.stat(511), unknown(511));
-        assert_eq!(v105.stat(512), unknown(512));
-        assert_eq!(v105.stat(u32::MAX), unknown(u32::MAX));
-        assert_eq!(CodecTables::for_version(97).stat(359), unknown(359));
-        // in 99, two rows carry identifier 206 and none 207
-        assert_eq!(CodecTables::for_version(99).stat(207), unknown(207));
     }
 
     #[tag(unit)]
@@ -360,22 +241,12 @@ mod tests {
             items,
             items,
         );
-        assert_eq!(t.stat(5), Ok(&stat(1, 0, 0, 0)));
-        assert_eq!(t.stat(9), Ok(&stat(2, 0, 0, 0)));
-        assert_eq!(t.stat(2), Ok(&stat(3, 0, 0, 0)));
+        assert_eq!(t.stat(5), Some(&stat(1, 0, 0, 0)));
+        assert_eq!(t.stat(9), Some(&stat(2, 0, 0, 0)));
+        assert_eq!(t.stat(2), Some(&stat(3, 0, 0, 0)));
         let t = tables("Save Bits\n1\n2\n", TYPES, items, items, items);
-        assert_eq!(t.stat(0), Ok(&stat(1, 0, 0, 0)));
-        assert_eq!(t.stat(1), Ok(&stat(2, 0, 0, 0)));
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn the_stat_identifier_is_star_id_then_id_then_the_row_number() {
-        let table = TxtTable::parse("*ID\tID\n5\t9\n\t9\nx\t\n\tx\n-3\t7\n");
-        let ids: Vec<_> = (0..table.size()).map(|row| stat_id(&table, row)).collect();
-        assert_eq!(ids, [5, 9, 2, 3, -3]);
-        let table = TxtTable::parse("Stat\nzero\none\n");
-        assert_eq!([stat_id(&table, 0), stat_id(&table, 1)], [0, 1]);
+        assert_eq!(t.stat(0), Some(&stat(1, 0, 0, 0)));
+        assert_eq!(t.stat(1), Some(&stat(2, 0, 0, 0)));
     }
 
     #[tag(unit)]
@@ -383,7 +254,7 @@ mod tests {
     fn the_last_row_of_an_identifier_wins() {
         let items = NO_ITEMS;
         let t = tables("ID\tSave Bits\n4\t1\n4\t2\n", TYPES, items, items, items);
-        assert_eq!(t.stat(4), Ok(&stat(2, 0, 0, 0)));
+        assert_eq!(t.stat(4), Some(&stat(2, 0, 0, 0)));
     }
 
     #[tag(unit)]
@@ -493,27 +364,11 @@ mod tests {
         // Old Book: an armor of 105
         assert_eq!(
             CodecTables::for_version(105).item("wa1"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 armor: true,
                 ..ItemBase::default()
             })
         );
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn refuses_an_unknown_item() {
-        let unknown = |code: &str| {
-            Err(ReadError::UnknownItem {
-                code: code.to_owned(),
-            })
-        };
-        let v105 = CodecTables::for_version(105);
-        assert_eq!(v105.item("zzzz"), unknown("zzzz"));
-        // rows without a code (separators) create no item; the code is looked up as is
-        assert_eq!(v105.item(""), unknown(""));
-        assert_eq!(v105.item("uap "), unknown("uap "));
-        assert_eq!(CodecTables::for_version(97).item("wa1"), unknown("wa1"));
     }
 
     #[tag(unit)]
@@ -528,87 +383,25 @@ mod tests {
         );
         assert_eq!(
             t.item("abc"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 weapon: true,
                 ..ItemBase::default()
             })
         );
         assert_eq!(
             t.item("def"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 armor: true,
                 ..ItemBase::default()
             })
         );
         assert_eq!(
             t.item("ghi"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 quest: true,
                 ..ItemBase::default()
             })
         );
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn descendants_follow_equiv1_and_equiv2_over_several_levels() {
-        // children are listed before their parents, with a cycle and a row without a code
-        let types = ItemTypes::parse(
-            "Code\tEquiv1\tEquiv2\n\
-             axe\tmelee\t\n\
-             melee\tweap\t\n\
-             hybrid\tmisc\taxe\n\
-             cycle1\tcycle2\t\n\
-             cycle2\tcycle1\tarmo\n\
-             \tweap\t\n\
-             weap\t\t\n",
-        );
-        let descendants = |root| {
-            let mut codes: Vec<_> = types.descendants(root).into_iter().collect();
-            codes.sort_unstable();
-            codes
-        };
-        // the row without a code is not a descendant
-        assert_eq!(descendants("weap"), ["axe", "hybrid", "melee", "weap"]);
-        assert_eq!(descendants("misc"), ["hybrid", "misc"]);
-        assert_eq!(descendants("armo"), ["armo", "cycle1", "cycle2"]);
-        assert_eq!(descendants("axe"), ["axe", "hybrid"]);
-        // a root absent from the table is its own only descendant
-        assert_eq!(descendants("zzz"), ["zzz"]);
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn a_type_descends_from_a_root_that_a_chain_of_links_reaches() {
-        // as many levels as links
-        let chain = ItemTypes::parse("Code\tEquiv1\tEquiv2\naxe\tmisc\tmelee\nmelee\tweap\t\n");
-        assert!(chain.descends_from("axe", "weap"));
-        assert!(chain.descends_from("axe", "misc"));
-        assert!(!chain.descends_from("melee", "misc"));
-        assert!(!chain.descends_from("weap", "axe"));
-        // a type absent from the table is only itself
-        assert!(chain.descends_from("zzz", "zzz"));
-        assert!(!chain.descends_from("zzz", "weap"));
-        // a cycle ends
-        let cycle = ItemTypes::parse("Code\tEquiv1\tEquiv2\na\tb\t\nb\ta\t\n");
-        assert!(cycle.descends_from("a", "b"));
-        assert!(!cycle.descends_from("a", "weap"));
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn a_type_of_the_game_descends_from_the_roots_that_list_it() {
-        let types = ItemTypes::parse(include_str!("../donnees/codec/105/itemtypes.txt"));
-        let codes: Vec<&str> = types.links.iter().map(|link| link.0.as_str()).collect();
-        assert!(codes.contains(&"weap"));
-        // a type without a second parent has the empty one
-        for root in codes.iter().chain(&[""]) {
-            let listed = types.descendants(root);
-            for code in &codes {
-                let descends = types.descends_from(code, root);
-                assert_eq!(descends, listed.contains(code), "{code} {root}");
-            }
-        }
     }
 
     #[tag(unit)]
@@ -627,7 +420,7 @@ mod tests {
             "code\ttype\ne\t\nf\tscha\ng\ttome\nh\tscro\ni\tbody\nj\tplay\nk\tgold\n",
         );
         let default = ItemBase::default;
-        let family = |code, expected| assert_eq!(t.item(code), Ok(&expected), "{code}");
+        let family = |code, expected| assert_eq!(t.item(code), Some(&expected), "{code}");
         family(
             "a",
             ItemBase {
@@ -700,28 +493,28 @@ mod tests {
         let default = ItemBase::default;
         assert_eq!(
             t.item("a"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 stackable: true,
                 ..default()
             })
         );
         assert_eq!(
             t.item("b"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 quest: true,
                 ..default()
             })
         );
         assert_eq!(
             t.item("c"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 quest_difficulty: true,
                 ..default()
             })
         );
         assert_eq!(
             t.item("d"),
-            Ok(&ItemBase {
+            Some(&ItemBase {
                 quest: true,
                 ..default()
             })

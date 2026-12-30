@@ -1,0 +1,14 @@
+[package]
+name = "d2r-game-data"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }

@@ -2,7 +2,7 @@
 //! their description fields and description groups, base items with their name, types,
 //! category, category in the interface of the game, tier, required level, inventory size,
 //! durability and, for a weapon, its damage and attribute bonuses, for an armour, its defense
-//! range. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
+//! range. The game files are those of `d2r-game-data`, read with its `TxtTable` and its tree of
 //! item types (`ItemTypes`).
 
 use std::collections::HashMap;
@@ -16,8 +16,8 @@ use serde::{Serialize, Serializer};
 use crate::game_kind::GameKind;
 use crate::per_kind::PerKind;
 
-/// Tables of the game files of version 105 of each kind of game, shared with `d2r-save`.
-/// The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
+/// Tables of the game files of version 105 of each kind of game, shared with the reading of the
+/// saves. The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
 /// ignores such an item in a save of the Expansion.
 static GAME_TABLES: PerKind<CodecTables> = PerKind::new(
     || CodecTables::parse(&SOURCES_105_EXPANSION),

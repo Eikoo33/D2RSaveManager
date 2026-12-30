@@ -20,7 +20,7 @@ BACKEND="$ROOT/backend"
 # the icon of the setup and the one embedded in the executables: two copies written by make_icon.py
 ICON="$INST/windows/d2r-save-manager.ico"
 EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
-# licences of the game data (d2r-core holds them all: those of d2r-save, which embeds game data
+# licences of the game data (d2r-core holds them all: those of d2r-game-data, which embeds game data
 # too, and LICENSE-d2data.txt for the values of the Reign of the Warlock tables and for gems.txt,
 # properties.txt and experience.txt)
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"

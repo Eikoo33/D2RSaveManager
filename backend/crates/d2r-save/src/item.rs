@@ -2,8 +2,12 @@
 
 use std::ops::Range;
 
+use d2r_game_data::save_codec::{CodecTables, ItemBase, StatDefinition};
+
+pub use d2r_game_data::item_stat::ItemStat;
+
 use crate::bit_reader::BitReader;
-use crate::codec_tables::{CodecTables, ItemBase, StatDefinition};
+use crate::codec_tables::{base_of, stat_of};
 use crate::error::ReadError;
 use crate::huffman::read_item_code;
 
@@ -318,17 +322,6 @@ const STACKABLE_V100: [&str; 81] = [
     "ceh", "bet", "fed",
 ];
 
-/// Stat of an item: identifier, layer (parameter) and value.
-#[derive(Clone, Debug, PartialEq)]
-pub struct ItemStat {
-    /// Identifier (row of `itemstatcost.txt`).
-    pub id: i32,
-    /// Layer: parameter of the stat (skill, class…).
-    pub layer: i32,
-    /// Value, `Save Add` already subtracted.
-    pub value: i32,
-}
-
 /// Raw item, as decoded from a save.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
@@ -531,13 +524,13 @@ fn read_compact(
         read_ear(reader, item, version)?;
     } else {
         item.code = read_code(reader)?;
-        if tables.item(&item.code)?.gold {
+        if base_of(tables, &item.code)?.gold {
             read_gold(reader)?;
         }
     }
-    let base = tables.item(&item.code)?;
+    let base = base_of(tables, &item.code)?;
     if base.quest && base.quest_difficulty {
-        let stat = tables.stat(STAT_QUEST_DIFFICULTY)?;
+        let stat = stat_of(tables, STAT_QUEST_DIFFICULTY)?;
         item.quest_difficulty = Some(read_value(reader, stat)?);
     }
     read_realm_data(reader)?;
@@ -569,7 +562,7 @@ fn read_complete(
     if reader.read_bool()? {
         item.auto_affix = Some(reader.read_bits_u16::<11>()?);
     }
-    let base = tables.item(&item.code)?;
+    let base = base_of(tables, &item.code)?;
     item.quality = read_quality_data(reader, quality, base)?;
     if item.flags.is_runeword() {
         item.runeword_id = Some(reader.read_u16()?);
@@ -581,7 +574,7 @@ fn read_complete(
     }
     read_realm_data(reader)?;
     if base.armor {
-        item.defense = Some(read_value(reader, tables.stat(STAT_DEFENSE)?)?);
+        item.defense = Some(read_value(reader, stat_of(tables, STAT_DEFENSE)?)?);
         read_durability(reader, item, tables)?;
     } else if base.weapon {
         read_durability(reader, item, tables)?;
@@ -590,7 +583,7 @@ fn read_complete(
     }
     read_quantity(reader, item, base, version)?;
     if item.flags.is_socketed() {
-        let stat = tables.stat(STAT_SOCKETS)?;
+        let stat = stat_of(tables, STAT_SOCKETS)?;
         item.total_sockets = reader.read_bits(stat.save_bits)?;
     }
     item.set_bonus_mask = if quality == Quality::Set {
@@ -753,10 +746,10 @@ fn read_durability(
     item: &mut Item,
     tables: &CodecTables,
 ) -> Result<(), ReadError> {
-    let maximum = read_value(reader, tables.stat(STAT_MAX_DURABILITY)?)?;
+    let maximum = read_value(reader, stat_of(tables, STAT_MAX_DURABILITY)?)?;
     item.max_durability = Some(maximum);
     if maximum > 0 {
-        item.durability = Some(read_value(reader, tables.stat(STAT_DURABILITY)?)?);
+        item.durability = Some(read_value(reader, stat_of(tables, STAT_DURABILITY)?)?);
     }
     Ok(())
 }
@@ -792,7 +785,7 @@ fn read_stats(
         if id == STAT_TERMINATOR {
             return Ok(());
         }
-        let stat = tables.stat(id)?;
+        let stat = stat_of(tables, id)?;
         let layer = reader.read_bits(stat.save_param_bits)? as i32;
         let value = read_value(reader, stat)?;
         stats.push(ItemStat {
@@ -801,7 +794,7 @@ fn read_stats(
             value,
         });
         for &paired in paired_stats(id) {
-            let value = read_value(reader, tables.stat(paired)?)?;
+            let value = read_value(reader, stat_of(tables, paired)?)?;
             stats.push(ItemStat {
                 id: paired as i32,
                 layer: 0,
@@ -887,6 +880,8 @@ fn read_stack_size(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use d2r_game_data::codec_sources::CodecSources;
+    use d2r_game_data::save_codec::CodecTables;
     use d2r_test_tag::tag;
 
     use super::{
@@ -897,7 +892,6 @@ pub(crate) mod tests {
     };
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
-    use crate::codec_tables::{CodecSources, CodecTables};
     use crate::error::ReadError;
 
     const IDENTIFIED: u32 = super::FLAG_IDENTIFIED;

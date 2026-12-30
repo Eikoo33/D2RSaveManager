@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
+use d2r_game_data::save_codec::CodecTables;
 use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{
     Character, FIXED_POINT, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
 };
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
-use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};

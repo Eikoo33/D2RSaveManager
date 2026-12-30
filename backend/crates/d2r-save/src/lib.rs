@@ -1,6 +1,6 @@
 //! Library for the Diablo II: Resurrected save format, without input-output (it takes and
 //! returns bytes, not files): `BitReader`, Huffman, reading of `.d2s` v97 to v105 and of
-//! `.d2i` (materials and Chronicle tabs included), and the codec tables needed for reading.
+//! `.d2i` (materials and Chronicle tabs included), read with the codec tables of `d2r-game-data`.
 //! Writing is designed but not implemented.
 
 pub mod bit_reader;
@@ -16,5 +16,6 @@ pub mod item;
 pub mod item_position;
 pub mod stash;
 pub mod stash_graft;
-pub mod txt_table;
 pub mod weapon_set;
+
+pub use d2r_game_data::txt_table;

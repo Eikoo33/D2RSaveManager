@@ -4,7 +4,7 @@
 //! the Expansion gives every field of a save the same width, so that one set of reading tables
 //! serves both kinds of game. Only the description columns may differ.
 
-use d2r_save::txt_table::TxtTable;
+use d2r_game_data::txt_table::TxtTable;
 use d2r_test_tag::tag;
 
 /// One table, in the folder of each kind of game.
@@ -37,7 +37,7 @@ fn table(name: &str) -> Table {
     .expect(name)
 }
 
-/// The columns `d2r-save` and `d2r-core` read in each table.
+/// The columns `d2r-game-data` and `d2r-core` read in each table.
 const READ: [(&str, &[&str]); 5] = [
     (
         "itemstatcost",

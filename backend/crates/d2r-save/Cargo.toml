@@ -10,6 +10,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+d2r-game-data = { path = "../d2r-game-data" }
 # kept in the history of the scans (`d2r-app`), read back from its file
 serde = { version = "1.0.230", features = ["derive"] }
 # `Display` and `Error` of the read errors (English text for the logs)

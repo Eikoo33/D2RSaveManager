@@ -217,11 +217,11 @@ fn find_item(tab: &GraftTab, range: &Range<usize>) -> Result<(), StashGraftError
 mod tests {
     use std::path::Path;
 
+    use d2r_game_data::save_codec::CodecTables;
     use d2r_test_tag::tag;
 
     use super::{StashGraftError, insert_item, move_item, remove_item};
     use crate::bit_reader::BitReader;
-    use crate::codec_tables::CodecTables;
     use crate::item::read_item;
     use crate::item::tests::{RUNE_SIZE, list, rune};
     use crate::item_position::{MoveError, PositionField};

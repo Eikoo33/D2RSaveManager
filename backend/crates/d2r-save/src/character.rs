@@ -1,7 +1,9 @@
 //! Reading of the character files (`.d2s`, versions 97 to 105).
 
+use d2r_game_data::save_codec::CodecTables;
+
 use crate::bit_reader::BitReader;
-use crate::codec_tables::CodecTables;
+use crate::codec_tables::stat_of;
 use crate::error::{ReadError, Section};
 use crate::item::{ITEM_LIST_MARKER, Item, ItemListSpan, Mode, read_item, read_item_list};
 use crate::weapon_set::WeaponSet;
@@ -507,7 +509,7 @@ fn read_stats(
         if id == 0x1FF {
             break;
         }
-        let value = reader.read_bits(tables.stat(id)?.character_bits)?;
+        let value = reader.read_bits(stat_of(tables, id)?.character_bits)?;
         match id {
             STAT_STRENGTH => character.strength = value,
             STAT_ENERGY => character.energy = value,
