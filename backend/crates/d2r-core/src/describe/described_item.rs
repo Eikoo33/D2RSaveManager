@@ -15,6 +15,7 @@ use crate::codec_tables::{Category, ItemBase, Tier};
 use crate::language::Language;
 use crate::placement::attributes::given_stats;
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
+use crate::scan_labels::category_label;
 use crate::skills_and_classes::class_name;
 use crate::translations;
 
@@ -176,7 +177,7 @@ impl ItemDescriber<'_> {
             base_name: plain(self.text(&base.name_key, language)),
             code: item.code.clone(),
             category: base.category,
-            category_label: base.category.label(language),
+            category_label: category_label(base.category, language),
             quality,
             quality_label,
             tier: base.tier,
@@ -251,7 +252,7 @@ impl ItemDescriber<'_> {
                     base_name: plain(self.text(&base.name_key, language)),
                     code: set_item.code.clone(),
                     category: base.category,
-                    category_label: base.category.label(language),
+                    category_label: category_label(base.category, language),
                 }
             })
             .collect()

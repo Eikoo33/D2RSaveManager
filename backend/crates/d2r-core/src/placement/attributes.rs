@@ -34,6 +34,7 @@ use crate::describe::required_attributes::{RequiredAttributes, required_attribut
 use crate::describe::stats::poison_lengths;
 use crate::game_mode::GameKind;
 use crate::gems::Socketed;
+use crate::known_items::knows;
 use crate::mercenaries::Mercenaries;
 use crate::placement::equipment::required_class_id;
 use crate::properties::Property;
@@ -322,7 +323,7 @@ fn known(kind: GameKind, items: &[Item]) -> impl Iterator<Item = (usize, &Item)>
     items
         .iter()
         .enumerate()
-        .filter(|(_, item)| tables.knows(item))
+        .filter(|(_, item)| knows(tables, item))
 }
 
 /// The indexes in `Character.items` of the items active on `character` with the weapon set

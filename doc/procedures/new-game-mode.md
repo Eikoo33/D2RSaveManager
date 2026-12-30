@@ -101,7 +101,7 @@ The changes of `GameKind` go into `backend/crates/d2r-core/src/game_kind.rs`. Th
 | Change | Test to extend |
 |---|---|
 | a variant `<Kind>` of `GameKind`, added to `ALL`, with its key in `key` | `the_key_of_a_kind_is_its_short_lower_case_name_and_reads_back` |
-| its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
+| its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version_and_classic_is_none`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
 | its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_warlock_first_and_softcore_before_hardcore`, `the_modes_found_are_listed_once_in_the_order_of_all_the_modes` |
 | the name of its shared stash files in `of_shared_stash` | `the_mode_of_a_shared_stash_is_read_from_its_file_name` |
 | its English name in `Display` | `a_mode_is_written_in_english_for_the_logs` |

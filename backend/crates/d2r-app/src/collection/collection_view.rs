@@ -11,6 +11,7 @@ use d2r_core::chronicle_sources::source_name;
 use d2r_core::codec_tables::{Category, CodecTables, ItemBase, Tier};
 use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
 use d2r_core::language::Language;
+use d2r_core::scan_labels::category_label;
 use d2r_core::search::sort_text;
 use d2r_core::string_table::StringTable;
 use d2r_core::translations::text;
@@ -286,11 +287,11 @@ impl Kind {
     /// Key and label in `ui`.
     fn key_and_label(self, ui: Language) -> (&'static str, &'static str) {
         match self {
-            Kind::UiCategory(BODY_ARMOR) => (BODY_ARMOR, Category::BodyArmor.label(ui)),
+            Kind::UiCategory(BODY_ARMOR) => (BODY_ARMOR, category_label(Category::BodyArmor, ui)),
             Kind::UiCategory(ui_category) => {
                 (ui_category, StringTable::game().get(ui_category, ui))
             }
-            Kind::Category(category) => (category.code(), category.label(ui)),
+            Kind::Category(category) => (category.code(), category_label(category, ui)),
         }
     }
 }

@@ -172,8 +172,8 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
   | Module | Texts |
   |---|---|
-  | `scan_labels` | scan labels |
-  | `describe` | the categories, qualities and monster name |
+  | `scan_labels` | scan labels, the categories |
+  | `describe` | the qualities and monster name |
   | `tray` | the notification-area menu |
   | `snapshot` | the root folder label |
   | `backup` | the backup triggers and errors |
@@ -707,6 +707,7 @@ The pure domain.
 |---|---|
 | `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
 | `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `known_items` | `knows(tables, item)`: whether the codec tables of a kind of game know the base of an item and those of its socketed items |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
@@ -724,7 +725,7 @@ The pure domain.
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
-| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
+| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot; `category_label`, the label of an item category |
 | `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
 | `game_mode` | the game modes, `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the modes found, in the order of `ALL` (`in_order`); the Classic characters (`is_classic`) |
 | `save_files` | name rules: [below](#save_files) |
@@ -977,7 +978,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
 | `character_unusable(kind, character, WeaponSet)`, `mercenary_unusable(kind, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
-| `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
+| `known` | private | the items that the tables of the kind know (`known_items::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
 
 Arguments that several of these functions take:
 
@@ -3608,7 +3609,7 @@ flowchart LR
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
-   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`CodecTables::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`known_items::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;

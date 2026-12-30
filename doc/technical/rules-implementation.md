@@ -1248,7 +1248,7 @@ Two types are named `CodecTables`:
 | Type | Crate | Use | How it is reached |
 |---|---|---|---|
 | `d2r_save::codec_tables::CodecTables` | `d2r-save` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
-| `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `CodecTables::knows` tells whether they know the base of an item |
+| `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `known_items::knows` tells whether they know the base of an item |
 
 | Part | Crate | Module, function or type | What it does |
 |---|---|---|---|
@@ -1289,7 +1289,8 @@ Tests:
 | `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
 | `the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game` | `statistics.rs` | Isenhart's Armory and Angelical Raiment worn whole |
-| `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `codec_tables.rs` | `cs2` unknown to the Expansion, alone or in a socket |
+| `the_crafted_sunder_charm_is_only_in_the_tables_of_reign_of_the_warlock` | `codec_tables.rs` | `cs2` in the tables of Reign of the Warlock, not in those of the Expansion |
+| `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `known_items.rs` | `cs2` unknown to the Expansion, alone or in a socket |
 | `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_kind.rs` | an unknown game version is described with the tables of Reign of the Warlock |
 | `an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock` | `placement/occupancy.rs` | `cs2` takes 1 × 3 cells in a grid of the Expansion |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken` | `d2r-app` `scan/character_scan.rs`, `scan/stash_scan.rs` | not listed nor counted, no statistics, its cells in `hiddenCells` |
@@ -1311,7 +1312,7 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 
 | Part | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Known item | `d2r-core` | `CodecTables::knows` of `d2r-core` | whether the tables know the base of an item and those of its socketed items |
+| Known item | `d2r-core` | `known_items::knows` | whether the tables know the base of an item and those of its socketed items |
 | Ignored item | `d2r-app` | `scan::is_ignored` | true for an item that the tables of its kind of game do not know |
 | Description of an ignored item | `d2r-app` | `scan::describer_of` | describes an ignored item with the tables of Reign of the Warlock |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | the ignored items leave `items`. Their cells in a grid or a normal tab go to `hiddenCells`. They never go to `hiddenItems` |
@@ -3315,11 +3316,11 @@ The labels of the wall:
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
 | type of weapon or of armour | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`), except for body armour (below) |
-| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `Category::label(languages.ui)`, the labels of the category facet |
+| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `scan_labels::category_label(category, languages.ui)`, the labels of the category facet |
 | tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
-For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `Category::label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
+For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `scan_labels::category_label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
 
 Where the type and the tier come from:
 
