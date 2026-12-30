@@ -3,8 +3,10 @@ import { api, type BufferedItem, type BufferReference, type BufferView, type Ite
 import { t } from './i18n'
 import { store, toast } from './store'
 
-/** pictogram of the buffer (a tray that an arrow enters), for its button and its mark: paths of a 24 × 24 viewBox */
-export const BUFFER_ICON = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20', 'M12 3v9', 'M8.5 8.5 12 12l3.5-3.5']
+/** the tray of the buffer alone: paths of a 24 × 24 viewBox */
+export const BUFFER_TRAY = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20']
+/** pictogram of the buffer (its tray, that an arrow enters), for its buttons and its mark */
+export const BUFFER_ICON = [...BUFFER_TRAY, 'M12 3v9', 'M8.5 8.5 12 12l3.5-3.5']
 
 /** message of the panel of the buffer, kept until the user closes it */
 export interface BufferNotice {

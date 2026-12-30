@@ -15,6 +15,7 @@ import { bufferEntryOf } from '../../../moveBuffer'
 import { locationLabel, notFoundText, recordOwner } from '../../../ownerLabel'
 import { keepRefusal } from '../../../refusal'
 import { qualityClass, toast, toastError } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import BufferToggle from '../../common/item-list/BufferToggle.vue'
 import DuplicateMark from '../../common/item-list/DuplicateMark.vue'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
@@ -197,6 +198,7 @@ watch(
           {{ found > 0 ? tCount('favourites.toBufferHelp', found, { n: found }) : t('favourites.noneFound') }}
         </p>
         <button type="button" class="primary to-buffer" :disabled="found === 0" @click="toBuffer">
+          <ButtonIcon name="buffer" />
           {{ t('buffer.put') }}
         </button>
       </template>

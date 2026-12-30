@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type DataImportInspection, type Status } from '../../api'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import DataImportDialog from './DataImportDialog.vue'
 import DataPanel from './DataPanel.vue'
 
@@ -124,6 +125,9 @@ describe('Data tab', () => {
     expect(w.get('.files code').text()).toBe('logs')
     const button = w.get('.files button')
     expect(button.text()).toBe('Open the logs folder')
+    const icon = w.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('openFolder')
+    expect(icon.element.parentElement).toBe(button.element)
     await button.trigger('click')
     await flushPromises()
     expect(openFolder).toHaveBeenCalledOnce()

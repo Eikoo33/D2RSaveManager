@@ -8,6 +8,7 @@ import { useFloatingCards } from '../../floatingCards'
 import { formatNumber, t } from '../../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import LegendRow from '../common/LegendRow.vue'
 import NotOwnedMark from './NotOwnedMark.vue'
 import ViewSelector from '../common/ViewSelector.vue'
@@ -206,6 +207,7 @@ defineExpose({ showEntry, showCategory })
           :disabled="!allPaths.some(isCollapsed)"
           @click="setCollapsed([])"
         >
+          <ButtonIcon name="unfold" />
           {{ t('collection.wall.expandAll') }}
         </button>
         <button
@@ -214,6 +216,7 @@ defineExpose({ showEntry, showCategory })
           :disabled="searching() || allPaths.every(isCollapsed)"
           @click="setCollapsed(allPaths)"
         >
+          <ButtonIcon name="fold" />
           {{ t('collection.wall.collapseAll') }}
         </button>
       </div>

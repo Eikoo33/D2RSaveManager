@@ -4,6 +4,7 @@ import { api, LOG_LEVELS, MAX_LOG_LINES, type LogEntry, type LogLevel, type LogV
 import { toastError } from '../../store'
 import { config } from '../../config'
 import { formatNumber, t, tCount } from '../../i18n'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import SlottedText from '../common/SlottedText.vue'
 
 // Log tab of the settings: last events of the log, the most recent on top like the histories, one block per day,
@@ -92,7 +93,10 @@ watch([level, category, lines], load)
         </select>
       </label>
       <button type="button" @click="load">{{ t('log.refresh') }}</button>
-      <button type="button" class="open-folder" @click="openFolder">{{ t('log.openFolder') }}</button>
+      <button type="button" class="open-folder" @click="openFolder">
+        <ButtonIcon name="openFolder" />
+        {{ t('log.openFolder') }}
+      </button>
     </div>
     <p class="summary muted">
       <template v-if="view?.entries.length && !error">

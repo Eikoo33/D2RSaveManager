@@ -15,6 +15,7 @@ import { favourites } from '../../../favourites'
 import { entry, GRIP, list, RING, SHAKO, VIEW } from '../../../favourites.fixture'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import FavouriteEntries from './FavouriteEntries.vue'
 
 enableAutoUnmount(afterEach)
@@ -460,6 +461,9 @@ describe('FavouriteEntries, actions on the items', () => {
     const put = w.get('.window-foot button.to-buffer')
     expect(put.text()).toBe('Put in the buffer')
     expect(put.classes()).not.toContain('ghost')
+    const icon = w.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('buffer')
+    expect(icon.element.parentElement).toBe(put.element)
     await put.trigger('click')
     await flushPromises()
     expect(toBuffer).toHaveBeenCalledWith('Build')

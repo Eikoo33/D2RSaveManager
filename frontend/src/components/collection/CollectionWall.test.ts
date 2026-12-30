@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Status } from '../../api'
 import { stubResizeObserver } from '../../resizeObserver.fixture'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionWall from './CollectionWall.vue'
 import NotOwnedMark from './NotOwnedMark.vue'
@@ -264,6 +265,11 @@ describe('wall of the collection', () => {
     expect([expandAll(), collapseAll()].map((b) => [b.text(), b.classes()])).toEqual([
       ['Expand all', ['small']],
       ['Collapse all', ['small']],
+    ])
+    const icons = w.findAllComponents(ButtonIcon)
+    expect(icons.map((i) => [i.element.parentElement!.textContent!.trim(), i.props('name')])).toEqual([
+      ['Expand all', 'unfold'],
+      ['Collapse all', 'fold'],
     ])
     expect(expandAll().attributes('disabled')).toBeDefined()
     expect(collapseAll().attributes('disabled')).toBeUndefined()

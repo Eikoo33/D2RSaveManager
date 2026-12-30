@@ -5,6 +5,8 @@ import { api, ApiError, type BackupOverview, type Status } from '../../api'
 import { backups, keepOverview, newBackups } from '../../backups'
 import { backupOverview, backupRun, runPage } from '../../backups.fixture'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
+import source from './BackupState.vue?raw'
 import BackupState from './BackupState.vue'
 
 const NEXT_GAME = new Date(2026, 11, 8, 9, 35).getTime()
@@ -64,6 +66,19 @@ describe('state of the backups', () => {
     ])
     expect(runButton(w).text()).toBe('Faire un backup maintenant')
     expect(w.get('.open-folder').text()).toBe('Ouvrir le dossier des backups')
+  })
+
+  it('draws a floppy disk on "Back up now" and an open folder on "Open the backup folder"', () => {
+    const icons = view().findAllComponents(ButtonIcon)
+    expect(icons.map((i) => [i.element.parentElement!.textContent!.trim(), i.props('name')])).toEqual([
+      ['Back up now', 'backUp'],
+      ['Open the backup folder', 'openFolder'],
+    ])
+  })
+
+  // the line of text that holds the button would leave 1 px under it
+  it('keeps the button of the folder on the bottom of the window', () => {
+    expect(source).toMatch(/\.open-folder \{\s*vertical-align: top;\s*\}/)
   })
 
   it('says that there is no backup yet, and names no next backup when none is planned', () => {

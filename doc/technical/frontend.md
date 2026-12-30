@@ -3177,6 +3177,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `weaponSets.ts` | the two views of the choice of the weapon set, and a text or a level with its set |
 | `BinIcon.vue` | the drawn bin of a button that deletes something: a favourite list, a dated backup |
 | `BackButton.vue` | the button that goes back to what was shown before. See [Back button](#back-button-backbutton) |
+| `ButtonIcon.vue` | the icon of an action, before the text of a button. See [Icon of a text button](#icon-of-a-text-button-buttonicon) |
 | `SelectAllButton.vue` | the button "Select all" or "Unselect all" of a selection. See [`SelectAllButton`](#selectallbutton) |
 | `ExternalIcon.vue` | the arrow after the text of a link that opens another site: About window, new version banner |
 
@@ -3194,7 +3195,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 
 ### Back button (`BackButton`)
 
-`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds a decorative SVG, then its text (slot). The SVG is an arrow with two right angles. The parent listens to its `click`.
+`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds the icon `back` of [`ButtonIcon`](#icon-of-a-text-button-buttonicon), then its text (slot). The icon is an arrow with two right angles. Its size is 15 px. It is 7 px before the text. The parent listens to its `click`.
 
 | Used by | Text | Goes back to |
 |---|---|---|
@@ -3204,6 +3205,26 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `SkillDetails`, on the Skills tab | `quests.summary.back`, "Summary" | the summary of the skills |
 
 For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instead. This button closes a detail.
+
+### Icon of a text button (`ButtonIcon`)
+
+`ButtonIcon` draws the icon of an action. It holds every drawing, one per name. Its only prop is `name`, of the type `ButtonIconName`. The look and the meaning of each icon are in [ui-design.md, Rules](ui-design.md#rules).
+
+| `name` | Used by |
+|---|---|
+| `move` | `MoveSelectionBar`: "Move to…" and "Move to {owner}" |
+| `addToList` | `MoveSelectionBar`: "Add to a list…" |
+| `unfold`, `fold` | `CollectionWall`: "Expand all" and "Collapse all" |
+| `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer" |
+| `emptyBuffer` | `BufferPanel`: "Empty the buffer" |
+| `backUp` | `BackupState`: "Back up now" |
+| `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
+| `back` | `BackButton` |
+
+- The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
+- `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
+- A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
+- `SelectAllButton`, `BinIcon`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
 
 ### Text with elements inside it (`SlottedText`)
 
