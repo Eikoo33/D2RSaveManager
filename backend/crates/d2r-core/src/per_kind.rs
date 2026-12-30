@@ -4,7 +4,7 @@
 
 use std::sync::LazyLock;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 
 /// A table of each kind of game, each parsed on its first use.
 pub(crate) struct PerKind<T> {
@@ -46,7 +46,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::PerKind;
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
 
     #[tag(unit)]
     #[test]

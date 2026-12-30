@@ -725,7 +725,8 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
-| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the kind whose tables describe a character (`GameKind::describing`); the modes found, in the order of `ALL` (`in_order`) |
+| `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
+| `game_mode` | the game modes, `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the modes found, in the order of `ALL` (`in_order`); the Classic characters (`is_classic`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | `utf16_len`: a length counted in UTF-16, like Windows and the `maxlength` of the front end. `not_blank`: a text kept as it is, or none when it is missing or blank |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |

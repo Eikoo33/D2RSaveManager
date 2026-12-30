@@ -14,7 +14,7 @@ use d2r_save::item::Item;
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::language::Language;
 use crate::per_kind::PerKind;
 use crate::translations;
@@ -503,7 +503,7 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 #[cfg(test)]
 mod tests {
     use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
     use d2r_save::item::Item;

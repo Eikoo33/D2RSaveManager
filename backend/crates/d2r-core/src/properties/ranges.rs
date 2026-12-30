@@ -76,7 +76,7 @@ mod tests {
 
     use super::{Carrier, Roll};
     use crate::codec_tables::CodecTables;
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::properties::{Properties, Property};
 
     /// The roll of the property `code` of parameter `param`, from `min` to `max`, by the

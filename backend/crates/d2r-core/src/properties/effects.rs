@@ -163,7 +163,7 @@ mod tests {
 
     use super::Effect;
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind::{self, Expansion, Warlock};
+    use crate::game_kind::GameKind::{self, Expansion, Warlock};
     use crate::language::Language::{En, Fr};
     use crate::properties::{Properties, Property};
 

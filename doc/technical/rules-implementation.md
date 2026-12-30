@@ -242,7 +242,7 @@ Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 
 Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 
-- **The kinds of game and the modes**: `d2r-core` `game_mode` defines `GameKind` and `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
+- **The kinds of game and the modes**: `d2r-core` `game_kind` defines `GameKind`, and `game_mode` defines `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
 - **Classic character ignored**:
   - `game_mode::is_classic(game_version)` recognises it (game version 1);
   - the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`;
@@ -1290,7 +1290,7 @@ Tests:
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
 | `the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game` | `statistics.rs` | Isenhart's Armory and Angelical Raiment worn whole |
 | `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `codec_tables.rs` | `cs2` unknown to the Expansion, alone or in a socket |
-| `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_mode.rs` | an unknown game version is described with the tables of Reign of the Warlock |
+| `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_kind.rs` | an unknown game version is described with the tables of Reign of the Warlock |
 | `an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock` | `placement/occupancy.rs` | `cs2` takes 1 × 3 cells in a grid of the Expansion |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken` | `d2r-app` `scan/character_scan.rs`, `scan/stash_scan.rs` | not listed nor counted, no statistics, its cells in `hiddenCells` |
 | `an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable`, `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket`, `an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict` | `d2r-app` `scan/character_scan.rs` | no part of the detail cites an ignored item |

@@ -29,7 +29,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::DescriptionLine;
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::skills_and_classes::SkillsAndClasses;
 
     #[tag(unit)]

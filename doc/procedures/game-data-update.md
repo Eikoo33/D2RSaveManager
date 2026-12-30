@@ -189,10 +189,11 @@ What it is: a layout change of `.d2s` / `.d2i`.
 
 What it is: a group of characters that never meets the others, like Reign of the Warlock after the Expansion. It adds two game modes: its softcore and its hardcore.
 
-How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-core` `game_mode.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
+How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-core` `game_kind.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
 
 - **Backend internal**:
-  - `d2r-core` `game_mode.rs`: `GameKind` (the kinds of game) and `GameMode` (the modes: their order, their shared stash files, their backup suffix);
+  - `d2r-core` `game_kind.rs`: `GameKind` (the kinds of game);
+  - `d2r-core` `game_mode.rs`: `GameMode` (the modes: their order, their shared stash files, their backup suffix);
   - `d2r-core` texts, `scan_labels.rs` and the catalogue of the collection of the new kind;
   - `d2r-app` `mode_label` (the name of a mode in a refusal).
 - **Front / back interface**: the enum `GameKind` of `openapi.yaml` ×2, golden files.
