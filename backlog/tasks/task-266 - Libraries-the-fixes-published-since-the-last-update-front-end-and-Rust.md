@@ -4,7 +4,7 @@ title: 'Libraries: the fixes published since the last update, front end and Rust
 status: In Progress
 assignee: []
 created_date: '2026-12-30T12:52:15Z'
-updated_date: '2026-12-30T12:58:56Z'
+updated_date: '2026-12-30T13:04:55Z'
 labels:
   - frontend
   - backend
@@ -22,8 +22,9 @@ The user asked on 2026-12-30 whether the libraries of the project had new versio
 
 | Side | Updated |
 |---|---|
-| Front end | vue 3.5.48, vite 8.4.6, @vitejs/plugin-vue 6.1.2, vue-tsc 3.4.4, marked 18.4.5 |
+| Front end | vue 3.5.48, vite 8.4.6, @vitejs/plugin-vue 6.1.2, vue-tsc 3.4.4, marked 18.4.5, typescript 6.0.3 |
 | Rust | what `cargo update` gives inside the ranges of the `Cargo.toml` files (tokio, zip, tracing, thiserror, hyper-util…), except flate2 |
+| Rust compiler | 1.101.0 instead of 1.100.1 |
 
 Left out, for a later task:
 
@@ -33,8 +34,7 @@ Left out, for a later task:
 | tower-http | 0.6 | 0.7 | larger change: web server |
 | tray-icon | 0.28 | 0.29 | larger change: notification area |
 | rust_xlsxwriter | 0.105 | 0.107 | larger change: Excel export |
-| Rust | 1.100.1 | 1.101.0 | new compiler |
-| typescript | 5.9 | 7.1 | new major version |
+| typescript | 6.0 | 7.1 | the tools of Vue do not support it yet: a task of its own |
 | vue-tsc | 3.4.4 | 3.4.5 | it needs an alpha version of Volar (2.5.0-alpha.3) |
 
 `npm audit` reports 5 moderate alerts, all through @vue/test-utils. This library only runs the tests: nothing of it is in the application delivered. `cargo deny` reports no alert.
@@ -76,4 +76,7 @@ Left out, for a later task:
 | 2026-12-30 | flate2 stays at 1.1.11 for 1.10, because of the two young libraries it brings | orchestrator, told to the user |
 
 | 2026-12-30 | vue-tsc 3.4.4, pinned without `^`: 3.4.5 needs an alpha version of Volar. The pin is lifted by hand when a later version uses a stable one | orchestrator, told to the user |
+
+| 2026-12-30 | TypeScript 6.0.3 joins the task, after a trial without any error. TypeScript 7 gets a task of its own, without a version | user |
+| 2026-12-30 | Rust 1.101.0 joins the task | user |
 <!-- SECTION:NOTES:END -->
