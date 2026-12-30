@@ -4,7 +4,7 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
-updated_date: '2026-12-30T19:43:34Z'
+updated_date: '2026-12-30T19:52:54Z'
 labels:
   - backend
 dependencies:
@@ -77,7 +77,7 @@ More crates than these two are not advised: each one adds configuration, public 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points of the description are asked to the user through the question dialog before any code
+- [x] #1 The open points of the description are asked to the user through the question dialog before any code
 - [ ] #2 The calculation engine is a crate of the workspace. d2r-core does not depend on it
 - [ ] #3 The crate makes public only what the other crates use
 - [ ] #4 One entry of the crate computes the values of a wearer from its items and its choices, without a save file, so that TASK-249 and TASK-250 can call it
@@ -128,4 +128,12 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 |---|---|---|
 | 2026-12-30 | Fable designs and reviews, Opus moves the code, Haiku runs the tests | user |
 | 2026-12-30 | The study treats the two crates as one path, and is versioned | user |
+
+The decisions common to the two crates are in the notes of TASK-259.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The single entry of the engine is written in this work, as the last step. TASK-250 does not need it | user |
+| 2026-12-30 | Trial of a way to refactor: Fable studies the impact and defines the steps, Opus does the work, Fable controls. An agent type is created at the end if the trial is conclusive | user |
+| 2026-12-30 | The control is made by a new Fable agent, not the one that designed, at each stop point | orchestrator, told to the user |
 <!-- SECTION:NOTES:END -->

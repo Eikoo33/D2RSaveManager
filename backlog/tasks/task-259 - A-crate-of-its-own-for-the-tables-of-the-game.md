@@ -1,10 +1,10 @@
 ---
 id: TASK-259
 title: A crate of its own for the tables of the game
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T19:43:34Z'
+updated_date: '2026-12-30T19:52:53Z'
 labels:
   - backend
   - game-data
@@ -87,7 +87,7 @@ The widths depend on the version of the save. An old save is read with the table
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points of the description are asked to the user through the question dialog before any code
+- [x] #1 The open points of the description are asked to the user through the question dialog before any code
 - [ ] #2 Every file taken from the game is in one folder, that of the new crate, with its licences. The other crates embed none, except in tests
 - [ ] #3 The new crate depends on no other crate of the application, apart from the crate of the test tags
 - [ ] #4 No value changes: the golden files and the contract openapi.yaml have no difference
@@ -139,4 +139,13 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 |---|---|---|
 | 2026-12-30 | Fable designs and reviews, Opus moves the code, Haiku runs the tests | user |
 | 2026-12-30 | The study treats the two crates as one path, and is versioned | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | Both crates are done, one path, on the branch `feature/tables-engine-crates`. The code starts now, the second trial of the overlay in the game goes on beside it | user |
+| 2026-12-30 | Names: `d2r-game-data` and `d2r-calculation-engine` | user |
+| 2026-12-30 | One address for the language and the kind of game: nothing is exported again by `d2r-core` at the end | user |
+| 2026-12-30 | The raw texts of the codec are closed to the other crates, before the end of this task | user |
+| 2026-12-30 | The two lists of the collection kept by hand stay in `d2r-core` | user |
+| 2026-12-30 | Mutations: run on each new or changed crate after its move, tests added for the survivors | user |
 <!-- SECTION:NOTES:END -->
