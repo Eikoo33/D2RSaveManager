@@ -362,4 +362,20 @@ mod tests {
         assert!(!stats(GameKind::Warlock).is_empty());
         assert_eq!(stats(GameKind::Expansion), stats(GameKind::Warlock));
     }
+
+    #[tag(unit)]
+    #[test]
+    fn the_functions_of_a_code_leave_out_the_empty_ones() {
+        let properties = Properties::parse(
+            "code\tfunc1\tfunc2\tfunc3\n\
+             gap\t15\t\t17\n\
+             empty\t\t\t\n",
+        );
+        assert_eq!(properties.functions("gap"), Some(vec![15, 17]));
+        assert_eq!(properties.functions("empty"), Some(vec![]));
+        assert_eq!(properties.functions("unknown"), None);
+        // a cold damage of the game: its minimum, its maximum and its length
+        let game = Properties::game(GameKind::Warlock);
+        assert_eq!(game.functions("dmg-cold"), Some(vec![15, 16, 17]));
+    }
 }

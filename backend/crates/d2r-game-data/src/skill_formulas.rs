@@ -479,7 +479,7 @@ mod tests {
 
     use super::{
         DamageByLevel, ElementalDamage, FormulaLevel, Named, SkillNumbers, evaluate,
-        evaluate_with_params,
+        evaluate_with_params, evaluate_with_percent,
     };
 
     /// `Param1` to `Param14` of the skill of these tests: each one tells its number.
@@ -875,6 +875,32 @@ mod tests {
         assert_eq!(of("enms", "toht"), None);
         // outside 64-bit integers
         assert_eq!(of("enms", "9223372036854775807"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_element_raises_the_damage_with_elemental_mastery_alone() {
+        let of = |formula, synergy, percent| {
+            let level = FormulaLevel {
+                base: 1,
+                with_items: 1,
+            };
+            let numbers = damaging(7, synergy);
+            evaluate_with_percent(formula, &numbers, level, &skill_level, percent)
+        };
+        // 3 and 7 points of 128: 384 + 50 %, 896 + 50 %
+        assert_eq!(of("enms", "", 50), Some(576));
+        assert_eq!(of("exms", "", 50), Some(1344));
+        assert_eq!(of("enms", "", 0), Some(384));
+        // after the percentage of the other skills: 384 + 150 % = 960, then 20 % more
+        let synergy = "skill('Blessed Aim'.blvl)*par1";
+        assert_eq!(of("enms", synergy, 20), Some(1152));
+        // 387 × 150 / 100 = 580.5
+        assert_eq!(of("enms", "1", 50), Some(580));
+        // the damage without Elemental Mastery and the other values do not count it: 384 / 256
+        assert_eq!(of("edmn", "", 200), Some(1));
+        assert_eq!(of("par1+lvl", "", 200), Some(51));
+        assert_eq!(of("unknown", "", 50), None);
     }
 
     #[tag(unit)]

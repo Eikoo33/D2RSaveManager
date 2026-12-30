@@ -39,7 +39,7 @@ pub fn source_entry(key: &str) -> Option<&'static Entry> {
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::source_name;
+    use super::{source_entry, source_name};
     use crate::language::Language;
     use crate::string_table::StringTable;
 
@@ -88,5 +88,18 @@ mod tests {
         assert_eq!(strings.get("Urn", Language::En), "Corona");
         assert_eq!(strings.entry_by_id(3261), None);
         assert_eq!(strings.entry_by_id(3021), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_entry_is_found_by_its_key_among_the_monsters_and_the_objects() {
+        // monsters.json, then objects.json; "Urn" is also the key of the base Corona in
+        // item-names.json
+        let names =
+            |key| source_entry(key).map(|entry| (entry.id, entry.en.as_str(), entry.fr.as_str()));
+        assert_eq!(names("Andariel"), Some((3021, "Andariel", "Andarielle")));
+        assert_eq!(names("Urn"), Some((3256, "Urn", "Urne")));
+        // Harlequin Crest is a key of item-names.json alone
+        assert_eq!(names("Harlequin Crest"), None);
     }
 }

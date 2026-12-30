@@ -218,6 +218,42 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn the_charges_of_a_skill_are_all_there_with_the_skill_and_its_level_as_the_layer() {
+        // function 19: Spellsteel, 100 charges of the skill 101 at the level 10, saved as the
+        // charges left and the most of them, on 8 bits each
+        let expected = ItemStat {
+            id: 204,
+            layer: 101 * 64 + 10,
+            value: 100 * 256 + 100,
+        };
+        for kind in [Expansion, Warlock] {
+            assert_eq!(
+                effect(kind, &property("charged", 101, 100, 10)),
+                Some(Effect::Stats(vec![expected.clone()]))
+            );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_indestructible_property_is_the_stat_the_item_saves() {
+        // function 20, which names no stat: Butcher's Pupil
+        let expected = ItemStat {
+            id: 152,
+            layer: 0,
+            value: 1,
+        };
+        for kind in [Expansion, Warlock] {
+            let indestructible = of_unique(kind, 130, "indestruct");
+            assert_eq!(
+                effect(kind, &indestructible),
+                Some(Effect::Stats(vec![expected.clone()]))
+            );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
     fn an_unknown_skill_is_not_described() {
         // functions 11 and 22
         assert_eq!(effect(Warlock, &property("hit-skill", 9999, 10, 5)), None);

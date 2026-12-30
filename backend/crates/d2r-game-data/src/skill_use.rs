@@ -212,6 +212,19 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
+    #[test]
+    fn bare_hands_stand_for_any_weapon_and_any_melee_weapon() {
+        let accepts = |name| skill_use(&BOTH, name).accepts_bare_hands();
+        // `weap`, `mele`, then no type
+        assert!(accepts("Attack"));
+        assert!(accepts("Berserk"));
+        assert!(accepts("Fire Bolt"));
+        // a spear, a shield
+        assert!(!accepts("Charged Strike"));
+        assert!(!accepts("Smite"));
+    }
+
     /// The columns with a number that no skill of the game fills together.
     #[tag(unit)]
     #[test]
