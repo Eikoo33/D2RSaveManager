@@ -6,11 +6,11 @@
 use std::num::NonZeroU32;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
-use crate::game_mode::GameKind;
 use crate::placement::{Cell, Grid, Rect, Size};
 use crate::scan_labels::{Location, character_location};
 
@@ -148,6 +148,7 @@ fn occupancy<'a>(
 mod tests {
     use d2r_game_data::codec_sources::CodecSources;
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{Item, Mode};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
@@ -157,7 +158,6 @@ mod tests {
         GridError, Occupancy, UnknownSize, character_occupancy, has_cube, item_size,
         stash_occupancy,
     };
-    use crate::game_mode::GameKind;
     use crate::placement::{Cell, Grid, Rect, Size, check_cell};
     use crate::scan_labels::Location;
 

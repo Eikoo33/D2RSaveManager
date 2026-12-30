@@ -5,9 +5,8 @@
 //! The cases that the game tables never contain panic: an agreement rule without
 //! noun, an argument index out of range, a `%` at the end of a format.
 
+use d2r_game_data::language::Language;
 use d2r_game_data::txt_table::trim;
-
-use crate::language::Language;
 
 /// Argument of [`format`]: a number, a range, a fraction or a text (a text goes through
 /// [`plain`]).
@@ -250,10 +249,10 @@ fn decimal_separator(language: Language) -> char {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::{Arg, format, format_name, gender, plain, variants};
-    use crate::language::Language;
 
     /// The argument `numerator / 2^bits` in English.
     fn fraction(numerator: i64, bits: u32) -> Arg<'static> {

@@ -2,10 +2,10 @@
 //! comes from, and where the scan lists it. Shared by the scan, the move and its buffer.
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList;
 use d2r_core::scan_labels::{Location, character_location, materials_location};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
@@ -131,9 +131,9 @@ fn numbered<'a>(lists: impl Iterator<Item = (Origin, &'a [Item])>) -> Vec<Number
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind;
     use d2r_core::move_buffer::ItemList;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
     use d2r_test_tag::tag;

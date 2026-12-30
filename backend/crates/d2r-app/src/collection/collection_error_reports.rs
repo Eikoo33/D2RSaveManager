@@ -2,7 +2,7 @@
 //! (reason of a failed read or write) stay in the logs.
 
 use d2r_core::describe::reference_base::ReferenceBaseError;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use d2r_core::translations::text_with;
 
@@ -142,7 +142,7 @@ impl ToErrorReport for CollectionCopyError {
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::reference_base::ReferenceBaseError;
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use std::path::PathBuf;

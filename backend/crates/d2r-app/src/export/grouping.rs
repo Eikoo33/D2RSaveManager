@@ -1,7 +1,7 @@
 //! Items of the export grouped by sheet.
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 
 use crate::export::export_dto::ExportSheet;
 use crate::export::sheet::Sheet;
@@ -51,9 +51,9 @@ pub fn json_sheets<'a>(
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::item::{Item, QualityData};
     use d2r_test_tag::tag;
 

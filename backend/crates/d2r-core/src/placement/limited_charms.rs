@@ -4,11 +4,11 @@
 //! limited.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::uniques_and_sets::UniquesAndSets;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
-use crate::game_mode::GameKind;
 use crate::known_items::knows;
 use crate::scan_labels::{Location, character_location};
 
@@ -72,12 +72,12 @@ pub fn inventory_conflicts(kind: GameKind, character: &Character) -> Vec<Vec<usi
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{inventory_already_holds, inventory_conflicts};
-    use crate::game_mode::GameKind;
 
     /// `*ID` of Gheed's Fortune, Annihilus and Hellfire Torch.
     const GHEED: u16 = 359;

@@ -4,8 +4,8 @@
 
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
 use d2r_core::move_buffer::content_hash;
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::StashTab;
@@ -93,8 +93,8 @@ impl ItemIdentities {
 mod tests {
     use std::num::NonZeroU32;
 
-    use d2r_core::game_mode::GameKind;
     use d2r_core::move_buffer::content_hash;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, QualityData};
     use d2r_save::stash::{StashTab, TabKind};

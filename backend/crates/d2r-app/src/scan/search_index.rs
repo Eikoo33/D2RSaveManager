@@ -183,9 +183,9 @@ fn append_item(text: &mut String, item: &DescribedItem) {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_save::item::Item;
     use d2r_test_tag::tag;
 

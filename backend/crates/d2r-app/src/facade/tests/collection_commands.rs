@@ -5,7 +5,8 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use d2r_core::collection_catalogue::Catalogue;
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
 use d2r_test_tag::tag;
 use tracing::Level;
 

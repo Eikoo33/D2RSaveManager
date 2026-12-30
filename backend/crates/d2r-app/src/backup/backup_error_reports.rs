@@ -1,6 +1,6 @@
 //! Message of a backup refused before it starts.
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use crate::backup::BackupError;
 use crate::error_messages::{ErrorReport, ToErrorReport, bad_request, owned};
@@ -17,7 +17,7 @@ impl ToErrorReport for BackupError {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde_json::Value;
 

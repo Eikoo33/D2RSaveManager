@@ -10,7 +10,7 @@ use super::{
 };
 use crate::item_move::move_service::{Destination, ItemMoveError};
 use crate::scan::item_id::ItemId;
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 /// `*ID` of Gheed's Fortune in `uniqueitems.txt`.
 const GHEED: u16 = 359;

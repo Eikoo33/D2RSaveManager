@@ -158,7 +158,8 @@ pub(crate) fn with_socketed(item: &Item) -> Vec<&Item> {
 #[cfg(test)]
 mod tests {
 
-    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::Character;
     use d2r_save::chronicle::{Chronicle, ChronicleFind};
     use d2r_save::error::ReadError;

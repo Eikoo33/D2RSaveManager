@@ -3,9 +3,11 @@
 //! the damage and the durability of its base. The property lines are not built here.
 
 use d2r_game_data::codec_tables::{Category, ItemBase, Tier, ethereal_value};
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 use d2r_game_data::properties::Property;
 use d2r_game_data::uniques_and_sets::{SetItemDef, UniquesAndSets};
-use d2r_save::item::{ItemStat, Quality};
+use d2r_save::item::Quality;
 use serde::Serialize;
 use thiserror::Error;
 
@@ -14,7 +16,6 @@ use super::item_describer::ItemDescriber;
 use super::required_attributes::{ITEM_REQ_PERCENT, RequiredAttributes};
 use super::required_level::complete_level;
 use super::text_format::plain;
-use crate::language::Language;
 use crate::scan_labels::category_label;
 
 /// Base part of a unique or a set item described from the tables. A field of the name of one of
@@ -277,6 +278,8 @@ impl<'a> ItemDescriber<'a> {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::{Category, Tier};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::uniques_and_sets::UniquesAndSets;
     use d2r_test_tag::tag;
@@ -284,8 +287,6 @@ mod tests {
     use super::{BaseRange, ReferenceBase, ReferenceBaseError};
     use crate::describe::described_item::RequiredClass;
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{self, En, Fr};
 
     /// The base part of the item of key `key` in the tables of `kind`, in `language`.
     fn base_in(kind: GameKind, key: &str, language: Language) -> ReferenceBase {

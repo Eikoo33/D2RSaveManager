@@ -9,8 +9,7 @@ use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameKind, GameMode, is_classic};
-use d2r_core::language::Language;
+use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
     SaveItems, resolve,
@@ -18,6 +17,8 @@ use d2r_core::move_buffer::{
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::Location;
 use d2r_core::search::spell_ligatures;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
@@ -643,10 +644,11 @@ mod tests {
 
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::{GameKind, GameMode};
-    use d2r_core::language::Language;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::move_buffer::{ItemList, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_save::character::read_d2s;
     use d2r_save::error::ReadError;
     use d2r_save::graft::{ListKind, insert_item, move_item, remove_item};

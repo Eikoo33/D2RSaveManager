@@ -2,8 +2,8 @@
 //! The technical details of a failed read of the data folder stay in the logs; the reason why a
 //! file of an import is refused is given, as it names what is wrong in the zip.
 
-use d2r_core::language::Language;
 use d2r_core::translations::{text, text_counted, text_with};
+use d2r_game_data::language::Language;
 
 use crate::data::data_folder::UnreadableDataFile;
 use crate::data::data_import::DataImportError;
@@ -95,7 +95,7 @@ impl ToErrorReport for DataImportError {
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::data::data_folder::UnreadableDataFile;

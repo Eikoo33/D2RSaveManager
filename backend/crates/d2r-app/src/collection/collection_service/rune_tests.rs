@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use d2r_core::game_mode::GameKind;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::error::ReadError;
 use d2r_test_tag::tag;
 use tracing::Level;

@@ -305,9 +305,10 @@ pub struct CollectionRestored {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::scan_labels::Location;
     use d2r_game_data::codec_tables::Category;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::{

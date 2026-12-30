@@ -37,9 +37,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::{text, text_with};
+use d2r_game_data::language::Language;
 use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
@@ -626,8 +626,8 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
     use d2r_test_tag::tag;
     use tracing::Level;
 

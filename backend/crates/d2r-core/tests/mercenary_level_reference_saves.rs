@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::mercenary_identity::{self, MercenaryIdentity};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::mercenaries::Mercenaries;
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;

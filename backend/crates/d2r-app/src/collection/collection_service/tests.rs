@@ -8,10 +8,10 @@ use std::time::Duration;
 use d2r_core::collection_catalogue::{Catalogue, EntryKind};
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind::{Expansion, Warlock};
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
+use d2r_game_data::language::Language;
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
@@ -36,7 +36,7 @@ use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::testing::save_store::{FakeStore, SAVES, WAIT};
 use crate::time::timestamp::Timestamp;
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 /// 2026-01-01T00:00:00Z, in minutes since 1970.
 pub(super) const NEW_YEAR_MINUTES: u32 = 29_453_760;

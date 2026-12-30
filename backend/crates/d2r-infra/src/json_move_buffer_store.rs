@@ -17,8 +17,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use d2r_app::item_move::buffer_store::MoveBufferStore;
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
+use d2r_game_data::game_kind::GameKind;
 use serde::de::{self, Deserializer, Visitor};
 use serde::{Deserialize, Serialize, Serializer};
 
@@ -237,8 +238,9 @@ mod tests {
 
     use d2r_app::item_move::buffer_store::MoveBufferStore;
     use d2r_app::testing::log_capture::captured;
-    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;

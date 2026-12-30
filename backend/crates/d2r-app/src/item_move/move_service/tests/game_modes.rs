@@ -5,11 +5,11 @@
 
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind::{Expansion, Warlock};
 use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::Wearer;
+use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
 use d2r_test_tag::tag;

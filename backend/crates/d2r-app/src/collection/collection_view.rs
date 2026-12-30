@@ -8,12 +8,12 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap};
 
 use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
-use d2r_core::language::Language;
 use d2r_core::scan_labels::category_label;
 use d2r_core::search::sort_text;
 use d2r_core::translations::text;
 use d2r_game_data::chronicle_sources::source_name;
 use d2r_game_data::codec_tables::{Category, CodecTables, ItemBase, Tier};
+use d2r_game_data::language::Language;
 use d2r_game_data::string_table::StringTable;
 
 use crate::collection::collection_dto::{

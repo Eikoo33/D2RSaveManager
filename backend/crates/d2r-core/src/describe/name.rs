@@ -1,12 +1,12 @@
 //! Name of an item: base, magic, rare, set, unique and runeword names, and the ear name.
 
 use d2r_game_data::chronicle_sources::source_entry;
+use d2r_game_data::language::Language;
 use d2r_game_data::string_table::Entry;
 use d2r_save::item::{CharmAffix, Item, QualityData, RareAffixes, RareName};
 
 use super::item_describer::ItemDescriber;
 use super::text_format::{format_name, plain};
-use crate::language::Language;
 
 impl<'a> ItemDescriber<'a> {
     /// Name of `item` in `language`: an ear is named by its character, its base and its level.
@@ -129,6 +129,8 @@ impl<'a> ItemDescriber<'a> {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::affixes::{AffixSources, Affixes};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_game_data::string_table::StringTable;
     use d2r_save::item::{
         CharmAffix, FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, QualityData, RareAffixes, RareName,
@@ -136,8 +138,6 @@ mod tests {
     use d2r_test_tag::tag;
 
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{En, Fr};
 
     const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
     const SUPERIOR: QualityData = QualityData::Superior { row: 0 };

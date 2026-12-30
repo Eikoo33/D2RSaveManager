@@ -4,6 +4,7 @@
 //! (`properties::effects`) and the bonuses of the set.
 
 use d2r_game_data::codec_tables::ItemBase;
+use d2r_game_data::language::Language;
 use d2r_game_data::properties::Property;
 use d2r_game_data::properties::effects::Effect;
 use d2r_game_data::uniques_and_sets::{OwnBonusCondition, SetItemDef};
@@ -14,7 +15,6 @@ use super::reference_base::{BaseRange, ReferenceBase, ReferenceBaseError};
 use super::stats::{Line, SpanStat};
 use super::table_rows::{RowStats, WithoutLine};
 use super::text_format::plain;
-use crate::language::Language;
 use crate::translations;
 
 // itemstatcost.txt
@@ -259,6 +259,8 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::uniques_and_sets::UniquesAndSets;
     use d2r_test_tag::tag;
@@ -266,8 +268,6 @@ mod tests {
     use super::{ReferenceItem, ReferenceSetBonus};
     use crate::describe::item_describer::ItemDescriber;
     use crate::describe::reference_base::{BaseRange, ReferenceBaseError};
-    use crate::game_mode::GameKind::{self, Expansion, Warlock};
-    use crate::language::Language::{self, En, Fr};
 
     fn described(kind: GameKind, key: &str, language: Language) -> ReferenceItem {
         let item = ItemDescriber::game(kind).describe_reference(key, language);

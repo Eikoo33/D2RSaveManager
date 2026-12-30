@@ -14,9 +14,9 @@ use d2r_app::scan::saves_dto::{
 use d2r_app::scan::skills_dto::SkillTrees;
 use d2r_app::scan::statistics_dto::{CharacterStats, MercenaryStats};
 use d2r_app::scan::timed_skills_dto::serialize_weapon_set;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use serde::Serialize;
 
 /// A character, as served (`CharacterInfo`, its error as a text).
@@ -252,11 +252,11 @@ mod tests {
     };
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
     use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
     use d2r_core::statistics::auras::AuraOrigin;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
     use d2r_test_tag::tag;

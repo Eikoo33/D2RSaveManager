@@ -4,12 +4,13 @@
 //! already holds is another item; the technical details (paths of the store, errors of the
 //! graft) stay in the logs.
 
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
 use d2r_core::placement::Refusal;
 use d2r_core::placement::equipment::EquipRefusal;
 use d2r_core::scan_labels::slot_name;
 use d2r_core::translations::{text, text_counted, text_with};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::string_table::StringTable;
 use d2r_game_data::uniques_and_sets::UniquesAndSets;
 
@@ -285,15 +286,15 @@ impl ToErrorReport for InvalidMoveRequest {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::placement::Refusal;
     use d2r_core::placement::equipment::{EquipRefusal, Slot, Wearer};
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::error::ReadError;
     use d2r_save::graft::{GraftError, ListKind};
     use d2r_save::item::Mode;

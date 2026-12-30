@@ -1,8 +1,6 @@
 //! The skills that the reference characters (`backend/testdata/saves/`) can put on their two skill
 //! buttons, those that the save gives them, and the aura that follows with each weapon set.
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
@@ -12,6 +10,8 @@ use d2r_core::statistics::selected_skill::{SelectedSkill, character_selected_ski
 use d2r_core::statistics::two_weapons::mercenary_two_weapons;
 use d2r_core::statistics::usable_skills::{UsableSkill, usable_skills};
 use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, Mode};
 use d2r_test_tag::tag;

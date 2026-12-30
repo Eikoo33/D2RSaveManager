@@ -274,8 +274,8 @@ mod tests {
     use std::collections::BTreeMap;
     use std::path::{Path, PathBuf};
 
-    use d2r_core::game_mode::GameKind::Warlock;
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::Warlock;
     use d2r_test_tag::tag;
     use tracing::Level;
 

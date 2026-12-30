@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use d2r_core::collection_catalogue::{Catalogue, EntryKind};
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use thiserror::Error;

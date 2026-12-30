@@ -111,12 +111,12 @@ mod tests {
     use std::collections::BTreeSet;
 
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
     use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::statistics::skills::{CastTrigger, ItemCast};
     use d2r_core::statistics::timed_skills::{TimedSkill, TimedSkillId};
     use d2r_core::statistics::{SkillLevel, Source};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
     use serde_json::json;
 

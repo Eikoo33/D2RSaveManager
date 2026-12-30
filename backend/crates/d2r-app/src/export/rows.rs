@@ -1,8 +1,8 @@
 //! Columns of the export: the headers of a sheet and the row of an item, as text.
 
 use d2r_core::describe::described_item::DescribedItem;
-use d2r_core::language::Language;
 use d2r_core::translations;
+use d2r_game_data::language::Language;
 
 use crate::scan::items_dto::ItemRecord;
 
@@ -86,9 +86,9 @@ fn yes_no(value: bool, language: Language) -> String {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::item::Item;
     use d2r_test_tag::tag;
 

@@ -3,15 +3,14 @@
 
 use d2r_game_data::affixes::Affixes;
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::gems::Gems;
+use d2r_game_data::language::Language;
 use d2r_game_data::properties::Properties;
 use d2r_game_data::runewords::Runewords;
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_game_data::uniques_and_sets::UniquesAndSets;
-
-use crate::game_mode::GameKind;
-use crate::language::Language;
 
 /// Tables used to describe an item.
 #[derive(Clone, Copy)]

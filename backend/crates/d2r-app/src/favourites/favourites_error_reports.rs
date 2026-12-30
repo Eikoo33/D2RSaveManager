@@ -1,9 +1,9 @@
 //! Messages of the refusals of the favourite lists, each with its code. The technical details
 //! (files of the store, reason of a failed read or write) stay in the logs.
 
-use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
 
 use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
@@ -59,8 +59,8 @@ fn list_name_message(error: &WindowsNameError, language: Language) -> String {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::WindowsNameError;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};

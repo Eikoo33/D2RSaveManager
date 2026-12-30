@@ -12,7 +12,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_app::favourites::favourite_list::{FavouriteList, same_name};
 use d2r_app::favourites::favourites_store::{FavouritesStore, LoadedLists, UnreadableList};
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
 
 use crate::versioned_json;
 
@@ -343,8 +344,8 @@ mod tests {
     use d2r_app::favourites::favourite_list::{FavouriteList, StoredFavourite};
     use d2r_app::favourites::favourites_store::{FavouritesStore, LoadedLists};
     use d2r_app::testing::log_capture::captured;
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
     use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;

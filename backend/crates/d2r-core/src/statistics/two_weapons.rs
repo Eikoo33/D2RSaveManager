@@ -12,6 +12,7 @@
 //! rule of a character is applied to a mercenary, without any skill of its own. The game
 //! confirms the damage of each sword of a barbarian mercenary; its attack rating is to check.
 
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
@@ -23,7 +24,6 @@ use super::damage::{
 use super::skill_bonuses::SkillBonuses;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals, mercenary_level,
 };
@@ -180,17 +180,18 @@ fn held_weapon(
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{
         AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
         with_hands_exchanged,
     };
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::Source;
     use crate::statistics::advanced::character_advanced_lines;

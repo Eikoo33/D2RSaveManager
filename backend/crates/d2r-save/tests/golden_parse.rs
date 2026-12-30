@@ -8,9 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
+use d2r_game_data::item_stat::ItemStat;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
-use d2r_save::item::{CharmAffix, Item, ItemStat, QualityData, RareName};
+use d2r_save::item::{CharmAffix, Item, QualityData, RareName};
 use d2r_save::stash::{StashTab, read_d2i};
 use d2r_test_tag::tag;
 use serde_json::{Map, Value, json};

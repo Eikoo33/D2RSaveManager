@@ -27,12 +27,13 @@
 use std::collections::HashMap;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::item_stat::ItemStat;
 use d2r_game_data::mercenaries::Mercenaries;
 use d2r_save::character::Character;
-use d2r_save::item::{Item, ItemStat};
+use d2r_save::item::Item;
 
 use super::{Detail, Source, detail};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };
@@ -176,12 +177,13 @@ impl Wearer<'_> {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{Defense, character_defense, mercenary_defense};
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::{Contribution, Source, character_statistics, mercenary_statistics};
 

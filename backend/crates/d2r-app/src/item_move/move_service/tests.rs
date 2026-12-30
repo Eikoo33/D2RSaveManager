@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
+use d2r_game_data::language::Language;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::{ReadError, Section};
 use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};
@@ -31,7 +31,7 @@ use crate::scan::item_id::{ItemId, OwnerId};
 use crate::scan::library::Invalidate;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 mod game_modes;
 mod limited_charms;

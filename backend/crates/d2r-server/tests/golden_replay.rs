@@ -13,7 +13,7 @@ use d2r_app::game_process::GameProbe;
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;

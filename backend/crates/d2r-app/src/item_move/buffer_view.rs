@@ -4,10 +4,10 @@
 //! language, and the references kept without being checked.
 
 use d2r_core::describe::described_item::DescribedItem;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::SaveFile;
 use d2r_core::scan_labels::Location;
 use d2r_core::translations::text;
+use d2r_game_data::language::Language;
 use serde::Serialize;
 
 use crate::item_move::buffer::{BufferEntry, BufferListing, RemovalReason, RemovedReference};
@@ -171,10 +171,10 @@ fn file_id(file: &SaveFile) -> String {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::character::read_d2s;
     use d2r_test_tag::tag;
     use serde_json::json;

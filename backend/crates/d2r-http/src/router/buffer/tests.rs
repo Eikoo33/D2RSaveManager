@@ -17,9 +17,9 @@ use d2r_app::scan::item_id::{ItemId, OwnerId};
 use d2r_app::scan::item_key::ItemKey;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
+use d2r_game_data::language::Language;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use d2r_test_tag::tag;
@@ -30,7 +30,7 @@ use tracing::Level;
 use super::super::router;
 use super::super::tests::contract;
 use crate::fakes::{BufferCommand, FakeApp, captured_above_debug, error_now};
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 /// The route of the buffer.
 const BUFFER: &str = "/api/buffer";

@@ -289,8 +289,8 @@ mod tests {
     use d2r_app::collection::rune_counts::RuneCounts;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
-    use d2r_core::game_mode::GameKind::Warlock;
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::Warlock;
     use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;

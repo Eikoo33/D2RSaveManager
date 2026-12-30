@@ -12,6 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use d2r_game_data::codec_tables::{CodecTables, ItemBase};
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::mercenaries::{Mercenaries, MercenaryKind};
 use d2r_game_data::skills_and_classes::CLASS_CODES;
 use d2r_save::character::Character;
@@ -19,7 +20,6 @@ use d2r_save::item::{Item, Mode};
 
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     Attributes, WeaponSet, character_attributes, mercenary_attributes,
 };
@@ -667,15 +667,16 @@ impl<'a> EquipmentTypes<'a> {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, Mode};
+    use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, Mode};
     use d2r_test_tag::tag;
 
     use super::{
         EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
         first_free_slot,
     };
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
 
     const AMAZON: u8 = 0;

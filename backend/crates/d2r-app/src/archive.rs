@@ -408,8 +408,8 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language;
     use d2r_core::save_files::FolderNameError;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::{ArchiveError, ArchiveService, CharacterRef};

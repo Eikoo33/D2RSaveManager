@@ -22,7 +22,7 @@ use crate::scan::MiscItems;
 use crate::scan::item_id::{ItemId, OwnerId};
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 /// The preview of the series `moves` to the save of `owner`, on the saves of `store`, the game
 /// stopped.

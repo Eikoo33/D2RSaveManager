@@ -2,8 +2,10 @@
 //! set (`SetMemberDef`).
 
 use d2r_game_data::codec_tables::{Category, ItemBase, Tier};
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 use d2r_game_data::skills_and_classes::class_name;
-use d2r_save::item::{Item, ItemStat, Quality, QualityData};
+use d2r_save::item::{Item, Quality, QualityData};
 
 use serde::Serialize;
 
@@ -13,7 +15,6 @@ use super::required_attributes::{RequiredAttributes, required_attributes};
 use super::rolls::{RolledValue, UnrolledStat};
 use super::stats::Properties;
 use super::text_format::plain;
-use crate::language::Language;
 use crate::placement::attributes::given_stats;
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
 use crate::scan_labels::category_label;
@@ -285,16 +286,17 @@ pub(super) fn quality(
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::{Category, Tier};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::item::{
-        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData,
-        RareAffixes, RareName,
+        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, QualityData, RareAffixes,
+        RareName,
     };
     use d2r_test_tag::tag;
 
     use super::{DescribedItem, RequiredClass, SetMemberDef};
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{En, Fr};
 
     // itemstatcost.txt
     const STRENGTH: i32 = 0;

@@ -2,8 +2,6 @@
 //! They follow from the tables of the game: they are to check in the game, except where a test
 //! says that the game shows them.
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
@@ -13,9 +11,13 @@ use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_wea
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
-use d2r_core::statistics::{Elements, Source, mercenary_statistics};
+use d2r_core::statistics::{Source, mercenary_statistics};
+use d2r_game_data::elements::Elements;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
+use d2r_save::item::{Item as SavedItem, Mode};
 use d2r_test_tag::tag;
 
 /// Statistics of `itemstatcost.txt`.

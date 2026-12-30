@@ -5,6 +5,8 @@
 //! the items too ([`passive_chances`](super::passive_chances)).
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::skill_description::DescriptionLine;
 use d2r_game_data::skill_use::SkillUse;
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
@@ -17,8 +19,6 @@ use super::passives::passive_statistics;
 use super::skills::CharacterSkill;
 use super::timed_skills::levels_with;
 use crate::describe::text_format::{Arg, format};
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 
 /// The statistics of the passive skills that no other value of the sheet shows (`itemstatcost.txt`),
@@ -145,15 +145,16 @@ fn text(
 pub(super) mod tests {
     use std::collections::BTreeSet;
 
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::{character_passive_lines, counted_passives};
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::auras::AuraChoice;
 
