@@ -15,7 +15,7 @@ The facts were read in the code at the commit `9461847e4`. A module that changed
 5. **Main risk, not in the tasks: the mutation gate.** cargo-mutants runs only the tests of the crate it mutates. A mutant killed today by a test of another module may survive after a move. Coverage will not show it. Not measured.
 6. **Frank view.** The tables crate is worth doing. The engine crate has a weaker gain: `statistics` is already a closed module tree, and about 33 internal items of `d2r-core` must become public for it. Measure the build times first (increment 0), then decide.
 7. **TASK-250 (runeword workshop) does not need the engine.** Its criteria name no statistic. It needs the tables and the scan.
-8. **Taken into account:** both crates are done; one address for each type at the end; the raw texts are closed; the mutants run on each new or changed crate, with tests added for the survivors; the entry of the engine is the last step. Left to approve during the work: the 7 lines of `tools/groma-accepted.txt` that name moved paths.
+8. **Taken into account:** the work stops after the crate of the tables, and the crate of the engine starts only on a new request; one address for each type at the end; the raw texts are closed; the mutants run on each new or changed crate, with tests added for the survivors; the entry of the engine is the last step. The three lines of `tools/groma-accepted.txt` that name moved tables are approved. The four lines that name `statistics` need the same approval in C2.
 9. **Nothing was compiled, tested or mutated.** Every link below was read in the code. The section [What was not checked](#what-was-not-checked) gives the rest.
 
 ## Target and global path
@@ -30,7 +30,7 @@ d2r-core --+   |          d2r-core -> d2r-save, d2r-game-data
 d2r-calculation-engine ----+          d2r-calculation-engine -> d2r-core, d2r-save, d2r-game-data
    ^
 d2r-app                   -> d2r-calculation-engine, d2r-core, d2r-save, d2r-game-data
-d2r-http                  -> d2r-app, d2r-core, d2r-calculation-engine; d2r-game-data for its tests only
+d2r-http                  -> d2r-app, d2r-core, d2r-calculation-engine, d2r-game-data
 d2r-infra                 -> d2r-game-data; d2r-server and d2r-replay: for their tests only
 ```
 
@@ -308,7 +308,7 @@ Two unit tests are added in `d2r-game-data`, for `item_type` and `type_family`.
 | `stat_id`, `STAT_COUNT`, `ItemTypes` | `pub(crate)`: nobody outside uses them once `equipment.rs` is changed |
 | `PerKind`, `excel!` | `pub(crate)`, as today |
 | `CodecSources` | public: a struct of five texts given by the caller. Tests of three crates fill it with text of their own |
-| `TxtTable`, `trim` | public: a parser of any text. `describe/text_format.rs` uses `trim` in production, four test modules use `TxtTable` |
+| `TxtTable`, `trim` | public: a parser of any text. `describe/text_format.rs` uses `trim` in production, three test modules use `TxtTable` |
 | the `parse` constructors of the tables | public, for the same tests |
 
 No public item of the crate returns the text of a game file any more. This is the complete closure that is reasonable. Two things stay possible, and are accepted:
@@ -437,7 +437,7 @@ Options: (a) after each move, run the mutants of the new or changed crate, then 
 
 ## 7. Is the gain worth it?
 
-**Tables: yes.** One data folder, and one direction. Today `d2r-core` reaches into `d2r-save` for `TxtTable` and the raw sources, which is odd. The cost is moderate: 8 cuts, 16 items made public, one mutation check.
+**Tables: yes.** One data folder, and one direction. Today `d2r-core` reaches into `d2r-save` for `TxtTable` and the raw sources, which is odd. The cost is moderate: 8 cuts, 17 items made public, one mutation check.
 
 **Engine: doubtful as a crate.**
 
@@ -449,7 +449,7 @@ Options: (a) after each move, run the mutants of the new or changed crate, then 
 
 **A simpler way for most of the gain:** cut 1, then a layers file for `d2r-core`. The gate exists for `d2r-app` (`xtask/src/layers.rs`), but its source folder is fixed in the code (`APP_SOURCES`), and it only sees top-level modules. `describe` and `placement` cite each other, so two ledger lines would be needed.
 
-Both crates are done. The measures of the increment 0 are used as a before / after.
+The increments up to the stop point 1 are done. The next ones wait for a request of the user. The measures of the increment 0 are used as a before / after.
 
 ## Increments
 
@@ -523,10 +523,10 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 
 ## Main files
 
-- `backend/crates/d2r-core/src/codec_tables.rs`
+- `backend/crates/d2r-game-data/src/codec_tables.rs`
 - `backend/crates/d2r-save/src/codec_tables.rs`
 - `backend/crates/d2r-core/src/placement/attributes.rs`
-- `backend/crates/d2r-core/src/mercenaries.rs`
+- `backend/crates/d2r-game-data/src/mercenaries.rs`
 - `backend/crates/d2r-app/src/scan/character_scan.rs`
 - `backend/.cargo/mutants.toml`
-- `backend/crates/d2r-core/src/properties/effects.rs`
+- `backend/crates/d2r-game-data/src/properties/effects.rs`
