@@ -9,7 +9,7 @@ backend/crates/d2r-app/src/item_move/move_service.rs lists_of + backend/crates/d
 backend/crates/d2r-app/src/item_move/reference_key.rs decimal + backend/crates/d2r-infra/src/xlsx_writer.rs unsigned_integer | four lines in two crates with no link between them
 backend/crates/d2r-app/src/scan/items_dto.rs serialize + backend/crates/d2r-infra/src/json_move_buffer_store.rs serialize | one line; the format of the API and that of a file may change apart
 backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule + backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule_live | two schedules with their own state and log
-backend/crates/d2r-core/src/affixes.rs magic_affixes + backend/crates/d2r-core/src/affixes.rs names | two row types of the affix tables
+backend/crates/d2r-game-data/src/affixes.rs magic_affixes + backend/crates/d2r-game-data/src/affixes.rs names | two row types of the affix tables
 backend/crates/d2r-core/src/statistics/damage.rs of + backend/crates/d2r-core/src/statistics/shares.rs from_both | a damage made from its lines, and the exact and whole values of a calculation brought together
 backend/crates/d2r-http/src/params.rs deserialize_i32 + backend/crates/d2r-http/src/params.rs deserialize_bool | two types, the integer alone can be missing
 backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs reading_body + backend/crates/d2r-http/src/router.rs without_answer + backend/crates/d2r-http/src/router.rs download | four kinds of handlers: a JSON body, a body read, no body, a file
@@ -30,9 +30,9 @@ backend/crates/d2r-app/src/collection/collection_service.rs mark_global_seen + b
 backend/crates/d2r-app/src/scan/skill_buttons_dto.rs new + backend/crates/d2r-app/src/scan/statistics_dto.rs new | two answers of the API built from two types of the domain: a hit of a skill, which names its weapon, and a weapon with the skills
 backend/crates/d2r-app/src/scan/statistics_dto.rs of_defense + backend/crates/d2r-app/src/scan/statistics_dto.rs of_attack_rating | three lines on two types of the domain; a common trait would cost more than it saves
 backend/crates/d2r-core/src/placement/attributes.rs mercenary_attributes + backend/crates/d2r-core/src/statistics.rs mercenary_breakdown + backend/crates/d2r-core/src/statistics/advanced.rs mercenary_advanced_lines + backend/crates/d2r-core/src/statistics/attack.rs mercenary_attack_rating | four values of the mercenary: same first two lines, a different computation each
-backend/crates/d2r-core/src/skill_formulas.rs sum + backend/crates/d2r-core/src/skill_formulas.rs product | two levels of the reader of the skill formulas, one per operator precedence
+backend/crates/d2r-game-data/src/skill_formulas.rs sum + backend/crates/d2r-game-data/src/skill_formulas.rs product | two levels of the reader of the skill formulas, one per operator precedence
 backend/crates/d2r-core/src/statistics/damage.rs character_damage + backend/crates/d2r-core/src/statistics/damage.rs mercenary_damage_with | two wearers described before the same computation
 backend/crates/d2r-core/src/statistics/damage.rs held_weapons + backend/crates/d2r-core/src/statistics/damage.rs mercenary_held_weapons | two wearers, each with its own items and its own counted items
 backend/crates/d2r-http/src/router.rs character + backend/crates/d2r-http/src/router/restore.rs backup_character | two routes with the same parameters: the sheet of a character, and that of a backup
 frontend/src/favourites.ts readFavourites + frontend/src/moveBuffer.ts readBuffer | two readings that drop a late answer the same way; the buffer keeps the notices of the removed items, the favourites show an error message
-backend/crates/d2r-core/src/missiles.rs parse + backend/crates/d2r-core/src/states.rs parse + backend/crates/d2r-save/src/codec_tables.rs parse | three tables of the game, each with its own file, columns and row
+backend/crates/d2r-game-data/src/codec_sources.rs parse + backend/crates/d2r-game-data/src/missiles.rs parse + backend/crates/d2r-game-data/src/states.rs parse | three tables of the game, each with its own file, columns and row
