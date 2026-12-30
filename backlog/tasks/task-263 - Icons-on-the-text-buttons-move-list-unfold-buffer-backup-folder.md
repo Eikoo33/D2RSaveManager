@@ -1,10 +1,10 @@
 ---
 id: TASK-263
 title: 'Icons on the text buttons: move, list, unfold, buffer, backup, folder'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T23:56:50Z'
-updated_date: '2026-12-30T00:00:23Z'
+updated_date: '2026-12-30T08:18:17Z'
 labels:
   - frontend
 milestone: m-15
@@ -78,4 +78,6 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 | 2026-12-30 | Development stopped a few minutes after its start: it resumes tomorrow | user |
 
 | 2026-12-30 | Empty the buffer joins the task: the tray of the buffer with a cross (variant B of three). Neither the arrow that goes out, too close to Put in the buffer, nor the bin, which means a deletion in the application | user |
+
+| 2026-12-30 | Development resumed | user |
 <!-- SECTION:NOTES:END -->
