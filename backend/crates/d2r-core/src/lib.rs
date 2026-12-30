@@ -13,6 +13,7 @@ pub mod game_mode;
 pub mod gems;
 pub mod language;
 pub mod mercenaries;
+pub mod mercenary_identity;
 pub mod missiles;
 pub mod move_buffer;
 mod per_kind;

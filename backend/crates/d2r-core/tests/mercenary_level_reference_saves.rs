@@ -1,12 +1,13 @@
 //! Level and identity of the mercenaries of the reference saves (`backend/testdata/saves/`),
 //! from the type, the name number and the experience read in the file
-//! (`d2r_core::mercenaries`).
+//! (`d2r_core::mercenaries` and `d2r_core::mercenary_identity`).
 
 use std::path::Path;
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
-use d2r_core::mercenaries::{Mercenaries, MercenaryIdentity};
+use d2r_core::mercenaries::Mercenaries;
+use d2r_core::mercenary_identity::{self, MercenaryIdentity};
 use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::string_table::StringTable;
 use d2r_save::character::{Character, read_d2s};
@@ -43,7 +44,8 @@ fn levels_of_the_mercenaries_of_the_reference_characters() {
 
 /// Identity of the mercenary of the reference character `name` in `language`.
 fn identity(name: &str, language: Language) -> Option<MercenaryIdentity> {
-    Mercenaries::game(GameKind::Warlock).identity(
+    mercenary_identity::identity(
+        Mercenaries::game(GameKind::Warlock),
         &read(name),
         StringTable::game(),
         SkillsAndClasses::game(GameKind::Warlock),
