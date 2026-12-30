@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:56:55Z'
-updated_date: '2026-12-30T20:02:42Z'
+updated_date: '2026-12-30T20:03:45Z'
 labels:
   - backend
   - frontend
@@ -96,6 +96,7 @@ A property that did not exist in the game before the patch (a new row of `itemst
 - [ ] #7 The procedure of the update of the game data says how the changes of a patch are recorded
 - [ ] #8 The rules are in business-rules.md with their sources, the visible behaviour in functional-specification.md
 - [ ] #9 A new version made by a patch later than the application is detected without an update of the application, as long as the save can be read: checked with a copy whose properties are not in the embedded tables
+- [ ] #10 An item that cannot be read because the game is newer than the application is not ignored: a message says so and tells the user what to update
 <!-- AC:END -->
 
 ## Definition of Done
@@ -123,4 +124,10 @@ Cases to test with tables older than the item:
 | an old copy, then a find with the same properties | no announcement |
 | a copy with a socketed rune, a personalised or an ethereal copy | no announcement: these differences do not come from a patch |
 | a value out of the range of the tables, same properties | new version, said as less sure: only the range changed |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | An unreadable item is announced, with a message that tells the user to update | user |
+
+Wording to confirm at the start of the task. The user wrote "mettez votre jeu à jour". The orchestrator understands the application: the game is then newer than the application, and updating the game would not help. Proposal: "Objet illisible : le jeu est plus récent que l'application. Mettez D2R Save Manager à jour." / "Unreadable item: the game is newer than the application. Update D2R Save Manager."
 <!-- SECTION:NOTES:END -->
