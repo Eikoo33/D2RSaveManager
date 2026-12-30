@@ -112,7 +112,7 @@ Open the new `itemtypes.txt` (from the sources of [game-data-update.md](game-dat
 | **B. New miscellaneous kind to hide** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
 | **C. New category** (a chip of its own in the Type facet) | a new root type `talm` "Talismans" under `misc` that users should filter on | tables; a new `Category` variant (step 4); contract (step 6); front pictogram and filters (steps 7–8) |
 | **D. New family with game rules** | a new launcher / ammunition pair; a new weapon family mercenaries can hold; a new two-weapon rule | tables; the rule's hard-coded families (step 2); `business-rules.md` |
-| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md); the flags of `save_codec.rs` (step 5) |
+| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md). Then the flags of `save_codec.rs` (step 5) |
 
 Most patches are case A:
 
@@ -139,9 +139,9 @@ flowchart TD
 
 | Crate | Changes when |
 |---|---|
-| `d2r-game-data` | always: the tables (`donnees/codec/105/`); B, C, E: code |
+| `d2r-game-data` | always: the tables (`donnees/codec/105/`). Cases B, C and E: code |
 | `d2r-save` | case E only: code |
-| `d2r-core` | case A: nothing, unless a hard-coded list must include it; C, D: code |
+| `d2r-core` | case A: nothing, unless a hard-coded list must include the type. Cases C and D: code |
 | `d2r-app` | C (new variant: the facet order is automatic, `Sheet::of` and `materials_location` need a decision), B (hidden), D |
 | `d2r-infra` | never: the format is unchanged, an old snapshot is refreshed after the next scan |
 | `d2r-http` | C: the contract enum |
@@ -155,7 +155,7 @@ flowchart TD
 | [`item.rs`](../../backend/crates/d2r-save/src/item.rs) | reads defense and durability for `armor`, durability for `weapon` |
 | `item.rs` `read_normal_data` | reads a charm affix, or skips 10 or 5 bits, in normal quality |
 
-| Flag of `ItemBase` of `save_codec.rs` | Root type |
+| Flag of `ItemBase` (`save_codec.rs`) | Root type |
 |---|---|
 | `armor` | `armo` |
 | `weapon` | `weap` |
@@ -460,11 +460,11 @@ Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d
 
 ### 5. A type that changes the bits (case E)
 
-The game may read the new root with its own bits: defense, durability, an extra field in normal quality. Then the reading must learn them:
+The game may read the new root with its own bits: defense, durability, an extra field in normal quality. Then the code that reads a save must learn these bits:
 
-1. a new flag of `ItemBase` in `d2r-game-data/src/save_codec.rs`, its root added to the list of `parse_items`;
-2. the flag read in `read_complete` / `read_normal_data` of `d2r-save` [`item.rs`](../../backend/crates/d2r-save/src/item.rs);
-3. a test on a save that holds such an item. `skips_the_bits_specific_to_body_parts_scrolls_and_books` is the model.
+1. add a flag to `ItemBase` in `d2r-game-data/src/save_codec.rs`, and its root to the list of `parse_items`;
+2. read the flag in `read_complete` / `read_normal_data` of `d2r-save` [`item.rs`](../../backend/crates/d2r-save/src/item.rs);
+3. write a test on a save that holds such an item. `skips_the_bits_specific_to_body_parts_scrolls_and_books` is the model.
 
 This is a format change:
 

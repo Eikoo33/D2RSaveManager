@@ -55,7 +55,10 @@ od -An -tu4 -j8 -N4 ModernSharedStashSoftCoreV2.d2i  # version of the first tab 
 
 ### Where the code depends on the version
 
-Every place, found by reading the code. Search `version` in `character.rs` and `item.rs` of `backend/crates/d2r-save/src/`, and in `save_codec.rs` of `backend/crates/d2r-game-data/src/`:
+This table lists every place, found by reading the code. To find them, search `version` in these files:
+
+- `character.rs` and `item.rs` of `backend/crates/d2r-save/src/`;
+- `save_codec.rs` of `backend/crates/d2r-game-data/src/`.
 
 | Version | What changes | Where in the code |
 |---|---|---|
@@ -217,7 +220,9 @@ For a version **below** 97:
 | `donnees/codec/<version>/` | a new folder with the five files |
 | `codec_sources.rs` | a new constant `SOURCES_<version>`, which embeds this folder |
 | `save_codec.rs` | a new static `TABLES_<version>`, and the arms of `for_version` |
-| `codec_tables.rs` | `GAME_TABLES` takes the new constant, only when the description must use the new tables. The body slots follow: `placement/equipment.rs` of `d2r-core` takes its item types from these tables |
+| `codec_tables.rs` | `GAME_TABLES` takes the new constant, only when the description must use the new tables |
+
+The body slots follow `GAME_TABLES`: `placement/equipment.rs` of `d2r-core` takes its item types from these tables.
 
 **`d2r-core`**:
 
@@ -349,7 +354,7 @@ Work in a temporary folder outside the repository, on copies.
    2. Write a temporary failing test that reads the new file and prints `item_error` (code and bit of `UnreadableItem`). It tells where the reading stops.
    3. Compare the bits from the start of that item with the same item in the old file.
    4. Look for a new flag bit, a field announced by a new bit, a field that widened.
-5. **Codec tables**: get `itemstatcost.txt`, `itemtypes.txt`, `weapons.txt`, `armor.txt`, `misc.txt` of the new game version (sources in [game-data-update.md](game-data-update.md#sources-of-the-game-tables)). Compare them with `backend/crates/d2r-game-data/donnees/codec/105/`. The reader uses these columns (`save_codec.rs`, `parse_stats` and `parse_items`; `codec_sources.rs`, `ItemTypes`):
+5. **Codec tables**: get `itemstatcost.txt`, `itemtypes.txt`, `weapons.txt`, `armor.txt`, `misc.txt` of the new game version (sources in [game-data-update.md](game-data-update.md#sources-of-the-game-tables)). Compare them with `backend/crates/d2r-game-data/donnees/codec/105/`. The reader uses the columns below. `parse_stats` and `parse_items` (`save_codec.rs`) and `ItemTypes` (`codec_sources.rs`) read them:
 
    | Table | Columns | What they are |
    |---|---|---|
@@ -378,7 +383,7 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
    - tab-separated, same columns kept;
    - check the line endings with `file` and `git check-attr`: `crates/*/donnees/**` are `-text`.
 
-   Add the source and commit to the README "Sources and licences", and to the `LICENSE-*.txt` of `backend/crates/d2r-game-data/donnees/` if the source requires it.
+   Add the source and commit to the README "Sources and licences". If the source requires it, add them to the `LICENSE-*.txt` of `backend/crates/d2r-game-data/donnees/` too.
 3. In `codec_sources.rs`, add the constant that embeds the folder. The macro `sources!` embeds the five files of a `donnees/codec/` folder:
 
    ```rust
@@ -399,8 +404,8 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
       ```
 
    3. Update the doc comment of `for_version`.
-5. **Current tables of the description**: `SOURCES_105` (`codec_sources.rs`) is "the current game tables", read by `codec_tables.rs` of the same crate. When the new tables become current:
-   1. use `SOURCES_106` there, or rename it to a version-neutral name such as `SOURCES_CURRENT` (a choice to record in `architecture.md`);
+5. **Current tables of the description**: `SOURCES_105` (`codec_sources.rs`) is "the current game tables". `codec_tables.rs` of the same crate reads it. When the new tables become current:
+   1. use `SOURCES_106` there, or rename it to a version-neutral name such as `SOURCES_CURRENT`. Record this choice in `architecture.md`;
    2. switch `GAME_TABLES` of `codec_tables.rs` (the tables of the description). The body slots follow, because `TYPES` of `d2r-core/src/placement/equipment.rs` takes its item types from them;
    3. keep `TABLES_105` built from its own folder;
    4. the tests that read the game tables then show what changed. They are the `codec_tables.rs` tests of `d2r-game-data` and `golden_describe_stats.rs` of `d2r-core`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
@@ -603,7 +608,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 | `doc/functional/user-guide.md` | "Known limitations": versions 97 to <new> and the game version name; regenerate the PDF (`npm run user-guide:pdf`, `frontend/public/user-guide.pdf`) |
 | `doc/functional/functional-specification.md` | [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (supported formats) |
 | `doc/functional/business-rules.md` | see below |
-| `doc/technical/architecture.md` | the `d2r-save` row of the crate table ("v97 to v105"), the row `save_codec` of the modules of `d2r-game-data` ("item families per version 97 / 99 / 105"), the new codec folder in the tree and in the modules, a renamed `SOURCES_*` constant |
+| `doc/technical/architecture.md` | see below |
 | `doc/development/testing.md` | "Current state" row (tests added, golden files), "Reference saves" (new file, version, approval date) |
 | `backend/testdata/golden/README.md` | the number of reference saves |
 | `CLAUDE.md` | "Architecture (landmarks)": `read_d2s` v97–v<new> |
@@ -618,6 +623,13 @@ In `doc/functional/business-rules.md`:
 - "Where an item lies": the position bits "in every version 97 to 105", the size and checksum offsets;
 - the quest layout ("same layout in versions 97 to 105");
 - any new rule found, with its source ("deduced from the game", or the parser cited).
+
+In `doc/technical/architecture.md`:
+
+- the `d2r-save` row of the crate table ("v97 to v105");
+- the row `save_codec` of the modules of `d2r-game-data` ("item families per version 97 / 99 / 105");
+- the new codec folder, in the tree and in the modules;
+- a renamed `SOURCES_*` constant.
 
 ### 13. Optional: refuse versions above the last known one
 
@@ -673,7 +685,8 @@ If chosen:
 - [ ] Backlog task, feature branch, user's approval for the reference saves
 - [ ] Pair of saves (old / new version) and values noted in the game
 - [ ] Layout differences found (markers, header bytes, items, codec tables) and written in the task's notes
-- [ ] `d2r-game-data`: `donnees/codec/<version>/`, `SOURCES_<version>`, `TABLES_<version>` and `for_version` arm, if the tables changed; `GAME_TABLES` switched if they become current
+- [ ] If the codec tables changed: `donnees/codec/<version>/`, `SOURCES_<version>`, `TABLES_<version>` and `for_version` arm in `d2r-game-data`
+- [ ] If the new tables become current: `GAME_TABLES` of `d2r-game-data` switched
 - [ ] `character.rs` header / sections, `item.rs` fields, `stash.rs` tab header: tests first, both sides of each boundary
 - [ ] Position bits, size and checksum checked (`item_position.rs`, `graft.rs`, `stash_graft.rs`)
 - [ ] New errors / sections translated (`en.json`, `fr.json`, `error_messages.rs`)

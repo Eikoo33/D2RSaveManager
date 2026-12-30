@@ -111,16 +111,16 @@ The changes of `GameKind` go into `backend/crates/d2r-game-data/src/game_kind.rs
 - `of_shared_stash` reads a prefix of the file name. Test the new name against the existing ones in both directions. A new name that also starts with `modern` must not be read as Reign of the Warlock.
 - A kind without a shared stash needs nothing in `of_shared_stash`.
 
-**The tables of the new kind**, in `d2r-game-data`. The crate does not compile without them as soon as the variant exists: the compiler points at the `match` of `PerKind::get`.
+**The tables of the new kind**, in `d2r-game-data`. Once the variant exists, the crate does not compile without these tables. The compiler points at the `match` of `PerKind::get`.
 
 1. Add the folder `d2r-game-data/donnees/excel/<kind>/` with every description table, and its codec copy `d2r-game-data/donnees/codec/105-<kind>/` ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)).
-2. `codec_sources.rs`: a constant that embeds the codec copy, like `SOURCES_105_EXPANSION`.
-3. `per_kind.rs` `PerKind`: a third field and its loader for the new kind.
+2. In `codec_sources.rs`, add a constant that embeds the codec copy, like `SOURCES_105_EXPANSION`.
+3. In `per_kind.rs`, add to `PerKind` a third field and its loader for the new kind.
 4. Each table module passes its loader to `PerKind::new`. They are `codec_tables.rs`, `affixes.rs`, `experience.rs`, `states.rs`, `missiles.rs`, `skills_and_classes.rs`, `uniques_and_sets.rs`, `runewords.rs`, `properties.rs`, `gems.rs` and `mercenaries.rs`.
 5. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
-6. `game_kind.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
+6. `GameKind::describing` (`game_kind.rs`) finds the new kind from the new game version, through `of_game_version`. Change its fallback only if the new kind becomes the latest.
 
-A base that the tables of the new kind lack is ignored in its saves, with no code to add (`scan::is_ignored`). Its cells take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+The tables of the new kind may lack a base. The scan then ignores the items of this base in the saves of the new kind (`scan::is_ignored`). There is no code to add. The cells of such an item take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
 
 ### 3. `d2r-core`: texts and sizes
 

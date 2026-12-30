@@ -105,7 +105,7 @@ What it is: a new family of weapons, armour or misc items.
   - `d2r-game-data` `codec_tables.rs`: `Category` (category of an item, from its type) and `Category::PRIORITY` (the categories in detection priority order);
   - equipment slots, hands and class rules of `placement` (where an item can go);
   - `MISC_ITEM_TYPES` (the types of the hidden misc items);
-  - the families of `ItemBase` in `d2r-game-data` `save_codec.rs`, and their reading in `d2r-save` `item.rs`, if the type changes the bits read.
+  - if the type changes the bits read: the families of `ItemBase` (`d2r-game-data` `save_codec.rs`) and their reading (`d2r-save` `item.rs`).
 - **Front / back interface**:
   - `category` values of `ItemRecord` / `DescribedItem` (enum in `openapi.yaml`);
   - category filter of `/api/items`;
@@ -189,7 +189,7 @@ What it is: a layout change of `.d2s` / `.d2i`.
 
 What it is: a group of characters that never meets the others, like Reign of the Warlock after the Expansion. It adds two game modes: its softcore and its hardcore.
 
-How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-game-data` `game_kind.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
+How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-game-data` `game_kind.rs`) gives the kind of a character from its game version. It knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
 
 - **Backend internal**:
   - `d2r-game-data` `game_kind.rs`: `GameKind` (the kinds of game);
@@ -216,7 +216,7 @@ How to tell, from what the user sees in the Scans tab, or in the log `logs/d2r-s
 
 ## Sources of the game tables
 
-The game tables are embedded in the binary: `backend/crates/d2r-game-data/donnees/`. Their origins are listed in the README ("Sources and licences"). After a D2R patch, update them from the sources below. This list is the place to look for them.
+The game tables are embedded in the binary. Their folder is `backend/crates/d2r-game-data/donnees/`. Their origins are listed in the README ("Sources and licences"). After a D2R patch, update them from the sources below. This list is the place to look for them.
 
 ### Tables of each kind of game
 
@@ -452,7 +452,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 - **Folders**: `97/` (versions up to 98), `99/` (99 to 103) and `105/` (104 and later).
 - **Choice**: `CodecTables::for_version` (`backend/crates/d2r-game-data/src/save_codec.rs`) chooses the folder. It returns the tables of a save version.
 - **Format**: the five files are **whole game files** (every column, tab-separated, CRLF), embedded by the `sources!` macro of `codec_sources.rs`.
-- **Shared with the description**: the files of `105/` are also the **description tables** (`SOURCES_105`, read again by `codec_tables.rs` of the same crate). One copy serves both the reading and the description.
+- **Shared with the description**: the files of `105/` are also the **description tables**. `codec_tables.rs` of the same crate reads them again, through `SOURCES_105`. One copy serves both the reading and the description.
 - **The Expansion**: `105-expansion/` holds the same five tables of the Expansion. They are never used to read a save ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 
 | File | Read by | Columns read | Key |
@@ -466,7 +466,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 
 **Not read** in `itemstatcost.txt`: `descval`, `dgrpval`, `dgrpstrneg` (see [Description functions](#description-functions-descfunc)).
 
-The families of `parse_items` of `save_codec.rs` (armour, weapon, gold, charm, body part, ear, scroll or book) come from the descendants of these types in `itemtypes.txt`:
+`parse_items` of `save_codec.rs` gives each base its families: armour, weapon, gold, charm, body part, ear, scroll or book. The families come from the descendants of these types in `itemtypes.txt`:
 
 | Type code | Name in `itemtypes.txt` | Family |
 |---|---|---|
@@ -1137,9 +1137,9 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
 ### Backend
 
-1. **Tests first** (red): in the `#[cfg(test)] mod tests` of the reader, extend the test that checks the game tables with the new row, as the reader returns it.
+1. **Tests first** (red): in the `#[cfg(test)] mod tests` of the reader, extend the test that checks the game tables with the new row, as the reader returns it. A file of this table is in `src/` of `d2r-core`, unless its cell names another place. The cell of a file in `src/` of `d2r-game-data` names that crate.
 
-   | New content | Test | File (`src/` of `d2r-core`, or of `d2r-game-data` when it is named) | What it checks |
+   | New content | Test | File | What it checks |
    |---|---|---|---|
    | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` (`d2r-game-data`) | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group`, `properties` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` (`d2r-game-data`) | `set_item(<*ID>)` (with its `properties` and `own_bonuses`), `set_members("<set index>")`, `set_bonuses("<set index>")` |
@@ -1267,7 +1267,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 A base whose `type` is an existing code of `itemtypes.txt`, or a new type code whose `Equiv1` / `Equiv2` (its parent types) lead to an existing one. Otherwise: [new-item-type.md](new-item-type.md).
 
 1. **Test first**:
-   - in `backend/crates/d2r-game-data/src/save_codec.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
+   - in `backend/crates/d2r-game-data/src/save_codec.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families. `ItemBase` is what reading must know about a base. Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
    - in `backend/crates/d2r-game-data/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`;
    - in the same `codec_tables.rs`: the tests of the defense, the durability and the throw damage.
 
