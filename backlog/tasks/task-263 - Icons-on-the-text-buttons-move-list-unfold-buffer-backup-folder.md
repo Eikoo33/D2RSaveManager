@@ -4,7 +4,7 @@ title: 'Icons on the text buttons: move, list, unfold, buffer, backup, folder'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:56:50Z'
-updated_date: '2026-12-29T23:57:31Z'
+updated_date: '2026-12-30T00:00:23Z'
 labels:
   - frontend
 milestone: m-15
@@ -19,7 +19,7 @@ ordinal: 271000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User request of 2026-12-30, with screenshots of seven text buttons without an icon. The icons follow the drawing of the back button of TASK-261: thin lines and right angles.
+User request of 2026-12-30, with screenshots of eight text buttons without an icon. The icons follow the drawing of the back button of TASK-261: thin lines and right angles.
 
 ![The icons chosen by the user, with the disabled state and the large buttons](/assets/button-icons.png)
 
@@ -31,6 +31,7 @@ User request of 2026-12-30, with screenshots of seven text buttons without an ic
 | Unfold all | Collection | lines that open |
 | Fold all | Collection | lines that close |
 | Put in the buffer | favourites panel, Favourites sub-tab | the icon of the buffer, already on the rows of the items |
+| Empty the buffer | window of the buffer, Transfer › Move | the tray of the buffer with a cross instead of the arrow |
 | Back up now | Backups | floppy disk |
 | Open the backup folder | Backups | open folder |
 | Open the log folder | Settings, two places | the same |
@@ -75,4 +76,6 @@ User request of 2026-12-30, with screenshots of seven text buttons without an ic
 | 2026-12-30 | A task of its own, in release 1.10, at once | user |
 
 | 2026-12-30 | Development stopped a few minutes after its start: it resumes tomorrow | user |
+
+| 2026-12-30 | Empty the buffer joins the task: the tray of the buffer with a cross (variant B of three). Neither the arrow that goes out, too close to Put in the buffer, nor the bin, which means a deletion in the application | user |
 <!-- SECTION:NOTES:END -->
