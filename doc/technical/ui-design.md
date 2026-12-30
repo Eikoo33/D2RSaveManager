@@ -1138,7 +1138,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
-- **Icon of an action.** Some text buttons start with the icon of their action (`ButtonIcon`). The same action has the same icon everywhere:
+- **Icon of an action.** Some text buttons start with the icon of their action (`ButtonIcon`). The same action has the same icon on every text button:
 
   | Icon | Meaning | Buttons |
   |---|---|---|
@@ -1152,9 +1152,9 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   | an open folder | open a folder in the Explorer | "Open the backup folder", "Open the logs folder" (Log tab and Data tab) |
   | an arrow with two right angles | go back | the back buttons (below) |
 
-  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer is 17 px.
-  - The lines are thin, with square ends and right angles. The tray keeps the rounded lines of the buffer button of the rows.
-  - The icon has the colour of its button, also when the button is disabled. It is decorative (`aria-hidden`).
+  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer is 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
+  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows.
+  - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
   - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
   - On the main button, the icon is between the left gem and the text.
 - **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.

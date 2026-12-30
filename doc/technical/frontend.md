@@ -3195,7 +3195,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 
 ### Back button (`BackButton`)
 
-`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds the icon `back` of [`ButtonIcon`](#icon-of-a-text-button-buttonicon), then its text (slot). The icon is an arrow with two right angles. The component draws it at 15 px, 7 px before the text. The parent listens to its `click`.
+`BackButton` goes back to what was shown before. It is a `button.back.small`. It holds the icon `back` of [`ButtonIcon`](#icon-of-a-text-button-buttonicon), then its text (slot). The icon is an arrow with two right angles. Its size is 15 px. It is 7 px before the text. The parent listens to its `click`.
 
 | Used by | Text | Goes back to |
 |---|---|---|
@@ -3222,9 +3222,9 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
-- `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. `emptyBuffer` is the tray with a cross.
+- `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
 - A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
-- `SelectAllButton`, `BinIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
+- `SelectAllButton`, `BinIcon`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
 
 ### Text with elements inside it (`SlottedText`)
 
