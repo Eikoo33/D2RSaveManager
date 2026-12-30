@@ -7,6 +7,7 @@ pub mod chronicle_sources;
 pub mod codec_tables;
 pub mod collection_catalogue;
 pub mod describe;
+pub mod elements;
 pub mod experience;
 pub mod game_mode;
 pub mod gems;

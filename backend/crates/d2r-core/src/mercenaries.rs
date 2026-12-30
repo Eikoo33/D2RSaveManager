@@ -8,11 +8,11 @@ use std::collections::HashMap;
 use d2r_save::character::Character;
 use d2r_save::txt_table::TxtTable;
 
+use crate::elements::Elements;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
 use crate::skills_and_classes::{CLASS_CODES, SkillsAndClasses};
-use crate::statistics::Elements;
 use crate::string_table::StringTable;
 use crate::translations::text;
 
@@ -427,10 +427,10 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryIdentity, MercenaryKind};
+    use crate::elements::Elements;
     use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
     use crate::skills_and_classes::SkillsAndClasses;
-    use crate::statistics::Elements;
     use crate::string_table::StringTable;
 
     /// Header of the identity tests.
