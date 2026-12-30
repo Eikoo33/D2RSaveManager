@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T22:31:05Z'
+updated_date: '2026-12-30T22:51:22Z'
 labels:
   - backend
   - game-data
@@ -126,12 +126,12 @@ The content of each increment is in `doc/design/tables-and-engine-crates-study.m
 | 3 | B2a | rust-developer | Base tables moved | `61d68cc15`, `b8f970918` / `2a3816cb6` | 4857 passed, 3 ignored, GATES OK, data files identical | Merged |
 | 4 | B2b | rust-developer | Tables of the skills moved | `2f8825ce3`, `c3d298a95` / `48abb95fd` | 4857 passed, 3 ignored, GATES OK | Merged |
 | 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved. One test added | `a1e7eaa8b`, `1c5bb9d31` / `530e3c0ad` | 4858 passed, 3 ignored, GATES OK | Merged |
-| 6 | B3 | rust-developer | Raw texts closed | | | In progress |
-| 7 | O1, O2, O3 | rust-developer | One address in every crate | | | To do |
-| 8 | O4 | rust-developer | Temporary re-exports removed | | | To do |
-| 9 | B4 | rust-developer | Tools, documents, Groma | | | To do |
-| 9 | B5 | rust-developer | Mutants of the new crate, tests added for the survivors | | | To do |
-| 10 | Control | new Fable agent | Control at stop point 1 | none | | To do |
+| 6 | B3 | rust-developer | Raw texts closed, two tests added | `85c82d38b` / `a39b06e63` | 4860 passed, 3 ignored, GATES OK | Merged |
+| 7 | O1, O2, O3 | rust-developer | One address in every crate, by one agent instead of three | | | In progress |
+| 7 | O4 | rust-developer | Temporary re-exports removed | | | In progress |
+| 7 | B4 | rust-developer | Tools, documents, Groma | | | In progress |
+| 7 | B5 | rust-developer | Mutants of the new crate, tests added for the survivors | | | In progress |
+| 8 | Control | new Fable agent | Control at stop point 1 | none | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -207,4 +207,8 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-30 | One test added in B2c, required by the coverage of the workspace: a monster that the strings do not name is not described | developer, accepted by the orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | O1 to O4 are done by one agent: the same replacement of an address in every crate. B4 and B5 run beside it | orchestrator, told to the user |
 <!-- SECTION:NOTES:END -->
