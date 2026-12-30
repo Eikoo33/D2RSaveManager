@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/favourites/Wanted/buffer",
     "params": {},
-    "body": null
+    "body": "{\"entryIds\":[\"f4a3bc82\",\"9eb45d0e\"]}"
   },
   "response": {
     "status": 200,

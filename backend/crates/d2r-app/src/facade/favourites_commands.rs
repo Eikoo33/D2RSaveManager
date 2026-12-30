@@ -1,5 +1,5 @@
-//! The favourites commands of the facade: the favourite lists of the mode shown, changed and
-//! put in the move buffer.
+//! The favourites commands of the facade: the favourite lists of the mode shown, changed,
+//! and their entries chosen put in the move buffer.
 
 use crate::favourites::favourite_items::{entry, put_in_buffer, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
@@ -75,12 +75,17 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
     fn put_favourites_in_buffer(
         &self,
         list: &str,
+        entry_ids: &[String],
     ) -> Result<FavouritesBufferResult, FavouritesError> {
         self.with_buffer(|buffer, settings, snapshot| {
             let favourites = view(self.favourite_lists(snapshot).lists()?, snapshot);
-            let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
-                buffer.add_items(items, settings.item_language)
-            })?;
+            let names = put_in_buffer(
+                &favourites,
+                list,
+                entry_ids,
+                &snapshot.item_keys,
+                &|items| buffer.add_items(items, settings.item_language),
+            )?;
             let listing = buffer.list(settings.item_language, &snapshot.item_keys);
             Ok(FavouritesBufferResult {
                 favourites,

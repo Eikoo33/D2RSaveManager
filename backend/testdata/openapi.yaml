@@ -1165,18 +1165,27 @@ paths:
     post:
       operationId: putFavouritesInBuffer
       tags: [favourites]
-      summary: Puts the items of a list in the move buffer, after those it holds (served while the game runs, since no save is written)
+      summary: Puts the entries chosen of a list in the move buffer, after those it holds (served while the game runs, since no save is written)
       description: |
-        Of each entry, in the order of the list, the first of its copies in the last scan; all are added in one write of
-        the buffer. An entry without copy, or whose item the buffer refuses, is reported in `notFound`; an entry whose
-        game identifier is held by several items, in `firstCopyOnly`. The list is unchanged.
+        Of each entry chosen, in the order of the list, the first of its copies in the last scan; all are added in one
+        write of the buffer. An entry without copy, or whose item the buffer refuses, is reported in `notFound`; an entry
+        whose game identifier is held by several items, in `firstCopyOnly`. The answer names the entries chosen only. The
+        list is unchanged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavouritesBufferRequest' }
       responses:
         '200':
-          description: Every list, the buffer, and the names of the entries by outcome
+          description: Every list, the buffer, and the names of the entries chosen by outcome
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FavouritesBufferResult' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
 
   # ---------------------------------------------------------------- collection
@@ -3991,6 +4000,12 @@ components:
       properties:
         itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to add' }
         position: { type: [integer, 'null'], minimum: 0, description: 'index of the entry in the list once added, from 0; absent, null or beyond the end of the list: at the end' }
+    FavouritesBufferRequest:
+      type: object
+      additionalProperties: false
+      required: [entryIds]
+      properties:
+        entryIds: { type: array, items: { type: string }, description: 'the entries chosen (`FavouriteItem.id`), in any order, compared regardless of ASCII case; one that is not in the list is left out; an empty array puts nothing' }
     FavouritesView:
       type: object
       additionalProperties: false
