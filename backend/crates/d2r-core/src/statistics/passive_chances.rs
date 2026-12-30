@@ -4,6 +4,8 @@
 //! up. No table gives these two rules, and the game shows no total with the skills.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
@@ -14,8 +16,6 @@ use super::damage::{Weapon, character_weapons};
 use super::passive_lines::counted_passives;
 use super::{Contribution, Detail, Source, close, detail};
 use crate::describe::text_format::{Arg, format};
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::placement::attributes::{WeaponSet, character_hit_totals};
 
 /// The chance of Deadly Strike of the items (`itemstatcost.txt`).
@@ -261,17 +261,18 @@ fn capped(mut sources: Chances) -> (i64, Detail) {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat};
+    use d2r_save::item::Item;
     use d2r_test_tag::tag;
 
     use super::{
         DEADLY_STRIKE, ITEM_PIERCE, PassiveChance, PassiveChanceKind, Roll,
         character_passive_chances,
     };
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::advanced::character_advanced_lines;
     use crate::statistics::auras::AuraChoice;

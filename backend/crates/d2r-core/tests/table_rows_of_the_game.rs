@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::table_rows::{RowsDescription, WithoutLine};
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language::{self, En, Fr};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language::{self, En, Fr};
 use d2r_game_data::properties::Property;
 use d2r_test_tag::tag;
 

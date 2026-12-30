@@ -1,9 +1,10 @@
 //! Texts of the levels of a skill or of a class that the game picks when it makes an item: the
 //! row of the item names neither of them.
 
+use d2r_game_data::language::Language;
+
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format, plain};
-use crate::language::Language;
 use crate::translations;
 
 impl ItemDescriber<'_> {
@@ -29,11 +30,11 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{En, Fr};
 
     #[tag(unit)]
     #[test]

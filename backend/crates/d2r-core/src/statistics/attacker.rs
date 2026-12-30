@@ -3,6 +3,7 @@
 //! and the own values of the wearer differ, and this module gives them.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::skill_formulas::FormulaLevel;
 use d2r_save::character::Character;
 
@@ -16,7 +17,6 @@ use super::selected_skill::{learned_level, level_of};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::{Bonuses, Source};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_detailed_totals, character_hit_totals,
     character_totals, mercenary_hit_totals, mercenary_items_detailed_totals,
@@ -132,13 +132,14 @@ impl Attacker<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_game_data::mercenaries::Mercenaries;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::Source;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};

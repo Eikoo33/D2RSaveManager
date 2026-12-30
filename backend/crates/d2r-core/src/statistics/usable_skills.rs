@@ -1,5 +1,6 @@
 //! The skills that a character can put on its two skill buttons with a weapon set.
 
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::skill_buttons::AcceptedButtons;
 use d2r_game_data::skill_formulas::FormulaLevel;
 use d2r_game_data::skills_and_classes::{SkillTreeCell, SkillsAndClasses};
@@ -8,7 +9,6 @@ use d2r_save::character::Character;
 use super::SkillLevel;
 use super::selected_skill::holds_a_weapon_to_throw;
 use super::skills::{CharacterSkill, character_skills};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::WeaponSet;
 
 /// The skill Attack, that every character has on both buttons.
@@ -82,15 +82,16 @@ pub fn usable_skills(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_game_data::skill_buttons::AcceptedButtons;
     use d2r_game_data::skill_formulas::FormulaLevel;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::{ATTACK, UsableSkill, usable_skills};
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
 
     /// Classes (`Character.class_id`).

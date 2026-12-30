@@ -7,13 +7,13 @@
 
 use std::cmp::Reverse;
 
-use d2r_save::item::ItemStat;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::span::Span;
 use super::text_format::{Arg, format};
-use crate::language::Language;
 
 /// Stats described together: minimum, maximum, text of a single value, text of a range.
 type Pair = (i32, i32, &'static str, &'static str);
@@ -417,13 +417,13 @@ fn poison(value: i64, length: i64) -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::ItemStat;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use super::{PerLevel, Span, SpanStat};
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{En, Fr};
 
     // itemstatcost.txt
     const STRENGTH: i32 = 0;

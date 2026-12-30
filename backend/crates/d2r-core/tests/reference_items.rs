@@ -4,8 +4,8 @@
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::reference::{ReferenceItem, ReferenceSetBonus};
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language::{self, En, Fr};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language::{self, En, Fr};
 use d2r_test_tag::tag;
 
 /// The keys of the unique and set items of the catalogue of `kind`.

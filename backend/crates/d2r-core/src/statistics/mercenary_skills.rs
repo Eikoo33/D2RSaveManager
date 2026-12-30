@@ -1,13 +1,13 @@
 //! The skills of a mercenary (`Skill1` to `Skill6` of `hireling.txt`), at their levels with the
 //! items it wears.
 
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::mercenaries::{Mercenaries, SKILLS};
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 
 use super::skills::CharacterSkill;
 use super::{SkillLevel, Source, detail};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{mercenary_level, mercenary_skill_bonuses};
 
 /// The skills of the mercenary of `character`, in the order of `hireling.txt`; none without a
@@ -105,14 +105,15 @@ fn default_attack(skills: &SkillsAndClasses, attacks: &[i32]) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::{ShownMercenarySkills, default_attack, mercenary_skills};
-    use crate::game_mode::GameKind;
     use crate::statistics::{Contribution, Source};
 
     /// `item_allskills` and `item_nonclassskill` (`itemstatcost.txt`).

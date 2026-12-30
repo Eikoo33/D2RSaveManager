@@ -12,11 +12,11 @@ pub fn knows(tables: &CodecTables, item: &Item) -> bool {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::item::Item;
     use d2r_test_tag::tag;
 
     use super::knows;
-    use crate::game_mode::GameKind;
 
     #[tag(unit)]
     #[test]

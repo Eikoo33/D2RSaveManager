@@ -10,6 +10,8 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use d2r_game_data::codec_tables::{Category, CodecTables, ItemBase};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::runewords::Runewords;
 use d2r_game_data::string_table::StringTable;
 use d2r_game_data::uniques_and_sets::UniquesAndSets;
@@ -17,8 +19,6 @@ use d2r_save::item::{Item, QualityData};
 
 use crate::describe::described_item::DescribedItem;
 use crate::describe::text_format::plain;
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::search::normalize;
 
 mod kind_only_list;

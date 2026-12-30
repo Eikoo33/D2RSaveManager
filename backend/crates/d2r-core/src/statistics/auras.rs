@@ -11,6 +11,7 @@
 use std::collections::BTreeSet;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::skill_effects::{SkillEffects, StatFormula};
 use d2r_game_data::skill_formulas::{FormulaLevel, evaluate_with_percent};
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
@@ -22,7 +23,6 @@ use super::spell_damage::mastery;
 use super::timed_skills::{TimedSkillId, levels_with, mercenary_skills_with};
 use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 
 /// The statistics of the auras that the sheet has a value for. The others are left out: the
@@ -443,6 +443,8 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skill_effects::SkillEffects;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
@@ -456,8 +458,6 @@ mod tests {
         AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, Wearer, active_auras, available_auras,
         available_mercenary_auras, character_level, helps_allies, permanent_bonuses, totals_of,
     };
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
     use crate::statistics::with_skills::{character_with_skills, mercenary_with_skills};

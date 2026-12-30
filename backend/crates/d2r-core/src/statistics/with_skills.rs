@@ -4,6 +4,8 @@
 //! items alone do not change. The same for its mercenary, with its passive skill.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines, speed_lines};
@@ -18,8 +20,6 @@ use super::passives::passive_bonuses;
 use super::shares::shared_lines;
 use super::skill_bonuses::SkillBonuses;
 use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, detail, mercenary_base};
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
 };
@@ -241,16 +241,17 @@ fn has_skill(detail: &Detail) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT};
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::{
         AuraChoice, ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
     };
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
     use crate::statistics::timed_skills::TimedSkillId;

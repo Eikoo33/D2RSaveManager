@@ -174,16 +174,17 @@ pub fn better_copies(worn: &DescribedItem, stored: &[&DescribedItem]) -> Vec<usi
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::En;
     use d2r_save::item::{
-        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData,
+        FLAG_ETHEREAL, FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, QualityData,
     };
     use d2r_test_tag::tag;
 
     use super::{HeldCopy, Holding, SpareCopy, better_copies, spare_copies};
     use crate::describe::described_item::DescribedItem;
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::En;
 
     // itemstatcost.txt
     const MAXMANA: i32 = 9;

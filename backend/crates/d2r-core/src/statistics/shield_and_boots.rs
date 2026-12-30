@@ -9,6 +9,7 @@
 //! guide to the files of the game: they are to check in the game.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::skill_formulas::{FormulaLevel, evaluate};
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
@@ -25,7 +26,6 @@ use super::spell_damage::{Caster, joined};
 use super::timed_skills::HOLY_SHIELD;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_counted_items, character_totals,
     character_totals_without_weapons,
@@ -308,13 +308,14 @@ fn add_kick_damage(tables: &CodecTables, totals: &mut DetailedTotals) {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode};
+    use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, Mode};
     use d2r_test_tag::tag;
 
     use super::holy_shield_changes;
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind};

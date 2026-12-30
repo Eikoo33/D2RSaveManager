@@ -72,15 +72,16 @@ impl Lasting {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_game_data::missiles::Missiles;
     use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_game_data::txt_table::TxtTable;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::LastingSpell;
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::Source;
     use crate::statistics::auras::AuraChoice;

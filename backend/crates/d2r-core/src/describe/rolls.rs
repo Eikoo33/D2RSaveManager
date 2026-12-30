@@ -2,14 +2,15 @@
 //! the item, the value the item holds and the range the tables give it.
 
 use d2r_game_data::codec_tables::ItemBase;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 use d2r_game_data::properties::Property;
 use d2r_game_data::properties::ranges::{Carrier, Roll};
-use d2r_save::item::{Item, ItemStat, QualityData};
+use d2r_save::item::{Item, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
 use super::stats::{Properties, StatKey};
-use crate::language::Language;
 
 /// Where the card of the item shows a value picked by the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -280,15 +281,16 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::En;
     use d2r_game_data::txt_table::TxtTable;
-    use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
+    use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_test_tag::tag;
 
     use super::{Carrier, Property, Roll, RollPlace, RolledValue};
     use crate::describe::described_item::DescribedItem;
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::En;
 
     // itemstatcost.txt
     const MINDAMAGE: i32 = 21;

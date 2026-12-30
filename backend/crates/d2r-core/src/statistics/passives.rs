@@ -142,11 +142,11 @@ pub(super) fn passive_statistics<'a>(
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_test_tag::tag;
 
     use super::passive_bonuses;
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::StatTotals;
     use crate::statistics::skills::{CharacterSkill, CharacterSkills};
     use crate::statistics::{SkillLevel, Source};

@@ -176,13 +176,14 @@ pub(crate) fn item_badges(code: &str, candidates: Vec<Badge>) -> Vec<Badge> {
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::{self, En, Fr};
+    use d2r_save::item::{FLAG_IDENTIFIED, Item, QualityData};
     use d2r_test_tag::tag;
 
     use super::{Badge, BadgeStat};
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{self, En, Fr};
 
     // itemstatcost.txt
     const MAXHP: i32 = 7;

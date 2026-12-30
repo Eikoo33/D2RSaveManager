@@ -5,6 +5,8 @@
 //! reanimations: the game does not list these three kinds, the application adds them.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
 
@@ -14,8 +16,6 @@ use super::{Bonuses, Detail, Source, detail};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::stat::shown_fraction;
 use crate::describe::text_format::{Arg, format};
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 
 /// A line of the advanced statistics: the sum of a statistic, never 0.
@@ -153,13 +153,14 @@ fn on_layer(totals: &StatTotals, id: i32, layer: i32) -> i64 {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{AdvancedLine, character_advanced_lines, mercenary_advanced_lines};
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::{Contribution, Source};
 

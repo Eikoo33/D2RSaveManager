@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::advanced::character_advanced_lines;
 use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::passive_chances::{PassiveChance, character_passive_chances};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;
 

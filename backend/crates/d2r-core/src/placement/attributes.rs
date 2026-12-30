@@ -25,18 +25,19 @@
 use std::collections::{BTreeMap, HashSet};
 
 use d2r_game_data::codec_tables::{Category, CodecTables, StatDef};
+use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::gems::Socketed;
+use d2r_game_data::item_stat::ItemStat;
 use d2r_game_data::mercenaries::Mercenaries;
 use d2r_game_data::properties::Property;
 use d2r_game_data::uniques_and_sets::{OwnBonusCondition, SetItemDef, UniquesAndSets};
 use d2r_save::character::Character;
-use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+use d2r_save::item::{Item, Mode, QualityData};
 pub use d2r_save::weapon_set::WeaponSet;
 
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;
-use crate::game_mode::GameKind;
 use crate::known_items::knows;
 use crate::placement::equipment::required_class_id;
 
@@ -938,8 +939,10 @@ fn charm_of_the_inventory(kind: GameKind, item: &Item) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{
@@ -948,7 +951,6 @@ mod tests {
         mercenary_attributes, mercenary_totals, mercenary_unusable, resolve, socketed_properties,
     };
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
 
     const STRENGTH: i32 = 0;
     const ENERGY: i32 = 1;
