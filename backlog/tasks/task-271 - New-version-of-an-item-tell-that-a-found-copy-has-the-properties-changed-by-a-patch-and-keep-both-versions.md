@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:56:55Z'
-updated_date: '2026-12-30T19:59:00Z'
+updated_date: '2026-12-30T20:02:42Z'
 labels:
   - backend
   - frontend
@@ -106,3 +106,21 @@ A property that did not exist in the game before the patch (a new row of `itemst
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The detection must work with an application that was not updated: an old version of the application, with old tables, still tells a new version of an item. The way A (the copies compared with each other, and with the signatures already seen) is therefore required. New tables only make the answer more precise | user |
+
+Cases to test with tables older than the item:
+
+| Copies owned | Expected |
+|---|---|
+| an old copy, then a find with properties that the tables do not give | new version |
+| no copy, a find with properties that the tables do not give | new version: it differs from the embedded tables |
+| an old copy, then a find with the same properties | no announcement |
+| a copy with a socketed rune, a personalised or an ethereal copy | no announcement: these differences do not come from a patch |
+| a value out of the range of the tables, same properties | new version, said as less sure: only the range changed |
+<!-- SECTION:NOTES:END -->
