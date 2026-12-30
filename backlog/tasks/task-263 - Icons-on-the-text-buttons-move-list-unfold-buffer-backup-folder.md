@@ -4,7 +4,7 @@ title: 'Icons on the text buttons: move, list, unfold, buffer, backup, folder'
 status: In Progress
 assignee: []
 created_date: '2026-12-29T23:56:50Z'
-updated_date: '2026-12-30T08:18:17Z'
+updated_date: '2026-12-30T08:36:55Z'
 labels:
   - frontend
 milestone: m-15
@@ -39,11 +39,11 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each button of the table has its icon on the left of its text, and the same action has the same icon everywhere
-- [ ] #2 The texts, the tooltips and the actions of these buttons do not change, and a screen reader ignores the icons
-- [ ] #3 An icon follows the colour of its button, also when the button is disabled
-- [ ] #4 The height of the buttons does not change, and no bar nor window overflows with the longest texts in French and in English
-- [ ] #5 The result is compared with the mockup on a screenshot shown to the user
+- [x] #1 Each button of the table has its icon on the left of its text, and the same action has the same icon everywhere
+- [x] #2 The texts, the tooltips and the actions of these buttons do not change, and a screen reader ignores the icons
+- [x] #3 An icon follows the colour of its button, also when the button is disabled
+- [x] #4 The height of the buttons does not change, and no bar nor window overflows with the longest texts in French and in English
+- [x] #5 The result is compared with the mockup on a screenshot shown to the user
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,9 +60,11 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The icons and the buttons, tests, documents | | | in progress |
-| 2 | 2 | doc-reviewer, guide pictures agent | Wording, pictures of the guide and PDF | | | to do |
-| 3 | 3 | orchestrator | Merge, both runners on the merged result, Groma | | | to do |
+| 1 | 1 | frontend-developer | The icons and the buttons, tests, documents | 29380a679 | 4813 tests (675 unit, 2994 component, 1144 integration), 225 files, 100 % of lines and branches, ledger empty, build OK | validated |
+| 1 | 2 | frontend-developer | Smaller star, larger icon of the move | 7c2c58bb8, 353afa8dd | star: same figures. Move: runner on the merge | done |
+| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, test figures | a35749ca8, 234288c4d | doc_links: 0 problem | done |
+| 2 | 4 | guide pictures agent | Pictures of the guide that show these buttons, PDF | | | in progress |
+| 3 | 5 | orchestrator | Merge, both runners on the merged result, Groma | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -80,4 +82,8 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 | 2026-12-30 | Empty the buffer joins the task: the tray of the buffer with a cross (variant B of three). Neither the arrow that goes out, too close to Put in the buffer, nor the bin, which means a deletion in the application | user |
 
 | 2026-12-30 | Development resumed | user |
+
+| 2026-12-30 | Each button is about 25 px wider: in a narrow window some bars wrap earlier (Collection under 1340 px, character sheet under 1140 px, Transfer under 1300 px). Nothing overflows | shown to the user, accepted as it is |
+| 2026-12-30 | Star of Add to a list about 15 % smaller | user |
+| 2026-12-30 | Icon of Move to about 20 % larger | user |
 <!-- SECTION:NOTES:END -->
