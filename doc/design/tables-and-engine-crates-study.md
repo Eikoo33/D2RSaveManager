@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-This document is a proposal. It says how to take two crates out of the backend: `d2r-game-data`, the tables of the game (Backlog task TASK-259), and `d2r-calculation-engine`, the calculation of the character sheet (Backlog task TASK-258). It treats both as one path, from the present code to the final state. Nothing of it is built. The decisions and the progress are in the two tasks.
+This document says how to take two crates out of the backend: `d2r-game-data`, the tables of the game (Backlog task TASK-259), and `d2r-calculation-engine`, the calculation of the character sheet (Backlog task TASK-258). It treats both as one path, from the present code to the final state. It is the reference of the work. The decisions and the progress are in the two tasks.
 
 The facts were read in the code at the commit `9461847e4`. A module that changed since must be read again. The section [What was not checked](#what-was-not-checked) lists the rest.
 
@@ -15,7 +15,7 @@ The facts were read in the code at the commit `9461847e4`. A module that changed
 5. **Main risk, not in the tasks: the mutation gate.** cargo-mutants runs only the tests of the crate it mutates. A mutant killed today by a test of another module may survive after a move. Coverage will not show it. Not measured.
 6. **Frank view.** The tables crate is worth doing. The engine crate has a weaker gain: `statistics` is already a closed module tree, and about 33 internal items of `d2r-core` must become public for it. Measure the build times first (increment 0), then decide.
 7. **TASK-250 (runeword workshop) does not need the engine.** Its criteria name no statistic. It needs the tables and the scan.
-8. **To decide:** (a) keep `d2r_core::language` and `d2r_core::game_mode::GameKind` as re-exports (advised, it differs from the task); (b) the mutation policy; (c) whether the raw codec texts stay reachable for now; (d) engine crate or a lighter gate, after the measures; (e) the 7 lines of `tools/groma-accepted.txt` that name moved paths; (f) the wording of criterion 4 of TASK-258.
+8. **Taken into account:** both crates are done; one address for each type at the end; the raw texts are closed; the mutants run on each new or changed crate, with tests added for the survivors; the entry of the engine is the last step. Left to approve during the work: the 7 lines of `tools/groma-accepted.txt` that name moved paths.
 9. **Nothing was compiled, tested or mutated.** Every link below was read in the code. The section [What was not checked](#what-was-not-checked) gives the rest.
 
 ## Target and global path
@@ -31,7 +31,7 @@ d2r-calculation-engine ----+          d2r-calculation-engine -> d2r-core, d2r-sa
    ^
 d2r-app                   -> d2r-calculation-engine, d2r-core, d2r-save, d2r-game-data
 d2r-http                  -> d2r-app, d2r-core, d2r-calculation-engine; d2r-game-data for its tests only
-d2r-infra, d2r-server, d2r-replay: unchanged if the re-exports of point 5 are kept
+d2r-infra                 -> d2r-game-data; d2r-server and d2r-replay: for their tests only
 ```
 
 Path: phase 0 baseline, phase A cuts in place, phase B tables, stop point 1, phase C engine, stop point 2, phase D entry of the engine.
@@ -52,7 +52,7 @@ Parallel work: the cuts of phase A, mostly. The moves are sequential, because th
 
 | Module | Goes to | Why, and what blocks |
 |---|---|---|
-| `language` | tables | used by `string_table`. Whole file. `d2r-core` keeps a re-export (point 5) |
+| `language` | tables | used by `string_table`. Whole file. No re-export at the end: see [One address](#one-address-for-language-gamekind-itemstat-and-elements) |
 | `game_mode` | **split** | `GameKind` and its methods go down (new `game_kind.rs`). `GameMode` and `is_classic` stay: softcore, hardcore and stash file names are not game tables |
 | `per_kind` | tables | `PerKind` and the macro `excel!` stay `pub(crate)`. No use outside the table modules (checked by grep) |
 | `string_table`, `affixes`, `gems`, `runewords`, `uniques_and_sets`, `experience`, `states`, `quest_names`, `chronicle_sources` | tables | they read game files. No upward link |
@@ -71,11 +71,11 @@ Parallel work: the cuts of phase A, mostly. The moves are sequential, because th
 | Module | Goes to | Why |
 |---|---|---|
 | `txt_table` (190 lines, 10 tests) | tables | `TxtTable` and `trim`. Used by about 25 files of `d2r-core` |
-| `codec_tables` | **split** | Down: `CodecSources`, the macro `sources!`, `SOURCES_105`, `SOURCES_105_EXPANSION`, new consts `SOURCES_97` and `SOURCES_99`, `STAT_COUNT`, `stat_id`, `ItemTypes`, in a new `d2r_game_data::codec_sources`. Stays: `CodecTables`, `StatDefinition`, `ItemBase`, `parse_stats`, `parse_items` |
-| `item` | stays, except the struct `ItemStat` | `ItemStat` (3 public integers) is defined in tables. `d2r_save::item` re-exports it, so no caller changes |
+| `codec_tables` | tables, except the errors | The file becomes `d2r_game_data::save_codec`. Its sources go to `codec_sources`. `d2r-save` keeps `stat_of` and `base_of`, which turn an absent row into a `ReadError`: see [The raw texts closed](#the-raw-texts-closed) |
+| `item` | stays, except the struct `ItemStat` | `ItemStat` (3 public integers) is defined in tables. A temporary re-export goes away at the increment O4 |
 | all the others | stay | |
 
-Why the reader view stays in `d2r-save`: its `stat` and `item` return `ReadError`, a type of `d2r-save`. Below `d2r-save` they cannot. Moving it would change 11 call sites in `item.rs` and `character.rs` and the tests on the errors, in the most sensitive code. This also avoids a name clash: both crates have a `CodecTables` and an `ItemBase`. `d2r-app` only uses those of `d2r-core` (24 imports checked).
+Both modules have a `CodecTables` and an `ItemBase`. Their module tells them apart: `save_codec` for the reader, `codec_tables` for the description. `d2r-app` only uses those of the description (24 imports checked).
 
 ### 1.3 The cuts, exact
 
@@ -85,15 +85,15 @@ Why the reader view stays in `d2r-save`: its `stat` and `item` return `ReadError
 | 2 | `Category::label(self, language)` | `pub fn category_label(category: Category, language: Language) -> &'static str` in `scan_labels` | `describe/described_item.rs` (2), `describe/reference_base.rs` (1), `d2r-app` `collection/collection_view.rs` (2) and `scan/item_search.rs` (1), `d2r-http` `router/tests.rs` (1). Test `labels_of_the_categories_in_french_and_in_english` moves with it |
 | 3 | `CodecTables::knows(&self, &Item)` | `pub fn knows(tables: &CodecTables, item: &Item) -> bool`, new module `known_items` of `d2r-core` | `d2r-app` `scan.rs`, `placement/limited_charms.rs`, `placement/attributes.rs` (fn `known`). Test `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` moves |
 | 4 | `Mercenaries::identity(&self, &Character, …)`, `MercenaryIdentity`, `kind_name` | new module `mercenary_identity` of `d2r-core`: `pub fn identity(mercenaries: &Mercenaries, character: &Character, strings: &StringTable, skills: &SkillsAndClasses, language: Language) -> Option<MercenaryIdentity>` | `d2r-app` `scan/character_scan.rs` (1 call, plus the imports of `MercenaryIdentity`), `d2r-core/tests/mercenary_level_reference_saves.rs`. The 6 identity tests and their helpers (`identities`, `identity_strings`, `identity_skills`, `hiring`) move. It only needs what is already public: `mercenary`, `level`, `level_experience`, `name_key`, the fields of `MercenaryDef` |
-| 5 | `ItemStat` | defined in `d2r_game_data::item_stat`, re-exported by `d2r_save::item` | none |
+| 5 | `ItemStat` | defined in `d2r_game_data::item_stat`, with a temporary re-export in `d2r_save::item` | 45 import lines, at the increments O1 to O4 |
 | 6 | `GameKind` | `d2r_game_data::game_kind`. `d2r_core::game_mode` keeps `pub use` | none outside. The moved files change `crate::game_mode::GameKind` to `crate::game_kind::GameKind` |
 | 7 | Tests of `properties/effects.rs` | 6 of its tests read described lines (`describe_stats`): they move to `d2r-core`. The other tests stay and take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` in place of `ItemDescriber::game(kind).codec` (the same static objects) | test code only |
 | 8 | One test of `properties.rs` calls `ItemDescriber::summed_stat_text` | that test moves to `d2r-core` | test code only |
 
 **Links the task does not list:**
 
-- `ReadError` in the reader view (settled in 1.2).
-- `placement/equipment.rs` parses `SOURCES_105.itemtypes` itself in production (`EquipmentTypes::parse`: columns `BodyLoc1`, `BodyLoc2`, `Class`). It always reads the 105 tables, whatever the kind of game. A rewrite on `CodecTables::game(kind)` would change behaviour for the Expansion. So the first pass keeps `SOURCES_105` public.
+- `ReadError` in the reader view: see [The raw texts closed](#the-raw-texts-closed).
+- `placement/equipment.rs` parses `SOURCES_105.itemtypes` itself in production (`EquipmentTypes::parse`: columns `BodyLoc1`, `BodyLoc2`, `Class`). It always reads the 105 tables, whatever the kind of game. A rewrite on the kind of the save would change behaviour for the Expansion. The increment B3 reads the tables of `GameKind::Warlock`, written in the code.
 - The tests of `properties` above.
 - Tests that embed raw files and do not move: `describe/rolls.rs` (4 files, plus `SOURCES_105.itemtypes`), `statistics/auras.rs` (4), `statistics/lasting_damage.rs` (2). Their paths become `../../../d2r-game-data/donnees/…`. Criterion 2 of TASK-259 allows this in tests.
 
@@ -107,13 +107,13 @@ Why the reader view stays in `d2r-save`: its `stat` and `item` return `ReadError
 
 | Crate | Items |
 |---|---|
-| tables (16) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition`, plus `SOURCES_97` / `SOURCES_99` |
+| tables (16) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition` |
 | core, for the engine (about 33) | in `placement/attributes.rs`: 18 functions (`character_detailed_totals`, `character_counted_items`, `mercenary_level`, the `*_hit_totals`, `*_sheet_totals`, `*_source_stats`, `mercenary_skill_bonuses`…), `ItemSource`, `SourceTotals`, `DetailedTotals` and their fields, `EIGHTHS`, 6 methods of `StatTotals`. In `describe`: `stat::shown_fraction`, `ItemDescriber::shown_sign`, `stats::mean_length` |
 | engine | nothing. Its internals are already `pub(super)` or in private modules |
 
 **Kept private:** `PerKind`, `excel!`, `properties::columns`, the `read` functions of the skill modules, `skill_effects::{damage, by_level, formula, texts_with_formulas}`.
 
-**Privacy of the raw files.** Today the 5 codec texts of version 105 are already public (`SOURCES_105`). The `excel/` and `strings/` texts are private. The first pass keeps exactly this level. Closing the codec texts is a separate, optional step (B5): it needs the reader view below `d2r-save` and a table reader for `EquipmentTypes`.
+**Privacy of the raw files.** The five codec texts of version 105 are public (`SOURCES_105`). The `excel/` and `strings/` texts are private. The work closes the codec texts too: see [The raw texts closed](#the-raw-texts-closed).
 
 **Embedded files.**
 
@@ -125,6 +125,206 @@ Why the reader view stays in `d2r-save`: its `stat` and `item` return `ReadError
 **Line endings.** `backend/.gitattributes` already says `crates/*/donnees/** -text`. It covers the new folder. Only its comment changes.
 
 **Licences.** `LICENSE-D2ItemToolkit.txt` and `LICENSE-d2s-rs.txt` are identical in both folders (`cmp` done). One copy of each, plus `LICENSE-d2data.txt`, goes to `d2r-game-data/donnees/`.
+
+## One address for `Language`, `GameKind`, `ItemStat` and `Elements`
+
+### The rule
+
+Each of these types has one address at the end, in `d2r-game-data`. No crate re-exports it.
+
+| Type | Final address | Leaves |
+|---|---|---|
+| `Language` | `d2r_game_data::language::Language` | `d2r_core::language` (the module disappears) |
+| `GameKind` | `d2r_game_data::game_kind::GameKind` | `d2r_core::game_mode`, which keeps `GameMode` and `is_classic` |
+| `ItemStat` | `d2r_game_data::item_stat::ItemStat` | `d2r_save::item` |
+| `Elements` | `d2r_game_data::elements::Elements` | `d2r_core::statistics` |
+| `TxtTable`, `trim` | `d2r_game_data::txt_table` | `d2r_save::txt_table` |
+| `CodecSources` | `d2r_game_data::codec_sources::CodecSources` | `d2r_save::codec_tables` |
+
+`ItemStat` follows the same rule, for coherence with the decision. The cost is 45 import lines in 41 files, and the compiler catches every miss.
+
+`Elements` costs 3 import lines outside the engine: two in `d2r-app/src/scan/statistics_dto.rs`, one in `auras_on_the_sheet.rs`. Inside the engine nothing changes: `statistics.rs` imports it with a private `use`, and its sub-modules still reach it through `super::Elements`.
+
+### Temporary re-exports
+
+They exist only so that each increment stays small and green. Each one has a removal increment.
+
+| Temporary re-export | Lives in | Created by | Removed by |
+|---|---|---|---|
+| `pub use crate::game_kind::GameKind;` | `d2r-core/src/game_mode.rs` | A5 | O4 |
+| `pub use crate::elements::Elements;` | `d2r-core/src/statistics.rs` | A1 | O4 |
+| module `d2r_save::txt_table` re-exporting `d2r_game_data::txt_table::*` | `d2r-save/src/lib.rs` | B1 | B3 |
+| `CodecSources`, `ItemTypes`, `SOURCES_105`, `SOURCES_105_EXPANSION`, `STAT_COUNT`, `stat_id` | `d2r-save/src/codec_tables.rs` | B1 | B3 |
+| `pub use d2r_game_data::item_stat::ItemStat;` | `d2r-save/src/item.rs` | B1 | O4 |
+| module `d2r_core::language` re-exporting `Language` | `d2r-core/src/language.rs` (one line) | B2a | O4 |
+
+After A5 becomes B2a, the re-export of `game_mode.rs` reads `pub use d2r_game_data::game_kind::GameKind;`.
+
+### The increments
+
+Four increments, after the raw texts are closed (B3) and before the engine moves. The engine files are then already at the final address when they move.
+
+| # | Crate | Lines | Parallel |
+|---|---|---|---|
+| O1 | `d2r-core` | 74 `language`, about 105 `GameKind`, 41 `ItemStat` | yes |
+| O2 | `d2r-app` | 92 `language`, about 100 `GameKind`, 3 `ItemStat`, 2 `Elements` | yes |
+| O3 | `d2r-http`, `d2r-infra`, `d2r-server`, `d2r-replay`, `d2r-save` | 36 `language`, about 30 `GameKind`, 1 `ItemStat` | yes |
+| O4 | remove the four re-exports that are left | 4 lines | after O1 to O3 |
+
+The green of O4 proves that no user of an old address is left.
+
+O1 to O3 can run in parallel: each touches one crate, and the old address still works. Each adds its own line to its `Cargo.toml`, so `Cargo.lock` is regenerated at each merge.
+
+### Crates that gain the dependency on `d2r-game-data`
+
+| Crate | Kind | Evidence |
+|---|---|---|
+| `d2r-save` | dependency | the reader tables, `ItemStat` |
+| `d2r-core` | dependency | every table |
+| `d2r-calculation-engine` | dependency | every table |
+| `d2r-app` | dependency | 38 production lines name `Language` |
+| `d2r-http` | dependency | 7 production lines name `Language`; `GameKind` in `views/saves.rs` and `views/state.rs` |
+| `d2r-infra` | dependency | `GameKind` in `json_favourites_store.rs` and `json_move_buffer_store.rs` |
+| `d2r-server` | dev-dependency | 4 lines, in `services.rs` (test module), `tests/` and `tray/fakes.rs`. To confirm at compile time: `tray/fakes.rs` is test-only |
+| `d2r-replay` | dev-dependency | one line, in the tests of `index.rs` |
+| `d2r-overlay`, `xtask`, `d2r-test-tag` | none | no use found |
+
+### What a script can do, what needs an eye
+
+Every reference to these modules is a one-line `use`. There is no path in a doc link, in a macro or in a `serde` attribute.
+
+| Edit | Lines | How |
+|---|---|---|
+| `use (d2r_core\|crate)::language::Language…;` to `d2r_game_data::language::…` | 202, in 5 forms | script |
+| `use (d2r_core\|crate)::game_mode::GameKind;` and the forms `GameKind::{Expansion, Warlock}`, `GameKind::{self, Expansion, Warlock}`, `GameKind::Warlock`, `GameKind::Expansion` | 182 | script |
+| `use …::game_mode::GameMode;` and `{GameMode, is_classic}` | 73 | untouched |
+| `use …::game_mode::{GameKind, GameMode};` | 37 | split in two lines: script, then read |
+| `use …::game_mode::{GameKind, GameMode, is_classic};` | 2 (`item_move/buffer.rs`, `item_move/move_service.rs`) | by hand |
+| `ItemStat` alone on its line | 8 | script |
+| `ItemStat` inside a group (`use d2r_save::item::{Item, ItemStat, Mode};`) | 34, plus 3 groups on several lines | by hand |
+| Group of the imports in `d2r-core` | every edited file | by eye: the line leaves the `crate::` group and joins the group of the external crates. `cargo fmt` sorts inside a group, it does not move a line to another group |
+| Order of the imports elsewhere | every edited file | `cargo fmt` |
+| Comment `d2r_core::game_mode` at the top of `d2r-core/tests/game_mode_reference_saves.rs` | 1 | stays: it speaks of `GameMode` |
+| Comments of `installer/windows/D2RSaveManager.iss`: "`GameKind::key` of d2r-core", "`Language::ALL` of d2r-core" | 2 | by hand |
+| `doc/development/testing.md`: the table that cites `d2r-core` `language.rs` and its test | 1 row | by hand |
+
+Not searched: names written in prose in the other documents of `doc/`. The documents increment greps them.
+
+## The raw texts closed
+
+### What is taken from the raw texts today
+
+| Who | What |
+|---|---|
+| `d2r-save`, `codec_tables.rs` | the five codec files of the versions 97, 99 and 105. Columns `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` of `itemstatcost.txt`; `code`, `type`, `stackable`, `quest`, `questdiffcheck` of the three item files; the tree of `itemtypes.txt` |
+| `d2r-core`, `codec_tables.rs` | the five files of version 105 of each kind of game. It moves into the crate: no cut |
+| `d2r-core`, `placement/equipment.rs`, production | `SOURCES_105.itemtypes`: columns `BodyLoc1`, `BodyLoc2`, `Class`, and the families `weap`, `h2h`, `grim`, `bowq`, `bow`, `xboq`, `xbow` and those of `MERCENARY_FAMILIES` |
+| tests of `describe/rolls.rs` | `SOURCES_105.itemtypes`, `SOURCES_105_EXPANSION.itemtypes`, and 4 files of `excel/` |
+| tests of `statistics/auras.rs`, `statistics/lasting_damage.rs` | 4 and 2 files of `excel/` |
+| tests of `collection_catalogue/tests.rs`, `placement/occupancy.rs`, `d2r-save/src/item.rs` | no raw file: they build a `CodecSources` from text written in the test |
+
+### The reader tables of `d2r-save` move down
+
+The file `d2r-save/src/codec_tables.rs` moves to `d2r-game-data/src/save_codec.rs`, by `git mv`, in B1. The sources are then carved out of it into `codec_sources.rs`: `CodecSources`, the macro `sources!`, the `SOURCES_*` constants, `STAT_COUNT`, `stat_id`, `ItemTypes`.
+
+```rust
+// d2r_game_data::save_codec
+pub struct StatDefinition { /* unchanged, 4 public fields */ }
+pub struct ItemBase { /* unchanged, 10 public fields */ }
+pub struct CodecTables { /* unchanged, private fields */ }
+
+impl CodecTables {
+    pub fn for_version(version: u32) -> &'static CodecTables;        // unchanged
+    pub fn parse(sources: &CodecSources<'_>) -> CodecTables;         // was pub(crate)
+    pub fn stat(&self, id: u32) -> Option<&StatDefinition>;          // was Result<_, ReadError>
+    pub fn item(&self, code: &str) -> Option<&ItemBase>;             // was Result<_, ReadError>
+}
+```
+
+- The names stay. The module tells them apart from `codec_tables::CodecTables` and `codec_tables::ItemBase`, as the crate does today.
+- `parse` becomes public because the tests of `d2r-save/src/item.rs` build tables from their own text (`test_tables`, and one more call).
+- `ReadError` stays in `d2r-save`. It does not change.
+
+`d2r-save` keeps a small `codec_tables.rs`, which turns an absent row into the error of the reader:
+
+```rust
+pub(crate) fn stat_of(tables: &CodecTables, id: u32) -> Result<&StatDefinition, ReadError>;
+pub(crate) fn base_of<'a>(tables: &'a CodecTables, code: &str) -> Result<&'a ItemBase, ReadError>;
+```
+
+- `stat_of` answers `ReadError::UnknownStat { id }`, `base_of` answers `ReadError::UnknownItem { code }`: the same errors as today.
+- They are not named `stat` and `item`: the call sites already have local variables with these names.
+- Call sites to change: 10 in `item.rs`, 1 in `character.rs`. `tables.stat(X)?` becomes `stat_of(tables, X)?`, and `tables.item(&item.code)?` becomes `base_of(tables, &item.code)?`.
+- `read_item` and `read_item_list` keep their signature. Their parameter is now the type of `d2r-game-data`. `d2r-save/tests/reference_saves.rs` changes one import.
+
+Tests of the file (14):
+
+- `refuses_an_unknown_stat` and `refuses_an_unknown_item` stay in `d2r-save`, on `stat_of` and `base_of`.
+- The 12 others move with the file. Their expected values change shape only: `Ok(&x)` becomes `Some(&x)`, `is_err()` becomes `is_none()`, `is_ok()` becomes `is_some()`. At most 29 lines, to read one by one.
+- The 4 tests of `stat_id` and `ItemTypes` go to `codec_sources.rs`.
+
+Consequence for the mutations: the reader tables lose the tests of `d2r-save` as killers (`item.rs`, `reference_saves`, `golden_parse`). They keep their 12 tests. The mutation run of `d2r-game-data` covers `save_codec.rs`.
+
+### `EquipmentTypes` reads the tables, not the text
+
+`CodecTables` of the description gets two accessors:
+
+```rust
+// d2r_game_data::codec_tables
+pub struct ItemTypeRow {
+    pub body_locations: [String; 2],   // BodyLoc1, BodyLoc2
+    pub class: String,                 // Class, empty for every class
+}
+
+impl CodecTables {
+    pub fn item_type(&self, type_code: &str) -> Option<&ItemTypeRow>;
+    pub fn type_family(&self, root: &str) -> HashSet<&str>;   // ItemTypes::descendants
+}
+```
+
+In `placement/equipment.rs`:
+
+- `TYPES` becomes `LazyLock::new(|| EquipmentTypes::of(CodecTables::game(GameKind::Warlock)))`;
+- `EquipmentTypes::parse(itemtypes: &str)` becomes `EquipmentTypes::of(tables: &CodecTables)`;
+- the private `TypeRow` goes away;
+- the imports of `ItemTypes`, `SOURCES_105` and `TxtTable` go away.
+
+The behaviour stays the same, and why:
+
+- `EquipmentTypes` reads version 105 of Reign of the Warlock for every kind of game. It still does: the kind is written in the code, `GameKind::Warlock`, never the kind of the save.
+- The tables of `GameKind::Warlock` are built from `SOURCES_105`, the text that `EquipmentTypes::parse` reads today (`GAME_TABLES` of `codec_tables.rs`).
+- The rows must be gathered by the same rule as today: one entry per `Code`, in the order of the file, a later row of the same code replacing the earlier one, no row filtered out.
+- `type_family` calls `ItemTypes::descendants`, the function used today.
+- No test calls `EquipmentTypes::parse`. The tests of `equipment.rs` stay as they are, and their green is the proof.
+- One side effect, with no value changed: a session that only reads Expansion saves parses the Warlock tables once, at the first equipment check.
+
+Two unit tests are added in `d2r-game-data`, for `item_type` and `type_family`.
+
+### What is closed, and what stays open
+
+| Item | After B3 |
+|---|---|
+| `SOURCES_97`, `SOURCES_99`, `SOURCES_105`, `SOURCES_105_EXPANSION` | `pub(crate)` |
+| `stat_id`, `STAT_COUNT`, `ItemTypes` | `pub(crate)`: nobody outside uses them once `equipment.rs` is changed |
+| `PerKind`, `excel!` | `pub(crate)`, as today |
+| `CodecSources` | public: a struct of five texts given by the caller. Tests of three crates fill it with text of their own |
+| `TxtTable`, `trim` | public: a parser of any text. `describe/text_format.rs` uses `trim` in production, four test modules use `TxtTable` |
+| the `parse` constructors of the tables | public, for the same tests |
+
+No public item of the crate returns the text of a game file any more. This is the complete closure that is reasonable. Two things stay possible, and are accepted:
+
+- a test of another crate embeds a file by its path. Criterion 2 of TASK-259 allows it;
+- Rust cannot forbid `include_str!` by path. A guard test could scan `crates/*/src` for `d2r-game-data/donnees` outside the test modules. It is not planned.
+
+### Tests that embed raw files
+
+| Test file | Today | After |
+|---|---|---|
+| `describe/rolls.rs` | `SOURCES_105.itemtypes`, `SOURCES_105_EXPANSION.itemtypes` | `include_str!("../../../d2r-game-data/donnees/codec/105/itemtypes.txt")` and `…/105-expansion/itemtypes.txt` |
+| `describe/rolls.rs` | 4 `include_str!` of `../../donnees/excel/…` | `../../../d2r-game-data/donnees/excel/…` |
+| `statistics/auras.rs`, `statistics/lasting_damage.rs` | 4 and 2 `include_str!` of `../../donnees/excel/…` | the same change. The path stays valid when the files move to the engine: same depth |
+| `properties/ranges.rs`, `experience.rs`, `game_tables_per_kind.rs`, `codec_tables_per_kind.rs` | paths under `../donnees/` | unchanged: they move with their module, at the same depth |
+| `collection_catalogue/tests.rs`, `placement/occupancy.rs` | `d2r_save::codec_tables::CodecSources` | `d2r_game_data::codec_sources::CodecSources` |
 
 ## 3. The entry of the engine
 
@@ -187,7 +387,7 @@ After this, the link "`skills_and_classes` uses the engine" of TASK-258 disappea
 | Point | Advice | Reason |
 |---|---|---|
 | 259-1 name | `d2r-game-data` | says what it holds |
-| 259-2 `game_mode`, `language` | move `Language` and `GameKind`, **keep the re-exports** in `d2r-core`; `GameMode` stays | without them: 144 + 92 import lines in `d2r-app`, 41 in `d2r-http`, 23 in `d2r-infra`, 5 in `d2r-server` and `d2r-replay`, about 130 files of `d2r-core`; and three crates would depend on the tables only to name a language. With them: zero of these edits |
+| 259-2 `game_mode`, `language` | `Language` and `GameKind` move, `GameMode` stays. No re-export at the end | one address for each type, at the price of about 300 import lines, changed by script |
 | 259-3 hand-kept lists | stay in `d2r-core` | not from the game; their reader uses `describe` and `search` |
 | 259-4 one delivery or two | one plan, two merges into `main` (stop points 1 and 2) | each is coherent alone |
 | 258-1 name | `d2r-calculation-engine` | |
@@ -247,52 +447,65 @@ Options: (a) after each move, run the mutants of the new or changed crate, then 
 
 **A simpler way for most of the gain:** cut 1, then a layers file for `d2r-core`. The gate exists for `d2r-app` (`xtask/src/layers.rs`), but its source folder is fixed in the code (`APP_SOURCES`), and it only sees top-level modules. `describe` and `placement` cite each other, so two ledger lines would be needed.
 
-Advice: do phases 0, A and B. Decide the engine crate on the measures of phase 0.
+Both crates are done. The measures of the increment 0 are used as a before / after.
 
-## 8. Plan in increments
+## Increments
 
-Each increment: its own worktree, two commits (`git mv` alone, then the edits). The first commit alone does not compile, so the green is per increment. One agent each.
+Each increment has its own worktree and two commits: the `git mv` alone, then the edits. The first commit alone does not compile, so the green is per increment. One agent per increment.
 
-| # | Content | Parallel | Check |
-|---|---|---|---|
-| **0** | Baseline, no code: `cargo xtask test-types`; sorted list of test names (`cargo test --workspace -- --list`); blob hashes of both `donnees/` (`git ls-tree -r`); build time clean, after a touch of a table module, after a touch of `statistics`; time of `cargo test -p d2r-core` | — | figures in the task notes |
-| **A1** | Cut 1: `elements.rs` | yes | `verify --without-mutants` |
-| **A2** | Cut 2: `category_label` | yes | same |
-| **A3** | Cut 3: `known_items::knows` | after A2 (same file `codec_tables.rs`) | same |
-| **A4** | Cut 4: `mercenary_identity` | after A1 (same file `mercenaries.rs`) | same |
-| **A5** | Cut 6 in place: `game_kind.rs`, re-exported by `game_mode.rs` | yes | same |
-| **A6** | Cuts 7 and 8: tests of `properties` | yes | same, plus mutants of `properties/effects.rs` (`--re`, count read with `--list` first) |
-| **B1** | New crate `d2r-game-data`. `git mv` of `txt_table.rs`, `donnees/codec/`, 2 licences, `tests/codec_tables_per_kind.rs`. New `codec_sources.rs` and `item_stat.rs`. `d2r-save` depends on it and keeps temporary re-exports of `txt_table` and of the moved names of `codec_tables`. `mutants.toml` | — | verify; blob hashes equal |
-| **B2a** | `git mv`: `language`, `game_kind`, `per_kind`, `string_table`, `codec_tables`, `elements`, `affixes`, `experience`, `states`, `quest_names`, `chronicle_sources`, with `excel/`, `strings/`, `LICENSE-d2data.txt`, `game_tables_per_kind.rs`, `codec_tables_stack.rs`. Edits: both `lib.rs`, the re-exports of `d2r-core`, imports (`crate::x` to `d2r_game_data::x` in the files that stay; `d2r_save::txt_table` to `crate::txt_table` in the moved ones), the raw paths of `rolls.rs`, `auras.rs`, `lasting_damage.rs`, `Cargo.toml` files, `d2r-app` and `d2r-http` imports | — | verify; test counts equal |
-| **B2b** | `git mv` of the 8 skill modules and `missiles`; visibility | — | same |
-| **B2c** | `git mv` of `properties` (4 files), `gems`, `runewords`, `uniques_and_sets`, `mercenaries`; visibility | — | same |
-| **B3** | Remove the temporary re-exports of `d2r-save`. Tools, installer script, documents, procedures, `CLAUDE.md`, groma | — | verify; `python3 tools/doc_links.py`; the tests of `tools/` |
-| **B4** | Mutants of `d2r-game-data` alone; tests added for the survivors | per module, in parallel | exact ledger unchanged |
-| | **Stop point 1.** Merge possible. TASK-259 done, apart from the optional B5 | | |
-| **B5** (optional) | Close the raw codec texts: reader view below, table reader for `EquipmentTypes` | — | a decision of the user first |
-| **C1** | In place: the 33 items of `d2r-core` become `pub` | — | verify |
-| **C2** | New crate `d2r-calculation-engine`. `git mv` of `statistics.rs`, `statistics/`, the 9 test files. `lib.rs`: `pub mod statistics;`. Edits: 48 import lines (`crate::placement`, `crate::describe` to `d2r_core::…`); the 71 `crate::statistics::` lines stay; 85 lines in 16 files of `d2r-app` and `d2r-http`; `mutants.toml` | — | verify; test counts equal |
-| **C3** | Mutants of `placement/attributes.rs`, `describe/stat.rs`, `describe/stats.rs`; tests added | parallel | ledger unchanged |
-| **C4** | Documents and groma for the engine | parallel with C3 | |
-| | **Stop point 2.** TASK-258 done except its criterion 4 | | |
-| **D1** | `sheet` entry, by TDD; `wearers()` goes through it | — | API golden files unchanged |
+### The list
 
-**The check that nothing changed, at every increment:**
+| # | Content | Prepares | Parallel | Check |
+|---|---|---|---|---|
+| **0** | Baseline, no code: test counts per type, sorted test names, blob hashes of both `donnees/`, build and test times | the before / after of every later check | — | figures in the task notes |
+| **A1** | `Elements` to a new `d2r-core/src/elements.rs`. `mercenaries.rs` imports it there. `statistics.rs` keeps a temporary `pub use` | removes the only link from the tables to the engine | yes | `verify --without-mutants` |
+| **A2** | `Category::label` becomes `scan_labels::category_label(category, language)`. 7 call sites, 1 test moved | `codec_tables` no longer needs `translations` | yes | same |
+| **A3** | `CodecTables::knows` becomes `known_items::knows(tables, item)`. 3 call sites, 1 test moved | `codec_tables` no longer needs `Item` | after A2 (same file) | same |
+| **A4** | `Mercenaries::identity`, `MercenaryIdentity` and `kind_name` to a new `mercenary_identity` module. 2 call sites, 6 tests and their helpers moved | `mercenaries` no longer needs `Character` nor `translations` | after A1 (same file) | same |
+| **A5** | `GameKind`, its methods and its tests to a new `game_kind.rs`. `game_mode.rs` keeps `GameMode`, `is_classic` and a temporary `pub use` | `GameKind` can move alone | yes | same |
+| **A6** | Tests of `properties`: 6 tests of `effects.rs` and 1 of `properties.rs` that read described lines go to `d2r-core/tests`. The others take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` | `properties` can move with its tests | yes | same, plus the mutants of `properties/effects.rs` |
+| **B1** | New crate `d2r-game-data`, with its line in `mutants.toml`. `git mv`: `txt_table.rs`; `codec_tables.rs` of `d2r-save` to `save_codec.rs`; `donnees/codec/`; the 2 licences; `tests/codec_tables_per_kind.rs`. New `codec_sources.rs` and `item_stat.rs`. `stat` and `item` return `Option`. `d2r-save` gets `stat_of`, `base_of`, its 2 error tests, 11 call sites, and the temporary re-exports | the bottom of the workspace exists; `d2r-save` depends on it | — | verify; blob hashes equal; `golden_parse` green without rewriting |
+| **B2a** | `git mv`: `language`, `game_kind`, `per_kind`, `string_table`, `codec_tables`, `elements`, `affixes`, `experience`, `states`, `quest_names`, `chronicle_sources`; `donnees/excel/`, `donnees/strings/`, `LICENSE-d2data.txt`; `game_tables_per_kind.rs`, `codec_tables_stack.rs`. Temporary one-line `d2r_core::language`. Imports of the files that stay (`crate::x` to `d2r_game_data::x`), of `d2r-app` and `d2r-http`. Raw paths of `rolls.rs`, `auras.rs`, `lasting_damage.rs` | the base tables are below | — | verify; test counts equal |
+| **B2b** | `git mv`: `skill_formulas`, `skill_effects`, `skill_buttons`, `skill_description`, `skill_screen`, `skill_use`, `skills_and_classes`, `missiles`. Visibility of the items the other crates use | the skills are below | — | same |
+| **B2c** | `git mv`: `properties` (4 files), `gems`, `runewords`, `uniques_and_sets`, `mercenaries`. Visibility | every table is below | — | same |
+| **B3** | Raw texts closed: `item_type` and `type_family` with their tests; `EquipmentTypes::of`; the `SOURCES_*`, `stat_id`, `STAT_COUNT`, `ItemTypes` become `pub(crate)`; test paths of `rolls.rs`; `CodecSources` imports of 2 test files; the temporary re-exports of `d2r-save` for `txt_table` and the codec names are removed | no raw text is public | — | verify; the tests of `equipment.rs` unchanged and green |
+| **O1** | Single address in `d2r-core` | | with O2, O3 | verify |
+| **O2** | Single address in `d2r-app` | | with O1, O3 | verify |
+| **O3** | Single address in `d2r-http`, `d2r-infra`, `d2r-server`, `d2r-replay`, `d2r-save` | | with O1, O2 | verify |
+| **O4** | The four re-exports left are removed: `d2r_core::language`, `GameKind` in `game_mode.rs`, `ItemStat` in `d2r_save::item`, `Elements` in `statistics.rs` | one address each | after O1 to O3 | verify: its green proves that no old address is used |
+| **B4** | Tools and documents: `tools/game-data/compare.py`, `tools/test_game_data.py`, `installer/windows/build.sh`, the 2 comments of the `.iss`, the comment of `.gitattributes`, `CLAUDE.md`, `.claude/agents/rust-developer.md`, `architecture.md`, `rules-implementation.md`, `testing.md`, `development.md`, the procedures, `tools/groma-accepted.txt` once approved, groma | the documents match the code | with B5 | `python3 tools/doc_links.py`; the tests of `tools/` |
+| **B5** | Mutants of `d2r-game-data`, `save_codec.rs` included. Tests added for each survivor | the gate holds on the new crate | per module | the exact ledger unchanged |
+| | **Stop point 1.** TASK-259 done. Merge possible | | | |
+| **C1** | In place: about 33 items of `d2r-core` become `pub` (in `placement/attributes.rs`, `describe/stat.rs`, `describe/stats.rs`) | the engine can leave | — | verify |
+| **C2** | New crate `d2r-calculation-engine`, with its line in `mutants.toml`. `git mv`: `statistics.rs`, `statistics/`, the 9 integration test files. `lib.rs`: `pub mod statistics;`. 48 import lines (`crate::placement`, `crate::describe` to `d2r_core::…`). The `crate::statistics::` lines stay. 85 lines in 16 files of `d2r-app` and `d2r-http` | the engine is a crate | — | verify; test counts equal |
+| **C3** | Mutants of `placement/attributes.rs`, `describe/stat.rs`, `describe/stats.rs`, which lose the tests of the engine. Tests added | the gate holds on `d2r-core` | with C4 | the exact ledger unchanged |
+| **C4** | Documents and groma for the engine: `architecture.md`, `rules-implementation.md`, `calculation-engine.md`, `testing.md`, `CLAUDE.md` | | with C3 | `python3 tools/doc_links.py` |
+| | **Stop point 2.** TASK-258 done except its entry | | | |
+| **D1** | The entry `sheet` of the engine, by TDD. `wearers()` of `d2r-app` goes through it. The rules of `aura_choice` and of `HeldSkills` come down; their API format stays | TASK-249 and TASK-199 | — | API golden files unchanged |
 
-- the runner's green on `cargo xtask verify --without-mutants`;
-- `git status --porcelain backend/testdata doc/technical/openapi.yaml` empty after the tests, `D2R_GOLDEN_UPDATE` never set;
-- `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`;
-- per-type test totals equal to the baseline, plus the tests added;
-- sorted test names equal, apart from the crate prefix;
-- blob hashes of the data files equal.
+### Order and parallel work
 
-**Risks.**
+- A1, A2, A5 and A6 can run together. A3 follows A2, and A4 follows A1.
+- B1 to B3 are one after the other: each edits the two `lib.rs` and the same import lines.
+- O1, O2 and O3 run together, after B3. They are not started earlier: B2b and B2c edit lines next to theirs in the same files.
+- B4 and B5 run together, and B5 can be split by module.
+- C1 and C2 follow each other. C3 and C4 run together.
 
-1. Mutation survivors after each move (point 6). Unknown number.
-2. `B2a` is large: about 60 files of `d2r-core` get an import edit. It is mechanical, but it is the biggest review.
-3. Tests of `properties` rewritten in A6: same assertions, another holder of the tables. To review test by test.
-4. Documents: about 700 mentions of the two crates in `doc/`. A wrong crate name in a procedure breaks a manual step.
-5. A golden file rewritten by mistake. The status check above catches it.
+### The check that nothing changed, at every increment
+
+- The runner's green on `cargo xtask verify --without-mutants`.
+- `git status --porcelain backend/testdata doc/technical/openapi.yaml` empty after the tests. `D2R_GOLDEN_UPDATE` is never set.
+- `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
+- The number of tests of each type equal to the baseline, plus the tests added: 2 in B3, those of B5 and C3, those of D1.
+- The sorted names of the tests equal, apart from the crate prefix.
+- The blob hashes of the data files equal.
+
+### Not checked in this list
+
+- Nothing was compiled. The visibility lists and the import counts come from grep.
+- Which of the 29 assertion lines of the reader tests belong to each test.
+- That `tray/fakes.rs` of `d2r-server` is compiled for the tests only.
+- The number of mutants that survive after B1 to B3 and after C2.
 
 ## What was not checked
 
